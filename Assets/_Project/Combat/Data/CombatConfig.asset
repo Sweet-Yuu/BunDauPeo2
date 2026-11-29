@@ -25,3 +25,5 @@ MonoBehaviour:
   _staminaRegenSeconds: 300
   _rewardStaminaCap: 999
   _stages: {fileID: 11400000, guid: 4131d149ee8acf9448bdcf0edda5e805, type: 2}
+  _chapters: {fileID: 11400000, guid: d4328ec87c7cbd3409618b4f0cface38, type: 2}
+  _maxStagesPerChapter: 12

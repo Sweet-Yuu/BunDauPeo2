@@ -19,6 +19,8 @@ namespace BunDauPeo.Combat
         [SerializeField] private int _staminaCost;
         [SerializeField] private CurrencyAmount[] _firstClearReward = Array.Empty<CurrencyAmount>();
         [SerializeField] private CurrencyAmount[] _repeatReward = Array.Empty<CurrencyAmount>();
+        // Cờ trên màn đánh, không phải loại màn mới; chỉ để Bản đồ vẽ nút thủ lĩnh (server không biết).
+        [SerializeField] private bool _isBoss;
 
         public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
         public StageKind Kind => _kind;
@@ -26,6 +28,7 @@ namespace BunDauPeo.Combat
         public int StaminaCost => _staminaCost;
         public IReadOnlyList<CurrencyAmount> FirstClearReward => _firstClearReward;
         public IReadOnlyList<CurrencyAmount> RepeatReward => _repeatReward;
+        public bool IsBoss => _isBoss;
 
         // Mỗi lỗi bắt đầu bằng tên field ("Waves[0].Enemies[1]: ...", "FirstClearReward[1]: ...").
         public List<string> Validate()
@@ -46,6 +49,7 @@ namespace BunDauPeo.Combat
                 if (_staminaCost != 0) errors.Add("StaminaCost: a Story must be 0");
                 if (_firstClearReward.Length != 0) errors.Add("FirstClearReward: a Story has no reward");
                 if (_repeatReward.Length != 0) errors.Add("RepeatReward: a Story has no reward");
+                if (_isBoss) errors.Add("IsBoss: only a Battle can be a boss stage");
             }
 
             CheckRewardLines(errors, "FirstClearReward", _firstClearReward);

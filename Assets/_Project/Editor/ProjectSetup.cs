@@ -37,6 +37,7 @@ namespace BunDauPeo.EditorTools
         public const string UpgradeCatalogPath = "Assets/_Project/Restaurant/Data/UpgradeCatalog.asset";
         public const string CombatConfigPath = "Assets/_Project/Combat/Data/CombatConfig.asset";
         public const string StageCatalogPath = "Assets/_Project/Combat/Data/StageCatalog.asset";
+        public const string ChapterCatalogPath = "Assets/_Project/Combat/Data/ChapterCatalog.asset";
         public const string MissionCatalogPath = "Assets/_Project/Missions/Data/MissionCatalog.asset";
         private const string MissionsFolder = "Assets/_Project/Missions/Data/Missions";
         public const string StarConfigPath = "Assets/_Project/Characters/Data/StarConfig.asset";
@@ -129,7 +130,18 @@ namespace BunDauPeo.EditorTools
             ("st_1_5", "1-5", StageKind.Battle, new[] { new[] { "Enemy_Rat", "Enemy_Roach" }, new[] { "Enemy_Roach", "Enemy_Roach", "Enemy_Rat" }, new[] { "Enemy_RatKing" } }, 10, 100, 500, 100, 100),
         };
 
-        private static readonly string[] StarterIds = { "char_nem_chua", "char_cha_com", "char_dau_phu" };
+        // Bảng chapter tạm (spec Nhiều chương mục 8): thứ tự dòng và thứ tự màn trong dòng ghép thành StageCatalog phẳng, nên
+        // phải khớp thứ tự StageTable (Cốt truyện sửa bảng này, không sửa code). Màn thủ lĩnh: chỉ chapter cuối.
+        private static readonly (string Id, int Part, int Number, string Title, string TitleEn, Color Tint, string[] Stages)[] ChapterTable =
+        {
+            ("ch0_1", 0, 1, "Tỉnh dậy ở Threat City", "Waking up in Threat City", new Color(0.30f, 0.45f, 0.35f), new[] { "st_1_story1", "st_1_1", "st_1_2" }),
+            ("ch0_2", 0, 2, "Kho mắm có khách lạ", "A stranger in the fish-sauce store", new Color(0.45f, 0.38f, 0.28f), new[] { "st_1_story2", "st_1_3", "st_1_4" }),
+            ("ch0_3", 0, 3, "Thủ lĩnh giáp xác", "The shell-armoured boss", new Color(0.42f, 0.28f, 0.30f), new[] { "st_1_5" }),
+        };
+
+        private static readonly string[] BossStageIds = { "st_1_5" };
+
+        private static readonly string[] StarterIds ={ "char_nem_chua", "char_cha_com", "char_dau_phu" };
 
         [MenuItem("Tools/BunDauPeo/Setup Project")]
         public static void Run()
@@ -365,7 +377,7 @@ namespace BunDauPeo.EditorTools
         private static void CreateCombatData()
         {
             EnsureFolder("Assets/_Project/Combat", "Data");
-            foreach (var folder in new[] { "Skills", "Enemies", "Stages" }) EnsureFolder(CombatData, folder);
+            foreach (var folder in new[] { "Skills", "Enemies", "Stages", "Chapters" }) EnsureFolder(CombatData, folder);
 
             var basic = AssetDatabase.LoadAssetAtPath<SkillDefinition>($"{SkillsFolder}/Skill_BasicStrike.asset");
             var enemySkills = EnemySkillTable.ToDictionary(row => row.File,
@@ -406,11 +418,42 @@ namespace BunDauPeo.EditorTools
 
             EnsureExpPotionRewards(stages);
 
-            var catalog = GetOrCreateAsset<StageCatalog>(StageCatalogPath, asset =>
-                Apply(asset, so => SetObjects(so.FindProperty("_items"), stages)));
+            // Cờ thủ lĩnh gán lại mỗi lần chạy (asset màn đã có không chạy lại init).
+            foreach (var stage in stages.Where(s => BossStageIds.Contains(s.Id)))
+                SetBool(stage, "_isBoss", true);
 
-            GetOrCreateAsset<CombatConfig>(CombatConfigPath, asset =>
+            var byId = stages.ToDictionary(s => s.Id);
+            var chapters = ChapterTable.Select(row =>
+                GetOrCreateAsset<ChapterDefinition>($"{CombatData}/Chapters/{row.Id}.asset", asset => Apply(asset, so =>
+                {
+                    so.FindProperty("_id").stringValue = row.Id;
+                    so.FindProperty("_part").intValue = row.Part;
+                    so.FindProperty("_number").intValue = row.Number;
+                    so.FindProperty("_title").stringValue = row.Title;
+                    so.FindProperty("_titleEn").stringValue = row.TitleEn;
+                    so.FindProperty("_mapTint").colorValue = row.Tint;
+                    SetObjects(so.FindProperty("_stages"), row.Stages.Select(id => (Object)byId[id]).ToArray());
+                }))).ToArray();
+
+            var chapterCatalog = GetOrCreateAsset<ChapterCatalog>(ChapterCatalogPath, asset =>
+                Apply(asset, so => SetObjects(so.FindProperty("_items"), chapters)));
+
+            // StageCatalog ghép từ chapter (một nơi duy nhất quyết thứ tự); asset đã có chỉ gán lại _items.
+            var flat = chapters.SelectMany(c => c.Stages).Select(s => (Object)s).ToArray();
+            var catalog = GetOrCreateAsset<StageCatalog>(StageCatalogPath, asset => { });
+            Apply(catalog, so => SetObjects(so.FindProperty("_items"), flat));
+            EditorUtility.SetDirty(catalog);
+
+            var config = GetOrCreateAsset<CombatConfig>(CombatConfigPath, asset =>
                 Apply(asset, so => so.FindProperty("_stages").objectReferenceValue = catalog));
+            // Chapter của config chỉ gán khi còn trống: không đè bản user đã đổi.
+            if (new SerializedObject(config).FindProperty("_chapters").objectReferenceValue == null)
+            {
+                Apply(config, so => so.FindProperty("_chapters").objectReferenceValue = chapterCatalog);
+                EditorUtility.SetDirty(config);
+            }
+
+            AssetDatabase.SaveAssets();
 
             MigrateStaminaRule();
         }
@@ -527,6 +570,16 @@ namespace BunDauPeo.EditorTools
         {
             MigrateInt(AssetDatabase.LoadAssetAtPath<CombatConfig>(CombatConfigPath), "_maxStamina", 60, 100);
             MigrateInt(AssetDatabase.LoadAssetAtPath<StageDefinition>($"{CombatData}/Stages/st_1_5.asset"), "_staminaCost", 15, 10);
+        }
+
+        private static void SetBool(Object asset, string field, bool value)
+        {
+            var so = new SerializedObject(asset);
+            var property = so.FindProperty(field);
+            if (property.boolValue == value) return;
+            property.boolValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
         }
 
         private static void MigrateInt(Object asset, string field, int oldValue, int newValue)

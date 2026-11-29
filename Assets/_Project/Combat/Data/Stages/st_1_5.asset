@@ -41,3 +41,4 @@ MonoBehaviour:
     Amount: 100
   - Type: 3
     Amount: 3
+  _isBoss: 1

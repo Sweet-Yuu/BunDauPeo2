@@ -46,13 +46,13 @@
 - Sửa: `Assets/_Project/Combat/Scripts/StageDefinition.cs` (thêm cuối `_isBoss` + `IsBoss`; `Validate`: `IsBoss` chỉ cho Battle), `CombatConfig.cs` (thêm cuối `_chapters` + `Chapters`, `MaxStagesPerChapter`; `CheckStages` + kiểm hợp chapter), `CombatService.cs` (thuộc tính `Chapters`)
 - Test: `Assets/_Project/Tests/ChapterDefinitionTests.cs`, `ChapterServiceTests.cs`, `CombatConfigTests` hoặc `CatalogTests.cs` (sửa), `StageDefinitionTests.cs` (+1)
 
-- [ ] **Step 1: Viết test đỏ** (~28 test, theo mục 9 spec):
+- [x] **Step 1: Viết test đỏ** (~28 test, theo mục 9 spec):
   1. `ChapterDefinitionTests`: `Validate_Valid_NoErrors`; `MissingId/Title/TitleEn_Error`; `EmptyStages_Error`; `NullStage_Error`; `NumberBelowOne_Error`; `NodePositionsWrongLength_Error`; `TwoBoss_Error`; `BossOnStory_Error`; `BossNotLastBattle_Error`; `BossFollowedByStory_Ok`; `StoryOnlyChapterWithBoss_Error`; `OverMaxStages_IsWarningNotError`.
   2. `CombatConfig`: `Chapters_UnionEqualsStageCatalog_Ok`; `Chapters_MissingStage/ExtraStage/WrongOrder/StageInTwoChapters_Error`; `Chapters_DuplicateId/DuplicatePartNumber_Error`; `Chapters_Null_VirtualSingleChapter` (không banner).
   3. `ChapterServiceTests`: `Status_Fresh_FirstAvailableRestLocked`; `Status_ClearLastStageOfChapter1_Chapter2Available`; `Status_AllCleared_Cleared`; `ClearedCount_CountsOnlyOwnStages`; `IndexOfStage_Unknown_MinusOne`; `DefaultIndex_ContainsNext`; `DefaultIndex_AllCleared_LastChapter`; `MaxReachableIndex_FirstLockedOrLast`; `AfterResetToDefaults_BackToFirstChapter`; `UnknownIdInClearedStages_DoesNotBreak`.
-- [ ] **Step 2: Chạy, xác nhận đỏ.**
-- [ ] **Step 3: Cài đặt** theo mục 4–5 spec. `ChapterService` đọc `StageProgressService.GetStatus` mỗi lần, không giữ bản sao. Chapter ảo khi `Chapters` null.
-- [ ] **Step 4: Chạy EditMode xanh** (toàn bộ, không chỉ test mới).
+- [x] **Step 2: Chạy, xác nhận đỏ.**
+- [x] **Step 3: Cài đặt** theo mục 4–5 spec. `ChapterService` đọc `StageProgressService.GetStatus` mỗi lần, không giữ bản sao. Chapter ảo khi `Chapters` null.
+- [x] **Step 4: Chạy EditMode xanh** (toàn bộ, không chỉ test mới).
 - [ ] **Step 5: Báo 🧭** kết quả và số test; không commit.
 
 ## Task 2: Seed 3 chapter trong `ProjectSetup` và chữ `UiText`
@@ -61,9 +61,9 @@
 - Sửa: `Assets/_Project/Editor/ProjectSetup.cs` (bảng chapter `ChapterTable` theo mục 8 spec; tạo `ChapterDefinition` asset vào `Combat/Data/Chapters/`; **ghép `StageCatalog` từ chapter**; gán `_chapters` của `CombatConfig`; đặt `_isBoss` cho `st_1_5`; tiêu đề Việt/Anh, màu nền khác nhau), bảng `UiText` (khu `chapter`)
 - Test: `Assets/_Project/Tests/ProjectSetupTests.cs`, `GameDataBuilderTests.cs`, `UiTextTests` (key thiếu/`{n}`)
 
-- [ ] **Step 1: Test đỏ:** `Seed_CreatesThreeChaptersWithBossLast`; `Seed_UnionEqualsExistingStageOrder` (thứ tự `st_1_*` không đổi); `Seed_GameDataEqualsBeforeChapters` (id, thứ tự, thưởng; không `IsBoss` trong `StageData`); `UiText` có đủ key `chapter.*` hai ngôn ngữ.
-- [ ] **Step 2: Cài đặt** (idempotent như `ProjectSetup` hiện có; `StageCatalog` ghép từ chapter, không gõ lại hai nơi).
-- [ ] **Step 3: Chạy `ProjectSetup` qua CLI** để dựng asset, **EditMode xanh toàn bộ**.
+- [x] **Step 1: Test đỏ:** `Seed_CreatesThreeChaptersWithBossLast`; `Seed_UnionEqualsExistingStageOrder` (thứ tự `st_1_*` không đổi); `Seed_GameDataEqualsBeforeChapters` (id, thứ tự, thưởng; không `IsBoss` trong `StageData`); `UiText` có đủ key `chapter.*` hai ngôn ngữ.
+- [x] **Step 2: Cài đặt** (idempotent như `ProjectSetup` hiện có; `StageCatalog` ghép từ chapter, không gõ lại hai nơi).
+- [x] **Step 3: Chạy `ProjectSetup` qua CLI** để dựng asset, **EditMode xanh toàn bộ**.
 - [ ] **Step 4: Báo 🧭**; dừng phiên 1.
 
 ## Task 3: Bản đồ: banner, mũi tên, nút thủ lĩnh, cuộn, về từ Trận (cần khoá Unity)
