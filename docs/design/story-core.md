@@ -48,6 +48,8 @@ Bản 31/12 **mở bằng Chương 1** (user chốt đánh số 2026-11-29; trư
 
 **Số nút mỗi chapter không cố định**: chapter càng dài thì càng nhiều nút (user chốt 2026-11-29). Kẻ Giật Dây để dành cho chương sau; kẻ ác hiện tại chỉ là một kẻ ác.
 
+**Bản tiểu thuyết nháp (ngôi thứ nhất) của 1-2 đến 1-6** do 🎨 viết 2026-11-29 ở thẻ 5 của Google Doc "Cốt truyện chung"; **user chưa chốt chapter nào**, nên chưa làm spec hay code.
+
 Chi tiết và câu hỏi mở: thẻ 4 "Chương 1 - khung 6 chapter (Claude)" của Google Doc. Tên Minh Nguyệt, Xích Giáp, Kẻ Giật Dây là **chỗ giữ**, user đổi được. **Hồi ức và hai nhánh kết là chương cuối cùng của cả game**; Chương 1 chỉ là chương đầu, viết dần. Mới có gợi ý của user: một vị khách bí ẩn (công chúa) đến quán nhờ ủy thác, Péo và Uyển Thanh dần bị cuốn vào vòng xoáy: sự thật, mưu đồ của các vương quốc khác, kẻ giật dây.
 
 - **Người dân thân mềm** (user chốt): vừa là NPC cốt truyện vừa có thể là nhân vật gacha mở khoá (cách mở khoá: TODO(user)).
