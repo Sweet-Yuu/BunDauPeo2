@@ -41,10 +41,10 @@ Bản 31/12 **mở bằng Chương 1** (user chốt đánh số 2026-11-29; trư
 |---|---|---|---|
 | 1-1 | Con bướm phát sáng | Mất trí nhớ, mở quán | **User đã viết** (thẻ 2; bản tiểu thuyết ở thẻ 3) |
 | 1-2 | Vị khách lo lắng | Đời thường, ủy thác | Một cô gái bình thường (thật ra là con gái Hoằng Nghị của Za Halo, **chưa lộ**) nhờ hội quán đi tìm em trai vào rừng chơi chưa về |
-| 1-3 | Dấu chân trong rừng | Lên đường, tấn công | Lần theo dấu, trận có đội hình; món đồ chơi sên gỗ; dấu chân càng lưỡi hái; tôm biến dị sợ mắm tôm (hài) |
+| 1-3 | Dấu chân trong rừng | Lên đường, tấn công | Lần theo dấu, trận có đội hình; món đồ chơi sên gỗ; vệt trơn nhớt của người thân mềm lẫn giữa dấu càng giáp xác; tôm biến dị sợ mắm tôm (hài) |
 | 1-4 | Vòng vây | Leo thang, tình báo | Bị bầy giáp xác vây; khách ăn mắm tôm nói nhiều (tình báo) chỉ ra hang ổ quanh đầm Nước Đỏ |
-| 1-5 | Xích Giáp, kẻ bắt cóc | Kẻ địch lộ mặt, trận cuối chapter | Một kẻ ác không chức vị; động cơ TODO(user); cứu em bé |
-| 1-6 | Quãng nghỉ | Tổng kết, chỉ truyện | Chị em đoàn tụ khiến Péo nhớ mảnh ký ức đầu (tiếng mẹ gọi ăn cơm); con bướm đậu ngoài cửa sổ |
+| 1-5 | Xích Giáp, kẻ phản bội | Kẻ địch lộ mặt, trận cuối chapter | Người **thân mềm** phản bội đồng loại, tay sai của nhóm giáp xác nhỏ muốn chiến tranh; bắt em bé **vì tiền** (em bé có địa vị); không chức vị; cứu em bé |
+| 1-6 | Quãng nghỉ | Tổng kết, chỉ truyện | Chị em đoàn tụ (**chỉ dùng ở chapter này**); Péo thấy một **hơi ấm** quen thuộc, chưa nhớ rõ là ai (mảnh ký ức đầu); con bướm đậu ngoài cửa sổ |
 
 **Số nút mỗi chapter không cố định**: chapter càng dài thì càng nhiều nút (user chốt 2026-11-29). Kẻ Giật Dây để dành cho chương sau; kẻ ác hiện tại chỉ là một kẻ ác.
 
@@ -77,6 +77,10 @@ Chi tiết và câu hỏi mở: thẻ 4 "Chương 1 - khung 6 chapter (Claude)" 
 - **Ngôi kể: ngôi thứ nhất**, vai là Péo ("tôi"), vì đây là hành trình của Péo; hội thoại của nhân vật khác cũng ở ngôi thứ nhất.
 - **Nhị Thái Sơ** (tân thần) và đứa "con của thần" biến mất là **cùng một người**, nhưng người đó **không thật sự là con của thần**; lai lịch viết ở các chương sau.
 - **Uyển Thanh** có màu sắc giống sên biển (ảnh phác thảo: [character-uyen-thanh-sketch.png](../../ReferenceImages/character-uyen-thanh-sketch.png)).
+- Công chúa Minh Nguyệt (tên tạm) là con gái **Hoằng Nghị**; Hoằng Nghị thuộc **Za Halo** (không phải Tik Tak). Cô là người bình thường lúc đầu, **lộ thân phận ở Chương 3**. Em trai tạm gọi Hạo Minh.
+- Kẻ ác Chương 1 (Xích Giáp, tên tạm): người **thân mềm** làm tay sai cho **một tổ chức giáp xác quy mô nhỏ nhưng nhiều kẻ máu mặt, cùng muốn chiến tranh**; chương này chỉ hé, danh tính để chương sau. Kẻ Giật Dây là chuyện chương sau.
+- Hai chi tiết hài (tôm biến dị sợ mắm tôm, khách ăn mắm tôm nói nhiều) giữ, miễn không lố.
+- **Tên nhân vật tô màu trong Google Doc** (thẻ 3 và thẻ 4) để user dễ đọc.
 - **Kình Tùng = Phá Thiên: giấu**, lộ thân phận ở các chương sau (bản tiểu thuyết không còn câu hé lộ).
 - Tên vương quốc (Za Halo, Tik Tak, Face Novel, Insta Tonne) **giữ nguyên**: game theo hướng **comedy**, không có ý dùng thương hiệu. 🎨 từng đề nghị đổi xa hơn, user không đổi.
 
