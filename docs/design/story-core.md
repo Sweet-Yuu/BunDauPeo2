@@ -2,7 +2,7 @@
 
 > **Đọc khi:** viết spec/lời thoại cốt truyện, đặt tên nhân vật hoặc màn, quyết hình ảnh ngụ ý trong game.
 > **Cập nhật khi:** user đổi cốt truyện. Chỉ **user** quyết nội dung. Bản đầy đủ do user viết ở Google Doc [Cốt truyện chung](https://docs.google.com/document/d/11xYNGNT-7Y0c_pZYfnsX7ocY4AjaBF3HpgQcx3hucFo/edit) (nguồn sự thật); file này là bản tóm tắt cho agent, **chép lại khi doc đổi**.
-> Trạng thái: user chốt khung 2026-11-26. **Chưa chia Chương 1** (Chương 0 mở đầu đã có khung chapter, mục dưới); chưa có spec hội thoại mới. Thay hướng cũ (Péo chủ quán, Hợp chất X, địch toàn tôm) của [spec Ch1 cũ](../superpowers/specs/2026-11-21-story-ch1-design.md).
+> Trạng thái: user chốt khung 2026-11-26. **Chưa chia các chương sau Chương 1** (Chương 1 mở đầu đã có khung chapter, mục dưới); chưa có spec hội thoại mới. Thay hướng cũ (Péo chủ quán, Hợp chất X, địch toàn tôm) của [spec Ch1 cũ](../superpowers/specs/2026-11-21-story-ch1-design.md).
 
 ## Nguyên tắc
 
@@ -29,9 +29,9 @@ Doc của user là **bản gốc đầy đủ** (có cảnh nặng). **Trong gam
 
 **Bốn vật làm mảnh ký ức:** sên biển (nhân vật đầu tiên của người chơi), bún đậu mắm tôm (quán; mỗi món mở khoá một mảnh), con bướm (hình lặp lại ở menu, sự kiện), xe đạp (mảnh cuối hoặc phần quà thành tựu). Mảnh ký ức là phần thưởng cốt truyện sau trận quan trọng (boss).
 
-## Chương 0 "Sự khởi đầu" (🧭 báo user chốt 2026-11-26; chờ user xác nhận ở kênh 🎨)
+## Chương 1 "Sự khởi đầu" (🧭 báo user chốt 2026-11-26; chờ user xác nhận ở kênh 🎨)
 
-Bản 31/12 **mở bằng Chương 0**, trước Chương 1 (hồi ức và hai nhánh kết).
+Bản 31/12 **mở bằng Chương 1** (user chốt đánh số 2026-11-29; trước đây 🎨 gọi là Chương 0); hồi ức và hai nhánh kết nằm ở các chương sau.
 
 - **Nội dung:** người chơi tìm hiểu thế giới mới (Threat City), làm quen nhân vật đầu game (sên biển), hiểu lịch sử và vấn đề hiện tại: thế giới bị **sinh vật biển giáp xác** đánh hoang tàn.
 - **Mục tiêu và gameplay:** người chơi lập **quán bún đậu mắm tôm** làm chỗ **tình báo**, trinh sát vị trí kẻ địch để đánh bại chúng, giải cứu **người dân thân mềm** và bảo vật.
@@ -60,12 +60,21 @@ Bản 31/12 **mở bằng Chương 0**, trước Chương 1 (hồi ức và hai 
 - **Lịch sử:** 3000 năm trước thần **Thái Sơ** dựng thế giới (vỏ cứng + thân mềm) → hai chủng **giáp xác** và **thân mềm**; giáp xác tàn sát thân mềm, chiến tranh 1000 năm; con của thần thống nhất, hiệp ước (gia súc chủng nào thì chủng kia được ăn; cấm ăn thịt bán nhân, xã hội vẫn văn minh). 3 năm trước con của thần biến mất; giáp xác triệu hồi phép cổ xưa thao túng giáp xác không tuân lệnh, phát điên đánh thân mềm; sau 1 năm thân mềm thắng, giáp xác trốn vào rừng; thân mềm vào rừng săn giáp xác thú (quái) là canh bạc nguy hiểm.
 - **Năm vương quốc:** Threat City, Za Halo, Tik Tak, Face Novel (to nhất, nữ đế Phượng Nghi), Insta Tonne. **Năm người mạnh nhất:** Nhị Thái Sơ (tân thần), Huyễn Tôn (Threat City), Hoằng Nghị (Tik Tak), Phượng Nghi (Face Novel), **Phá Thiên** (không rõ lai lịch, ba năm trước một mình thắng 100 kẻ, tưởng đã chết; thật ra là Kình Tùng).
 - **Cuối mở đầu:** hội quán ế khách; Péo nấu bún đậu mắm tôm trả ơn; cả hai ngạc nhiên vì ngon; Kình Tùng đề nghị dựng quán ăn cho hội quán (nguồn của gameplay quán).
-- **Câu hỏi mở:** Péo bắt đầu ở Face Novel hay Threat City (doc cũ ghi Threat City)? Thẻ 2 gọi phần này là "Chương 1", docs game gọi "Chương 0": đánh số thế nào? Nhị Thái Sơ có phải con của thần biến mất không? Tên vương quốc nhái mạng xã hội gần thương hiệu thật: đổi xa hơn trước khi lên cửa hàng.
+- Các câu hỏi mở về nơi bắt đầu, đánh số chương, Nhị Thái Sơ, tên vương quốc đã được user chốt (mục "Quyết định của user ngày 2026-11-29").
+
+## Quyết định của user ngày 2026-11-29
+
+- Péo bắt đầu ở **Face Novel** (không phải Threat City). Phần mở đầu là **Chương 1**.
+- **Ngôi kể: ngôi thứ nhất**, vai là Péo ("tôi"), vì đây là hành trình của Péo; hội thoại của nhân vật khác cũng ở ngôi thứ nhất.
+- **Nhị Thái Sơ** (tân thần) và đứa "con của thần" biến mất là **cùng một người**, nhưng người đó **không thật sự là con của thần**; lai lịch viết ở các chương sau.
+- **Uyển Thanh** có màu sắc giống sên biển (ảnh phác thảo: [character-uyen-thanh-sketch.png](../../ReferenceImages/character-uyen-thanh-sketch.png)).
+- **Kình Tùng = Phá Thiên: giấu**, lộ thân phận ở các chương sau (bản tiểu thuyết không còn câu hé lộ).
+- Tên vương quốc (Za Halo, Tik Tak, Face Novel, Insta Tonne) **giữ nguyên**: game theo hướng **comedy**, không có ý dùng thương hiệu. 🎨 từng đề nghị đổi xa hơn, user không đổi.
 
 ## Còn mở (TODO(user))
 
 - Tên Hán-Việt của Péo (theo tính cách thấu tình đạt lý) và nét ngoại hình thành biệt danh "Péo" (mũm mĩm).
-- Chia Chương 1 (hồi ức) thành chapter; số node mỗi chapter; chương nào là "chương cuối".
+- Chia các chương sau (hồi ức) thành chapter; số node mỗi chapter; chương nào là "chương cuối".
 - Boss và nhân vật gacha ở thế giới mới; phe địch đã nghiêng về sinh vật biển giáp xác (Chương 0), cần user chốt loại và tên; tên phần quà thành tựu của hai nhánh.
 - **Hoa khôi: hold** (có cốt truyện riêng nối tiếp sau, chưa dùng ở đây).
 - Tên Zola, Y, TikTak đổi đủ xa thương hiệu thật.
