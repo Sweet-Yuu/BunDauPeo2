@@ -22,6 +22,8 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 - **Hệ thống cấp nhân vật và trang bị** (user, 2026-11-21, ảnh `character-upgrade-*.jpg`): nâng Lv bằng EXP, kỹ năng, nâng nhanh bằng trang bị lắp sẵn. Chưa có spec; Nhiệm vụ "Nâng lv" khoá "Sắp có" tới khi làm.
 - **Google ID token riêng, Unity Player Accounts, Facebook** (🎨, user 2026-11-21): thêm cách đăng nhập khác; user chọn dùng chung một nút Google (qua Play Games) cho đợt 3. Google ID token cần plugin bên thứ ba. Sau 31/12.
 - **Vẽ lại quán theo tilemap** (user, 2026-11-21, ảnh `restaurant-layout-target-en.png`): cất hình quán hiện tại vào `old`, vẽ lại theo cách tile map để dễ thay ảnh, hạn chế số hình. Ngoài luồng Online, chờ 👑 CEO chia luồng.
+- **Mở khoá nhân vật người dân thân mềm theo chapter** (🎨 đề xuất, user chốt để ngoài 2026-11-26). Ngoài [spec Nhiều chương](../superpowers/specs/2026-11-26-multi-chapter-design.md). Tặng thẳng khi clear chapter cần lệnh server mới (chạm luật server/dữ liệu có giá trị); thưởng mảnh nhân vật ở màn thủ lĩnh dùng được đường thưởng có sẵn. `TODO(user)`: chọn cách khi spec Cốt truyện chốt người dân nào là nhân vật gacha.
+
 - **Thông báo tin từ server** (🎨, user đồng ý 2026-11-09). Bỏ khỏi bản 31/12 (user chốt 2026-11-13), vẫn để sau.
 - **Hội (Clan)** (🎨, user đồng ý 2026-11-09). Sau 31/12 (user chốt 2026-11-13); nút tròn chưa dựng.
 - **Xếp hạng, PvP** (user, 2026-11-13): sau 31/12.

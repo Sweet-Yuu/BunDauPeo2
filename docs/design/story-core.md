@@ -1,0 +1,69 @@
+# Cốt truyện gốc (Péo)
+
+> **Đọc khi:** viết spec/lời thoại cốt truyện, đặt tên nhân vật hoặc màn, quyết hình ảnh ngụ ý trong game.
+> **Cập nhật khi:** user đổi cốt truyện. Chỉ **user** quyết nội dung. Bản đầy đủ do user viết ở Google Doc [Cốt truyện chung](https://docs.google.com/document/d/11xYNGNT-7Y0c_pZYfnsX7ocY4AjaBF3HpgQcx3hucFo/edit) (nguồn sự thật); file này là bản tóm tắt cho agent, **chép lại khi doc đổi**.
+> Trạng thái: user chốt khung 2026-11-26. **Chưa chia Chương 1** (Chương 0 mở đầu đã có khung chapter, mục dưới); chưa có spec hội thoại mới. Thay hướng cũ (Péo chủ quán, Hợp chất X, địch toàn tôm) của [spec Ch1 cũ](../superpowers/specs/2026-11-21-story-ch1-design.md).
+
+## Nguyên tắc
+
+Doc của user là **bản gốc đầy đủ** (có cảnh nặng). **Trong game chỉ ngụ ý** bằng hình ảnh, âm thanh, lời thoại ngắn: không bạo lực trực tiếp, không cảnh trẻ em bị hại. Lý do: xếp hạng nội dung (IARC), chính sách CH Play, bản mô tả cửa hàng hiện ghi bạo lực mức nhẹ ([release/drafts.md](../release/drafts.md)).
+
+## Tóm tắt (user chốt 2026-11-26)
+
+- **Thế giới gốc (hồi ức):** Péo sinh 2005, lớn lên cùng mẹ (cha đang ở tù). Mẹ vất vả, bữa ăn thịnh soạn nhất là bún đậu mắm tôm; cậu thích sinh vật biển thân mềm, mẹ tặng một con sên biển. 2015 cha về, bạo lực. 2017 cha bỏ mặc Péo đi lạc (theo con bướm), mẹ xô xát và đẩy cha ngã, cha mất (tai nạn không cố ý), mẹ đi tù. 2017-2020 Péo bị gọi là con kẻ giết người, mũm mĩm, rụt rè, bị cô lập và bắt nạt; một hoa khôi đứng ra bảo vệ. 2021, sinh nhật, mẹ ra tù tặng xe đạp; bọn bắt nạt cắt phanh, lấy món quà, dụ cậu lao xuống dốc ra biển. Cậu ngất, mất trí nhớ, **chuyển sinh**; cơ thể nằm viện hôn mê, mẹ chăm.
+- **Thế giới chuyển sinh (gameplay):** **Threat City** (cùng các vùng nhái mạng xã hội: Zola, Y, TikTak, tên sẽ đổi đủ xa thương hiệu thật). Péo mất ký ức, nhặt lại từng mảnh. Vẫn là quán bún đậu, đội nhân vật, đánh theo lượt.
+- **Kết (người chơi chọn một lần ở cảnh cuối):** nhịp tim ở thế giới gốc đập lại. **Cả hai nhánh** Péo tỉnh dậy từ biệt mẹ rồi rời đi; chỉ khác **lời thoại** và **phần quà thành tựu độc nhất**.
+  - Tha thứ = buông bỏ quá khứ, không còn vướng bận.
+  - Căm thù = luôn giữ ngọn lửa hận thù với những kẻ đã đẩy mình xuống.
+
+## Cách ngụ ý trong game
+
+| Giai đoạn | Trong game |
+|---|---|
+| 2005-2014 tuổi thơ | Cho thấy trực tiếp: bữa bún đậu mắm tôm, sên biển |
+| 2015-2016 cha về | Ngụ ý: tiếng ồn sau cửa, đồ vỡ, ánh mắt mẹ. Không tả đánh đập |
+| 2017 tai nạn | Ngụ ý: con bướm, đêm mẹ đi tìm con, lời kể. Chỉ cho thấy kết quả (nhà vắng, mẹ bị đưa đi). Không cảnh đẩy ngã |
+| 2017-2020 bắt nạt | Ngụ ý: tiếng cười, ghế trống, đồ bị giấu. Không đánh đập, không tụt đồ, không đổ nước trực diện |
+| 2021 xe đạp | Ngụ ý: xe mới, món quà bị lấy, con dốc, tiếng sóng, màn hình tối. Không tả cắt phanh chi tiết |
+| Bệnh viện | Tiếng máy, nhịp tim, tóc dài; mẹ ngồi cạnh |
+
+**Bốn vật làm mảnh ký ức:** sên biển (nhân vật đầu tiên của người chơi), bún đậu mắm tôm (quán; mỗi món mở khoá một mảnh), con bướm (hình lặp lại ở menu, sự kiện), xe đạp (mảnh cuối hoặc phần quà thành tựu). Mảnh ký ức là phần thưởng cốt truyện sau trận quan trọng (boss).
+
+## Chương 0 "Sự khởi đầu" (🧭 báo user chốt 2026-11-26; chờ user xác nhận ở kênh 🎨)
+
+Bản 31/12 **mở bằng Chương 0**, trước Chương 1 (hồi ức và hai nhánh kết).
+
+- **Nội dung:** người chơi tìm hiểu thế giới mới (Threat City), làm quen nhân vật đầu game (sên biển), hiểu lịch sử và vấn đề hiện tại: thế giới bị **sinh vật biển giáp xác** đánh hoang tàn.
+- **Mục tiêu và gameplay:** người chơi lập **quán bún đậu mắm tôm** làm chỗ **tình báo**, trinh sát vị trí kẻ địch để đánh bại chúng, giải cứu **người dân thân mềm** và bảo vật.
+- **Cấu trúc Chương 0 (user chốt 2026-11-26, tham khảo nhịp kể Main Story Princess Connect Re:Dive chương 1; chỉ lấy cấu trúc, không lấy nhân vật hay tình tiết):** mỗi **nhịp** là một **chapter riêng có tiêu đề riêng và map riêng** (nhiều map hơn thay vì một map dài). Tên chapter dưới đây là **nháp của 🎨, user sửa**:
+
+| Chapter | Tiêu đề nháp | Nhịp | Nội dung |
+|---|---|---|---|
+| 0-1 | Tỉnh dậy ở Threat City | Mất trí nhớ, hết tiền, đi làm | Péo tỉnh dậy, con **sên biển** dẫn đường (đã chốt); lang thang; hết tiền nên mở quán bún đậu mắm tôm (dạy cơ chế quán) |
+| 0-2 | Kho mắm có khách lạ | Ủy thác đầu, bí ẩn nhỏ | Một **người dân thân mềm** trốn trong kho nguyên liệu, kể về giáp xác; nguồn tình báo đầu tiên của quán |
+| 0-3 | Tiếng giáp xác lạo xạo | Tấn công | Giáp xác tập kích quán, trận đầu tiên (dạy đánh theo lượt) |
+| 0-4 | Vòng vây | Leo thang | Bị bao vây; trinh sát mở ra vị trí kẻ địch |
+| 0-5 | Thủ lĩnh giáp xác | Kẻ địch lộ mặt | **Kết chương bằng một trận thủ lĩnh** (user chốt) |
+| 0-6 | Quãng nghỉ | Tổng kết | Sau trận thủ lĩnh mới tới đây: tóm tắt, nhắc lịch sử, mở hướng sang Chương 1 (hồi ức). Chỉ truyện, không trận |
+
+- **Người dân thân mềm** (user chốt): vừa là NPC cốt truyện vừa có thể là nhân vật gacha mở khoá (cách mở khoá: TODO(user)).
+- **Ghi chú của 🎨 (gợi ý, chưa quyết):**
+  - Phe địch giáp xác (tôm, cua...) khớp với phe địch toàn tôm trong roadmap cũ; người dân thân mềm khớp với sên biển là nhân vật đầu tiên. Có thể giữ đổi quái sang tôm/giáp xác cho Chương 0.
+  - Quán làm tình báo là cơ chế mới (trinh sát) trên nền quán hiện có: cần spec riêng để biết khách/nhân viên tạo ra thông tin gì và nó mở màn đánh ra sao.
+  - **Nhiều chapter = Combat phải hỗ trợ nhiều chương.** Đã có spec riêng (user chốt 2026-11-26): [spec Nhiều chương](../superpowers/specs/2026-11-26-multi-chapter-design.md). Bản bắt buộc 31/12 là **2–3 chapter**; chia nội dung từng chapter vẫn thuộc spec Cốt truyện, sửa bảng chapter trong `ProjectSetup` (mục 8 của spec đó), không sửa code. Bản đồ gộp: không có màn danh sách chapter, đổi chapter bằng banner ◀ ▶ ở góc trái dưới.
+  - Cách Péo chuyển sinh: 🧭 đã mở thẻ 🎨 "Thế giới chuyển sinh" để user mô tả; chờ kết quả.
+  - Chương 0 vẫn dùng hệ thống hội thoại của spec cũ (mục 3–6).
+
+## Còn mở (TODO(user))
+
+- Tên Hán-Việt của Péo (theo tính cách thấu tình đạt lý) và nét ngoại hình thành biệt danh "Péo" (mũm mĩm).
+- Chia Chương 1 (hồi ức) thành chapter; số node mỗi chapter; chương nào là "chương cuối".
+- Boss và nhân vật gacha ở thế giới mới; phe địch đã nghiêng về sinh vật biển giáp xác (Chương 0), cần user chốt loại và tên; tên phần quà thành tựu của hai nhánh.
+- **Hoa khôi: hold** (có cốt truyện riêng nối tiếp sau, chưa dùng ở đây).
+- Tên Zola, Y, TikTak đổi đủ xa thương hiệu thật.
+- [vision.md](../vision/vision.md) dòng Cốt truyện Chương 1 đã cập nhật khớp file này (user duyệt 2026-11-26).
+
+## Ảnh hưởng tới kỹ thuật (chưa làm, chờ khung chương)
+
+- Lựa chọn nhánh cuối là dữ liệu người chơi: lưu ở `PlayerSave` (D-005), không qua server nếu phần quà không phải Gem. Phần quà thành tựu có thể đi qua hệ thống Nhiệm vụ/Hộp quà có sẵn.
+- Hệ thống hội thoại (ScriptableObject, màn hội thoại, Log/Auto, ô Cốt truyện) trong [spec Ch1 cũ](../superpowers/specs/2026-11-21-story-ch1-design.md) mục 3–6 vẫn dùng được.
