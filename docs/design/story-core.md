@@ -35,16 +35,18 @@ Bản 31/12 **mở bằng Chương 1** (user chốt đánh số 2026-11-29; trư
 
 - **Nội dung:** người chơi tìm hiểu thế giới mới (Threat City), làm quen nhân vật đầu game (sên biển), hiểu lịch sử và vấn đề hiện tại: thế giới bị **sinh vật biển giáp xác** đánh hoang tàn.
 - **Mục tiêu và gameplay:** người chơi lập **quán bún đậu mắm tôm** làm chỗ **tình báo**, trinh sát vị trí kẻ địch để đánh bại chúng, giải cứu **người dân thân mềm** và bảo vật.
-- **Cấu trúc Chương 0 (user chốt 2026-11-26, tham khảo nhịp kể Main Story Princess Connect Re:Dive chương 1; chỉ lấy cấu trúc, không lấy nhân vật hay tình tiết):** mỗi **nhịp** là một **chapter riêng có tiêu đề riêng và map riêng** (nhiều map hơn thay vì một map dài). Tên chapter dưới đây là **nháp của 🎨, user sửa**:
+- **Cấu trúc Chương 1 (user chốt 2026-11-26, tham khảo nhịp kể Main Story Princess Connect Re:Dive chương 1; chỉ lấy cấu trúc, không lấy nhân vật hay tình tiết):** mỗi **nhịp** là một **chapter riêng có tiêu đề riêng và map riêng** (nhiều map hơn thay vì một map dài). Tên chapter dưới đây là **nháp của 🎨, user sửa**:
 
-| Chapter | Tiêu đề nháp | Nhịp | Nội dung |
+| Chapter | Tiêu đề nháp | Nhịp (mượn cấu trúc Main Story Princess Connect) | Nội dung nháp |
 |---|---|---|---|
-| 0-1 | Tỉnh dậy ở Threat City | Mất trí nhớ, hết tiền, đi làm | Péo tỉnh dậy, con **sên biển** dẫn đường (đã chốt); lang thang; hết tiền nên mở quán bún đậu mắm tôm (dạy cơ chế quán) |
-| 0-2 | Kho mắm có khách lạ | Ủy thác đầu, bí ẩn nhỏ | Một **người dân thân mềm** trốn trong kho nguyên liệu, kể về giáp xác; nguồn tình báo đầu tiên của quán |
-| 0-3 | Tiếng giáp xác lạo xạo | Tấn công | Giáp xác tập kích quán, trận đầu tiên (dạy đánh theo lượt) |
-| 0-4 | Vòng vây | Leo thang | Bị bao vây; trinh sát mở ra vị trí kẻ địch |
-| 0-5 | Thủ lĩnh giáp xác | Kẻ địch lộ mặt | **Kết chương bằng một trận thủ lĩnh** (user chốt) |
-| 0-6 | Quãng nghỉ | Tổng kết | Sau trận thủ lĩnh mới tới đây: tóm tắt, nhắc lịch sử, mở hướng sang Chương 1 (hồi ức). Chỉ truyện, không trận |
+| 1-1 | Con bướm phát sáng | Mất trí nhớ, mở quán | **User đã viết** (thẻ 2; bản tiểu thuyết ở thẻ 3): Péo tỉnh dậy ở Face Novel, gặp Uyển Thanh và Kình Tùng, hiểu lịch sử, nhận lời mở quán |
+| 1-2 | Vị khách che mặt | Đời thường, ủy thác | Quán vắng vì mùi mắm tôm; khách trùm kín (công chúa) trả bằng đồng vàng có dấu lạ, nhờ ủy thác hộ tống |
+| 1-3 | Mùi mắm tôm giữa rừng | Lên đường, tấn công | Giáp xác thú đánh có đội hình; công chúa Minh Nguyệt lộ mặt: nữ đế Phượng Nghi ngủ không tỉnh; tôm biến dị sợ mắm tôm (hài) |
+| 1-4 | Vòng vây | Leo thang, tình báo | Nhiều toán mặt nạ của các vương quốc săn nửa chiếc ấn; khách ăn mắm tôm xong nói nhiều (cơ chế tình báo của quán) |
+| 1-5 | Xích Giáp, thủ lĩnh giáp xác | Kẻ địch lộ mặt, **trận thủ lĩnh** (user chốt) | Dấu hiệu trên mai giống đồng vàng 1-2; "người ngài cần đứng sau lưng cô ta" |
+| 1-6 | Quãng nghỉ | Tổng kết, chỉ truyện | Minh Nguyệt ở lại hội quán; mảnh ký ức đầu tiên; con bướm đậu ngoài cửa sổ |
+
+Chi tiết và câu hỏi mở: thẻ 4 "Chương 1 - khung 6 chapter (Claude)" của Google Doc. Tên Minh Nguyệt, Xích Giáp, Kẻ Giật Dây là **chỗ giữ**, user đổi được. **Hồi ức và hai nhánh kết là chương cuối cùng của cả game**; Chương 1 chỉ là chương đầu, viết dần. Mới có gợi ý của user: một vị khách bí ẩn (công chúa) đến quán nhờ ủy thác, Péo và Uyển Thanh dần bị cuốn vào vòng xoáy: sự thật, mưu đồ của các vương quốc khác, kẻ giật dây.
 
 - **Người dân thân mềm** (user chốt): vừa là NPC cốt truyện vừa có thể là nhân vật gacha mở khoá (cách mở khoá: TODO(user)).
 - **Ghi chú của 🎨 (gợi ý, chưa quyết):**
@@ -52,7 +54,7 @@ Bản 31/12 **mở bằng Chương 1** (user chốt đánh số 2026-11-29; trư
   - Quán làm tình báo là cơ chế mới (trinh sát) trên nền quán hiện có: cần spec riêng để biết khách/nhân viên tạo ra thông tin gì và nó mở màn đánh ra sao.
   - **Nhiều chapter = Combat phải hỗ trợ nhiều chương** (hiện luật "1 chương, 7 nút", [game-design](game-design.md#màn-chơi) ghi "chưa làm nhiều chương"): cần màn chọn chapter, mỗi chapter một map, tiến độ mở theo chapter. Việc này nằm ngoài spec cốt truyện, ảnh hưởng tiến độ 31/12; 🧭 báo CEO.
   - Cách Péo chuyển sinh: 🧭 đã mở thẻ 🎨 "Thế giới chuyển sinh" để user mô tả; chờ kết quả.
-  - Chương 0 vẫn dùng hệ thống hội thoại của spec cũ (mục 3–6).
+  - Chương 1 vẫn dùng hệ thống hội thoại của spec cũ (mục 3–6).
 
 ## Thế giới chuyển sinh và mở đầu (user viết ở thẻ 2 của Google Doc, 2026-11-29; bản tiểu thuyết của 🎨 ở thẻ 3)
 
