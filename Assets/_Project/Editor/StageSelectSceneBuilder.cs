@@ -25,6 +25,8 @@ namespace BunDauPeo.EditorTools
 
         private static readonly Vector2 Center = new(0.5f, 0.5f);
         private static readonly Vector2 TopLeft = new(0, 1);
+        private static readonly Vector2 BottomLeft = new(0, 0);
+        private static readonly Vector2 BottomRight = new(1, 0);
 
         private static readonly Color MainTileColor = new(0.15f, 0.52f, 0.55f);
 
@@ -106,15 +108,28 @@ namespace BunDauPeo.EditorTools
             Stretch(canvas);
             AddImage(canvas, null, Background, raycast: true);
 
-            // Quay lại (về Chọn chế độ) chiếm góc trên-trái; tiêu đề chương nằm bên phải nút.
-            var back = BackButton("BackButton", canvas, sprite, font);
-            var chapter = NewLabel("ChapterText", canvas, font, "combat.chapter_1", 56, TextAnchor.MiddleLeft, Gold);
-            chapter.fontStyle = FontStyle.Bold;
-            Place(chapter.rectTransform, TopLeft, TopLeft, new Vector2(260, -30), new Vector2(500, 70));
+            // Nền map (màu = MapTint của chapter) rồi vùng cuộn ngang; cả hai nằm dưới mọi nút và banner.
+            var mapBackground = NewRect("MapBackground_PH", canvas);
+            Stretch(mapBackground);
+            var mapImage = AddImage(mapBackground, null, Background, raycast: false);
+            var scrollRect = NewRect("MapScroll_PH", canvas);
+            Stretch(scrollRect);
+            AddImage(scrollRect, null, new Color(0f, 0f, 0f, 0.004f), raycast: true).canvasRenderer.cullTransparentMesh = false; // mesh trong suốt bị cull thì không nhận vuốt
+            scrollRect.gameObject.AddComponent<RectMask2D>();
 
-            // Gốc của nút, đoạn nối và dấu NEXT; mẫu tắt sẵn, view nhân bản lúc chạy.
-            var map = NewRect("Map", canvas);
-            Stretch(map);
+            // Gốc của nút, đoạn nối và dấu NEXT (nội dung của vùng cuộn, rộng 1920 trở lên); mẫu tắt sẵn, view nhân bản lúc chạy.
+            var map = NewRect("Map", scrollRect);
+            Place(map, Center, Center, Vector2.zero, new Vector2(1920, 1080));
+            var scroll = scrollRect.gameObject.AddComponent<ScrollRect>();
+            scroll.content = map;
+            scroll.horizontal = true;
+            scroll.vertical = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = ScrollSensitivity;
+            scroll.enabled = false;
+
+            // Quay lại (về Chọn chế độ) chiếm góc trên-trái; tên chapter nằm ở banner góc trái dưới.
+            var back = BackButton("BackButton", canvas, sprite, font);
             var linkRect = NewRect("LinkTemplate", map);
             Place(linkRect, Center, Center, Vector2.zero, new Vector2(100, 14));
             var link = AddImage(linkRect, null, LockedColor, raycast: false);
@@ -123,8 +138,11 @@ namespace BunDauPeo.EditorTools
             node.gameObject.SetActive(false);
             var next = BuildNextMarker(map, font);
 
+            var banner = BuildBanner(canvas, sprite, font, out var prev, out var next2, out var chapterLabel, out var chapterTitle, out var chapterProgress);
+            var lockedPanel = BuildLockedPanel(canvas, sprite, font, out var lockedText);
+
             var hint = NewText("HintText", canvas, font, "", 44, TextAnchor.MiddleCenter, Warning);
-            Place(hint.rectTransform, Center, Center, new Vector2(0, -370), new Vector2(1000, 70));
+            Place(hint.rectTransform, Center, Center, new Vector2(0, -320), new Vector2(1000, 70));
             hint.gameObject.SetActive(false);
             var invalid = NewText("InvalidText", canvas, font, "", 56, TextAnchor.MiddleCenter, Warning);
             Place(invalid.rectTransform, Center, Center, Vector2.zero, new Vector2(1000, 100));
@@ -148,10 +166,68 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_info").objectReferenceValue = info;
             so.FindProperty("_story").objectReferenceValue = story;
             so.FindProperty("_team").objectReferenceValue = team;
+            so.FindProperty("_banner").objectReferenceValue = banner.gameObject;
+            so.FindProperty("_chapterPrev").objectReferenceValue = prev;
+            so.FindProperty("_chapterNext").objectReferenceValue = next2;
+            so.FindProperty("_chapterLabel").objectReferenceValue = chapterLabel;
+            so.FindProperty("_chapterTitle").objectReferenceValue = chapterTitle;
+            so.FindProperty("_chapterProgress").objectReferenceValue = chapterProgress;
+            so.FindProperty("_lockedPanel").objectReferenceValue = lockedPanel.gameObject;
+            so.FindProperty("_lockedText").objectReferenceValue = lockedText;
+            so.FindProperty("_scroll").objectReferenceValue = scroll;
+            so.FindProperty("_mapBackground").objectReferenceValue = mapImage;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             canvas.gameObject.SetActive(false);
             return canvas;
+        }
+
+        // Banner chapter góc trái dưới (spec nhiều chương 6.1): hai mũi tên vuông 88 hai đầu, giữa là nhãn nhỏ, tiêu đề, tiến độ.
+        // Bấm được vì nằm dưới các popup và không giao nút nào của Bản đồ (L-036: có test chạm thật).
+        private static RectTransform BuildBanner(RectTransform parent, Sprite sprite, Font font, out Button prev, out Button next, out Text label, out Text title, out Text progress)
+        {
+            var banner = NewRect("ChapterBanner_PH_620x120", parent);
+            Place(banner, BottomLeft, BottomLeft, new Vector2(24, HubNav.BarHeight + 24), new Vector2(620, 120)); // trên thanh dưới (L-036)
+            AddImage(banner, sprite, new Color(0.05f, 0.06f, 0.09f, 0.85f), raycast: true);
+            prev = ArrowButton("ChapterPrev_PH_88x88", banner, sprite, font, "<", new Vector2(16, 0), BottomLeft);
+            next = ArrowButton("ChapterNext_PH_88x88", banner, sprite, font, ">", new Vector2(-16, 0), BottomRight);
+            label = NewText("ChapterLabel_PH", banner, font, "", 26, TextAnchor.MiddleCenter, Gold);
+            Place(label.rectTransform, Center, Center, new Vector2(0, 38), new Vector2(400, 34));
+            title = NewText("ChapterTitle_PH", banner, font, "", 36, TextAnchor.MiddleCenter, Color.white);
+            title.fontStyle = FontStyle.Bold;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 20;
+            title.resizeTextMaxSize = 36;
+            Place(title.rectTransform, Center, Center, new Vector2(0, 2), new Vector2(400, 44));
+            progress = NewText("ChapterProgress_PH", banner, font, "", 24, TextAnchor.MiddleCenter, new Color(0.80f, 0.82f, 0.88f));
+            Place(progress.rectTransform, Center, Center, new Vector2(0, -34), new Vector2(400, 32));
+            return banner;
+        }
+
+        private static Button ArrowButton(string name, RectTransform parent, Sprite sprite, Font font, string glyph, Vector2 position, Vector2 anchor)
+        {
+            var rect = NewRect(name, parent);
+            Place(rect, new Vector2(anchor.x, 0.5f), new Vector2(anchor.x, 0.5f), position, new Vector2(88, 88));
+            var image = AddImage(rect, sprite, ButtonColor, raycast: true);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            var text = NewText("Glyph", rect, font, glyph, 56, TextAnchor.MiddleCenter, Color.white);
+            text.fontStyle = FontStyle.Bold;
+            text.raycastTarget = false;
+            Stretch(text.rectTransform);
+            return button;
+        }
+
+        // Ô giữa map khi chapter khoá: chỉ nói cần clear chapter nào, không lộ tên màn hay truyện.
+        private static RectTransform BuildLockedPanel(RectTransform parent, Sprite sprite, Font font, out Text text)
+        {
+            var panel = NewRect("ChapterLockedPanel_PH", parent);
+            Place(panel, Center, Center, new Vector2(0, 40), new Vector2(900, 240));
+            AddImage(panel, sprite, new Color(0.05f, 0.06f, 0.09f, 0.85f), raycast: false);
+            text = NewText("LockedText", panel, font, "", 44, TextAnchor.MiddleCenter, Gold);
+            Stretch(text.rectTransform, 24);
+            panel.gameObject.SetActive(false);
+            return panel;
         }
 
         // Nút tròn 120 px: nhãn giữa, ổ khoá ở đỉnh giữa khi khoá, dấu tích trong huy hiệu trắng góc trên phải khi đã clear.
@@ -163,6 +239,10 @@ namespace BunDauPeo.EditorTools
             body.type = Image.Type.Simple;
             var button = root.gameObject.AddComponent<Button>();
             button.targetGraphic = body;
+            var bossOutline = body.gameObject.AddComponent<Outline>();
+            bossOutline.effectColor = Gold;
+            bossOutline.effectDistance = new Vector2(8, 8);
+            bossOutline.enabled = false;
 
             var label = NewText("Label", root, font, "1-1", 28, TextAnchor.MiddleCenter, Color.white);
             label.fontStyle = FontStyle.Bold;
@@ -189,6 +269,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_lockIcon").objectReferenceValue = lockIcon.gameObject;
             so.FindProperty("_checkIcon").objectReferenceValue = check.gameObject;
             so.FindProperty("_button").objectReferenceValue = button;
+            so.FindProperty("_bossOutline").objectReferenceValue = bossOutline;
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }

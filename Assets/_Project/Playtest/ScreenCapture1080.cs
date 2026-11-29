@@ -10,11 +10,14 @@ namespace BunDauPeo.Playtest
     // Chụp màn đang Play ở đúng 1920×1080 (L-011): Game view thật có thể khác tỉ lệ và `capture game_view` luôn bóp thành 16:9.
     public static class ScreenCapture1080
     {
-        private const int Width = 1920;
-        private const int Height = 1080;
+        private const int DefaultWidth = 1920;
+        private const int DefaultHeight = 1080;
 
-        public static string Capture(string fileName = null, string directory = null)
+        // width/height khác mặc định để kiểm tỉ lệ 16:10, 4:3 (Canvas theo kích thước camera đích).
+        public static string Capture(string fileName = null, string directory = null, int width = DefaultWidth, int height = DefaultHeight)
         {
+            var Width = width;
+            var Height = height;
             if (!Application.isPlaying) return "ERROR: Chỉ chụp được khi đang Play.";
 
             // Ngoài repo (cạnh thư mục project) nên không sinh .meta và không bị commit.

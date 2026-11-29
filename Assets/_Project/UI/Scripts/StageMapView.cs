@@ -28,6 +28,17 @@ namespace BunDauPeo.UI
         [SerializeField] private StageInfoPopup _info;
         [SerializeField] private StoryPlaceholderPopup _story;
         [SerializeField] private TeamSelectPopup _team;
+        // Nhiều chương (spec 6.1): banner chapter góc trái dưới, hai mũi tên, ô khoá, vùng cuộn ngang quanh _nodesRoot, nền theo MapTint.
+        [SerializeField] private GameObject _banner;
+        [SerializeField] private Button _chapterPrev;
+        [SerializeField] private Button _chapterNext;
+        [SerializeField] private Text _chapterLabel;
+        [SerializeField] private Text _chapterTitle;
+        [SerializeField] private Text _chapterProgress;
+        [SerializeField] private GameObject _lockedPanel;
+        [SerializeField] private Text _lockedText;
+        [SerializeField] private ScrollRect _scroll;
+        [SerializeField] private Image _mapBackground;
 
         private readonly List<StageNodeView> _nodes = new();
         private readonly List<Image> _links = new();
@@ -40,13 +51,22 @@ namespace BunDauPeo.UI
         private bool _dirty = true;
         private float _hintLeft;
         private CanvasGroup _markerGroup;
+        private int _chapter;
+        private bool _resolveChapter = true;
+        private string _focusStageId;
 
         public bool IsOpen => _root != null && _root.activeSelf;
 
         public ResourceSlots Slots => ResourceSlots.Stamina;
 
-        public void Open()
+        public void Open() => Open(null);
+
+        // Mỗi lần mở tính lại chapter: theo màn vừa chơi (focusStageId) nếu có, không thì chapter chứa NEXT (spec 5).
+        public void Open(string focusStageId)
         {
+            _focusStageId = focusStageId;
+            _resolveChapter = true;
+            _dirty = true;
             if (_root != null) _root.SetActive(true);
         }
 
@@ -94,6 +114,8 @@ namespace BunDauPeo.UI
 
             _info.Challenge += OnChallenge;
             _backButton.onClick.AddListener(Close);
+            _chapterPrev.onClick.AddListener(OnPrev);
+            _chapterNext.onClick.AddListener(OnNext);
             if (_service != null) _service.Progress.Changed += MarkDirty;
             if (_wallet != null) _wallet.Changed += MarkDirty;
             _markerGroup = _nextMarker.GetComponent<CanvasGroup>();
@@ -106,6 +128,8 @@ namespace BunDauPeo.UI
             _ready = false;
             if (_info != null) _info.Challenge -= OnChallenge;
             if (_backButton != null) _backButton.onClick.RemoveListener(Close);
+            if (_chapterPrev != null) _chapterPrev.onClick.RemoveListener(OnPrev);
+            if (_chapterNext != null) _chapterNext.onClick.RemoveListener(OnNext);
             if (_service != null) _service.Progress.Changed -= MarkDirty;
             if (_wallet != null) _wallet.Changed -= MarkDirty;
         }
@@ -114,7 +138,9 @@ namespace BunDauPeo.UI
         {
             var ok = _root != null && _backButton != null && _nodesRoot != null
                      && _nodeTemplate != null && _linkTemplate != null && _nextMarker != null && _hintText != null && _invalidText != null
-                     && _info != null && _story != null && _team != null;
+                     && _info != null && _story != null && _team != null
+                     && _banner != null && _chapterPrev != null && _chapterNext != null && _chapterLabel != null && _chapterTitle != null
+                     && _chapterProgress != null && _lockedPanel != null && _lockedText != null && _scroll != null && _mapBackground != null;
             if (!ok) Debug.LogError($"{nameof(StageMapView)}: references are not assigned.", this);
             return ok;
         }
@@ -136,6 +162,7 @@ namespace BunDauPeo.UI
             }
 
             if (!_built) Build();
+            if (_resolveChapter) ResolveChapter();
             if (_dirty) Redraw();
 
             if (_hintLeft > 0f)
@@ -148,33 +175,58 @@ namespace BunDauPeo.UI
                 _markerGroup.alpha = 0.35f + 0.65f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f);
         }
 
-        // Một lần: liên kết trước, nút sau, để nút vẽ đè lên đoạn nối.
+        private void ResolveChapter()
+        {
+            _resolveChapter = false;
+            var chapters = _service.Chapters;
+            var focus = chapters.IndexOfStage(_focusStageId);
+            _chapter = focus >= 0 ? focus : chapters.DefaultIndex();
+            _focusStageId = null;
+            _dirty = true;
+        }
+
+        private void OnPrev()
+        {
+            if (_chapter > 0) SetChapter(_chapter - 1);
+        }
+
+        private void OnNext()
+        {
+            if (_chapter < _service.Chapters.MaxReachableIndex()) SetChapter(_chapter + 1);
+        }
+
+        private void SetChapter(int index)
+        {
+            _chapter = index;
+            _dirty = true;
+        }
+
+        // _nodesRoot neo giữa, rộng ContentWidth. Hàng nút căn giữa nội dung (màn 4:3 hẹp hơn 1920 vẫn thấy hết); đủ 7 nút thì trùng NodeCenter.
+        private static float ContentWidth(int stageCount) => Mathf.Max(1920f, NodeCenter(Mathf.Max(0, stageCount - 1)).x + 240f);
+
+        private static Vector2 Local(int index, int count) => new(240f * index - 120f * (count - 1), BattleLayout.ToAnchored(NodeCenter(index)).y);
+
+        // Một lần, theo chapter nhiều màn nhất: liên kết trước, nút sau, để nút vẽ đè lên đoạn nối. Đổi chapter chỉ bật/tắt và đặt lại vị trí (L-044).
         private void Build()
         {
             _built = true;
-            var items = _service.Config.Stages.Items;
-            for (var i = 0; i + 1 < items.Count; i++)
+            var chapters = _service.Chapters;
+            var max = 0;
+            for (var c = 0; c < chapters.Count; c++) max = Mathf.Max(max, chapters.Stages(c).Count);
+
+            for (var i = 0; i + 1 < max; i++)
             {
-                var a = BattleLayout.ToAnchored(NodeCenter(i));
-                var b = BattleLayout.ToAnchored(NodeCenter(i + 1));
                 var link = Instantiate(_linkTemplate, _nodesRoot);
                 link.name = $"Link{i}";
-                var rect = link.rectTransform;
-                rect.anchoredPosition = (a + b) / 2f;
-                rect.sizeDelta = new Vector2((b - a).magnitude, LinkThickness);
-                rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
-                link.gameObject.SetActive(true);
                 _links.Add(link);
             }
 
-            for (var i = 0; i < items.Count; i++)
+            for (var i = 0; i < max; i++)
             {
                 var node = Instantiate(_nodeTemplate, _nodesRoot);
                 node.name = $"Node{i}";
-                ((RectTransform)node.transform).anchoredPosition = BattleLayout.ToAnchored(NodeCenter(i));
                 var captured = node;
                 node.Button.onClick.AddListener(() => OnNodeClicked(captured));
-                node.gameObject.SetActive(true);
                 _nodes.Add(node);
             }
 
@@ -185,15 +237,74 @@ namespace BunDauPeo.UI
         private void Redraw()
         {
             _dirty = false;
-            var items = _service.Config.Stages.Items;
-            for (var i = 0; i < _nodes.Count; i++)
-                _nodes[i].Bind(items[i], _service.Progress.GetStatus(items[i].Id));
-            for (var i = 0; i < _links.Count; i++)
-                _links[i].color = _service.Progress.GetStatus(items[i].Id) == StageStatus.Cleared ? LinkDone : LinkIdle;
+            var chapters = _service.Chapters;
+            var progress = _service.Progress;
+            var items = chapters.Stages(_chapter);
+            var definition = chapters.Get(_chapter);
+            var locked = chapters.GetStatus(_chapter) == ChapterStatus.Locked;
+            var width = ContentWidth(items.Count);
 
-            var next = NextStageIndex(_service.Progress, _service.Config.Stages);
+            _banner.SetActive(definition != null);
+            _chapterPrev.interactable = _chapter > 0;
+            _chapterNext.interactable = _chapter < chapters.MaxReachableIndex();
+            if (definition != null)
+            {
+                _mapBackground.color = definition.MapTint;
+                _chapterLabel.text = UiText.Format("chapter.label", definition.Part, definition.Number);
+                _chapterTitle.text = locked ? UiText.Get("chapter.locked_title") : definition.Title;
+                _chapterProgress.text = locked ? "" : ProgressLine(chapters, _chapter, items);
+            }
+
+            _lockedPanel.SetActive(locked);
+            if (locked)
+            {
+                var previous = chapters.Get(_chapter - 1);
+                _lockedText.text = UiText.Format("chapter.locked_hint", previous == null ? "" : $"{previous.Part}-{previous.Number}");
+            }
+
+            _scroll.enabled = !locked && width > 1920f;
+            _nodesRoot.sizeDelta = new Vector2(width, _nodesRoot.sizeDelta.y);
+            var next = -1;
+            for (var i = 0; i < _nodes.Count; i++)
+            {
+                var show = !locked && i < items.Count;
+                _nodes[i].gameObject.SetActive(show);
+                if (!show) continue;
+                ((RectTransform)_nodes[i].transform).anchoredPosition = Local(i, items.Count);
+                var stageStatus = progress.GetStatus(items[i].Id);
+                _nodes[i].Bind(items[i], stageStatus);
+                if (next < 0 && stageStatus == StageStatus.Available) next = i;
+            }
+
+            for (var i = 0; i < _links.Count; i++)
+            {
+                var show = !locked && i + 1 < items.Count;
+                _links[i].gameObject.SetActive(show);
+                if (!show) continue;
+                var a = Local(i, items.Count);
+                var b = Local(i + 1, items.Count);
+                var rect = _links[i].rectTransform;
+                rect.anchoredPosition = (a + b) / 2f;
+                rect.sizeDelta = new Vector2((b - a).magnitude, LinkThickness);
+                rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
+                _links[i].color = progress.GetStatus(items[i].Id) == StageStatus.Cleared ? LinkDone : LinkIdle;
+            }
+
             _nextMarker.gameObject.SetActive(next >= 0);
-            if (next >= 0) _nextMarker.anchoredPosition = BattleLayout.ToAnchored(NodeCenter(next)) + new Vector2(0f, NodeSize / 2f + 50f);
+            if (next >= 0) _nextMarker.anchoredPosition = Local(next, items.Count) + new Vector2(0f, NodeSize / 2f + 50f);
+
+            // Chapter dài: cuộn tới NEXT; không có NEXT thì về đầu.
+            var scrollX = next < 0 ? 0f : Mathf.Clamp(NodeCenter(next).x - 960f, 0f, width - 1920f);
+            _nodesRoot.anchoredPosition = new Vector2((width - 1920f) / 2f - scrollX, 0f);
+            _scroll.StopMovement();
+        }
+
+        private static string ProgressLine(ChapterService chapters, int index, IReadOnlyList<StageDefinition> items)
+        {
+            var line = UiText.Format("chapter.progress", chapters.ClearedCount(index), items.Count);
+            foreach (var stage in items)
+                if (stage != null && stage.Kind == StageKind.Battle) return line;
+            return line + " · " + UiText.Get("chapter.story_only");
         }
 
         private void OnNodeClicked(StageNodeView node)

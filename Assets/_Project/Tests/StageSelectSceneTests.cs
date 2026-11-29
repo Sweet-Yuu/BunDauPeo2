@@ -220,8 +220,8 @@ namespace BunDauPeo.Tests
                 var backRect = (RectTransform)back.transform;
                 Assert.AreEqual(new Vector2(0, 1), backRect.anchorMin, "Back sits top-left");
                 Assert.GreaterOrEqual(RestaurantSceneTests.InReferenceCanvas(backRect).yMin, HubNav.BarHeight);
-                var chapter = LobbySceneTests.In<Text>(scene, LobbySceneTests.StageMapPanel).Single(t => t.name == "ChapterText");
-                Assert.IsFalse(RestaurantSceneTests.InReferenceCanvas(backRect).Overlaps(RestaurantSceneTests.InReferenceCanvas(chapter.rectTransform)), "Back overlaps the chapter title");
+                var banner = LobbySceneTests.In<Image>(scene, LobbySceneTests.StageMapPanel).Single(i => i.name == "ChapterBanner_PH_620x120");
+                Assert.IsFalse(RestaurantSceneTests.InReferenceCanvas(backRect).Overlaps(RestaurantSceneTests.InReferenceCanvas(banner.rectTransform)), "Back overlaps the chapter banner");
 
                 var view = RestaurantSceneTests.All<StageMapView>(scene).Single();
                 Assert.IsTrue(view is IHubPage);

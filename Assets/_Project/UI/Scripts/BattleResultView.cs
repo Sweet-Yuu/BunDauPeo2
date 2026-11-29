@@ -146,8 +146,9 @@ namespace BunDauPeo.UI
 
         private void ToMap()
         {
+            var stageId = _service?.Current?.Stage?.Id; // EndBattle xoá Current; Bản đồ mở đúng chapter của màn vừa chơi
             _service?.EndBattle();
-            HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true);
+            HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true, focusStageId: stageId);
             SceneManager.LoadScene(BattleView.RestaurantScene);
         }
 

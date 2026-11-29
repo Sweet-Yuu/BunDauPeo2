@@ -72,16 +72,16 @@
 - Sửa: `Assets/_Project/UI/Scripts/StageMapView.cs`, `StageNodeView.cs` (kiểu nút thủ lĩnh), `HubNav.cs` (`OpenOnNextLoad` thêm `focusStageId` tuỳ chọn), `BattleView.cs`, `BattleResultView.cs` (truyền id màn), builder dựng Bản đồ (tìm nơi dựng `StageMapView`; thêm `ChapterBanner`, `MapScroll`, `BossNode`, `ChapterLockedPanel`)
 - Test: `Assets/_Project/Tests/StageSelectSceneTests.cs` (sửa), `Tests/PlayMode/` (+2, mục 9 spec), `SmokeLoopTests` (sửa theo chapter đầu)
 
-- [ ] **Step 1: Test đỏ** (PlayMode, raycast thật): (a) mở Bản đồ → chapter 1, ◀ mờ, ▶ sang chapter 2 "???" + ô khoá, ▶ tiếp mờ, ◀ về; (b) thắng đủ màn chapter 1 → chapter 2 có nút; vào trận chapter 2 rồi về: Bản đồ ở chapter 2.
-- [ ] **Step 2: Cài đặt** theo mục 5–6 spec: pool nút/liên kết dựng một lần theo số màn lớn nhất, `_dirty` chỉ khi đổi chapter hoặc trạng thái, không cấp phát trong `Update`; chữ qua `UiText`; chapter đang xem chỉ trong view; Reset → nạp lại scene → chapter đầu.
-- [ ] **Step 3: Dựng lại scene qua builder, chạy EditMode + PlayMode xanh toàn bộ.**
-- [ ] **Step 4: Chụp Bản đồ ở 16:9, 16:10, 4:3** (mỗi ảnh: chapter mở, chapter khoá, nút thủ lĩnh), kiểm banner không che nút (L-036); ảnh lưu vào thư mục ghi chú chung của nhóm, báo 🧭 để user duyệt hình thật.
+- [x] **Step 1: Test đỏ** (PlayMode, raycast thật): (a) mở Bản đồ → chapter 1, ◀ mờ, ▶ sang chapter 2 "???" + ô khoá, ▶ tiếp mờ, ◀ về; (b) thắng đủ màn chapter 1 → chapter 2 có nút; vào trận chapter 2 rồi về: Bản đồ ở chapter 2.
+- [x] **Step 2: Cài đặt** theo mục 5–6 spec: pool nút/liên kết dựng một lần theo số màn lớn nhất, `_dirty` chỉ khi đổi chapter hoặc trạng thái, không cấp phát trong `Update`; chữ qua `UiText`; chapter đang xem chỉ trong view; Reset → nạp lại scene → chapter đầu.
+- [x] **Step 3: Dựng lại scene qua builder, chạy EditMode + PlayMode xanh toàn bộ.**
+- [x] **Step 4: Chụp Bản đồ ở 16:9, 16:10, 4:3** (mỗi ảnh: chapter mở, chapter khoá, nút thủ lĩnh), kiểm banner không che nút (L-036); ảnh lưu vào thư mục ghi chú chung của nhóm, báo 🧭 để user duyệt hình thật.
 - [ ] **Step 5: Báo 🧭.**
 
 ## Task 4: Docs, kiểm cuối, playtest
 
-- [ ] **Step 1:** sửa các docs ở mục 13 spec: `game-design.md` (Màn chơi), `screen-flow.md` (Bản đồ gộp + banner), `roadmap.md` (chuyển Đã xong), `docs/project/structure.md`, lesson nếu có. Không còn tham chiếu "chưa làm nhiều chương".
-- [ ] **Step 2:** chạy toàn bộ EditMode + PlayMode, ghi số test vào báo cáo; kiểm `git status` chỉ có file thuộc kế hoạch này.
+- [x] **Step 1:** sửa các docs ở mục 13 spec: `game-design.md` (Màn chơi), `screen-flow.md` (Bản đồ gộp + banner), `roadmap.md` (chuyển Đã xong), `docs/project/structure.md`, lesson nếu có. Không còn tham chiếu "chưa làm nhiều chương".
+- [x] **Step 2:** chạy toàn bộ EditMode + PlayMode, ghi số test vào báo cáo; kiểm `git status` chỉ có file thuộc kế hoạch này.
 - [ ] **Step 3:** **Dừng cho user playtest** theo mục 11 spec (Editor Local, rồi một lần UGS `development`).
 - [ ] **Step 4:** "Báo cáo cuối kênh" ([brief.md](../../studio/brief.md)) cho 📋 và 🧭.
 
