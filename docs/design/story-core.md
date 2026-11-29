@@ -54,6 +54,14 @@ Bản 31/12 **mở bằng Chương 0**, trước Chương 1 (hồi ức và hai 
   - Cách Péo chuyển sinh: 🧭 đã mở thẻ 🎨 "Thế giới chuyển sinh" để user mô tả; chờ kết quả.
   - Chương 0 vẫn dùng hệ thống hội thoại của spec cũ (mục 3–6).
 
+## Thế giới chuyển sinh và mở đầu (user viết ở thẻ 2 của Google Doc, 2026-11-29; bản tiểu thuyết của 🎨 ở thẻ 3)
+
+- **Mở đầu:** màn hình đen, con bướm phát sáng, người chơi đuổi theo (video intro). Tỉnh dậy gặp **Uyển Thanh** (trông như sên biển: tóc trắng vệt sáng xanh lam), đưa về **hội quán** của **Kình Tùng** (chủ hội quán, hình dáng cây đại thụ nhưng giống sứa; thợ săn tiền thưởng đổi xác tôm biến dị lấy vàng). Kình Tùng nhận ra Péo không thuộc thế giới này, giấu kín, kể lịch sử.
+- **Lịch sử:** 3000 năm trước thần **Thái Sơ** dựng thế giới (vỏ cứng + thân mềm) → hai chủng **giáp xác** và **thân mềm**; giáp xác tàn sát thân mềm, chiến tranh 1000 năm; con của thần thống nhất, hiệp ước (gia súc chủng nào thì chủng kia được ăn; cấm ăn thịt bán nhân, xã hội vẫn văn minh). 3 năm trước con của thần biến mất; giáp xác triệu hồi phép cổ xưa thao túng giáp xác không tuân lệnh, phát điên đánh thân mềm; sau 1 năm thân mềm thắng, giáp xác trốn vào rừng; thân mềm vào rừng săn giáp xác thú (quái) là canh bạc nguy hiểm.
+- **Năm vương quốc:** Threat City, Za Halo, Tik Tak, Face Novel (to nhất, nữ đế Phượng Nghi), Insta Tonne. **Năm người mạnh nhất:** Nhị Thái Sơ (tân thần), Huyễn Tôn (Threat City), Hoằng Nghị (Tik Tak), Phượng Nghi (Face Novel), **Phá Thiên** (không rõ lai lịch, ba năm trước một mình thắng 100 kẻ, tưởng đã chết; thật ra là Kình Tùng).
+- **Cuối mở đầu:** hội quán ế khách; Péo nấu bún đậu mắm tôm trả ơn; cả hai ngạc nhiên vì ngon; Kình Tùng đề nghị dựng quán ăn cho hội quán (nguồn của gameplay quán).
+- **Câu hỏi mở:** Péo bắt đầu ở Face Novel hay Threat City (doc cũ ghi Threat City)? Thẻ 2 gọi phần này là "Chương 1", docs game gọi "Chương 0": đánh số thế nào? Nhị Thái Sơ có phải con của thần biến mất không? Tên vương quốc nhái mạng xã hội gần thương hiệu thật: đổi xa hơn trước khi lên cửa hàng.
+
 ## Còn mở (TODO(user))
 
 - Tên Hán-Việt của Péo (theo tính cách thấu tình đạt lý) và nét ngoại hình thành biệt danh "Péo" (mũm mĩm).
