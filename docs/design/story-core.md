@@ -37,14 +37,16 @@ Bản 31/12 **mở bằng Chương 1** (user chốt đánh số 2026-11-29; trư
 - **Mục tiêu và gameplay:** người chơi lập **quán bún đậu mắm tôm** làm chỗ **tình báo**, trinh sát vị trí kẻ địch để đánh bại chúng, giải cứu **người dân thân mềm** và bảo vật.
 - **Cấu trúc Chương 1 (user chốt 2026-11-26, tham khảo nhịp kể Main Story Princess Connect Re:Dive chương 1; chỉ lấy cấu trúc, không lấy nhân vật hay tình tiết):** mỗi **nhịp** là một **chapter riêng có tiêu đề riêng và map riêng** (nhiều map hơn thay vì một map dài). Tên chapter dưới đây là **nháp của 🎨, user sửa**:
 
-| Chapter | Tiêu đề nháp | Nhịp (mượn cấu trúc Main Story Princess Connect) | Nội dung nháp |
+| Chapter | Tiêu đề nháp | Nhịp (mượn cấu trúc Main Story Princess Connect) | Nội dung nháp 2 (theo ý user 2026-11-29) |
 |---|---|---|---|
-| 1-1 | Con bướm phát sáng | Mất trí nhớ, mở quán | **User đã viết** (thẻ 2; bản tiểu thuyết ở thẻ 3): Péo tỉnh dậy ở Face Novel, gặp Uyển Thanh và Kình Tùng, hiểu lịch sử, nhận lời mở quán |
-| 1-2 | Vị khách che mặt | Đời thường, ủy thác | Quán vắng vì mùi mắm tôm; khách trùm kín (công chúa) trả bằng đồng vàng có dấu lạ, nhờ ủy thác hộ tống |
-| 1-3 | Mùi mắm tôm giữa rừng | Lên đường, tấn công | Giáp xác thú đánh có đội hình; công chúa Minh Nguyệt lộ mặt: nữ đế Phượng Nghi ngủ không tỉnh; tôm biến dị sợ mắm tôm (hài) |
-| 1-4 | Vòng vây | Leo thang, tình báo | Nhiều toán mặt nạ của các vương quốc săn nửa chiếc ấn; khách ăn mắm tôm xong nói nhiều (cơ chế tình báo của quán) |
-| 1-5 | Xích Giáp, thủ lĩnh giáp xác | Kẻ địch lộ mặt, **trận thủ lĩnh** (user chốt) | Dấu hiệu trên mai giống đồng vàng 1-2; "người ngài cần đứng sau lưng cô ta" |
-| 1-6 | Quãng nghỉ | Tổng kết, chỉ truyện | Minh Nguyệt ở lại hội quán; mảnh ký ức đầu tiên; con bướm đậu ngoài cửa sổ |
+| 1-1 | Con bướm phát sáng | Mất trí nhớ, mở quán | **User đã viết** (thẻ 2; bản tiểu thuyết ở thẻ 3) |
+| 1-2 | Vị khách lo lắng | Đời thường, ủy thác | Một cô gái bình thường (thật ra là con gái Hoằng Nghị của Za Halo, **chưa lộ**) nhờ hội quán đi tìm em trai vào rừng chơi chưa về |
+| 1-3 | Dấu chân trong rừng | Lên đường, tấn công | Lần theo dấu, trận có đội hình; món đồ chơi sên gỗ; dấu chân càng lưỡi hái; tôm biến dị sợ mắm tôm (hài) |
+| 1-4 | Vòng vây | Leo thang, tình báo | Bị bầy giáp xác vây; khách ăn mắm tôm nói nhiều (tình báo) chỉ ra hang ổ quanh đầm Nước Đỏ |
+| 1-5 | Xích Giáp, kẻ bắt cóc | Kẻ địch lộ mặt, trận cuối chapter | Một kẻ ác không chức vị; động cơ TODO(user); cứu em bé |
+| 1-6 | Quãng nghỉ | Tổng kết, chỉ truyện | Chị em đoàn tụ khiến Péo nhớ mảnh ký ức đầu (tiếng mẹ gọi ăn cơm); con bướm đậu ngoài cửa sổ |
+
+**Số nút mỗi chapter không cố định**: chapter càng dài thì càng nhiều nút (user chốt 2026-11-29). Kẻ Giật Dây để dành cho chương sau; kẻ ác hiện tại chỉ là một kẻ ác.
 
 Chi tiết và câu hỏi mở: thẻ 4 "Chương 1 - khung 6 chapter (Claude)" của Google Doc. Tên Minh Nguyệt, Xích Giáp, Kẻ Giật Dây là **chỗ giữ**, user đổi được. **Hồi ức và hai nhánh kết là chương cuối cùng của cả game**; Chương 1 chỉ là chương đầu, viết dần. Mới có gợi ý của user: một vị khách bí ẩn (công chúa) đến quán nhờ ủy thác, Péo và Uyển Thanh dần bị cuốn vào vòng xoáy: sự thật, mưu đồ của các vương quốc khác, kẻ giật dây.
 
@@ -63,6 +65,11 @@ Chi tiết và câu hỏi mở: thẻ 4 "Chương 1 - khung 6 chapter (Claude)" 
 - **Năm vương quốc:** Threat City, Za Halo, Tik Tak, Face Novel (to nhất, nữ đế Phượng Nghi), Insta Tonne. **Năm người mạnh nhất:** Nhị Thái Sơ (tân thần), Huyễn Tôn (Threat City), Hoằng Nghị (Tik Tak), Phượng Nghi (Face Novel), **Phá Thiên** (không rõ lai lịch, ba năm trước một mình thắng 100 kẻ, tưởng đã chết; thật ra là Kình Tùng).
 - **Cuối mở đầu:** hội quán ế khách; Péo nấu bún đậu mắm tôm trả ơn; cả hai ngạc nhiên vì ngon; Kình Tùng đề nghị dựng quán ăn cho hội quán (nguồn của gameplay quán).
 - Các câu hỏi mở về nơi bắt đầu, đánh số chương, Nhị Thái Sơ, tên vương quốc đã được user chốt (mục "Quyết định của user ngày 2026-11-29").
+
+## Quy tắc làm việc với cốt truyện (user chốt 2026-11-29)
+
+1. **User là người sửa cuối và chốt cuối** mọi nội dung cốt truyện. Bản của 🎨 chỉ là nháp. **Không viết spec, kế hoạch hay code cho một chapter khi user chưa chốt cốt truyện chapter đó**, để khỏi phải sửa lại.
+2. **Lời thoại trong Unity user phải tự chỉnh được, không code cứng.** Lời thoại nằm trong asset (ScriptableObject) chỉnh ở Inspector; công cụ dựng dữ liệu (`ProjectSetup`) chỉ **tạo khi chưa có, không ghi đè** sửa của user. Khi viết lại spec hội thoại, phải ghi rõ cách user chỉnh (và test khẳng định dựng lại không xoá lời đã sửa).
 
 ## Quyết định của user ngày 2026-11-29
 
