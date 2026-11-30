@@ -6,7 +6,7 @@
 
 ## 1. Mục tiêu
 
-Combat hiện có **1 chương cố định 7 nút** ([game-design, Màn chơi](../../design/game-design.md#màn-chơi)). Chương 0 "Sự khởi đầu" ([story-core](../../design/story-core.md)) chia thành nhiều **chapter**, mỗi chapter một tiêu đề và một map, kết bằng trận thủ lĩnh, rồi một chapter quãng nghỉ chỉ có truyện. Spec này làm Combat chứa được nhiều chapter, người chơi đổi chapter ngay trên Bản đồ, chapter sau mở khi chapter trước xong, và **thêm chapter mới về sau chỉ bằng dữ liệu** (asset + dòng trong `ProjectSetup`), không sửa code.
+Combat hiện có **1 chương cố định 7 nút** ([game-design, Màn chơi](../../design/game-design.md#màn-chơi)). Chương 0 "Sự khởi đầu" (story-core (xem nhánh `docs/cot-truyen-spec`)) chia thành nhiều **chapter**, mỗi chapter một tiêu đề và một map, kết bằng trận thủ lĩnh, rồi một chapter quãng nghỉ chỉ có truyện. Spec này làm Combat chứa được nhiều chapter, người chơi đổi chapter ngay trên Bản đồ, chapter sau mở khi chapter trước xong, và **thêm chapter mới về sau chỉ bằng dữ liệu** (asset + dòng trong `ProjectSetup`), không sửa code.
 
 **Không làm (non-goals):**
 - Nội dung, tên, thứ tự màn của từng chapter, lời thoại: thuộc spec Cốt truyện (🎨 Cốt truyện). Spec này chỉ đưa bảng chapter **tạm** để chạy được.
@@ -204,4 +204,4 @@ Chạy `unity test . --mode EditMode` / `--mode PlayMode`. Đo GC (`GcMeasureTes
 
 ## 13. Docs phải sửa (trong kế hoạch)
 
-`game-design.md` mục Màn chơi (nhiều chapter đã làm; chapter, boss, banner), `screen-flow.md` (Bản đồ gộp, banner chapter, về từ Trận), `roadmap.md` (chuyển sang Đã xong), `docs/project/structure.md` (`ChapterService` và asset chapter), `docs/design/story-core.md` (chỉ dẫn "Combat nhiều chapter: xem spec này"), `ideas.md` (nhân vật thân mềm mở khoá theo chapter, đã ghi "Để sau"), lesson nếu có.
+`game-design.md` mục Màn chơi (nhiều chapter đã làm; chapter, boss, banner), `screen-flow.md` (Bản đồ gộp, banner chapter, về từ Trận), `roadmap.md` (chuyển sang Đã xong), `docs/project/structure.md` (`ChapterService` và asset chapter), `docs/design/story-core.md` (nhánh `docs/cot-truyen-spec`; chỉ dẫn "Combat nhiều chapter: xem spec này"), `ideas.md` (nhân vật thân mềm mở khoá theo chapter, đã ghi "Để sau"), lesson nếu có.

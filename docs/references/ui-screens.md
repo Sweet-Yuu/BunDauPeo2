@@ -52,6 +52,6 @@
 | Nhân vật | `character-upgrade-skill.jpg` | Tab nâng cấp kỹ năng: dòng kỹ năng, Lv, Mana tốn, nút nâng, khoá theo Rank |
 | Nhân vật | `character-upgrade-memory-piece.jpg` | Tab "tài năng": thanh mảnh 0/30, Mana tốn, nút bật. Cùng loại với nâng sao bằng mảnh |
 | Nhân vật | `character-upgrade-confirm.jpg` | Hộp xác nhận nâng nhanh: **lắp sẵn trang bị đã có để nâng cùng lúc** (user giải thích 2026-11-21); chưa làm |
-| Cốt truyện | `story-dialogue-en.webp` | Hội thoại: nhân vật lớn, khung thoại, nút Skip. Spec Cốt truyện Ch1 (2026-11-21) lấy bố cục này: [spec](../superpowers/specs/2026-11-21-story-ch1-design.md) |
+| Cốt truyện | `story-dialogue-en.webp` | Hội thoại: nhân vật lớn, khung thoại, nút Skip. Cốt truyện sẽ làm sau MVP ([vision](../vision/vision.md)) |
 
 User đã gửi đủ ảnh cho các màn hiện biết (2026-11-01). Các phần khác của quán (xếp nhân viên, nâng cấp, AFK) không có ảnh: agent đề xuất phương án tối ưu trong spec Restaurant, user duyệt.
