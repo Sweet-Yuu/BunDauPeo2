@@ -33,7 +33,8 @@ Thành công khi:
 
 - Đội tối đa **5** nhân vật. **Màn Chọn đội giữ nguyên**: người chơi chỉ chọn ai vào đội; **class quyết định hàng, hệ thống tự xếp** ([spec Combat](2026-11-02-combat-design.md)): Đỡ Đòn và Đấu Sĩ đứng hàng **trước**, Trợ Thủ (hỗ trợ) và Xạ Thủ đứng hàng **giữa**, Pháp Sư đứng hàng **cuối**; hàng đầy thì người thừa sang hàng gần nhất.
 - **Sát Thủ** (class mới): khởi điểm đứng hàng **giữa** (`TODO(user)` nếu muốn hàng khác).
-- **Bố cục trong Trận:** phe ta đứng **bên trái**, quái đứng **bên phải**; hàng trước của phe ta nằm gần quái nhất, hàng cuối xa quái nhất. Nhân vật giữ khoảng cách, không đứng chồng lên nhau (như đã chốt 2026-11-01).
+- **Bố cục trong Trận (user chỉnh 2026-11-30):** phe ta bên **trái** màn, quái bên **phải**. Mỗi phe xếp **hình thoi** (một hàng thoi: hàng trước ở giữa chiều dọc, hàng giữa tách ra hai bên, hàng cuối ở cuối thoi). **Phe ta xếp từ phải qua trái, từ hàng trước đến hàng sau**: hàng trước ở **bên phải** (gần quái nhất), hàng cuối ở **bên trái** (xa quái nhất). **Quái xếp đối xứng**: hàng trước ở **bên trái** của phe quái (gần phe ta), hàng cuối ở bên phải. Nhân vật giữ khoảng cách, không đứng chồng lên nhau (như đã chốt 2026-11-01).
+- **Hoạt cảnh đánh:** đứng yên tại vị trí cũ; khi ra đòn, nhân vật **lao tới mục tiêu, đánh, rồi chạy về vị trí cũ**. Không có đòn đánh từ xa đứng tại chỗ trừ khi skill ghi khác (`TODO(user)` nếu Xạ Thủ, Pháp Sư đứng bắn thay vì lao tới).
 - Hàng cố định theo lúc vào trận, không đổi khi có người gục. Trọng số nhắm mục tiêu của quái theo hàng (`FrontWeight`, `MidWeight`, `BackWeight`) giữ nguyên.
 - Không đổi `PlayerSave.BattleTeam` hay màn Chọn đội.
 

@@ -86,15 +86,15 @@
 
 ## Task 6: UI Trận
 
-**Cần user duyệt ảnh mô phỏng (mục 9).** **Files:** Sửa `Assets/_Project/UI/Scripts/BattleActionPanel.cs`, `BattleView.cs`, `BattleResultView.cs`, `StageMapView.cs` (sao cao nhất); bố cục Trận phe ta bên trái, quái bên phải (đã có), `UiText.Combat.cs`; tạo `CoreOverlay.cs`, `GearGrid.cs`, `JudgeBar.cs`, `PassiveButton.cs`; builder scene Trận và Hub; Test `Assets/_Project/Tests/BattleUiAuraTests.cs` (mới), sửa `BattleActionPanelTests`, `BattleSceneTests`.
+**Cần user duyệt ảnh mô phỏng (mục 9).** **Files:** Sửa `Assets/_Project/UI/Scripts/BattleActionPanel.cs`, `BattleView.cs`, `BattleResultView.cs`, `StageMapView.cs` (sao cao nhất), `BattleLayout.cs` (hình thoi: phe ta từ phải qua trái, hàng trước ở bên phải; quái đối xứng) và hoạt cảnh đánh (lao tới mục tiêu rồi về vị trí cũ), `UiText.Combat.cs`; tạo `CoreOverlay.cs`, `GearGrid.cs`, `JudgeBar.cs`, `PassiveButton.cs`; builder scene Trận và Hub; Test `Assets/_Project/Tests/BattleUiAuraTests.cs` (mới), sửa `BattleActionPanelTests`, `BattleSceneTests`.
 
 **Khoá Unity cần.**
 
 - [ ] **Step 1: Xem ảnh mô phỏng đã duyệt** và `BattleActionPanel`, `BattlePausePopup` hiện có (cách chặn chạm).
-- [ ] **Step 2: Viết test đỏ** (~18 test): ba nút, nút Nội Tại không bấm được; giữ hiện mô tả, thả thì ẩn; thanh Aura hiện số, sáng khi đủ; lưới 6 ô Đồ bố cục 3 cột × 2 hàng hiện lõi đã chọn; màn Chọn Lõi phủ toàn màn và **chỉ nút AUTO còn bấm được**; hiện ba thẻ, chọn một thì đóng; nút roll hiện còn 1 lượt rồi mờ; bấm AUTO khi đang chọn tay thì bật AUTO và đếm 3 giây; AUTO đang bật thì bảng vẫn hiện và đếm rồi tự chọn; thanh giám khảo sáng theo wave; kết quả đúng số sao; bản đồ hiện sao cao nhất; chữ hai ngôn ngữ.
+- [ ] **Step 2: Viết test đỏ** (~22 test, gồm 4 test bố cục: ô hình thoi của hai phe không chồng nhau, phe ta hàng trước ở bên phải, quái đối xứng, nhân vật về đúng vị trí cũ sau khi đánh): ba nút, nút Nội Tại không bấm được; giữ hiện mô tả, thả thì ẩn; thanh Aura hiện số, sáng khi đủ; lưới 6 ô Đồ bố cục 3 cột × 2 hàng hiện lõi đã chọn; màn Chọn Lõi phủ toàn màn và **chỉ nút AUTO còn bấm được**; hiện ba thẻ, chọn một thì đóng; nút roll hiện còn 1 lượt rồi mờ; bấm AUTO khi đang chọn tay thì bật AUTO và đếm 3 giây; AUTO đang bật thì bảng vẫn hiện và đếm rồi tự chọn; thanh giám khảo sáng theo wave; kết quả đúng số sao; bản đồ hiện sao cao nhất; chữ hai ngôn ngữ.
 - [ ] **Step 3: Chạy test, xác nhận đỏ.**
 - [ ] **Step 4: Cài đặt** theo bảng mục 9. Dựng lại scene bằng lệnh Rebuild; không sửa tay scene. Chụp Trận bằng `Playtest/ScreenCapture1080`.
-- [ ] **Step 5: Chạy test, xác nhận xanh** (+18); thêm 2 PlayMode (chạm chọn lõi rồi đánh; thắng và thấy sao).
+- [ ] **Step 5: Chạy test, xác nhận xanh** (+22); thêm 2 PlayMode (chạm chọn lõi rồi đánh; thắng và thấy sao).
 - [ ] **Step 6: Dừng playtest** (người thử, Editor chế độ Local): đội 5 người đứng đúng hàng, phe ta bên trái và quái bên phải; Aura tăng đúng theo hàng; Chọn Lõi (chọn tay, roll, AUTO sau 3s, hủy bằng AUTO); đủ 6 ô ở wave 3, may mắn ở wave 2; lưới 3×2; 3 wave và kết quả sao; Reset Save Data xoá sao.
 
 ## Task 7: Docs, kiểm cuối, báo cáo
