@@ -15,7 +15,8 @@
 1. **User duyệt spec** và chốt các `TODO(user)` ở mục 11. **Chưa duyệt thì không bắt đầu Task 1.** Task 4 (Chọn Lõi) cần thêm **danh sách lõi mẫu** từ user.
 2. **User duyệt ảnh mô phỏng** UI Trận và Chọn đội (mục 9) trước Task 6 và 7.
 3. Cần **khoá Unity** từ 👑 CEO (chạy test, dựng lại scene).
-4. Phương án B (lưu sao ở server) cần user đồng ý riêng vì đổi luật server; kế hoạch này làm phương án A. Nếu user chọn B, thêm task đổi `ServerState`/`Rules`/`GameData`/`ServerModule` và deploy rồi dừng báo 🧭.
+4. Phương án A (sao ở máy) chỉ khi sao **chỉ để xem**. Nếu sao ảnh hưởng thưởng hoặc mở khoá, **bắt buộc phương án B**: đổi `ServerState`/`Rules`/`GameData`/`ServerModule`/`ProtocolVersion` và deploy; đó là thay đổi lớn, cần 🧭 Online tham gia và user quyết định, nên dừng và báo 🧭 trước khi làm. Kế hoạch này làm phương án A.
+4a. **Nhánh:** sau khi user duyệt, tách nhánh docs Combat 2 riêng cắt từ `main` (không chung nhánh Cốt truyện). Nhờ **🧭 Online đọc** phần server và lưu (spec mục 7, 14) trước khi xếp 🔨.
 5. Không đổi tên/dữ liệu quái và màn theo cốt truyện comedy ở đây (chờ user chốt cốt truyện từng chapter).
 
 ## Global Constraints
@@ -78,10 +79,10 @@
 
 **Files:** Sửa `StageDefinition.cs` (đúng 3 wave, `StarRounds`), `BattleSession.cs` (tính sao), `StageProgressService.cs` (ghi sao tốt nhất), `Assets/_Project/Core/Scripts/PlayerSave.cs` (`StageStars`), `ProjectSetup` (đủ 3 wave cho màn hiện có); Test `Assets/_Project/Tests/StageStarsTests.cs` (mới), sửa `CombatTestData`.
 
-- [ ] **Step 1: Viết test đỏ** (~14 test): `Validate` báo lỗi khi wave ≠ 3 (chỉ màn Battle); sao 1, 2, 3 đúng các biên (đúng N vòng, N+1 vòng, một người gục); thua thì 0 sao; ghi sao chỉ khi cao hơn; lưu và nạp `StageStars` (JSON, save cũ không có field ra rỗng); Reset xoá; màn Story không có sao; bản sao tải lên Online giữ `StageStars` (khoá `save`).
+- [ ] **Step 1: Viết test đỏ** (~17 test): `Validate` báo lỗi khi wave ≠ 3 (chỉ màn Battle); sao 1, 2, 3 đúng các biên (đúng N vòng, N+1 vòng, một người gục); thua thì 0 sao; ghi sao chỉ khi cao hơn; lưu và nạp `StageStars` (JSON, **save cũ thiếu field ra rỗng**); **Reset Save Data xoá `StageStars`** (D-005); màn Story không có sao; bản sao tải lên Online (`ToUploadJson`) giữ `StageStars` (khoá `save`); **`ServerStateApplier.Apply` không xoá `StageStars`**; **`PruneUnowned` không xoá `StageStars`**.
 - [ ] **Step 2: Chạy test, xác nhận đỏ.**
 - [ ] **Step 3: Cài đặt** phương án A (mục 7). Server không đổi. Nếu user chọn B thì dừng và báo 🧭.
-- [ ] **Step 4: Chạy test, xác nhận xanh** (+14).
+- [ ] **Step 4: Chạy test, xác nhận xanh** (+17).
 
 ## Task 6: UI Trận
 
@@ -119,5 +120,5 @@
 - Hàng theo vị trí và số người; hàng không đổi khi có người gục; thứ tự `BattleTeam` = vị trí, save cũ không vỡ.
 - Aura: số theo hàng đúng; không vượt `AuraMax`; Ultimate trừ đúng; AUTO không kẹt.
 - Chọn Lõi: tối đa 1 phiếu mỗi lượt; nhân vật nhanh không lấy thêm; đủ 6 ô ở wave 3 (và wave 2 khi may); roll đúng 1 lần; AUTO chọn đúng sau 3s và không chọn đè; hiệu ứng suốt trận không rò sang trận sau; không cấp phát trong `Update`.
-- 3 sao: biên số vòng; chỉ ghi sao cao hơn; Reset xoá; **server không đổi** (phương án A).
+- 3 sao: biên số vòng; chỉ ghi sao cao hơn; Reset xoá; `ServerStateApplier` không xoá sao; **server không đổi** (phương án A, chỉ khi sao không ảnh hưởng thưởng hoặc mở khoá); sao không được server bảo vệ và mất khi đổi tài khoản (đã ghi rõ).
 - Dữ liệu cũ: `CharacterDefinition` và `StageDefinition` asset cũ vẫn nạp được; không sửa tay `.asset`; công cụ dựng không ghi đè lõi user đã sửa.

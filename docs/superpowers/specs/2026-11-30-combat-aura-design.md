@@ -88,8 +88,9 @@ Thay "năng lượng chung" của spec Combat bằng Aura theo hàng. Giữ tên
 - Màn Battle có **đúng 3 wave** (`StageDefinition.Validate` báo lỗi nếu khác 3). Mỗi wave là một món trong bữa: khai vị, món chính, tráng miệng.
 - **Sao** (khởi điểm, đề xuất): sao 1 thắng trận; sao 2 thắng và **không nhân vật nào gục**; sao 3 thắng trong **không quá N vòng** (`StarRounds` theo màn).
 - **Lưu sao:**
-  - **A (đề xuất): `PlayerSave.StageStars`**, danh sách id màn và số sao cao nhất, máy giữ, **không đổi server** (sao chưa gắn tiền hay thưởng). D-005: giá trị game mới rỗng; `ResetToDefaults()` ghi đè nên tự xoá; đi theo khoá `save` của Online.
-  - B: thêm vào `ServerState` và `CompleteStage` trả sao. Đổi `Rules`, `GameData`, `ServerModule` và deploy; chỉ khi sao sau này có thưởng thật.
+  - **A (đề xuất): `PlayerSave.StageStars`**, danh sách id màn và số sao cao nhất, máy giữ, **không đổi server**. **Chỉ hợp lệ khi sao chỉ để xem** (không thưởng, không mở khoá màn, không điều kiện nhiệm vụ). Đã kiểm trong code (2026-11-30): server (`Rules`, `ServerHandlers.Stage`) chỉ nhận `CompleteStage(ticket, won)` và `ClearedStages`; `ServerStateApplier.Apply` chỉ ghi đè 8 field server giữ và **không đụng** `StageStars`; `ToUploadJson` chỉ xoá 8 field đó nên `StageStars` **đi theo khoá `save`** lên cloud. Hệ quả cần ghi rõ: sao **không được server bảo vệ** (sửa file save là sửa được), và **đổi tài khoản thì mất** (tài khoản mới có `save` mới); đổi máy cùng tài khoản thì giữ nếu `save` đã đồng bộ. D-005: giá trị game mới rỗng; `ResetToDefaults()` ghi đè nên tự xoá; cần test Reset và test save cũ thiếu field.
+  - B: thêm vào `ServerState` và `CompleteStage` trả sao. **Bắt buộc chọn B nếu sao ảnh hưởng phần thưởng hay mở khoá.** Đổi `Rules`, `GameData`, `ServerModule`, `ProtocolVersion` (và `MinProtocolVersion` nếu chặn bản cũ) và **deploy server**. Đây là **thay đổi lớn**: cần 🧭 Online tham gia và user quyết định trước khi làm.
+  - Đủ cho cả hai: test `ServerStateApplier.Apply` (và `PruneUnowned`) **không xoá `StageStars`**.
 - Màn kết quả hiện số sao vừa đạt; bản đồ hiện sao cao nhất. Màn Story không có sao.
 
 ## 8. Sát Thủ
@@ -137,6 +138,11 @@ EditMode: hàng theo vị trí và số người; Aura theo hàng (sự kiện c
 - Bỏ luật "class quyết định vị trí" làm đổi UI Chọn đội và test hàng cũ.
 - Chạm UI Trận và Chọn đội nhiều: cần ảnh mô phỏng được duyệt.
 
-## 14. Docs phải sửa (trong kế hoạch)
+## 14. Phối hợp trước khi xếp 🔨
+
+- Khi user duyệt spec: tách **nhánh docs Combat 2 riêng, cắt từ `main`** (không chung nhánh Cốt truyện), rồi mới giao 🔨.
+- Nhờ **🧭 Online đọc** phần server và lưu (mục 7, `ServerStateApplier`, `Rules`) và xác nhận phương án A hay B **trước khi xếp 🔨** (chỉ đọc, không sửa).
+
+## 15. Docs phải sửa (trong kế hoạch)
 
 `game-design.md` mục Chiến đấu, Nhân vật (bỏ "class quyết định vị trí"), Màn chơi (bỏ "không có 3 sao"); `screen-flow.md` (Trận, Chọn đội); `ui-screens.md`; `docs/project/structure.md`; `roadmap.md`.
