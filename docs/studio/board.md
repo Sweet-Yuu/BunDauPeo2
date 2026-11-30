@@ -13,7 +13,7 @@ _Cập nhật 2026-11-30 bởi 👑 CEO #1._
 
 ## Khoá Unity
 
-Đang giữ: **🧭 Nội dung game · 🔨 Nhiều chương** (cấp 2026-11-28). Thời tiết merge (PR #26, `37bca23`, 2026-11-29; UGS development chưa kiểm). Online đợt 4 merge (PR #25, `8ab0757`). Nhiều chương: `feature/chapters` cắt từ `main` `37bca23`; phiên 1 (Task 1–2) xong `947fb1a`, phiên 2 (Task 3–4) đang làm; trước PR gỡ các file chỉ thuộc Cốt truyện (bản cũ do merge spec `f233ad6` kéo theo) về như `main`. Hàng chờ sau: Vẽ lại quán. **Cốt truyện không vào hàng khoá** cho tới khi 🧭 Nội dung game báo (user chốt 2026-11-29: chỉ làm spec/kế hoạch/code cho chapter user đã chốt; lời thoại là ScriptableObject chỉnh ở Inspector, ProjectSetup không ghi đè).
+Đang giữ: **🧭 Nội dung game · 🔨 Vẽ lại quán** (cấp 2026-11-30). Nhiều chương xong Task 1–4: PR #27 (`feature/chapters`, EditMode 1418, PlayMode 72, user duyệt 9 ảnh; playtest ca 3, 5, 6, 7 + UGS development chưa chạy; file Cốt truyện đã gỡ), chờ user merge. Thời tiết merge (PR #26, `37bca23`), Online đợt 4 merge (PR #25, `8ab0757`). Vẽ lại quán tilemap + Nội thất (spec + kế hoạch `origin/docs/tilemap-noi-that-spec`, 4 task tối thiểu + 2 đầy đủ, 3 phiên 🔨): 🧭 rà spec với code sau Thời tiết/Nhiều chương trước phiên 1; cắt `feature/restaurant-tilemap` từ `origin/main` nếu #27 đã merge, chưa thì từ `origin/feature/chapters` (chung `RestaurantSceneBuilder`/`ProjectSetup`), rồi merge nhánh spec; PR sau #27. Cắt trước nếu trễ 31/12: Bộ cài sẵn → zoom → chấm báo → DEV → hộp Cất tất cả. **Cốt truyện không vào hàng khoá** tới khi 🧭 Nội dung game báo (user chốt 2026-11-29: chỉ làm chapter user đã chốt; lời thoại là ScriptableObject chỉnh ở Inspector, ProjectSetup không ghi đè).
 
 ## Luồng
 
