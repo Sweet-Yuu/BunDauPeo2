@@ -1,122 +1,142 @@
-# Spec: Combat 2 (Aura theo vai trò, Nội Tại, Lên Đồ, 3 wave = 3 sao)
+# Spec: Combat 2 (Aura theo hàng, Nội Tại, Chọn Lõi, đội hình 5 vị trí, 3 wave = 3 sao)
 
-> Ngày: 2026-11-30 · Trạng thái: **bản nháp của 🎨, chờ user duyệt** (cần user chốt các mục ở mục 10, và duyệt ảnh mô phỏng) · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận
-> Nguồn: user báo gameplay mới 2026-11-30 (kèm hướng cốt truyện comedy, xem [story-core](../../design/story-core.md)); [spec Combat](2026-11-02-combat-design.md) cho phần giữ nguyên; [game-design](../../design/game-design.md) mục Chiến đấu. Kế hoạch: [combat-aura](../plans/2026-11-30-combat-aura.md).
+> Ngày: 2026-11-30 · Trạng thái: **bản nháp 2 của 🎨, user đã chỉnh Aura, vị trí và Lên Đồ ngày 2026-11-30; chờ user duyệt bản viết, ảnh mô phỏng và các `TODO(user)` ở mục 11** · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `BattleFormation`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận và Chọn đội
+> Nguồn: user báo gameplay 2026-11-30 (cùng hướng cốt truyện comedy, xem [story-core](../../design/story-core.md)); [spec Combat](2026-11-02-combat-design.md) cho phần giữ nguyên; [game-design](../../design/game-design.md) mục Chiến đấu. Kế hoạch: [combat-aura](../plans/2026-11-30-combat-aura.md).
 
 ## 1. Mục tiêu
 
-Vẫn là chiến đấu turn-based theo tốc độ, nhưng mỗi nhân vật có **Aura** riêng (mana), một **Nội Tại** xem được, và **Lên Đồ** mỗi lượt để lối chơi phong phú hơn. Mỗi màn chia đúng **3 wave**, tương ứng **3 giám khảo = 3 sao**.
+Vẫn là chiến đấu turn-based theo tốc độ, nhưng: **Aura** (mana) riêng mỗi nhân vật và tăng theo **hàng đứng**; một **Nội Tại** xem được; **Chọn Lõi** (lên đồ kiểu Liên Minh Huyền Thoại, chọn lõi kiểu ARAM Hỗn Loạn) để lối chơi không tù túng; **đội hình tối đa 5 người xếp từ trái sang phải**; mỗi màn **3 wave = 3 giám khảo = 3 sao**.
 
 Thành công khi:
-1. Mỗi nhân vật có Aura tối đa riêng; Aura tăng theo vai trò (mục 3); đủ Aura thì ra được Chiêu Tuyệt (ultimate).
-2. Bảng hành động có 3 nút: Nội Tại (nhỏ, không bấm được, giữ để xem mô tả), Skill, Ultimate.
-3. Đầu lượt của nhân vật phe ta có bước **Lên Đồ** (mục 5).
-4. Màn Battle có đúng 3 wave; kết quả cho 0–3 sao; sao tốt nhất của từng màn được lưu (mục 6).
-5. Có vai trò mới **Sát Thủ** (mục 7); sáu vai trò: Đỡ Đòn, Đấu Sĩ, Xạ Thủ, Trợ Thủ (hỗ trợ), Pháp Sư, Sát Thủ.
+1. Aura tăng theo hàng đứng (mục 4); đủ Aura thì ra được Chiêu Tuyệt (ultimate).
+2. Bảng hành động có 3 nút: Nội Tại (nhỏ, không bấm được, giữ để xem), Skill, Ultimate.
+3. Mỗi nhân vật có 6 ô Đồ, lên đồ bằng cách chọn 1 trong 3 lõi, roll lại 1 lần; nhịp được chặn để nhân vật nhanh không chiếm hết lượt, và nhân vật **thường đủ 6 ô ở wave 3, may mắn thì ở wave 2** (mục 6).
+4. Đội hình tối đa 5, người chơi xếp thứ tự từ trái sang phải; vị trí quyết định hàng (mục 3).
+5. Màn Battle có đúng 3 wave; kết quả 0–3 sao; sao tốt nhất được lưu (mục 7).
+6. Có vai trò **Sát Thủ** (mục 8); sáu vai trò: Đỡ Đòn, Đấu Sĩ, Xạ Thủ, Trợ Thủ, Pháp Sư, Sát Thủ.
 
-**Không đổi:** thứ tự lượt theo tốc độ, công thức sát thương, 3 hành động của mỗi nhân vật, AUTO, tạm dừng, bỏ cuộc, thể lực, thưởng thắng, Online (server không đổi nếu chọn phương án A ở mục 6).
+**Không đổi:** thứ tự lượt theo tốc độ, công thức sát thương, 3 hành động của nhân vật, AUTO, bỏ cuộc, thể lực, thưởng thắng, Online (server không đổi nếu chọn phương án A ở mục 7).
 
-**Ngoài phạm vi:** kho trang bị lưu lâu dài, cấp nhân vật mới, thưởng theo sao, đổi luật thể lực.
+**Ngoài phạm vi:** kho Lõi lưu lâu dài giữa các trận, cấp nhân vật mới, thưởng theo sao, đổi luật thể lực, đổi tên và dữ liệu quái theo cốt truyện.
 
 ## 2. Đã chốt với user (2026-11-30)
 
-- Turn-based; ba nút (Nội Tại chỉ giữ để xem, Skill thường, Ultimate); có Lên Đồ mỗi lượt để phong phú lối chơi.
-- Aura mỗi nhân vật có tối đa riêng, tăng theo vai trò (ví dụ Đỡ Đòn nhận sát thương thì mới tăng); đủ Aura thì xả Ultimate.
-- Một màn có 3 wave, ba giám khảo tương ứng 3 sao; quái là nguyên liệu (phần dữ liệu và tên, mục 9).
-- Sáu vai trò: Đỡ Đòn, Đấu Sĩ, Xạ Thủ, Trợ Thủ, Pháp Sư, Sát Thủ.
-- Cốt truyện không bị trói vào cơ chế này; nhưng cơ chế này là phần phải **làm** (ghi trong kế hoạch).
+- Turn-based; ba nút (Nội Tại chỉ giữ để xem, Skill, Ultimate).
+- **Aura:** hàng trước tăng khi **trúng đòn**, hàng giữa tăng khi **dùng chiêu (skill)**, hàng cuối tăng khi **đánh (đánh thường)**; mỗi nhân vật có Aura tối đa riêng; đủ thì xả Ultimate.
+- **Vị trí đứng từ trái qua phải, đội hình tối đa 5 nhân vật.**
+- **Lên đồ giống Liên Minh Huyền Thoại:** mỗi nhân vật 6 ô trang bị, lên đồ theo kiểu chọn lõi như ARAM Hỗn Loạn. Chọn 1 trong 3 lõi, roll lõi 1 lần. Phần chọn lõi che toàn màn **trừ nút AUTO** để hủy dễ; nếu AUTO thì sau **3 giây** tự chọn cái tốt nhất theo cách của nó. Chặn để nhân vật tốc cao không chiếm hết lượt; mục tiêu: **đủ đồ ở wave 3 là chủ yếu, may thì ở wave 2.**
+- Mỗi màn 3 wave, ba giám khảo = 3 sao; quái là nguyên liệu. Sáu vai trò như trên.
 
-**Lựa chọn của 🎨 (user chưa xét riêng, sửa được):** mọi số ở mục 3–6, nội dung Lên Đồ, điều kiện sao, nơi lưu sao, vị trí Sát Thủ. Chúng nằm trong mục 10 để user chốt.
+**Lựa chọn của 🎨 (user chưa xét riêng, sửa được):** hàng theo vị trí (bảng mục 3), mọi con số, cách chặn nhịp (phiếu, mục 6), bậc và nội dung lõi, điều kiện sao, nơi lưu sao. Liệt kê ở mục 11.
 
-## 3. Aura
+## 3. Đội hình và hàng đứng
 
-Thay "năng lượng chung" của [spec Combat](2026-11-02-combat-design.md) mục năng lượng (`MaxEnergy`, `EnergyOnBasic`, `EnergyOnSkill`, `EnergyOnHit`) bằng Aura theo vai trò. Giữ tên code `Energy` để khỏi đổi hàng loạt, chỉ đổi chữ hiển thị thành "Aura" (`UiText`).
+- Đội tối đa **5** nhân vật. Người chơi **tự xếp thứ tự**, vị trí 1 ở **trái** nhất, vị trí 5 ở **phải** nhất. Trong Trận, vị trí 1 đứng gần quái nhất (hàng trước), vị trí cuối đứng xa quái nhất (hàng cuối).
+- **Hàng theo số người trong đội** (khởi điểm, đề xuất): 1 người: Trước. 2 người: Trước, Cuối. 3 người: Trước, Giữa, Cuối. 4 người: Trước, Trước, Giữa, Cuối. 5 người: Trước, Trước, Giữa, Giữa, Cuối.
+- Hàng cố định theo vị trí lúc vào trận, không đổi khi có người gục.
+- **Thay đổi luật cũ:** bỏ "class quyết định vị trí, hệ thống tự xếp" ([spec Combat](2026-11-02-combat-design.md), game-design mục Nhân vật). Class chỉ còn là chỉ số và skill; không còn quy định hàng.
+- Lưu: `PlayerSave.BattleTeam` là danh sách id, **thứ tự trong danh sách là vị trí**, nên không cần đổi định dạng save; save cũ giữ nguyên thứ tự đã lưu. Kiểm tra trong Task 1.
+- Trọng số nhắm mục tiêu của quái theo hàng (`FrontWeight`, `MidWeight`, `BackWeight`) giữ nguyên.
 
-- Mỗi nhân vật có `AuraMax` riêng (field mới trong `CharacterDefinition`, khởi điểm 100).
-- Mỗi trận bắt đầu từ 0 và giữ qua các wave (như cũ).
-- **Bảng nhận Aura theo vai trò** (số *khởi điểm, đề xuất*, chỉnh trong `CombatConfig`, mỗi vai một hàng):
+## 4. Aura
 
-| Vai trò | Đánh thường | Skill | Bị đánh | Hạ gục |
+Thay "năng lượng chung" của spec Combat bằng Aura theo hàng. Giữ tên code `Energy`, chỉ đổi chữ hiển thị thành "Aura" (`UiText`).
+
+- Mỗi nhân vật có `AuraMax` riêng (field mới trong `CharacterDefinition`, khởi điểm 100). Trận bắt đầu từ 0, giữ qua wave.
+- **Nhận Aura theo hàng** (số *khởi điểm, đề xuất*, trong `CombatConfig`):
+
+| Hàng | Sự kiện chính | Aura | Sự kiện khác | Aura |
 |---|---|---|---|---|
-| Đỡ Đòn | 10 | 10 | **30** | 0 |
-| Đấu Sĩ | 20 | 15 | 15 | 0 |
-| Xạ Thủ | 30 | 10 | 5 | 0 |
-| Trợ Thủ | 10 | **30** | 10 | 0 |
-| Pháp Sư | 10 | **30** | 5 | 0 |
-| Sát Thủ | 20 | 10 | 5 | **25** |
+| Trước | trúng đòn | 30 | đánh thường, skill | 5 |
+| Giữa | dùng skill | 30 | đánh thường, trúng đòn | 5 |
+| Cuối | đánh thường | 30 | skill, trúng đòn | 5 |
 
 - Đủ `AuraCost` của Ultimate (field `EnergyCost` hiện có) thì ra được; ra xong trừ đúng `AuraCost`.
-- Quái không dùng Aura (như cũ, không có Ultimate).
+- Quái không dùng Aura. Không có Aura khi hạ gục.
 
-## 4. Nội Tại
+## 5. Nội Tại
 
 - Mỗi nhân vật có một Nội Tại: tên, mô tả hai ngôn ngữ, và (mức tối thiểu, đề xuất) **chỉ số tĩnh** cộng vào đầu trận (HP, Tấn công, Thủ, Tốc độ theo %).
-- Trong Trận hiện thành **nút tròn nhỏ** cạnh Skill và Ultimate, **không bấm được**: giữ ngón tay (hoặc di chuột) để hiện mô tả, thả ra thì ẩn.
-- **Mức đầy đủ** (chỉ làm khi user muốn): Nội Tại có hiệu ứng kích hoạt (đầu lượt, khi bị đánh, khi hạ gục...). Hiện chưa làm.
+- Trong Trận là **nút tròn nhỏ** cạnh Skill và Ultimate, **không bấm được**: giữ ngón tay (hoặc di chuột) để hiện mô tả, thả thì ẩn.
+- **Mức đầy đủ** (chỉ khi user muốn): Nội Tại có hiệu ứng kích hoạt (khi bị đánh, khi ra chiêu...). Chưa làm.
 
-## 5. Lên Đồ
+## 6. Chọn Lõi (lên đồ)
 
-Đầu lượt của nhân vật phe ta, trước khi chọn hành động, hiện **ba thẻ Đồ** rút ngẫu nhiên từ kho Đồ của nhân vật đó (mỗi nhân vật có 4–6 Đồ). Người chơi chọn một thẻ hoặc bỏ qua; Đồ chỉ có hiệu lực **trong lượt này** rồi mất, không tốn tài nguyên. Ví dụ hiệu ứng (đề xuất): +30% sát thương lượt này; đòn nhắm hàng sau; nhận thêm 10 Aura; bỏ qua một nửa Thủ; hồi 10% máu cho cả đội.
+**Đồ và ô.** Mỗi nhân vật phe ta có **6 ô Đồ**, rỗng đầu trận. Một **Lõi** được chọn sẽ chiếm một ô và **có hiệu lực suốt trận** (khác lõi một lượt trước đây). Hiệu ứng lõi (khởi điểm, đề xuất): chỉ số % (HP, Tấn công, Thủ, Tốc độ), nhận thêm Aura khi một sự kiện, hồi máu mỗi lượt, sát thương cộng thêm theo hàng của mục tiêu.
 
-- AUTO chọn Đồ theo luật đơn giản (khởi điểm: thẻ đầu tiên không làm hại đội), có test.
-- Quái không Lên Đồ.
-- Nội dung Đồ là dữ liệu (`GearDefinition`, hai ngôn ngữ), user chỉnh được trong Inspector; công cụ dựng dữ liệu chỉ tạo khi chưa có.
-- **Mức đầy đủ:** Đồ lấy từ kho người chơi (nhặt từ màn, mua) và ghép bộ. Hiện chưa làm.
+**Bậc lõi (kiểu ARAM Hỗn Loạn).** Thường, Hiếm, Thần. Bậc cao xuất hiện nhiều hơn khi qua wave: wave 1 chủ yếu Thường, wave 3 nhiều Hiếm và Thần (tỉ lệ khởi điểm trong `CombatConfig`, user chỉnh).
 
-## 6. 3 wave và 3 sao
+**Chọn lõi.** Mỗi lần: hiện **3 lõi** rút ngẫu nhiên từ kho lõi (không trùng lõi đã chọn), người chơi chọn 1; có **roll lại 1 lần** (đổi cả ba thẻ, mỗi lần chọn một lượt roll).
+
+**Nhịp: phiếu lên đồ (chặn nhân vật nhanh).** Đủ 6 ô ở wave 3 cần đúng 6 lần chọn, nên:
+- Đầu mỗi wave, mỗi nhân vật nhận **2 phiếu** (khởi điểm, `TicketsPerWave`). Phiếu chưa dùng giữ sang wave sau.
+- Nhân vật dùng phiếu ở **lượt hành động của chính mình**, **tối đa 1 phiếu mỗi lượt**, nên người nhanh có nhiều lượt cũng không lấy hơn phần của mình, và người chậm vẫn đủ phiếu.
+- Hết 6 ô thì không dùng phiếu nữa.
+- **May mắn:** đầu wave 2 có xác suất (khởi điểm 15%, `LuckyChance`) cả đội nhận thêm **2 phiếu**, nên đủ 6 ô ở wave 2. Bình thường: wave 1 có 2 ô, wave 2 có 4, wave 3 đủ 6.
+
+**Màn chọn lõi che toàn màn, trừ nút AUTO:**
+- Người chơi chọn tay; bấm AUTO là hủy việc chọn thủ công và bật AUTO.
+- Khi AUTO đang bật, bảng vẫn hiện, **đếm 3 giây** (`AutoPickSeconds`) rồi tự chọn lõi **tốt nhất theo AUTO**: ưu tiên bậc cao nhất, hòa thì theo bảng ưu tiên theo hàng (khởi điểm: hàng trước ưu tiên Thủ/HP, hàng giữa ưu tiên Aura, hàng cuối ưu tiên Tấn công), có test.
+- Trong lúc chọn không có tạm dừng (bảng che nút tạm dừng); trận đứng yên.
+
+**Dữ liệu.** `CoreDefinition` (id, tên và mô tả hai ngôn ngữ, bậc, loại và giá trị hiệu ứng) và `CoreCatalog`; user chỉnh trong Inspector; công cụ dựng dữ liệu chỉ tạo khi chưa có, **không ghi đè** phần user đã sửa. Quái không lên đồ.
+
+**Mức đầy đủ (chưa làm):** lõi cộng hưởng với nhau, nâng bậc lõi, lõi theo vùng, lõi lưu giữa các trận.
+
+## 7. 3 wave và 3 sao
 
 - Màn Battle có **đúng 3 wave** (`StageDefinition.Validate` báo lỗi nếu khác 3). Mỗi wave là một món trong bữa: khai vị, món chính, tráng miệng.
-- **Sao** (điều kiện khởi điểm, đề xuất): sao 1 thắng trận; sao 2 thắng và **không nhân vật nào gục**; sao 3 thắng trong **không quá N vòng** (N khai báo theo màn, `StarRounds`).
-- **Lưu sao:** hai phương án.
-  - **A (đề xuất): `PlayerSave.StageStars`** (danh sách id màn và số sao cao nhất), do máy giữ, **không đổi server**. Hợp lý vì sao chưa gắn với tiền hay thưởng. D-005: giá trị game mới là danh sách rỗng, `ResetToDefaults()` ghi đè nên tự xoá, đi theo khoá `save` của Online.
-  - B: thêm vào `ServerState` và lệnh `CompleteStage` trả sao. Cần đổi `Rules`, `GameData`, `ServerModule` và deploy; chỉ nên chọn khi sao sau này có thưởng thật.
-- Màn kết quả hiện số sao vừa đạt; bản đồ hiện sao cao nhất của từng màn.
-- Màn Story không có sao.
+- **Sao** (khởi điểm, đề xuất): sao 1 thắng trận; sao 2 thắng và **không nhân vật nào gục**; sao 3 thắng trong **không quá N vòng** (`StarRounds` theo màn).
+- **Lưu sao:**
+  - **A (đề xuất): `PlayerSave.StageStars`**, danh sách id màn và số sao cao nhất, máy giữ, **không đổi server** (sao chưa gắn tiền hay thưởng). D-005: giá trị game mới rỗng; `ResetToDefaults()` ghi đè nên tự xoá; đi theo khoá `save` của Online.
+  - B: thêm vào `ServerState` và `CompleteStage` trả sao. Đổi `Rules`, `GameData`, `ServerModule` và deploy; chỉ khi sao sau này có thưởng thật.
+- Màn kết quả hiện số sao vừa đạt; bản đồ hiện sao cao nhất. Màn Story không có sao.
 
-## 7. Sát Thủ
+## 8. Sát Thủ
 
-- Thêm `CharacterClass.Assassin = 6` (chỉ thêm cuối). Vị trí khởi điểm: **Mid** (cùng hàng Hỗ trợ và Xạ Thủ, hệ thống tự xếp như spec Combat). `TODO(user)`: Sát Thủ đứng hàng nào, có cần luật nhắm riêng không (ví dụ ưu tiên mục tiêu hàng sau).
-- Hạ gục cho Aura (bảng mục 3). Ngoài ra không có luật riêng, khác nhau ở chỉ số và skill.
+- Thêm `CharacterClass.Assassin = 6` (chỉ thêm cuối). Vị trí do người chơi xếp nên không có hàng mặc định. Không có luật riêng ngoài chỉ số và skill (`TODO(user)` nếu muốn luật nhắm riêng, ví dụ ưu tiên mục tiêu hàng cuối).
 
-## 8. UI (ảnh mô phỏng 🎨 gửi riêng để user duyệt trước khi 🔨 dựng)
+## 9. UI (ảnh mô phỏng 🎨 gửi riêng để user duyệt trước khi 🔨 dựng)
 
-| Vùng | Tên object (đặt tên theo [unity-workflow](../../guides/unity-workflow.md)) | Ghi chú |
+| Vùng | Tên object (theo [unity-workflow](../../guides/unity-workflow.md)) | Ghi chú |
 |---|---|---|
-| Thanh Aura | `AuraBar_PH_...` cạnh thanh máu của nhân vật đang đến lượt | số hiện/tối đa; sáng khi đủ Ultimate |
-| Ba nút | `PassiveButton_PH_96x96` (nhỏ, giữ để xem), `SkillButton`, `UltimateButton` (có sẵn, đổi chỗ) | nút Nội Tại làm mờ, không có hiệu ứng bấm |
-| Lên Đồ | `GearPanel_PH` với ba `GearCard_PH_200x260` | hiện đầu lượt phe ta; có nút "Bỏ qua" |
-| Đầu trận | `JudgeBar_PH` với ba biểu tượng giám khảo + tên wave | sáng dần theo wave |
+| Thanh Aura | `AuraBar_PH_...` cạnh thanh máu nhân vật đến lượt | số hiện/tối đa; sáng khi đủ Ultimate |
+| Ba nút | `PassiveButton_PH_96x96` (nhỏ, giữ để xem), `SkillButton`, `UltimateButton` | nút Nội Tại làm mờ, không bấm |
+| Sáu ô Đồ | `GearRow_PH` với sáu `GearSlot_PH_64x64` dưới nhân vật đến lượt | ô đầy hiện biểu tượng lõi; giữ để xem mô tả |
+| Chọn lõi | `CoreOverlay_PH` phủ toàn màn trừ `AutoButton`, ba `CoreCard_PH_260x340`, nút `RerollButton_PH` (hiện còn 1 lượt), số giây đếm khi AUTO | hiện khi nhân vật dùng phiếu |
+| Đầu trận | `JudgeBar_PH` ba biểu tượng giám khảo + tên wave | sáng dần theo wave |
 | Kết quả | ba ngôi sao | sao đạt sáng, sao không đạt mờ |
+| Chọn đội | năm ô xếp từ trái sang phải, nhãn hàng (Trước, Giữa, Cuối) | kéo hoặc nút trái/phải để đổi thứ tự |
 
-Chữ ở `UiText` (khu `combat`, hai ngôn ngữ): "Aura", "Nội Tại", "Lên Đồ", "Bỏ qua", "Khai vị/Món chính/Tráng miệng" (hoặc theo cốt truyện), số sao.
+Chữ ở `UiText` (khu `combat`, hai ngôn ngữ): "Aura", "Nội Tại", "Chọn Lõi", "Roll lại", "AUTO sẽ chọn sau {0}s", tên hàng, số sao, bậc lõi.
 
-## 9. Dữ liệu và đồng bộ với cốt truyện
+## 10. Dữ liệu và đồng bộ với cốt truyện
 
-- Quái hiện là ruồi/chuột/gián (hướng cũ) và sẽ đổi thành **Nguyên Liệu Hoang** theo cốt truyện mới. Việc đổi tên và dữ liệu quái **chờ user chốt cốt truyện từng chapter**, không nằm trong kế hoạch này.
-- Dữ liệu `StageDefinition` hiện có 1–3 wave mỗi màn: phải sửa đủ 3 wave khi dựng lại màn theo cốt truyện mới.
-- Lời thoại và nội dung cốt truyện **không** nằm trong spec này.
+- Quái hiện là ruồi, chuột, gián (hướng cũ) và sẽ đổi thành **Nguyên Liệu Hoang** theo cốt truyện mới: chờ user chốt cốt truyện từng chapter, **không** nằm trong kế hoạch này.
+- `StageDefinition` hiện có 1–3 wave mỗi màn: phải đủ 3 wave khi dựng lại màn theo cốt truyện mới.
+- Lời thoại và nội dung cốt truyện **không** thuộc spec này.
 
-## 10. Quyết định cần user chốt (`TODO(user)`)
+## 11. Quyết định cần user chốt (`TODO(user)`)
 
-1. Số khởi điểm ở mục 3 (AuraMax, bảng nhận Aura) có giữ không? Đây là cân bằng, user quyết.
-2. Nội Tại: mức tối thiểu (chỉ số tĩnh) hay đầy đủ (hiệu ứng kích hoạt)?
-3. Lên Đồ: cách rút ba thẻ, danh sách Đồ mẫu, và có cho bỏ qua không (mục 5).
-4. Điều kiện ba sao (mục 6) và giá trị N vòng.
-5. Lưu sao: phương án A (máy, đề xuất) hay B (server)? B đổi luật server nên cần user đồng ý.
-6. Sát Thủ: đứng hàng nào, có luật nhắm riêng không.
-7. AUTO: luật chọn Đồ.
+1. Bảng hàng theo số người (mục 3) và quy tắc "hàng cố định theo vị trí lúc vào trận".
+2. Số Aura ở mục 4 (30 và 5, `AuraMax`).
+3. Nội Tại: tối thiểu (chỉ số tĩnh) hay đầy đủ.
+4. Chọn Lõi: bậc lõi và tỉ lệ theo wave; hiệu ứng lõi mẫu; số phiếu mỗi wave (2), xác suất may mắn (15%); luật AUTO chọn lõi.
+5. Điều kiện ba sao và N vòng.
+6. Lưu sao: phương án A (máy, đề xuất) hay B (server; đổi luật server nên cần user đồng ý).
+7. Sát Thủ có luật nhắm riêng không.
 
-## 11. Test
+## 12. Test
 
-EditMode: Aura theo từng vai trò và hạ gục; `AuraMax` riêng; Ultimate trừ đúng; Nội Tại tính chỉ số; Lên Đồ (rút ba thẻ, chọn, hiệu lực một lượt, bỏ qua, AUTO); đúng 3 wave; tính sao (thắng, không ai gục, số vòng); lưu và nạp `StageStars`, Reset xoá; class Sát Thủ trong `BattleFormation`; chữ hai ngôn ngữ. Danh sách và số ở [kế hoạch](../plans/2026-11-30-combat-aura.md).
+EditMode: hàng theo vị trí và số người; Aura theo hàng (sự kiện chính và phụ, không vượt `AuraMax`, Ultimate trừ đúng); Nội Tại tính chỉ số; Chọn Lõi (phiếu theo wave và cộng dồn, tối đa 1 phiếu mỗi lượt, người nhanh không lấy thêm, đủ 6 ô, không trùng lõi, roll lại đúng 1 lần, may mắn đầu wave 2 bằng `Random` giả, hiệu lực suốt trận, bậc theo wave, AUTO chọn sau 3s theo luật); đúng 3 wave; tính sao; lưu và nạp `StageStars`, Reset xoá; class Sát Thủ; thứ tự `BattleTeam` là vị trí; chữ hai ngôn ngữ. Danh sách và số ở [kế hoạch](../plans/2026-11-30-combat-aura.md).
 
-## 12. Rủi ro
+## 13. Rủi ro
 
-- Cân bằng Aura theo vai trò cần chơi thử nhiều; số chỉ là khởi điểm.
-- Lên Đồ thêm một bước mỗi lượt: có thể làm trận dài hơn; AUTO và tốc độ x2 phải giữ trận nhanh.
-- Đổi tên và dữ liệu quái, màn theo cốt truyện comedy là việc nối tiếp, không làm ở đây.
-- Chạm UI Trận nhiều: cần ảnh mô phỏng duyệt trước.
+- Cân bằng Aura theo hàng (hàng giữa chỉ nhận Aura chính từ skill có hồi chiêu) cần chơi thử nhiều; nên cho Aura "sự kiện khác" đủ để hàng giữa vẫn ra Ultimate.
+- Chọn Lõi thêm nhiều lần dừng trận (6 lần mỗi nhân vật, nhân năm người): AUTO và tốc độ x2 phải giữ trận nhanh; có thể gộp các lần chọn của nhiều nhân vật cùng lượt đầu wave nếu quá chậm.
+- Bỏ luật "class quyết định vị trí" làm đổi UI Chọn đội và test hàng cũ.
+- Chạm UI Trận và Chọn đội nhiều: cần ảnh mô phỏng được duyệt.
 
-## 13. Docs phải sửa (trong kế hoạch)
+## 14. Docs phải sửa (trong kế hoạch)
 
-`game-design.md` mục Chiến đấu và Màn chơi (Aura theo vai trò, Nội Tại, Lên Đồ, 3 sao; bỏ câu "không có 3 sao"), `screen-flow.md` (Trận), `ui-screens.md`, `docs/project/structure.md`, `roadmap.md`.
+`game-design.md` mục Chiến đấu, Nhân vật (bỏ "class quyết định vị trí"), Màn chơi (bỏ "không có 3 sao"); `screen-flow.md` (Trận, Chọn đội); `ui-screens.md`; `docs/project/structure.md`; `roadmap.md`.
