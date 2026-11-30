@@ -141,7 +141,7 @@ namespace BunDauPeo.EditorTools
 
         private static readonly string[] BossStageIds = { "st_1_5" };
 
-        private static readonly string[] StarterIds ={ "char_nem_chua", "char_cha_com", "char_dau_phu" };
+        private static readonly string[] StarterIds = { "char_nem_chua", "char_cha_com", "char_dau_phu" };
 
         [MenuItem("Tools/BunDauPeo/Setup Project")]
         public static void Run()
@@ -418,13 +418,16 @@ namespace BunDauPeo.EditorTools
 
             EnsureExpPotionRewards(stages);
 
-            // Cờ thủ lĩnh gán lại mỗi lần chạy (asset màn đã có không chạy lại init).
-            foreach (var stage in stages.Where(s => BossStageIds.Contains(s.Id)))
-                SetBool(stage, "_isBoss", true);
+            // Cờ thủ lĩnh gán lại mỗi lần chạy (asset màn đã có không chạy lại init), cả bật lẫn tắt.
+            ApplyBossFlags(stages, BossStageIds);
+
+            var tableErrors = CheckChapterTables(StageTable.Select(r => r.Id), ChapterTable.Select(r => r.Stages));
+            if (tableErrors.Count > 0) throw new InvalidOperationException("ProjectSetup: " + string.Join("; ", tableErrors));
 
             var byId = stages.ToDictionary(s => s.Id);
             var chapters = ChapterTable.Select(row =>
-                GetOrCreateAsset<ChapterDefinition>($"{CombatData}/Chapters/{row.Id}.asset", asset => Apply(asset, so =>
+            {
+                var chapter = GetOrCreateAsset<ChapterDefinition>($"{CombatData}/Chapters/{row.Id}.asset", asset => Apply(asset, so =>
                 {
                     so.FindProperty("_id").stringValue = row.Id;
                     so.FindProperty("_part").intValue = row.Part;
@@ -432,14 +435,17 @@ namespace BunDauPeo.EditorTools
                     so.FindProperty("_title").stringValue = row.Title;
                     so.FindProperty("_titleEn").stringValue = row.TitleEn;
                     so.FindProperty("_mapTint").colorValue = row.Tint;
-                    SetObjects(so.FindProperty("_stages"), row.Stages.Select(id => (Object)byId[id]).ToArray());
-                }))).ToArray();
+                }));
+                // Danh sách màn: chỉ gán lại khi thiếu màn trong bảng (giữ thứ tự user đã chỉnh ở Inspector khi đã đủ).
+                EnsureObjects(chapter, "_stages", row.Stages.Select(id => (Object)byId[id]).ToArray());
+                return chapter;
+            }).ToArray();
 
-            var chapterCatalog = GetOrCreateAsset<ChapterCatalog>(ChapterCatalogPath, asset =>
-                Apply(asset, so => SetObjects(so.FindProperty("_items"), chapters)));
+            var chapterCatalog = GetOrCreateAsset<ChapterCatalog>(ChapterCatalogPath, asset => { });
+            EnsureObjects(chapterCatalog, "_items", chapters);
 
             // StageCatalog ghép từ chapter (một nơi duy nhất quyết thứ tự); asset đã có chỉ gán lại _items.
-            var flat = chapters.SelectMany(c => c.Stages).Select(s => (Object)s).ToArray();
+            var flat = chapterCatalog.Items.SelectMany(c => c.Stages).Select(s => (Object)s).ToArray();
             var catalog = GetOrCreateAsset<StageCatalog>(StageCatalogPath, asset => { });
             Apply(catalog, so => SetObjects(so.FindProperty("_items"), flat));
             EditorUtility.SetDirty(catalog);
@@ -570,6 +576,41 @@ namespace BunDauPeo.EditorTools
         {
             MigrateInt(AssetDatabase.LoadAssetAtPath<CombatConfig>(CombatConfigPath), "_maxStamina", 60, 100);
             MigrateInt(AssetDatabase.LoadAssetAtPath<StageDefinition>($"{CombatData}/Stages/st_1_5.asset"), "_staminaCost", 15, 10);
+        }
+
+        // Bật cờ thủ lĩnh cho id trong bossIds, tắt cho mọi màn khác (đổi màn thủ lĩnh trong bảng thì cờ cũ phải tắt).
+        internal static void ApplyBossFlags(IEnumerable<StageDefinition> stages, IReadOnlyCollection<string> bossIds)
+        {
+            foreach (var stage in stages) SetBool(stage, "_isBoss", bossIds.Contains(stage.Id));
+        }
+
+        // Mọi id màn của StageTable phải nằm đúng một lần trong ChapterTable và ngược lại; quên một màn thì StageCatalog ghép từ chapter mất màn.
+        internal static List<string> CheckChapterTables(IEnumerable<string> stageIds, IEnumerable<string[]> chapterStages)
+        {
+            var errors = new List<string>();
+            var inChapters = chapterStages.SelectMany(s => s).ToList();
+            var known = new HashSet<string>(stageIds);
+            foreach (var id in known.Where(id => !inChapters.Contains(id))) errors.Add($"màn '{id}' không thuộc chapter nào trong ChapterTable");
+            foreach (var id in inChapters.Where(id => !known.Contains(id)).Distinct()) errors.Add($"ChapterTable có màn '{id}' không có trong StageTable");
+            foreach (var id in inChapters.GroupBy(id => id).Where(g => g.Count() > 1).Select(g => g.Key)) errors.Add($"màn '{id}' nằm ở nhiều chapter");
+            return errors;
+        }
+
+        internal static List<string> CheckSeedTables() => CheckChapterTables(StageTable.Select(r => r.Id), ChapterTable.Select(r => r.Stages));
+
+        // Gán lại danh sách theo bảng chỉ khi asset còn thiếu phần tử của bảng (mẫu EnsureExpPotionRewards: không đè bản user đã chỉnh).
+        internal static bool EnsureObjects(Object asset, string field, Object[] wanted)
+        {
+            var so = new SerializedObject(asset);
+            var array = so.FindProperty(field);
+            var have = new HashSet<Object>();
+            for (var i = 0; i < array.arraySize; i++) have.Add(array.GetArrayElementAtIndex(i).objectReferenceValue);
+            if (wanted.All(have.Contains)) return false;
+
+            SetObjects(array, wanted);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            return true;
         }
 
         private static void SetBool(Object asset, string field, bool value)

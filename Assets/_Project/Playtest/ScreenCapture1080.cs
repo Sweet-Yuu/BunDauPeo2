@@ -16,8 +16,6 @@ namespace BunDauPeo.Playtest
         // width/height khác mặc định để kiểm tỉ lệ 16:10, 4:3 (Canvas theo kích thước camera đích).
         public static string Capture(string fileName = null, string directory = null, int width = DefaultWidth, int height = DefaultHeight)
         {
-            var Width = width;
-            var Height = height;
             if (!Application.isPlaying) return "ERROR: Chỉ chụp được khi đang Play.";
 
             // Ngoài repo (cạnh thư mục project) nên không sinh .meta và không bị commit.
@@ -41,7 +39,7 @@ namespace BunDauPeo.Playtest
                 camera.orthographicSize = 5f;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = main != null ? main.backgroundColor : Color.black;
-                rt = new RenderTexture(Width, Height, 24);
+                rt = new RenderTexture(width, height, 24);
                 camera.targetTexture = rt;
 
                 foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
@@ -57,8 +55,8 @@ namespace BunDauPeo.Playtest
 
                 var previousActive = RenderTexture.active;
                 RenderTexture.active = rt;
-                tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+                tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
                 RenderTexture.active = previousActive;
 
                 Directory.CreateDirectory(directory);

@@ -2451,6 +2451,34 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("về từ Trận: Bản đồ ở chapter của màn vừa chơi (không phải chapter mặc định)"));
         }
 
+        // Review nhánh: Wallet.Changed (vẽ lại Bản đồ) không được đặt lại vị trí cuộn người chơi đã kéo; chỉ mở/đổi chapter mới cuộn tới NEXT.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator ChapterMap_WalletChanged_KeepsScrollPosition()
+        {
+            _step = "W1 mở Bản đồ";
+            yield return BootToLobby();
+            var wallet = ServiceLocator.Get<Wallet>();
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            yield return null;
+            var content = (RectTransform)GameObject.Find("MapScroll_PH").transform.Find("Map");
+            var before = content.anchoredPosition;
+
+            _step = "W2 kéo cuộn rồi đổi ví";
+            var dragged = before + new Vector2(55f, 0f);
+            content.anchoredPosition = dragged;
+            wallet.NotifyChanged();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(dragged, content.anchoredPosition, Where("Wallet.Changed không được đặt lại vị trí cuộn"));
+
+            _step = "W3 đổi chapter thì cuộn lại";
+            yield return ClickWhenReady("ChapterNext_PH_88x88");
+            yield return null;
+            Assert.AreEqual(before, content.anchoredPosition, Where("đổi chapter đặt lại vị trí cuộn"));
+        }
+
         // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Bản đồ 16:9, 16:10, 4:3 (chapter mở, chapter khoá, nút thủ lĩnh) và đo khung/GC của Bản đồ (docs/studio/performance.md).
         [UnityTest, Timeout(180000)]
         public IEnumerator ChapterMap_Screenshots_And_Perf()

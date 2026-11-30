@@ -114,7 +114,6 @@ namespace BunDauPeo.EditorTools
             var mapImage = AddImage(mapBackground, null, Background, raycast: false);
             var scrollRect = NewRect("MapScroll_PH", canvas);
             Stretch(scrollRect);
-            AddImage(scrollRect, null, new Color(0f, 0f, 0f, 0.004f), raycast: true).canvasRenderer.cullTransparentMesh = false; // mesh trong suốt bị cull thì không nhận vuốt
             scrollRect.gameObject.AddComponent<RectMask2D>();
 
             // Gốc của nút, đoạn nối và dấu NEXT (nội dung của vùng cuộn, rộng 1920 trở lên); mẫu tắt sẵn, view nhân bản lúc chạy.
@@ -125,7 +124,7 @@ namespace BunDauPeo.EditorTools
             scroll.horizontal = true;
             scroll.vertical = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = ScrollSensitivity;
+            ConfigureScroll(scroll); // L-045: khung kéo được ở mọi điểm, lăn chuột được
             scroll.enabled = false;
 
             // Quay lại (về Chọn chế độ) chiếm góc trên-trái; tên chapter nằm ở banner góc trái dưới.

@@ -64,7 +64,6 @@ namespace BunDauPeo.UI
             ("combat.retry", "Thử lại", "Retry"),
             ("combat.back_to_map", "Về bản đồ", "Back to map"),
             ("combat.back", "Quay lại", "Back"),
-            ("combat.chapter_1", "Chương 1", "Chapter 1"),
             ("combat.next", "NEXT", "NEXT"),
             ("combat.enemies", "Quái", "Enemies"),
             ("combat.challenge", "Thách đấu", "Challenge"),
