@@ -167,7 +167,7 @@ EditMode trong `BunDauPeo.Tests`; đồng hồ không cần. Danh sách cụ th�
 
 ## Phụ lục: lời thoại nháp (🎨 viết, chờ user sửa)
 
-> **Nguồn lời thoại thật là [design/story-ch1.md](../../design/story-ch1.md)** (user sửa ở đó). Bản dưới chỉ là nháp ban đầu; khi hai bản khác nhau thì `story-ch1.md` thắng, 🔨 nạp từ đó vào `ProjectSetup`.
+> **Lưu ý (2026-11-30): `story-ch1.md` đã xoá cùng cốt truyện cũ; lời thoại sẽ làm lại theo comedy khi user chốt chương.**
 
 Người nói: **Péo** (trái), **Tép Nhảy** / **Tôm Chúa** (phải). Mỗi dòng: Việt / Anh.
 

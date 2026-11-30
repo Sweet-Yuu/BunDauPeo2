@@ -33,7 +33,7 @@ Thành công khi:
 
 - Đội tối đa **5** nhân vật. **Màn Chọn đội giữ nguyên**: người chơi chỉ chọn ai vào đội; **class quyết định hàng, hệ thống tự xếp** ([spec Combat](2026-11-02-combat-design.md)): Đỡ Đòn và Đấu Sĩ đứng hàng **trước**, Trợ Thủ (hỗ trợ) và Xạ Thủ đứng hàng **giữa**, Pháp Sư đứng hàng **cuối**; hàng đầy thì người thừa sang hàng gần nhất.
 - **Sát Thủ** (class mới): khởi điểm đứng hàng **giữa** (`TODO(user)` nếu muốn hàng khác).
-- **Bố cục trong Trận (user chỉnh 2026-11-30):** phe ta bên **trái** màn, quái bên **phải**. Mỗi phe xếp **hình thoi** (một hàng thoi: hàng trước ở giữa chiều dọc, hàng giữa tách ra hai bên, hàng cuối ở cuối thoi). **Phe ta xếp từ phải qua trái, từ hàng trước đến hàng sau**: hàng trước ở **bên phải** (gần quái nhất), hàng cuối ở **bên trái** (xa quái nhất). **Quái xếp đối xứng**: hàng trước ở **bên trái** của phe quái (gần phe ta), hàng cuối ở bên phải. Nhân vật giữ khoảng cách, không đứng chồng lên nhau (như đã chốt 2026-11-01).
+- **Bố cục trong Trận (user chỉnh 2026-11-30, lần 3):** phe ta bên **trái** màn, quái bên **phải**. Mỗi phe xếp **một hàng ngang** (cùng một đường ngang, không phải hình thoi). **Phe ta xếp từ phải qua trái, từ hàng trước đến hàng sau**: hàng trước ở **bên phải** (gần quái nhất), hàng cuối ở **bên trái**. **Quái đối xứng**: hàng trước ở **bên trái** của phe quái (gần phe ta), hàng cuối ở bên phải. Nhân vật giữ khoảng cách, không đứng chồng lên nhau (như đã chốt 2026-11-01).
 - **Hoạt cảnh đánh:** đứng yên tại vị trí cũ; khi ra đòn, nhân vật **lao tới mục tiêu, đánh, rồi chạy về vị trí cũ**. Không có đòn đánh từ xa đứng tại chỗ trừ khi skill ghi khác (`TODO(user)` nếu Xạ Thủ, Pháp Sư đứng bắn thay vì lao tới).
 - Hàng cố định theo lúc vào trận, không đổi khi có người gục. Trọng số nhắm mục tiêu của quái theo hàng (`FrontWeight`, `MidWeight`, `BackWeight`) giữ nguyên.
 - Không đổi `PlayerSave.BattleTeam` hay màn Chọn đội.
@@ -76,12 +76,30 @@ Thay "năng lượng chung" của spec Combat bằng Aura theo hàng. Giữ tên
 
 **Màn chọn lõi che toàn màn, trừ nút AUTO:**
 - Người chơi chọn tay; bấm AUTO là hủy việc chọn thủ công và bật AUTO.
-- Khi AUTO đang bật, bảng vẫn hiện, **đếm 3 giây** (`AutoPickSeconds`) rồi tự chọn lõi **tốt nhất theo AUTO**: ưu tiên bậc cao nhất, hòa thì theo bảng ưu tiên theo hàng (khởi điểm: hàng trước ưu tiên Thủ/HP, hàng giữa ưu tiên Aura, hàng cuối ưu tiên Tấn công), có test.
+- Khi AUTO đang bật, bảng vẫn hiện, **đếm 3 giây** (`AutoPickSeconds`) rồi tự chọn lõi theo luật **đơn giản, chủ ý không tối ưu** (user chốt 2026-11-30): chỉ xét **từng lõi đứng lẻ trên từng nhân vật** (bậc cao nhất; hòa thì theo bảng ưu tiên theo hàng: hàng trước Thủ/HP, hàng giữa Aura, hàng cuối Tấn công). AUTO **không biết lõi kết hợp** (lõi cộng hưởng), nên trận boss lớn người chơi chọn tay sẽ mạnh hơn. Có test.
 - Trong lúc chọn không có tạm dừng (bảng che nút tạm dừng); trận đứng yên.
 
 **Dữ liệu.** `CoreDefinition` (id, tên và mô tả hai ngôn ngữ, bậc, loại và giá trị hiệu ứng) và `CoreCatalog`; user chỉnh trong Inspector; công cụ dựng dữ liệu chỉ tạo khi chưa có, **không ghi đè** phần user đã sửa. Quái không lên đồ.
 
-**Mức đầy đủ (chưa làm):** lõi cộng hưởng với nhau, nâng bậc lõi, lõi theo vùng, lõi lưu giữa các trận.
+**Lõi mẫu (🎨 làm tạm, user chỉnh trong Inspector; lõi gắn theo bậc, trên từng nhân vật).** Có hai loại: lõi **đứng lẻ** (dùng được một mình) và lõi **cộng hưởng** (đứng lẻ gần như vô dụng, đủ cặp mới mạnh; đây là lý do AUTO yếu hơn chọn tay).
+
+| Bậc | Lõi | Loại | Hiệu ứng khởi điểm |
+|---|---|---|---|
+| Thường | Nồi Dày | Lẻ | HP +10% |
+| Thường | Dao Bén | Lẻ | Tấn công +10% |
+| Thường | Chân Nhanh | Lẻ | Tốc độ +10% |
+| Thường | Khăn Lạnh | Lẻ | Hồi 3% HP mỗi lượt |
+| Hiếm | Tường Mắm Tôm | Lẻ | Thủ +20% |
+| Hiếm | Bá Khí | Lẻ | Nhận thêm 10 Aura ở sự kiện chính |
+| Hiếm | Mẻ Chảo | Cộng hưởng | Đánh thường +5% sát thương mỗi lần có thêm 1 lõi "Chảo" (Chảo Đồng + Mẻ Chảo + Lửa Lớn) |
+| Hiếm | Chảo Đồng | Cộng hưởng | Chỉ có tác dụng khi có ít nhất 2 lõi "Chảo" |
+| Thần | Lửa Lớn | Cộng hưởng | Bậc Thần của bộ "Chảo": đủ 3 lõi Chảo thì mỗi đòn đánh thường +15% sát thương và +5 Aura |
+| Thần | Dạ Gỗ Xà Cừ Ạ | Lẻ | Khi HP dưới 30% một lần mỗi trận: hồi 40% HP |
+| Thần | Cộng Hưởng Aura | Cộng hưởng | Có thêm 1 lõi Aura (Bá Khí) thì Ultimate tốn ít hơn 20% Aura |
+
+Luật: mỗi lõi thuộc **một bậc**, hiệu lực **trên chính nhân vật đã chọn nó**; nhóm cộng hưởng ghi bằng thẻ `Tag` trong `CoreDefinition`. AUTO không đọc `Tag`. Danh sách là mẫu, user thêm bớt.
+
+**Mức đầy đủ (chưa làm):** lõi cộng hưởng với nhau giữa nhiều nhân vật, nâng bậc lõi, lõi theo vùng, lõi lưu giữa các trận.
 
 ## 7. 3 wave và 3 sao
 
