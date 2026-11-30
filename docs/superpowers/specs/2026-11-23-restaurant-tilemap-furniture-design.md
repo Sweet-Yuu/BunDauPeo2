@@ -1,6 +1,6 @@
 # Spec: Vẽ lại quán bằng tilemap + Nội thất lưới 8×8
 
-> Ngày: 2026-11-23 · Trạng thái: **user duyệt thiết kế và ảnh mô phỏng 2026-11-23**, chờ user duyệt bản viết · Phạm vi: màn quán (Lobby) dựng lại bằng Unity Tilemap + camera thế giới; hệ nội thất (mua, kho, đặt, xoay, cất); điểm trang trí trong Chất lượng quán; menu "Quản lý" gộp Nhân viên + Nâng cấp + Nội thất; `PlayerSave`
+> Ngày: 2026-11-23 (sửa 2026-11-30 theo rà soát của 🧭 với code sau Thời tiết/Nhiều chương) · Trạng thái: **user duyệt thiết kế, ảnh mô phỏng và bản viết 2026-11-23** · Phạm vi: màn quán (Lobby) dựng lại bằng Unity Tilemap + camera thế giới; hệ nội thất (mua, kho, đặt, xoay, cất); điểm trang trí trong Chất lượng quán; menu "Quản lý" gộp Nhân viên + Nâng cấp + Nội thất; `PlayerSave`
 > Nguồn: [roadmap](../../roadmap.md) dòng Vẽ lại quán + Nội thất, [D-005](../../decisions/decisions.md), [spec Restaurant](2026-11-01-restaurant-design.md) (mục 4.4 chất lượng, 5.1 màn quán), [spec UI hub B](2026-11-11-ui-hub-b-design.md) (mục 5.2 khung kéo), [spec Online đợt 2](2026-11-16-online-2-design.md) (mục 1: quán, Coin do máy tính). Ảnh tham khảo: `ReferenceImages/restaurant-room-isometric-en.jpg`, `restaurant-layout-*`, `restaurant-furniture-*` ([ui-screens.md](../../references/ui-screens.md)). Kế hoạch: [restaurant-tilemap-furniture](../plans/2026-11-23-restaurant-tilemap-furniture.md).
 
 ## 1. Mục tiêu
@@ -14,7 +14,7 @@ Thành công khi:
 2. Bàn (3 → 8 theo nâng cấp), bếp, quầy thu ngân đứng đúng ô theo bố cục đã lưu; khách và nhân viên đi tới đúng chỗ. **`RestaurantSimulation`, `IncomeCalculator`, `AfkService`, `IncidentDirector` không đổi** (mô phỏng không có toạ độ).
 3. Mua nội thất bằng Coin ở Cửa hàng; Kho liệt kê số lượng; đặt, dời, xoay, cất trên sàn; không đặt được chỗ chồng, ngoài sàn hoặc trong sảnh cửa. Mọi thay đổi lưu ngay, tắt mở app còn nguyên.
 4. Chất lượng quán = Chuyên cần 40 + Xử lý sự cố 40 + **Trang trí 20** (mục 4). Hệ số AFK đổi theo; tiền khi chơi thật không đổi.
-5. Nút "Quản lý" mở menu nổi gồm Nhân viên, Nâng cấp, Cửa hàng, Kho (và Cất tất cả ở mức đầy đủ, mục 9); cột phải chỉ còn Quản lý + Thu AFK.
+5. Nút "Quản lý" mở menu nổi gồm Nhân viên, Nâng cấp, Cửa hàng, Kho (và Cất tất cả ở mức đầy đủ, mục 9); hộp thu gọn bên phải chỉ còn Quản lý + Thu AFK.
 6. Reset Save Data xoá bố cục, kho và nội thất đã mua (D-005). Server và luật tiền không đổi.
 7. Cảnh quán cũ không bị xoá: lưu thành prefab vào `_Old/` cạnh nó, không còn scene/prefab đang dùng trỏ vào (mục 5.3).
 
@@ -116,7 +116,7 @@ Quán cũ không có file ảnh (toàn `Image` dựng bằng code), nên "hình 
 
 | Vùng | Tên object | Ghi chú |
 |---|---|---|
-| Nút gộp | `ManageButton_PH_130x130` | Thay `StaffButton`, `UpgradeButton` trong `RestaurantBar` (cột phải). Cột phải còn **Quản lý** + **Thu AFK** (chỉ hiện khi có Coin chờ). Chấm báo trên nút Quản lý khi có việc cần chú ý (thiếu người: `⚠`) là mức đầy đủ |
+| Nút gộp | `ManageButton_PH_130x130` | Thay `StaffButton`, `UpgradeButton` trong `RestaurantBar`. Hộp thu gọn bên phải (`RestaurantBar`, mặc định đóng, `PlayerSave.RestaurantBarOpen` nhớ trạng thái, chấm báo Coin AFK ở nút ‹) còn **Quản lý** + **Thu AFK** (chỉ hiện khi có Coin chờ). Menu mở bên trái hộp và đóng khi hộp đóng; chế độ đặt ẩn hộp bằng trạng thái view, không ghi đè cờ đã lưu Chấm báo trên nút Quản lý khi có việc cần chú ý (thiếu người: `⚠`) là mức đầy đủ |
 | Menu nổi | `ManageMenu_PH_` (lưới 3 cột, bên trái cột nút) | Mở khi bấm Quản lý, đóng khi bấm ngoài hoặc bấm lại. Chứa `StaffButton`, `UpgradeButton` (**giữ tên và hành vi cũ**: mở `StaffPanelRoot`, `UpgradePanelRoot`), `FurnitureShopButton`, `FurnitureStorageButton`, và `FurnitureStoreAllButton` (từ mức đầy đủ). Ô trống của lưới ẩn. Nút trong menu đóng menu rồi mở trang |
 | Cửa hàng | `FurnitureShopRoot` (hộp giữa 1200×800, theo mẫu `restaurant-furniture-shop.jpg`) | Thẻ món: hình tạm, tên, "+N điểm · sở hữu x/5", giá Coin. Hai nút **Mua cất kho** / **Mua và đặt** (xám khi thiếu Coin hoặc sở hữu đủ 5). Chân hộp: "Đã đặt: n · Trang trí x/20", số Coin, **Đóng**. Không có tab ở bản 2 món; có tab khi thêm món (mức đầy đủ) |
 | Kho | `FurnitureStorageRoot` (theo `restaurant-furniture-storage.jpg`) | Thẻ món: hình, tên, "+N điểm · ×m trong kho" (m = sở hữu − đang đặt). Nút **Đặt** (xám khi m = 0). Chân hộp như Cửa hàng |
@@ -170,6 +170,7 @@ Hai máy cùng tài khoản: theo `ActiveSessionId` sẵn có, không xử lý r
 
 - `FurnitureDefinition : ScriptableObject` (`Restaurant/Data/Furniture_<Id>.asset`): `Id`, `DisplayName` (vi/en), `Kind` (`Functional`: Table/Kitchen/Cashier, hoặc `Decor`), `Width`, `Height`, `DecorPoints`, `CoinCost`, `MaxOwned`, `Tint`, `Height` (cao tạm, px thế giới). `FurnitureCatalog` liệt kê; `RestaurantConfig` tham chiếu catalog.
 - Chức năng (bàn/bếp/thu ngân) có định nghĩa nhưng `CoinCost = 0`, `MaxOwned = 0`, không hiện ở Cửa hàng/Kho.
+- **L-016/L-047:** `RestaurantService.IsRunning = Validate().Count == 0`, nên asset còn `50/50` cùng `DecorMax = 20` sẽ tắt cả quán. `ProjectSetup` vá asset (gán catalog, tạo định nghĩa còn thiếu, chuyển `40/40/20`) và có test đọc asset thật.
 - `RestaurantConfig` thêm Header "Nội thất": `DecorMax` (20), `CameraSize`, `PanLimit`, danh sách ô mặc định, sảnh cửa; sửa `AttendanceMax = 40`, `IncidentMax = 40` và `Validate` (tổng ba phần = 100). Vì `ProjectSetup` chỉ tạo asset còn thiếu, thêm một bước **chuyển một lần**: nếu asset còn `50/50` thì đặt `40/40/20`; số user đã chỉnh khác `50/50` được giữ và báo cảnh báo "tổng chất lượng ≠ 100".
 
 ## 8. Kiểm thử
@@ -184,7 +185,7 @@ Hai máy cùng tài khoản: theo `ActiveSessionId` sẵn có, không xử lý r
 
 **PlayMode (smoke, thêm vào `SmokeLoopTests`):** Quản lý → Cửa hàng → Mua và đặt chậu cây → Xong → điểm trang trí tăng; các bước cũ mở `StaffButton`/`UpgradeButton` thêm một cú bấm `ManageButton` trước.
 
-Số ước: **+60 EditMode, +2 PlayMode** (🔨 chốt lại ở Task 1).
+Số ước (cộng theo kế hoạch, mức tối thiểu): **+84 EditMode, +2 PlayMode**, từ nền 1418 / 72 (🧭 ghi trên `feature/chapters`); mức đầy đủ thêm khoảng +8 EditMode. 🔨 ghi số thật, kể cả các test bỏ hoặc viết lại: `IsoProjectionTests` (bỏ), `WorldFocusTests`, `RestaurantSceneTests`, `LobbySceneTests` (`Stations_AboveBar`, `IncidentBubbles_ClearOfHudButtons_AtEveryAspect`, `Room_ClearOfOpenRestaurantBar_AtWideAspects`, `WorldScroll_ClampedNoZoom_WiderThan20by9`), PlayMode `Hub_WorldDrag_PansAndClamps_IncidentStillClicks`.
 
 **Thủ công (playtest cuối):** kéo/xoay mượt trên thiết bị; không đè nút; camera không văng ra ngoài; Reset xoá nội thất; đo Profiler theo [performance.md](../../studio/performance.md) (quán giờ là Tilemap + SpriteRenderer, không cấp phát mỗi khung: L-044).
 
@@ -192,7 +193,7 @@ Số ước: **+60 EditMode, +2 PlayMode** (🔨 chốt lại ở Task 1).
 
 | | Gồm |
 |---|---|
-| **Tối thiểu** (Task 1–4) | Dữ liệu + luật lưới + dịch vụ + điểm trang trí + chất lượng 40/40/20 + cảnh cũ vào `_Old/` + quán Tilemap hình thoi + camera kéo + Quản lý/Cửa hàng/Kho/chế độ đặt (Xoay, Xong, Cất kho) + 2 món |
+| **Tối thiểu** (Task 1–4, **một PR; Task 1–2 một mình không merge được** vì chất lượng đã đổi 40/40/20 mà chưa có cách lấy điểm Trang trí) | Dữ liệu + luật lưới + dịch vụ + điểm trang trí + chất lượng 40/40/20 + cảnh cũ vào `_Old/` + quán Tilemap hình thoi + camera kéo + Quản lý/Cửa hàng/Kho/chế độ đặt (Xoay, Xong, Cất kho) + 2 món |
 | **Đầy đủ** (Task 5–6) | Cất tất cả (hộp xác nhận), zoom hai ngón, thẻ DEV (tặng nội thất, xoá), chấm báo ở Quản lý, Bộ cài sẵn (lưu/áp dụng bố cục, theo `restaurant-furniture-myset.jpg`) |
 
 Thứ tự cắt khi trễ: **Bộ cài sẵn → zoom → chấm báo → thẻ DEV → hộp Cất tất cả** (cất từng món bằng nút vẫn có). Không cắt chế độ đặt và camera (đó là lõi). Luồng Nội dung game cắt Shipper trước (user chốt 2026-11-21).
@@ -200,9 +201,10 @@ Thứ tự cắt khi trễ: **Bộ cài sẵn → zoom → chấm báo → thẻ
 ## 10. Rủi ro và việc 🔨 quyết
 
 - **Tile hình thoi từ hình vuông có sẵn** (mục 5.1): spike đầu Task 3; không ra thì xin ảnh user.
-- **Chồng PlayerSave/ProjectSetup/RestaurantSceneBuilder với Thời tiết và Cốt truyện:** Thời tiết thêm `WeatherBadge`/`WeatherTint` vào builder cũ. 🔨 làm **sau** khi Thời tiết và Cốt truyện đã merge, rồi chuyển hai object đó sang builder mới (lớp phủ vẫn kín khung quán; thẻ ở cạnh `InfoBar`).
-- **Kéo món vs kéo camera** trên cảm ứng: ngưỡng kéo 12 px; test PlayMode không mô phỏng cử chỉ, nên kiểm tay trên máy.
+- **Chồng PlayerSave/ProjectSetup/RestaurantSceneBuilder:** Thời tiết đã merge (PR #26), Nhiều chương ở PR #27; Cốt truyện đã rút khỏi hàng khoá. `WeatherBadge_PH_380x68` (x 988–1368) và `WeatherTint_PH` nằm ở tầng Canvas HUD nên **giữ nguyên**, không chuyển sang thế giới; thanh "Trang trí x/20" ở chế độ đặt không được đè thẻ. Hai nút tròn `HubRoundBtnMissions/Mail/Shop` (góc dưới-phải) không được đè menu Quản lý.
+- **Kéo món vs kéo camera** trên cảm ứng: ngưỡng kéo 12 px; `SmokeLoopTests` đã có hàm `Swipe` nên kéo camera test được bằng PlayMode; kéo món trên máy thật vẫn kiểm tay.
 - **Khách đi thẳng xuyên đồ**: hiện chấp nhận, ghi trong game-design; tìm đường để sau.
+- **Chụp màn:** `PlaytestTools.Capture1080` tạo camera riêng nên quán Tilemap không lên ảnh đúng; Task 3 sửa chụp theo `Camera.main` (kèm test).
 - **Hiệu năng:** SpriteRenderer + Tilemap batching; nội thất tối đa ~40 object. Đo Profiler ở phiên cuối.
 - **Thứ tự vẽ:** nếu `CustomAxis` gây sai thứ tự giữa khách và bàn, dùng `sortingOrder` cập nhật theo y trong `LateUpdate` (không cấp phát).
 
