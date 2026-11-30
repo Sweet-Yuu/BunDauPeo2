@@ -1,5 +1,7 @@
 # Cốt truyện gốc (Péo)
 
+> ⚠ **2026-11-30: user muốn làm lại TOÀN BỘ cốt truyện theo hướng comedy thuần** (bỏ hướng bi kịch/hồi ức), vẫn phải hợp lý hóa sức mạnh và vũ khí. 🎨 đã viết nháp mới, **không dùng ý cũ**, ở thẻ "Cốt truyện comedy (nháp mới, Claude)" của Google Doc "Cốt truyện chung": luật Vị Lực (đề xuất, user chưa chọn), Vị Linh = nhân vật gacha, Đấu Vị theo lượt, phản diện Tổng Giám Đốc Bột Ngọt. **Mọi nội dung bên dưới là hướng cũ, tạm dừng**, chờ user chốt hướng mới. `vision.md` dòng Cốt truyện Chương 1 sẽ lỗi thời khi user chốt (agent không tự sửa).
+
 > **Đọc khi:** viết spec/lời thoại cốt truyện, đặt tên nhân vật hoặc màn, quyết hình ảnh ngụ ý trong game.
 > **Cập nhật khi:** user đổi cốt truyện. Chỉ **user** quyết nội dung. Bản đầy đủ do user viết ở Google Doc [Cốt truyện chung](https://docs.google.com/document/d/11xYNGNT-7Y0c_pZYfnsX7ocY4AjaBF3HpgQcx3hucFo/edit) (nguồn sự thật); file này là bản tóm tắt cho agent, **chép lại khi doc đổi**.
 > Trạng thái: user chốt khung 2026-11-26. **Chưa chia các chương sau Chương 1** (Chương 1 mở đầu đã có khung chapter, mục dưới); chưa có spec hội thoại mới. Thay hướng cũ (Péo chủ quán, Hợp chất X, địch toàn tôm) của [spec Ch1 cũ](../superpowers/specs/2026-11-21-story-ch1-design.md).
