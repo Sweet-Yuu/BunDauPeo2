@@ -3,7 +3,7 @@
 > **Đọc khi:** mở kênh 👑 CEO, hoặc cần biết ai đang giữ khoá Unity.
 > **Cập nhật khi:** mở/đóng luồng hay Leader, cấp/nhả khoá Unity, user chốt việc giữa các luồng. Chỉ 👑 CEO ghi. Giữ ngắn: chi tiết nằm trong file luồng.
 
-_Cập nhật 2026-11-29 bởi 👑 CEO #1._
+_Cập nhật 2026-11-30 bởi 👑 CEO #1._
 
 ## Nền
 
@@ -13,7 +13,7 @@ _Cập nhật 2026-11-29 bởi 👑 CEO #1._
 
 ## Khoá Unity
 
-Đang giữ: **🧭 Nội dung game · 🔨 Nhiều chương** (cấp 2026-11-28). Thời tiết merge (PR #26, `37bca23`, 2026-11-29; UGS development chưa kiểm). Online đợt 4 merge (PR #25, `8ab0757`). Nhiều chương: `feature/chapters` cắt từ `main` `37bca23`; phiên 1 (Task 1–2) xong `947fb1a`, phiên 2 (Task 3–4) đang làm; trước PR merge `origin/docs/cot-truyen-spec` mới nhất (merge spec `f233ad6` kéo bản cũ story docs). Hàng chờ sau: Vẽ lại quán. **Cốt truyện không vào hàng khoá** cho tới khi 🧭 Nội dung game báo (user chốt 2026-11-29: chỉ làm spec/kế hoạch/code cho chapter user đã chốt; lời thoại là ScriptableObject chỉnh ở Inspector, ProjectSetup không ghi đè).
+Đang giữ: **🧭 Nội dung game · 🔨 Nhiều chương** (cấp 2026-11-28). Thời tiết merge (PR #26, `37bca23`, 2026-11-29; UGS development chưa kiểm). Online đợt 4 merge (PR #25, `8ab0757`). Nhiều chương: `feature/chapters` cắt từ `main` `37bca23`; phiên 1 (Task 1–2) xong `947fb1a`, phiên 2 (Task 3–4) đang làm; trước PR gỡ các file chỉ thuộc Cốt truyện (bản cũ do merge spec `f233ad6` kéo theo) về như `main`. Hàng chờ sau: Vẽ lại quán. **Cốt truyện không vào hàng khoá** cho tới khi 🧭 Nội dung game báo (user chốt 2026-11-29: chỉ làm spec/kế hoạch/code cho chapter user đã chốt; lời thoại là ScriptableObject chỉnh ở Inspector, ProjectSetup không ghi đè).
 
 ## Luồng
 
@@ -41,7 +41,7 @@ _Cập nhật 2026-11-29 bởi 👑 CEO #1._
 - Đăng nhập Google (O3-c Task 10): user chốt 2026-11-24 dời sang sau, không vá gradle, không lên Unity 6.5 (plugin cần 6.5+). Cần trước CH Play công khai; itch.io 31/12 không cần.
 - APK Development 54,3 MB, +18% so với 2026-11-07 (vượt ngưỡng 10%; gồm Online đợt 1–3, chưa tách nguyên nhân): kiểm ở 🚀 Phát hành trước thử kín.
 - Thứ tự khoá Unity sau PR #22 (user chốt 2026-11-21): Online O3-a → O3-b → O3-c → Cấp nhân vật #1 → #2 → Thời tiết → Cốt truyện → Vẽ lại quán. Cấp nhân vật cắt nhánh từ nhánh O3 (hoặc `main` sau khi O3 merge) vì sửa cùng `CompleteStage`/`GameData`. Tab Thành tựu: luồng Online, sau 31/12 (user chốt 2026-11-21).
-- Cốt truyện (2026-11-29): Chương 1 = 6 chapter (1-1..1-6, khung nháp ở `docs/cot-truyen-spec` `d13088b`); user duyệt khung + 5 câu hỏi thẻ 4 Google Doc, chốt từng chapter rồi 🎨 viết spec. Tên vương quốc gần thương hiệu giữ nguyên (comedy, user chốt 2026-11-29).
+- Cốt truyện (2026-11-30): user đổi sang **comedy thuần**, bỏ hướng bi kịch/hồi ức/tha thứ–căm thù; nháp mới ở Google Doc thẻ "Cốt truyện comedy" (🎨), chờ user chọn rồi chốt từng chapter. Khi chốt: sửa `vision.md` dòng Cốt truyện Ch1, xem lại tên/tone nhân vật gacha và quái (đụng Gacha/Nhân vật). Hệ thống hội thoại (spec cũ mục 3–6) và Combat nhiều chương không đổi. Tên vương quốc gần thương hiệu giữ nguyên (comedy).
 - Giá nâng cấp (quán bằng Material, nhân vật bằng Coin) mới nằm ở `ideas.md`, chưa xếp roadmap.
 
 ## Lưu ý vận hành
