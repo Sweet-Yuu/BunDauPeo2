@@ -14,7 +14,7 @@
 
 ## Ý chính
 
-Mỗi mùa, Hội Đấu Bếp mở Đại Hội Đấu Bếp Thiên Hạ để chọn **Vua Bếp**. Péo (Hán-Việt tạm: Vị Thiện) là chủ quán bún đậu mắm tôm vỉa hè ở Hà Nội, được mời vì clip "ăn mắm tôm nhăn mặt khen quá đã" viral. Mỗi đầu bếp làm **Lễ Gọi Bếp** để gọi một **Trù Linh** (linh hồn món ăn hóa người). Đầu bếp thắng được phong Vua Bếp, Trù Linh thắng được một điều ước. Đấu bếp để lấy công thức của nhau và làm quán đối thủ sụp thành "dự án ma". Điều ước không bao giờ xong gọn (sắp thành thì bị phá, hoặc thành rồi mà Trù Linh quay lại mùa sau).
+Mỗi mùa, Hội Đấu Bếp mở Đại Hội Đấu Bếp Thiên Hạ để chọn **Vua Bếp**. Péo (Hán-Việt tạm: Vị Thiện) là chủ quán bún đậu mắm tôm vỉa hè ở Hà Nội. **Mở đầu (user chốt 2026-12-01, tham khảo mở đầu Fate/stay night: Unlimited Blade Works):** cha mất, để lại quán nhỏ; một hôm trời mưa Péo tìm thấy ma pháp trận triệu hồi trong nhà kho, vô tình triệu hồi một Trù Linh và thành người đăng ký cuối cùng của Đại Hội. Chuyện sau cứ nối tiếp, user sẽ xem xét. Mỗi đầu bếp làm **Lễ Gọi Bếp** để gọi một **Trù Linh** (linh hồn món ăn hóa người). Đầu bếp thắng được phong Vua Bếp, Trù Linh thắng được một điều ước. Đấu bếp để lấy công thức của nhau và làm quán đối thủ sụp thành "dự án ma". Điều ước không bao giờ xong gọn (sắp thành thì bị phá, hoặc thành rồi mà Trù Linh quay lại mùa sau).
 
 Quái là **Nguyên Liệu Hoang** (nguyên liệu biết chạy, biết cắn). Mỗi trận là bữa ba món, **ba giám khảo** (Nhan Sắc Đại Nhân, Hương Vân Phu Nhân, Vị Giác Lão Gia) chấm ba sao.
 
@@ -34,9 +34,11 @@ Péo (người chơi, tên do người chơi đặt; cha là người từng và
 
 Hội trưởng Thực Thần Lão (nói bằng thơ ăn uống). Đối thủ mỗi vùng: Phổ Hương Đại Sư (Hà Nội, phở), Ngự Trù Cẩn Nhi (Huế), Cao Lâu Tiên Sinh (Hội An), Tây Cống Hào (Sài Gòn), Lục Tỉnh Đại Ca (miền Tây). Vai trò chiến đấu do game quyết định. Quái là Nguyên Liệu (chỉ là tưởng tượng của đầu bếp, tượng trưng nấu ăn tốn sức); mỗi trận một đề món do giám khảo ra.
 
+**Số nhân vật Chương 1 không giới hạn** (user chốt 2026-12-01): 🎨 được thêm Trù Linh và đầu bếp khác ngoài các nhân vật trên, không gò vào 5 người; mọi tên mới theo luật hoa + tính cách, không dùng tên người thật.
+
 ## Chương 1 (Hà Nội, Mùa 1), 6 chapter (nháp)
 
-1-1 Clip Viral. 1-2 Lễ Gọi Bếp (gọi U Lan rồi Dạ Quỳnh). 1-3 Chợ Nguyên Liệu (trận đầu, Sương Cúc tự đến gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp v2 nằm ở thẻ "Chương 1 - tiểu thuyết v2 (Claude)" của Google Doc.
+1-1 Trận Pháp Trong Kho (cha mất, ma pháp trận, triệu hồi U Lan, đăng ký cuối cùng). 1-2 Lễ Gọi Bếp (đăng ký, gọi thêm Dạ Quỳnh bằng hũ mắm của cha). 1-3 Chợ Nguyên Liệu (trận đầu, Sương Cúc tự đến gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp v2 nằm ở thẻ "Chương 1 - tiểu thuyết v2 (Claude)" của Google Doc.
 
 ## Trend đã chọn
 
