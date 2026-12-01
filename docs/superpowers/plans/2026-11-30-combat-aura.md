@@ -4,7 +4,7 @@
 
 **Goal:** Aura tăng theo hàng đứng, Nội Tại xem được, Chọn Lõi (6 ô Đồ, 1 trong 3 lõi, roll 1 lần, phiếu chặn nhịp), đội hình tối đa 5 (phe ta bên trái, quái bên phải; màn Chọn đội giữ nguyên, class quyết định hàng), mỗi màn 3 wave và 3 sao, thêm vai trò Sát Thủ; giữ nguyên lượt theo tốc độ, công thức sát thương, AUTO, thể lực.
 
-**Architecture:** Mở rộng `CharacterDefinition` (AuraMax, Nội Tại), `CombatConfig` (Aura theo hàng, phiếu, bậc lõi, giây AUTO), `BattleFormation` (thêm Sát Thủ vào hàng giữa), `BattleSession` (Aura theo hàng, phiếu và Chọn Lõi, tính sao), `CoreDefinition`/`CoreCatalog` (dữ liệu lõi), `StageDefinition` (đúng 3 wave, `StarRounds`), `PlayerSave.StageStars` (phương án A: máy giữ, server không đổi). UI: nút Nội Tại, thanh Aura, lưới 6 ô Đồ bố cục 3×2, màn Chọn Lõi, thanh giám khảo, ba sao.
+**Architecture:** Mở rộng `CharacterDefinition` (AuraMax, Nội Tại), `CombatConfig` (Aura theo hàng, phiếu, bậc lõi, giây AUTO), `BattleFormation` (thêm Sát Thủ vào hàng giữa), `BattleSession` (Aura theo hàng, phiếu và Chọn Lõi, tính sao), `CoreDefinition`/`CoreCatalog` (dữ liệu lõi), `StageDefinition` (đúng 3 wave, `StarRounds`), sao lưu ở **server** (phương án B, user giao 🎨 chọn 2026-12-01; xem Task 8). UI: nút Nội Tại, thanh Aura, lưới 6 ô Đồ bố cục 3×2, màn Chọn Lõi, thanh giám khảo, ba sao.
 
 **Tech Stack:** Unity 6000.3.15f1, C#, uGUI (hình có sẵn), Test Framework (EditMode, PlayMode), CLI `unity`.
 
@@ -15,7 +15,7 @@
 1. **User duyệt spec** và chốt các `TODO(user)` ở mục 11. **Chưa duyệt thì không bắt đầu Task 1.** Task 4 (Chọn Lõi) cần thêm **danh sách lõi mẫu** từ user.
 2. **User duyệt ảnh mô phỏng** UI Trận (mục 9) trước Task 6.
 3. Cần **khoá Unity** từ 👑 CEO (chạy test, dựng lại scene).
-4. Phương án A (sao ở máy) chỉ khi sao **chỉ để xem**. Nếu sao ảnh hưởng thưởng hoặc mở khoá, **bắt buộc phương án B**: đổi `ServerState`/`Rules`/`GameData`/`ServerModule`/`ProtocolVersion` và deploy; đó là thay đổi lớn, cần 🧭 Online tham gia và user quyết định, nên dừng và báo 🧭 trước khi làm. Kế hoạch này làm phương án A.
+4. Phương án A (sao ở máy) chỉ khi sao **chỉ để xem**. Nếu sao ảnh hưởng thưởng hoặc mở khoá, **bắt buộc phương án B**: đổi `ServerState`/`Rules`/`GameData`/`ServerModule`/`ProtocolVersion` và deploy; đó là thay đổi lớn, cần 🧭 Online tham gia và user quyết định, nên dừng và báo 🧭 trước khi làm. **User đã chốt phương án B (2026-12-01):** Task 5 chỉ tính sao ở client; lưu và đồng bộ sao ở Task 8, làm cùng 🧭 Online.
 4a. **Nhánh:** sau khi user duyệt, tách nhánh docs Combat 2 riêng cắt từ `main` (không chung nhánh Cốt truyện). Nhờ **🧭 Online đọc** phần server và lưu (spec mục 7, 14) trước khi xếp 🔨.
 5. Không đổi tên/dữ liệu quái và màn theo cốt truyện comedy ở đây (chờ user chốt cốt truyện từng chapter).
 
@@ -111,3 +111,7 @@
 - Chọn Lõi: tối đa 1 phiếu mỗi lượt; nhân vật nhanh không lấy thêm; đủ 6 ô ở wave 3 (và wave 2 khi may); roll đúng 1 lần; AUTO chọn đúng sau 3s và không chọn đè; hiệu ứng suốt trận không rò sang trận sau; không cấp phát trong `Update`.
 - 3 sao: biên số vòng; chỉ ghi sao cao hơn; Reset xoá; `ServerStateApplier` không xoá sao; **server không đổi** (phương án A, chỉ khi sao không ảnh hưởng thưởng hoặc mở khoá); sao không được server bảo vệ và mất khi đổi tài khoản (đã ghi rõ).
 - Dữ liệu cũ: `CharacterDefinition` và `StageDefinition` asset cũ vẫn nạp được; không sửa tay `.asset`; công cụ dựng không ghi đè lõi user đã sửa.
+
+## Task 8: Server giữ sao (phương án B) - chỉ làm cùng 🧭 Online
+
+**Dừng và báo 🧭 Online trước khi làm; cần user duyệt thay đổi server và deploy.** Việc cần làm (🧭 Online tinh chỉnh): thêm danh sách sao tốt nhất theo màn vào `ServerState`; `CompleteStage` nhận và trả số sao (server chỉ nhận sao client báo, giống cách nó nhận `won`; chưa chống gian lận trong trận); `ServerStateApplier.Apply/FromSave` chép sao; tăng `ProtocolVersion` (và `MinProtocolVersion` nếu chặn bản cũ); `LocalGameServer` làm giống; Reset Save Data xoá sao ở cả hai phía (D-005); test Apply, Reset, save cũ thiếu field; deploy server. Task 5 và 6 không dùng `PlayerSave.StageStars` nữa: đọc sao từ trạng thái server đã áp vào save (`ClearedStages` đã đi đường này).

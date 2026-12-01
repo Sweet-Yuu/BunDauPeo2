@@ -1,6 +1,6 @@
 # Spec: Combat 2 (Aura theo hàng, Nội Tại, Chọn Lõi, 3 wave = 3 sao)
 
-> Ngày: 2026-11-30 · Trạng thái: **bản nháp 3 của 🎨, user đã chỉnh Aura, vị trí, Lên Đồ và bố cục ngày 2026-11-30; chờ user duyệt bản viết, ảnh mô phỏng và các `TODO(user)` ở mục 11** · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `BattleFormation`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận (màn Chọn đội giữ nguyên)
+> Ngày: 2026-11-30 · Trạng thái: **bản nháp 4 của 🎨; user đã trả lời mục 11 ngày 2026-12-01 (xem mục 11); chờ user duyệt bản viết và ảnh mô phỏng hàng ngang** · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `BattleFormation`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận (màn Chọn đội giữ nguyên)
 > Nguồn: user báo gameplay 2026-11-30 (cùng hướng cốt truyện comedy, xem [story-core](../../design/story-core.md)); [spec Combat](2026-11-02-combat-design.md) cho phần giữ nguyên; [game-design](../../design/game-design.md) mục Chiến đấu. Kế hoạch: [combat-aura](../plans/2026-11-30-combat-aura.md).
 
 ## 1. Mục tiêu
@@ -47,9 +47,9 @@ Thay "năng lượng chung" của spec Combat bằng Aura theo hàng. Giữ tên
 
 | Hàng | Sự kiện chính | Aura | Sự kiện khác | Aura |
 |---|---|---|---|---|
-| Trước | trúng đòn | 30 | đánh thường, skill | 5 |
-| Giữa | dùng skill | 30 | đánh thường, trúng đòn | 5 |
-| Cuối | đánh thường | 30 | skill, trúng đòn | 5 |
+| Trước | trúng đòn | 20 | đánh thường, skill | 5 |
+| Giữa | dùng skill | 20 | đánh thường, trúng đòn | 5 |
+| Cuối | đánh thường | 20 | skill, trúng đòn | 5 |
 
 - Đủ `AuraCost` của Ultimate (field `EnergyCost` hiện có) thì ra được; ra xong trừ đúng `AuraCost`.
 - Quái không dùng Aura. Không có Aura khi hạ gục.
@@ -105,7 +105,7 @@ Luật: mỗi lõi thuộc **một bậc**, hiệu lực **trên chính nhân v�
 
 - Màn Battle có **đúng 3 wave** (`StageDefinition.Validate` báo lỗi nếu khác 3). Mỗi wave là một món trong bữa: khai vị, món chính, tráng miệng.
 - **Sao** (khởi điểm, đề xuất): sao 1 thắng trận; sao 2 thắng và **không nhân vật nào gục**; sao 3 thắng trong **không quá N vòng** (`StarRounds` theo màn).
-- **Lưu sao:**
+- **Lưu sao (user giao 🎨 chọn; chọn B ngày 2026-12-01, xem mục 11):**
   - **A (đề xuất): `PlayerSave.StageStars`**, danh sách id màn và số sao cao nhất, máy giữ, **không đổi server**. **Chỉ hợp lệ khi sao chỉ để xem** (không thưởng, không mở khoá màn, không điều kiện nhiệm vụ). Đã kiểm trong code (2026-11-30): server (`Rules`, `ServerHandlers.Stage`) chỉ nhận `CompleteStage(ticket, won)` và `ClearedStages`; `ServerStateApplier.Apply` chỉ ghi đè 8 field server giữ và **không đụng** `StageStars`; `ToUploadJson` chỉ xoá 8 field đó nên `StageStars` **đi theo khoá `save`** lên cloud. Hệ quả cần ghi rõ: sao **không được server bảo vệ** (sửa file save là sửa được), và **đổi tài khoản thì mất** (tài khoản mới có `save` mới); đổi máy cùng tài khoản thì giữ nếu `save` đã đồng bộ. D-005: giá trị game mới rỗng; `ResetToDefaults()` ghi đè nên tự xoá; cần test Reset và test save cũ thiếu field.
   - B: thêm vào `ServerState` và `CompleteStage` trả sao. **Bắt buộc chọn B nếu sao ảnh hưởng phần thưởng hay mở khoá.** Đổi `Rules`, `GameData`, `ServerModule`, `ProtocolVersion` (và `MinProtocolVersion` nếu chặn bản cũ) và **deploy server**. Đây là **thay đổi lớn**: cần 🧭 Online tham gia và user quyết định trước khi làm.
   - Đủ cho cả hai: test `ServerStateApplier.Apply` (và `PruneUnowned`) **không xoá `StageStars`**.
@@ -134,15 +134,20 @@ Chữ ở `UiText` (khu `combat`, hai ngôn ngữ): "Aura", "Nội Tại", "Ch�
 - `StageDefinition` hiện có 1–3 wave mỗi màn: phải đủ 3 wave khi dựng lại màn theo cốt truyện mới.
 - Lời thoại và nội dung cốt truyện **không** thuộc spec này.
 
-## 11. Quyết định cần user chốt (`TODO(user)`)
+## 11. Quyết định của user (2026-12-01) và việc còn treo
 
-1. Hàng của **Sát Thủ** (khởi điểm: giữa) và việc hàng cố định theo lúc vào trận.
-2. Số Aura ở mục 4 (30 và 5, `AuraMax`).
-3. Nội Tại: tối thiểu (chỉ số tĩnh) hay đầy đủ.
-4. Chọn Lõi: bậc lõi và tỉ lệ theo wave; hiệu ứng lõi mẫu; số phiếu mỗi wave (2), xác suất may mắn (15%); luật AUTO chọn lõi.
-5. Điều kiện ba sao và N vòng.
-6. Lưu sao: phương án A (máy, đề xuất) hay B (server; đổi luật server nên cần user đồng ý).
-7. Sát Thủ có luật nhắm riêng không.
+Đã chốt:
+1. **Sát Thủ đứng hàng giữa.** Hàng giữ nguyên luật spec Combat cũ: class quyết định hàng, cố định từ lúc vào trận.
+2. **Aura: sự kiện chính 20, sự kiện khác 5**, `AuraMax` 100 (đều chỉnh trong `CombatConfig`).
+3. **Nội Tại: hold.** Chỉ làm khung (chỉ số tĩnh); nội dung từng nhân vật hỏi sau, khi thiết kế từng người.
+4. **Chọn Lõi: giữ nguyên đề xuất** (bậc, tỉ lệ theo wave, lõi mẫu, 2 phiếu mỗi wave, may mắn 15%, luật AUTO). Hỏi dần khi thiết kế màn chơi chi tiết.
+5. **Lưu sao: user giao 🎨 chọn cách tối ưu, nhiều game dùng. Chọn B: server giữ sao** (server là nguồn sự thật cho tiến độ màn, chống sửa file save, không mất khi đổi máy hay tài khoản). Đây là thay đổi lớn: cần 🧭 Online và deploy server, xem Task 8 của kế hoạch. Điều kiện ba sao giữ như mục 7 (thắng; không ai gục; thắng trong N vòng, N đặt theo từng màn khi thiết kế màn).
+6. **Nhắm mục tiêu: mặc định đánh theo chỉ định của người chơi; AUTO nhắm kẻ máu thấp nhất.** Sát Thủ không có luật nhắm riêng.
+7. **Dữ liệu nhân vật chỉnh được trong Unity:** tên, class, mô tả, Nội Tại, điều ước nằm trong `CharacterDefinition` (ScriptableObject), chỉnh bằng Inspector; công cụ dựng dữ liệu chỉ tạo khi chưa có, không ghi đè phần user đã sửa. Hải Đường (Trợ Thủ) được duyệt là nhân vật thứ 6 của Chương 1.
+
+**Phần hold (Nội Tại, Chọn Lõi, N vòng) làm đúng như spec này làm mẫu thử (user chốt 2026-12-01):** lõi mẫu mục 6 và Nội Tại chỉ số tĩnh là dữ liệu tạm, chỉnh trong Inspector, thiết kế thật hỏi sau.
+
+Còn treo: ảnh mô phỏng bố cục hàng ngang (🎨 vẽ khi user quay lại), duyệt bản viết spec.
 
 ## 12. Test
 
