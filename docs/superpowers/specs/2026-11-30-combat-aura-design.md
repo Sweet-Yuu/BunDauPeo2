@@ -105,10 +105,7 @@ Luật: mỗi lõi thuộc **một bậc**, hiệu lực **trên chính nhân v�
 
 - Màn Battle có **đúng 3 wave** (`StageDefinition.Validate` báo lỗi nếu khác 3). Mỗi wave là một món trong bữa: khai vị, món chính, tráng miệng.
 - **Sao** (khởi điểm, đề xuất): sao 1 thắng trận; sao 2 thắng và **không nhân vật nào gục**; sao 3 thắng trong **không quá N vòng** (`StarRounds` theo màn).
-- **Lưu sao (user giao 🎨 chọn; chọn B ngày 2026-12-01, xem mục 11):**
-  - **A (đề xuất): `PlayerSave.StageStars`**, danh sách id màn và số sao cao nhất, máy giữ, **không đổi server**. **Chỉ hợp lệ khi sao chỉ để xem** (không thưởng, không mở khoá màn, không điều kiện nhiệm vụ). Đã kiểm trong code (2026-11-30): server (`Rules`, `ServerHandlers.Stage`) chỉ nhận `CompleteStage(ticket, won)` và `ClearedStages`; `ServerStateApplier.Apply` chỉ ghi đè 8 field server giữ và **không đụng** `StageStars`; `ToUploadJson` chỉ xoá 8 field đó nên `StageStars` **đi theo khoá `save`** lên cloud. Hệ quả cần ghi rõ: sao **không được server bảo vệ** (sửa file save là sửa được), và **đổi tài khoản thì mất** (tài khoản mới có `save` mới); đổi máy cùng tài khoản thì giữ nếu `save` đã đồng bộ. D-005: giá trị game mới rỗng; `ResetToDefaults()` ghi đè nên tự xoá; cần test Reset và test save cũ thiếu field.
-  - B: thêm vào `ServerState` và `CompleteStage` trả sao. **Bắt buộc chọn B nếu sao ảnh hưởng phần thưởng hay mở khoá.** Đổi `Rules`, `GameData`, `ServerModule`, `ProtocolVersion` (và `MinProtocolVersion` nếu chặn bản cũ) và **deploy server**. Đây là **thay đổi lớn**: cần 🧭 Online tham gia và user quyết định trước khi làm.
-  - Đủ cho cả hai: test `ServerStateApplier.Apply` (và `PruneUnowned`) **không xoá `StageStars`**.
+- **Lưu sao: phương án B, server giữ (user chốt 2026-12-01).** `ServerState` thêm danh sách sao tốt nhất theo màn; `CompleteStage` nhận và trả sao (kẹp 0..3, thắng ⇒ ≥1, chỉ ghi khi cao hơn, Story không sao); `ServerStateApplier` chép ở đủ `Apply`, `ToUploadJson`, `FromSave`; `PlayerSave.StageStars` là bản chép như `ClearedStages`; `ProtocolVersion` 3→4, `MinProtocolVersion` giữ 3; deploy module trước khi phát client mới. Chi tiết và rủi ro ở Task 8 của kế hoạch. Server tin sao client báo (như `won`): chặn sửa file save, không chặn client nói dối; nếu sao thành thưởng thì cần server tự kiểm. Màn đã qua từ trước hiển thị `max(sao đã ghi, đã qua ? 1 : 0)`, không migrate.
 - Màn kết quả hiện số sao vừa đạt; bản đồ hiện sao cao nhất. Màn Story không có sao.
 
 ## 8. Sát Thủ
@@ -141,7 +138,7 @@ Chữ ở `UiText` (khu `combat`, hai ngôn ngữ): "Aura", "Nội Tại", "Ch�
 2. **Aura: sự kiện chính 20, sự kiện khác 5**, `AuraMax` 100 (đều chỉnh trong `CombatConfig`).
 3. **Nội Tại: hold.** Chỉ làm khung (chỉ số tĩnh); nội dung từng nhân vật hỏi sau, khi thiết kế từng người.
 4. **Chọn Lõi: giữ nguyên đề xuất** (bậc, tỉ lệ theo wave, lõi mẫu, 2 phiếu mỗi wave, may mắn 15%, luật AUTO). Hỏi dần khi thiết kế màn chơi chi tiết.
-5. **Lưu sao: user giao 🎨 chọn cách tối ưu, nhiều game dùng. Chọn B: server giữ sao** (server là nguồn sự thật cho tiến độ màn, chống sửa file save, không mất khi đổi máy hay tài khoản). Đây là thay đổi lớn: cần 🧭 Online và deploy server, xem Task 8 của kế hoạch. Điều kiện ba sao giữ như mục 7 (thắng; không ai gục; thắng trong N vòng, N đặt theo từng màn khi thiết kế màn).
+5. **Lưu sao: user giao 🎨 chọn cách tối ưu, nhiều game dùng. Chọn B: server giữ sao** (user đã duyệt; 🧭 Online đã đọc code và xác nhận làm được). Làm ở Task 8, phiên riêng chạy trước. Điều kiện ba sao giữ như mục 7 (thắng; không ai gục; thắng trong N vòng, N đặt theo từng màn khi thiết kế màn).
 6. **Nhắm mục tiêu: mặc định đánh theo chỉ định của người chơi; AUTO nhắm kẻ máu thấp nhất.** Sát Thủ không có luật nhắm riêng.
 7. **Dữ liệu nhân vật chỉnh được trong Unity:** tên, class, mô tả, Nội Tại, điều ước nằm trong `CharacterDefinition` (ScriptableObject), chỉnh bằng Inspector; công cụ dựng dữ liệu chỉ tạo khi chưa có, không ghi đè phần user đã sửa. Hải Đường (Trợ Thủ) được duyệt là nhân vật thứ 6 của Chương 1.
 
