@@ -22,15 +22,17 @@ Quái là **Nguyên Liệu Hoang** (nguyên liệu biết chạy, biết cắn).
 
 Péo (người chơi, tên do người chơi đặt; cha là người từng vào top mùa trước, để lại quán). **Trù Linh** (tên gọi chung) **không dính thức ăn**: là linh hồn **kiếp trước** của kiếm khách và sát thủ thời **Xuân Thu - Chiến Quốc** (thời sinh ra kiếm khách, sát thủ Trung Hoa); tên Hán-Việt theo **loài hoa và tính cách**; điều ước gắn với tiếc nuối kiếp trước. Đầu bếp nấu như thường (kiểu Shokugeki no Soma); Trù Linh đánh nhau, kẻ phá bĩnh, kẻ che chắn; Trù Linh bị đánh gục nghỉ hết mùa, đầu bếp vẫn thi tiếp. Mùa tối đa 7 đầu bếp; gọi thêm Trù Linh phải trả giá tương đương.
 
-| Trù Linh | Hoa, tính cách | Kiếp trước | Điều ước |
+Trù Linh có **hình hài sinh vật biển không xương** (linh hồn kiếp trước của kiếm khách/sát thủ, nay đầu thai thành sinh vật biển, khi hiện hình mang cả nét người lẫn nét biển). Bản user mô tả 2026-12-01; tên theo hoa, điều ước nháp của Claude.
+
+| Trù Linh | Class | Hình dáng, tính cách | Kiếp trước và điều ước |
 |---|---|---|---|
-| U Lan | lan: nhẫn nại, lễ phép quá | kiếm khách, cúi chào mãi nên chưa thắng trận nào | thắng một trận mà không cúi chào |
-| Sương Cúc | cúc: kiêu hãnh, chịu sương | kiếm khách từ chối làm môn khách, chết đói | một bữa no |
-| Yêu Đào | đào: duyên dáng, hay nói | nữ kiếm khách chỉ được khen nhan sắc | một lời khen kiếm pháp |
-| Dạ Quỳnh | quỳnh: nở về đêm, ít nói | sát thủ giấu dao trong con cá nướng (nhân vật tự nghĩ, không dùng tên hay chuyện của người thật) | ăn nốt con cá |
-| Hàn Mai | mai: chịu rét, vững | cận vệ chết vì che cho con mèo của chủ | được nói một tiếng cảm ơn |
-| Tĩnh Liên | sen: thanh tịnh | lang y kiêm sát thủ, bị gọi dậy giữa đêm | ngủ trọn một đêm |
-| Tử Đằng (của Phổ Hương) | tử đằng: lười | kiếm khách ngủ gật | (chưa viết) |
+| U Lan (hoa lan) | Đấu Sĩ | nữ, tóc trắng bông như sên biển, 2 cặp sừng, mắt xanh pha lê, đồ cung thủ + giáp vai, katana dài; dịu dàng, vui vẻ, đáng tin | lính gác cổng thành chưa từng thấy biển; ước ngắm biển cùng người tin cậy |
+| Vô Ưu (hoa vô ưu) | Sát Thủ | nam cao khều, sứa + cây cổ thụ, mặt nạ, vây, roi; hài hước, dày kinh nghiệm | giấu roi mềm trong con cá nướng; ước ăn nốt con cá |
+| Phượng Vĩ (hoa phượng) | Đỡ Đòn | nam, đầu ốc anh vũ, vằn đỏ, rìu cỡ đại; hổ báo nhưng bảo vệ kẻ yếu | lính gác chết vì che dân thường; ước một tiếng cảm ơn không phải trả giá |
+| Bỉ Ngạn (hoa bỉ ngạn) | Pháp Sư | nữ, tóc bạch tuộc xanh, mắt luôn nhắm, đầm đen, katana ngắn nhưng dùng phép; bí ẩn, quý phái, trọng lễ | kiếm sĩ giữ lễ, chưa dám mở mắt nhìn người thương; ước mở mắt nhìn thứ dễ thương không hối hận |
+| Nhật Quỳ (hoa hướng dương) | Xạ Thủ | nữ, tóc mực, hoạt bát, rất trung thành, bắn cung bách phát bách trúng | cung thủ trung thành một chủ; ước đi theo Péo thật lâu (có thể đổi) |
+
+Đối thủ: Tử Đằng (Trù Linh của Phổ Hương, kiếm khách lười). **Đề xuất của 🎨:** thiếu **Trợ Thủ** trong 5 người; thêm Tĩnh Liên (hoa sen, hồi máu, kiếp trước lang y bị gọi dậy giữa đêm, ước ngủ trọn một đêm) hoặc Trợ Thủ dạng sao biển/hải quỳ, chờ user duyệt. Tiểu thuyết v3 (ngôi thứ ba, tên nhân vật có màu riêng) ở thẻ "Chương 1 - tiểu thuyết v3 (Claude)" của Google Doc; thẻ v2 (ngôi thứ nhất, đã đổi tên) giữ làm bản cũ.
 
 Hội trưởng Thực Thần Lão (nói bằng thơ ăn uống). Đối thủ mỗi vùng: Phổ Hương Đại Sư (Hà Nội, phở), Ngự Trù Cẩn Nhi (Huế), Cao Lâu Tiên Sinh (Hội An), Tây Cống Hào (Sài Gòn), Lục Tỉnh Đại Ca (miền Tây). Vai trò chiến đấu do game quyết định. Quái là Nguyên Liệu (chỉ là tưởng tượng của đầu bếp, tượng trưng nấu ăn tốn sức); mỗi trận một đề món do giám khảo ra.
 
@@ -38,7 +40,7 @@ Hội trưởng Thực Thần Lão (nói bằng thơ ăn uống). Đối thủ m
 
 ## Chương 1 (Hà Nội, Mùa 1), 6 chapter (nháp)
 
-1-1 Trận Pháp Trong Kho (cha mất, ma pháp trận, triệu hồi U Lan, đăng ký cuối cùng). 1-2 Lễ Gọi Bếp (đăng ký, gọi thêm Dạ Quỳnh bằng hũ mắm của cha). 1-3 Chợ Nguyên Liệu (trận đầu, Sương Cúc tự đến gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp v2 nằm ở thẻ "Chương 1 - tiểu thuyết v2 (Claude)" của Google Doc.
+1-1 Trận Pháp Trong Kho (cha mất, ma pháp trận, triệu hồi U Lan, đăng ký cuối cùng). 1-2 Lễ Gọi Bếp (đăng ký, gọi thêm Vô Ưu bằng hũ mắm của cha). 1-3 Chợ Nguyên Liệu (trận đầu, Phượng Vĩ và Nhật Quỳ tự đến gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp v3 nằm ở thẻ "Chương 1 - tiểu thuyết v3 (Claude)" của Google Doc.
 
 ## Trend đã chọn
 
