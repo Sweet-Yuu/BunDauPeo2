@@ -8,7 +8,7 @@
 
 **Tech Stack:** Unity 6000.3.15f1, C#, uGUI (hình có sẵn), Test Framework (EditMode, PlayMode), CLI `unity`.
 
-**Spec:** [2026-11-30-combat-aura-design.md](../specs/2026-11-30-combat-aura-design.md) (bản nháp 2, **chờ user duyệt**). "Mục N" là mục của spec.
+**Spec:** [2026-11-30-combat-aura-design.md](../specs/2026-11-30-combat-aura-design.md) (**user duyệt bản viết và đổi server 2026-12-01**; Task 6 còn chờ ảnh mô phỏng hàng ngang; Task 8 cần 🧭 Online). "Mục N" là mục của spec.
 
 ## Trước khi bắt đầu
 
