@@ -29,7 +29,7 @@ Người vắng mặt vẫn có thu nhập AFK nhưng thấp hơn người chơi
 
 - Kho nhân vật và gacha.
 - Quán tự chạy có hình, nâng cấp quán, thu nhập AFK.
-- Chiến đấu turn-based theo màn chơi: mỗi nhân vật có 1 đánh thường, 1 skill, 1 ultimate.
+- Chiến đấu turn-based theo màn chơi: mỗi nhân vật có 1 đánh thường, 1 skill, 1 ultimate. Từ Combat 2 (user duyệt 2026-12-01): thêm Nội Tại, Chọn Lõi (lên đồ trong trận), Aura theo hàng, màn đánh có 3 wave tương ứng 3 sao.
 - UI hub có thanh điều hướng dưới.
 - Lưu game cục bộ.
 - Online, xong trong bản 31/12 (user chốt 2026-11-09): đăng nhập (ẩn danh, Google Play Games trên Android), save trên server, Gem và gacha do server giữ, Nhiệm vụ, Hộp quà, Hồ sơ online. Phạm vi và bốn đợt ở [spec Online](../superpowers/specs/2026-11-13-online-design.md) (user duyệt 2026-11-13); không có Hội, xếp hạng, PvP, Thông báo tin trong bản 31/12. Nơi phát hành (user chốt 2026-11-16): bản 31/12 là itch.io; CH Play công khai đầu T1/2027.
