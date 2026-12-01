@@ -31,8 +31,9 @@ Trù Linh có **hình hài sinh vật biển không xương** (linh hồn kiếp
 | Phượng Vĩ (hoa phượng) | Đỡ Đòn | nam, đầu ốc anh vũ, vằn đỏ, rìu cỡ đại; hổ báo nhưng bảo vệ kẻ yếu | lính gác chết vì che dân thường; ước một tiếng cảm ơn không phải trả giá |
 | Bỉ Ngạn (hoa bỉ ngạn) | Pháp Sư | nữ, tóc bạch tuộc xanh, mắt luôn nhắm, đầm đen, katana ngắn nhưng dùng phép; bí ẩn, quý phái, trọng lễ | kiếm sĩ giữ lễ, chưa dám mở mắt nhìn người thương; ước mở mắt nhìn thứ dễ thương không hối hận |
 | Nhật Quỳ (hoa hướng dương) | Xạ Thủ | nữ, tóc mực, hoạt bát, rất trung thành, bắn cung bách phát bách trúng | cung thủ trung thành một chủ; ước đi theo Péo thật lâu (có thể đổi) |
+| Hải Đường (hoa hải đường) | Trợ Thủ | nam nhỏ nhắn, tóc hồng cam xòe như hải quỳ, giỏ thuốc; hiền, hay lo, nấu súp thuốc, băng bó kỹ (🎨 tự chốt 2026-12-01, user cho phép) | lang y bị gọi dậy giữa đêm; ước ngủ trọn một đêm, đến ở chương 1-6 |
 
-Đối thủ: Tử Đằng (Trù Linh của Phổ Hương, kiếm khách lười). **Đề xuất của 🎨:** thiếu **Trợ Thủ** trong 5 người; thêm Tĩnh Liên (hoa sen, hồi máu, kiếp trước lang y bị gọi dậy giữa đêm, ước ngủ trọn một đêm) hoặc Trợ Thủ dạng sao biển/hải quỳ, chờ user duyệt. Tiểu thuyết v3 (ngôi thứ ba, tên nhân vật có màu riêng) ở thẻ "Chương 1 - tiểu thuyết v3 (Claude)" của Google Doc; thẻ v2 (ngôi thứ nhất, đã đổi tên) giữ làm bản cũ.
+Đối thủ: Tử Đằng (Trù Linh của Phổ Hương, kiếm khách lười). Đủ 6 class với Hải Đường (Trợ Thủ). Quán ở **Hà Nội** (user chốt 2026-12-01). User có thể sửa tiểu thuyết sau này. Tiểu thuyết v3 (ngôi thứ ba, tên nhân vật có màu riêng) ở thẻ "Chương 1 - tiểu thuyết v3 (Claude)" của Google Doc; thẻ v2 (ngôi thứ nhất, đã đổi tên) giữ làm bản cũ.
 
 Hội trưởng Thực Thần Lão (nói bằng thơ ăn uống). Đối thủ mỗi vùng: Phổ Hương Đại Sư (Hà Nội, phở), Ngự Trù Cẩn Nhi (Huế), Cao Lâu Tiên Sinh (Hội An), Tây Cống Hào (Sài Gòn), Lục Tỉnh Đại Ca (miền Tây). Vai trò chiến đấu do game quyết định. Quái là Nguyên Liệu (chỉ là tưởng tượng của đầu bếp, tượng trưng nấu ăn tốn sức); mỗi trận một đề món do giám khảo ra.
 
