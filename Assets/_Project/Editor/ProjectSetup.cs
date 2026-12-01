@@ -35,6 +35,7 @@ namespace BunDauPeo.EditorTools
         public const string BannerCatalogPath = "Assets/_Project/Gacha/Data/GachaBannerCatalog.asset";
         public const string RestaurantConfigPath = "Assets/_Project/Restaurant/Data/RestaurantConfig.asset";
         public const string UpgradeCatalogPath = "Assets/_Project/Restaurant/Data/UpgradeCatalog.asset";
+        public const string FurnitureCatalogPath = "Assets/_Project/Restaurant/Data/FurnitureCatalog.asset";
         public const string CombatConfigPath = "Assets/_Project/Combat/Data/CombatConfig.asset";
         public const string StageCatalogPath = "Assets/_Project/Combat/Data/StageCatalog.asset";
         public const string ChapterCatalogPath = "Assets/_Project/Combat/Data/ChapterCatalog.asset";
@@ -99,6 +100,19 @@ namespace BunDauPeo.EditorTools
             ("up_cashier_slots", "Ô thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
             ("up_arrivals", "Biển hiệu", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
             ("up_prices", "Thực đơn", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }),
+        };
+
+        // Số khởi điểm nội thất (spec Nội thất 2, 3): mua tối đa 5 lần, chậu 3 điểm 200 Coin, kệ 5 điểm 450 Coin; món chức năng không bán.
+        private static readonly (string Id, string Name, string NameEn, FurnitureKind Kind, int W, int H, int Points, long Cost, int Max, Color Tint, Vector2[] Spots, Vector2[] ServeSpots)[] FurnitureTable =
+        {
+            ("table", "Bàn", "Table", FurnitureKind.Table, 2, 1, 0, 0L, 0, new Color(0.65f, 0.45f, 0.25f), new Vector2[0], new Vector2[0]),
+            ("kitchen", "Bếp", "Kitchen", FurnitureKind.Kitchen, 3, 1, 0, 0L, 0, new Color(0.55f, 0.55f, 0.6f),
+                new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(2.5f, 1.5f) },
+                new[] { new Vector2(3.5f, 0.5f), new Vector2(3.5f, 1.5f), new Vector2(4.5f, 0.5f) }),
+            ("cashier", "Thu ngân", "Cashier", FurnitureKind.Cashier, 2, 1, 0, 0L, 0, new Color(0.8f, 0.65f, 0.2f),
+                new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }, new Vector2[0]),
+            ("plant", "Chậu cây", "Plant", FurnitureKind.Decor, 1, 1, 3, 200L, 5, new Color(0.3f, 0.7f, 0.35f), new Vector2[0], new Vector2[0]),
+            ("shelf", "Kệ", "Shelf", FurnitureKind.Decor, 2, 1, 5, 450L, 5, new Color(0.6f, 0.4f, 0.3f), new Vector2[0], new Vector2[0]),
         };
 
         private const string CombatData = "Assets/_Project/Combat/Data";
@@ -364,13 +378,72 @@ namespace BunDauPeo.EditorTools
             var catalog = GetOrCreateAsset<UpgradeCatalog>(UpgradeCatalogPath, asset =>
                 Apply(asset, so => SetObjects(so.FindProperty("_items"), upgrades)));
 
-            GetOrCreateAsset<RestaurantConfig>(RestaurantConfigPath, asset => Apply(asset, so =>
+            var furniture = FurnitureTable.Select(row => GetOrCreateAsset<FurnitureDefinition>($"{RestaurantData}/Furniture_{row.Id}.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = row.Id;
+                so.FindProperty("_displayName").stringValue = row.Name;
+                so.FindProperty("_displayNameEn").stringValue = row.NameEn;
+                so.FindProperty("_kind").enumValueIndex = (int)row.Kind;
+                so.FindProperty("_width").intValue = row.W;
+                so.FindProperty("_height").intValue = row.H;
+                so.FindProperty("_decorPoints").intValue = row.Points;
+                so.FindProperty("_coinCost").longValue = row.Cost;
+                so.FindProperty("_maxOwned").intValue = row.Max;
+                so.FindProperty("_tint").colorValue = row.Tint;
+                SetVectors(so.FindProperty("_spots"), row.Spots);
+                SetVectors(so.FindProperty("_serveSpots"), row.ServeSpots);
+            }))).ToArray();
+            var furnitureCatalog = GetOrCreateAsset<FurnitureCatalog>(FurnitureCatalogPath, asset =>
+                Apply(asset, so => SetObjects(so.FindProperty("_items"), furniture)));
+
+            var config = GetOrCreateAsset<RestaurantConfig>(RestaurantConfigPath, asset => Apply(asset, so =>
             {
                 SetObjects(so.FindProperty("_dishes"), dishes);
                 SetObjects(so.FindProperty("_customers"), customers);
                 SetObjects(so.FindProperty("_incidents"), incidents);
                 so.FindProperty("_upgrades").objectReferenceValue = catalog;
             }));
+            EnsureFurnitureConfig(config, furnitureCatalog, furniture);
+        }
+
+        // L-047: GetOrCreateAsset không áp init lên asset đã có, nên RestaurantConfig cũ cần bước vá riêng, idempotent.
+        // L-016: asset còn 50/50 cùng DecorMax 20 (tổng 120) làm Validate lỗi và tắt cả quán, nên bước này chạy trong cùng lần Run.
+        internal static void EnsureFurnitureConfig(RestaurantConfig config, FurnitureCatalog catalog, FurnitureDefinition[] definitions)
+        {
+            EnsureObjects(catalog, "_items", definitions);
+
+            var so = new SerializedObject(config);
+            var changed = false;
+            var furniture = so.FindProperty("_furniture");
+            if (furniture.objectReferenceValue == null)
+            {
+                furniture.objectReferenceValue = catalog;
+                changed = true;
+            }
+
+            var attendance = so.FindProperty("_attendanceMax");
+            var incident = so.FindProperty("_incidentMax");
+            if (attendance.floatValue == 50f && incident.floatValue == 50f)
+            {
+                attendance.floatValue = 40f;
+                incident.floatValue = 40f;
+                changed = true;
+            }
+            else if (Mathf.Abs(attendance.floatValue + incident.floatValue + so.FindProperty("_decorMax").floatValue - 100f) > 0.0001f)
+            {
+                Debug.LogWarning($"ProjectSetup: {config.name} quality parts do not add up to 100; left as the user set them.");
+            }
+
+            if (!changed) return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void SetVectors(SerializedProperty array, Vector2[] values)
+        {
+            array.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).vector2Value = values[i];
         }
 
         // Chỉ tạo asset còn thiếu; số bạn đã chỉnh trong Inspector được giữ nguyên.

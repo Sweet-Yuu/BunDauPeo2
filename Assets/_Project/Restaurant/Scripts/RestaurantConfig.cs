@@ -12,6 +12,7 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private CustomerDefinition[] _customers = Array.Empty<CustomerDefinition>();
         [SerializeField] private IncidentDefinition[] _incidents = Array.Empty<IncidentDefinition>();
         [SerializeField] private UpgradeCatalog _upgrades;
+        [SerializeField] private FurnitureCatalog _furniture;
 
         [Header("Quán")]
         [SerializeField] private int _baseTables = 3;
@@ -29,9 +30,24 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _cashierSeconds = 3f;
 
         [Header("Chất lượng")]
-        [SerializeField] private float _attendanceMax = 50f;
-        [SerializeField] private float _incidentMax = 50f;
+        [SerializeField] private float _attendanceMax = 40f;
+        [SerializeField] private float _incidentMax = 40f;
         [SerializeField] private float _dailyGoalSeconds = 300f;
+
+        [Header("Nội thất")]
+        [SerializeField] private float _decorMax = 20f;
+        // Nửa chiều cao khung nhìn (đơn vị thế giới) và hộp kéo camera quanh sàn; Task 3 chỉnh khi nhìn.
+        [SerializeField] private float _cameraSize = 3.4f;
+        [SerializeField] private float _panLimit = 3f;
+        [SerializeField] private FurnitureSlot _kitchenDefault = new(2, 0, 0);
+        [SerializeField] private FurnitureSlot _cashierDefault = new(0, 2, 1);
+        // Bàn n (n = 1…8) lấy ô thứ n; số bàn tối đa của quán = độ dài danh sách.
+        [SerializeField] private FurnitureSlot[] _tableDefaults =
+        {
+            new(3, 3), new(6, 3), new(3, 5), new(6, 5), new(3, 7), new(6, 7), new(6, 1), new(0, 0),
+        };
+        // Sảnh cửa: không món nào đặt được lên các ô này.
+        [SerializeField] private Vector2Int[] _doorLobby = { new(0, 5), new(0, 6), new(1, 5), new(1, 6) };
 
         [Header("Sự cố")]
         [SerializeField] private float _incidentSpawnMin = 60f;
@@ -67,6 +83,14 @@ namespace BunDauPeo.Restaurant
         public IReadOnlyList<CustomerDefinition> Customers => _customers;
         public IReadOnlyList<IncidentDefinition> Incidents => _incidents;
         public UpgradeCatalog Upgrades => _upgrades;
+        public FurnitureCatalog Furniture => _furniture;
+        public float DecorMax => _decorMax;
+        public float CameraSize => _cameraSize;
+        public float PanLimit => _panLimit;
+        public FurnitureSlot KitchenDefault => _kitchenDefault;
+        public FurnitureSlot CashierDefault => _cashierDefault;
+        public IReadOnlyList<FurnitureSlot> TableDefaults => _tableDefaults;
+        public IReadOnlyList<Vector2Int> DoorLobby => _doorLobby;
         public int BaseTables => _baseTables;
         public int BaseCookSlots => _baseCookSlots;
         public int BaseServeSlots => _baseServeSlots;
@@ -127,8 +151,9 @@ namespace BunDauPeo.Restaurant
             Positive(errors, "EatSeconds", _eatSeconds);
             Positive(errors, "CashierSeconds", _cashierSeconds);
 
-            if (Mathf.Abs(_attendanceMax + _incidentMax - 100f) > 0.0001f)
-                errors.Add("AttendanceMax + IncidentMax: must add up to 100");
+            if (_attendanceMax < 0f || _incidentMax < 0f || _decorMax < 0f) errors.Add("AttendanceMax, IncidentMax, DecorMax: must be >= 0");
+            if (Mathf.Abs(_attendanceMax + _incidentMax + _decorMax - 100f) > 0.0001f)
+                errors.Add("AttendanceMax + IncidentMax + DecorMax: must add up to 100");
 
             if (_afkFactorMin < 0f) errors.Add("AfkFactorMin: must be >= 0");
             else if (_afkFactorMin > _afkFactorMax) errors.Add("AfkFactorMin: must be <= AfkFactorMax");
@@ -146,6 +171,7 @@ namespace BunDauPeo.Restaurant
 
             CheckWeather(errors);
             CheckUpgrades(errors);
+            CheckFurniture(errors);
             return errors;
         }
 
@@ -201,6 +227,29 @@ namespace BunDauPeo.Restaurant
                 if (!seen.Add(upgrade.Effect)) errors.Add($"Upgrades: more than one upgrade has Effect {upgrade.Effect}");
                 foreach (var error in upgrade.Validate()) errors.Add($"Upgrades[{i}] ({upgrade.Id}): {error}");
             }
+        }
+
+        private void CheckFurniture(List<string> errors)
+        {
+            if (_furniture == null)
+            {
+                errors.Add("Furniture: missing catalog");
+                return;
+            }
+
+            foreach (var error in _furniture.Validate()) errors.Add($"Furniture: {error}");
+            foreach (var kind in new[] { FurnitureKind.Table, FurnitureKind.Kitchen, FurnitureKind.Cashier })
+                if (_furniture.OfKind(kind) == null) errors.Add($"Furniture: no {kind} definition");
+            for (var i = 0; i < _furniture.Items.Count; i++)
+            {
+                var item = _furniture.Items[i];
+                if (item == null) continue;
+                foreach (var error in item.Validate()) errors.Add($"Furniture[{i}] ({item.Id}): {error}");
+            }
+
+            if (_tableDefaults == null || _tableDefaults.Length < _baseTables) errors.Add("TableDefaults: must have a slot for every table");
+            if (_cameraSize <= 0f) errors.Add("CameraSize: must be > 0");
+            if (_panLimit < 0f) errors.Add("PanLimit: must be >= 0");
         }
 
         private void OnValidate()

@@ -60,5 +60,7 @@ namespace BunDauPeo.Core
         public List<string> MailDeleted = new();
         // Mưa và bộ đếm chơi liên tục (spec Thời tiết 6.2); do máy giữ, không lên ServerState. Save cũ thiếu field = trời quang.
         public WeatherState Weather = new();
+        // Nội thất đã mua và vị trí (spec Nội thất 7.2); do máy giữ. Save cũ thiếu field = bố cục mặc định, kho trống.
+        public FurnitureState Furniture = new();
     }
 }

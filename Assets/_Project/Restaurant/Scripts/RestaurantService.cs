@@ -36,13 +36,15 @@ namespace BunDauPeo.Restaurant
             if (!IsRunning) Debug.LogError($"{nameof(RestaurantService)}: invalid config, restaurant not running:\n- {string.Join("\n- ", errors)}");
 
             Simulation = new RestaurantSimulation(config, random);
-            Quality = new RestaurantQuality(save, config, clock ?? throw new ArgumentNullException(nameof(clock)));
+            Quality = new RestaurantQuality(save, config, clock ?? throw new ArgumentNullException(nameof(clock)), () => Furniture?.DecorPoints ?? 0.0);
             Incidents = new IncidentDirector(config, random, Simulation, Quality, role => Profile.Workers(role).Count > 0);
             Weather = new WeatherService(config, save, clock, random, persist);
             Afk = new AfkService(save, wallet, config, clock, Quality, () => Estimate.CoinsPerSecond, levelConfig, persist);
             Staffing = new StaffingService(roster, () => Profile);
             // Catalog thiếu là lỗi cấu hình (đã báo ở trên): không có dịch vụ nâng cấp, view phải kiểm null.
             if (config.Upgrades != null) Upgrades = new UpgradeService(save, wallet, config.Upgrades, persist);
+            // Như Upgrades: catalog thiếu thì không có dịch vụ nội thất và điểm trang trí = 0.
+            if (config.Furniture != null) Furniture = new FurnitureService(save, wallet, config, () => Profile.Tables, persist);
             RebuildProfile();
 
             Simulation.CustomerPaid += OnCustomerPaid;
@@ -63,6 +65,7 @@ namespace BunDauPeo.Restaurant
         public RestaurantSimulation Simulation { get; }
         public StaffingService Staffing { get; }
         public UpgradeService Upgrades { get; }
+        public FurnitureService Furniture { get; }
         public RestaurantQuality Quality { get; }
         public IncidentDirector Incidents { get; }
         public AfkService Afk { get; }
@@ -140,6 +143,8 @@ namespace BunDauPeo.Restaurant
         private void OnRosterChanged()
         {
             RebuildProfile();
+            // Số bàn đổi thì bố cục resolve lại (bàn mới lấy ô mặc định hoặc ô trống đầu tiên).
+            Furniture?.Refresh();
             ProfileChanged.SafeInvoke();
         }
 

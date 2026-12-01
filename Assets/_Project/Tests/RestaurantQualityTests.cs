@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace BunDauPeo.Tests
 {
-    // Cấu hình mẫu: Chuyên cần tối đa 50, Sự cố tối đa 50, mục tiêu 300 giây, hệ số AFK 0,1 đến 0,5.
+    // Cấu hình mẫu: Chuyên cần tối đa 40, Sự cố tối đa 40 (Trang trí 20 do FurnitureService, test riêng), mục tiêu 300 giây, hệ số AFK 0,1 đến 0,5.
     // Giờ máy ở 12:00 ngày 2026-11-10 (hôm nay = D0); ngày d trước là D0 - d.
     public class RestaurantQualityTests
     {
@@ -52,7 +52,7 @@ namespace BunDauPeo.Tests
 
             _clock.Advance(TimeSpan.FromDays(1));
 
-            Assert.AreEqual(50.0 / 7, _quality.Attendance, 1e-9);
+            Assert.AreEqual(40.0 / 7, _quality.Attendance, 1e-9);
             Assert.AreEqual(0, _quality.TodaySeconds, 1e-9);
         }
 
@@ -61,7 +61,7 @@ namespace BunDauPeo.Tests
         {
             SeedDay(1, 300);
 
-            Assert.AreEqual(50.0 / 7, _quality.Attendance, 1e-9);
+            Assert.AreEqual(40.0 / 7, _quality.Attendance, 1e-9);
             Assert.AreEqual(1f, _quality.DayCredits[0]);
         }
 
@@ -70,12 +70,12 @@ namespace BunDauPeo.Tests
         {
             SeedDay(1, 150);
             Assert.AreEqual(0.5f, _quality.DayCredits[0], 1e-6f);
-            Assert.AreEqual(25.0 / 7, _quality.Attendance, 1e-9);
+            Assert.AreEqual(20.0 / 7, _quality.Attendance, 1e-9);
 
             _save.DailyPresence.Clear();
             SeedDay(1, 600);
             Assert.AreEqual(1f, _quality.DayCredits[0]);
-            Assert.AreEqual(50.0 / 7, _quality.Attendance, 1e-9);
+            Assert.AreEqual(40.0 / 7, _quality.Attendance, 1e-9);
         }
 
         [Test]
@@ -89,7 +89,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(7, _quality.DayCredits.Count);
             CollectionAssert.AreEqual(new[] { 1f, 0f, 0.5f, 0f, 0f, 0f, 1f }, _quality.DayCredits.ToArray());
-            Assert.AreEqual(50.0 * 2.5 / 7, _quality.Attendance, 1e-6);
+            Assert.AreEqual(40.0 * 2.5 / 7, _quality.Attendance, 1e-6);
         }
 
         [Test]
@@ -98,7 +98,7 @@ namespace BunDauPeo.Tests
             // Người chơi đủ mục tiêu bảy ngày liên tiếp (D0 - 7 … D0 - 1), sự cố tối đa; rồi vắng k ngày nữa.
             SeedFullWeekEndingYesterday();
             Incidents(IncidentOutcome.Fast, 10);
-            var expected = new[] { 100.0, 93.0, 86.0, 79.0, 71.0, 64.0, 57.0, 50.0 };
+            var expected = new[] { 80.0, 74.0, 69.0, 63.0, 57.0, 51.0, 46.0, 40.0 };
 
             for (var k = 0; k <= 7; k++)
             {
@@ -112,23 +112,23 @@ namespace BunDauPeo.Tests
         public void Incidents_AveragePoints_FastLateMissed()
         {
             Incidents(IncidentOutcome.Fast, 10);
-            Assert.AreEqual(50, _quality.IncidentPoints, 1e-9);
+            Assert.AreEqual(40, _quality.IncidentPoints, 1e-9);
 
             _save.IncidentScores.Clear();
             Incidents(IncidentOutcome.Fast, 5);
             Incidents(IncidentOutcome.Missed, 5);
-            Assert.AreEqual(25, _quality.IncidentPoints, 1e-9);
+            Assert.AreEqual(20, _quality.IncidentPoints, 1e-9);
 
             _save.IncidentScores.Clear();
             Incidents(IncidentOutcome.Late, 10);
-            Assert.AreEqual(25, _quality.IncidentPoints, 1e-9);
+            Assert.AreEqual(20, _quality.IncidentPoints, 1e-9);
 
             // 6 kịp + 2 trễ + 2 bỏ lỡ: (12 + 2) / 20 = 0,7; coi trễ là 1 điểm hay bỏ lỡ là 1 điểm đều lệch.
             _save.IncidentScores.Clear();
             Incidents(IncidentOutcome.Fast, 6);
             Incidents(IncidentOutcome.Late, 2);
             Incidents(IncidentOutcome.Missed, 2);
-            Assert.AreEqual(35, _quality.IncidentPoints, 1e-9);
+            Assert.AreEqual(28, _quality.IncidentPoints, 1e-9);
         }
 
         [Test]
@@ -136,7 +136,7 @@ namespace BunDauPeo.Tests
         {
             Incidents(IncidentOutcome.Fast, 1);
 
-            Assert.AreEqual(5, _quality.IncidentPoints, 1e-9);
+            Assert.AreEqual(4, _quality.IncidentPoints, 1e-9);
         }
 
         [Test]
@@ -184,7 +184,7 @@ namespace BunDauPeo.Tests
             _clock.LocalNow = _clock.LocalNow.AddDays(-3);
 
             // Ngày D0 - 10 là ngày thứ 7 trước của "hôm nay" mới; D0 - 1 và D0 là tương lai.
-            Assert.AreEqual(50.0 / 7, _quality.Attendance, 1e-9);
+            Assert.AreEqual(40.0 / 7, _quality.Attendance, 1e-9);
             Assert.AreEqual(1f, _quality.DayCredits[6]);
             Assert.AreEqual(0f, _quality.DayCredits[0]);
 
@@ -200,11 +200,12 @@ namespace BunDauPeo.Tests
         {
             Assert.AreEqual(0.1, _quality.AfkFactor, 1e-6);
 
+            // Sự cố tối đa 40 → Lerp(0,1 → 0,5, 0,4) = 0,26; thêm Chuyên cần tối đa 40 → 0,42 (0,5 chỉ khi đủ cả Trang trí 20).
             Incidents(IncidentOutcome.Fast, 10);
-            Assert.AreEqual(0.3, _quality.AfkFactor, 1e-6);
+            Assert.AreEqual(0.26, _quality.AfkFactor, 1e-6);
 
             SeedFullWeekEndingYesterday();
-            Assert.AreEqual(0.5, _quality.AfkFactor, 1e-6);
+            Assert.AreEqual(0.42, _quality.AfkFactor, 1e-6);
         }
 
         [Test]
@@ -215,8 +216,40 @@ namespace BunDauPeo.Tests
             Incidents(IncidentOutcome.Missed, 2);
             SeedDay(1, 300);
 
-            // Sự cố 35 + Chuyên cần 50/7 → sao lẻ, không làm tròn.
-            Assert.AreEqual((35 + 50.0 / 7) / 20, _quality.Stars, 1e-9);
+            // Sự cố 28 + Chuyên cần 40/7 → sao lẻ, không làm tròn.
+            Assert.AreEqual((28 + 40.0 / 7) / 20, _quality.Stars, 1e-9);
+        }
+
+        [Test]
+        public void Quality_Total_IsAttendancePlusIncidentPlusDecor()
+        {
+            var decor = 12.0;
+            var quality = new RestaurantQuality(_save, RestaurantTestData.Config(), _clock, () => decor);
+            for (var d = 1; d <= 7; d++) SeedDay(d, 300);
+            for (var i = 0; i < 10; i++) quality.RecordIncident(IncidentOutcome.Fast);
+
+            Assert.AreEqual(12, quality.Decor, 1e-9);
+            Assert.AreEqual(40 + 40 + 12, quality.Total, 1e-9);
+            decor = 99; // trần DecorMax
+            Assert.AreEqual(20, quality.Decor, 1e-9);
+            Assert.AreEqual(100, quality.Total, 1e-9);
+        }
+
+        [Test]
+        public void Quality_WithoutDecorSource_DecorIsZero() => Assert.AreEqual(0, _quality.Decor, 1e-9);
+
+        [Test]
+        public void Quality_Decor20_RaisesAfkFactor()
+        {
+            var decor = 0.0;
+            var quality = new RestaurantQuality(_save, RestaurantTestData.Config(), _clock, () => decor);
+            var before = quality.AfkFactor;
+            Assert.AreEqual(0.1, before, 1e-6);
+
+            decor = 20;
+
+            // Lerp(0,1 → 0,5, Total / 100): thêm 20 điểm = +0,08.
+            Assert.AreEqual(before + 0.08, quality.AfkFactor, 1e-6);
         }
 
         [Test]

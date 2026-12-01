@@ -61,6 +61,21 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void Reset_ClearsFurniture()
+        {
+            var a = TestData.Character("a");
+            var config = TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a);
+            var live = new GameSession(_service, TestData.Catalog(a), config);
+            live.Save.Furniture.Owned.Add(new FurnitureOwned { DefId = "plant", Count = 2 });
+            live.Save.Furniture.Placed.Add(new FurniturePlacement { DefId = "plant", Index = 0, Col = 4, Row = 5 });
+
+            Assert.IsTrue(ResetSaveData.Run(() => true, _service, live));
+
+            Assert.AreEqual(0, live.Save.Furniture.Owned.Count);
+            Assert.AreEqual(0, live.Save.Furniture.Placed.Count);
+        }
+
+        [Test]
         public void Reset_ClearsPlayerExpCharacterLevelsPotionAndAfkRemainder()
         {
             var a = TestData.Character("a");

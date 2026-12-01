@@ -88,7 +88,7 @@ namespace BunDauPeo.Tests
 
         private static TimeSpan Hours(double h) => TimeSpan.FromHours(h);
 
-        // Hệ số 0,35: Chuyên cần 12,5 (hôm qua đủ, hôm kia 3/4) cộng Sự cố 50.
+        // Hệ số 0,30: Chuyên cần 10 (hôm qua đủ, hôm kia 3/4) cộng Sự cố 40 = 50.
         private void SetQualityTo62Point5()
         {
             var yesterday = (int)(_clock.LocalNow.Date.AddDays(-1) - new DateTime(2000, 1, 1)).TotalDays;
@@ -271,19 +271,19 @@ namespace BunDauPeo.Tests
         [Test]
         public void PreviewCollect_UsesFactorAtCollectTime()
         {
-            // 1005 × 0,1 = 100,5 → 100; 1005 × 0,3 = 301,5 → 301.
+            // 1005 × 0,1 = 100,5 → 100; 1005 × 0,26 = 261,3 → 261.
             Away(TimeSpan.FromSeconds(1005));
             Assert.AreEqual(100, _afk.PreviewCollect());
 
             for (var i = 0; i < 10; i++) _quality.RecordIncident(IncidentOutcome.Fast);
 
-            Assert.AreEqual(301, _afk.PreviewCollect());
+            Assert.AreEqual(261, _afk.PreviewCollect());
         }
 
         [Test]
         public void Collect_AddsFlooredCoins_ZeroesPendingAndSeconds_PersistsOnce()
         {
-            // Vắng 5 giờ 12 phút ở 1,57 Coin/giây: chờ 29 390,4; hệ số 0,35 → 10 286,64 → 10 286 (làm tròn sẽ ra 10 287).
+            // Vắng 5 giờ 12 phút ở 1,57 Coin/giây: chờ 29 390,4; hệ số 0,30 → 8 817,12 → 8 817.
             _rate = 1.57;
             SetQualityTo62Point5();
             Away(TimeSpan.FromSeconds(18720));
@@ -291,9 +291,9 @@ namespace BunDauPeo.Tests
 
             var result = _afk.Collect();
 
-            Assert.AreEqual(10286, result.Coins);
+            Assert.AreEqual(8817, result.Coins);
             Assert.IsTrue(result.Saved);
-            Assert.AreEqual(10286, _wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(8817, _wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(0, _afk.PendingTheoretical);
             Assert.AreEqual(0, _afk.AccumulatedSeconds);
             Assert.AreEqual(1, _persists);

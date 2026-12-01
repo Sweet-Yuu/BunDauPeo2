@@ -399,6 +399,42 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void RestaurantService_UpgradeTables_ResolvesNewTableCell()
+        {
+            var tables = RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables, RestaurantTestData.Level(4, 300, 5));
+            var f = Make(config: RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(tables)));
+            f.Wallet.Add(CurrencyType.Coin, 300);
+            f.Wallet.Add(CurrencyType.Material, 5);
+            var changed = 0;
+            f.Service.Furniture.Changed += () => changed++;
+            Assert.AreEqual(3, f.Service.Furniture.Layout().FindAll(p => p.Def.Kind == FurnitureKind.Table).Count);
+
+            f.Service.Upgrades.TryBuy("up_tables");
+
+            var layout = f.Service.Furniture.Layout();
+            var fourth = layout.Find(p => p.Def.Kind == FurnitureKind.Table && p.Index == 3);
+            Assert.AreEqual(4, layout.FindAll(p => p.Def.Kind == FurnitureKind.Table).Count);
+            Assert.AreEqual((6, 5), (fourth.Col, fourth.Row));
+            Assert.AreEqual(1, changed, "view is told to redraw");
+        }
+
+        [Test]
+        public void RestaurantService_Quality_UsesDecorFromFurniture()
+        {
+            var f = Make();
+            f.Wallet.Add(CurrencyType.Coin, 1000);
+            Assert.AreEqual(0, f.Service.Quality.Decor, 1e-9);
+
+            f.Service.Furniture.Buy("shelf", place: true);
+
+            Assert.AreEqual(5, f.Service.Quality.Decor, 1e-9);
+            Assert.AreEqual(5, f.Service.Quality.Total, 1e-9);
+        }
+
+        [Test]
+        public void RestaurantService_WithMigratedConfig_IsRunning() => Assert.IsTrue(Make().Service.IsRunning);
+
+        [Test]
         public void Clamp_CapsAtHalfSecond()
         {
             Assert.AreEqual(0.1f, RestaurantRunner.Clamp(0.1f));

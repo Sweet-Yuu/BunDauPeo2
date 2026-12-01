@@ -8,7 +8,7 @@ namespace BunDauPeo.Restaurant
     // Giá trị số được lưu trong PlayerSave.IncidentScores: chỉ thêm ở cuối.
     public enum IncidentOutcome { Missed = 0, Late = 1, Fast = 2 }
 
-    // Chuyên cần + Xử lý sự cố (spec 4.4). Chỉ đọc và ghi PlayerSave; không giữ trạng thái riêng.
+    // Chuyên cần + Xử lý sự cố (spec 4.4) + Trang trí (spec Nội thất 4). Chỉ đọc và ghi PlayerSave; không giữ trạng thái riêng.
     public sealed class RestaurantQuality
     {
         private const int WindowDays = 7;
@@ -19,12 +19,15 @@ namespace BunDauPeo.Restaurant
         private readonly PlayerSave _save;
         private readonly RestaurantConfig _config;
         private readonly IClock _clock;
+        private readonly Func<double> _decor;
 
-        public RestaurantQuality(PlayerSave save, RestaurantConfig config, IClock clock)
+        // `decor` cho điểm trang trí hiện tại (FurnitureService); không truyền = 0.
+        public RestaurantQuality(PlayerSave save, RestaurantConfig config, IClock clock, Func<double> decor = null)
         {
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _decor = decor;
         }
 
         public double Attendance
@@ -49,7 +52,9 @@ namespace BunDauPeo.Restaurant
             }
         }
 
-        public double Total => Attendance + IncidentPoints;
+        public double Decor => _decor == null ? 0.0 : Math.Clamp(_decor(), 0.0, _config.DecorMax);
+
+        public double Total => Attendance + IncidentPoints + Decor;
         public double Stars => Total / 20.0;
         public double AfkFactor => Mathf.Lerp(_config.AfkFactorMin, _config.AfkFactorMax, (float)(Total / 100.0));
 

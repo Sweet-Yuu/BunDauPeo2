@@ -184,6 +184,19 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void UploadJson_KeepsFurniture()
+        {
+            var save = new PlayerSave();
+            save.Furniture.Owned.Add(new FurnitureOwned { DefId = "plant", Count = 2 });
+            save.Furniture.Placed.Add(new FurniturePlacement { DefId = "plant", Index = 0, Col = 4, Row = 5, Rotation = 1 });
+
+            var upload = JsonUtility.FromJson<PlayerSave>(ServerStateApplier.ToUploadJson(save));
+
+            Assert.AreEqual(2, upload.Furniture.Owned[0].Count);
+            Assert.AreEqual((4, 5, 1), (upload.Furniture.Placed[0].Col, upload.Furniture.Placed[0].Row, upload.Furniture.Placed[0].Rotation));
+        }
+
+        [Test]
         public void UploadJson_KeepsWeather()
         {
             var save = new PlayerSave();

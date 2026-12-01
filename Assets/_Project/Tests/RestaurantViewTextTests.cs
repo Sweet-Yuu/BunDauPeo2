@@ -286,6 +286,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("Chuyên cần 31/50", RestaurantViewText.AttendanceLine(31.4, 50));
             // 19,6 làm tròn lên 20; cắt bỏ phần lẻ sẽ ra 19.
             Assert.AreEqual("Xử lý sự cố 20/50", RestaurantViewText.IncidentPointsLine(19.6, 50));
+            Assert.AreEqual("Trang trí 12/20", RestaurantViewText.DecorLine(11.6, 20));
             Assert.AreEqual("Hệ số AFK ×0,35", RestaurantViewText.FactorLine(0.35));
             Assert.AreEqual("Hệ số AFK ×0,50", RestaurantViewText.FactorLine(0.5));
             Assert.AreEqual("Hôm qua", RestaurantViewText.DayCellLabel(1));

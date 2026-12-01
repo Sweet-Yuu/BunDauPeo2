@@ -96,6 +96,8 @@ namespace BunDauPeo.UI
 
         public static string AttendanceLine(double points, double max) => UiText.Format("restaurant.attendance", Points(points), Points(max));
 
+        public static string DecorLine(double points, double max) => UiText.Format("restaurant.decor", Points(points), Points(max));
+
         public static string IncidentPointsLine(double points, double max) => UiText.Format("restaurant.incident_points", Points(points), Points(max));
 
         // Nhãn dưới ô ngày; daysAgo = 1 là hôm qua.

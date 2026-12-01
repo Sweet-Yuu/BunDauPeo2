@@ -93,8 +93,58 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Validate_QualityMaxNotSumTo100_Reported() =>
-            AssertReports(Edited(so => SetNumber(so, "_incidentMax", 40)).Validate(), "AttendanceMax + IncidentMax");
+        public void Config_Defaults_AreValid()
+        {
+            var config = RestaurantTestData.Config();
+            Assert.AreEqual((40f, 40f, 20f), (config.AttendanceMax, config.IncidentMax, config.DecorMax));
+            Assert.AreEqual(100f, config.AttendanceMax + config.IncidentMax + config.DecorMax);
+            CollectionAssert.IsEmpty(config.Validate());
+        }
+
+        [Test]
+        public void Config_Validate_RejectsQualityNotSummingTo100()
+        {
+            AssertReports(Edited(so => SetNumber(so, "_incidentMax", 30)).Validate(), "AttendanceMax + IncidentMax + DecorMax");
+            AssertReports(Edited(so => SetNumber(so, "_decorMax", 0)).Validate(), "AttendanceMax + IncidentMax + DecorMax");
+            // Cấu hình cũ 50/50 cùng DecorMax 20 (tổng 120) là lỗi: L-016 tắt cả quán.
+            AssertReports(Edited(so =>
+            {
+                SetNumber(so, "_attendanceMax", 50);
+                SetNumber(so, "_incidentMax", 50);
+            }).Validate(), "must add up to 100");
+        }
+
+        [Test]
+        public void Validate_FurnitureCatalogMissingOrIncomplete_Reported()
+        {
+            var config = RestaurantTestData.Config();
+            TestData.SetRef(config, "_furniture", null);
+            AssertReports(config.Validate(), "Furniture: missing catalog");
+
+            var noKitchen = RestaurantTestData.Config();
+            RestaurantTestData.SetList(noKitchen.Furniture, "_items", RestaurantTestData.Furniture("table", FurnitureKind.Table, 2, 1));
+            AssertReports(noKitchen.Validate(), "no Kitchen definition");
+        }
+
+        [Test]
+        public void Validate_FurnitureDefinitionBad_Reported()
+        {
+            var config = RestaurantTestData.Config();
+            config.Furniture.TryGet("plant", out var plant);
+            TestData.Edit(plant, so => so.FindProperty("_width").intValue = 9);
+            AssertReports(config.Validate(), "Width");
+        }
+
+        // Asset thật (L-047): GetOrCreateAsset không vá asset đã có, nên ProjectSetup.Run phải chuyển 50/50 và gán catalog.
+        [Test]
+        public void RestaurantConfigAsset_QualityPartsSumTo100_AndCatalogAssigned()
+        {
+            var config = UnityEditor.AssetDatabase.LoadAssetAtPath<RestaurantConfig>(BunDauPeo.EditorTools.ProjectSetup.RestaurantConfigPath);
+            Assert.IsNotNull(config);
+            Assert.AreEqual(100f, config.AttendanceMax + config.IncidentMax + config.DecorMax, 1e-4f);
+            Assert.IsNotNull(config.Furniture, "FurnitureCatalog is assigned");
+            CollectionAssert.IsEmpty(config.Validate());
+        }
 
         [TestCase(-0.1, 0.5, "AfkFactorMin: must be >= 0")]
         [TestCase(0.6, 0.5, "AfkFactorMin: must be <= AfkFactorMax")]

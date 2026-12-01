@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 063010fbba4ffd341b1d3bb6b11fe926, type: 3}
+  m_Name: Furniture_table
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
+  _id: table
+  _displayName: "B\xE0n"
+  _displayNameEn: Table
+  _kind: 0
+  _width: 2
+  _height: 1
+  _decorPoints: 0
+  _coinCost: 0
+  _maxOwned: 0
+  _tint: {r: 0.65, g: 0.45, b: 0.25, a: 1}
+  _blockHeight: 0.3
+  _spots: []
+  _serveSpots: []

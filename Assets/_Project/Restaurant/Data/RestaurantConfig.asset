@@ -25,6 +25,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5094646042cadc140b41af531caea4f9, type: 2}
   - {fileID: 11400000, guid: b5e74a5626773f144a270d53f3bf6e46, type: 2}
   _upgrades: {fileID: 11400000, guid: b5f067b3cfeed2d4781cf102d2f260bf, type: 2}
+  _furniture: {fileID: 11400000, guid: 1662359cce1f06842ab7b5fccd8f6130, type: 2}
   _baseTables: 3
   _baseCookSlots: 1
   _baseServeSlots: 1
@@ -34,9 +35,50 @@ MonoBehaviour:
   _serveSeconds: 4
   _eatSeconds: 8
   _cashierSeconds: 3
-  _attendanceMax: 50
-  _incidentMax: 50
+  _attendanceMax: 40
+  _incidentMax: 40
   _dailyGoalSeconds: 300
+  _decorMax: 20
+  _cameraSize: 3.4
+  _panLimit: 3
+  _kitchenDefault:
+    Col: 2
+    Row: 0
+    Rotation: 0
+  _cashierDefault:
+    Col: 0
+    Row: 2
+    Rotation: 1
+  _tableDefaults:
+  - Col: 3
+    Row: 3
+    Rotation: 0
+  - Col: 6
+    Row: 3
+    Rotation: 0
+  - Col: 3
+    Row: 5
+    Rotation: 0
+  - Col: 6
+    Row: 5
+    Rotation: 0
+  - Col: 3
+    Row: 7
+    Rotation: 0
+  - Col: 6
+    Row: 7
+    Rotation: 0
+  - Col: 6
+    Row: 1
+    Rotation: 0
+  - Col: 0
+    Row: 0
+    Rotation: 0
+  _doorLobby:
+  - {x: 0, y: 5}
+  - {x: 0, y: 6}
+  - {x: 1, y: 5}
+  - {x: 1, y: 6}
   _incidentSpawnMin: 60
   _incidentSpawnMax: 120
   _incidentFastSeconds: 8

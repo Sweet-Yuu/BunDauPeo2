@@ -1,0 +1,198 @@
+using System;
+using System.Collections.Generic;
+using BunDauPeo.Core;
+
+namespace BunDauPeo.Restaurant
+{
+    public enum FurnitureStatus
+    {
+        Success,
+        UnknownFurniture,
+        // Món chức năng (bàn, bếp, thu ngân): không bán, không cất.
+        Functional,
+        MaxOwned,
+        NotEnoughCurrency,
+        // Mua và đặt khi sàn hết chỗ: món đã mua và nằm trong kho. Place thì không đặt được.
+        NoRoom,
+        NoneInStorage,
+        InvalidPlacement,
+        NothingToStore,
+    }
+
+    public sealed class FurnitureResult
+    {
+        public FurnitureStatus Status;
+        public bool Saved;
+    }
+
+    // Mua, đặt, dời, xoay, cất nội thất (spec Nội thất 7.2). Không giữ bản sao: đọc PlayerSave.Furniture mỗi lần (D-005).
+    // `index` của Move/Rotate/Store là vị trí trong Layout() lúc gọi; view lấy lại Layout() sau mỗi Changed.
+    public sealed class FurnitureService
+    {
+        private readonly PlayerSave _save;
+        private readonly Wallet _wallet;
+        private readonly RestaurantConfig _config;
+        private readonly Func<int> _tableCount;
+        private readonly Func<bool> _persist;
+
+        public event Action Changed;
+
+        public FurnitureService(PlayerSave save, Wallet wallet, RestaurantConfig config, Func<int> tableCount, Func<bool> persist)
+        {
+            _save = save ?? throw new ArgumentNullException(nameof(save));
+            _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            _config = config ?? throw new ArgumentNullException(nameof(config));
+            _tableCount = tableCount ?? throw new ArgumentNullException(nameof(tableCount));
+            _persist = persist ?? throw new ArgumentNullException(nameof(persist));
+            if (config.Furniture == null) throw new ArgumentException("Config has no furniture catalog.", nameof(config));
+        }
+
+        public FurnitureCatalog Catalog => _config.Furniture;
+
+        // Cấp phát danh sách mới mỗi lần; view giữ bản chụp và gọi lại sau Changed.
+        public List<PlacedFurniture> Layout() => FurnitureLayout.Resolve(_save, _config, Catalog, _tableCount());
+
+        public float DecorPoints => FurnitureLayout.DecorPoints(_save, _config);
+
+        public int OwnedCount(string id) => FurnitureLayout.OwnedCount(_save, id);
+
+        public int PlacedCount(string id)
+        {
+            var count = 0;
+            foreach (var p in Layout())
+                if (p.Def.Id == id) count++;
+            return count;
+        }
+
+        public int StorageCount(string id) => OwnedCount(id) - PlacedCount(id);
+
+        // Báo view vẽ lại khi bố cục đổi mà không qua service (số bàn đổi).
+        public void Refresh() => Changed.SafeInvoke();
+
+        // Thứ tự theo mẫu UpgradeService: mọi bước có thể thất bại đứng trước TrySpend.
+        public FurnitureResult Buy(string id, bool place)
+        {
+            if (!Catalog.TryGet(id, out var def)) return Failure(FurnitureStatus.UnknownFurniture);
+            if (def.IsFunctional) return Failure(FurnitureStatus.Functional);
+            if (OwnedCount(id) >= def.MaxOwned) return Failure(FurnitureStatus.MaxOwned);
+
+            var cost = new CurrencyAmount(CurrencyType.Coin, def.CoinCost);
+            if (!_wallet.CanAfford(cost) || !_wallet.TrySpend(cost)) return Failure(FurnitureStatus.NotEnoughCurrency);
+
+            SetOwned(id, OwnedCount(id) + 1);
+            var status = FurnitureStatus.Success;
+            if (place)
+            {
+                var layout = Layout();
+                if (FurnitureLayout.TryFirstFreeNear(layout, _config, def, 0, out var cell))
+                {
+                    layout.Add(new PlacedFurniture(def, 0, cell.x, cell.y, 0));
+                    Commit(layout);
+                }
+                else status = FurnitureStatus.NoRoom;
+            }
+
+            return Done(status);
+        }
+
+        public FurnitureResult Place(string id)
+        {
+            if (!Catalog.TryGet(id, out var def)) return Failure(FurnitureStatus.UnknownFurniture);
+            if (def.IsFunctional) return Failure(FurnitureStatus.Functional);
+
+            var layout = Layout();
+            var placed = 0;
+            foreach (var p in layout)
+                if (p.Def.Id == id) placed++;
+            if (OwnedCount(id) - placed <= 0) return Failure(FurnitureStatus.NoneInStorage);
+            if (!FurnitureLayout.TryFirstFreeNear(layout, _config, def, 0, out var cell)) return Failure(FurnitureStatus.NoRoom);
+
+            layout.Add(new PlacedFurniture(def, 0, cell.x, cell.y, 0));
+            Commit(layout);
+            return Done(FurnitureStatus.Success);
+        }
+
+        public FurnitureResult Move(int index, int col, int row)
+        {
+            var layout = Layout();
+            if (index < 0 || index >= layout.Count) return Failure(FurnitureStatus.UnknownFurniture);
+            var p = layout[index];
+            if (!FurnitureLayout.CanPlace(layout, _config, p.Def, col, row, p.Rotation, index)) return Failure(FurnitureStatus.InvalidPlacement);
+
+            layout[index] = p.At(col, row, p.Rotation);
+            Commit(layout);
+            return Done(FurnitureStatus.Success);
+        }
+
+        public FurnitureResult Rotate(int index)
+        {
+            var layout = Layout();
+            if (index < 0 || index >= layout.Count) return Failure(FurnitureStatus.UnknownFurniture);
+            if (!FurnitureLayout.TryRotate(layout, _config, index)) return Failure(FurnitureStatus.InvalidPlacement);
+
+            Commit(layout);
+            return Done(FurnitureStatus.Success);
+        }
+
+        // Cất về kho: mất điểm trang trí của món đó. Món chức năng không cất được.
+        public FurnitureResult Store(int index)
+        {
+            var layout = Layout();
+            if (index < 0 || index >= layout.Count) return Failure(FurnitureStatus.UnknownFurniture);
+            if (layout[index].Def.IsFunctional) return Failure(FurnitureStatus.Functional);
+
+            layout.RemoveAt(index);
+            Commit(layout);
+            return Done(FurnitureStatus.Success);
+        }
+
+        public FurnitureResult StoreAllDecor()
+        {
+            var layout = Layout();
+            if (layout.RemoveAll(p => !p.Def.IsFunctional) == 0) return Failure(FurnitureStatus.NothingToStore);
+
+            Commit(layout);
+            return Done(FurnitureStatus.Success);
+        }
+
+        // Ghi bố cục vào save: món trang trí đánh lại số thứ tự theo loại; vị trí của id lạ (catalog đã đổi) được giữ nguyên.
+        private void Commit(List<PlacedFurniture> layout)
+        {
+            var placed = _save.Furniture.Placed;
+            var unknown = placed.FindAll(p => !Catalog.TryGet(p.DefId, out _));
+            placed.Clear();
+            var decorIndex = new Dictionary<string, int>();
+            foreach (var p in layout)
+            {
+                var index = p.Index;
+                if (!p.Def.IsFunctional)
+                {
+                    decorIndex.TryGetValue(p.Def.Id, out index);
+                    decorIndex[p.Def.Id] = index + 1;
+                }
+
+                placed.Add(new FurniturePlacement { DefId = p.Def.Id, Index = index, Col = p.Col, Row = p.Row, Rotation = p.Rotation });
+            }
+
+            placed.AddRange(unknown);
+        }
+
+        private void SetOwned(string id, int count)
+        {
+            var owned = _save.Furniture.Owned;
+            var entry = new FurnitureOwned { DefId = id, Count = count };
+            var index = owned.FindIndex(e => e.DefId == id);
+            if (index < 0) owned.Add(entry);
+            else owned[index] = entry;
+        }
+
+        // Lưu lỗi thì giữ nguyên bộ nhớ và không hoàn tiền; OnApplicationPause/Quit sẽ thử lưu lại.
+        private FurnitureResult Done(FurnitureStatus status)
+        {
+            Changed.SafeInvoke();
+            return new FurnitureResult { Status = status, Saved = _persist() };
+        }
+
+        private static FurnitureResult Failure(FurnitureStatus status) => new() { Status = status, Saved = false };
+    }
+}

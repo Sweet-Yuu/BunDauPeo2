@@ -10,6 +10,38 @@ namespace BunDauPeo.Tests
     public class SaveCompatibilityTests
     {
         [Test]
+        public void PlayerSave_NewGame_FurnitureIsEmpty()
+        {
+            var save = new PlayerSave();
+            Assert.IsNotNull(save.Furniture);
+            Assert.AreEqual(0, save.Furniture.Placed.Count);
+            Assert.AreEqual(0, save.Furniture.Owned.Count);
+        }
+
+        [Test]
+        public void PlayerSave_OldJsonWithoutFurniture_LoadsEmpty()
+        {
+            var save = JsonUtility.FromJson<PlayerSave>("{\"Version\":1}");
+            Assert.IsNotNull(save.Furniture);
+            Assert.AreEqual(0, save.Furniture.Placed.Count);
+            Assert.AreEqual(0, save.Furniture.Owned.Count);
+        }
+
+        [Test]
+        public void PlayerSave_JsonRoundTrip_KeepsFurniture()
+        {
+            var save = new PlayerSave();
+            save.Furniture.Owned.Add(new FurnitureOwned { DefId = "plant", Count = 3 });
+            save.Furniture.Placed.Add(new FurniturePlacement { DefId = "plant", Index = 1, Col = 5, Row = 6, Rotation = 1 });
+
+            var loaded = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(save));
+
+            Assert.AreEqual(3, loaded.Furniture.Owned[0].Count);
+            Assert.AreEqual("plant", loaded.Furniture.Placed[0].DefId);
+            Assert.AreEqual((1, 5, 6, 1), (loaded.Furniture.Placed[0].Index, loaded.Furniture.Placed[0].Col, loaded.Furniture.Placed[0].Row, loaded.Furniture.Placed[0].Rotation));
+        }
+
+        [Test]
         public void CurrencyType_Values_ArePinned()
         {
             Assert.AreEqual(0, (int)CurrencyType.Coin);

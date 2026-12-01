@@ -50,7 +50,7 @@
 - Sửa: `Assets/_Project/Core/Scripts/PlayerSave.cs` (field `Furniture`), `Assets/_Project/Restaurant/Scripts/RestaurantConfig.cs` (Header "Nội thất": `DecorMax`, `CameraSize`, `PanLimit`, ô mặc định, sảnh cửa; sửa `AttendanceMax = 40`, `IncidentMax = 40`, `Validate`: tổng ba phần = 100), `Assets/_Project/Editor/ProjectSetup.cs` (tạo `FurnitureDefinition` + `FurnitureCatalog` + chuyển 50/50 → 40/40/20 một lần trên asset đã có)
 - Test: `Assets/_Project/Tests/FurnitureLayoutTests.cs`, `GridMathTests.cs`, `RestaurantConfigTests.cs` (sửa), `SaveCompatibilityTests.cs` (+2)
 
-- [ ] **Step 1: Viết test đỏ** (~24 test):
+- [x] **Step 1: Viết test đỏ** (~24 test):
   `FurnitureLayoutTests`:
   1. `Footprint_Rotated90_SwapsWidthAndHeight`; `Point_Rotated90_UsesFormula` (điểm `(x, y)` → `(y, w − x)`, kiểm 4 góc dấu chân 3×1 và 1×1).
   2. `CanPlace_InsideEmptyFloor_True`; `CanPlace_OutsideFloor_False` (cột/hàng −1, 8, dấu chân tràn); `CanPlace_OverlapsOtherPiece_False`; `CanPlace_ExactlyAdjacent_True`; `CanPlace_InDoorLobby_False` (bốn ô `(0,5) (0,6) (1,5) (1,6)`).
@@ -62,10 +62,10 @@
   8. `FirstFreeNear_CenterIsPreferred` (ô hợp lệ gần tâm sàn nhất cho món mới đặt; hết chỗ trả không có).
   `GridMathTests`: `CellToWorld_WorldToCell_RoundTrip` (64 ô, kể cả điểm lẻ); `DepthKey_IncreasesTowardFrontCorner`; `FloorBounds_Contains8x8`.
   Config/Save: `Config_Defaults_AreValid` (tổng 40/40/20 = 100); `Config_Validate_RejectsQualityNotSummingTo100`; `PlayerSave_NewGame_FurnitureIsEmpty`; `PlayerSave_OldJsonWithoutFurniture_LoadsEmpty` (`{"Version":1}`); `PlayerSave_JsonRoundTrip_KeepsFurniture`; `RestaurantConfigAsset_QualityPartsSumTo100_AndCatalogAssigned` (đọc **asset thật** `RestaurantConfig.asset`: tổng 100, `FurnitureCatalog` đã gán, `Validate()` rỗng) và `RestaurantService_WithMigratedConfig_IsRunning`.
-- [ ] **Step 2: Chạy test, xác nhận đỏ.**
-- [ ] **Step 3: Cài đặt.** `FurnitureLayout` là lớp tĩnh/thuần (không `UnityEngine` ngoài `Vector2Int` nếu cần): `Footprint(def, rotation)`, `RotatePoint`, `CanPlace(layout, def, col, row, rotation, ignore)`, `Resolve(save, config, catalog, tableCount)` trả bố cục dùng được (danh sách mọi món đặt, gồm chức năng) **không ghi** save, `FirstFreeNear`. Bố cục mặc định và điểm đứng đúng bảng mục 3 (số liệu nằm trong `RestaurantConfig`/`FurnitureDefinition`, không hằng số rải rác). `FurnitureDefinition` theo mục 7.3; hai món trang trí mẫu `Furniture_plant`, `Furniture_shelf` và ba món chức năng `Furniture_table`, `Furniture_kitchen`, `Furniture_cashier` do `ProjectSetup` tạo khi còn thiếu (số khởi điểm mục 2). Đổi `Validate`. **`ProjectSetup` chỉ tạo asset khi còn thiếu và chỉ gán tham chiếu khi tạo mới (L-047)**, nên thêm bước vá riêng, idempotent, theo mẫu `EnsureExpPotionRewards` và mẫu "chỉ gán field còn trống" của `ProjectSetup` (`if (…objectReferenceValue == null)`): (1) gán `FurnitureCatalog` vào `RestaurantConfig` khi còn trống; (2) tạo `FurnitureDefinition` còn thiếu; (3) chuyển `AttendanceMax/IncidentMax` `50/50` → `40/40/20` một lần (số khác `50/50` thì giữ và log cảnh báo). **L-016:** `RestaurantService` đặt `IsRunning = config.Validate().Count == 0`, nên asset còn `50/50` cùng `DecorMax = 20` (tổng 120) sẽ **tắt cả quán**; vì vậy vá asset phải chạy trong cùng lần `Run` trước mọi test, và test bảng mẫu cập nhật cùng lúc. Chạy `Run`/Rebuild rồi mới chạy EditMode (L-047).
-- [ ] **Step 4: Chạy test, xác nhận xanh** (cả bộ EditMode cũ vẫn xanh; test cũ gắn với `50/50` sửa theo `40/40/20`). Kỳ vọng: +24.
-- [ ] **Step 5: Ghi vào `docs/lessons/lesson.md`** (`#process` hoặc `#save`) nếu agent sai hay user sửa điều gì; không có thì bỏ qua.
+- [x] **Step 2: Chạy test, xác nhận đỏ.**
+- [x] **Step 3: Cài đặt.** `FurnitureLayout` là lớp tĩnh/thuần (không `UnityEngine` ngoài `Vector2Int` nếu cần): `Footprint(def, rotation)`, `RotatePoint`, `CanPlace(layout, def, col, row, rotation, ignore)`, `Resolve(save, config, catalog, tableCount)` trả bố cục dùng được (danh sách mọi món đặt, gồm chức năng) **không ghi** save, `FirstFreeNear`. Bố cục mặc định và điểm đứng đúng bảng mục 3 (số liệu nằm trong `RestaurantConfig`/`FurnitureDefinition`, không hằng số rải rác). `FurnitureDefinition` theo mục 7.3; hai món trang trí mẫu `Furniture_plant`, `Furniture_shelf` và ba món chức năng `Furniture_table`, `Furniture_kitchen`, `Furniture_cashier` do `ProjectSetup` tạo khi còn thiếu (số khởi điểm mục 2). Đổi `Validate`. **`ProjectSetup` chỉ tạo asset khi còn thiếu và chỉ gán tham chiếu khi tạo mới (L-047)**, nên thêm bước vá riêng, idempotent, theo mẫu `EnsureExpPotionRewards` và mẫu "chỉ gán field còn trống" của `ProjectSetup` (`if (…objectReferenceValue == null)`): (1) gán `FurnitureCatalog` vào `RestaurantConfig` khi còn trống; (2) tạo `FurnitureDefinition` còn thiếu; (3) chuyển `AttendanceMax/IncidentMax` `50/50` → `40/40/20` một lần (số khác `50/50` thì giữ và log cảnh báo). **L-016:** `RestaurantService` đặt `IsRunning = config.Validate().Count == 0`, nên asset còn `50/50` cùng `DecorMax = 20` (tổng 120) sẽ **tắt cả quán**; vì vậy vá asset phải chạy trong cùng lần `Run` trước mọi test, và test bảng mẫu cập nhật cùng lúc. Chạy `Run`/Rebuild rồi mới chạy EditMode (L-047).
+- [x] **Step 4: Chạy test, xác nhận xanh** (cả bộ EditMode cũ vẫn xanh; test cũ gắn với `50/50` sửa theo `40/40/20`). Kỳ vọng: +24.
+- [x] **Step 5: Ghi vào `docs/lessons/lesson.md`** (`#process` hoặc `#save`) nếu agent sai hay user sửa điều gì; không có thì bỏ qua.
 
 ## Task 2: `FurnitureService`, điểm trang trí, Chất lượng, nối vào quán
 
@@ -74,7 +74,7 @@
 - Sửa: `Assets/_Project/Restaurant/Scripts/RestaurantService.cs` (thuộc tính `Furniture`, tạo trong ctor cùng `Upgrades`; `ResetRuntime`; bố cục resolve lại khi số bàn đổi: `RestaurantService` **không có** `Changed`; nghe `Upgrades.Changed` (đã nối `OnRosterChanged`) hoặc `ProfileChanged`), `RestaurantQuality.cs` (`Decor`, `Total`), `Assets/_Project/UI/Scripts/RestaurantViewText.cs` (hàm `DecorLine(points, max)`), `Assets/_Project/UI/Scripts/Text/UiText.Restaurant.cs` (khoá `restaurant.*` mới). **Chưa** đụng `QualityPopup`: nối `Text` mới đòi dựng lại scene, làm ở Task 3, `Assets/_Project/Core/Scripts/ServerStateApplier.cs` (`ToUploadJson`) nếu cần để `Furniture` đi theo
 - Test: `Assets/_Project/Tests/FurnitureServiceTests.cs` (mới), `RestaurantQualityTests.cs`, `RestaurantServiceTests.cs`, `ResetSaveDataTests.cs`, `RestaurantViewTextTests.cs` (sửa/thêm)
 
-- [ ] **Step 1: Viết test đỏ** (~22 test; `FakeClock` và `Wallet` dùng như `UpgradeServiceTests`):
+- [x] **Step 1: Viết test đỏ** (~22 test; `FakeClock` và `Wallet` dùng như `UpgradeServiceTests`):
   `FurnitureServiceTests`:
   1. Mua: `Buy_Enough Coin_AddsOwnedAndSpends`; `Buy_NotEnoughCoin_ChangesNothing`; `Buy_AtMaxOwned_Rejected` (5); `Buy_UnknownOrFunctionalId_Rejected`; `Buy_PersistFails_StillAppliedAndSavedFalse` (như `UpgradeService`).
   2. `BuyAndPlace_PlacesAtFreeCell_InStorageWhenFloorFull` (hết chỗ → vào kho, trả trạng thái `NoRoom`).
@@ -84,10 +84,10 @@
   6. `Layout_ReadsSaveEachTime` (sửa `save.Furniture` trực tiếp thì dịch vụ thấy ngay); `ResetToDefaults_ClearsFurniture` (reset `PlayerSave` → bố cục mặc định, kho trống).
   Chất lượng: `Quality_Total_IsAttendancePlusIncidentPlusDecor`; `Quality_Decor20_RaisesAfkFactor` (0 điểm → 0,1; thêm 20 → +0,08 so với trước theo `Lerp(0,1 → 0,5, Total/100)`); `RestaurantViewText.DecorLine` đúng chữ hai ngôn ngữ (`RestaurantViewTextTests`, `UiTextTests`).
   Nối: `RestaurantService_UpgradeTables_ResolvesNewTableCell`.
-- [ ] **Step 2: Chạy test, xác nhận đỏ.**
-- [ ] **Step 3: Cài đặt.** Mỗi thao tác theo mẫu `UpgradeService.TryBuy`: mọi bước có thể thất bại đứng **trước** bước đầu tiên đổi trạng thái (`TrySpend`), trả struct kết quả (`Status`, `Saved`). Kết quả `Placement` trả bố cục sau `Resolve`. `Changed` phát khi mua/đặt/cất/dời/xoay. Món trang trí mới đặt dùng `FirstFreeNear`. `RestaurantQuality.Decor = min(DecorMax, Σ DecorPoints món đặt)`; `Total` cộng ba phần; thêm `RestaurantViewText.DecorLine` và khoá chữ (chưa nối vào `QualityPopup`).
-- [ ] **Step 4: Chạy test, xác nhận xanh** (cả bộ cũ xanh). Kỳ vọng: +22 (tổng sau Task 2 ≈ **+46 EditMode**).
-- [ ] **Step 5: Bản sao tải lên:** `ServerStateApplier.ToUploadJson` phải giữ `Furniture`. Thêm `UploadJson_KeepsFurniture` vào `ServerStateApplierTests` theo mẫu `UploadJson_KeepsWeather` (lỗi ở đây làm mất nội thất mỗi lần đẩy save).
+- [x] **Step 2: Chạy test, xác nhận đỏ.**
+- [x] **Step 3: Cài đặt.** Mỗi thao tác theo mẫu `UpgradeService.TryBuy`: mọi bước có thể thất bại đứng **trước** bước đầu tiên đổi trạng thái (`TrySpend`), trả struct kết quả (`Status`, `Saved`). Kết quả `Placement` trả bố cục sau `Resolve`. `Changed` phát khi mua/đặt/cất/dời/xoay. Món trang trí mới đặt dùng `FirstFreeNear`. `RestaurantQuality.Decor = min(DecorMax, Σ DecorPoints món đặt)`; `Total` cộng ba phần; thêm `RestaurantViewText.DecorLine` và khoá chữ (chưa nối vào `QualityPopup`).
+- [x] **Step 4: Chạy test, xác nhận xanh** (cả bộ cũ xanh). Kỳ vọng: +22 (tổng sau Task 2 ≈ **+46 EditMode**).
+- [x] **Step 5: Bản sao tải lên:** `ServerStateApplier.ToUploadJson` phải giữ `Furniture`. Thêm `UploadJson_KeepsFurniture` vào `ServerStateApplierTests` theo mẫu `UploadJson_KeepsWeather` (lỗi ở đây làm mất nội thất mỗi lần đẩy save).
 
 ## Task 3: Cất cảnh cũ, quán Tilemap hình thoi, camera, `RestaurantView` theo bố cục
 

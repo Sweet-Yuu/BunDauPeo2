@@ -108,6 +108,45 @@ namespace BunDauPeo.Tests
             return catalog;
         }
 
+        public static FurnitureDefinition Furniture(string id, FurnitureKind kind, int w, int h, int points = 0, long cost = 0, int max = 0,
+            Vector2[] spots = null, Vector2[] serveSpots = null)
+        {
+            var def = ScriptableObject.CreateInstance<FurnitureDefinition>();
+            TestData.Edit(def, so =>
+            {
+                so.FindProperty("_id").stringValue = id;
+                so.FindProperty("_kind").enumValueIndex = (int)kind;
+                so.FindProperty("_width").intValue = w;
+                so.FindProperty("_height").intValue = h;
+                so.FindProperty("_decorPoints").intValue = points;
+                so.FindProperty("_coinCost").longValue = cost;
+                so.FindProperty("_maxOwned").intValue = max;
+                SetVectors(so.FindProperty("_spots"), spots ?? new Vector2[0]);
+                SetVectors(so.FindProperty("_serveSpots"), serveSpots ?? new Vector2[0]);
+            });
+            return def;
+        }
+
+        private static void SetVectors(SerializedProperty array, Vector2[] values)
+        {
+            array.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).vector2Value = values[i];
+        }
+
+        // Bàn 2×1, bếp 3×1, thu ngân 2×1 (điểm đứng theo spec Nội thất 3), chậu 1×1 (3 điểm, 200 Coin), kệ 2×1 (5 điểm, 450 Coin), mỗi món mua tối đa 5.
+        public static FurnitureCatalog FurnitureCatalog()
+        {
+            var catalog = ScriptableObject.CreateInstance<FurnitureCatalog>();
+            SetList(catalog, "_items",
+                Furniture("table", FurnitureKind.Table, 2, 1),
+                Furniture("kitchen", FurnitureKind.Kitchen, 3, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(2.5f, 1.5f) },
+                    serveSpots: new[] { new Vector2(3.5f, 0.5f), new Vector2(3.5f, 1.5f), new Vector2(4.5f, 0.5f) }),
+                Furniture("cashier", FurnitureKind.Cashier, 2, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }),
+                Furniture("plant", FurnitureKind.Decor, 1, 1, 3, 200, 5),
+                Furniture("shelf", FurnitureKind.Decor, 2, 1, 5, 450, 5));
+            return catalog;
+        }
+
         // Một món 20 Coin nấu 5 giây, một khách ×1, ba sự cố mỗi vai một cái, catalog nâng cấp rỗng nếu không truyền; còn lại là số của spec.
         public static RestaurantConfig Config(UpgradeCatalog upgrades = null, params IncidentDefinition[] incidents)
         {
@@ -118,6 +157,7 @@ namespace BunDauPeo.Tests
                 incidents = new[] { Incident(StaffRole.Cook), Incident(StaffRole.Server), Incident(StaffRole.Cashier) };
             SetList(config, "_incidents", incidents);
             TestData.SetRef(config, "_upgrades", upgrades != null ? upgrades : UpgradeCatalog());
+            TestData.SetRef(config, "_furniture", FurnitureCatalog());
             return config;
         }
 

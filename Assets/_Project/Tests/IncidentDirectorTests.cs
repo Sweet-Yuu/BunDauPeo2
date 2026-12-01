@@ -412,7 +412,7 @@ namespace BunDauPeo.Tests
             f.Director.Update(21f);
 
             CollectionAssert.AreEqual(new[] { 2, 1, 0 }, f.Save.IncidentScores);
-            Assert.AreEqual(50.0 * (2 + 1 + 0) / 2 / 10, f.Quality.IncidentPoints, 1e-9);
+            Assert.AreEqual(40.0 * (2 + 1 + 0) / 2 / 10, f.Quality.IncidentPoints, 1e-9);
         }
     }
 }

@@ -30,6 +30,7 @@ namespace BunDauPeo.UI
             ("restaurant.afk_collected", "Đã nhận {0} Coin", "Received {0} Coin"),
             ("restaurant.afk_factor", "Hệ số AFK ×{0}", "AFK factor ×{0}"),
             ("restaurant.attendance", "Chuyên cần {0}/{1}", "Attendance {0}/{1}"),
+            ("restaurant.decor", "Trang trí {0}/{1}", "Decor {0}/{1}"),
             ("restaurant.incident_points", "Xử lý sự cố {0}/{1}", "Incident handling {0}/{1}"),
             ("restaurant.day_yesterday", "Hôm qua", "Yesterday"),
             ("restaurant.day_ago", "{0} ngày", "{0} days ago"),
