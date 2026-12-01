@@ -24,23 +24,23 @@ Péo (người chơi, tên do người chơi đặt; cha là người từng và
 
 | Trù Linh | Hoa, tính cách | Kiếp trước | Điều ước |
 |---|---|---|---|
-| Lan Tâm | lan: nhẫn nại, lễ phép quá | kiếm khách, cúi chào mãi nên chưa thắng trận nào | thắng một trận mà không cúi chào |
-| Cúc Ngạo | cúc: kiêu hãnh, chịu sương | kiếm khách từ chối làm môn khách, chết đói | một bữa no |
-| Đào Yêu | đào: duyên dáng, hay nói | nữ kiếm khách chỉ được khen nhan sắc | một lời khen kiếm pháp |
-| Quỳnh Dạ | quỳnh: nở về đêm, ít nói | sát thủ giấu dao trong con cá nướng (cảm hứng từ chuyện Chuyên Chư, không phải nhân vật lịch sử) | ăn nốt con cá |
-| Mai Hàn | mai: chịu rét, vững | cận vệ chết vì che cho con mèo của chủ | được nói một tiếng cảm ơn |
-| Liên Tĩnh | sen: thanh tịnh | lang y kiêm sát thủ, bị gọi dậy giữa đêm | ngủ trọn một đêm |
+| U Lan | lan: nhẫn nại, lễ phép quá | kiếm khách, cúi chào mãi nên chưa thắng trận nào | thắng một trận mà không cúi chào |
+| Sương Cúc | cúc: kiêu hãnh, chịu sương | kiếm khách từ chối làm môn khách, chết đói | một bữa no |
+| Yêu Đào | đào: duyên dáng, hay nói | nữ kiếm khách chỉ được khen nhan sắc | một lời khen kiếm pháp |
+| Dạ Quỳnh | quỳnh: nở về đêm, ít nói | sát thủ giấu dao trong con cá nướng (nhân vật tự nghĩ, không dùng tên hay chuyện của người thật) | ăn nốt con cá |
+| Hàn Mai | mai: chịu rét, vững | cận vệ chết vì che cho con mèo của chủ | được nói một tiếng cảm ơn |
+| Tĩnh Liên | sen: thanh tịnh | lang y kiêm sát thủ, bị gọi dậy giữa đêm | ngủ trọn một đêm |
 | Tử Đằng (của Phổ Hương) | tử đằng: lười | kiếm khách ngủ gật | (chưa viết) |
 
 Hội trưởng Thực Thần Lão (nói bằng thơ ăn uống). Đối thủ mỗi vùng: Phổ Hương Đại Sư (Hà Nội, phở), Ngự Trù Cẩn Nhi (Huế), Cao Lâu Tiên Sinh (Hội An), Tây Cống Hào (Sài Gòn), Lục Tỉnh Đại Ca (miền Tây). Vai trò chiến đấu do game quyết định. Quái là Nguyên Liệu (chỉ là tưởng tượng của đầu bếp, tượng trưng nấu ăn tốn sức); mỗi trận một đề món do giám khảo ra.
 
 ## Chương 1 (Hà Nội, Mùa 1), 6 chapter (nháp)
 
-1-1 Clip Viral. 1-2 Lễ Gọi Bếp (gọi Lan Tâm rồi Quỳnh Dạ). 1-3 Chợ Nguyên Liệu (trận đầu, Cúc Ngạo tự đến gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp v2 nằm ở thẻ "Chương 1 - tiểu thuyết v2 (Claude)" của Google Doc.
+1-1 Clip Viral. 1-2 Lễ Gọi Bếp (gọi U Lan rồi Dạ Quỳnh). 1-3 Chợ Nguyên Liệu (trận đầu, Sương Cúc tự đến gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp v2 nằm ở thẻ "Chương 1 - tiểu thuyết v2 (Claude)" của Google Doc.
 
 ## Trend đã chọn
 
-Farm aura / "+1000 aura", bá khí, dự án ma, "Dạ gỗ xà cừ ạ" (câu cửa miệng của Lan Tâm), "Hồi chiều trời mưa", "6-7", "Nếu em biến thành con gián", "Chị thắng rồi đấy nhưng em thì chưa thua" (user thêm 2026-11-30; nguồn gốc do user nhớ, chưa kiểm chứng).
+Farm aura / "+1000 aura", bá khí, dự án ma, "Dạ gỗ xà cừ ạ" (câu cửa miệng của U Lan), "Hồi chiều trời mưa", "6-7", "Nếu em biến thành con gián", "Chị thắng rồi đấy nhưng em thì chưa thua" (user thêm 2026-11-30; nguồn gốc do user nhớ, chưa kiểm chứng).
 
 ## Cách chơi nối với truyện
 
