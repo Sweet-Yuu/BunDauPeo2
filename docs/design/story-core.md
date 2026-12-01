@@ -18,17 +18,29 @@ Mỗi mùa, Hội Đấu Bếp mở Đại Hội Đấu Bếp Thiên Hạ để 
 
 Quái là **Nguyên Liệu Hoang** (nguyên liệu biết chạy, biết cắn). Mỗi trận là bữa ba món, **ba giám khảo** (Nhan Sắc Đại Nhân, Hương Vân Phu Nhân, Vị Giác Lão Gia) chấm ba sao.
 
-## Nhân vật (tên là nháp)
+## Nhân vật (user chốt hướng 2026-12-01; tên và điều ước là nháp của Claude)
 
-Péo (người chơi, chỉ huy); Trù Linh: Bạch Đậu (đậu phụ, hay run, "Dạ gỗ xà cừ ạ"), Tử Hương (mắm tôm, ngầu, tủi vì bị bịt mũi), Toan Nhi (nem chua, nhanh miệng), Hỏa Trường (lòng dồi), Lục Cốc (chả cốm), Bạch Điều (bún lá). Hội trưởng Thực Thần Lão (nói bằng thơ ăn uống). Đối thủ mỗi vùng: Phổ Hương Đại Sư (Hà Nội, phở), Ngự Trù Cẩn Nhi (Huế), Cao Lâu Tiên Sinh (Hội An), Tây Cống Hào (Sài Gòn), Lục Tỉnh Đại Ca (miền Tây). Vai trò chiến đấu do game quyết định (Đỡ Đòn, Đấu Sĩ, Xạ Thủ, Trợ Thủ, Pháp Sư, Sát Thủ).
+Péo (người chơi, tên do người chơi đặt; cha là người từng vào top mùa trước, để lại quán). **Trù Linh** (tên gọi chung) **không dính thức ăn**: là linh hồn **kiếp trước** của kiếm khách và sát thủ thời **Xuân Thu - Chiến Quốc** (thời sinh ra kiếm khách, sát thủ Trung Hoa); tên Hán-Việt theo **loài hoa và tính cách**; điều ước gắn với tiếc nuối kiếp trước. Đầu bếp nấu như thường (kiểu Shokugeki no Soma); Trù Linh đánh nhau, kẻ phá bĩnh, kẻ che chắn; Trù Linh bị đánh gục nghỉ hết mùa, đầu bếp vẫn thi tiếp. Mùa tối đa 7 đầu bếp; gọi thêm Trù Linh phải trả giá tương đương.
+
+| Trù Linh | Hoa, tính cách | Kiếp trước | Điều ước |
+|---|---|---|---|
+| Lan Tâm | lan: nhẫn nại, lễ phép quá | kiếm khách, cúi chào mãi nên chưa thắng trận nào | thắng một trận mà không cúi chào |
+| Cúc Ngạo | cúc: kiêu hãnh, chịu sương | kiếm khách từ chối làm môn khách, chết đói | một bữa no |
+| Đào Yêu | đào: duyên dáng, hay nói | nữ kiếm khách chỉ được khen nhan sắc | một lời khen kiếm pháp |
+| Quỳnh Dạ | quỳnh: nở về đêm, ít nói | sát thủ giấu dao trong con cá nướng (cảm hứng từ chuyện Chuyên Chư, không phải nhân vật lịch sử) | ăn nốt con cá |
+| Mai Hàn | mai: chịu rét, vững | cận vệ chết vì che cho con mèo của chủ | được nói một tiếng cảm ơn |
+| Liên Tĩnh | sen: thanh tịnh | lang y kiêm sát thủ, bị gọi dậy giữa đêm | ngủ trọn một đêm |
+| Tử Đằng (của Phổ Hương) | tử đằng: lười | kiếm khách ngủ gật | (chưa viết) |
+
+Hội trưởng Thực Thần Lão (nói bằng thơ ăn uống). Đối thủ mỗi vùng: Phổ Hương Đại Sư (Hà Nội, phở), Ngự Trù Cẩn Nhi (Huế), Cao Lâu Tiên Sinh (Hội An), Tây Cống Hào (Sài Gòn), Lục Tỉnh Đại Ca (miền Tây). Vai trò chiến đấu do game quyết định. Quái là Nguyên Liệu (chỉ là tưởng tượng của đầu bếp, tượng trưng nấu ăn tốn sức); mỗi trận một đề món do giám khảo ra.
 
 ## Chương 1 (Hà Nội, Mùa 1), 6 chapter (nháp)
 
-1-1 Clip Viral. 1-2 Lễ Gọi Bếp (gọi Bạch Đậu rồi Tử Hương). 1-3 Chợ Nguyên Liệu (trận đầu, Toan Nhi gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp nằm ở thẻ "Chương 1 - tiểu thuyết comedy (Claude)" của Google Doc.
+1-1 Clip Viral. 1-2 Lễ Gọi Bếp (gọi Lan Tâm rồi Quỳnh Dạ). 1-3 Chợ Nguyên Liệu (trận đầu, Cúc Ngạo tự đến gia nhập). 1-4 Đấu Ở Phố Cổ (đấu Phổ Hương Đại Sư, lấy công thức nước dùng). 1-5 Hồ Tây Về Chiều (trận cuối). 1-6 Quãng Nghỉ (bảng xếp hạng, báo hiệu Huế). Bản tiểu thuyết nháp v2 nằm ở thẻ "Chương 1 - tiểu thuyết v2 (Claude)" của Google Doc.
 
 ## Trend đã chọn
 
-Farm aura / "+1000 aura", bá khí, dự án ma, "Dạ gỗ xà cừ ạ", "Hồi chiều trời mưa", "6-7", "Nếu em biến thành con gián", "Chị thắng rồi đấy nhưng em thì chưa thua" (user thêm 2026-11-30; nguồn gốc do user nhớ, chưa kiểm chứng).
+Farm aura / "+1000 aura", bá khí, dự án ma, "Dạ gỗ xà cừ ạ" (câu cửa miệng của Lan Tâm), "Hồi chiều trời mưa", "6-7", "Nếu em biến thành con gián", "Chị thắng rồi đấy nhưng em thì chưa thua" (user thêm 2026-11-30; nguồn gốc do user nhớ, chưa kiểm chứng).
 
 ## Cách chơi nối với truyện
 
@@ -36,7 +48,7 @@ Cách chơi (Aura theo hàng, Nội Tại, Chọn Lõi, 3 wave 3 sao) nằm ở 
 
 ## Còn mở (`TODO(user)`)
 
-- Điều ước đầu tiên của mỗi Trù Linh (còn trống).
+- Duyệt điều ước nháp của Claude cho từng Trù Linh; thêm Bỉ Ngạn (pháp sư) và các Trù Linh sau.
 - Chốt từng chapter của Chương 1 trước khi viết hội thoại hay spec.
 - `docs/vision/vision.md` dòng 37 lệch hướng comedy; chỉ sửa khi user cho phép.
 - Hệ thống hội thoại (màn hội thoại, Log/Auto, ô Cốt truyện) dùng lại từ [spec Cốt truyện Ch1 cũ](../superpowers/specs/2026-11-21-story-ch1-design.md) (phần 3-6); phần lời thoại và nhân vật trong spec đó **đã lỗi thời**.
