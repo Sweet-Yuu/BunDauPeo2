@@ -159,9 +159,9 @@ namespace BunDauPeo.UI
         }
 
         // Bản đồ là panel của Lobby: về quán với ô Màn chơi mở sẵn (spec UI hub 5.7).
-        private static void Back()
+        private void Back()
         {
-            HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true);
+            HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true, focusStageId: _service?.Current?.Stage?.Id);
             SceneManager.LoadScene(RestaurantScene);
         }
 

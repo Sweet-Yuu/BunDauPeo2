@@ -79,18 +79,19 @@ namespace BunDauPeo.UI
         }
 
         // Gọi trước LoadScene("Restaurant"): Awake của lần nạp sau mở đúng ô (và Menu) rồi xoá.
-        public static void OpenOnNextLoad(HubTab tab, bool menu, bool stageMap = false) => HubPending.Set(tab, menu, stageMap);
+        public static void OpenOnNextLoad(HubTab tab, bool menu, bool stageMap = false, string focusStageId = null) =>
+            HubPending.Set(tab, menu, stageMap, focusStageId);
 
         private void Awake()
         {
             if (!HasAllReferences()) return;
 
-            if (HubPending.TryTake(out var tab, out var menu, out var stageMap)) State = HubNavState.FromPending(tab, menu);
+            if (HubPending.TryTake(out var tab, out var menu, out var stageMap, out var focusStageId)) State = HubNavState.FromPending(tab, menu);
             ApplyPanels();
             // FromPending có thể đổi tab về Quán (tab hỏng): cờ chỉ có nghĩa khi đang ở Màn chơi.
             if (stageMap && State.Current == HubTab.Stages && _stageMap != null)
             {
-                _stageMap.Open();
+                _stageMap.Open(focusStageId);
                 ApplyLobbyHud();
             }
         }

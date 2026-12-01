@@ -189,6 +189,54 @@ namespace BunDauPeo.Tests
             return catalog;
         }
 
+        public static StageDefinition Boss(StageDefinition stage)
+        {
+            TestData.Edit(stage, so => so.FindProperty("_isBoss").boolValue = true);
+            return stage;
+        }
+
+        public static ChapterDefinition Chapter(string id, int part, int number, params StageDefinition[] stages)
+        {
+            var chapter = ScriptableObject.CreateInstance<ChapterDefinition>();
+            TestData.Edit(chapter, so =>
+            {
+                so.FindProperty("_id").stringValue = id;
+                so.FindProperty("_part").intValue = part;
+                so.FindProperty("_number").intValue = number;
+                so.FindProperty("_title").stringValue = id;
+                so.FindProperty("_titleEn").stringValue = id;
+                var array = so.FindProperty("_stages");
+                array.arraySize = stages.Length;
+                for (var i = 0; i < stages.Length; i++)
+                    array.GetArrayElementAtIndex(i).objectReferenceValue = stages[i];
+            });
+            return chapter;
+        }
+
+        public static ChapterCatalog Chapters(params ChapterDefinition[] chapters)
+        {
+            var catalog = ScriptableObject.CreateInstance<ChapterCatalog>();
+            TestData.Edit(catalog, so =>
+            {
+                var array = so.FindProperty("_items");
+                array.arraySize = chapters.Length;
+                for (var i = 0; i < chapters.Length; i++)
+                    array.GetArrayElementAtIndex(i).objectReferenceValue = chapters[i];
+            });
+            return catalog;
+        }
+
+        // Config có đúng các chapter này; StageCatalog = hợp của chúng (hợp lệ), trừ khi stages truyền riêng.
+        public static CombatConfig ConfigWith(ChapterDefinition[] chapters, StageDefinition[] stages = null)
+        {
+            stages ??= System.Linq.Enumerable.ToArray(System.Linq.Enumerable.SelectMany(chapters, c => c.Stages));
+            return Config(so =>
+            {
+                so.FindProperty("_stages").objectReferenceValue = Catalog(stages);
+                so.FindProperty("_chapters").objectReferenceValue = Chapters(chapters);
+            });
+        }
+
         public static void SetRewards(SerializedProperty array, params CurrencyAmount[] lines)
         {
             array.arraySize = lines.Length;

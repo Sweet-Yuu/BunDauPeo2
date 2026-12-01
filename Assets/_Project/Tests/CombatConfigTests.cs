@@ -145,5 +145,82 @@ namespace BunDauPeo.Tests
             Assert.That(Validate(so => so.FindProperty("_staminaRegenSeconds").intValue = 1),
                 Has.None.StartsWith("StaminaRegenSeconds"));
         }
+
+        private static StageDefinition B(string id) => CombatTestData.Stage(id, new[] { CombatTestData.Enemy() });
+
+        private static ChapterDefinition Ch(string id, int number, params StageDefinition[] stages) =>
+            CombatTestData.Chapter(id, 0, number, stages);
+
+        [Test]
+        public void Chapters_UnionEqualsStageCatalog_Ok()
+        {
+            StageDefinition a = B("a"), b = B("b"), c = B("c");
+            CollectionAssert.IsEmpty(CombatTestData.ConfigWith(new[] { Ch("c1", 1, a, b), Ch("c2", 2, c) }).Validate());
+        }
+
+        [Test]
+        public void Chapters_MissingStage_Error()
+        {
+            StageDefinition a = B("a"), b = B("b"), c = B("c");
+            var config = CombatTestData.ConfigWith(new[] { Ch("c1", 1, a), Ch("c2", 2, c) }, new[] { a, b, c });
+            Assert.That(config.Validate(), Has.Some.StartsWith("Chapters:"));
+        }
+
+        [Test]
+        public void Chapters_ExtraStage_Error()
+        {
+            StageDefinition a = B("a"), b = B("b"), c = B("c");
+            var config = CombatTestData.ConfigWith(new[] { Ch("c1", 1, a, b), Ch("c2", 2, c) }, new[] { a, b });
+            Assert.That(config.Validate(), Has.Some.StartsWith("Chapters:"));
+        }
+
+        [Test]
+        public void Chapters_WrongOrder_Error()
+        {
+            StageDefinition a = B("a"), b = B("b"), c = B("c");
+            var config = CombatTestData.ConfigWith(new[] { Ch("c1", 1, b, a), Ch("c2", 2, c) }, new[] { a, b, c });
+            Assert.That(config.Validate(), Has.Some.StartsWith("Chapters:"));
+        }
+
+        [Test]
+        public void Chapters_StageInTwoChapters_Error()
+        {
+            StageDefinition a = B("a"), b = B("b");
+            var config = CombatTestData.ConfigWith(new[] { Ch("c1", 1, a, b), Ch("c2", 2, b) }, new[] { a, b });
+            Assert.That(config.Validate(), Has.Some.StartsWith("Chapters:"));
+        }
+
+        [Test]
+        public void Chapters_DuplicateId_Error()
+        {
+            StageDefinition a = B("a"), b = B("b");
+            var config = CombatTestData.ConfigWith(new[] { Ch("same", 1, a), Ch("same", 2, b) });
+            Assert.That(config.Validate(), Has.Some.StartsWith("Chapters:").And.Some.Contain("duplicate Id"));
+        }
+
+        [Test]
+        public void Chapters_DuplicatePartNumber_Error()
+        {
+            StageDefinition a = B("a"), b = B("b");
+            var config = CombatTestData.ConfigWith(new[] { Ch("c1", 1, a), Ch("c2", 1, b) });
+            Assert.That(config.Validate(), Has.Some.StartsWith("Chapters[1]").And.Some.Contain("duplicate (Part"));
+        }
+
+        [Test]
+        public void Chapters_InvalidChapter_ErrorHasChapterPrefix()
+        {
+            StageDefinition a = B("a");
+            var config = CombatTestData.ConfigWith(new[] { Ch("c1", 0, a) });
+            Assert.That(config.Validate(), Has.Some.StartsWith("Chapters[0] (c1): Number"));
+        }
+
+        [Test]
+        public void Chapters_Null_VirtualSingleChapter_NoErrors()
+        {
+            var config = CombatTestData.Config();
+            Assert.IsNull(config.Chapters);
+            CollectionAssert.IsEmpty(config.Validate());
+            Assert.AreEqual(12, config.MaxStagesPerChapter);
+        }
     }
 }

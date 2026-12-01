@@ -38,8 +38,14 @@ namespace BunDauPeo.Combat
 
         [Header("Màn")]
         [SerializeField] private StageCatalog _stages;
+        // Chỉ thêm ở cuối. Tuỳ chọn: null/rỗng thì mọi màn là một chapter ảo (ChapterService).
+        [SerializeField] private ChapterCatalog _chapters;
+        // Chỉ để cảnh báo map dài (ChapterDefinition.Warnings), không phải lỗi.
+        [SerializeField] private int _maxStagesPerChapter = 12;
 
         public StageCatalog Stages => _stages;
+        public ChapterCatalog Chapters => _chapters;
+        public int MaxStagesPerChapter => _maxStagesPerChapter;
         public float FrontWeight => _frontWeight;
         public float MidWeight => _midWeight;
         public float BackWeight => _backWeight;
@@ -107,6 +113,39 @@ namespace BunDauPeo.Combat
                 if (stage.Kind == StageKind.Battle && stage.StaminaCost > _maxStamina)
                     errors.Add($"{prefix}: StaminaCost {stage.StaminaCost} is above MaxStamina {_maxStamina}");
             }
+
+            CheckChapters(errors);
+        }
+
+        // Hợp các chapter theo thứ tự phải đúng bằng StageCatalog (cùng phần tử, cùng thứ tự, mỗi màn đúng một chapter).
+        private void CheckChapters(List<string> errors)
+        {
+            if (_chapters == null || _chapters.Items.Count == 0) return;
+
+            foreach (var error in _chapters.Validate()) errors.Add($"Chapters: {error}");
+
+            var parts = new HashSet<(int, int)>();
+            var flat = 0;
+            var mismatch = false;
+            for (var c = 0; c < _chapters.Items.Count; c++)
+            {
+                var chapter = _chapters.Items[c];
+                if (chapter == null) continue;
+                var prefix = $"Chapters[{c}] ({chapter.Id})";
+                foreach (var error in chapter.Validate()) errors.Add($"{prefix}: {error}");
+                if (!parts.Add((chapter.Part, chapter.Number)))
+                    errors.Add($"{prefix}: duplicate (Part {chapter.Part}, Number {chapter.Number})");
+
+                foreach (var stage in chapter.Stages)
+                {
+                    if (stage == null) continue;
+                    if (flat >= _stages.Items.Count || _stages.Items[flat] != stage) mismatch = true;
+                    flat++;
+                }
+            }
+
+            if (mismatch || flat != _stages.Items.Count)
+                errors.Add("Chapters: stages of all chapters in order must equal Stages exactly");
         }
 
         private void OnValidate()

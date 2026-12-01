@@ -11,11 +11,15 @@ namespace BunDauPeo.UI
         private static readonly Color AvailableColor = new(0.30f, 0.50f, 0.90f);
         private static readonly Color ClearedColor = new(0.30f, 0.70f, 0.40f);
 
+        public const float NormalSize = 120f, BossSize = 160f;
+
         [SerializeField] private Image _body;
         [SerializeField] private Text _label;
         [SerializeField] private GameObject _lockIcon;
         [SerializeField] private GameObject _checkIcon;
         [SerializeField] private Button _button;
+        // Viền vàng quanh thân nút: bật khi màn thủ lĩnh (cùng nút, cùng pool; spec nhiều chương 6.1).
+        [SerializeField] private Outline _bossOutline;
 
         public Button Button => _button;
         public StageDefinition Stage { get; private set; }
@@ -23,7 +27,9 @@ namespace BunDauPeo.UI
         public void Bind(StageDefinition stage, StageStatus status)
         {
             Stage = stage;
-            _label.text = CombatViewText.NodeLabel(stage);
+            _label.text = stage.IsBoss ? UiText.Get("chapter.boss") : CombatViewText.NodeLabel(stage);
+            ((RectTransform)transform).sizeDelta = Vector2.one * (stage.IsBoss ? BossSize : NormalSize);
+            _bossOutline.enabled = stage.IsBoss;
             _body.color = status switch
             {
                 StageStatus.Cleared => ClearedColor,

@@ -76,6 +76,7 @@ namespace BunDauPeo.Combat
             _starConfig = starConfig ?? throw new ArgumentNullException(nameof(starConfig));
             Stamina = stamina ?? throw new ArgumentNullException(nameof(stamina));
             Progress = progress ?? throw new ArgumentNullException(nameof(progress));
+            Chapters = new ChapterService(config, progress);
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _persist = persist ?? throw new ArgumentNullException(nameof(persist));
 
@@ -89,6 +90,7 @@ namespace BunDauPeo.Combat
         public StarService Stars { get; }
         public StaminaService Stamina { get; }
         public StageProgressService Progress { get; }
+        public ChapterService Chapters { get; }
         public bool IsRunning { get; }
         public BattleSession Current { get; private set; }
         // Nhớ giữa các trận trong phiên chơi, không lưu.

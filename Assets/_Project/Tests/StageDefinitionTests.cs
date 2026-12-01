@@ -139,6 +139,13 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void Validate_IsBoss_OnlyForBattle()
+        {
+            CollectionAssert.IsEmpty(CombatTestData.Boss(Battle()).Validate());
+            Assert.That(CombatTestData.Boss(CombatTestData.Story("s")).Validate(), Has.Some.StartsWith("IsBoss"));
+        }
+
+        [Test]
         public void Validate_BrokenEnemy_Reported() =>
             Assert.That(CombatTestData.Stage("s", new[] { CombatTestData.Enemy(), CombatTestData.Enemy(hp: 0) }).Validate(),
                 Has.Some.StartsWith("Waves[0].Enemies[1]: Stats.HP"));

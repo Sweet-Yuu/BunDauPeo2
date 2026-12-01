@@ -44,18 +44,23 @@ namespace BunDauPeo.UI
         private static HubTab _tab;
         private static bool _menu;
         private static bool _stageMap;
+        private static string _focusStageId;
 
         // stageMap chỉ có nghĩa khi tab == Stages: mở luôn Bản đồ (về từ trận).
-        public static void Set(HubTab tab, bool menu, bool stageMap = false)
+        // focusStageId: Bản đồ mở chapter chứa màn này (về từ trận); null thì chapter mặc định.
+        public static void Set(HubTab tab, bool menu, bool stageMap = false, string focusStageId = null)
         {
             _has = true;
             _tab = tab;
             _menu = menu;
             _stageMap = stageMap;
+            _focusStageId = focusStageId;
         }
 
-        public static bool TryTake(out HubTab tab, out bool menu, out bool stageMap)
+        public static bool TryTake(out HubTab tab, out bool menu, out bool stageMap, out string focusStageId)
         {
+            focusStageId = _focusStageId;
+            _focusStageId = null;
             tab = _tab;
             menu = _menu;
             stageMap = _stageMap;
@@ -67,10 +72,12 @@ namespace BunDauPeo.UI
             return had;
         }
 
-        public static bool TryTake(out HubTab tab, out bool menu) => TryTake(out tab, out menu, out _);
+        public static bool TryTake(out HubTab tab, out bool menu, out bool stageMap) => TryTake(out tab, out menu, out stageMap, out _);
+
+        public static bool TryTake(out HubTab tab, out bool menu) => TryTake(out tab, out menu, out _, out _);
 
         // Tắt domain reload thì static sống qua các lần Play.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => TryTake(out _, out _, out _);
+        private static void ResetStatics() => TryTake(out _, out _, out _, out _);
     }
 }

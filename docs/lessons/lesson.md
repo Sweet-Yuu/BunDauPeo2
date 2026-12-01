@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-050 — Test PlayMode đặt tiến độ qua `session.Save` nên server từ chối vào trận (2026-11-29)  #script #process
+- Triệu chứng: test thêm id vào `session.Save.ClearedStages` để "clear chapter 1", Bản đồ hiện đúng nhưng Vào trận không nạp scene Battle (30 s timeout).
+- Nguyên nhân gốc: `EnterStageAsync` kiểm trên state của `LocalGameServer`, không đọc save cục bộ.
+- Luật từ nay: test đặt trước tiến độ thì ghi vào `server.State` (ép kiểu `LocalGameServer` từ `ServiceLocator.Get<IGameServer>()`) rồi `session.ApplyServerState(server.State)`, như các test cũ.
+
 ### L-049 — Công cụ chạy lệnh (ctx_execute) có thư mục làm việc là checkout chung, không phải worktree (2026-11-27)  #git #process
 - Triệu chứng: 🔨 O4-c sửa docs bằng `ctx_execute` với đường dẫn tương đối; hai file bị sửa ở `D:\Unity\BunDauPeo` (nhánh luồng khác) thay vì worktree, 📋 không thấy chúng trong worktree.
 - Nguyên nhân gốc: `Bash` và `Edit`/`Write` theo thư mục worktree, còn `ctx_execute` chạy ở thư mục dự án gốc.

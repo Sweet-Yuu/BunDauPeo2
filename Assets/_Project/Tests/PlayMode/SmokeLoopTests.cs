@@ -2361,5 +2361,184 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreNotEqual(UiText.Get("gacha.free_pull"), single.GetComponentInChildren<Text>().text);
             Assert.IsNull(GameObject.Find("FreeLeftText_PH_300x50"), Where("hết lượt: nhãn tắt"));
         }
+
+        private static string ChapterTitleText() => GameObject.Find("ChapterTitle_PH").GetComponent<Text>().text;
+
+        // Nhiều chương (spec 9, PlayMode a): mở lần đầu ở chapter 1, ▶ sang chapter khoá hiện "???" và ô khoá, ▶ tiếp mờ, ◀ về được. Bấm bằng raycast thật (L-036).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator ChapterMap_Arrows_LockedChapterShowsUnknown()
+        {
+            _step = "C1 mở Bản đồ lần đầu";
+            yield return BootToLobby();
+            var chapters = ServiceLocator.Get<CombatService>().Chapters;
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            Assert.AreEqual(chapters.Get(0).Title, ChapterTitleText(), Where("game mới mở ở chapter 1"));
+            Assert.AreEqual(ClickStatus.NotInteractable, UiDriver.Click("ChapterPrev_PH_88x88").Status, Where("◀ mờ ở chapter đầu"));
+            Assert.IsNull(GameObject.Find("ChapterLockedPanel_PH"), Where("chapter 1 mở: không có ô khoá"));
+
+            _step = "C2 ▶ sang chapter khoá";
+            yield return ClickWhenReady("ChapterNext_PH_88x88");
+            yield return null;
+            Assert.AreEqual(UiText.Get("chapter.locked_title"), ChapterTitleText(), Where("chapter khoá hiện ???"));
+            Assert.IsNotNull(GameObject.Find("ChapterLockedPanel_PH"), Where("ô khoá phải hiện"));
+            Assert.IsNull(GameObject.Find("Node0"), Where("chapter khoá không dựng nút"));
+            Assert.AreEqual(ClickStatus.NotInteractable, UiDriver.Click("ChapterNext_PH_88x88").Status, Where("▶ mờ ở chapter khoá đầu tiên"));
+
+            _step = "C3 ◀ về";
+            yield return ClickWhenReady("ChapterPrev_PH_88x88");
+            yield return null;
+            Assert.AreEqual(chapters.Get(0).Title, ChapterTitleText(), Where("◀ về chapter 1"));
+            Assert.IsNotNull(GameObject.Find("Node0"), Where("chapter 1 có nút"));
+        }
+
+        // Nhiều chương (PlayMode b): clear chapter 1 thì Bản đồ mở chapter 2 đủ nút; clear tới hết chapter 2 thì mở chapter 3; vào trận chapter 2 (chơi lại) rồi về thì Bản đồ ở chapter 2, không phải chapter mặc định.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator ChapterMap_ClearChapter1_OpensChapter2_BackFromBattleKeepsChapter()
+        {
+            _step = "D1 clear chapter 1";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var combat = ServiceLocator.Get<CombatService>();
+            var chapters = combat.Chapters;
+            // Thắng thật đã có ở FullLoop; ở đây chỉ cần trạng thái đã clear để đo Bản đồ.
+            var server = (LocalGameServer)ServiceLocator.Get<IGameServer>(); // server là nguồn thật: EnterStage kiểm trên state của nó
+            foreach (var stage in chapters.Stages(0)) server.State.ClearedStages.Add(stage.Id);
+            session.ApplyServerState(server.State);
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("chapter 1 clear: mở chapter 2"));
+            for (var i = 0; i < chapters.Stages(1).Count; i++) Assert.IsNotNull(GameObject.Find("Node" + i), Where($"chapter 2 thiếu Node{i}"));
+
+            _step = "D2 clear tới hết chapter 2, mở lại Bản đồ";
+            foreach (var stage in chapters.Stages(1)) server.State.ClearedStages.Add(stage.Id);
+            session.ApplyServerState(server.State);
+            yield return ClickWhenReady("BackButton");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            yield return null;
+            Assert.AreEqual(chapters.Get(2).Title, ChapterTitleText(), Where("mỗi lần mở tính lại chapter chứa NEXT"));
+            yield return ClickWhenReady("ChapterPrev_PH_88x88");
+            yield return null;
+            Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("◀ về chapter 2"));
+
+            _step = "D3 vào trận chapter 2";
+            var stage1 = chapters.Stages(1).First(st => st.Kind == StageKind.Battle);
+            yield return ClickWhenReady("Node" + chapters.Stages(1).ToList().IndexOf(stage1));
+            yield return ClickWhenReady("ChallengeButton");
+            var teamSize = Math.Min(session.Roster.GetOwned().Count, Roster.MaxBattleTeamSize);
+            for (var i = 0; i < teamSize; i++) yield return ClickWhenReady("TeamCard" + i);
+            yield return ClickWhenReady("StartButton");
+            if (BattleFormation.GetEntryStatus(teamSize) == TeamEntryStatus.NeedsConfirm)
+                yield return ClickWhenReady("SmallConfirmYesButton");
+            yield return WaitForScene(BattleView.BattleScene);
+            yield return ClickWhenReady("SpeedButton");
+            yield return ClickWhenReady("AutoButton");
+            var deadline = Time.realtimeSinceStartup + BattleTimeout;
+            while (combat.Current == null || (combat.Current.State != BattleState.Won && combat.Current.State != BattleState.Lost))
+            {
+                if (Time.realtimeSinceStartup > deadline)
+                    Assert.Fail(Where($"{BattleTimeout}s mà trận chưa xong. Nút: {UiDriver.DescribeVisibleButtons()}"));
+                yield return null;
+            }
+
+            _step = "D4 về Bản đồ";
+            yield return WaitForButtonStep("ConfirmButton");
+            yield return ClickWhenReady("ConfirmButton");
+            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("về từ Trận: Bản đồ ở chapter của màn vừa chơi (không phải chapter mặc định)"));
+        }
+
+        // Review nhánh: Wallet.Changed (vẽ lại Bản đồ) không được đặt lại vị trí cuộn người chơi đã kéo; chỉ mở/đổi chapter mới cuộn tới NEXT.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator ChapterMap_WalletChanged_KeepsScrollPosition()
+        {
+            _step = "W1 mở Bản đồ";
+            yield return BootToLobby();
+            var wallet = ServiceLocator.Get<Wallet>();
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            yield return null;
+            var content = (RectTransform)GameObject.Find("MapScroll_PH").transform.Find("Map");
+            var before = content.anchoredPosition;
+
+            _step = "W2 kéo cuộn rồi đổi ví";
+            var dragged = before + new Vector2(55f, 0f);
+            content.anchoredPosition = dragged;
+            wallet.NotifyChanged();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(dragged, content.anchoredPosition, Where("Wallet.Changed không được đặt lại vị trí cuộn"));
+
+            _step = "W3 đổi chapter thì cuộn lại";
+            yield return ClickWhenReady("ChapterNext_PH_88x88");
+            yield return null;
+            Assert.AreEqual(before, content.anchoredPosition, Where("đổi chapter đặt lại vị trí cuộn"));
+        }
+
+        // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Bản đồ 16:9, 16:10, 4:3 (chapter mở, chapter khoá, nút thủ lĩnh) và đo khung/GC của Bản đồ (docs/studio/performance.md).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator ChapterMap_Screenshots_And_Perf()
+        {
+            var dir = Environment.GetEnvironmentVariable("BDP_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("đặt BDP_SHOT_DIR để chụp ảnh và đo");
+            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080) };
+            IEnumerator Shots(string tag)
+            {
+                yield return null;
+                yield return null;
+                foreach (var (name, w, h) in sizes)
+                {
+                    var path = ScreenCapture1080.Capture($"chapter-map-{tag}-{name}.png", dir, w, h);
+                    Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+                }
+            }
+
+            _step = "S1 chapter mở và khoá";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var server = (LocalGameServer)ServiceLocator.Get<IGameServer>();
+            var chapters = ServiceLocator.Get<CombatService>().Chapters;
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            yield return Shots("open");
+            yield return ClickWhenReady("ChapterNext_PH_88x88");
+            yield return Shots("locked");
+
+            _step = "S2 nút thủ lĩnh + đo";
+            for (var c = 0; c < 2; c++)
+                foreach (var stage in chapters.Stages(c)) server.State.ClearedStages.Add(stage.Id);
+            session.ApplyServerState(server.State);
+            yield return ClickWhenReady("BackButton");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            yield return Shots("boss");
+
+            // Đo cả khi tắt StageMapView: phần chênh là của view (nền Editor ~750 B/khung).
+            var view = Object.FindFirstObjectByType<StageMapView>();
+            foreach (var enabled in new[] { true, false })
+            {
+                view.enabled = enabled;
+                yield return new WaitForSecondsRealtime(1f);
+                using var recorder = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+                yield return null;
+                const int frames = 300;
+                var samples = new long[frames];
+                var start = Time.realtimeSinceStartup;
+                for (var i = 0; i < frames; i++)
+                {
+                    yield return null;
+                    samples[i] = recorder.LastValue;
+                }
+
+                var ms = (Time.realtimeSinceStartup - start) * 1000f / frames;
+                Array.Sort(samples);
+                Debug.Log($"[PERF] Bản đồ view={(enabled ? "bật" : "tắt")}: {ms:F2} ms/khung (gồm chờ vsync), GC mean {samples.Average():F0} B, median {samples[frames / 2]} B, worst {samples[frames - 1]} B, {frames} khung, valid={recorder.Valid}");
+            }
+            view.enabled = true;
+        }
     }
 }

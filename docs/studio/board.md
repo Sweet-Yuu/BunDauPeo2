@@ -3,17 +3,17 @@
 > **Đọc khi:** mở kênh 👑 CEO, hoặc cần biết ai đang giữ khoá Unity.
 > **Cập nhật khi:** mở/đóng luồng hay Leader, cấp/nhả khoá Unity, user chốt việc giữa các luồng. Chỉ 👑 CEO ghi. Giữ ngắn: chi tiết nằm trong file luồng.
 
-_Cập nhật 2026-11-28 bởi 👑 CEO #1._
+_Cập nhật 2026-11-30 bởi 👑 CEO #1._
 
 ## Nền
 
 `main` ở `54dd0be` (PR #22 Online đợt 2 merge 2026-11-21, user playtest đạt; trước đó PR #20 mô hình studio mới): Foundation, Gacha, Restaurant, Combat, công cụ thử, layout theo ảnh tham khảo, Build Android thử, Song ngữ, Nâng sao, UI hub 3 đợt, Online đợt 1 (PR #18), Release prep R1 (PR #19). Test: 944 EditMode + 41 PlayMode + `dotnet test` 3/3.
 
-**Lịch** (user chốt 2026-11-16): itch.io giữa T12, đủ tính năng 31/12; CH Play thử kín ~12–13/12 (hạn cứng 15/12), công khai đầu T1/2027. Thứ tự cắt khi trễ: Hộp quà → Nhiệm vụ ngày → dời ngày công khai.
+**Lịch** (user chốt 2026-11-16): itch.io giữa T12, đủ tính năng ~~31/12~~ **lùi, ngày mới chưa chốt** (user chọn 2026-11-30 để làm cả Vẽ lại quán lẫn Combat Ẩm Chiến); CH Play thử kín ~~12–13/12 (hạn cứng 15/12)~~ và công khai ~~đầu T1/2027~~ **lùi theo, ngày chưa chốt** (user 2026-11-30; đường găng vẫn là 12 người opt-in → 14 ngày thử kín trước công khai). Thứ tự cắt khi trễ: Hộp quà → Nhiệm vụ ngày → dời ngày công khai.
 
 ## Khoá Unity
 
-Đang giữ: **🧭 Nội dung game · 🔨 Nhiều chương** (cấp 2026-11-28). Thời tiết xong: PR #26 (`feature/weather`, EditMode 1369, playtest Local 4/4, UGS development chưa chạy), chờ user merge. Online đợt 4 merge (PR #25, `8ab0757`). Nhiều chương (spec + kế hoạch user duyệt 2026-11-26, `origin/docs/nhieu-chuong-spec` `4756185`; tối thiểu Task 1–4, 2 phiên 🔨, Task 5 cắt trước): cắt `feature/chapters` từ `origin/feature/weather` mới nhất (chồng lên Thời tiết, không chờ merge) rồi merge `origin/docs/nhieu-chuong-spec`; PR mở sau khi PR #26 merge. Hàng chờ sau: Cốt truyện (chờ spec 🎨; user chia Chương 0) → Vẽ lại quán (cắt trước nếu trễ).
+**Mở lại 2026-12-02 (user chọn Vẽ lại quán trước).** Đang giữ khoá: **🧭 Nội dung game · 🔨 Vẽ lại quán** (cấp 2026-11-30, phiên 1 mở 2026-12-02; kế hoạch đã sửa `fb16b90` trên `docs/tilemap-noi-that-spec`; cắt `feature/restaurant-tilemap` từ `origin/feature/chapters` mới nhất nếu #27 chưa merge, đã merge thì từ `main`). PR #27 Nhiều chương (`feature/chapters`; playtest ca 3, 5, 6, 7 + UGS chưa chạy) chờ user merge. Thời tiết merge (PR #26), Online đợt 4 merge (PR #25). Sau Vẽ lại quán: **🔨 Combat 2-S** (server, Task 8, 1 phiên: sao ở server, `ProtocolVersion` 3→4, `MinProtocolVersion` giữ 3) → **🔨 Combat 2** (client, Task 1–7). Đủ điều kiện 2026-12-01: nhánh `docs/combat-aura-spec` (từ `main` `37bca23`, `0f5210c`), 🧭 Online đã đọc, user duyệt ảnh hàng ngang + Chọn Lõi + sửa game-design/vision. Deploy module chỉ sau khi PR #27 + Vẽ lại quán merge (dựng từ `main` đủ), trước khi phát client mới; development cần user cho phép trong kênh 🔨, production riêng. Merge có thể xung đột nhỏ `game-design.md`/`roadmap.md` với PR #27. **Mùa 1 = chỉ Chương 1, chia nhỏ thành chapter** (user 2026-11-30). Cốt truyện comedy chờ user chốt chapter, chưa vào hàng khoá. Mốc đủ tính năng, thử kín CH Play, công khai: lùi, chưa có ngày.
 
 ## Luồng
 
@@ -41,7 +41,7 @@ _Cập nhật 2026-11-28 bởi 👑 CEO #1._
 - Đăng nhập Google (O3-c Task 10): user chốt 2026-11-24 dời sang sau, không vá gradle, không lên Unity 6.5 (plugin cần 6.5+). Cần trước CH Play công khai; itch.io 31/12 không cần.
 - APK Development 54,3 MB, +18% so với 2026-11-07 (vượt ngưỡng 10%; gồm Online đợt 1–3, chưa tách nguyên nhân): kiểm ở 🚀 Phát hành trước thử kín.
 - Thứ tự khoá Unity sau PR #22 (user chốt 2026-11-21): Online O3-a → O3-b → O3-c → Cấp nhân vật #1 → #2 → Thời tiết → Cốt truyện → Vẽ lại quán. Cấp nhân vật cắt nhánh từ nhánh O3 (hoặc `main` sau khi O3 merge) vì sửa cùng `CompleteStage`/`GameData`. Tab Thành tựu: luồng Online, sau 31/12 (user chốt 2026-11-21).
-- Cốt truyện mới (2026-11-26): user chốt bản 31/12 giữ chương mới, Chương 0 chia nhiều chapter (khung 6), **bản 31/12 chỉ cần 2–3 chapter tối thiểu**, hệ thống nhiều chapter làm đủ, chapter sau thêm bằng dữ liệu; chờ user viết xong + chia chương rồi 🎨 viết lại spec, sau đó xếp lại vào hàng khoá. `vision.md` dòng Cốt truyện Ch1 (nhánh `docs/cot-truyen-spec`) còn tả cốt truyện cũ, 🎨 sửa. Đổi tên Zola/Y/TikTak xa thương hiệu thật.
+- Cốt truyện (2026-11-30): user đổi sang **comedy thuần**, bỏ hướng bi kịch/hồi ức/tha thứ–căm thù; nháp mới ở Google Doc thẻ "Cốt truyện comedy" (🎨), chờ user chọn rồi chốt từng chapter. Khi chốt: sửa `vision.md` dòng Cốt truyện Ch1, xem lại tên/tone nhân vật gacha và quái (đụng Gacha/Nhân vật). Hệ thống hội thoại (spec cũ mục 3–6) và Combat nhiều chương không đổi. Tên vương quốc gần thương hiệu giữ nguyên (comedy).
 - Giá nâng cấp (quán bằng Material, nhân vật bằng Coin) mới nằm ở `ideas.md`, chưa xếp roadmap.
 
 ## Lưu ý vận hành
