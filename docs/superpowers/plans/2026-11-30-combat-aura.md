@@ -12,10 +12,10 @@
 
 ## Trước khi bắt đầu
 
-1. **User duyệt spec** và chốt các `TODO(user)` ở mục 11. **Chưa duyệt thì không bắt đầu Task 1.** Task 4 (Chọn Lõi) cần thêm **danh sách lõi mẫu** từ user.
+1. **User đã duyệt spec và chốt mục 11 (2026-12-01).** Lõi mẫu (mục 6) và Nội Tại là dữ liệu tạm để thử, thiết kế thật hỏi sau.
 2. **User duyệt ảnh mô phỏng** UI Trận (mục 9) trước Task 6.
 3. Cần **khoá Unity** từ 👑 CEO (chạy test, dựng lại scene).
-4. Phương án A (sao ở máy) chỉ khi sao **chỉ để xem**. Nếu sao ảnh hưởng thưởng hoặc mở khoá, **bắt buộc phương án B**: đổi `ServerState`/`Rules`/`GameData`/`ServerModule`/`ProtocolVersion` và deploy; đó là thay đổi lớn, cần 🧭 Online tham gia và user quyết định, nên dừng và báo 🧭 trước khi làm. **User đã chốt phương án B (2026-12-01):** Task 5 chỉ tính sao ở client; lưu và đồng bộ sao ở Task 8, làm cùng 🧭 Online.
+4. **User chốt phương án B (2026-12-01): server giữ sao.** Làm ở Task 8 (phiên riêng "Combat 2-S") **trước Task 5 và 6**, cùng 🧭 Online. Task 5 chỉ tính sao ở client và truyền vào `CompleteStageAsync`; Task 5, 6 đọc sao từ `PlayerSave.StageStars` (bản chép server, như `ClearedStages`).
 4a. **Nhánh:** sau khi user duyệt, tách nhánh docs Combat 2 riêng cắt từ `main` (không chung nhánh Cốt truyện). Nhờ **🧭 Online đọc** phần server và lưu (spec mục 7, 14) trước khi xếp 🔨.
 5. Không đổi tên/dữ liệu quái và màn theo cốt truyện comedy ở đây (chờ user chốt cốt truyện từng chapter).
 
@@ -23,7 +23,7 @@
 
 - Không sửa/xoá tay `.meta`; không đụng `Library/`, `Logs/`, `UserSettings/`, `Temp/`, `_Scratch/`. **Không sửa tay `.unity` hay `.asset`**: scene chỉ đổi bằng builder rồi lệnh Rebuild; asset dữ liệu (lõi, Nội Tại) chỉ đổi bằng `ProjectSetup` và **chỉ tạo khi chưa có, không ghi đè** phần user đã sửa trong Inspector.
 - **Git: không commit, không push** (chỉ 📋 Thư ký). Không có bước commit trong kế hoạch.
-- **D-005:** `PlayerSave.StageStars` có giá trị game mới đúng (rỗng); service không giữ bản sao, đọc `_save` mỗi lần. Thứ tự `BattleTeam` là vị trí, không thêm field.
+- **D-005:** `PlayerSave.StageStars` là bản chép của `ServerState.StageStars` (như `ClearedStages`); giá trị game mới rỗng; Reset Save Data xoá được (`ResetState` → `NewGame`); service không giữ bản sao, đọc `_save` mỗi lần. Thứ tự `BattleTeam` là vị trí, không thêm field.
 - Enum giá trị lưu: chỉ thêm cuối (`CharacterClass.Assassin = 6`).
 - Mọi chữ người chơi thấy qua `UiText` (hai ngôn ngữ). Tên, mô tả lõi và Nội Tại nằm trong asset hai ngôn ngữ.
 - UI chỉ dùng hình có sẵn của Unity; object tên `<Tên>_PH_<rộng>x<cao>`. `Update` của view không cấp phát (L-044).
@@ -31,6 +31,7 @@
 
 ## Chia phiên 🔨
 
+- **Phiên S "Combat 2-S": Task 8** (server giữ sao; Opus high; đụng server và lưu nên review xhigh). **Chạy trước.** Task 1–4 (Aura, Nội Tại, Chọn Lõi, không đụng server) chạy song song được.
 - **Phiên 1: Task 1–3** (dữ liệu, Aura theo hàng, Nội Tại; không UI). Task 2 và 3 độc lập sau Task 1, có thể song song.
 - **Phiên 2: Task 4–5** (Chọn Lõi, 3 wave và 3 sao). Hai task chạm file khác nhau, có thể song song.
 - **Phiên 3: Task 6–7** (UI Trận, docs và kiểm cuối). Dừng playtest sau Task 6.
@@ -77,11 +78,11 @@
 
 ## Task 5: 3 wave và 3 sao
 
-**Files:** Sửa `StageDefinition.cs` (đúng 3 wave, `StarRounds`), `BattleSession.cs` (tính sao), `StageProgressService.cs` (ghi sao tốt nhất), `Assets/_Project/Core/Scripts/PlayerSave.cs` (`StageStars`), `ProjectSetup` (đủ 3 wave cho màn hiện có); Test `Assets/_Project/Tests/StageStarsTests.cs` (mới), sửa `CombatTestData`.
+**Files:** Sửa `StageDefinition.cs` (đúng 3 wave, `StarRounds`), `BattleSession.cs` (tính sao), `StageProgressService.cs` (truyền sao tính từ `BattleSession` vào `CompleteStageAsync`, ~dòng 102), `ProjectSetup` (đủ 3 wave cho màn hiện có); Test `Assets/_Project/Tests/StageStarsTests.cs` (mới), sửa `CombatTestData`.
 
-- [ ] **Step 1: Viết test đỏ** (~17 test): `Validate` báo lỗi khi wave ≠ 3 (chỉ màn Battle); sao 1, 2, 3 đúng các biên (đúng N vòng, N+1 vòng, một người gục); thua thì 0 sao; ghi sao chỉ khi cao hơn; lưu và nạp `StageStars` (JSON, **save cũ thiếu field ra rỗng**); **Reset Save Data xoá `StageStars`** (D-005); màn Story không có sao; bản sao tải lên Online (`ToUploadJson`) giữ `StageStars` (khoá `save`); **`ServerStateApplier.Apply` không xoá `StageStars`**; **`PruneUnowned` không xoá `StageStars`**.
+- [ ] **Step 1: Viết test đỏ** (~17 test): `Validate` báo lỗi khi wave ≠ 3 (chỉ màn Battle); sao 1, 2, 3 đúng các biên (đúng N vòng, N+1 vòng, một người gục); thua thì 0 sao; `StageProgressService` truyền đúng số sao vào `CompleteStageAsync` (thắng ≥1, thua 0); màn Story không có sao; hiển thị sao cao nhất = max(sao đã ghi, đã qua ? 1 : 0). (Luật "chỉ ghi khi cao hơn", lưu/nạp, Reset, `Apply`, `ToUploadJson`, `PruneUnowned` kiểm ở Task 8.)
 - [ ] **Step 2: Chạy test, xác nhận đỏ.**
-- [ ] **Step 3: Cài đặt** phương án A (mục 7). Server không đổi. Nếu user chọn B thì dừng và báo 🧭.
+- [ ] **Step 3: Cài đặt** phần client của phương án B (mục 7): tính sao, truyền sao. Cần Task 8 xong.
 - [ ] **Step 4: Chạy test, xác nhận xanh** (+17).
 
 ## Task 6: UI Trận
@@ -109,9 +110,21 @@
 - Hàng theo class (luật cũ) kể cả Sát Thủ; hàng không đổi khi có người gục; màn Chọn đội và `BattleTeam` không đổi.
 - Aura: số theo hàng đúng; không vượt `AuraMax`; Ultimate trừ đúng; AUTO không kẹt.
 - Chọn Lõi: tối đa 1 phiếu mỗi lượt; nhân vật nhanh không lấy thêm; đủ 6 ô ở wave 3 (và wave 2 khi may); roll đúng 1 lần; AUTO chọn đúng sau 3s và không chọn đè; hiệu ứng suốt trận không rò sang trận sau; không cấp phát trong `Update`.
-- 3 sao: biên số vòng; chỉ ghi sao cao hơn; Reset xoá; `ServerStateApplier` không xoá sao; **server không đổi** (phương án A, chỉ khi sao không ảnh hưởng thưởng hoặc mở khoá); sao không được server bảo vệ và mất khi đổi tài khoản (đã ghi rõ).
+- 3 sao: biên số vòng; server kẹp 0..3, thắng thì ≥1, chỉ ghi khi cao hơn; Story không sao; Reset xoá cả ở server; `ServerStateApplier` đủ 3 chỗ (Apply, ToUploadJson, FromSave); `PruneUnowned` không xoá sao; **server tin con số sao client báo** (như `won`): chặn sửa file save và mất sao khi đổi tài khoản, **không** chặn client nói dối (`StarRounds` là dữ liệu client).
 - Dữ liệu cũ: `CharacterDefinition` và `StageDefinition` asset cũ vẫn nạp được; không sửa tay `.asset`; công cụ dựng không ghi đè lõi user đã sửa.
 
-## Task 8: Server giữ sao (phương án B) - chỉ làm cùng 🧭 Online
+## Task 8: Server giữ sao (phương án B), phiên "Combat 2-S", làm TRƯỚC Task 5 và 6
 
-**Dừng và báo 🧭 Online trước khi làm; cần user duyệt thay đổi server và deploy.** Việc cần làm (🧭 Online tinh chỉnh): thêm danh sách sao tốt nhất theo màn vào `ServerState`; `CompleteStage` nhận và trả số sao (server chỉ nhận sao client báo, giống cách nó nhận `won`; chưa chống gian lận trong trận); `ServerStateApplier.Apply/FromSave` chép sao; tăng `ProtocolVersion` (và `MinProtocolVersion` nếu chặn bản cũ); `LocalGameServer` làm giống; Reset Save Data xoá sao ở cả hai phía (D-005); test Apply, Reset, save cũ thiếu field; deploy server. Task 5 và 6 không dùng `PlayerSave.StageStars` nữa: đọc sao từ trạng thái server đã áp vào save (`ClearedStages` đã đi đường này).
+Nguồn: 🧭 Online đã đọc code (2026-12-01); 🎨 kiểm lại trên `origin/main`: `ServerProtocol.Version = 3`, `MinProtocolVersion = 3`; `CompleteStage(ServerState, GameData, ServerContext, string ticket, bool won)` ở `ServerHandlers.Stage.cs:55`; `StageRewardPayload` dòng 16; `StageProgressService` gọi `CompleteStageAsync(requestId, ticket, true)` ~dòng 102; `ServerStateTests.Clone_IsDeep_ForEveryListField` có sẵn. Cỡ nhỏ-vừa, rủi ro thấp nếu đúng thứ tự; **cần user cho phép deploy development trong kênh 🔨, production cần cho phép riêng.**
+
+**Files (đổi):** `Rules/ServerState.cs` (thêm `List<StageStar>` {Id, Stars} vì `JsonUtility` không có Dictionary; thêm vào `Clone` sâu); `Rules/ServerHandlers.Stage.cs`; `Rules/ServerProtocol.cs` (Version 3→4); `Core/IGameServer.cs`, `LocalGameServer.cs`, `Online/UgsGameServer.cs`; `ServerModule/BunDauPeoServer/ServerModule.cs`; `Core/ServerStateApplier.cs`; `Combat/StageProgressService.cs`; `Core/PlayerSave.cs`.
+
+- **(a) Tham số:** `CompleteStage(..., int stars)` (kẹp 0..3); `CompleteStageAsync(requestId, ticket, won, stars)`; UGS gửi `("stars", n)`; trong `ServerModule` tham số `stars` **mặc định 0** (máy cũ gọi như cũ vẫn chạy, không có sao; `JsonUtility` bỏ field lạ).
+- **(b) Luật server:** kẹp 0..3; thắng thì ≥1; chỉ ghi nếu cao hơn sao đã có; `CompleteStory` không đổi, Story không sao.
+- **(c) Trả về:** `StageRewardPayload.Stars` (sao tốt nhất sau lượt này); thêm cờ `NewBest` nếu UI cần.
+- **(d) Màn đã qua từ trước** (`ClearedStages` có, `StageStars` chưa): hiển thị `max(sao đã ghi, đã qua ? 1 : 0)`, không migrate.
+- **(e) `ServerStateApplier` đủ cả ba:** `Apply` chép sao từ state; `ToUploadJson` xoá sao như `ClearedStages`; `FromSave` chép ngược. **`PlayerSave` vẫn cần field `StageStars` làm bản chép** (như `ClearedStages`). `PruneUnowned` không đụng sao (giữ test). Reset: `ResetState` → `NewGame` có `StageStars` rỗng nên server tự xoá; vẫn thêm test Reset ở máy (D-005) và test save cũ thiếu field ra rỗng.
+- **(f) Phiên bản:** `ProtocolVersion` 3→4, `MinProtocolVersion` **giữ 3** (khuyến nghị; nếu đổi Min thì ghi D-016). **Deploy module lên development trước khi phát client mới**; client mới gọi server cũ có thể bị Cloud Code từ chối tham số lạ (chưa thử): cần smoke gọi thật trên development. Module dựng từ `main` đã gộp mọi thay đổi `ServerState`/`Rules` của các luồng khác (bài học ExpPotion, ClaimedGiftIds): cắt Task 8 từ `main` sau khi các luồng đó merge, hoặc ghi rõ thứ tự merge.
+- **(g) Trung thực về bảo vệ (rủi ro):** server tin con số sao client báo (như `won` hiện nay). B chặn sửa file save và sao không mất khi đổi tài khoản hay máy, **không** chặn client nói dối. Nếu sao sau này thành thưởng thì server phải tự kiểm.
+- **Test (~+15 dotnet/EditMode):** `Clone_IsDeep` có field mới; kẹp 0..3; thắng ⇒ ≥1; chỉ tăng; Story không sao; `Apply`/`ToUploadJson`/`FromSave`; `PruneUnowned`; Reset; save cũ thiếu field; máy cũ gọi không `stars`.
+- **Quy trình:** smoke gọi thật trên development; review xhigh (đụng server và lưu); cập nhật docs server-protocol/decisions. Một phiên 🔨, gồm một lượt khoá Unity ngắn cho EditMode và một lượt deploy development.
