@@ -1,6 +1,6 @@
 # Spec: Combat 2 (Aura theo hàng, Nội Tại, Chọn Lõi, 3 wave = 3 sao)
 
-> Ngày: 2026-11-30 · Trạng thái: **user duyệt bản viết và việc đổi server (lưu sao ở server, Task 8) ngày 2026-12-01; còn chờ ảnh mô phỏng bố cục hàng ngang trước khi 🔨 dựng UI (Task 6)** · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `BattleFormation`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận (màn Chọn đội giữ nguyên)
+> Ngày: 2026-11-30 · Trạng thái: **user duyệt bản viết và việc đổi server (lưu sao ở server, Task 8) ngày 2026-12-01; user duyệt ảnh mô phỏng bố cục hàng ngang và màn Chọn Lõi ngày 2026-12-01, 🔨 dựng UI (Task 6) được** · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `BattleFormation`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận (màn Chọn đội giữ nguyên)
 > Nguồn: user báo gameplay 2026-11-30 (cùng hướng cốt truyện comedy, xem story-core (xem nhánh `docs/cot-truyen-spec`)); [spec Combat](2026-11-02-combat-design.md) cho phần giữ nguyên; [game-design](../../design/game-design.md) mục Chiến đấu. Kế hoạch: [combat-aura](../plans/2026-11-30-combat-aura.md).
 
 ## 1. Mục tiêu
