@@ -8,7 +8,7 @@
 
 **Tech Stack:** Unity 6000.3.15f1, C#, uGUI (hình có sẵn), Test Framework (EditMode, PlayMode), CLI `unity`.
 
-**Spec:** [2026-11-30-combat-aura-design.md](../specs/2026-11-30-combat-aura-design.md) (**user duyệt bản viết và đổi server 2026-12-01**; Task 6 còn chờ ảnh mô phỏng hàng ngang; Task 8 cần 🧭 Online). "Mục N" là mục của spec.
+**Spec:** [2026-11-30-combat-aura-design.md](../specs/2026-11-30-combat-aura-design.md) (**user duyệt bản viết và đổi server 2026-12-01**; ảnh mô phỏng hàng ngang đã duyệt 2026-12-01; Task 8 cần 🧭 Online). "Mục N" là mục của spec.
 
 ## Trước khi bắt đầu
 
@@ -87,7 +87,7 @@
 
 ## Task 6: UI Trận
 
-**Cần user duyệt ảnh mô phỏng (mục 9).** **Files:** Sửa `Assets/_Project/UI/Scripts/BattleActionPanel.cs`, `BattleView.cs`, `BattleResultView.cs`, `StageMapView.cs` (sao cao nhất), `BattleLayout.cs` (hàng ngang: phe ta từ phải qua trái, hàng trước ở bên phải; quái đối xứng) và hoạt cảnh đánh (lao tới mục tiêu rồi về vị trí cũ), `UiText.Combat.cs`; tạo `CoreOverlay.cs`, `GearGrid.cs`, `JudgeBar.cs`, `PassiveButton.cs`; builder scene Trận và Hub; Test `Assets/_Project/Tests/BattleUiAuraTests.cs` (mới), sửa `BattleActionPanelTests`, `BattleSceneTests`.
+**Ảnh mô phỏng (mục 9) đã được user duyệt 2026-12-01.** **Files:** Sửa `Assets/_Project/UI/Scripts/BattleActionPanel.cs`, `BattleView.cs`, `BattleResultView.cs`, `StageMapView.cs` (sao cao nhất), `BattleLayout.cs` (hàng ngang: phe ta từ phải qua trái, hàng trước ở bên phải; quái đối xứng) và hoạt cảnh đánh (lao tới mục tiêu rồi về vị trí cũ), `UiText.Combat.cs`; tạo `CoreOverlay.cs`, `GearGrid.cs`, `JudgeBar.cs`, `PassiveButton.cs`; builder scene Trận và Hub; Test `Assets/_Project/Tests/BattleUiAuraTests.cs` (mới), sửa `BattleActionPanelTests`, `BattleSceneTests`.
 
 **Khoá Unity cần.**
 
