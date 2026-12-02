@@ -42,6 +42,8 @@ namespace BunDauPeo.Core
         public string PlayerName = "";
         // Id nhân vật làm avatar; "" = chưa chọn (avatar xám). Id không còn sở hữu hay không có trong catalog cũng coi như chưa chọn.
         public string AvatarCharacterId = "";
+        // Ticks UTC lần đổi tên gần nhất (NameChangeRule); 0 = chưa từng, được đổi miễn phí.
+        public long NameChangedUtcTicks = 0;
         // Tăng mỗi lần đẩy khoá save lên server thành công (spec 5.3); chỉ để ghi log và kiểm đồng bộ.
         public long SaveRevision = 0;
         // Tiến độ nhiệm vụ: server là bản chính (chép từ ServerState, không đi lên server qua khoá save; spec đợt 3 5.2).

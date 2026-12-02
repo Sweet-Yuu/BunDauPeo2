@@ -78,6 +78,21 @@ namespace BunDauPeo.Boot
             return Persist();
         }
 
+        public int NameDaysLeft(long nowUtcTicks) => NameChangeRule.DaysLeft(Save.NameChangedUtcTicks, nowUtcTicks);
+
+        // Đổi tên có luật 30 ngày. Lưu lỗi vẫn giữ giá trị mới trong bộ nhớ (như SetPlayerName) nhưng báo SaveFailed.
+        public RenameResult RenamePlayer(string name, long nowUtcTicks)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length == 0) return RenameResult.Empty;
+            if (name == Save.PlayerName) return RenameResult.Ok;
+            if (!NameChangeRule.CanChange(Save.NameChangedUtcTicks, nowUtcTicks)) return RenameResult.Locked;
+            Save.PlayerName = name;
+            Save.NameChangedUtcTicks = nowUtcTicks;
+            return Persist() ? RenameResult.Ok : RenameResult.SaveFailed;
+        }
+
+        // KHÔNG áp luật đổi tên: chỉ cho test và seed. UI dùng RenamePlayer.
         // Hồ sơ cũng là cờ giao diện: lưu lỗi vẫn giữ giá trị mới trong bộ nhớ.
         public bool SetPlayerName(string name)
         {

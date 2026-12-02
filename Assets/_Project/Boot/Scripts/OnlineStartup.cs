@@ -265,7 +265,8 @@ namespace BunDauPeo.Boot
             ServiceLocator.Register(new LanguageSwitcher(session.SetLanguage));
             ServiceLocator.Register(new RestaurantBarPref(() => session.Save.RestaurantBarOpen, session.SetRestaurantBarOpen));
             ServiceLocator.Register(new PlayerProfile(() => session.Save.PlayerName, () => session.Save.AvatarCharacterId,
-                session.SetPlayerName, session.SetAvatar));
+                session.SetPlayerName, session.SetAvatar,
+                n => session.RenamePlayer(n, _time.UtcNow.Ticks), () => session.NameDaysLeft(_time.UtcNow.Ticks)));
             ServiceLocator.Register(new DevCommands(_server, _gate, session.ApplyServerState));
             ServiceLocator.Register(new GachaService(session.Save, session.Wallet, _catalog, _banners,
                 _server, _gate, session.ApplyServerState, () => _time.UtcNow));
