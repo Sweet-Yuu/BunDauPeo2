@@ -274,13 +274,13 @@ namespace BunDauPeo.EditorTools
         }
 
         // Nối nút Thông báo với HubNav, hộp và các đích (dựng sau cả thanh lẫn hộp AFK).
-        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, ScrollRect worldScroll, RectTransform incidentBubble,
+        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, RestaurantCamera worldCamera, RectTransform incidentBubble,
             StaffPanel staffPanel, AfkPopup afkPopup, CharactersView characters, MissionsPage missionsPage, MailPage mailPage)
         {
             var so = new SerializedObject(view);
             so.FindProperty("_hub").objectReferenceValue = hub;
             so.FindProperty("_popup").objectReferenceValue = popup;
-            so.FindProperty("_worldScroll").objectReferenceValue = worldScroll;
+            so.FindProperty("_worldCamera").objectReferenceValue = worldCamera;
             so.FindProperty("_incidentBubble").objectReferenceValue = incidentBubble;
             so.FindProperty("_staffPanel").objectReferenceValue = staffPanel;
             so.FindProperty("_afkPopup").objectReferenceValue = afkPopup;

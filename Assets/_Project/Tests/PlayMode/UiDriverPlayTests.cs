@@ -19,7 +19,7 @@ namespace BunDauPeo.PlayModeTests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            // Test trước (SmokeLoopTests) để lại scene dự án (Restaurant: lớp WorldScroll phủ cả màn và một EventSystem thứ hai): dỡ chúng, không vá bằng thứ tự vẽ.
+            // Test trước (SmokeLoopTests) để lại scene dự án (Restaurant: lớp WorldDrag phủ cả màn và một EventSystem thứ hai): dỡ chúng, không vá bằng thứ tự vẽ.
             // Unity không cho dỡ scene cuối cùng nên tạo scene trống làm scene chính trước.
             var empty = SceneManager.GetSceneByName("UiDriverTestScene");
             if (!empty.IsValid()) empty = SceneManager.CreateScene("UiDriverTestScene");

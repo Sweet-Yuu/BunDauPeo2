@@ -1129,26 +1129,24 @@ namespace BunDauPeo.PlayModeTests
             _step = "D1 Boot, Lobby, kéo 300 px sang trái";
             yield return BootToLobby();
             var restaurant = ServiceLocator.Get<RestaurantService>();
-            var scroll = FindAny("WorldScroll").GetComponent<ScrollRect>();
-            var world = scroll.content;
-            Assert.AreEqual(0f, world.anchoredPosition.x, 0.5f, Where("mở Lobby phải ở giữa"));
-            var centre = RectTransformUtility.WorldToScreenPoint(null, scroll.transform.position);
-            yield return Swipe(centre, new Vector2(-300f, 0f), scroll.transform);
+            var drag = FindAny("WorldDrag");
+            var worldCamera = drag.GetComponent<RestaurantCamera>();
+            var limit = restaurant.Config.PanLimit;
+            Assert.AreEqual(RestaurantCamera.Home.x, worldCamera.Center.x, 0.01f, Where("mở Lobby camera phải ở giữa"));
+            var centre = new Vector2(Screen.width / 2f, Screen.height / 2f);
+            yield return Swipe(centre, new Vector2(-300f, 0f), drag.transform);
             yield return null;
-            Assert.Less(world.anchoredPosition.x, -1f, Where("vuốt sang trái mà quán không dời"));
+            Assert.Greater(worldCamera.Center.x, RestaurantCamera.Home.x + 0.01f, Where("vuốt sang trái mà camera không dời sang phải"));
 
             _step = "D2 kéo 5000 px: dừng ở mép";
-            yield return Swipe(centre, new Vector2(-5000f, 0f), scroll.transform);
+            yield return Swipe(centre, new Vector2(-5000f, 0f), drag.transform);
             yield return null;
+            Assert.AreEqual(RestaurantCamera.Home.x + limit, worldCamera.Center.x, 0.01f, Where("kéo quá mép phải dừng ở mép"));
+            yield return Swipe(centre, new Vector2(5000f, 5000f), drag.transform);
             yield return null;
-            Assert.AreEqual(1f, scroll.horizontalNormalizedPosition, 0.01f, Where("kéo quá mép phải dừng ở mép"));
-            yield return Swipe(centre, new Vector2(5000f, 5000f), scroll.transform);
-            yield return null;
-            yield return null;
-            Assert.AreEqual(0f, scroll.horizontalNormalizedPosition, 0.01f, Where("kéo quá mép trái"));
-            Assert.AreEqual(0f, scroll.verticalNormalizedPosition, 0.01f, Where("vuốt lên quá mép thì dừng ở mép dưới"));
-            scroll.StopMovement();
-            world.anchoredPosition = Vector2.zero;
+            Assert.AreEqual(RestaurantCamera.Home.x - limit, worldCamera.Center.x, 0.01f, Where("kéo quá mép trái"));
+            Assert.AreEqual(RestaurantCamera.Home.y - limit, worldCamera.Center.y, 0.01f, Where("vuốt lên quá mép thì dừng ở mép dưới"));
+            worldCamera.FocusOn(RestaurantCamera.Home);
             yield return null;
 
             _step = "D3 ép một sự cố, có người xử lý";
@@ -1190,15 +1188,14 @@ namespace BunDauPeo.PlayModeTests
 
                 _step = "D4 kéo bắt đầu trên '!': quán dời, sự cố còn";
                 var onBubble = RectTransformUtility.WorldToScreenPoint(null, bubble.transform.position);
-                var before = world.anchoredPosition.x;
+                var before = worldCamera.Center.x;
                 yield return Swipe(onBubble, new Vector2(-300f, 0f), bubble.transform);
                 yield return null;
-                Assert.Less(world.anchoredPosition.x, before - 1f, Where("kéo từ '!' mà quán không dời"));
+                Assert.Greater(worldCamera.Center.x, before + 0.01f, Where("kéo từ '!' mà camera không dời"));
                 Assert.IsTrue(restaurant.Incidents.Active.HasValue, Where("kéo từ '!' đã xử lý sự cố (đáng lẽ chỉ dời quán)"));
 
                 _step = "D5 bấm '!' không kéo: sự cố được xử lý";
-                scroll.StopMovement();
-                world.anchoredPosition = Vector2.zero;
+                worldCamera.FocusOn(RestaurantCamera.Home);
                 yield return null;
                 yield return null;
                 // Qua raycast tại tâm nút (màn test 640×480): HUD phủ "!" thì UiDriver báo Blocked và test đỏ (L-036).
@@ -1329,12 +1326,12 @@ namespace BunDauPeo.PlayModeTests
             if (FindAny("RestaurantBar_PH_180x460").activeSelf) yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
             yield return Shot("lobby", suffix);
 
-            var scroll = FindAny("WorldScroll").GetComponent<ScrollRect>();
-            var centre = RectTransformUtility.WorldToScreenPoint(null, scroll.transform.position);
-            yield return Swipe(centre, new Vector2(-Screen.width * 0.3f, -Screen.height * 0.2f), scroll.transform);
-            scroll.StopMovement();
+            var drag = FindAny("WorldDrag");
+            var worldCamera = drag.GetComponent<RestaurantCamera>();
+            var centre = new Vector2(Screen.width / 2f, Screen.height / 2f);
+            yield return Swipe(centre, new Vector2(-Screen.width * 0.3f, -Screen.height * 0.2f), drag.transform);
             yield return Shot("lobby-dragged", suffix);
-            scroll.content.anchoredPosition = Vector2.zero;
+            worldCamera.FocusOn(RestaurantCamera.Home);
 
             yield return OpenRestaurantBar();
             yield return Shot("lobby-bar", suffix);
@@ -2539,6 +2536,78 @@ namespace BunDauPeo.PlayModeTests
                 Debug.Log($"[PERF] Bản đồ view={(enabled ? "bật" : "tắt")}: {ms:F2} ms/khung (gồm chờ vsync), GC mean {samples.Average():F0} B, median {samples[frames / 2]} B, worst {samples[frames - 1]} B, {frames} khung, valid={recorder.Valid}");
             }
             view.enabled = true;
+        }
+
+        // Ảnh chụp theo Camera.main phải có sàn của quán Tilemap (ScreenCapture1080 từng dùng camera riêng nên quán lên ảnh lệch hoặc trống).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator ScreenCapture1080_RendersWorldCameraView()
+        {
+            _step = "C1 Boot, chụp Lobby 640x360";
+            yield return BootToLobby();
+            yield return new WaitForSecondsRealtime(1f);
+            var dir = Path.Combine(Path.GetTempPath(), "bdp_capture_test");
+            var path = ScreenCapture1080.Capture("world.png", dir, 640, 360);
+            Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+            var tex = new Texture2D(2, 2);
+            Assert.IsTrue(tex.LoadImage(File.ReadAllBytes(path)));
+            var floor = new Color32[] { new Color(1f, 0.93f, 0.78f), new Color(0.96f, 0.86f, 0.68f) };
+            var hits = 0;
+            foreach (var pixel in tex.GetPixels32())
+                foreach (var colour in floor)
+                    if (Mathf.Abs(pixel.r - colour.r) < 6 && Mathf.Abs(pixel.g - colour.g) < 6 && Mathf.Abs(pixel.b - colour.b) < 6) hits++;
+            Object.Destroy(tex);
+            Assert.Greater(hits, 300, Where("ảnh chụp không có điểm ảnh của sàn quán"));
+        }
+
+        // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Lobby 16:9, 16:10, 4:3 (thường và camera kéo sang hai bên) và đo khung/GC (docs/studio/performance.md).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Lobby_Screenshots_And_Perf()
+        {
+            var dir = Environment.GetEnvironmentVariable("BDP_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("đặt BDP_SHOT_DIR để chụp ảnh và đo");
+            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080) };
+            _step = "L1 Boot Lobby";
+            yield return BootToLobby();
+            var worldCamera = FindAny("WorldDrag").GetComponent<RestaurantCamera>();
+            // Chờ khách tới bàn.
+            yield return new WaitForSecondsRealtime(4f);
+            foreach (var (tag, offset) in new[] { ("home", Vector2.zero), ("left", new Vector2(-3f, 0f)), ("right", new Vector2(3f, 0f)) })
+            {
+                worldCamera.FocusOn(RestaurantCamera.Home + offset);
+                yield return null;
+                yield return null;
+                foreach (var (name, w, h) in sizes)
+                {
+                    var path = ScreenCapture1080.Capture($"restaurant-lobby-{tag}-{name}.png", dir, w, h);
+                    Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+                }
+            }
+
+            worldCamera.FocusOn(RestaurantCamera.Home);
+            var restaurantView = Object.FindFirstObjectByType<RestaurantView>();
+            foreach (var enabled in new[] { true, false })
+            {
+                restaurantView.enabled = enabled;
+                yield return new WaitForSecondsRealtime(1f);
+                using var recorder = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+                yield return null;
+                const int frames = 300;
+                var samples = new long[frames];
+                long batches = 0;
+                var start = Time.realtimeSinceStartup;
+                for (var i = 0; i < frames; i++)
+                {
+                    yield return null;
+                    samples[i] = recorder.LastValue;
+                    batches = UnityEditor.UnityStats.batches;
+                }
+
+                var ms = (Time.realtimeSinceStartup - start) * 1000f / frames;
+                Array.Sort(samples);
+                Debug.Log($"[PERF] Lobby RestaurantView={(enabled ? "bật" : "tắt")}: {ms:F2} ms/khung (gồm chờ vsync), GC mean {samples.Average():F0} B, median {samples[frames / 2]} B, worst {samples[frames - 1]} B, batches {batches}, {frames} khung, valid={recorder.Valid}");
+            }
+
+            restaurantView.enabled = true;
         }
     }
 }

@@ -1,0 +1,121 @@
+using System.Collections.Generic;
+using BunDauPeo.Core;
+using BunDauPeo.Restaurant;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace BunDauPeo.UI
+{
+    // Dựng món nội thất trong thế giới theo FurnitureService.Layout: mỗi món là mặt trên hình thoi + hai mặt bên (hình tạm, tô màu Tint).
+    // Chỉ dựng lại khi bố cục đổi (event Changed), không làm gì mỗi khung.
+    public class FurnitureWorldView : MonoBehaviour
+    {
+        public const int MaxTables = 8;
+        // Số thứ tự vẽ: (c + r) × 10, cùng thang với người (RestaurantView.DepthOrder).
+        private const float OrderPerCell = 10f;
+
+        // Hình vuông tạm (UISprite) cho mọi mặt.
+        [SerializeField] private Sprite _sprite;
+        [SerializeField] private Sprite _dishSprite;
+
+        private readonly RestaurantSpots _spots = new();
+        private readonly GameObject[] _dishes = new GameObject[MaxTables];
+        private readonly List<GameObject> _pieces = new();
+        private FurnitureService _service;
+
+        public RestaurantSpots Spots => _spots;
+
+        // Đĩa của bàn `table` (null nếu bàn chưa có): bật khi có khách đang ăn.
+        public GameObject Dish(int table) => table >= 0 && table < _dishes.Length ? _dishes[table] : null;
+
+        private void OnEnable()
+        {
+            try
+            {
+                _service = ServiceLocator.Get<RestaurantService>().Furniture;
+            }
+            catch (System.InvalidOperationException)
+            {
+                _service = null;
+            }
+
+            if (_service == null) return;
+            _service.Changed += Resync;
+            Resync();
+        }
+
+        private void OnDisable()
+        {
+            if (_service != null) _service.Changed -= Resync;
+            _service = null;
+        }
+
+        private void Resync() => Sync(_service.Layout());
+
+        public void Sync(IReadOnlyList<PlacedFurniture> layout)
+        {
+            foreach (var piece in _pieces)
+            {
+                if (Application.isPlaying) Destroy(piece);
+                else DestroyImmediate(piece);
+            }
+
+            _pieces.Clear();
+            System.Array.Clear(_dishes, 0, _dishes.Length);
+            for (var i = 0; i < layout.Count; i++) Build(layout[i]);
+            _spots.Rebuild(layout);
+        }
+
+        private void Build(PlacedFurniture placed)
+        {
+            var def = placed.Def;
+            var size = placed.Size;
+            var tint = def.Tint;
+            var height = def.BlockHeight;
+            var lift = new Vector2(0f, height);
+            var cAxis = new Vector2(0.5f, -0.25f);
+            var rAxis = new Vector2(-0.5f, -0.25f);
+            var root = new GameObject(PieceName(placed));
+            root.transform.SetParent(transform, false);
+            var group = root.AddComponent<SortingGroup>();
+            group.sortingOrder = Mathf.RoundToInt((placed.Col + placed.Row + (size.x + size.y) / 2f) * OrderPerCell);
+
+            var corner = GridMath.CellToWorld(placed.Col, placed.Row) + lift;
+            IsoShapes.Face(root.transform, "Top", _sprite, corner, cAxis * size.x, rAxis * size.y, tint, 2);
+            if (height > 0f)
+            {
+                var down = new Vector2(0f, -height);
+                IsoShapes.Face(root.transform, "SideLeft", _sprite, GridMath.CellToWorld(placed.Col, placed.Row + size.y) + lift, cAxis * size.x, down, Shade(tint, 0.75f));
+                IsoShapes.Face(root.transform, "SideRight", _sprite, GridMath.CellToWorld(placed.Col + size.x, placed.Row) + lift, rAxis * size.y, down, Shade(tint, 0.6f));
+            }
+
+            if (def.Kind == FurnitureKind.Table && placed.Index >= 0 && placed.Index < MaxTables)
+            {
+                // Đĩa nằm giữa mặt bàn.
+                var dish = new GameObject("Dish_PH_40x24");
+                dish.transform.SetParent(root.transform, false);
+                var center = GridMath.CellToWorld(placed.Col + size.x / 2f, placed.Row + size.y / 2f) + lift;
+                dish.transform.localPosition = center;
+                dish.transform.localScale = new Vector3(0.4f / _dishSprite.bounds.size.x, 0.24f / _dishSprite.bounds.size.y, 1f);
+                var renderer = dish.AddComponent<SpriteRenderer>();
+                renderer.sprite = _dishSprite;
+                renderer.color = new Color(0.95f, 0.95f, 0.95f);
+                renderer.sortingOrder = 3;
+                dish.SetActive(false);
+                _dishes[placed.Index] = dish;
+            }
+
+            _pieces.Add(root);
+        }
+
+        private static string PieceName(PlacedFurniture placed) => placed.Def.Kind switch
+        {
+            FurnitureKind.Kitchen => "Kitchen",
+            FurnitureKind.Cashier => "Counter",
+            FurnitureKind.Table => $"Table{placed.Index}",
+            _ => $"{placed.Def.Id}_{placed.Index}_PH_{placed.Size.x * 100}x{placed.Size.y * 100}",
+        };
+
+        private static Color Shade(Color color, float factor) => new(color.r * factor, color.g * factor, color.b * factor, color.a);
+    }
+}

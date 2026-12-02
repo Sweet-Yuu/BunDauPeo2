@@ -27,6 +27,8 @@ namespace BunDauPeo.Playtest
             if (!fileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) fileName += ".png";
 
             var overlays = new List<(Canvas canvas, Camera previous)>();
+            // Canvas trên camera xếp chung với SpriteRenderer của thế giới theo sortingOrder: nâng mọi Canvas lên trên (giữ thứ tự giữa chúng), khôi phục sau khi chụp.
+            var orders = new List<(Canvas canvas, int order)>();
             GameObject cameraObject = null;
             RenderTexture rt = null;
             Texture2D tex = null;
@@ -35,8 +37,16 @@ namespace BunDauPeo.Playtest
                 var main = Camera.main;
                 cameraObject = new GameObject("PlaytestCaptureCamera") { hideFlags = HideFlags.HideAndDontSave };
                 var camera = cameraObject.AddComponent<Camera>();
+                // Chụp đúng khung nhìn của camera quán: cùng vị trí, cỡ, mặt nạ (quán là thế giới Tilemap, không còn Canvas phủ cả màn).
                 camera.orthographic = true;
-                camera.orthographicSize = 5f;
+                camera.orthographicSize = main != null && main.orthographic ? main.orthographicSize : 5f;
+                if (main != null)
+                {
+                    camera.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+                    camera.cullingMask = main.cullingMask;
+                    camera.nearClipPlane = main.nearClipPlane;
+                    camera.farClipPlane = main.farClipPlane;
+                }
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = main != null ? main.backgroundColor : Color.black;
                 rt = new RenderTexture(width, height, 24);
@@ -48,6 +58,12 @@ namespace BunDauPeo.Playtest
                     overlays.Add((canvas, canvas.worldCamera));
                     canvas.renderMode = RenderMode.ScreenSpaceCamera;
                     canvas.worldCamera = camera;
+                }
+
+                foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(c => c.isRootCanvas || c.overrideSorting))
+                {
+                    orders.Add((canvas, canvas.sortingOrder));
+                    canvas.sortingOrder += 10000;
                 }
 
                 Canvas.ForceUpdateCanvases();
@@ -71,6 +87,8 @@ namespace BunDauPeo.Playtest
             finally
             {
                 // Dù chụp lỗi ở bước nào, Canvas phải về Overlay, nếu không màn game còn nằm trên camera tạm đã huỷ.
+                foreach (var (canvas, order) in orders)
+                    if (canvas != null) canvas.sortingOrder = order;
                 foreach (var (canvas, previous) in overlays)
                 {
                     if (canvas == null) continue;

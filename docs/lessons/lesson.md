@@ -31,6 +31,11 @@
 - Nguyên nhân gốc: `EnterStageAsync` kiểm trên state của `LocalGameServer`, không đọc save cục bộ.
 - Luật từ nay: test đặt trước tiến độ thì ghi vào `server.State` (ép kiểu `LocalGameServer` từ `ServiceLocator.Get<IGameServer>()`) rồi `session.ApplyServerState(server.State)`, như các test cũ.
 
+### L-050 — Thế giới SpriteRenderer nằm ngoài Canvas: view bị dỡ sau người; ảnh chụp để sprite đè HUD (2026-12-02)  #scene-prefab #ui
+- Triệu chứng: sau khi quán chuyển sang thế giới Tilemap, `RestaurantView.OnDisable` ném `MissingReferenceException` ở mọi lần dỡ scene (3 test PlayMode đỏ); ảnh `ScreenCapture1080` có cây đè banner và thanh dưới.
+- Nguyên nhân gốc: người nằm trong object `World` ngoài Canvas nên bị huỷ trước view; Canvas Screen Space Camera xếp chung với `SpriteRenderer` theo `sortingOrder` (Overlay thật luôn ở trên nên chỉ ảnh chụp bị).
+- Luật từ nay: `OnDisable` của view kiểm null trước khi `Destroy` object ngoài Canvas; `ScreenCapture1080` nâng `sortingOrder` mọi Canvas gốc/override lên +10000 khi chụp rồi khôi phục. Người/món dùng `SortingGroup` để xếp theo y.
+
 ### L-049 — Công cụ chạy lệnh (ctx_execute) có thư mục làm việc là checkout chung, không phải worktree (2026-11-27)  #git #process
 - Triệu chứng: 🔨 O4-c sửa docs bằng `ctx_execute` với đường dẫn tương đối; hai file bị sửa ở `D:\Unity\BunDauPeo` (nhánh luồng khác) thay vì worktree, 📋 không thấy chúng trong worktree.
 - Nguyên nhân gốc: `Bash` và `Edit`/`Write` theo thư mục worktree, còn `ctx_execute` chạy ở thư mục dự án gốc.

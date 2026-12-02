@@ -21,6 +21,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Text[] _dayLabels;
         [SerializeField] private Text _todayText;
         [SerializeField] private Text _incidentText;
+        [SerializeField] private Text _decorText;
         [SerializeField] private Text _breakdownText;
         [SerializeField] private Text _factorText;
 
@@ -62,7 +63,7 @@ namespace BunDauPeo.UI
         {
             var ok = _openButton != null && _closeButton != null && _root != null && _headlineText != null
                      && _attendanceText != null && _todayText != null && _incidentText != null
-                     && _breakdownText != null && _factorText != null
+                     && _breakdownText != null && _decorText != null && _factorText != null
                      && _dayFills != null && _dayFills.Length == Days && _dayLabels != null && _dayLabels.Length == Days;
             if (ok)
             {
@@ -106,6 +107,7 @@ namespace BunDauPeo.UI
             _todayText.text = RestaurantViewText.TodayLine(quality.TodaySeconds, config.DailyGoalSeconds);
             _incidentText.text = RestaurantViewText.IncidentPointsLine(quality.IncidentPoints, config.IncidentMax);
             _breakdownText.text = RestaurantViewText.IncidentBreakdown(quality.IncidentScores);
+            _decorText.text = RestaurantViewText.DecorLine(quality.Decor, config.DecorMax);
             _factorText.text = RestaurantViewText.FactorLine(quality.AfkFactor);
         }
     }

@@ -4,6 +4,7 @@ using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace BunDauPeo.UI
@@ -14,16 +15,12 @@ namespace BunDauPeo.UI
     {
         private const float WalkSeconds = 1.5f;
 
-        [SerializeField] private RectTransform _actors;
-        [SerializeField] private RectTransform _door;
-        [SerializeField] private RectTransform[] _tables;
-        [SerializeField] private RectTransform[] _cookSpots;
-        [SerializeField] private RectTransform[] _serverSpots;
-        [SerializeField] private RectTransform[] _cashierSpots;
-        [SerializeField] private RectTransform _customerTemplate;
-        [SerializeField] private RectTransform _workerTemplate;
-        // Một đĩa mỗi bàn, theo thứ tự _tables; bật khi có khách đang ăn ở bàn đó.
-        [SerializeField] private GameObject[] _dishes;
+        [SerializeField] private Transform _actors;
+        // Nơi có điểm đứng và đĩa: lấy từ bố cục nội thất (FurnitureWorldView.Spots), không còn RectTransform trong scene.
+        [SerializeField] private FurnitureWorldView _furniture;
+        [SerializeField] private Camera _camera;
+        [SerializeField] private Transform _customerTemplate;
+        [SerializeField] private Transform _workerTemplate;
         // Bong bóng "!" của sự cố: nút bấm có hai chữ con (tên sự cố, gợi ý xếp người); đặt trên trạm của sự cố.
         [SerializeField] private Button _incidentButton;
         [SerializeField] private Text _incidentLabel;
@@ -33,22 +30,25 @@ namespace BunDauPeo.UI
 
         private sealed class Actor
         {
-            public RectTransform Rect;
-            public Image Body;
-            public RectTransform Figure;
+            public Transform Rect;
+            public SpriteRenderer Body;
+            public Transform Figure;
+            public SortingGroup Group;
             // Bóng trạng thái chỉ có ở khách (null ở nhân viên).
             public GameObject Bubble, FoodDots, PayCoin;
             public CustomerBubbleKind Kind = CustomerBubbleKind.None;
-            public Text Label;
-            // Vị trí thế giới: điểm mốc nằm cùng Canvas nên không phải đổi hệ toạ độ.
+            public TextMesh Label;
             public Vector3 Origin;
             public Vector3 Target;
             public float Elapsed;
             public bool Seen;
         }
 
+        // 1 px của HUD cũ = 0,01 đơn vị thế giới (độ nhún khi đi).
+        private const float PixelToWorld = 0.01f;
+        // Thứ tự vẽ của người = (c + r) × 10 + 1 = −40·y + 1: cùng thang với FurnitureWorldView, người vẽ sau món cùng độ sâu.
+        private const float OrderPerWorldY = -40f;
         private bool[] _occupied;
-        private static readonly Comparison<Actor> FrontLast = (a, b) => b.Rect.position.y.CompareTo(a.Rect.position.y);
 
         private readonly Dictionary<int, Actor> _customers = new();
         private readonly Dictionary<string, Actor> _workers = new();
@@ -91,8 +91,15 @@ namespace BunDauPeo.UI
             _incidentButton.onClick.RemoveListener(OnIncidentClicked);
             _incidentButton.gameObject.SetActive(false);
             _service = null;
-            foreach (var dish in _dishes) dish.SetActive(false);
-            foreach (var actor in _all) Destroy(actor.Rect.gameObject);
+            for (var i = 0; i < FurnitureWorldView.MaxTables; i++)
+            {
+                var dish = _furniture.Dish(i);
+                if (dish != null) dish.SetActive(false);
+            }
+
+            // Thế giới là object riêng ngoài Canvas: lúc dỡ scene người có thể đã bị huỷ trước view.
+            foreach (var actor in _all)
+                if (actor.Rect != null) Destroy(actor.Rect.gameObject);
             _all.Clear();
             _customers.Clear();
             _workers.Clear();
@@ -132,13 +139,16 @@ namespace BunDauPeo.UI
             if (!active.HasValue) return;
 
             var incident = active.Value;
-            var spots = incident.Role switch
+            var spots = _furniture.Spots;
+            var station = incident.Role switch
             {
-                StaffRole.Cook => _cookSpots,
-                StaffRole.Server => _serverSpots,
-                _ => _cashierSpots,
+                StaffRole.Cook => spots.Cook(0),
+                StaffRole.Server => spots.Server(0),
+                _ => spots.Cashier(0),
             };
-            _incidentButton.transform.position = Spot(spots, 0) + Offset(0f, 120f);
+            // "!" nằm ở tầng Canvas, neo vào trạm bằng toạ độ màn hình của camera quán.
+            var screen = _camera.WorldToScreenPoint(new Vector3(station.x, station.y + 0.9f, 0f));
+            _incidentButton.transform.position = new Vector3(screen.x, screen.y, 0f);
             _incidentLabel.text = RestaurantViewText.IncidentLabel(incident);
             _incidentHint.text = RestaurantViewText.IncidentHint(incident);
             // Xám khi vai chưa có người: bấm không có tác dụng.
@@ -147,27 +157,10 @@ namespace BunDauPeo.UI
 
         private bool HasAllReferences()
         {
-            var ok = _actors != null && _door != null && _customerTemplate != null && _workerTemplate != null
-                     && _incidentButton != null && _incidentLabel != null && _incidentHint != null && _afkPopup != null
-                     && HasObjects(_dishes) && HasSpots(_tables) && HasSpots(_cookSpots) && HasSpots(_serverSpots) && HasSpots(_cashierSpots);
+            var ok = _actors != null && _furniture != null && _camera != null && _customerTemplate != null && _workerTemplate != null
+                     && _incidentButton != null && _incidentLabel != null && _incidentHint != null && _afkPopup != null;
             if (!ok) Debug.LogError($"{nameof(RestaurantView)}: a serialized reference is not assigned.", this);
             return ok;
-        }
-
-        private static bool HasObjects(GameObject[] objects)
-        {
-            if (objects == null || objects.Length == 0) return false;
-            foreach (var item in objects)
-                if (item == null) return false;
-            return true;
-        }
-
-        private static bool HasSpots(RectTransform[] spots)
-        {
-            if (spots == null || spots.Length == 0) return false;
-            foreach (var spot in spots)
-                if (spot == null) return false;
-            return true;
         }
 
         private void SyncCustomers(RestaurantSimulation simulation)
@@ -183,7 +176,7 @@ namespace BunDauPeo.UI
                 {
                     actor = Create(_customerTemplate);
                     _customers.Add(customer.Id, actor);
-                    Place(actor, _settle ? target : _door.position, target);
+                    Place(actor, _settle ? target : RestaurantSpots.DoorSpot, target);
                 }
 
                 actor.Seen = true;
@@ -222,13 +215,14 @@ namespace BunDauPeo.UI
             {
                 case CustomerState.WaitingForTable:
                     var place = queued++;
-                    return _door.position + Offset(-26f * place, 14f * place);
+                    // Xếp hàng dọc theo cạnh cửa, mỗi người lùi nửa ô.
+                    return GridMath.CellToWorld(RestaurantSpots.DoorCell.x, RestaurantSpots.DoorCell.y + 0.5f * place);
                 case CustomerState.WaitingForCashier:
                 case CustomerState.Paying:
                     // Khách trả tiền đứng phía trước quầy; điểm mốc của thu ngân nằm sau quầy.
-                    return Spot(_cashierSpots, 0) + Offset(0f, -150f);
+                    return (_furniture.Spots.Cashier(0) + GridMath.CellToWorld(1.3f, 0f));
                 default:
-                    return Spot(_tables, Mathf.Max(0, customer.TableIndex)) + Offset(0f, 18f);
+                    return (_furniture.Spots.Table(Mathf.Max(0, customer.TableIndex)) + new Vector2(0f, 0.1f));
             }
         }
 
@@ -237,38 +231,33 @@ namespace BunDauPeo.UI
             switch (worker.Role)
             {
                 case StaffRole.Cook:
-                    return Spot(_cookSpots, index);
+                    return _furniture.Spots.Cook(index);
                 case StaffRole.Cashier:
-                    return Spot(_cashierSpots, index);
+                    return _furniture.Spots.Cashier(index);
                 default:
                     // Đang bưng thì đứng cạnh bàn của khách.
                     if (worker.CustomerId >= 0)
                         foreach (var customer in simulation.Customers)
                             if (customer.Id == worker.CustomerId)
-                                return Spot(_tables, Mathf.Max(0, customer.TableIndex)) + Offset(34f, -6f);
-                    return Spot(_serverSpots, index);
+                                return (_furniture.Spots.Table(Mathf.Max(0, customer.TableIndex)) + new Vector2(0.35f, -0.1f));
+                    return _furniture.Spots.Server(index);
             }
         }
 
-        // Số bàn hoặc ô vượt số điểm mốc thì dùng chung điểm mốc cuối, chỉ ảnh hưởng hình.
-        private static Vector3 Spot(RectTransform[] spots, int index) => spots[Mathf.Min(index, spots.Length - 1)].position;
-
-        // Offset tính bằng pixel của Canvas gốc, nhân theo tỉ lệ thật của phòng.
-        private Vector3 Offset(float x, float y) => new Vector3(x, y, 0f) * _actors.lossyScale.x;
-
-        private Actor Create(RectTransform template)
+        private Actor Create(Transform template)
         {
             var go = Instantiate(template.gameObject, _actors, false);
             go.SetActive(true);
-            var rect = (RectTransform)go.transform;
+            var rect = go.transform;
             var bubble = rect.Find("StatusBubble_PH_64x44");
             var label = rect.Find("NameText");
             var actor = new Actor
             {
                 Rect = rect,
-                Figure = (RectTransform)rect.Find("Figure"),
-                Body = rect.Find("Figure/Body").GetComponent<Image>(),
-                Label = label != null ? label.GetComponent<Text>() : null,
+                Figure = rect.Find("Figure"),
+                Group = go.GetComponent<SortingGroup>(),
+                Body = rect.Find("Figure/Body").GetComponent<SpriteRenderer>(),
+                Label = label != null ? label.GetComponent<TextMesh>() : null,
                 Bubble = bubble != null ? bubble.gameObject : null,
                 FoodDots = bubble != null ? bubble.Find("FoodDots").gameObject : null,
                 PayCoin = bubble != null ? bubble.Find("PayCoin").gameObject : null,
@@ -290,11 +279,13 @@ namespace BunDauPeo.UI
         // Một đĩa mỗi bàn có khách đang ăn; bàn nhiều hơn đĩa thì bỏ qua phần dư.
         private void ShowDishes(RestaurantSimulation simulation)
         {
-            if (_occupied == null || _occupied.Length != _dishes.Length) _occupied = new bool[_dishes.Length];
+            if (_occupied == null) _occupied = new bool[FurnitureWorldView.MaxTables];
             TableDishes.Fill(simulation.Customers, _occupied);
-            var occupied = _occupied;
-            for (var i = 0; i < _dishes.Length; i++)
-                if (_dishes[i].activeSelf != occupied[i]) _dishes[i].SetActive(occupied[i]);
+            for (var i = 0; i < _occupied.Length; i++)
+            {
+                var dish = _furniture.Dish(i);
+                if (dish != null && dish.activeSelf != _occupied[i]) dish.SetActive(_occupied[i]);
+            }
         }
 
         private void Place(Actor actor, Vector3 start, Vector3 target)
@@ -343,17 +334,19 @@ namespace BunDauPeo.UI
                 // Đang đi thì Figure nhún và đung đưa; đứng yên (tới đích, hay đích trùng chỗ) thì về tư thế đứng. Bóng không đổi.
                 var walking = actor.Elapsed < WalkSeconds && (actor.Target - actor.Origin).sqrMagnitude > 1e-4f;
                 var pose = walking ? WalkPose.At(actor.Elapsed) : WalkPose.Idle;
-                actor.Figure.localPosition = new Vector3(0f, pose.Lift, 0f);
+                actor.Figure.localPosition = new Vector3(0f, pose.Lift * PixelToWorld, 0f);
                 actor.Figure.localRotation = Quaternion.Euler(0f, 0f, pose.Angle);
             }
         }
 
-        // Thấp hơn trên màn hình = gần người xem hơn = vẽ sau.
+        // Thấp hơn trên màn hình = gần người xem hơn = vẽ sau; số thứ tự theo y nên không cần sắp xếp.
         private void SortByDepth()
         {
-            _all.Sort(FrontLast);
-            for (var i = 0; i < _all.Count; i++)
-                if (_all[i].Rect.GetSiblingIndex() != i) _all[i].Rect.SetSiblingIndex(i);
+            foreach (var actor in _all)
+            {
+                var order = Mathf.RoundToInt(actor.Rect.position.y * OrderPerWorldY) + 1;
+                if (actor.Group.sortingOrder != order) actor.Group.sortingOrder = order;
+            }
         }
 
         private string NameOf(string characterId)

@@ -21,7 +21,7 @@ namespace BunDauPeo.UI
         [SerializeField] private GameObject _dot;
         [SerializeField] private NotifyPopup _popup;
         // Các đích của dòng.
-        [SerializeField] private ScrollRect _worldScroll;
+        [SerializeField] private RestaurantCamera _worldCamera;
         [SerializeField] private RectTransform _incidentBubble;
         [SerializeField] private StaffPanel _staffPanel;
         [SerializeField] private AfkPopup _afkPopup;
@@ -73,7 +73,7 @@ namespace BunDauPeo.UI
         private bool HasAllReferences()
         {
             var ok = _hub != null && _button != null && _dot != null && _popup != null
-                     && _worldScroll != null && _incidentBubble != null && _staffPanel != null && _afkPopup != null && _characters != null
+                     && _worldCamera != null && _incidentBubble != null && _staffPanel != null && _afkPopup != null && _characters != null
                      && _missionsPage != null && _mailPage != null;
             if (!ok) Debug.LogError($"{nameof(NotifyView)}: references are not assigned.", this);
             return ok;
@@ -146,14 +146,11 @@ namespace BunDauPeo.UI
             }
         }
 
-        // Kéo khung thế giới cho "!" ra giữa màn.
+        // Đưa camera quán tới chỗ "!" đang hiện (kẹp trong hộp kéo).
         private void FocusIncident()
         {
-            var content = _worldScroll.content;
-            var viewport = _worldScroll.viewport != null ? _worldScroll.viewport : (RectTransform)_worldScroll.transform;
-            var target = (Vector2)content.InverseTransformPoint(_incidentBubble.position);
-            _worldScroll.StopMovement();
-            _worldScroll.normalizedPosition = WorldFocus.Center(content.rect.size, viewport.rect.size, target);
+            var world = _worldCamera.Camera.ScreenToWorldPoint(_incidentBubble.position);
+            _worldCamera.FocusOn(world);
         }
     }
 }

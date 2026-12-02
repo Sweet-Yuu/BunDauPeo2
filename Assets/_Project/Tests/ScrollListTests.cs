@@ -15,7 +15,7 @@ namespace BunDauPeo.Tests
             RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var lists = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<ScrollRect>(true))
-                    .Where(s => s.name != "WorldScroll").ToList();
+                    .ToList();
                 // Hộp Lịch sử Gacha, lưới avatar, danh sách Nhân viên, trang Nhiệm vụ: nếu thiếu thì thêm vào đây là việc của builder, không phải của test.
                 Assert.GreaterOrEqual(lists.Count, 4, "expected the four list scrolls");
                 foreach (var scroll in lists)

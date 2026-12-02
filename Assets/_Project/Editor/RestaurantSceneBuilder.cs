@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using BunDauPeo.Restaurant;
 using BunDauPeo.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 using static BunDauPeo.EditorTools.GachaSceneBuilder;
 using Object = UnityEngine.Object;
@@ -16,24 +20,18 @@ namespace BunDauPeo.EditorTools
     // thẻ và nút là UISprite/Knob. Chữ là Text của uGUI (docs dự án thắng skill ui-ugui, xem GachaSceneBuilder).
     internal static class RestaurantSceneBuilder
     {
-        // Gốc của phòng (góc sau-trái của sàn) tính từ góc trái trên của Canvas 1920×1080; sàn chiếm khoảng 1184 × 736.
-        // Dời phải 155 px so với chỗ cũ (310) để banner Gacha không che "!" Thu ngân ở 16:10 (user chốt 2026-11-11); xa hơn thì tường chạm thanh quán mở (test Room_ClearOfOpenRestaurantBar).
-        private const float RoomShiftX = 155f;
-        private static readonly Vector2 RoomOrigin = new(310 + RoomShiftX, 220);
         private const float ReferenceWidth = 1920f;
-        // Khung kéo (spec UI hub B 5.2): 2800 rộng hơn màn 20:9 (2400 đơn vị) để vẫn kéo ngang được; WorldInset là phần thừa mỗi bên so với canvas 1920×1080.
-        private static readonly Vector2 WorldSize = new(2800, 1400);
-        private static readonly Vector2 WorldInset = (WorldSize - new Vector2(ReferenceWidth, 1080f)) / 2f;
-        private const int GridColumns = 12;
-        private const int GridRows = 8;
+        // Cỡ camera (đơn vị thế giới, nửa chiều cao); RestaurantCamera đọc lại từ RestaurantConfig lúc chạy.
+        private const float CameraSize = 3.4f;
+        private const float WallHeight = 1.1f;
+        private const string TilesFolder = "Assets/_Project/Restaurant/Data/Tiles";
 
         private static readonly Color WeatherTintColor = new(0.25f, 0.45f, 0.80f, 0.28f);
         private static readonly Color WeatherBadgeBorder = new(0.60f, 0.80f, 1f);
         private static readonly Color WeatherBadgeFill = new(0.12f, 0.25f, 0.50f);
         private static readonly Color Background = new(0.74f, 0.89f, 0.66f);
         private static readonly Color FloorColor = new(1f, 0.93f, 0.78f);
-        // Chiều cao khối (px) theo spec UI hub B 5.6: mặt trước dời xuống đúng chừng này.
-        private const float WallHeight = 90f, KitchenHeight = 44f, CounterHeight = 40f, TableHeight = 22f, BedHeight = 12f;
+        private static readonly Color FloorColorAlt = new(0.96f, 0.86f, 0.68f);
         private static readonly Color PersonSkin = new(1f, 0.87f, 0.72f);
         private static readonly Color WallTop = new(0.68f, 0.84f, 0.74f);
         private static readonly Color Wood = new(0.66f, 0.46f, 0.30f);
@@ -73,18 +71,6 @@ namespace BunDauPeo.EditorTools
         private static readonly Vector2 TopCenter = new(0.5f, 1);
         private static readonly Vector2 BottomCenter = new(0.5f, 0);
 
-        // Điểm mốc theo ô lưới (gx, gy). Bàn: hai hàng bốn, hàng gần bếp trước. Điểm mốc của người đứng giữa các lối đi.
-        private static readonly Vector2[] TableCells =
-        {
-            new(5.2f, 3.4f), new(7.0f, 3.4f), new(8.8f, 3.4f), new(10.6f, 3.4f),
-            new(5.2f, 5.8f), new(7.0f, 5.8f), new(8.8f, 5.8f), new(10.6f, 5.8f),
-        };
-
-        private static readonly Vector2[] CookCells = { new(6.5f, 2.3f), new(8.5f, 2.3f), new(10.5f, 2.3f) };
-        private static readonly Vector2[] ServerCells = { new(4.4f, 1.6f), new(4.4f, 2.3f), new(3.6f, 1.9f) };
-        private static readonly Vector2[] CashierCells = { new(1.0f, 2.4f), new(2.0f, 2.4f), new(3.0f, 2.4f) };
-        private static readonly Vector2 DoorCell = new(3.0f, 8.0f);
-
         public static void Create(string scenePath)
         {
             // Giống CreateBootScene: batch mode chỉ có scene Untitled chưa lưu nên phải dùng Single.
@@ -97,115 +83,68 @@ namespace BunDauPeo.EditorTools
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             CreateCamera(scene);
+            var camera = scene.GetRootGameObjects()[0].GetComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = CameraSize;
+            camera.transform.position = new Vector3(RestaurantCamera.Home.x, RestaurantCamera.Home.y, -10f);
             CreateEventSystem(scene);
+            // Ngưỡng kéo 12 px: bấm có rung nhẹ vẫn là bấm (spec Nội thất 5.2).
+            scene.GetRootGameObjects()[1].GetComponent<UnityEngine.EventSystems.EventSystem>().pixelDragThreshold = 12;
             var canvas = CreateCanvas(scene);
             // Bố cục cao đúng 1080 nên khớp theo chiều cao: Game view rộng (vd. 2658×960) không cắt phía dưới như match 0,5.
             canvas.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
 
-            // Lớp dưới cùng: vuốt trên WorldScroll kéo khung thế giới; Image trong suốt nhận vuốt, "!" của sự cố là con nên uGUI chuyển kéo lên đây.
-            var worldRoot = NewRect("WorldScroll", canvas);
-            Stretch(worldRoot);
-            AddImage(worldRoot, null, new Color(0f, 0f, 0f, 0f), raycast: true);
-            // Mặc định Unity bỏ qua mesh trong suốt cả khi raycast: tắt để Image alpha 0 vẫn nhận vuốt.
-            worldRoot.GetComponent<CanvasRenderer>().cullTransparentMesh = false;
-            var world = NewRect("World_PH_2800x1400", worldRoot);
-            Place(world, Center, Center, Vector2.zero, WorldSize);
-            var scroll = worldRoot.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = worldRoot;
-            scroll.content = world;
-            scroll.horizontal = true;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.inertia = true;
-            scroll.scrollSensitivity = 0f;
+            // Lớp dưới cùng của HUD: Image trong suốt nhận kéo; "!" của sự cố là con nên uGUI chuyển kéo lên đây.
+            var drag = NewRect("WorldDrag", canvas);
+            Stretch(drag);
+            AddImage(drag, null, new Color(0f, 0f, 0f, 0f), raycast: true);
+            // Mặc định Unity bỏ qua mesh trong suốt cả khi raycast: tắt để Image alpha 0 vẫn nhận kéo.
+            drag.GetComponent<CanvasRenderer>().cullTransparentMesh = false;
+            var worldCamera = drag.gameObject.AddComponent<RestaurantCamera>();
+            var cameraSo = new SerializedObject(worldCamera);
+            cameraSo.FindProperty("_camera").objectReferenceValue = camera;
+            cameraSo.ApplyModifiedPropertiesWithoutUndo();
 
-            var back = NewRect("Background", world);
-            Stretch(back);
-            AddImage(back, null, Background, raycast: false);
-            BuildGarden(world, knob);
+            var world = new GameObject("World").transform;
+            SceneManager.MoveGameObjectToScene(world.gameObject, scene);
+            BuildFloor(world, sprite);
+            BuildWalls(world, sprite);
+            BuildGarden(world, sprite, knob);
+            var furnitureObject = new GameObject("Furniture");
+            furnitureObject.transform.SetParent(world, false);
+            var furniture = furnitureObject.AddComponent<FurnitureWorldView>();
+            var furnitureSo = new SerializedObject(furniture);
+            furnitureSo.FindProperty("_sprite").objectReferenceValue = sprite;
+            furnitureSo.FindProperty("_dishSprite").objectReferenceValue = knob;
+            furnitureSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // Phòng: RectTransform không kích thước đặt ở gốc lưới; con của nó đặt bằng IsoProjection.CellToLocal.
-            var room = NewRect("Room", world);
-            // Neo góc trên-trái của World; cộng WorldInset để lúc World ở giữa, phòng nằm đúng chỗ cũ trên màn 16:9.
-            Place(room, TopLeft, TopLeft, new Vector2(RoomOrigin.x + WorldInset.x, -(RoomOrigin.y + WorldInset.y)), Vector2.zero);
-            BuildCrops(room, knob);
-
-            // Sàn: một chữ nhật một màu, pivot ở góc sau-trái nên xoay quanh gốc lưới.
-            var floor = NewRect("Floor", room);
-            Place(floor, Center, TopLeft, Vector2.zero, new Vector2(GridColumns * IsoProjection.CellWidth, GridRows * IsoProjection.CellHeight));
-            floor.localRotation = Rotation();
-            AddImage(floor, null, FloorColor, raycast: false);
-
-            // Tường ở cạnh sau và cạnh trái: mặt trên sáng, mặt trước tối hơn dời xuống 90 px (Block lo phần đó).
-            Wall(room, "WallBack", -0.5f, GridColumns + 0.3f, -0.55f, 0f);
-            Wall(room, "WallLeft", -0.55f, 0f, -0.55f, GridRows + 0.1f);
-
-            // Đồ vật vẽ theo độ sâu: gần người xem hơn thì vẽ sau.
-            var furniture = NewRect("Furniture", room);
-            Place(furniture, Center, Center, Vector2.zero, Vector2.zero);
-            var tables = new RectTransform[TableCells.Length];
-            RectTransform counter = null, kitchen = null;
-            var pieces = new List<(float Depth, Action Build)>
-            {
-                (IsoProjection.DepthKey(8.5f, 0.75f), () => kitchen = Block("Kitchen", furniture, 5.5f, 11.5f, 0.15f, 1.35f, WoodDark, KitchenHeight)),
-                (IsoProjection.DepthKey(1.9f, 3.5f), () => counter = Block("Counter", furniture, 0.6f, 3.2f, 3.0f, 4.0f, Wood, CounterHeight)),
-            };
-            for (var i = 0; i < TableCells.Length; i++)
-            {
-                var index = i;
-                var cell = TableCells[i];
-                pieces.Add((IsoProjection.DepthKey(cell.x, cell.y),
-                    () => tables[index] = Block($"Table{index}", furniture, cell.x - 0.6f, cell.x + 0.6f, cell.y - 0.5f, cell.y + 0.5f, TableWood, TableHeight)));
-            }
-
-            pieces.Sort((a, b) => a.Depth.CompareTo(b.Depth));
-            foreach (var piece in pieces) piece.Build();
-
-            // Chỉ để nhìn: 3 nồi trên mặt bếp, máy tính tiền trên quầy, và mỗi bàn một đĩa (bật khi có khách đang ăn).
-            for (var i = 0; i < 3; i++)
-            {
-                var pot = NewRect($"Pot{i}", kitchen);
-                Place(pot, Center, Center, new Vector2((i - 1) * 170f, 0f), new Vector2(40, 40));
-                AddImage(pot, knob, new Color(0.30f, 0.31f, 0.35f), raycast: false).type = Image.Type.Simple;
-            }
-
-            var register = NewRect("Register", counter);
-            Place(register, Center, Center, Vector2.zero, new Vector2(44, 30));
-            AddImage(register, null, new Color(0.25f, 0.27f, 0.32f), raycast: false);
-            var dishes = new GameObject[tables.Length];
-            for (var i = 0; i < tables.Length; i++)
-            {
-                var dish = NewRect("Dish_PH_40x24", tables[i]);
-                Place(dish, Center, Center, Vector2.zero, new Vector2(40, 24));
-                AddImage(dish, knob, new Color(0.95f, 0.95f, 0.95f), raycast: false).type = Image.Type.Simple;
-                dish.gameObject.SetActive(false);
-                dishes[i] = dish.gameObject;
-            }
-
-            // Cửa: thảm ở cạnh trước, phía trái, gần quầy. Điểm mốc nằm đúng trên cạnh trước.
-            var door = Block("Door", furniture, DoorCell.x - 1f, DoorCell.x + 1f, DoorCell.y - 0.3f, DoorCell.y + 0.3f, Carpet);
-            var landmarks = NewRect("Landmarks", room);
-            Place(landmarks, Center, Center, Vector2.zero, Vector2.zero);
-            var cookSpots = Spots("Cook", landmarks, CookCells);
-            var serverSpots = Spots("Server", landmarks, ServerCells);
-            var cashierSpots = Spots("Cashier", landmarks, CashierCells);
-
-            // Mẫu để RestaurantView nhân bản; nằm dưới đối tượng tắt nên không hiện. Người đứng thẳng, không xoay theo sàn.
-            var templates = NewRect("Templates", room);
-            Place(templates, Center, Center, Vector2.zero, Vector2.zero);
-            var customerTemplate = BuildPerson("CustomerTemplate", templates, 54f, sprite, knob);
+            // Mẫu để RestaurantView nhân bản; nằm dưới object tắt nên không hiện. Người đứng thẳng, gốc ở chân.
+            var templates = new GameObject("Templates").transform;
+            templates.SetParent(world, false);
+            var customerTemplate = BuildPerson("CustomerTemplate", templates, 0.42f, sprite, knob);
             BuildStatusBubble(customerTemplate, font, sprite, knob);
-            var workerTemplate = BuildPerson("WorkerTemplate", templates, 64f, sprite, knob);
+            var workerTemplate = BuildPerson("WorkerTemplate", templates, 0.5f, sprite, knob);
             // Tên nhân viên nằm dưới chân.
-            var workerLabel = NewText("NameText", workerTemplate, font, "", 24, TextAnchor.UpperCenter, DarkText);
-            Place(workerLabel.rectTransform, BottomCenter, TopCenter, new Vector2(0, -4), new Vector2(200, 30));
+            var workerLabel = NewWorldText("NameText", workerTemplate, font, TextAnchor.UpperCenter, 0.022f, DarkText, new Vector3(0f, -0.04f, 0f), 8);
+            workerLabel.gameObject.SetActive(true);
             templates.gameObject.SetActive(false);
 
-            var actors = NewRect("Actors", room);
-            Place(actors, Center, Center, Vector2.zero, Vector2.zero);
+            var actors = new GameObject("Actors").transform;
+            actors.SetParent(world, false);
 
-            // Bong bóng sự cố nằm trên lớp người; RestaurantView đặt nó lên trạm của sự cố và bật/tắt.
-            var bubble = NewButton("IncidentBubble", room, knob, font, "!", IncidentRed, Center, Vector2.zero, new Vector2(90, 90));
+            // Chữ tiền bay nằm trên HUD, xuất phát từ quầy thu ngân (WorldAnchor theo camera).
+            var floatLayer = NewRect("FloatLayer", canvas);
+            Stretch(floatLayer);
+            var floatOrigin = NewRect("FloatOrigin", floatLayer);
+            Place(floatOrigin, BottomCenter, Center, Vector2.zero, Vector2.zero);
+            var anchor = floatOrigin.gameObject.AddComponent<WorldAnchor>();
+            var anchorSo = new SerializedObject(anchor);
+            anchorSo.FindProperty("_camera").objectReferenceValue = camera;
+            anchorSo.FindProperty("_furniture").objectReferenceValue = furniture;
+            anchorSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Bong bóng sự cố nằm trong WorldDrag (kéo từ "!" vẫn dời camera); RestaurantView đặt nó lên trạm của sự cố và bật/tắt.
+            var bubble = NewButton("IncidentBubble", drag, knob, font, "!", IncidentRed, Center, Vector2.zero, new Vector2(90, 90));
             ((Image)bubble.targetGraphic).type = Image.Type.Simple;
             var bubbleMark = bubble.GetComponentInChildren<Text>();
             bubbleMark.fontSize = 64;
@@ -221,14 +160,10 @@ namespace BunDauPeo.EditorTools
             var view = viewObject.gameObject.AddComponent<RestaurantView>();
             var viewSo = new SerializedObject(view);
             viewSo.FindProperty("_actors").objectReferenceValue = actors;
-            viewSo.FindProperty("_door").objectReferenceValue = door;
-            SetRefs(viewSo.FindProperty("_tables"), tables);
-            SetRefs(viewSo.FindProperty("_cookSpots"), cookSpots);
-            SetRefs(viewSo.FindProperty("_serverSpots"), serverSpots);
-            SetRefs(viewSo.FindProperty("_cashierSpots"), cashierSpots);
+            viewSo.FindProperty("_furniture").objectReferenceValue = furniture;
+            viewSo.FindProperty("_camera").objectReferenceValue = camera;
             viewSo.FindProperty("_customerTemplate").objectReferenceValue = customerTemplate;
             viewSo.FindProperty("_workerTemplate").objectReferenceValue = workerTemplate;
-            SetRefs(viewSo.FindProperty("_dishes"), dishes);
             viewSo.FindProperty("_incidentButton").objectReferenceValue = bubble;
             viewSo.FindProperty("_incidentLabel").objectReferenceValue = incidentLabel;
             viewSo.FindProperty("_incidentHint").objectReferenceValue = incidentHint;
@@ -244,7 +179,7 @@ namespace BunDauPeo.EditorTools
             var lobbyHud = NewRect("LobbyHud", canvas);
             Stretch(lobbyHud);
             BuildWeatherBadge(canvas, lobbyHud, tint, font, knob);
-            var hud = BuildHud(world, lobbyHud, font, sprite, knob, counter, out var statsButton);
+            var hud = BuildHud(floatLayer, lobbyHud, font, sprite, knob, floatOrigin, out var statsButton);
             var (avatar, banner, shop) = BuildLobbyButtons(lobbyHud, font, sprite, knob);
             var restaurantBar = BuildRestaurantBar(lobbyHud, font, sprite, knob);
             var staffPanel = BuildStaffPanel(canvas, restaurantBar, font, sprite, knob);
@@ -286,133 +221,169 @@ namespace BunDauPeo.EditorTools
             viewSo.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
             MissionsPageBuilder.WireTargets(missionsPage, hub, staffPanel, upgradePanel, afkPopup, profilePopup);
-            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, scroll, (RectTransform)bubble.transform, staffPanel, afkPopup,
+            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, worldCamera, (RectTransform)bubble.transform, staffPanel, afkPopup,
                 charactersPanel.GetComponentInChildren<CharactersView>(true), missionsPage, mailPage);
 
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }
 
-        private static Quaternion Rotation() => Quaternion.Euler(0f, 0f, IsoProjection.RotationDegrees);
-
-        // Chữ nhật theo ô lưới [gx0, gx1] × [gy0, gy1], cùng góc xoay với sàn.
-        // height > 0: vẽ thêm <tên>Shadow và <tên>Side trước mặt trên (spec UI hub B 5.6). Side là mặt trước, tối hơn 30%, dời xuống đúng height; bóng đổ lệch phải-dưới.
-        private static RectTransform Block(string name, RectTransform parent, float gx0, float gx1, float gy0, float gy1, Color color, float height = 0f)
+        // Sàn 8×8: Tilemap trên Grid Isometric, mỗi ô là một Tile dựng từ UISprite (hình có sẵn) co/xoay thành thoi bằng Tile.transform.
+        private static void BuildFloor(Transform world, Sprite sprite)
         {
-            var center = IsoProjection.CellToLocal((gx0 + gx1) / 2f, (gy0 + gy1) / 2f);
-            var size = new Vector2((gx1 - gx0) * IsoProjection.CellWidth, (gy1 - gy0) * IsoProjection.CellHeight);
-            if (height > 0f)
+            var gridObject = new GameObject("Grid", typeof(Grid));
+            gridObject.transform.SetParent(world, false);
+            var grid = gridObject.GetComponent<Grid>();
+            grid.cellLayout = GridLayout.CellLayout.Isometric;
+            grid.cellSize = new Vector3(GridMath.CellWidth, GridMath.CellHeight, 1f);
+            var tilemapObject = new GameObject("Floor", typeof(Tilemap), typeof(TilemapRenderer));
+            tilemapObject.transform.SetParent(gridObject.transform, false);
+            var tilemap = tilemapObject.GetComponent<Tilemap>();
+            tilemapObject.GetComponent<TilemapRenderer>().sortingOrder = -1000;
+
+            // Ô thoi: hai cạnh là vector c, r của ô; phóng 6% để che góc bo của UISprite.
+            var size = sprite.bounds.size;
+            var cAxis = new Vector2(0.5f, -0.25f) * 1.06f;
+            var rAxis = new Vector2(-0.5f, -0.25f) * 1.06f;
+            var matrix = Matrix4x4.identity;
+            matrix.m00 = cAxis.x / size.x;
+            matrix.m10 = cAxis.y / size.x;
+            matrix.m01 = rAxis.x / size.y;
+            matrix.m11 = rAxis.y / size.y;
+            var tiles = new[] { MakeTile("Tile_FloorA", sprite, FloorColor, matrix), MakeTile("Tile_FloorB", sprite, FloorColorAlt, matrix) };
+
+            // Ô (c, r) của GridMath là ô Unity (−r−1, −c−1); sau đó dời Grid cho tâm ô (0,0) khớp GridMath (kiểm bằng test).
+            for (var c = 0; c < FurnitureLayout.Size; c++)
+            for (var r = 0; r < FurnitureLayout.Size; r++)
+                tilemap.SetTile(CellOf(c, r), tiles[(c + r) & 1]);
+            var want = GridMath.CellToWorld(0.5f, 0.5f);
+            var have = (Vector2)grid.GetCellCenterWorld(CellOf(0, 0));
+            gridObject.transform.localPosition = want - have;
+        }
+
+        internal static Vector3Int CellOf(int c, int r) => new(-r - 1, -c - 1, 0);
+
+        private static Tile MakeTile(string name, Sprite sprite, Color color, Matrix4x4 matrix)
+        {
+            Directory.CreateDirectory(TilesFolder);
+            var path = $"{TilesFolder}/{name}.asset";
+            var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
+            if (tile == null)
             {
-                Slab(name + "Shadow", parent, center + new Vector2(10f, -height - 8f), size, new Color(0f, 0f, 0f, 0.18f));
-                Slab(name + "Side", parent, center + Vector2.down * height, size, new Color(color.r * 0.7f, color.g * 0.7f, color.b * 0.7f, color.a));
+                tile = ScriptableObject.CreateInstance<Tile>();
+                AssetDatabase.CreateAsset(tile, path);
             }
 
-            return Slab(name, parent, center, size, color);
+            tile.sprite = sprite;
+            tile.color = color;
+            tile.transform = matrix;
+            tile.colliderType = Tile.ColliderType.None;
+            EditorUtility.SetDirty(tile);
+            AssetDatabase.SaveAssets();
+            return tile;
         }
 
-        private static RectTransform Slab(string name, RectTransform parent, Vector2 center, Vector2 size, Color color)
+        // Hai tường sau (cao WallHeight) và cửa trên tường trái; vẽ sau sàn, trước món.
+        private static void BuildWalls(Transform world, Sprite sprite)
         {
-            var rect = NewRect(name, parent);
-            Place(rect, Center, Center, center, size);
-            rect.localRotation = Rotation();
-            AddImage(rect, null, color, raycast: false);
-            return rect;
+            var walls = new GameObject("Walls").transform;
+            walls.SetParent(world, false);
+            var cAxis = new Vector2(0.5f, -0.25f);
+            var rAxis = new Vector2(-0.5f, -0.25f);
+            var up = new Vector2(0f, WallHeight);
+            var top = GridMath.CellToWorld(0f, 0f);
+            IsoShapes.Face(walls, "WallBackRight", sprite, top, cAxis * FurnitureLayout.Size, up, WallTop, -5);
+            IsoShapes.Face(walls, "WallBackLeft", sprite, top, rAxis * FurnitureLayout.Size, up, new Color(WallTop.r * 0.88f, WallTop.g * 0.88f, WallTop.b * 0.88f), -5);
+            // Cửa nằm trên tường trái, r từ 5 đến 6,5; thảm trước cửa trên sàn.
+            IsoShapes.Face(walls, "Door", sprite, GridMath.CellToWorld(0f, 5f), rAxis * 1.5f, new Vector2(0f, 0.9f), WoodDark, -4);
+            IsoShapes.Face(walls, "DoorMat", sprite, GridMath.CellToWorld(0f, 5f), cAxis * 1.2f, rAxis * 1.5f, Carpet, -900);
         }
 
-        private static void Wall(RectTransform room, string name, float gx0, float gx1, float gy0, float gy1) =>
-            Block(name, room, gx0, gx1, gy0, gy1, WallTop, WallHeight);
-
-        // Người (spec 5.6): gốc ở chân; Shadow cố định, Figure (thân + đầu) nhún và nghiêng quanh chân khi đi.
-        private static RectTransform BuildPerson(string name, RectTransform parent, float size, Sprite sprite, Sprite knob)
+        // Cảnh quanh phòng, chỉ để nhìn: cây, bụi hoa (Knob/UISprite). Đặt theo toạ độ thế giới; số thứ tự vẽ theo y như người.
+        private static void BuildGarden(Transform world, Sprite sprite, Sprite knob)
         {
-            var root = NewRect(name, parent);
-            Place(root, Center, BottomCenter, Vector2.zero, new Vector2(size, size));
-            var shadow = NewRect("Shadow", root);
-            Place(shadow, BottomCenter, Center, new Vector2(0, 2), new Vector2(size, size / 3f));
-            AddImage(shadow, knob, new Color(0f, 0f, 0f, 0.25f), raycast: false).type = Image.Type.Simple;
-            var figure = NewRect("Figure", root);
-            Place(figure, BottomCenter, BottomCenter, Vector2.zero, new Vector2(size, size * 1.6f));
-            var body = NewRect("Body", figure);
-            Place(body, BottomCenter, BottomCenter, new Vector2(0, 4), new Vector2(size * 0.8f, size));
-            AddImage(body, sprite, Color.white, raycast: false);
-            var head = NewRect("Head", figure);
-            Place(head, BottomCenter, BottomCenter, new Vector2(0, size * 0.78f), new Vector2(size * 0.75f, size * 0.75f));
-            AddImage(head, knob, PersonSkin, raycast: false).type = Image.Type.Simple;
-            return root;
-        }
-
-        // Bóng trạng thái trên đầu khách: "..." khi chờ món, đồng xu khi chờ trả tiền; RestaurantView bật đúng một trong hai.
-        private static void BuildStatusBubble(RectTransform customer, Font font, Sprite sprite, Sprite knob)
-        {
-            var bubble = NewRect("StatusBubble_PH_64x44", customer);
-            Place(bubble, BottomCenter, BottomCenter, new Vector2(0, customer.sizeDelta.y * 1.7f), new Vector2(64, 44));
-            AddImage(bubble, sprite, new Color(1f, 1f, 1f, 0.95f), raycast: false);
-            var dots = NewText("FoodDots", bubble, font, "...", 32, TextAnchor.MiddleCenter, DarkText);
-            Stretch(dots.rectTransform);
-            dots.fontStyle = FontStyle.Bold;
-            dots.gameObject.SetActive(false);
-            var coin = NewRect("PayCoin", bubble);
-            Place(coin, Center, Center, Vector2.zero, new Vector2(28, 28));
-            AddImage(coin, knob, Gold, raycast: false).type = Image.Type.Simple;
-            coin.gameObject.SetActive(false);
-            bubble.gameObject.SetActive(false);
-        }
-
-        // Cảnh quanh phòng, chỉ để nhìn (raycast tắt, không có luật): cây phía sau và bụi hoa bên phải, tọa độ Canvas từ góc trái trên.
-        private static void BuildGarden(RectTransform world, Sprite knob)
-        {
-            var garden = NewRect("Garden", world);
-            // Gốc ở góc trên-trái của canvas lúc World ở giữa; cây ngoài màn có toạ độ âm hoặc vượt 1920×1080.
-            Place(garden, TopLeft, TopLeft, new Vector2(WorldInset.x, -WorldInset.y), Vector2.zero);
+            var garden = new GameObject("Garden").transform;
+            garden.SetParent(world, false);
             var dark = new Color(0.30f, 0.55f, 0.35f);
             var light = new Color(0.40f, 0.66f, 0.42f);
             var trees = new (float X, float Y, float Size, Color Color)[]
             {
-                (110, 360, 210, dark), (170, 520, 150, light),
-                // Cây và bụi hoa bên phải dời cùng phòng.
-                (1500 + RoomShiftX, 330, 240, dark), (1610 + RoomShiftX, 500, 160, light),
-                (1510 + RoomShiftX, 660, 120, new Color(0.55f, 0.65f, 0.95f)), (1630 + RoomShiftX, 720, 120, new Color(0.75f, 0.60f, 0.90f)),
-                (1530 + RoomShiftX, 850, 130, new Color(0.95f, 0.65f, 0.80f)), (1650 + RoomShiftX, 920, 120, new Color(0.55f, 0.65f, 0.95f)),
-                // Vùng World ngoài màn (kéo mới thấy): 5 bên trái, 5 bên phải.
-                (-300, 200, 200, dark), (-150, 450, 160, light), (-330, 700, 220, dark), (-120, 950, 150, light), (-250, 1150, 180, dark),
-                (2050, 260, 200, dark), (2250, 500, 170, light), (2100, 780, 210, dark), (2300, 1000, 160, light), (2000, 1150, 180, dark),
+                (-3.4f, 0.9f, 1.5f, dark), (3.5f, 0.8f, 1.6f, dark), (-1.9f, 1.7f, 1.0f, light), (2.0f, 1.6f, 1.1f, light),
+                (-5.0f, -1.0f, 1.4f, dark), (-5.4f, -2.4f, 1.0f, light), (5.0f, -1.1f, 1.5f, dark), (5.4f, -2.5f, 1.0f, light),
+                (-2.8f, -4.7f, 0.7f, new Color(0.55f, 0.65f, 0.95f)), (-1.6f, -5.0f, 0.6f, new Color(0.95f, 0.65f, 0.80f)),
+                (1.8f, -4.9f, 0.7f, new Color(0.75f, 0.60f, 0.90f)), (3.0f, -4.6f, 0.6f, new Color(0.55f, 0.65f, 0.95f)),
             };
             for (var i = 0; i < trees.Length; i++)
             {
-                // Bóng elip dưới gốc, thân cây (cây lớn) rồi tán; tán giữ tên Plant{i}.
-                var shadow = NewRect($"TreeShadow{i}", garden);
-                Place(shadow, TopLeft, Center, new Vector2(trees[i].X + 8f, -(trees[i].Y + trees[i].Size * 0.5f)), new Vector2(trees[i].Size, trees[i].Size / 3f));
-                AddImage(shadow, knob, new Color(0f, 0f, 0f, 0.18f), raycast: false).type = Image.Type.Simple;
-                if (trees[i].Size >= 150f)
-                {
-                    var trunk = NewRect($"Trunk{i}", garden);
-                    Place(trunk, TopLeft, Center, new Vector2(trees[i].X, -(trees[i].Y + trees[i].Size * 0.4f)), new Vector2(trees[i].Size * 0.14f, trees[i].Size * 0.45f));
-                    AddImage(trunk, null, WoodDark, raycast: false);
-                }
-
-                var rect = NewRect($"Plant{i}", garden);
-                Place(rect, TopLeft, Center, new Vector2(trees[i].X, -trees[i].Y), new Vector2(trees[i].Size, trees[i].Size));
-                AddImage(rect, knob, trees[i].Color, raycast: false).type = Image.Type.Simple;
+                var (x, y, size, color) = trees[i];
+                var order = Mathf.RoundToInt(-y * 40f);
+                var shadow = Piece(garden, $"TreeShadow{i}", knob, new Color(0f, 0f, 0f, 0.18f), new Vector3(x + 0.08f, y - size * 0.45f), new Vector2(size, size / 3f), -900);
+                shadow.name = $"TreeShadow{i}";
+                if (size >= 1f) Piece(garden, $"Trunk{i}", sprite, WoodDark, new Vector3(x, y - size * 0.3f), new Vector2(size * 0.14f, size * 0.45f), order);
+                Piece(garden, $"Plant{i}", knob, color, new Vector3(x, y), new Vector2(size, size), order + 1);
             }
         }
 
-        // Lối từ cửa và hai hàng luống phía trước phòng, cùng góc xoay với sàn (nằm trong hệ lưới nên đặt bằng ô lưới).
-        private static void BuildCrops(RectTransform room, Sprite knob)
+        // SpriteRenderer có kích thước theo đơn vị thế giới (hình có sẵn, co bằng localScale).
+        private static SpriteRenderer Piece(Transform parent, string name, Sprite sprite, Color color, Vector3 position, Vector2 size, int order)
         {
-            var crops = NewRect("Crops", room);
-            Place(crops, Center, Center, Vector2.zero, Vector2.zero);
-            Block("Path", crops, DoorCell.x - 1f, DoorCell.x + 1f, 8.3f, 11f, new Color(0.93f, 0.85f, 0.62f));
-            foreach (var (gy0, gy1, row) in new[] { (8.5f, 9.1f, 0), (9.6f, 10.2f, 1) })
-            {
-                foreach (var (gx0, gx1) in new[] { (0.2f, 1.8f), (4.3f, 6.5f), (7.0f, 9.2f) })
-                {
-                    Block($"Soil{row}_{gx0}", crops, gx0, gx1, gy0, gy1, new Color(0.62f, 0.45f, 0.30f), BedHeight);
-                    if (row != 0) continue;
-                    var sprout = NewRect($"Sprout{gx0}", crops);
-                    Place(sprout, Center, Center, IsoProjection.CellToLocal((gx0 + gx1) / 2f, (gy0 + gy1) / 2f), new Vector2(34, 34));
-                    AddImage(sprout, knob, new Color(0.35f, 0.70f, 0.38f), raycast: false).type = Image.Type.Simple;
-                }
-            }
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            var bounds = sprite.bounds.size;
+            go.transform.localScale = new Vector3(size.x / bounds.x, size.y / bounds.y, 1f);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.color = color;
+            renderer.sortingOrder = order;
+            return renderer;
+        }
+
+        private static TextMesh NewWorldText(string name, Transform parent, Font font, TextAnchor anchor, float characterSize, Color color, Vector3 position, int order)
+        {
+            var go = new GameObject(name, typeof(TextMesh));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            var mesh = go.GetComponent<TextMesh>();
+            mesh.font = font;
+            mesh.fontSize = 64;
+            mesh.characterSize = characterSize;
+            mesh.anchor = anchor;
+            mesh.alignment = TextAlignment.Center;
+            mesh.color = color;
+            var meshRenderer = go.GetComponent<MeshRenderer>();
+            meshRenderer.sharedMaterial = font.material;
+            meshRenderer.sortingOrder = order;
+            return mesh;
+        }
+
+        // Người (spec 5.6): gốc ở chân; Shadow cố định, Figure (thân + đầu) nhún và nghiêng quanh chân khi đi. `size` = bề rộng (đơn vị thế giới).
+        private static Transform BuildPerson(string name, Transform parent, float size, Sprite sprite, Sprite knob)
+        {
+            var root = new GameObject(name, typeof(SortingGroup)).transform;
+            root.SetParent(parent, false);
+            Piece(root, "Shadow", knob, new Color(0f, 0f, 0f, 0.25f), new Vector3(0f, 0.02f), new Vector2(size, size / 3f), 0);
+            var figure = new GameObject("Figure").transform;
+            figure.SetParent(root, false);
+            Piece(figure, "Body", sprite, Color.white, new Vector3(0f, size * 0.55f), new Vector2(size * 0.8f, size), 1);
+            Piece(figure, "Head", knob, PersonSkin, new Vector3(0f, size * 1.35f), new Vector2(size * 0.75f, size * 0.75f), 2);
+            return root;
+        }
+
+        // Bóng trạng thái trên đầu khách: "..." khi chờ món, đồng xu khi chờ trả tiền; RestaurantView bật đúng một trong hai.
+        private static void BuildStatusBubble(Transform customer, Font font, Sprite sprite, Sprite knob)
+        {
+            var bubble = Piece(customer, "StatusBubble_PH_64x44", sprite, new Color(1f, 1f, 1f, 0.95f), new Vector3(0f, 0.95f), new Vector2(0.5f, 0.34f), 5).transform;
+            // Chữ/xu là con của bóng nên co theo bóng: đặt kích thước thật bằng cách bù lại tỉ lệ.
+            var dots = NewWorldText("FoodDots", bubble, font, TextAnchor.MiddleCenter, 0.02f, DarkText, Vector3.zero, 6);
+            dots.text = "...";
+            dots.fontStyle = FontStyle.Bold;
+            dots.transform.localScale = new Vector3(1f / bubble.localScale.x, 1f / bubble.localScale.y, 1f);
+            dots.gameObject.SetActive(false);
+            var coin = Piece(bubble, "PayCoin", knob, Gold, Vector3.zero, new Vector2(0.2f, 0.2f), 6);
+            coin.transform.localScale = new Vector3(0.2f / knob.bounds.size.x / bubble.localScale.x, 0.2f / knob.bounds.size.y / bubble.localScale.y, 1f);
+            coin.gameObject.SetActive(false);
+            bubble.gameObject.SetActive(false);
         }
 
         // Ô hẹp: chữ co lại thay vì tràn ra ngoài ô.
@@ -919,7 +890,8 @@ namespace BunDauPeo.EditorTools
             var today = PopupLine(box, font, "TodayText", "", 30, SoftText, -335, 1100, 44);
             var incident = PopupLine(box, font, "IncidentText", "", 38, DarkText, -405, 1100, 56);
             var breakdown = PopupLine(box, font, "BreakdownText", "", 32, SoftText, -465, 1100, 44);
-            var factor = PopupLine(box, font, "FactorText", "", 38, DarkText, -540, 1100, 56);
+            var decor = PopupLine(box, font, "DecorText", "", 38, DarkText, -540, 1100, 56);
+            var factor = PopupLine(box, font, "FactorText", "", 38, DarkText, -610, 1100, 56);
             var close = BackButton(box, font, sprite);
             root.gameObject.SetActive(false);
 
@@ -934,22 +906,11 @@ namespace BunDauPeo.EditorTools
             SetRefs(so.FindProperty("_dayLabels"), labels);
             so.FindProperty("_todayText").objectReferenceValue = today;
             so.FindProperty("_incidentText").objectReferenceValue = incident;
+            so.FindProperty("_decorText").objectReferenceValue = decor;
             so.FindProperty("_breakdownText").objectReferenceValue = breakdown;
             so.FindProperty("_factorText").objectReferenceValue = factor;
             so.ApplyModifiedPropertiesWithoutUndo();
             return popup;
-        }
-
-        private static RectTransform[] Spots(string prefix, RectTransform parent, Vector2[] cells)
-        {
-            var spots = new RectTransform[cells.Length];
-            for (var i = 0; i < cells.Length; i++)
-            {
-                spots[i] = NewRect($"{prefix}Spot{i}", parent);
-                Place(spots[i], Center, Center, IsoProjection.CellToLocal(cells[i].x, cells[i].y), Vector2.zero);
-            }
-
-            return spots;
         }
 
         private static void SetRefs(SerializedProperty array, Object[] values)

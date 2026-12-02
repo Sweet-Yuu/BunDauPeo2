@@ -247,7 +247,7 @@ namespace BunDauPeo.Tests
 
                 var layers = new[]
                 {
-                    new[] { "WorldScroll", "LobbyHud" },
+                    new[] { "WorldDrag", "FloatLayer", "LobbyHud" },
                     new[] { "StaffPanelRoot", "UpgradePanelRoot", "QualityPopupRoot" },
                     new[] { CharactersPanel, StagesPanel, StageMapPanel, GachaPanel },
                     new[] { ResourceBar },
@@ -261,18 +261,25 @@ namespace BunDauPeo.Tests
                 Assert.Less(Index(ResourceBar), Index("ComingSoonToast"), "the toast draws over the resource bar");
             });
 
+        // Vị trí "!" của ba vai trên màn (toạ độ Canvas thật: cao 1080, rộng 1080 × tỉ lệ, gốc dưới-trái), tính từ camera trong scene và bố cục mặc định.
+        // RestaurantView đặt nút ở trạm đầu tiên cộng 0,9 đơn vị lên (kích thước 90).
+        private static Vector2[] StationBubbleCenters(Scene scene, float aspect)
+        {
+            var camera = RestaurantSceneTests.All<Camera>(scene).Single();
+            var spots = new BunDauPeo.Restaurant.RestaurantSpots();
+            spots.Rebuild(RestaurantWorldSceneTests.DefaultLayout());
+            var pixelsPerUnit = 540f / camera.orthographicSize;
+            Vector2 ToCanvas(Vector2 world) => new(1080f * aspect / 2f + (world.x - camera.transform.position.x) * pixelsPerUnit,
+                540f + (world.y + 0.9f - camera.transform.position.y) * pixelsPerUnit);
+            return new[] { ToCanvas(spots.Cook(0)), ToCanvas(spots.Server(0)), ToCanvas(spots.Cashier(0)) };
+        }
+
         [Test]
         public void Stations_AboveBar() =>
             WithLobby(scene =>
             {
-                var view = new SerializedObject(RestaurantSceneTests.All<RestaurantView>(scene).Single());
-                foreach (var field in new[] { "_cookSpots", "_serverSpots", "_cashierSpots" })
-                {
-                    // RestaurantView đặt bong bóng ở điểm đầu tiên cộng 120 px lên (kích thước 90).
-                    var spot = (RectTransform)view.FindProperty(field).GetArrayElementAtIndex(0).objectReferenceValue;
-                    var bubble = RestaurantSceneTests.InReferenceCanvas(spot).center + new Vector2(0, 120) - new Vector2(45, 45);
-                    Assert.Greater(bubble.y, HubNav.BarHeight, $"{field} bubble bottom {bubble.y} reaches the bar strip");
-                }
+                foreach (var centre in StationBubbleCenters(scene, 16f / 9f))
+                    Assert.Greater(centre.y - 45f, HubNav.BarHeight, $"bubble bottom {centre.y - 45f} reaches the bar strip");
             });
 
         // Tỉ lệ màn thật. Canvas khớp chiều cao nên rộng = 1080 × tỉ lệ; World ở giữa nên lệch (1920 − rộng) / 2 so với màn, HUD neo trái đứng yên, HUD neo phải lệch cả (1920 − rộng).
@@ -283,45 +290,37 @@ namespace BunDauPeo.Tests
         public void IncidentBubbles_ClearOfHudButtons_AtEveryAspect() =>
             WithLobby(scene =>
             {
-                var view = new SerializedObject(RestaurantSceneTests.All<RestaurantView>(scene).Single());
                 var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true)).ToArray();
                 foreach (var (aspectName, aspect) in Aspects)
                 {
                     var shift = 1920f - 1080f * aspect;
-                    foreach (var field in new[] { "_cookSpots", "_serverSpots", "_cashierSpots" })
+                    foreach (var centre in StationBubbleCenters(scene, aspect))
                     {
-                        var spot = (RectTransform)view.FindProperty(field).GetArrayElementAtIndex(0).objectReferenceValue;
-                        var centre = RestaurantSceneTests.InReferenceCanvas(spot).center + new Vector2(0, 120);
-                        var bubble = new Rect(centre.x - shift / 2f - 45f, centre.y - 45f, 90f, 90f);
+                        var bubble = new Rect(centre.x - 45f, centre.y - 45f, 90f, 90f);
                         foreach (var button in buttons)
                         {
                             var rect = RestaurantSceneTests.InReferenceCanvas((RectTransform)button.transform);
                             // Nút nằm nửa phải của canvas tham chiếu thì neo phải.
                             if (rect.center.x > 960f) rect.x -= shift;
-                            Assert.IsFalse(bubble.Overlaps(rect), $"{aspectName}: {field} '!' {bubble} is under {button.name} {rect}");
+                            Assert.IsFalse(bubble.Overlaps(rect), $"{aspectName}: '!' {bubble} is under {button.name} {rect}");
                         }
                     }
                 }
             });
 
-        // Mép phải phòng (sàn và tường sau) không chạm thanh quán đang mở. 4:3 bỏ qua: phòng lệch phải để nhường chỗ "!" nên mở thanh thì chạm tường, người chơi kéo quán được (user chốt 2026-11-11).
+        // Mép phải của sàn và cột thanh quán đang mở. 4:3 bỏ qua như trước (người chơi kéo camera được).
         [Test]
         public void Room_ClearOfOpenRestaurantBar_AtWideAspects() =>
             WithLobby(scene =>
             {
-                var roomNode = Named(scene, "Room");
-                var origin = RestaurantSceneTests.InReferenceCanvas(roomNode).position;
-                var right = new[] { "Floor", "WallBack" }.Max(name =>
-                {
-                    var corners = new Vector3[4];
-                    Named(scene, name).GetWorldCorners(corners);
-                    return corners.Max(c => origin.x + roomNode.InverseTransformPoint(c).x);
-                });
+                var camera = RestaurantSceneTests.All<Camera>(scene).Single();
                 var column = RestaurantSceneTests.InReferenceCanvas(Named(scene, "RestaurantBar_PH_180x460"));
+                var pixelsPerUnit = 540f / camera.orthographicSize;
                 foreach (var (aspectName, aspect) in Aspects.Where(a => a.Aspect >= 1.6f))
                 {
                     var shift = 1920f - 1080f * aspect;
-                    Assert.Less(right - shift / 2f, column.xMin - shift, $"{aspectName}: room edge {right - shift / 2f} runs under the open restaurant bar {column.xMin - shift}");
+                    var floorRight = 1080f * aspect / 2f + (BunDauPeo.Restaurant.GridMath.FloorBounds.xMax - camera.transform.position.x) * pixelsPerUnit;
+                    Assert.Less(floorRight, column.xMin - shift, $"{aspectName}: floor edge {floorRight} runs under the open restaurant bar {column.xMin - shift}");
                 }
             });
 
@@ -702,48 +701,35 @@ namespace BunDauPeo.Tests
                     new SerializedObject(RestaurantSceneTests.All<UpgradeTestPanel>(scene).Single()).FindProperty("_openButton").objectReferenceValue);
             });
 
-        // Spec 5.2 + Review Focus 3: khung kéo 2800×1400 kẹp mép, không zoom; rộng hơn màn 20:9 (2400 đơn vị) nên vẫn kéo ngang được.
+        // Spec Nội thất 5.2: lớp WorldDrag nhận kéo dời camera (kẹp trong hộp quanh sàn), "!" là con của nó; chữ bay nằm ở FloatLayer.
         [Test]
-        public void WorldScroll_ClampedNoZoom_WiderThan20by9() =>
+        public void WorldDrag_PansCamera_AndHoldsIncidentBubble() =>
             WithLobby(scene =>
             {
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
-                var root = Named(scene, "WorldScroll");
+                var root = Named(scene, "WorldDrag");
                 Assert.AreSame(canvas, root.parent);
-                Assert.AreEqual(0, root.GetSiblingIndex(), "WorldScroll is the first (bottom) layer");
-                Assert.AreEqual(new Rect(0, 0, 1920, 1080), RestaurantSceneTests.InReferenceCanvas(root), "WorldScroll fills the canvas");
+                Assert.AreEqual(0, root.GetSiblingIndex(), "WorldDrag is the first (bottom) layer");
+                Assert.AreEqual(new Rect(0, 0, 1920, 1080), RestaurantSceneTests.InReferenceCanvas(root), "WorldDrag fills the canvas");
                 var image = root.GetComponent<Image>();
-                Assert.IsTrue(image.raycastTarget, "the transparent image catches swipes");
-                Assert.AreEqual(0f, image.color.a, "WorldScroll is invisible");
-                Assert.IsFalse(root.GetComponent<CanvasRenderer>().cullTransparentMesh, "a culled transparent mesh gets no raycast, so no swipe");
+                Assert.IsTrue(image.raycastTarget, "the transparent image catches drags");
+                Assert.AreEqual(0f, image.color.a, "WorldDrag is invisible");
+                Assert.IsFalse(root.GetComponent<CanvasRenderer>().cullTransparentMesh, "a culled transparent mesh gets no raycast, so no drag");
+                Assert.IsNotNull(root.GetComponent<RestaurantCamera>());
+                Assert.IsNull(RestaurantSceneTests.All<ScrollRect>(scene).FirstOrDefault(s => s.name == "WorldScroll"), "the old ScrollRect is gone");
+                Assert.IsTrue(Named(scene, "IncidentBubble").IsChildOf(root), "a drag that starts on '!' reaches WorldDrag");
 
-                var scroll = root.GetComponent<ScrollRect>();
-                Assert.IsTrue(scroll.horizontal && scroll.vertical);
-                Assert.AreEqual(ScrollRect.MovementType.Clamped, scroll.movementType);
-                Assert.IsTrue(scroll.inertia);
-                Assert.AreEqual(0f, scroll.scrollSensitivity, "no zoom/wheel");
-                Assert.AreSame(root, scroll.viewport);
-                var world = scroll.content;
-                Assert.AreEqual("World_PH_2800x1400", world.name);
-                Assert.AreSame(root, world.parent);
-                Assert.AreEqual(new Vector2(2800, 1400), world.sizeDelta);
-                Assert.GreaterOrEqual(world.sizeDelta.x, 2400 + 200, "pans sideways on 20:9");
-                Assert.GreaterOrEqual(world.sizeDelta.y, 1080 + 200, "pans up/down");
-                Assert.AreEqual(new Vector2(0.5f, 0.5f), world.pivot);
-                Assert.AreEqual(Vector2.zero, world.anchoredPosition, "the lobby opens centred");
-
-                foreach (var name in new[] { "Background", "Garden", "Room" })
-                    Assert.IsTrue(Named(scene, name).IsChildOf(world), name + " lives in the world");
+                var layer = Named(scene, "FloatLayer");
                 var floats = RestaurantSceneTests.All<RectTransform>(scene).Where(r => r.name.StartsWith("FloatText")).ToArray();
                 Assert.AreEqual(8, floats.Length);
-                foreach (var f in floats) Assert.IsTrue(f.IsChildOf(world), f.name + " floats inside the world");
+                foreach (var f in floats) Assert.IsTrue(f.IsChildOf(layer), f.name + " floats in FloatLayer");
                 var origin = (RectTransform)new SerializedObject(RestaurantSceneTests.All<RestaurantHud>(scene).Single()).FindProperty("_floatOrigin").objectReferenceValue;
-                Assert.IsTrue(origin.IsChildOf(world), "_floatOrigin");
+                Assert.IsTrue(origin.IsChildOf(layer), "_floatOrigin");
+                Assert.IsNotNull(origin.GetComponent<WorldAnchor>(), "_floatOrigin follows the counter");
 
-                // Chỉ "!" của sự cố được nhận bấm trong thế giới; trang trí không chặn vuốt hay bấm.
-                foreach (var graphic in world.GetComponentsInChildren<Graphic>(true).Where(g => g.raycastTarget))
+                // Chỉ "!" nhận bấm trong WorldDrag; trang trí thế giới là SpriteRenderer nên không chặn gì.
+                foreach (var graphic in root.GetComponentsInChildren<Graphic>(true).Where(g => g.raycastTarget && g.gameObject != root.gameObject))
                     Assert.IsTrue(graphic.GetComponentInParent<Button>(true)?.name == "IncidentBubble", $"{Path(graphic.transform)} raycasts");
-                Assert.AreEqual(8 + 10, Named(scene, "Garden").Cast<Transform>().Count(t => t.name.StartsWith("Plant")), "Garden: 8 old plants + 10 outside the screen");
             });
 
         // --- Thời tiết (spec Thời tiết 5): thẻ và lớp phủ chỉ hiện khi mưa.
