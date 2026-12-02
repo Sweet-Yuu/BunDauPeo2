@@ -12,6 +12,8 @@ namespace BunDauPeo.EditorTools
         // shortcut: 12 thẻ cố định (4 cột × 3 hàng), đủ cho 6 nhân vật hiện có; nhiều hơn thì thêm cuộn.
         private const int CardCount = 12;
         private const int Columns = 4;
+        // Nội dung dựng tới y = 900 (dòng Tốc độ ở chi tiết), nên khung cao 900 là vừa; màn dài (cao tham chiếu 900) trừ thanh dưới còn 780 thì co 0,87.
+        private const float FrameHeight = 900;
 
         private static readonly Color Background = new(0.10f, 0.11f, 0.15f);
         private static readonly Color Panel = new(0.18f, 0.20f, 0.27f);
@@ -26,6 +28,22 @@ namespace BunDauPeo.EditorTools
         private static readonly Vector2 Center = new(0.5f, 0.5f);
         private static readonly Vector2 BottomCenter = new(0.5f, 0);
 
+        // Khung nội dung 1920 × height nằm trên thanh dưới; FitWidthScale co theo cả bề ngang lẫn chiều cao và canh giữa nên nội dung không dồn trái, không chui xuống thanh.
+        internal static RectTransform FitFrame(RectTransform parent, string name, float height)
+        {
+            var outer = GachaSceneBuilder.NewRect(name + "Outer", parent);
+            GachaSceneBuilder.Stretch(outer);
+            outer.offsetMin = new Vector2(0, HubNav.BarHeight);
+            var frame = GachaSceneBuilder.NewRect(name, outer);
+            frame.anchorMin = frame.anchorMax = frame.pivot = TopLeft;
+            frame.anchoredPosition = Vector2.zero;
+            frame.sizeDelta = new Vector2(HudScale.DesignWidth, height);
+            var fit = outer.gameObject.AddComponent<FitWidthScale>();
+            fit.Content = frame;
+            fit.DesignHeight = height;
+            return frame;
+        }
+
         // Panel Nhân vật của Lobby (spec UI hub 5.4): kín màn, nền đặc chặn bấm, lúc đầu tắt. Lưới và panel chi tiết đã nằm trên vạch 120 px.
         public static RectTransform BuildPanel(RectTransform canvas, Sprite sprite, Font font)
         {
@@ -33,9 +51,10 @@ namespace BunDauPeo.EditorTools
             GachaSceneBuilder.Stretch(root);
             GachaSceneBuilder.AddImage(root, sprite, Background, raycast: true);
 
-            var title = GachaSceneBuilder.NewLabel("TitleText", root, font, "characters.title", 56, TextAnchor.MiddleLeft, Color.white);
+            var list = FitFrame(root, "CharactersListFrame", FrameHeight);
+            var title = GachaSceneBuilder.NewLabel("TitleText", list, font, "characters.title", 56, TextAnchor.MiddleLeft, Color.white);
             GachaSceneBuilder.Place(title.rectTransform, TopLeft, TopLeft, new Vector2(40, -30), new Vector2(800, 80));
-            NewLevelBar("PlayerLevelBar_PH_420x80", root, sprite, font, 480);
+            NewLevelBar("PlayerLevelBar_PH_420x80", list, sprite, font, 480);
 
             // Lưới thẻ.
             var cards = new CharacterCardView[CardCount];
@@ -43,7 +62,7 @@ namespace BunDauPeo.EditorTools
             for (var i = 0; i < CardCount; i++)
             {
                 var position = new Vector2(40 + (i % Columns) * (cardW + gap), -140 - (i / Columns) * (cardH + 20));
-                cards[i] = NewCard(i, root, sprite, font, position, new Vector2(cardW, cardH));
+                cards[i] = NewCard(i, list, sprite, font, position, new Vector2(cardW, cardH));
             }
 
             // Panel chi tiết phủ lên danh sách.
@@ -51,37 +70,38 @@ namespace BunDauPeo.EditorTools
             GachaSceneBuilder.Stretch(detail);
             GachaSceneBuilder.AddImage(detail, sprite, Background, raycast: true);
 
-            var back = Labeled(GachaSceneBuilder.NewButton("CharBackBtn_PH_260x90", detail, sprite, font, "", TabColor, TopLeft, new Vector2(40, -30), new Vector2(260, 90)),
+            var df = FitFrame(detail, "CharactersDetailFrame", FrameHeight);
+            var back = Labeled(GachaSceneBuilder.NewButton("CharBackBtn_PH_260x90", df, sprite, font, "", TabColor, TopLeft, new Vector2(40, -30), new Vector2(260, 90)),
                 "characters.back");
-            var detailTitle = GachaSceneBuilder.NewLabel("DetailTitleText", detail, font, "characters.detail_title", 52, TextAnchor.MiddleLeft, Color.white);
+            var detailTitle = GachaSceneBuilder.NewLabel("DetailTitleText", df, font, "characters.detail_title", 52, TextAnchor.MiddleLeft, Color.white);
             GachaSceneBuilder.Place(detailTitle.rectTransform, TopLeft, TopLeft, new Vector2(340, -30), new Vector2(600, 90));
-            NewLevelBar("PlayerLevelBar_PH_420x80", detail, sprite, font, 960);
+            NewLevelBar("PlayerLevelBar_PH_420x80", df, sprite, font, 960);
 
             // Trái: ảnh nhân vật (hình tạm), tên, độ hiếm, sao, cấp và chỉ số hiện tại.
-            var portrait = GachaSceneBuilder.NewRect("DetailPortrait_PH_640x440", detail);
+            var portrait = GachaSceneBuilder.NewRect("DetailPortrait_PH_640x440", df);
             GachaSceneBuilder.Place(portrait, TopLeft, TopLeft, new Vector2(40, -150), new Vector2(640, 440));
             GachaSceneBuilder.AddImage(portrait, sprite, Panel, raycast: false);
-            var prev = Labeled(GachaSceneBuilder.NewButton("CharPrevBtn_PH_90x140", detail, sprite, font, "", TabColor, TopLeft, new Vector2(50, -290), new Vector2(90, 140)),
+            var prev = Labeled(GachaSceneBuilder.NewButton("CharPrevBtn_PH_90x140", df, sprite, font, "", TabColor, TopLeft, new Vector2(50, -290), new Vector2(90, 140)),
                 "characters.prev");
-            var next = Labeled(GachaSceneBuilder.NewButton("CharNextBtn_PH_90x140", detail, sprite, font, "", TabColor, TopLeft, new Vector2(580, -290), new Vector2(90, 140)),
+            var next = Labeled(GachaSceneBuilder.NewButton("CharNextBtn_PH_90x140", df, sprite, font, "", TabColor, TopLeft, new Vector2(580, -290), new Vector2(90, 140)),
                 "characters.next");
-            var name = Line("NameText", detail, font, 52, TextAnchor.MiddleLeft, Color.white, 40, -610, 440, 70);
-            var rarity = Line("RarityText", detail, font, 38, TextAnchor.MiddleLeft, Gold, 40, -610, 200, 70);
+            var name = Line("NameText", df, font, 52, TextAnchor.MiddleLeft, Color.white, 40, -610, 440, 70);
+            var rarity = Line("RarityText", df, font, 38, TextAnchor.MiddleLeft, Gold, 40, -610, 200, 70);
             rarity.rectTransform.anchoredPosition = new Vector2(500, -610);
-            var stars = Line("StarsText", detail, font, 44, TextAnchor.MiddleLeft, Gold, 40, -685, 640, 60);
-            var levelLine = Line("LevelLineText", detail, font, 38, TextAnchor.MiddleLeft, Color.white, 40, -750, 300, 50);
-            var hp = Line("HpText", detail, font, 34, TextAnchor.MiddleLeft, Color.white, 340, -750, 340, 50);
-            var attack = Line("AttackText", detail, font, 34, TextAnchor.MiddleLeft, Color.white, 40, -800, 300, 50);
-            var defense = Line("DefenseText", detail, font, 34, TextAnchor.MiddleLeft, Color.white, 340, -800, 340, 50);
-            var speed = Line("SpeedText", detail, font, 34, TextAnchor.MiddleLeft, Color.white, 40, -850, 300, 50);
+            var stars = Line("StarsText", df, font, 44, TextAnchor.MiddleLeft, Gold, 40, -685, 640, 60);
+            var levelLine = Line("LevelLineText", df, font, 38, TextAnchor.MiddleLeft, Color.white, 40, -750, 300, 50);
+            var hp = Line("HpText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 340, -750, 340, 50);
+            var attack = Line("AttackText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 40, -800, 300, 50);
+            var defense = Line("DefenseText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 340, -800, 340, 50);
+            var speed = Line("SpeedText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 40, -850, 300, 50);
 
             // Phải: hai tab và nội dung của tab.
-            var levelTab = Labeled(GachaSceneBuilder.NewButton("LevelTabBtn_PH_320x90", detail, sprite, font, "", ButtonColor, TopLeft, new Vector2(760, -150), new Vector2(320, 90)),
+            var levelTab = Labeled(GachaSceneBuilder.NewButton("LevelTabBtn_PH_320x90", df, sprite, font, "", ButtonColor, TopLeft, new Vector2(760, -150), new Vector2(320, 90)),
                 "characters.tab_level");
-            var starTab = Labeled(GachaSceneBuilder.NewButton("StarTabBtn_PH_320x90", detail, sprite, font, "", TabColor, TopLeft, new Vector2(1100, -150), new Vector2(320, 90)),
+            var starTab = Labeled(GachaSceneBuilder.NewButton("StarTabBtn_PH_320x90", df, sprite, font, "", TabColor, TopLeft, new Vector2(1100, -150), new Vector2(320, 90)),
                 "characters.tab_star");
 
-            var levelGroup = GachaSceneBuilder.NewRect("LevelGroup", detail);
+            var levelGroup = GachaSceneBuilder.NewRect("LevelGroup", df);
             GachaSceneBuilder.Place(levelGroup, TopLeft, TopLeft, new Vector2(760, -270), new Vector2(1120, 560));
             var levelChange = Line("LevelChangeText", levelGroup, font, 44, TextAnchor.MiddleLeft, Color.white, 0, 0, 1120, 70);
             var levelPreview = Line("LevelPreviewText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -80, 1120, 70);
@@ -91,14 +111,14 @@ namespace BunDauPeo.EditorTools
             var levelUp = GachaSceneBuilder.NewButton("LevelUpBtn_PH_760x110", levelGroup, sprite, font, "", ButtonColor, TopLeft, new Vector2(0, -420), new Vector2(760, 110));
             var levelUpLabel = levelUp.GetComponentInChildren<Text>();
 
-            var starGroup = GachaSceneBuilder.NewRect("StarGroup", detail);
+            var starGroup = GachaSceneBuilder.NewRect("StarGroup", df);
             GachaSceneBuilder.Place(starGroup, TopLeft, TopLeft, new Vector2(760, -270), new Vector2(1120, 560));
             var starPreview = Line("StarPreviewText", starGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, 0, 1120, 70);
             var fragments = Line("FragmentsText", starGroup, font, 40, TextAnchor.MiddleLeft, Gold, 0, -90, 1120, 60);
             var starUp = GachaSceneBuilder.NewButton("StarUpButton", starGroup, sprite, font, "", ButtonColor, TopLeft, new Vector2(0, -190), new Vector2(760, 110));
             var starUpLabel = starUp.GetComponentInChildren<Text>();
 
-            var status = Line("StarUpStatus", detail, font, 36, TextAnchor.MiddleLeft, Gold, 760, -790, 1120, 80);
+            var status = Line("StarUpStatus", df, font, 36, TextAnchor.MiddleLeft, Gold, 760, -790, 1120, 80);
 
             var viewObject = GachaSceneBuilder.NewRect("CharactersView", root);
             var view = viewObject.gameObject.AddComponent<CharactersView>();

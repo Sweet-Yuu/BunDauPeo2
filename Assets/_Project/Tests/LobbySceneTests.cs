@@ -150,7 +150,7 @@ namespace BunDauPeo.Tests
             {
                 const string reset = "MenuResetBtn_PH_700x100", delete = "MenuDeleteAccountBtn_PH_700x100", dev = "MenuDevBtn_PH_700x100";
                 var menu = Named(scene, MenuPanel);
-                Assert.AreSame(menu, Named(scene, delete).parent, "the button sits in the Menu panel");
+                Assert.AreSame(Named(scene, "MenuFrame"), Named(scene, delete).parent, "the button sits in the Menu frame");
                 var resetRect = RestaurantSceneTests.InReferenceCanvas(Named(scene, reset));
                 var deleteRect = RestaurantSceneTests.InReferenceCanvas(Named(scene, delete));
                 var devRect = RestaurantSceneTests.InReferenceCanvas(Named(scene, dev));

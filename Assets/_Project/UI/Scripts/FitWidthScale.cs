@@ -8,18 +8,23 @@ namespace BunDauPeo.UI
     {
         public const float DesignWidth = 1920f;
         public RectTransform Content;
+        // Chiều cao khung nội dung; > 0 thì co thêm theo chiều cao để khung không chui xuống dưới (màn dài đã phóng HUD hạ chiều cao tham chiếu xuống 900).
+        public float DesignHeight;
         public static float ScaleFor(float parentWidth) => parentWidth <= 0f ? 1f : Mathf.Min(1f, parentWidth / DesignWidth);
         // Độ dời x của khung sau khi co: 0 khi màn hẹp hơn hoặc bằng 16:9, nửa phần dư khi rộng hơn.
-        public static float OffsetFor(float parentWidth) => parentWidth <= 0f ? 0f : (parentWidth - DesignWidth * ScaleFor(parentWidth)) / 2f;
+        public static float OffsetFor(float parentWidth) => OffsetFor(parentWidth, ScaleFor(parentWidth));
+        public static float OffsetFor(float parentWidth, float scale) => parentWidth <= 0f ? 0f : (parentWidth - DesignWidth * scale) / 2f;
+        public static float ScaleFor(float parentWidth, float parentHeight, float designHeight) =>
+            designHeight <= 0f || parentHeight <= 0f ? ScaleFor(parentWidth) : Mathf.Min(ScaleFor(parentWidth), parentHeight / designHeight);
         private void OnEnable() => Apply();
         private void OnRectTransformDimensionsChange() => Apply();
         private void Apply()
         {
             if (Content == null || transform is not RectTransform self) return;
             var width = self.rect.width;
-            var scale = ScaleFor(width);
+            var scale = ScaleFor(width, self.rect.height, DesignHeight);
             Content.localScale = new Vector3(scale, scale, 1f);
-            Content.anchoredPosition = new Vector2(OffsetFor(width), 0f);
+            Content.anchoredPosition = new Vector2(OffsetFor(width, scale), 0f);
         }
     }
 }

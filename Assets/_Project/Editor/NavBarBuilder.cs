@@ -475,20 +475,21 @@ namespace BunDauPeo.EditorTools
             AddImage(panel, null, Background, raycast: true);
             view = panel.gameObject.AddComponent<MenuView>();
 
-            var title = NewLabel("MenuTitle", panel, font, "hub.menu_title", 64, TextAnchor.MiddleCenter, Gold);
+            var frame = CharactersSceneBuilder.FitFrame(panel, "MenuFrame", 900);
+            var title = NewLabel("MenuTitle", frame, font, "hub.menu_title", 64, TextAnchor.MiddleCenter, Gold);
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, TopCenter, TopCenter, new Vector2(0, -40), new Vector2(800, 90));
 
             // Nhãn Ngôn ngữ do MenuView ghi lúc chạy (theo ngôn ngữ hiện tại), nên không gắn LocalizedText.
             // Online đợt 1 (ảnh mô phỏng bản 1): Xoá tài khoản ngay dưới Reset; cả cột dịch lên để Đóng vẫn trên vạch 120 px.
-            var language = NewButton("MenuLanguageBtn_PH_700x100", panel, sprite, font, "", ButtonColor, Center, new Vector2(0, 230), new Vector2(700, 100));
-            var reset = BattleSceneBuilder.LabelButton("MenuResetBtn_PH_700x100", panel, sprite, font, "hub.reset", DangerColor, Center, new Vector2(0, 110), new Vector2(700, 100));
-            var deleteAccount = BattleSceneBuilder.LabelButton("MenuDeleteAccountBtn_PH_700x100", panel, sprite, font, "menu.delete_account", GreyButton, Center, new Vector2(0, -10), new Vector2(700, 100));
+            var language = NewButton("MenuLanguageBtn_PH_700x100", frame, sprite, font, "", ButtonColor, Center, new Vector2(0, 230), new Vector2(700, 100));
+            var reset = BattleSceneBuilder.LabelButton("MenuResetBtn_PH_700x100", frame, sprite, font, "hub.reset", DangerColor, Center, new Vector2(0, 110), new Vector2(700, 100));
+            var deleteAccount = BattleSceneBuilder.LabelButton("MenuDeleteAccountBtn_PH_700x100", frame, sprite, font, "menu.delete_account", GreyButton, Center, new Vector2(0, -10), new Vector2(700, 100));
             deleteAccount.GetComponentInChildren<Text>().color = DeleteText;
-            var dev = BattleSceneBuilder.LabelButton("MenuDevBtn_PH_700x100", panel, sprite, font, "hub.dev", GreyButton, Center, new Vector2(0, -130), new Vector2(700, 100));
-            var status = NewText("MenuStatus", panel, font, "", 36, TextAnchor.MiddleCenter, Warning);
+            var dev = BattleSceneBuilder.LabelButton("MenuDevBtn_PH_700x100", frame, sprite, font, "hub.dev", GreyButton, Center, new Vector2(0, -130), new Vector2(700, 100));
+            var status = NewText("MenuStatus", frame, font, "", 36, TextAnchor.MiddleCenter, Warning);
             Place(status.rectTransform, Center, Center, new Vector2(0, -220), new Vector2(1000, 60));
-            var close = BattleSceneBuilder.LabelButton("MenuCloseBtn_PH_300x90", panel, sprite, font, "common.close", GreyButton, Center, new Vector2(0, -320), new Vector2(300, 90));
+            var close = BattleSceneBuilder.LabelButton("MenuCloseBtn_PH_300x90", frame, sprite, font, "common.close", GreyButton, Center, new Vector2(0, -320), new Vector2(300, 90));
 
             // Hộp xác nhận Reset: nền mờ kín màn che cả thanh (OverBar) và hộp đỏ giữa màn.
             var confirmRoot = NewRect("ResetConfirmRoot", panel);
