@@ -83,19 +83,20 @@ namespace BunDauPeo.UI
         // Cất kho chỉ cho món trang trí.
         public bool CanStore => TryGetSelected(out var piece, out _) && !piece.Def.IsFunctional;
 
+        // Chạm một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn món đó (spec §2): sắp xếp lại bàn/bếp/thu ngân hay cất đồ không cần mua gì.
         public void Tap(Vector2 world)
         {
-            if (!Active) return;
             var layout = _service.Layout();
             var cell = CellAt(world);
             for (var i = layout.Count - 1; i >= 0; i--)
             {
                 if (!Contains(layout[i], cell)) continue;
+                Active = true;
                 Select(layout[i]);
                 return;
             }
 
-            Deselect();
+            if (Active) Deselect();
         }
 
         // true: cú kéo này dời món đang chọn (camera đứng yên). Kéo ngoài món thì false.
@@ -136,8 +137,17 @@ namespace BunDauPeo.UI
             return result;
         }
 
-        public FurnitureResult Rotate() =>
-            TryGetSelected(out _, out var index) ? Keep(_service.Rotate(index)) : null;
+        // Xoay không hợp lệ: món giữ nguyên, ô xem trước đỏ cho tới thao tác kế (spec §3).
+        public FurnitureResult Rotate()
+        {
+            if (!TryGetSelected(out _, out var index)) return null;
+            var result = Keep(_service.Rotate(index));
+            if (result.Status != FurnitureStatus.InvalidPlacement) return result;
+
+            PreviewValid = false;
+            Changed.SafeInvoke();
+            return result;
+        }
 
         // Cất kho: món về kho, thoát chọn (vẫn trong chế độ đặt).
         public FurnitureResult Store()

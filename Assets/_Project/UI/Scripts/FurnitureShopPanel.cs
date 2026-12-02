@@ -32,7 +32,8 @@ namespace BunDauPeo.UI
             var result = Service.Furniture.Buy(def.Id, place);
             Say(FurnitureViewText.Status(result.Status, result.Saved, bought: !place));
             Refresh();
-            if (place && result.Status == FurnitureStatus.Success) CloseAndPlace(def.Id);
+            // Lưu lỗi thì giữ hộp mở để người chơi đọc báo lỗi (L-003).
+            if (place && result.Status == FurnitureStatus.Success && result.Saved) CloseAndPlace(def.Id);
         }
     }
 }

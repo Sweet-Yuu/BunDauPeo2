@@ -18,6 +18,7 @@ namespace BunDauPeo.UI
         }
 
         private bool _draggingPiece;
+        private int _piecePointer;
 
         // Tâm mặc định: giữa sàn hơi lên trên để thấy hai tường, dời 0,4 sang phải để sàn không chạm thanh quán đang mở ở 16:10.
         public static readonly Vector2 Home = new(0.4f, -1.6f);
@@ -49,23 +50,39 @@ namespace BunDauPeo.UI
             MoveTo(Home);
         }
 
-        public IWorldPointer Pointer { get; set; }
+        private IWorldPointer _pointer;
+
+        // Đổi hoặc gỡ con trỏ (hub tắt LobbyHud) thì bỏ cú kéo món đang dở.
+        public IWorldPointer Pointer
+        {
+            get => _pointer;
+            set
+            {
+                if (_pointer != value) _draggingPiece = false;
+                _pointer = value;
+            }
+        }
 
         public Vector2 ScreenToWorld(Vector2 screen) => _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 0f));
 
-        public void OnBeginDrag(PointerEventData eventData) =>
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            if (_draggingPiece) return; // ngón thứ hai không giành cú kéo món đang dở
             _draggingPiece = Pointer != null && Pointer.BeginDrag(ScreenToWorld(eventData.pressPosition));
+            _piecePointer = eventData.pointerId;
+        }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (_draggingPiece) Pointer.Drag(ScreenToWorld(eventData.position));
-            else Pan(eventData.delta);
+            if (!_draggingPiece) Pan(eventData.delta);
+            else if (eventData.pointerId == _piecePointer) Pointer?.Drag(ScreenToWorld(eventData.position));
         }
 
         public void OnEndDrag(PointerEventData eventData)
         {
-            if (_draggingPiece) Pointer.EndDrag(ScreenToWorld(eventData.position));
+            if (!_draggingPiece || eventData.pointerId != _piecePointer) return;
             _draggingPiece = false;
+            Pointer?.EndDrag(ScreenToWorld(eventData.position));
         }
 
         public void OnPointerClick(PointerEventData eventData)

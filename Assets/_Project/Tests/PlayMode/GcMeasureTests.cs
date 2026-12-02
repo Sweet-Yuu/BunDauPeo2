@@ -100,7 +100,7 @@ namespace BunDauPeo.PlayModeTests
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly;
             var targets = new System.Collections.Generic.List<MonoBehaviour>();
             foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                if (mb != null && mb.enabled && mb.GetType().Namespace != null && mb.GetType().Namespace.StartsWith("BunDauPeo") && mb.GetType().GetMethod("Update", flags) != null)
+                if (mb != null && mb.enabled && mb.GetType().Namespace != null && mb.GetType().Namespace.StartsWith("BunDauPeo") && (mb.GetType().GetMethod("Update", flags) != null || mb.GetType().GetMethod("LateUpdate", flags) != null))
                     targets.Add(mb);
             foreach (var mb in targets)
             {

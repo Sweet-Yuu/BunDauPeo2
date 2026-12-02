@@ -51,7 +51,7 @@ namespace BunDauPeo.Restaurant
             int col, int row, int rotation, int ignore = -1)
         {
             var size = Footprint(def, rotation);
-            if (col < 0 || row < 0 || col + size.x > Size || row + size.y > Size) return false;
+            if (col < 0 || row < 0 || col > Size - size.x || row > Size - size.y) return false;
             foreach (var cell in config.DoorLobby)
                 if (cell.x >= col && cell.x < col + size.x && cell.y >= row && cell.y < row + size.y) return false;
 

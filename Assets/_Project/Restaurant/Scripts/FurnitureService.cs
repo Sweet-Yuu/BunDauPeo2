@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BunDauPeo.Core;
+using UnityEngine;
 
 namespace BunDauPeo.Restaurant
 {
@@ -84,15 +85,24 @@ namespace BunDauPeo.Restaurant
             if (place)
             {
                 var layout = Layout();
-                if (FurnitureLayout.TryFirstFreeNear(layout, _config, def, 0, out var cell))
+                if (TryFirstFree(layout, def, out var cell, out var rotation))
                 {
-                    layout.Add(new PlacedFurniture(def, 0, cell.x, cell.y, 0));
+                    layout.Add(new PlacedFurniture(def, 0, cell.x, cell.y, rotation));
                     Commit(layout);
                 }
                 else status = FurnitureStatus.NoRoom;
             }
 
             return Done(status);
+        }
+
+        // Thử hướng gốc rồi xoay 90° trước khi báo hết chỗ (kệ 2×1 có thể vừa khi đứng dọc).
+        private bool TryFirstFree(IReadOnlyList<PlacedFurniture> layout, FurnitureDefinition def, out Vector2Int cell, out int rotation)
+        {
+            rotation = 0;
+            if (FurnitureLayout.TryFirstFreeNear(layout, _config, def, 0, out cell)) return true;
+            rotation = 1;
+            return FurnitureLayout.TryFirstFreeNear(layout, _config, def, 1, out cell);
         }
 
         public FurnitureResult Place(string id)
@@ -105,9 +115,9 @@ namespace BunDauPeo.Restaurant
             foreach (var p in layout)
                 if (p.Def.Id == id) placed++;
             if (OwnedCount(id) - placed <= 0) return Failure(FurnitureStatus.NoneInStorage);
-            if (!FurnitureLayout.TryFirstFreeNear(layout, _config, def, 0, out var cell)) return Failure(FurnitureStatus.NoRoom);
+            if (!TryFirstFree(layout, def, out var cell, out var rotation)) return Failure(FurnitureStatus.NoRoom);
 
-            layout.Add(new PlacedFurniture(def, 0, cell.x, cell.y, 0));
+            layout.Add(new PlacedFurniture(def, 0, cell.x, cell.y, rotation));
             Commit(layout);
             return Done(FurnitureStatus.Success);
         }

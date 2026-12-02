@@ -423,13 +423,15 @@ namespace BunDauPeo.EditorTools
 
             var attendance = so.FindProperty("_attendanceMax");
             var incident = so.FindProperty("_incidentMax");
-            if (attendance.floatValue == 50f && incident.floatValue == 50f)
+            // Chỉ vá 50/50 khi tổng ≠ 100 (asset cũ, decor 20); 50/50/0 là số user đã chỉnh, giữ nguyên.
+            var sumOff = Mathf.Abs(attendance.floatValue + incident.floatValue + so.FindProperty("_decorMax").floatValue - 100f) > 0.0001f;
+            if (attendance.floatValue == 50f && incident.floatValue == 50f && sumOff)
             {
                 attendance.floatValue = 40f;
                 incident.floatValue = 40f;
                 changed = true;
             }
-            else if (Mathf.Abs(attendance.floatValue + incident.floatValue + so.FindProperty("_decorMax").floatValue - 100f) > 0.0001f)
+            else if (sumOff)
             {
                 Debug.LogWarning($"ProjectSetup: {config.name} quality parts do not add up to 100; left as the user set them.");
             }

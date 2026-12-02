@@ -157,7 +157,7 @@ namespace BunDauPeo.EditorTools
             var ok = Labeled(GachaSceneBuilder.NewButton("LevelUpOkBtn_PH_320x100", box, sprite, font, "", ButtonColor, BottomCenter, new Vector2(0, 40), new Vector2(320, 100)),
                 "level.up_ok");
             NavBarBuilder.OverBar(root);
-            root.GetComponent<Canvas>().sortingOrder = 20; // trên WorldScroll và các hộp khác của Lobby (cùng bậc 10)
+            root.GetComponent<Canvas>().sortingOrder = 20; // trên camera thế giới và các hộp khác của Lobby (cùng bậc 10)
             root.gameObject.SetActive(false);
 
             var popup = GachaSceneBuilder.NewRect("LevelUpPopup", canvas).gameObject.AddComponent<LevelUpPopupView>();

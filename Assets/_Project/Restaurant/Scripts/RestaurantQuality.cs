@@ -35,7 +35,8 @@ namespace BunDauPeo.Restaurant
             get
             {
                 var sum = 0.0;
-                foreach (var credit in DayCredits) sum += credit;
+                var today = DayIndex(_clock.LocalNow);
+                for (var i = 0; i < WindowDays; i++) sum += CreditOf(today, i); // không tạo mảng: đọc mỗi khung
                 return _config.AttendanceMax * sum / WindowDays;
             }
         }
@@ -52,7 +53,7 @@ namespace BunDauPeo.Restaurant
             }
         }
 
-        public double Decor => _decor == null ? 0.0 : Math.Clamp(_decor(), 0.0, _config.DecorMax);
+        public double Decor => _decor == null ? 0.0 : Math.Clamp(_decor(), 0.0, Math.Max(0.0, _config.DecorMax));
 
         public double Total => Attendance + IncidentPoints + Decor;
         public double Stars => Total / 20.0;
@@ -66,10 +67,12 @@ namespace BunDauPeo.Restaurant
                 var today = DayIndex(_clock.LocalNow);
                 var credits = new float[WindowDays];
                 for (var i = 0; i < WindowDays; i++)
-                    credits[i] = (float)Math.Min(1.0, SecondsOf(today - 1 - i) / _config.DailyGoalSeconds);
+                    credits[i] = CreditOf(today, i);
                 return credits;
             }
         }
+
+        private float CreditOf(int today, int daysAgo) => (float)Math.Min(1.0, SecondsOf(today - 1 - daysAgo) / _config.DailyGoalSeconds);
 
         public double TodaySeconds => SecondsOf(DayIndex(_clock.LocalNow));
 

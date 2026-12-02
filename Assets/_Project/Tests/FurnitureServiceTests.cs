@@ -374,5 +374,25 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(5, tables.Count);
             Assert.IsTrue(tables.Exists(t => t.Index == 4 && (t.Col, t.Row) == (3, 7)));
         }
+    
+
+        // Review S4: handler Changed ném lỗi không được làm Mua/Đặt hỏng (SafeInvoke), và tiền/save vẫn đúng.
+        [Test]
+        public void Buy_WithThrowingChangedHandler_StillSucceeds()
+        {
+            var f = Make();
+            f.Service.Changed += () => throw new InvalidOperationException("boom");
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            try
+            {
+                var result = f.Service.Buy("plant", place: true);
+                Assert.AreEqual(FurnitureStatus.Success, result.Status);
+                Assert.AreEqual(1, f.Service.OwnedCount("plant"));
+            }
+            finally
+            {
+                UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
+            }
+        }
     }
 }

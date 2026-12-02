@@ -87,5 +87,19 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(_root.activeSelf);
             Assert.IsFalse(_panel.IsOpen);
         }
+    
+
+        [Test]
+        public void Place_WhenSaveFails_KeepsBoxOpenWithMessage()
+        {
+            _rig.Furniture.Buy("plant", place: false);
+            _open.onClick.Invoke();
+            _rig.PersistOk = false;
+
+            _panel.PlaceFromStorage(0);
+
+            Assert.IsTrue(_panel.IsOpen);
+            Assert.IsFalse(string.IsNullOrEmpty(_rig.Root.transform.Find("Message").GetComponent<Text>().text));
+        }
     }
 }

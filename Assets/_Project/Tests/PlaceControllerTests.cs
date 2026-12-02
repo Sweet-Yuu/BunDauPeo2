@@ -48,12 +48,145 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(_mode.Active, "still in place mode");
         }
 
+        // Spec §2: chạm một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn nó.
         [Test]
-        public void Tap_WhenNotActive_DoesNothing()
+        public void Tap_WhenNotActive_EntersPlaceMode_AndSelectsPiece()
         {
             _rig.Furniture.Buy("plant", place: true);
             _mode.Tap(FurnitureUiRig.CenterOf(_rig.Find("plant")));
-            Assert.IsFalse(_mode.HasSelection);
+            Assert.IsTrue(_mode.Active);
+            Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
+            Assert.AreEqual("plant", selected.Def.Id);
+        }
+
+        [Test]
+        public void Tap_WhenNotActive_OnEmptyFloor_StaysOut()
+        {
+            var free = _rig.FreeCell();
+            _mode.Tap(FurnitureUiRig.CenterOfCell(free.x, free.y));
+            Assert.IsFalse(_mode.Active);
+        }
+
+        // Quyết định "Cả sàn": không cần mua gì (hay hết Coin) vẫn dời được bếp.
+        [Test]
+        public void Kitchen_CanBeMoved_WithNothingBought_AndNoCoin()
+        {
+            _rig.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, _rig.Wallet.Get(CurrencyType.Coin)));
+            var kitchen = _rig.Find("kitchen");
+
+            _mode.Tap(FurnitureUiRig.CenterOf(kitchen));
+
+            Assert.IsTrue(_mode.Active, "tapping the kitchen enters place mode with nothing bought");
+            Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
+            Assert.AreEqual("kitchen", selected.Def.Id);
+            Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(kitchen)), "and it can be dragged");
+            _mode.EndDrag(FurnitureUiRig.CenterOf(kitchen));
+            Assert.IsFalse(_mode.Dragging);
+        }
+
+        // Review B1: chế độ đặt chặn sinh sự cố như trang Nhân viên (dấu "!" ẩn thì không được phạt Missed).
+        [Test]
+        public void PlaceMode_BlocksIncidentSpawn_UntilExit()
+        {
+            var controller = _rig.MakePlace();
+            _rig.Service.Incidents.SetPresent(true);
+            _rig.Furniture.Buy("plant", place: true);
+            controller.BeginPlace("plant");
+
+            _rig.Service.Incidents.Update(200f);
+            Assert.IsFalse(_rig.Service.Incidents.Active.HasValue, "no incident while placing");
+
+            controller.Exit();
+            _rig.Service.Incidents.Update(0.1f);
+            Assert.IsTrue(_rig.Service.Incidents.Active.HasValue, "spawning resumes after Done");
+        }
+
+        [Test]
+        public void PlaceMode_DisabledWhilePlacing_ReleasesIncidentSpawn()
+        {
+            var controller = _rig.MakePlace();
+            _rig.Service.Incidents.SetPresent(true);
+            _rig.Furniture.Buy("plant", place: true);
+            controller.BeginPlace("plant");
+            FurnitureUiRig.Call(controller, "OnDisable");
+
+            _rig.Service.Incidents.Update(200f);
+            _rig.Service.Incidents.Update(0.1f);
+            Assert.IsTrue(_rig.Service.Incidents.Active.HasValue);
+        }
+
+        // Spec §3: xoay không hợp lệ giữ món nguyên và hiện ô đỏ.
+        [Test]
+        public void Rotate_Invalid_LeavesPiece_AndMarksPreviewRed()
+        {
+            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Buy("shelf", place: true).Status);
+            var shelf = _rig.Find("shelf");
+            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Move(IndexOf(shelf), 0, FurnitureLayout.Size - 1).Status);
+            _mode.EnterSelectingNewest("shelf");
+
+            var result = _mode.Rotate();
+
+            Assert.AreEqual(FurnitureStatus.InvalidPlacement, result.Status);
+            Assert.AreEqual(0, _rig.Find("shelf").Rotation);
+            Assert.IsFalse(_mode.PreviewValid);
+        }
+
+        private int IndexOf(PlacedFurniture piece)
+        {
+            var layout = _rig.Furniture.Layout();
+            for (var i = 0; i < layout.Count; i++)
+                if (layout[i].Def.Id == piece.Def.Id && layout[i].Index == piece.Index) return i;
+            return -1;
+        }
+
+        private sealed class FakePointer : RestaurantCamera.IWorldPointer
+        {
+            public int Drags;
+            public int Ends;
+            public void Tap(Vector2 world) { }
+            public bool BeginDrag(Vector2 world) => true;
+            public void Drag(Vector2 world) => Drags++;
+            public void EndDrag(Vector2 world) => Ends++;
+        }
+
+        // Review S1: chỉ ngón đã bắt đầu kéo món được dời món; ngón khác bị bỏ qua (không giật món, không kéo camera).
+        [Test]
+        public void Camera_PieceDrag_OnlyFollowsItsOwnPointer()
+        {
+            _rig.MakePlace();
+            var camera = _rig.WorldCamera;
+            var pointer = new FakePointer();
+            camera.Pointer = pointer;
+            var first = new UnityEngine.EventSystems.PointerEventData(null) { pointerId = 0, pressPosition = Vector2.zero };
+            var second = new UnityEngine.EventSystems.PointerEventData(null) { pointerId = 1, delta = new Vector2(30f, 30f) };
+
+            camera.OnBeginDrag(first);
+            var center = camera.Center;
+            camera.OnDrag(second);
+            camera.OnEndDrag(second);
+            Assert.AreEqual(0, pointer.Drags, "another finger does not move the piece");
+            Assert.AreEqual(0, pointer.Ends);
+            Assert.AreEqual(center, camera.Center, "and does not pan the camera");
+
+            camera.OnDrag(first);
+            camera.OnEndDrag(first);
+            Assert.AreEqual(1, pointer.Drags);
+            Assert.AreEqual(1, pointer.Ends);
+        }
+
+        // Review S1: hub tắt LobbyHud (Pointer = null) giữa cú kéo thì không ném lỗi.
+        [Test]
+        public void Camera_PointerRemovedMidDrag_DoesNotThrow()
+        {
+            _rig.MakePlace();
+            var camera = _rig.WorldCamera;
+            camera.Pointer = new FakePointer();
+            var e = new UnityEngine.EventSystems.PointerEventData(null) { pointerId = 0 };
+            camera.OnBeginDrag(e);
+
+            camera.Pointer = null;
+
+            Assert.DoesNotThrow(() => { camera.OnDrag(e); camera.OnEndDrag(e); });
         }
 
         [Test]
@@ -233,7 +366,7 @@ namespace BunDauPeo.Tests
             controller.Exit();
 
             Assert.IsFalse(controller.Active);
-            Assert.IsFalse(_rig.Bar.Hidden);
+            Assert.IsFalse(_rig.Bar.Hidden, "the bar box shows again");
             Assert.IsFalse(_rig.View.IncidentHidden);
             Assert.IsTrue(_rig.HudInfoBar.activeSelf);
             Assert.IsFalse(_rig.PlaceInfo.activeSelf);

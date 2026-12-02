@@ -164,6 +164,8 @@ namespace BunDauPeo.UI
             // Lúc dỡ scene các object này có thể đã bị huỷ trước OnDisable của ta.
             if (_bar != null) _bar.Hidden = active;
             if (_view != null) _view.IncidentHidden = active;
+            // Như trang Nhân viên: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
+            _service?.Incidents.SetSpawnBlocked(this, active);
             if (_hudInfoBar != null) _hudInfoBar.SetActive(!active);
             if (_infoRoot != null) _infoRoot.SetActive(active);
         }
@@ -172,7 +174,7 @@ namespace BunDauPeo.UI
         {
             var size = piece.Size;
             var cell = _mode.Dragging ? _mode.PreviewCell : new Vector2Int(piece.Col, piece.Row);
-            var valid = !_mode.Dragging || _mode.PreviewValid;
+            var valid = _mode.PreviewValid;
             if (_fill != null && cell == _drawnCell && size == _drawnSize && valid == _drawnValid && piece.Col == _drawnOutlineCol && piece.Row == _drawnOutlineRow) return;
 
             ClearGhost();

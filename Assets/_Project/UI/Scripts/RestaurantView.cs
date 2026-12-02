@@ -135,6 +135,10 @@ namespace BunDauPeo.UI
 
         private void OnIncidentClicked() => _service.Incidents.Resolve();
 
+        private IncidentDefinition _shownDefinition;
+        private StaffRole _shownRole;
+        private bool _shownCanResolve;
+
         private void ShowIncident()
         {
             var active = _service.Incidents.Active;
@@ -153,8 +157,16 @@ namespace BunDauPeo.UI
             // "!" nằm ở tầng Canvas, neo vào trạm bằng toạ độ màn hình của camera quán.
             var screen = _camera.WorldToScreenPoint(new Vector3(station.x, station.y + 0.9f, 0f));
             _incidentButton.transform.position = new Vector3(screen.x, screen.y, 0f);
-            _incidentLabel.text = RestaurantViewText.IncidentLabel(incident);
-            _incidentHint.text = RestaurantViewText.IncidentHint(incident);
+            // Chữ chỉ dựng lại khi sự cố hoặc khả năng giải quyết đổi (chuỗi mới mỗi khung là GC).
+            if (!ReferenceEquals(incident.Definition, _shownDefinition) || incident.Role != _shownRole || incident.CanResolve != _shownCanResolve)
+            {
+                _shownDefinition = incident.Definition;
+                _shownRole = incident.Role;
+                _shownCanResolve = incident.CanResolve;
+                _incidentLabel.text = RestaurantViewText.IncidentLabel(incident);
+                _incidentHint.text = RestaurantViewText.IncidentHint(incident);
+            }
+
             // Xám khi vai chưa có người: bấm không có tác dụng.
             _incidentButton.targetGraphic.color = incident.CanResolve ? new Color(0.90f, 0.25f, 0.25f) : new Color(0.55f, 0.55f, 0.60f);
         }
@@ -241,9 +253,13 @@ namespace BunDauPeo.UI
                 default:
                     // Đang bưng thì đứng cạnh bàn của khách.
                     if (worker.CustomerId >= 0)
-                        foreach (var customer in simulation.Customers)
-                            if (customer.Id == worker.CustomerId)
-                                return (_furniture.Spots.Table(Mathf.Max(0, customer.TableIndex)) + new Vector2(0.35f, -0.1f));
+                    {
+                        var customers = simulation.Customers; // vòng chỉ số: foreach qua interface cấp phát mỗi khung
+                        for (var i = 0; i < customers.Count; i++)
+                            if (customers[i].Id == worker.CustomerId)
+                                return (_furniture.Spots.Table(Mathf.Max(0, customers[i].TableIndex)) + new Vector2(0.35f, -0.1f));
+                    }
+
                     return _furniture.Spots.Server(index);
             }
         }

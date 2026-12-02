@@ -19,6 +19,8 @@ namespace BunDauPeo.Tests
         public readonly RestaurantService Service;
         public readonly GameObject Root = new("FurnitureUiRig");
         public int Persists;
+        public bool PersistOk = true;
+        public RestaurantCamera WorldCamera;
 
         public RestaurantBarView Bar;
         public RestaurantView View;
@@ -32,7 +34,7 @@ namespace BunDauPeo.Tests
             Wallet.Add(CurrencyType.Coin, coin);
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
             Service = new RestaurantService(RestaurantTestData.Config(), Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
-                ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return true; });
+                ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return PersistOk; });
             ServiceLocator.Register(Service);
             ServiceLocator.Register(Wallet);
         }
@@ -84,6 +86,7 @@ namespace BunDauPeo.Tests
             var camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
             var worldCamera = Child("WorldDrag").AddComponent<RestaurantCamera>();
+            WorldCamera = worldCamera;
             Set(worldCamera, "_camera", camera);
             View = Child("View").AddComponent<RestaurantView>();
             Bar = Child("BarView").AddComponent<RestaurantBarView>();

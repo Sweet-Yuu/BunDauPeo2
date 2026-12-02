@@ -148,5 +148,21 @@ namespace BunDauPeo.Tests
         private string _footer() => ((Text)new UnityEditor.SerializedObject(_panel).FindProperty("_footerText").objectReferenceValue).text;
         private string _coin() => ((Text)new UnityEditor.SerializedObject(_panel).FindProperty("_coinText").objectReferenceValue).text;
         private string _message() => ((Text)new UnityEditor.SerializedObject(_panel).FindProperty("_messageText").objectReferenceValue).text;
+    
+
+        // Review S3: lưu lỗi thì hộp phải ở lại để người chơi đọc báo lỗi, không đóng ngay.
+        [Test]
+        public void BuyAndPlace_WhenSaveFails_KeepsBoxOpenWithMessage()
+        {
+            Make();
+            _open.onClick.Invoke();
+            _rig.PersistOk = false;
+
+            _panel.Buy(0, place: true);
+
+            Assert.IsTrue(_panel.IsOpen, "the box stays so the save error is seen");
+            Assert.IsFalse(string.IsNullOrEmpty(_rig.Root.transform.Find("Message").GetComponent<Text>().text));
+            Assert.IsFalse(_place.Active, "not in place mode while the box is open");
+        }
     }
 }

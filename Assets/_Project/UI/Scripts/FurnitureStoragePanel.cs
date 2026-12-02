@@ -23,7 +23,7 @@ namespace BunDauPeo.UI
             var result = Service.Furniture.Place(def.Id);
             Say(FurnitureViewText.Status(result.Status, result.Saved));
             Refresh();
-            if (result.Status == FurnitureStatus.Success) CloseAndPlace(def.Id);
+            if (result.Status == FurnitureStatus.Success && result.Saved) CloseAndPlace(def.Id);
         }
     }
 }

@@ -1,0 +1,54 @@
+using System.Linq;
+using BunDauPeo.EditorTools;
+using BunDauPeo.Restaurant;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace BunDauPeo.Tests
+{
+    // ProjectSetup.EnsureFurnitureConfig: vá RestaurantConfig cũ (L-047) mà không đè số user đã chỉnh (L-016).
+    public class FurnitureConfigSetupTests
+    {
+        private static RestaurantConfig Make(float attendance, float incident, float decor)
+        {
+            var config = RestaurantTestData.Config();
+            TestData.Edit(config, so =>
+            {
+                so.FindProperty("_attendanceMax").floatValue = attendance;
+                so.FindProperty("_incidentMax").floatValue = incident;
+                so.FindProperty("_decorMax").floatValue = decor;
+            });
+            return config;
+        }
+
+        private static void Run(RestaurantConfig config) =>
+            ProjectSetup.EnsureFurnitureConfig(config, config.Furniture, config.Furniture.Items.ToArray());
+
+        private static float[] Parts(RestaurantConfig config) => new[] { config.AttendanceMax, config.IncidentMax, config.DecorMax };
+
+        [Test]
+        public void Old5050WithDecor20_IsPatchedTo404020()
+        {
+            var config = Make(50f, 50f, 20f);
+            Run(config);
+            Assert.AreEqual(new[] { 40f, 40f, 20f }, Parts(config));
+        }
+
+        [Test]
+        public void UserTuned5050WithDecor0_IsKept()
+        {
+            var config = Make(50f, 50f, 0f);
+            Run(config);
+            Assert.AreEqual(new[] { 50f, 50f, 0f }, Parts(config));
+        }
+
+        [Test]
+        public void Run_Twice_ChangesNothingMore()
+        {
+            var config = Make(50f, 50f, 20f);
+            Run(config);
+            Run(config);
+            Assert.AreEqual(new[] { 40f, 40f, 20f }, Parts(config));
+        }
+    }
+}
