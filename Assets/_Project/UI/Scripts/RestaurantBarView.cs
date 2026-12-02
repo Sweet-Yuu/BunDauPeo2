@@ -63,7 +63,7 @@ namespace BunDauPeo.UI
             if (!_ready) return;
 
             var afk = _service?.Afk;
-            var show = !_open && afk != null && afk.PendingTheoretical > 0 && afk.PreviewCollect() > 0;
+            var show = !_open && !_hidden && afk != null && afk.PendingTheoretical > 0 && afk.PreviewCollect() > 0;
             if (_dot.activeSelf != show) _dot.SetActive(show);
         }
 
@@ -76,9 +76,24 @@ namespace BunDauPeo.UI
                 Debug.LogWarning($"{nameof(RestaurantBarView)}: the bar state was not saved; it will be retried on the next save.", this);
         }
 
+        // Chế độ đặt ẩn cả nút và hộp bằng trạng thái view; cờ đã lưu (_open, PlayerSave.RestaurantBarOpen) không đổi.
+        public bool Hidden
+        {
+            get => _hidden;
+            set
+            {
+                if (_hidden == value) return;
+                _hidden = value;
+                if (_ready) Apply();
+            }
+        }
+
+        private bool _hidden;
+
         private void Apply()
         {
-            _bar.SetActive(_open);
+            _bar.SetActive(_open && !_hidden);
+            _toggle.gameObject.SetActive(!_hidden);
             _toggleText.text = _open ? ">" : "<";
             if (_open) _dot.SetActive(false);
         }

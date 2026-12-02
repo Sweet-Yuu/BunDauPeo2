@@ -137,6 +137,8 @@ namespace BunDauPeo.Restaurant
             Weather.ResetRuntime();
             Afk.TakePendingAbsence();
             _autosaveTimer = 0;
+            // Save đã bị ghi đè: bố cục về mặc định, view vẽ lại trước khi chế độ đặt thoát (RuntimeReset).
+            Furniture?.Refresh();
             RuntimeReset.SafeInvoke();
         }
 

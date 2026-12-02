@@ -865,6 +865,7 @@ namespace BunDauPeo.PlayModeTests
             // nếu không sự cố không bao giờ sinh lại.
             _step = "T5 Nhân viên → bấm Gacha";
             yield return OpenRestaurantBar();
+            yield return OpenManageMenu();
             yield return ClickWhenReady("StaffButton");
             Assert.IsTrue(FindAny("StaffPanelRoot").activeSelf, Where("StaffButton không mở trang Nhân viên"));
             yield return ClickWhenReady("NavTabGacha_PH_320x120");
@@ -912,7 +913,14 @@ namespace BunDauPeo.PlayModeTests
         // Thanh quán mặc định đóng (spec UI hub B 5.5): mở nó trước khi bấm Nhân viên / Nâng cấp.
         private IEnumerator OpenRestaurantBar()
         {
-            if (!FindAny("RestaurantBar_PH_180x460").activeSelf) yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
+            if (!FindAny("RestaurantBar_PH_180x320").activeSelf) yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
+        }
+
+        // Nhân viên, Nâng cấp, Cửa hàng, Kho nằm trong menu Quản lý: mở hộp quán rồi mở menu trước khi bấm chúng.
+        private IEnumerator OpenManageMenu()
+        {
+            yield return OpenRestaurantBar();
+            if (!FindAny("ManageMenu_PH_430x290").activeSelf) yield return ClickWhenReady("ManageButton_PH_130x130");
         }
 
         // Spec UI hub B mục 7: thanh tài nguyên đổi theo ô và theo trang đang mở; avatar, Shop, nút + báo Sắp có; banner mở Gacha.
@@ -984,6 +992,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual("Stamina,Coin,Material,Gem", ShownSlots(), Where("về Quán phải hiện lại đủ 4 ô"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("về Quán phải bật lại LobbyHud"));
             yield return OpenRestaurantBar();
+            yield return OpenManageMenu();
             yield return ClickWhenReady("UpgradeButton");
             yield return null;
             Assert.AreEqual("Material", ShownSlots(), Where("trang Nâng cấp chỉ hiện Material"));
@@ -991,6 +1000,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return null;
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("đóng trang phải bật lại LobbyHud"));
+            yield return OpenManageMenu();
             yield return ClickWhenReady("StaffButton");
             yield return null;
             Assert.AreEqual("", ShownSlots(), Where("trang Nhân viên không hiện ô nào"));
@@ -1033,12 +1043,12 @@ namespace BunDauPeo.PlayModeTests
             _step = "K1 Boot, game mới: thanh đóng";
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
-            Assert.IsFalse(FindAny("RestaurantBar_PH_180x460").activeSelf, Where("game mới phải đóng thanh quán"));
+            Assert.IsFalse(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("game mới phải đóng thanh quán"));
             Assert.IsFalse(session.Save.RestaurantBarOpen, Where("game mới: cờ trong save phải false"));
 
             _step = "K2 bấm toggle → mở";
             yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
-            Assert.IsTrue(FindAny("RestaurantBar_PH_180x460").activeSelf, Where("bấm toggle phải mở thanh"));
+            Assert.IsTrue(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("bấm toggle phải mở thanh"));
             Assert.IsTrue(session.Save.RestaurantBarOpen, Where("mở thanh phải ghi cờ vào save"));
 
             _step = "K3 nạp lại Restaurant và nạp lại save → vẫn mở";
@@ -1046,14 +1056,14 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Restaurant");
             yield return WaitForNewHub(oldHub);
             yield return null;
-            Assert.IsTrue(FindAny("RestaurantBar_PH_180x460").activeSelf, Where("nạp lại scene thanh phải vẫn mở"));
+            Assert.IsTrue(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("nạp lại scene thanh phải vẫn mở"));
             Assert.IsTrue(new SaveService(_savePath).Load().RestaurantBarOpen, Where("file save phải giữ cờ mở"));
 
             _step = "K4 chấm: thanh đóng + Coin AFK chờ → bật; mở thanh → tắt";
             session.Save.Afk.PendingTheoretical = 1000;
             yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
             yield return null;
-            Assert.IsFalse(FindAny("RestaurantBar_PH_180x460").activeSelf, Where("bấm toggle lần hai phải đóng thanh"));
+            Assert.IsFalse(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("bấm toggle lần hai phải đóng thanh"));
             Assert.IsTrue(FindAny("RestaurantBarDot_PH_24x24").activeSelf, Where("thanh đóng mà có Coin AFK chờ thì chấm phải bật"));
             yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
             yield return null;
@@ -1066,9 +1076,87 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("ResetYesBtn_PH_340x110");
             yield return WaitForNewHub(oldHub);
             yield return null;
-            Assert.IsFalse(FindAny("RestaurantBar_PH_180x460").activeSelf, Where("sau Xoá hết thanh quán phải đóng"));
+            Assert.IsFalse(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("sau Xoá hết thanh quán phải đóng"));
             Assert.IsFalse(session.Save.RestaurantBarOpen, Where("sau Xoá hết cờ phải false"));
             Assert.IsFalse(new SaveService(_savePath).Load().RestaurantBarOpen, Where("file save sau Reset phải false"));
+        }
+
+        // Nội thất (spec Nội thất mục 6): Quản lý → Cửa hàng → Mua và đặt → Xong; điểm Trang trí làm chất lượng đổi. Coin cộng qua Wallet của session
+        // (DevOverlay không có trong PlayMode, L-024).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Furniture_BuyPlaceDone_RaisesDecorPoints()
+        {
+            _step = "F1 Boot, Coin qua Wallet";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var service = ServiceLocator.Get<RestaurantService>();
+            ServiceLocator.Get<Wallet>().Add(CurrencyType.Coin, 100000);
+            Assert.AreEqual(0.0, service.Quality.Decor, 0.001, Where("chưa đặt món nào thì điểm Trang trí là 0"));
+
+            _step = "F2 Quản lý → Cửa hàng";
+            yield return OpenManageMenu();
+            Assert.IsTrue(FindAny("ManageMenu_PH_430x290").activeSelf, Where("bấm Quản lý phải mở menu"));
+            yield return ClickWhenReady("FurnitureShopButton");
+            Assert.IsTrue(FindAny("FurnitureShopRoot").activeSelf, Where("Cửa hàng phải mở"));
+            Assert.IsFalse(FindAny("ManageMenu_PH_430x290").activeSelf, Where("chọn một mục thì menu đóng"));
+
+            _step = "F3 Mua và đặt → chế độ đặt";
+            var barOpenBefore = session.Save.RestaurantBarOpen;
+            Assert.IsTrue(barOpenBefore, Where("thanh quán đang mở"));
+            ClickDirect(FindAny("FurnitureShopRoot").transform.Find("Box/FurnitureCard0/SecondaryButton").GetComponent<Button>());
+            yield return null;
+            Assert.IsFalse(FindAny("FurnitureShopRoot").activeSelf, Where("Mua và đặt phải đóng Cửa hàng"));
+            Assert.IsTrue(FindAny("PlaceControls_PH").activeSelf, Where("phải vào chế độ đặt, hiện ba nút nổi"));
+            Assert.IsFalse(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("chế độ đặt ẩn hộp quán"));
+            Assert.AreEqual(barOpenBefore, session.Save.RestaurantBarOpen, Where("ẩn hộp bằng trạng thái view, không ghi đè cờ đã lưu"));
+            Assert.IsFalse(FindAny("IncidentBubble").activeSelf, Where("dấu '!' ẩn khi đang đặt"));
+            Assert.IsTrue(FindAny("PlaceInfoBar_PH_800x68").activeSelf, Where("thanh Trang trí thay InfoBar"));
+            Assert.IsFalse(FindAny("InfoBar").activeSelf, Where("InfoBar ẩn khi đặt"));
+
+            _step = "F4 Xong → điểm Trang trí > 0, hộp quán về đúng trạng thái";
+            yield return ClickWhenReady("PlaceDoneButton");
+            yield return null;
+            Assert.IsFalse(FindAny("PlaceControls_PH").activeSelf, Where("Xong phải thoát chế độ đặt"));
+            Assert.IsTrue(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("thoát chế độ đặt: hộp về đúng trạng thái đã lưu (mở)"));
+            Assert.IsTrue(FindAny("InfoBar").activeSelf);
+            Assert.Greater(service.Quality.Decor, 0.0, Where("món trang trí đã đặt phải cộng điểm Trang trí"));
+            Assert.AreEqual(1, service.Furniture.Layout().FindAll(p => !p.Def.IsFunctional).Count, Where("một món trang trí trên sàn"));
+        }
+
+        // Tắt mở scene giữ bố cục (và file save giữ nội thất); Reset Save Data xoá sạch nội thất (D-005).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Furniture_ReloadKeepsPlacement_AndResetClearsIt()
+        {
+            _step = "G1 Boot, mua và đặt qua service";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            ServiceLocator.Get<Wallet>().Add(CurrencyType.Coin, 100000);
+            var furniture = ServiceLocator.Get<RestaurantService>().Furniture;
+            var def = FurnitureViewText.DecorItems(furniture.Catalog)[0];
+            Assert.AreEqual(FurnitureStatus.Success, furniture.Buy(def.Id, place: true).Status, Where("mua và đặt"));
+            var placed = furniture.Layout().Find(p => p.Def.Id == def.Id);
+
+            _step = "G2 nạp lại Restaurant";
+            var oldHub = Object.FindFirstObjectByType<HubNav>();
+            SceneManager.LoadScene("Restaurant");
+            yield return WaitForNewHub(oldHub);
+            yield return null;
+            furniture = ServiceLocator.Get<RestaurantService>().Furniture;
+            var again = furniture.Layout().Find(p => p.Def.Id == def.Id);
+            Assert.AreEqual((placed.Col, placed.Row, placed.Rotation), (again.Col, again.Row, again.Rotation), Where("nạp lại scene: món vẫn ở ô cũ"));
+            Assert.AreEqual(1, new SaveService(_savePath).Load().Furniture.Placed.FindAll(p => p.DefId == def.Id).Count, Where("file save giữ vị trí món"));
+            Assert.IsNotNull(FindAny($"{def.Id}_0_PH_100x100"), Where("món hiện trên sàn sau khi nạp lại"));
+
+            _step = "G3 Menu → Reset → Xoá hết → nội thất mất";
+            yield return ClickWhenReady("NavTabMenu_PH_320x120");
+            yield return ClickWhenReady("MenuResetBtn_PH_700x100");
+            oldHub = Object.FindFirstObjectByType<HubNav>();
+            yield return ClickWhenReady("ResetYesBtn_PH_340x110");
+            yield return WaitForNewHub(oldHub);
+            yield return null;
+            Assert.AreEqual(0, session.Save.Furniture.Owned.Count, Where("Reset phải xoá nội thất đã mua"));
+            Assert.AreEqual(0, session.Save.Furniture.Placed.Count, Where("Reset phải xoá vị trí"));
+            Assert.AreEqual(0, new SaveService(_savePath).Load().Furniture.Owned.Count, Where("file save sau Reset không còn nội thất"));
         }
 
         // Mô phỏng module nhập như PointerInputModule (L-036): raycast thật tại điểm nhấn, pointerDown lên đối tượng trúng, khi kéo mà đối tượng nhấn
@@ -1323,7 +1411,7 @@ namespace BunDauPeo.PlayModeTests
             var combat = ServiceLocator.Get<CombatService>();
             _step = "S Lobby" + suffix;
             // Cờ thanh quán nằm trong save nên lượt tiếng Anh thừa hưởng lượt tiếng Việt: đóng trước để ảnh Lobby thanh đóng đúng.
-            if (FindAny("RestaurantBar_PH_180x460").activeSelf) yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
+            if (FindAny("RestaurantBar_PH_180x320").activeSelf) yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
             yield return Shot("lobby", suffix);
 
             var drag = FindAny("WorldDrag");
@@ -1369,9 +1457,11 @@ namespace BunDauPeo.PlayModeTests
             _step = "S Quán" + suffix;
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return OpenRestaurantBar();
+            yield return OpenManageMenu();
             yield return ClickWhenReady("StaffButton");
             yield return Shot("staff", suffix);
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
+            yield return OpenManageMenu();
             yield return ClickWhenReady("UpgradeButton");
             yield return Shot("upgrade", suffix);
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
@@ -1717,21 +1807,21 @@ namespace BunDauPeo.PlayModeTests
             yield return WaitForScene("Restaurant");
             // Nút Nhân viên nằm trong thanh quán (mặc định đóng): mở thanh, và thanh nhớ trạng thái qua lần nạp lại bên dưới.
             yield return ClickWhenReady("RestaurantBarToggle_PH_60x160");
-            yield return WaitForButtonStep("StaffButton");
-            Assert.AreEqual("Nhân viên", GameObject.Find("StaffButton").GetComponentInChildren<Text>().text, Where("nhãn trước khi đổi"));
+            yield return WaitForButtonStep("ManageButton_PH_130x130");
+            Assert.AreEqual("Quản lý", GameObject.Find("ManageButton_PH_130x130").GetComponentInChildren<Text>().text, Where("nhãn trước khi đổi"));
 
             _step = "L2 bấm LanguageButton";
             yield return OpenDevPanel();
             yield return ClickWhenReady("LanguageButton");
 
             _step = "L3 chờ scene nạp lại";
-            var expected = UiText.Get("restaurant.staff");
+            var expected = UiText.Get("furniture.manage");
             var deadline = Time.realtimeSinceStartup + SceneTimeout;
             string label = null;
             while (label != expected)
             {
-                label = GameObject.Find("StaffButton")?.GetComponentInChildren<Text>()?.text;
-                if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where($"nút Nhân viên đang là '{label}', cần '{expected}'"));
+                label = GameObject.Find("ManageButton_PH_130x130")?.GetComponentInChildren<Text>()?.text;
+                if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where($"nút Quản lý đang là '{label}', cần '{expected}'"));
                 yield return null;
             }
 
@@ -2474,6 +2564,69 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("ChapterNext_PH_88x88");
             yield return null;
             Assert.AreEqual(before, content.anchoredPosition, Where("đổi chapter đặt lại vị trí cuộn"));
+        }
+
+        // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Lobby, menu Quản lý, Cửa hàng, Kho, chế độ đặt ở 16:9, 16:10, 4:3 và đo khung/GC của Lobby và Cửa hàng.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Furniture_Screenshots_And_Perf()
+        {
+            var dir = Environment.GetEnvironmentVariable("BDP_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("đặt BDP_SHOT_DIR để chụp ảnh và đo");
+            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080) };
+            IEnumerator Shots(string tag)
+            {
+                yield return null;
+                yield return null;
+                foreach (var (name, w, h) in sizes)
+                {
+                    var path = ScreenCapture1080.Capture($"furniture-{tag}-{name}.png", dir, w, h);
+                    Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+                }
+            }
+
+            IEnumerator Measure(string label)
+            {
+                yield return new WaitForSecondsRealtime(1f);
+                using var recorder = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+                yield return null;
+                const int frames = 300;
+                var samples = new long[frames];
+                var start = Time.realtimeSinceStartup;
+                for (var i = 0; i < frames; i++)
+                {
+                    yield return null;
+                    samples[i] = recorder.LastValue;
+                }
+
+                var ms = (Time.realtimeSinceStartup - start) * 1000f / frames;
+                Array.Sort(samples);
+                Debug.Log($"[PERF] {label}: {ms:0.0} ms/frame, GC median {samples[frames / 2]} B, worst {samples[frames - 1]} B over {frames} frames");
+            }
+
+            _step = "S1 Lobby + menu";
+            yield return BootToLobby();
+            ServiceLocator.Get<Wallet>().Add(CurrencyType.Coin, 100000);
+            var furniture = ServiceLocator.Get<RestaurantService>().Furniture;
+            yield return Shots("lobby");
+            yield return Measure("Lobby");
+            yield return OpenManageMenu();
+            yield return Shots("menu");
+
+            _step = "S2 Cửa hàng";
+            yield return ClickWhenReady("FurnitureShopButton");
+            yield return Shots("shop");
+            yield return Measure("Cửa hàng");
+
+            _step = "S3 đặt";
+            ClickDirect(FindAny("FurnitureShopRoot").transform.Find("Box/FurnitureCard0/SecondaryButton").GetComponent<Button>());
+            yield return Shots("place");
+            yield return ClickWhenReady("PlaceDoneButton");
+            furniture.Buy(FurnitureViewText.DecorItems(furniture.Catalog)[1].Id, place: false);
+
+            _step = "S4 Kho";
+            yield return OpenManageMenu();
+            yield return ClickWhenReady("FurnitureStorageButton");
+            yield return Shots("storage");
         }
 
         // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Bản đồ 16:9, 16:10, 4:3 (chapter mở, chapter khoá, nút thủ lĩnh) và đo khung/GC của Bản đồ (docs/studio/performance.md).

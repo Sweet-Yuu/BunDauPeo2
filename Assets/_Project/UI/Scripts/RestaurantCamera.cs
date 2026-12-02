@@ -6,8 +6,19 @@ using UnityEngine.EventSystems;
 namespace BunDauPeo.UI
 {
     // Camera của quán (spec Nội thất 5.2): kéo trên lớp WorldDrag (Image trong suốt dưới mọi HUD) dời tâm camera, kẹp trong hộp quanh sàn.
-    public class RestaurantCamera : MonoBehaviour, IDragHandler
+    public class RestaurantCamera : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
+        // Chế độ đặt nội thất: nhận chạm và kéo trước camera. BeginDrag trả true nếu kéo này dời món (camera đứng yên).
+        public interface IWorldPointer
+        {
+            void Tap(Vector2 world);
+            bool BeginDrag(Vector2 world);
+            void Drag(Vector2 world);
+            void EndDrag(Vector2 world);
+        }
+
+        private bool _draggingPiece;
+
         // Tâm mặc định: giữa sàn hơi lên trên để thấy hai tường, dời 0,4 sang phải để sàn không chạm thanh quán đang mở ở 16:10.
         public static readonly Vector2 Home = new(0.4f, -1.6f);
         private const float CameraZ = -10f;
@@ -38,7 +49,29 @@ namespace BunDauPeo.UI
             MoveTo(Home);
         }
 
-        public void OnDrag(PointerEventData eventData) => Pan(eventData.delta);
+        public IWorldPointer Pointer { get; set; }
+
+        public Vector2 ScreenToWorld(Vector2 screen) => _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 0f));
+
+        public void OnBeginDrag(PointerEventData eventData) =>
+            _draggingPiece = Pointer != null && Pointer.BeginDrag(ScreenToWorld(eventData.pressPosition));
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (_draggingPiece) Pointer.Drag(ScreenToWorld(eventData.position));
+            else Pan(eventData.delta);
+        }
+
+        public void OnEndDrag(PointerEventData eventData)
+        {
+            if (_draggingPiece) Pointer.EndDrag(ScreenToWorld(eventData.position));
+            _draggingPiece = false;
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (!eventData.dragging) Pointer?.Tap(ScreenToWorld(eventData.position));
+        }
 
         // Kéo `screenDelta` pixel: thế giới đi theo ngón tay nên tâm đi ngược lại.
         public void Pan(Vector2 screenDelta)

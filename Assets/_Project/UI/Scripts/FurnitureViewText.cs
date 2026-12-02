@@ -1,0 +1,57 @@
+using BunDauPeo.Restaurant;
+
+namespace BunDauPeo.UI
+{
+    // Chữ động của Cửa hàng, Kho, chế độ đặt (khu `furniture` của UiText).
+    public static class FurnitureViewText
+    {
+        // Món trang trí (có bán) theo thứ tự catalog.
+        public static System.Collections.Generic.List<FurnitureDefinition> DecorItems(FurnitureCatalog catalog)
+        {
+            var result = new System.Collections.Generic.List<FurnitureDefinition>();
+            foreach (var item in catalog.Items)
+                if (item != null && !item.IsFunctional) result.Add(item);
+            return result;
+        }
+
+        public static int PlacedDecor(FurnitureService service)
+        {
+            var count = 0;
+            foreach (var piece in service.Layout())
+                if (!piece.Def.IsFunctional) count++;
+            return count;
+        }
+
+        public static string Status(FurnitureStatus status, bool saved, bool bought = false)
+        {
+            var text = status switch
+            {
+                FurnitureStatus.Success => bought ? UiText.Get("furniture.msg_bought") : "",
+                FurnitureStatus.UnknownFurniture => UiText.Get("furniture.msg_unknown"),
+                FurnitureStatus.Functional => UiText.Get("furniture.msg_functional"),
+                FurnitureStatus.MaxOwned => UiText.Get("furniture.msg_max"),
+                FurnitureStatus.NotEnoughCurrency => UiText.Get("furniture.msg_not_enough"),
+                FurnitureStatus.NoRoom => UiText.Get("furniture.msg_no_room"),
+                FurnitureStatus.NoneInStorage => UiText.Get("furniture.msg_none_storage"),
+                FurnitureStatus.InvalidPlacement => UiText.Get("furniture.msg_invalid"),
+                _ => "",
+            };
+            var failed = status != FurnitureStatus.Success && status != FurnitureStatus.NoRoom;
+            // Chỉ báo "chưa lưu được" khi thao tác thành công mà lưu lỗi.
+            if (!failed && !saved) text = (text.Length > 0 ? text + "\n" : "") + UiText.Get("furniture.msg_unsaved");
+            return text;
+        }
+
+        public static string ShopCard(FurnitureDefinition def, int owned) =>
+            UiText.Format("furniture.shop_card", def.DecorPoints, owned, def.MaxOwned);
+
+        public static string StorageCard(FurnitureDefinition def, int inStorage) =>
+            UiText.Format("furniture.storage_card", def.DecorPoints, inStorage);
+
+        public static string Footer(int placed, float points, int max) =>
+            UiText.Format("furniture.footer", placed, UiText.Decimal(points, "0.#"), max);
+
+        public static string PlaceInfo(float points, int max, int gain) =>
+            UiText.Format("furniture.place_info", UiText.Decimal(points, "0.#"), max, gain);
+    }
+}

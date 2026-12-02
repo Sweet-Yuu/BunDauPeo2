@@ -31,6 +31,11 @@
 - Nguyên nhân gốc: `EnterStageAsync` kiểm trên state của `LocalGameServer`, không đọc save cục bộ.
 - Luật từ nay: test đặt trước tiến độ thì ghi vào `server.State` (ép kiểu `LocalGameServer` từ `ServiceLocator.Get<IGameServer>()`) rồi `session.ApplyServerState(server.State)`, như các test cũ.
 
+### L-052 — Lớp bắt chạm toàn màn không được là Button; test gọi hàm private của lớp cha phải đi lên chuỗi kế thừa (2026-12-02)  #ui #script #process
+- Triệu chứng: lớp tắt menu phủ cả màn bị test bố cục quét như một nút đè mọi thứ; `GetMethod("OnEnable")` trên lớp con trả null nên 13 test NullReference.
+- Nguyên nhân gốc: test layout quét mọi `Button` của LobbyHud (cả tắt, L-025); reflection `NonPublic` không thấy hàm private khai báo ở lớp cha.
+- Luật từ nay: lớp bắt chạm dùng `ClickCatcher` (`IPointerClickHandler`, không phải Button); điều khiển nổi theo thế giới đặt ngoài LobbyHud. Gọi private bằng reflection thì duyệt `BaseType` với `DeclaredOnly` (`FurnitureUiRig.Call`).
+
 ### L-051 — Thế giới SpriteRenderer nằm ngoài Canvas: view bị dỡ sau người; ảnh chụp để sprite đè HUD (2026-12-02)  #scene-prefab #ui
 - Triệu chứng: sau khi quán chuyển sang thế giới Tilemap, `RestaurantView.OnDisable` ném `MissingReferenceException` ở mọi lần dỡ scene (3 test PlayMode đỏ); ảnh `ScreenCapture1080` có cây đè banner và thanh dưới.
 - Nguyên nhân gốc: người nằm trong object `World` ngoài Canvas nên bị huỷ trước view; Canvas Screen Space Camera xếp chung với `SpriteRenderer` theo `sortingOrder` (Overlay thật luôn ở trên nên chỉ ảnh chụp bị).

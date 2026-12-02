@@ -130,13 +130,17 @@ namespace BunDauPeo.UI
             if (seconds > 0 && afk.PreviewCollect() > 0) _afkPopup.Show(seconds);
         }
 
+        // Chế độ đặt nội thất ẩn dấu "!" (spec Nội thất mục 6); sự cố vẫn chạy.
+        public bool IncidentHidden { get; set; }
+
         private void OnIncidentClicked() => _service.Incidents.Resolve();
 
         private void ShowIncident()
         {
             var active = _service.Incidents.Active;
-            _incidentButton.gameObject.SetActive(active.HasValue);
-            if (!active.HasValue) return;
+            var show = active.HasValue && !IncidentHidden;
+            _incidentButton.gameObject.SetActive(show);
+            if (!show) return;
 
             var incident = active.Value;
             var spots = _furniture.Spots;

@@ -290,7 +290,7 @@ namespace BunDauPeo.Tests
         public void IncidentBubbles_ClearOfHudButtons_AtEveryAspect() =>
             WithLobby(scene =>
             {
-                var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true)).ToArray();
+                var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true)).Where(b => b.transform.parent.name != "ManageMenu_PH_430x290").ToArray(); // menu Quản lý chỉ mở tạm và đóng được bằng một chạm: "!" dưới nó vẫn bấm được sau khi đóng
                 foreach (var (aspectName, aspect) in Aspects)
                 {
                     var shift = 1920f - 1080f * aspect;
@@ -314,7 +314,7 @@ namespace BunDauPeo.Tests
             WithLobby(scene =>
             {
                 var camera = RestaurantSceneTests.All<Camera>(scene).Single();
-                var column = RestaurantSceneTests.InReferenceCanvas(Named(scene, "RestaurantBar_PH_180x460"));
+                var column = RestaurantSceneTests.InReferenceCanvas(Named(scene, "RestaurantBar_PH_180x320"));
                 var pixelsPerUnit = 540f / camera.orthographicSize;
                 foreach (var (aspectName, aspect) in Aspects.Where(a => a.Aspect >= 1.6f))
                 {
@@ -376,9 +376,9 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(Named(scene, "ShopLock_PH_40x48").IsChildOf(Named(scene, "HubRoundBtnShop_PH_110x110")));
 
                 var toggle = RestaurantSceneTests.InReferenceCanvas(Named(scene, "RestaurantBarToggle_PH_60x160"));
-                var bar = RestaurantSceneTests.InReferenceCanvas(Named(scene, "RestaurantBar_PH_180x460"));
+                var bar = RestaurantSceneTests.InReferenceCanvas(Named(scene, "RestaurantBar_PH_180x320"));
                 Assert.AreEqual(new Vector2(60, 160), toggle.size);
-                Assert.AreEqual(new Vector2(180, 460), bar.size);
+                Assert.AreEqual(new Vector2(180, 320), bar.size);
                 Assert.AreEqual(1920f, toggle.xMax, 0.01f, "toggle hugs the right edge");
                 Assert.AreEqual(540f, toggle.center.y, 0.01f);
                 Assert.AreEqual(540f, bar.center.y, 0.01f);
@@ -657,18 +657,18 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // Spec 5.5: thanh quán chứa ba nút cũ, lúc đầu tắt; chấm là con của nút toggle; trang Nhân viên và Nâng cấp vẫn mở bằng nút cũ.
+        // Spec 5.5 + Nội thất: thanh quán chứa Quản lý và Thu AFK (Nhân viên, Nâng cấp ở trong menu), lúc đầu tắt; chấm là con của nút toggle; trang Nhân viên và Nâng cấp vẫn mở bằng nút cũ.
         [Test]
         public void RestaurantBar_WiredAndHoldsOldButtons() =>
             WithLobby(scene =>
             {
-                var bar = Named(scene, "RestaurantBar_PH_180x460");
+                var bar = Named(scene, "RestaurantBar_PH_180x320");
                 var toggle = Named(scene, "RestaurantBarToggle_PH_60x160");
                 Assert.IsFalse(bar.gameObject.activeSelf, "the restaurant bar starts closed");
 
                 var barRect = RestaurantSceneTests.InReferenceCanvas(bar);
                 var previous = default(Rect);
-                foreach (var name in new[] { "StaffButton", "UpgradeButton", "AfkButton" })
+                foreach (var name in new[] { "ManageButton_PH_130x130", "AfkButton" })
                 {
                     var button = Named(scene, name);
                     Assert.AreSame(bar, button.parent, name + " lives in the restaurant bar");
