@@ -120,8 +120,8 @@ namespace BunDauPeo.PlayModeTests
             var accountText = GameObject.Find("ProfileAccountText").GetComponent<Text>();
             StringAssert.Contains(UiText.Get("account.not_linked"), accountText.text);
 
-            var linkButton = GameObject.Find("ProfileAccountBtn_PH_160x55");
-            yield return ClickWhenReady("ProfileAccountBtn_PH_160x55");
+            var linkButton = GameObject.Find("ProfileLinkBtn_PH_460x80");
+            yield return ClickWhenReady("ProfileLinkBtn_PH_460x80");
             yield return ClickWhenReady("AccountUserPassBtn_PH_700x90");
             Input("CredentialUser_PH_700x80").text = "abc";
             Input("CredentialPass_PH_700x80").text = Strong;
@@ -134,7 +134,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsTrue(_account.IsLinked);
             StringAssert.Contains("abc", accountText.text);
             Assert.IsFalse(AccountBoxes.IsShown, "the boxes close after a successful link");
-            Assert.IsFalse(linkButton.activeInHierarchy, "no link button once linked");
+            Assert.IsFalse(linkButton.GetComponent<Button>().interactable, "the link button stays but is disabled once linked");
         }
 
         // Đường UI thật của hàng rào mất tiến độ (Major 2 review đợt 3): hộp xác nhận chặn trước SignIn, Huỷ không đổi gì, Đăng nhập mới đổi.

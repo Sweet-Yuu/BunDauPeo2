@@ -170,7 +170,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("Avatar_PH_140x140");
             var accountText = GameObject.Find("ProfileAccountText").GetComponent<Text>();
             StringAssert.Contains(UiText.Get("account.not_linked"), accountText.text);
-            yield return ClickWhenReady("ProfileAccountBtn_PH_160x55");
+            yield return ClickWhenReady("ProfileLinkBtn_PH_460x80");
             Assert.IsNotNull(GameObject.Find("AccountUserPassBtn_PH_700x90"));
             Assert.IsFalse(Resources.FindObjectsOfTypeAll<Button>().Any(b => b.name == "AccountGoogleBtn_PH_700x90" && b.gameObject.activeInHierarchy), "Editor: không có nút Google");
             yield return Shot("1-choose");

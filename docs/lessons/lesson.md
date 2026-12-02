@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-053 — Test EditMode gọi `ResetToDefaults` làm rò ngôn ngữ sang test khác; tên object trùng trong scene làm `Named` ném lỗi (2026-12-03)  #ui #process
+- Triệu chứng: `NotifyRuleTests.GiftReward_HiddenWhenAllClaimed` đỏ ("Gifts to claim" thay vì tiếng Việt) chỉ khi chạy cả bộ; `Single` ném "more than one matching element" vì `NameText` có 25 chỗ trong scene.
+- Nguyên nhân gốc: `ResetToDefaults` gọi `ApplyLanguage` đặt `GameLanguage.Current` = tiếng Anh, test mới không trả lại; tên chung chung ở popup mới trùng tên ở màn khác.
+- Luật từ nay: test gọi `ResetToDefaults`/đổi ngôn ngữ thì `TearDown` trả `Language.Vi`; object mới trong scene đặt tên có tiền tố màn (`ProfileNameText`), grep `m_Name: <tên>` trong scene trước khi dùng.
+
 ### L-050 — Test PlayMode đặt tiến độ qua `session.Save` nên server từ chối vào trận (2026-11-29)  #script #process
 - Triệu chứng: test thêm id vào `session.Save.ClearedStages` để "clear chapter 1", Bản đồ hiện đúng nhưng Vào trận không nạp scene Battle (30 s timeout).
 - Nguyên nhân gốc: `EnterStageAsync` kiểm trên state của `LocalGameServer`, không đọc save cục bộ.

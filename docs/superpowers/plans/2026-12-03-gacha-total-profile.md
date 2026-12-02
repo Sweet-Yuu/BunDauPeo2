@@ -37,16 +37,16 @@ Spec: mục "Việc 7". Không đụng save/server.
 Spec: mục "Việc 9". Đụng save (D-005) nên làm TDD, ưu tiên model Opus theo `agent-routing.md`.
 
 **2a. Luật và save (test trước, chưa đụng UI):**
-- [ ] `NameChangeRuleTests` đỏ: lần đầu miễn phí; 29 ngày khoá, 30 ngày mở; cùng tên không tính; rỗng không nhận; mốc ở tương lai khoá đủ 30 ngày.
-- [ ] `PlayerSave.NameChangedUtcTicks`, `NameChangeRule`, `GameSession.RenamePlayer`, `PlayerProfile.NameDaysLeft/TryRename`; nối ở `OnlineStartup` (dòng ~267). Giữ `SetName` cũ cho test và seed, ghi rõ trong code là không áp luật.
-- [ ] Test: lưu xuống đĩa và mở lại còn mốc; Reset Save Data về 0 (cả file sau Reset); save cũ thiếu field = 0; lưu lỗi vẫn giữ giá trị trong bộ nhớ; field qua `ServerStateApplier.ToUploadJson` và cloud sync không rơi.
+- [x] `NameChangeRuleTests` đỏ: lần đầu miễn phí; 29 ngày khoá, 30 ngày mở; cùng tên không tính; rỗng không nhận; mốc ở tương lai khoá đủ 30 ngày.
+- [x] `PlayerSave.NameChangedUtcTicks`, `NameChangeRule`, `GameSession.RenamePlayer`, `PlayerProfile.NameDaysLeft/TryRename`; nối ở `OnlineStartup` (dòng ~267). Giữ `SetName` cũ cho test và seed, ghi rõ trong code là không áp luật.
+- [x] Test: lưu xuống đĩa và mở lại còn mốc; Reset Save Data về 0 (cả file sau Reset); save cũ thiếu field = 0; lưu lỗi vẫn giữ giá trị trong bộ nhớ; field qua `ServerStateApplier.ToUploadJson` và cloud sync không rơi.
 
 **2b. UI:**
-- [ ] Test đỏ ở `LobbySceneTests`: hộp trong safe area ở 4 tỉ lệ và rộng đúng tỉ lệ (78/84/92%), nền ngoài tối hơn; ID và icon sao chép cùng hàng ở góc dưới trái; không còn `InputField` trên hộp chính; nút bút có mặt; hai nút Link/Gift dưới khung avatar; lưới avatar có `ScrollRect` cấu hình đúng (L-045).
-- [ ] `BuildProfilePopup`: bố cục mới; hộp đổi tên con (OverBar) có ô nhập, Xác nhận, Huỷ, dòng "Còn N ngày" hoặc "miễn phí".
-- [ ] `ProfilePopup`: bỏ `_nameInput` trên hộp chính; bấm bút mở hộp con; Xác nhận gọi `TryRename`, hiện kết quả (thành công, bị khoá, tên rỗng, lưu lỗi); Link/Gift ra "Sắp có" kèm `TODO(user)`; icon sao chép + "Đã chép".
-- [ ] Sửa các test gọi tên (`SmokeLoopTests` ~771/795/1542, `MissionsPlayTests`, `OnlinePlaytest2`) theo chữ ký; thêm smoke: đổi tên lần đầu thành công, lần hai bị khoá, Reset xong đổi lại được.
-- [ ] Dựng lại scene, chạy EditMode và PlayMode xanh; chụp 4 tỉ lệ; báo cáo kèm danh sách khoá chữ mới.
+- [x] Test đỏ ở `LobbySceneTests`: hộp trong safe area ở 4 tỉ lệ và rộng đúng tỉ lệ (78/84/92%), nền ngoài tối hơn; ID và icon sao chép cùng hàng ở góc dưới trái; không còn `InputField` trên hộp chính; nút bút có mặt; hai nút Link/Gift dưới khung avatar; lưới avatar có `ScrollRect` cấu hình đúng (L-045).
+- [x] `BuildProfilePopup`: bố cục mới; hộp đổi tên con (OverBar) có ô nhập, Xác nhận, Huỷ, dòng "Còn N ngày" hoặc "miễn phí".
+- [x] `ProfilePopup`: bỏ `_nameInput` trên hộp chính; bấm bút mở hộp con; Xác nhận gọi `TryRename`, hiện kết quả (thành công, bị khoá, tên rỗng, lưu lỗi); Link/Gift ra "Sắp có" kèm `TODO(user)`; icon sao chép + "Đã chép".
+- [x] Sửa các test gọi tên (`SmokeLoopTests` ~771/795/1542, `MissionsPlayTests`, `OnlinePlaytest2`) theo chữ ký; thêm smoke: đổi tên lần đầu thành công, lần hai bị khoá, Reset xong đổi lại được.
+- [x] Dựng lại scene, chạy EditMode và PlayMode xanh; chụp 4 tỉ lệ; báo cáo kèm danh sách khoá chữ mới.
 
 ## Review Focus
 

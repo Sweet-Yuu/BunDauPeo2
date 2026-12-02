@@ -139,6 +139,16 @@ Chi tiết và số khởi điểm: [spec Combat](../superpowers/specs/2026-11-0
 - Mở từ nút tròn Nhiệm vụ ở Lobby ([luồng màn](screen-flow.md)). Dòng chưa đủ có nút **Đi tới** (đã nhận thì nút xám, không bấm được). Reset Save Data xoá toàn bộ tiến độ và lượt nhận.
 - **Chưa làm:** thanh mốc thưởng (user bỏ 2026-11-21), tab Thành tựu ([ideas](ideas.md#để-sau)).
 
+## Hồ sơ người chơi
+
+### Luật đổi tên
+
+User chốt 2026-12-03.
+
+- Tên tối đa 12 ký tự. **Lần đầu đổi miễn phí**; sau mỗi lần đổi thành công phải chờ **30 ngày** mới đổi lại. Đổi sang đúng tên đang dùng, hoặc tên rỗng, không tính và không khoá.
+- Mốc "đổi tên lần cuối" lưu ở `PlayerSave.NameChangedUtcTicks` (ticks UTC, 0 = chưa từng). Save cũ đã có tên nhưng chưa có mốc được một lần đổi miễn phí. Giờ máy lùi không mở khoá (mốc ở tương lai khoá đủ 30 ngày). Dùng giờ server như AFK.
+- **Chỉ chặn ở máy**: tên không nằm trong state server nên đổi giờ máy lách được; server không đổi. Reset Save Data xoá mốc cùng tên (D-005).
+
 ## Kiếm tiền
 
 (user duyệt hướng 2026-11-02, [D-007](../decisions/decisions.md); chưa có spec. **Nạp tiền và quảng cáo làm sau 31/12**, bản 31/12 không có tiền thật, user chốt 2026-11-13, [spec Online](../superpowers/specs/2026-11-13-online-design.md))

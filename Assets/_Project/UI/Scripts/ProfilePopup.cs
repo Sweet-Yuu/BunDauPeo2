@@ -9,19 +9,29 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Hộp Hồ sơ giữa màn (spec UI hub C 5.4): tên sửa được (tối đa PlayerNameRule.MaxLength), avatar chọn trong lưới nhân vật đã sở hữu;
-    // dòng ID người chơi + Sao chép (Online 5.9).
+    // Hộp Hồ sơ giữa màn (spec UI hub C 5.4, gacha-total-profile Việc 9): tên hiện dạng chữ, bút mở hộp con đổi tên (luật 30 ngày ở PlayerProfile.TryRename),
+    // avatar chọn trong lưới nhân vật đã sở hữu (số cột theo bề rộng khung); hàng Link account + Gift code; ID người chơi + icon sao chép (Online 5.9).
     // Component nằm trên root của hộp nên IsOpen = root bật. Là hộp nổi (IHubOverlay): không đổi bố cục Lobby.
     public class ProfilePopup : MonoBehaviour, IHubOverlay
     {
         private const string RingName = "AvatarSelected_PH_136x136";
-        private const int Columns = 5;
         private const float Pitch = 130f;
         private const float CellSize = 120f;
         // Viền vàng của ô thò ra 8 px; khung cuộn nới đúng 8 px mỗi cạnh nên viền không bị cắt.
         private const float Pad = 8f;
 
-        [SerializeField] private InputField _nameInput;
+        [SerializeField] private Text _nameText;
+        [SerializeField] private Button _nameEditButton;
+        // Hộp con đổi tên (con của root, tắt lúc đầu).
+        [SerializeField] private GameObject _renameBox;
+        [SerializeField] private InputField _renameInput;
+        [SerializeField] private Text _renameInfo;
+        [SerializeField] private Button _renameConfirm;
+        [SerializeField] private Button _renameCancel;
+        // TODO(user): chưa có luồng "mã quà" (GiftService chỉ có danh sách quà server); nút chỉ báo "Sắp có" tới khi user chọn luồng.
+        [SerializeField] private Button _giftButton;
+        // Viewport của khung avatar: rộng bao nhiêu thì chia bấy nhiêu cột.
+        [SerializeField] private RectTransform _gridViewport;
         [SerializeField] private Text _status;
         [SerializeField] private AvatarView _bigAvatar;
         [SerializeField] private RectTransform _gridContent;
@@ -66,8 +76,8 @@ namespace BunDauPeo.UI
             if (_profile == null || _roster == null) return;
 
             _open = true;
-            ((Text)_nameInput.placeholder).text = PlayerNameRule.Display("");
-            _nameInput.SetTextWithoutNotify(_profile.Name);
+            _renameBox.SetActive(false);
+            RefreshName();
             _status.text = "";
             // Đọc lại mỗi lần mở: Xoá tài khoản rồi vào lại là người chơi mới.
             _idText.text = UiText.Format("profile.player_id", PlayerId());
@@ -77,22 +87,21 @@ namespace BunDauPeo.UI
             _bigAvatar.Show(AvatarView.Current());
         }
 
-        // Kết thúc gõ dở trước khi tắt, để chữ không mất. Reset/đổi ngôn ngữ cũng đi đường này (HubNav.CloseOpenPages, L-035):
-        // chữ dở nằm vào save cũ rồi Reset ghi đè, không bao giờ vào save mới.
+        // Chữ gõ dở trong hộp đổi tên bị bỏ khi đóng (chỉ Xác nhận mới đổi tên và ghi mốc 30 ngày). Reset/đổi ngôn ngữ cũng đi đường này (HubNav.CloseOpenPages, L-035).
         public void Close()
         {
             if (!IsOpen) return;
 
-            if (_open && _profile != null)
-            {
-                var name = PlayerNameRule.Normalize(_nameInput.text);
-                if (name != _profile.Name) Report(_profile.SetName(name));
-            }
-
             _open = false;
-            // Tắt focus khi _open đã false: onEndEdit đến muộn bị bỏ qua.
-            _nameInput.DeactivateInputField();
+            _renameInput.DeactivateInputField();
+            _renameBox.SetActive(false);
             gameObject.SetActive(false);
+        }
+
+        // Root kéo giãn theo canvas: đổi tỉ lệ màn thì chia lại cột.
+        private void OnRectTransformDimensionsChange()
+        {
+            if (_open && _roster != null && _gridContent != null) RebuildGrid();
         }
 
         // Panel che quán nên không sinh sự cố mới trong lúc hộp mở (như NotifyPopup; cờ nhiều chủ, L-015).
@@ -153,7 +162,8 @@ namespace BunDauPeo.UI
 
         private bool HasAllReferences()
         {
-            var ok = _nameInput != null && _status != null && _bigAvatar != null && _gridContent != null && _cellTemplate != null && _closeButton != null
+            var ok = _nameText != null && _nameEditButton != null && _renameBox != null && _renameInput != null && _renameInfo != null
+                     && _renameConfirm != null && _renameCancel != null && _giftButton != null && _gridViewport != null && _status != null && _bigAvatar != null && _gridContent != null && _cellTemplate != null && _closeButton != null
                      && _idText != null && _copyButton != null && _copiedText != null;
             if (!ok) Debug.LogError($"{nameof(ProfilePopup)}: references are not assigned.", this);
             return ok;
@@ -165,7 +175,10 @@ namespace BunDauPeo.UI
             if (_wired) return;
 
             _wired = true;
-            _nameInput.onEndEdit.AddListener(OnNameEnd);
+            _nameEditButton.onClick.AddListener(OpenRename);
+            _renameConfirm.onClick.AddListener(ConfirmRename);
+            _renameCancel.onClick.AddListener(() => _renameBox.SetActive(false));
+            _giftButton.onClick.AddListener(() => _status.text = UiText.Get("hub.coming_soon"));
             _closeButton.onClick.AddListener(Close);
             _copyButton.onClick.AddListener(CopyId);
             if (_accountButton != null) _accountButton.onClick.AddListener(OpenLink);
@@ -175,12 +188,10 @@ namespace BunDauPeo.UI
         {
             if (_accountText == null || _accountButton == null) return;
             _accountText.gameObject.SetActive(_account != null);
-            _accountButton.gameObject.SetActive(_account != null && !_account.IsLinked);
+            _accountButton.gameObject.SetActive(_account != null);
+            _accountButton.interactable = _account != null && !_account.IsLinked;
             if (_account == null) return;
             var state = _account.IsLinked ? UiText.Format("account.linked", string.Join(", ", _account.LinkedNames)) : UiText.Get("account.not_linked");
-            // Đã liên kết thì không có nút: chữ dùng cả bề ngang cột trái.
-            var rect = _accountText.rectTransform;
-            rect.sizeDelta = new Vector2(_account.IsLinked ? 410 : 230, rect.sizeDelta.y);
             _accountText.text = UiText.Get("account.row") + ": " + state;
         }
 
@@ -188,14 +199,52 @@ namespace BunDauPeo.UI
         private static void OpenLink() =>
             AccountBoxes.ShowLink(AccountBoxes.NewFlow(() => SceneManager.LoadScene(TitleView.TitleScene)));
 
-        private void OnNameEnd(string text)
-        {
-            if (!_open || _profile == null) return;
+        private void RefreshName() => _nameText.text = PlayerNameRule.Display(_profile.Name);
 
-            // Chặn ở đây: GameSession.SetPlayerName không tự cắt.
-            var name = PlayerNameRule.Normalize(text);
-            _nameInput.SetTextWithoutNotify(name);
-            Report(_profile.SetName(name));
+        private void OpenRename()
+        {
+            if (_profile == null) return;
+
+            ((Text)_renameInput.placeholder).text = PlayerNameRule.Display("");
+            _renameInput.SetTextWithoutNotify(_profile.Name);
+            RefreshRenameState();
+            _renameBox.SetActive(true);
+        }
+
+        // Còn ngày chờ thì ô nhập và Xác nhận tắt, dòng báo "Còn N ngày"; không thì dòng báo luật.
+        private void RefreshRenameState()
+        {
+            var days = _profile.NameDaysLeft;
+            var open = days <= 0;
+            _renameInput.interactable = open;
+            _renameConfirm.interactable = open;
+            _renameInfo.text = open ? UiText.Get("profile.rename_free") : UiText.Format("profile.rename_days", days);
+        }
+
+        private void ConfirmRename()
+        {
+            if (_profile == null) return;
+
+            // Chuẩn hoá ở đây: luật 30 ngày ở GameSession chỉ cắt khoảng trắng hai đầu.
+            var name = PlayerNameRule.Normalize(_renameInput.text);
+            switch (_profile.TryRename(name))
+            {
+                case RenameResult.Empty:
+                    _renameInfo.text = UiText.Get("profile.rename_empty");
+                    return;
+                case RenameResult.Locked:
+                    RefreshRenameState();
+                    return;
+                case RenameResult.SaveFailed:
+                    Report(false);
+                    break;
+                default:
+                    Report(true);
+                    break;
+            }
+
+            RefreshName();
+            _renameBox.SetActive(false);
         }
 
         private void OnCellClicked(Cell cell)
@@ -213,6 +262,7 @@ namespace BunDauPeo.UI
         private void RebuildGrid()
         {
             var owned = _roster.GetOwned();
+            var columns = ColumnsFor(_gridViewport.rect.width);
             for (var i = 0; i < owned.Count; i++)
             {
                 if (i == _cells.Count) _cells.Add(NewCell());
@@ -220,15 +270,18 @@ namespace BunDauPeo.UI
                 cell.Id = owned[i].Id;
                 cell.View.Show(owned[i]);
                 var rect = (RectTransform)cell.Button.transform;
-                rect.anchoredPosition = new Vector2(Pad + i % Columns * Pitch, -(Pad + i / Columns * Pitch));
+                rect.anchoredPosition = new Vector2(Pad + i % columns * Pitch, -(Pad + i / columns * Pitch));
                 cell.Button.gameObject.SetActive(true);
             }
 
             for (var i = owned.Count; i < _cells.Count; i++) _cells[i].Button.gameObject.SetActive(false);
-            var rows = (owned.Count + Columns - 1) / Columns;
+            var rows = (owned.Count + columns - 1) / columns;
             _gridContent.sizeDelta = new Vector2(_gridContent.sizeDelta.x, rows == 0 ? 0f : Pad * 2 + (rows - 1) * Pitch + CellSize);
             Highlight(AvatarView.Current()?.Id);
         }
+
+        // Số cột vừa bề rộng khung nhìn (đã trừ lề Pad hai bên); ít nhất 1.
+        public static int ColumnsFor(float width) => Mathf.Max(1, Mathf.FloorToInt((width - Pad * 2f - CellSize) / Pitch) + 1);
 
         private Cell NewCell()
         {

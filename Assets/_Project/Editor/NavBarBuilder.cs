@@ -49,6 +49,7 @@ namespace BunDauPeo.EditorTools
         private static readonly Vector2 TopLeft = new(0, 1);
         private static readonly Vector2 TopCenter = new(0.5f, 1);
         private static readonly Vector2 BottomCenter = new(0.5f, 0);
+        private static readonly Vector2 BottomLeft = new(0, 0);
 
         // Thanh, 6 ô, dòng "Sắp có" và HubNav (chưa nối panel: Wire làm sau khi panel đã dựng).
         public static HubNav Build(RectTransform canvas, Font font, Sprite sprite)
@@ -319,17 +320,23 @@ namespace BunDauPeo.EditorTools
             return view;
         }
 
-        // Hộp Hồ sơ giữa màn (spec UI hub C 5.4): nền đen alpha 0,5 chặn bấm nhưng KHÔNG đóng hộp (khỏi mất chữ đang gõ), hộp 1200×800, tên 12 ký tự,
-        // lưới avatar cuộn dọc 5 cột. Vẽ trên thanh qua OverBar; lúc đầu tắt.
+        // Hộp Hồ sơ giữa màn (spec UI hub C 5.4, gacha-total-profile Việc 9, ảnh mô phỏng bản 2): nền tối alpha 0,85 chặn bấm nhưng KHÔNG đóng hộp,
+        // hộp cao 800, rộng 78% ở 16:9, 84% ở 16:10, 92% ở 4:3 (neo kéo giãn: rộng = 0,36 × bề ngang canvas + 806,4, ra 1497,6 ở 1920 và 1324,8 ở 1440).
+        // Cột trái 480 px: avatar, tên + bút, dòng Tài khoản, báo lỗi, ID + icon sao chép ở đáy. Cột phải kéo giãn: lưới avatar cuộn, hàng Link account + Gift code.
+        // Hộp con đổi tên (RenameBox) nằm trong root. Vẽ trên thanh qua OverBar; lúc đầu tắt.
         public static ProfilePopup BuildProfilePopup(RectTransform canvas, Font font, Sprite sprite, Sprite knob)
         {
             var root = NewRect("ProfilePopup", canvas);
             Stretch(root);
-            AddImage(root, null, new Color(0f, 0f, 0f, 0.5f), raycast: true);
+            AddImage(root, null, new Color(0f, 0f, 0f, 0.85f), raycast: true);
             OverBar(root);
 
-            var box = NewRect("ProfileBox_PH_1200x800", root);
-            Place(box, Center, Center, Vector2.zero, new Vector2(1200, 800));
+            var box = NewRect("ProfileBox_PH_1500x800", root);
+            box.anchorMin = new Vector2(0.32f, 0.5f);
+            box.anchorMax = new Vector2(0.68f, 0.5f);
+            box.pivot = new Vector2(0.5f, 0.5f);
+            box.anchoredPosition = Vector2.zero;
+            box.sizeDelta = new Vector2(806.4f, 800);
             AddImage(box, sprite, NotifyBoxColor, raycast: true);
             var outline = box.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.75f, 0.78f, 0.88f, 0.9f);
@@ -339,67 +346,63 @@ namespace BunDauPeo.EditorTools
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, TopCenter, TopCenter, new Vector2(0, -30), new Vector2(800, 80));
 
+            // Cột trái.
             var bigRect = NewRect("ProfileAvatar_PH_240x240", box);
-            Place(bigRect, TopLeft, TopLeft, new Vector2(80, -140), new Vector2(240, 240));
+            Place(bigRect, TopLeft, TopLeft, new Vector2(120, -130), new Vector2(240, 240));
             var bigImage = AddImage(bigRect, knob, AvatarView.NoneColor, raycast: false);
             bigImage.type = Image.Type.Simple;
             var bigAvatar = AddAvatarView(bigRect.gameObject, bigImage, bigRect, font, 110, followProfile: false);
 
-            var inputRect = NewRect("NameInput_PH_400x90", box);
-            Place(inputRect, TopLeft, TopLeft, new Vector2(40, -450), new Vector2(400, 90));
-            var inputImage = AddImage(inputRect, sprite, InputColor, raycast: true);
-            var inputText = NewText("Text", inputRect, font, "", 38, TextAnchor.MiddleLeft, Dark);
-            Stretch(inputText.rectTransform);
-            inputText.rectTransform.offsetMin = new Vector2(16, 6);
-            inputText.rectTransform.offsetMax = new Vector2(-16, -6);
-            inputText.supportRichText = false;
-            // Chữ mờ do ProfilePopup ghi lúc mở (InputField.placeholder là trường view ghi, nên không gắn LocalizedText).
-            var placeholder = NewText("Placeholder", inputRect, font, UiText.Get("profile.default_name"), 38, TextAnchor.MiddleLeft, InputPlaceholder);
-            Stretch(placeholder.rectTransform);
-            placeholder.rectTransform.offsetMin = new Vector2(16, 6);
-            placeholder.rectTransform.offsetMax = new Vector2(-16, -6);
-            placeholder.fontStyle = FontStyle.Italic;
-            var input = inputRect.gameObject.AddComponent<InputField>();
-            input.targetGraphic = inputImage;
-            input.textComponent = inputText;
-            input.placeholder = placeholder;
-            input.characterLimit = PlayerNameRule.MaxLength;
-            input.lineType = InputField.LineType.SingleLine;
-            input.contentType = InputField.ContentType.Standard;
+            // Tên là chữ (ProfilePopup ghi lúc mở, nên không LocalizedText); bút ngay bên phải. Chữ dài co lại nhưng không dưới 24.
+            var nameText = NewText("ProfileNameText", box, font, "", 40, TextAnchor.MiddleLeft, Color.white);
+            Place(nameText.rectTransform, TopLeft, TopLeft, new Vector2(40, -390), new Vector2(340, 70));
+            nameText.resizeTextForBestFit = true;
+            nameText.resizeTextMinSize = 24;
+            nameText.resizeTextMaxSize = 40;
+            var pen = IconButton("NameEditBtn_PH_70x70", box, sprite, GreyButton, TopLeft, new Vector2(390, -390), new Vector2(70, 70));
+            // Bút: thân nghiêng 45° + mũi vuông nhỏ, chỉ hình vuông có sẵn.
+            var body = NewRect("PenBody", pen.transform);
+            Place(body, Center, Center, new Vector2(4, 4), new Vector2(14, 44));
+            body.localRotation = Quaternion.Euler(0, 0, -45);
+            AddImage(body, sprite, Color.white, raycast: false);
+            var tip = NewRect("PenTip", pen.transform);
+            Place(tip, Center, Center, new Vector2(-14, -14), new Vector2(10, 10));
+            tip.localRotation = Quaternion.Euler(0, 0, 45);
+            AddImage(tip, sprite, Gold, raycast: false);
 
-            var hint = NewLabel("NameHint", box, font, "profile.name_hint", 26, TextAnchor.MiddleLeft, HintColor);
-            Place(hint.rectTransform, TopLeft, TopLeft, new Vector2(40, -550), new Vector2(400, 40));
-            // Online 5.9: dòng ID riêng dưới gợi ý tên, rộng gần hết cột trái (user chốt 2026-11-15, thay bản ảnh mô phỏng ID và Sao chép
-            // cùng hàng: ID dài co chữ quá nhỏ); Sao chép và "Đã chép" ở dòng dưới. ID dài hơn dòng (Local) thì chữ co lại, không đè lưới avatar.
-            var idText = NewText("ProfileIdText", box, font, "", 26, TextAnchor.MiddleLeft, Color.white);
-            Place(idText.rectTransform, TopLeft, TopLeft, new Vector2(40, -600), new Vector2(470, 50));
-            idText.resizeTextForBestFit = true;
-            idText.resizeTextMinSize = 16;
-            idText.resizeTextMaxSize = 26;
-            var copy = BattleSceneBuilder.LabelButton("ProfileIdCopyBtn_PH_200x70", box, sprite, font, "profile.copy", GreyButton, TopLeft, new Vector2(40, -655), new Vector2(200, 70));
-            var copied = NewLabel("CopiedText", box, font, "profile.copied", 24, TextAnchor.MiddleLeft, Gold);
-            Place(copied.rectTransform, TopLeft, TopLeft, new Vector2(255, -672), new Vector2(185, 36));
-            copied.gameObject.SetActive(false);
-            var status = NewText("ProfileStatus", box, font, "", 28, TextAnchor.UpperLeft, Warning);
-            // Cột trái hết chỗ khi thêm dòng Tài khoản (đợt 3, spec 8.3): dòng báo lỗi lưu chuyển sang phải, dưới lưới avatar.
-            Place(status.rectTransform, TopLeft, TopLeft, new Vector2(780, -700), new Vector2(380, 80));
             var accountText = NewText("ProfileAccountText", box, font, "", 24, TextAnchor.MiddleLeft, Color.white);
-            Place(accountText.rectTransform, TopLeft, TopLeft, new Vector2(40, -735), new Vector2(230, 55));
+            Place(accountText.rectTransform, TopLeft, TopLeft, new Vector2(40, -470), new Vector2(430, 50));
             accountText.resizeTextForBestFit = true;
             accountText.resizeTextMinSize = 14;
             accountText.resizeTextMaxSize = 24;
-            var accountButton = BattleSceneBuilder.LabelButton("ProfileAccountBtn_PH_160x55", box, sprite, font, "account.link_btn", GreyButton, TopLeft, new Vector2(275, -735), new Vector2(160, 55));
-            var accountLabel = accountButton.GetComponentInChildren<Text>();
-            accountLabel.resizeTextForBestFit = true;
-            accountLabel.resizeTextMinSize = 12;
-            accountLabel.resizeTextMaxSize = 24;
+            var status = NewText("ProfileStatus", box, font, "", 28, TextAnchor.UpperLeft, Warning);
+            Place(status.rectTransform, TopLeft, TopLeft, new Vector2(40, -525), new Vector2(430, 80));
 
+            // Góc dưới trái: ID rồi icon sao chép cùng hàng (chữ ID co 20–26, L-039); "Đã chép" ngay trên hàng.
+            var idText = NewText("ProfileIdText", box, font, "", 26, TextAnchor.MiddleLeft, Color.white);
+            Place(idText.rectTransform, BottomLeft, BottomLeft, new Vector2(40, 40), new Vector2(370, 56));
+            idText.resizeTextForBestFit = true;
+            idText.resizeTextMinSize = 20;
+            idText.resizeTextMaxSize = 26;
+            var copy = IconButton("ProfileIdCopyBtn_PH_56x56", box, sprite, GreyButton, BottomLeft, new Vector2(420, 40), new Vector2(56, 56));
+            // Icon sao chép: hai ô vuông chồng lệch.
+            var back = NewRect("CopyBack", copy.transform);
+            Place(back, Center, Center, new Vector2(5, 5), new Vector2(22, 22));
+            AddImage(back, sprite, new Color(1f, 1f, 1f, 0.55f), raycast: false);
+            var front = NewRect("CopyFront", copy.transform);
+            Place(front, Center, Center, new Vector2(-5, -5), new Vector2(22, 22));
+            AddImage(front, sprite, Color.white, raycast: false);
+            var copied = NewLabel("CopiedText", box, font, "profile.copied", 24, TextAnchor.MiddleLeft, Gold);
+            Place(copied.rectTransform, BottomLeft, BottomLeft, new Vector2(40, 100), new Vector2(300, 36));
+            copied.gameObject.SetActive(false);
+
+            // Cột phải kéo giãn: lề trái 500, lề phải 40.
             var label = NewLabel("AvatarLabel", box, font, "profile.change_avatar", 38, TextAnchor.MiddleLeft, Gold);
-            Place(label.rectTransform, TopLeft, TopLeft, new Vector2(520, -120), new Vector2(600, 60));
+            StretchRight(label.rectTransform, -110, 60);
 
-            // Khung cuộn 640×460; khung nhìn nới 8 px mỗi cạnh để viền vàng 136 của ô sát mép không bị RectMask2D cắt.
+            // Khung cuộn; khung nhìn nới 8 px mỗi cạnh để viền vàng 136 của ô sát mép không bị RectMask2D cắt. Số cột do ProfilePopup chia theo bề rộng.
             var grid = NewRect("AvatarGrid", box);
-            Place(grid, TopLeft, TopLeft, new Vector2(520, -180), new Vector2(640, 460));
+            StretchRight(grid, -175, 380);
             AddImage(grid, null, new Color(0f, 0f, 0f, 0.25f), raycast: true);
             var viewport = NewRect("Viewport", grid);
             Stretch(viewport);
@@ -436,11 +439,68 @@ namespace BunDauPeo.EditorTools
             AddAvatarView(cell.gameObject, circle, cell, font, 56, followProfile: false);
             cell.gameObject.SetActive(false);
 
+            // Hàng dưới khung: Link account (nối luồng liên kết thật, ProfilePopup.OpenLink) và Gift code (chỉ báo "Sắp có"), mỗi nút gần nửa bề rộng.
+            var row = NewRect("ProfileActionRow", box);
+            StretchRight(row, -570, 80);
+            var linkButton = HalfButton("ProfileLinkBtn_PH_460x80", row, sprite, font, "account.link_btn", 0f, 0.48f);
+            var giftButton = HalfButton("ProfileGiftBtn_PH_460x80", row, sprite, font, "profile.gift_btn", 0.52f, 1f);
+
             var close = BattleSceneBuilder.LabelButton("CloseButton", box, sprite, font, "common.close", GreyButton, BottomCenter, new Vector2(0, 30), new Vector2(300, 100));
+
+            // Hộp con đổi tên: phủ cả hộp bằng nền mờ chặn bấm, bảng giữa màn. Nằm trong root nên vẽ trên thanh cùng root.
+            var renameBox = NewRect("RenameBox", root);
+            Stretch(renameBox);
+            AddImage(renameBox, null, new Color(0f, 0f, 0f, 0.6f), raycast: true);
+            var panel = NewRect("RenamePanel_PH_760x460", renameBox);
+            Place(panel, Center, Center, Vector2.zero, new Vector2(760, 460));
+            AddImage(panel, sprite, NotifyBoxColor, raycast: true);
+            var panelOutline = panel.gameObject.AddComponent<Outline>();
+            panelOutline.effectColor = new Color(0.75f, 0.78f, 0.88f, 0.9f);
+            panelOutline.effectDistance = new Vector2(3, -3);
+            var renameTitle = NewLabel("RenameTitle", panel, font, "profile.rename_title", 44, TextAnchor.MiddleCenter, Gold);
+            Place(renameTitle.rectTransform, Center, Center, new Vector2(0, 160), new Vector2(600, 70));
+            var inputRect = NewRect("NameInput_PH_560x90", panel);
+            Place(inputRect, Center, Center, new Vector2(0, 60), new Vector2(560, 90));
+            var inputImage = AddImage(inputRect, sprite, InputColor, raycast: true);
+            var inputText = NewText("Text", inputRect, font, "", 38, TextAnchor.MiddleLeft, Dark);
+            Stretch(inputText.rectTransform);
+            inputText.rectTransform.offsetMin = new Vector2(16, 6);
+            inputText.rectTransform.offsetMax = new Vector2(-16, -6);
+            inputText.supportRichText = false;
+            // Chữ mờ do ProfilePopup ghi lúc mở (InputField.placeholder là trường view ghi, nên không gắn LocalizedText).
+            var placeholder = NewText("Placeholder", inputRect, font, UiText.Get("profile.default_name"), 38, TextAnchor.MiddleLeft, InputPlaceholder);
+            Stretch(placeholder.rectTransform);
+            placeholder.rectTransform.offsetMin = new Vector2(16, 6);
+            placeholder.rectTransform.offsetMax = new Vector2(-16, -6);
+            placeholder.fontStyle = FontStyle.Italic;
+            var input = inputRect.gameObject.AddComponent<InputField>();
+            input.targetGraphic = inputImage;
+            input.textComponent = inputText;
+            input.placeholder = placeholder;
+            input.characterLimit = PlayerNameRule.MaxLength;
+            input.lineType = InputField.LineType.SingleLine;
+            input.contentType = InputField.ContentType.Standard;
+            // Dòng báo do ProfilePopup ghi (luật, còn N ngày, tên rỗng).
+            var info = NewText("RenameInfo", panel, font, "", 28, TextAnchor.MiddleCenter, HintColor);
+            Place(info.rectTransform, Center, Center, new Vector2(0, -30), new Vector2(700, 60));
+            info.resizeTextForBestFit = true;
+            info.resizeTextMinSize = 18;
+            info.resizeTextMaxSize = 28;
+            var confirm = BattleSceneBuilder.LabelButton("RenameConfirmBtn", panel, sprite, font, "profile.rename_ok", ButtonColor, Center, new Vector2(-150, -130), new Vector2(260, 90));
+            var cancel = BattleSceneBuilder.LabelButton("RenameCancelBtn", panel, sprite, font, "common.cancel", GreyButton, Center, new Vector2(150, -130), new Vector2(260, 90));
+            renameBox.gameObject.SetActive(false);
 
             var popup = root.gameObject.AddComponent<ProfilePopup>();
             var so = new SerializedObject(popup);
-            so.FindProperty("_nameInput").objectReferenceValue = input;
+            so.FindProperty("_nameText").objectReferenceValue = nameText;
+            so.FindProperty("_nameEditButton").objectReferenceValue = pen;
+            so.FindProperty("_renameBox").objectReferenceValue = renameBox.gameObject;
+            so.FindProperty("_renameInput").objectReferenceValue = input;
+            so.FindProperty("_renameInfo").objectReferenceValue = info;
+            so.FindProperty("_renameConfirm").objectReferenceValue = confirm;
+            so.FindProperty("_renameCancel").objectReferenceValue = cancel;
+            so.FindProperty("_giftButton").objectReferenceValue = giftButton;
+            so.FindProperty("_gridViewport").objectReferenceValue = viewport;
             so.FindProperty("_status").objectReferenceValue = status;
             so.FindProperty("_bigAvatar").objectReferenceValue = bigAvatar;
             so.FindProperty("_gridContent").objectReferenceValue = content;
@@ -450,11 +510,47 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_copyButton").objectReferenceValue = copy;
             so.FindProperty("_copiedText").objectReferenceValue = copied.gameObject;
             so.FindProperty("_accountText").objectReferenceValue = accountText;
-            so.FindProperty("_accountButton").objectReferenceValue = accountButton;
+            so.FindProperty("_accountButton").objectReferenceValue = linkButton;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             root.gameObject.SetActive(false);
             return popup;
+        }
+
+        // Nút icon: nền vuông tô màu, không chữ (các hình con do người gọi thêm).
+        private static Button IconButton(string name, RectTransform parent, Sprite sprite, Color color, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            var rect = NewRect(name, parent);
+            Place(rect, anchor, anchor, position, size);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = AddImage(rect, sprite, color, raycast: true);
+            return button;
+        }
+
+        // Cột phải của hộp Hồ sơ: lề trái 500, lề phải 40, neo trên; top < 0 là khoảng cách từ mép trên.
+        private static void StretchRight(RectTransform rect, float top, float height)
+        {
+            rect.anchorMin = new Vector2(0, 1);
+            rect.anchorMax = new Vector2(1, 1);
+            rect.pivot = new Vector2(0, 1);
+            rect.offsetMin = new Vector2(500, top - height);
+            rect.offsetMax = new Vector2(-40, top);
+        }
+
+        // Nút chiếm [x0, x1] bề ngang của hàng cha.
+        private static Button HalfButton(string name, RectTransform row, Sprite sprite, Font font, string key, float x0, float x1)
+        {
+            var button = BattleSceneBuilder.LabelButton(name, row, sprite, font, key, GreyButton, Center, Vector2.zero, new Vector2(100, 80));
+            var rect = (RectTransform)button.transform;
+            rect.anchorMin = new Vector2(x0, 0);
+            rect.anchorMax = new Vector2(x1, 1);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var text = button.GetComponentInChildren<Text>();
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 20;
+            text.resizeTextMaxSize = 36;
+            return button;
         }
 
         // Hộp con vẽ trên thanh (spec 5.1 bước 6): Canvas con overrideSorting cao hơn canvas chính, kèm GraphicRaycaster.

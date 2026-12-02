@@ -185,35 +185,94 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // Online đợt 1 (spec 5.9, ảnh mô phỏng bản 1): dòng ID + Sao chép dưới "Tối đa 12 ký tự", cột trái, không đè ô tên, lưới avatar, nút Đóng.
+        // Hồ sơ (gacha-total-profile Việc 9, ảnh mô phỏng bản 2): ID và icon sao chép (không chữ) cùng hàng, góc dưới trái hộp; không đè gì.
         [Test]
-        public void Profile_HasIdRowAndCopyButton() =>
+        public void Profile_IdRowAndCopyIcon_BottomLeft_SameRow() =>
             WithLobby(scene =>
             {
-                const string id = "ProfileIdText", copy = "ProfileIdCopyBtn_PH_200x70", copied = "CopiedText";
-                var box = Named(scene, "ProfileBox_PH_1200x800");
+                const string id = "ProfileIdText", copy = "ProfileIdCopyBtn_PH_56x56", copied = "CopiedText", boxName = "ProfileBox_PH_1500x800";
+                var box = Named(scene, boxName);
                 foreach (var name in new[] { id, copy, copied }) Assert.IsTrue(Named(scene, name).IsChildOf(box), name);
                 Assert.IsNotNull(Named(scene, copy).GetComponent<Button>());
-                Assert.AreEqual(new Vector2(200, 70), Named(scene, copy).sizeDelta);
-                Assert.AreEqual("profile.copy", Named(scene, copy).GetComponentInChildren<LocalizedText>(true).Key);
+                Assert.IsNull(Named(scene, copy).GetComponentInChildren<Text>(true), "the copy button is an icon, no text");
                 Assert.IsNull(Named(scene, id).GetComponent<LocalizedText>(), "the popup writes the id at runtime");
-                Assert.AreEqual(26, Named(scene, id).GetComponent<Text>().fontSize);
                 Assert.AreEqual("profile.copied", Named(scene, copied).GetComponent<LocalizedText>().Key);
                 Assert.IsFalse(Named(scene, copied).gameObject.activeSelf, "Copied shows only after a tap");
 
-                var hint = FromTop(scene, "NameHint");
+                var boxRect = FromTop(scene, boxName);
                 var idRect = FromTop(scene, id);
                 var copyRect = FromTop(scene, copy);
-                Assert.GreaterOrEqual(idRect.yMin, hint.yMax, "under the name hint");
-                Assert.Less(idRect.xMin, 600f, "left column");
-                // User chốt 2026-11-15: ID một dòng riêng rộng gần hết cột trái (ID UGS ~28 ký tự đọc được ở cỡ 26), Sao chép ở dòng dưới.
-                Assert.GreaterOrEqual(idRect.width, 460f, "the id row spans the left column");
-                Assert.GreaterOrEqual(copyRect.yMin, idRect.yMax, "Copy sits under the id row");
-                Assert.AreEqual(idRect.xMin, copyRect.xMin, 0.01f, "Copy lines up with the id");
-                var close = FromTop(RestaurantSceneTests.InReferenceCanvas((RectTransform)Named(scene, "ProfilePopup").GetComponentsInChildren<Button>(true).Single(b => b.name == "CloseButton").transform));
-                foreach (var other in new[] { FromTop(scene, "NameInput_PH_400x90"), FromTop(scene, "AvatarGrid"), close, FromTop(scene, "ProfileStatus") })
+                Assert.AreEqual(idRect.center.y, copyRect.center.y, 1f, "id and copy icon are on one row");
+                Assert.GreaterOrEqual(copyRect.xMin, idRect.xMax, "the icon sits right of the id");
+                Assert.Less(idRect.xMin - boxRect.xMin, 80f, "id is at the left edge of the box");
+                Assert.Less(boxRect.yMax - idRect.yMax, 80f, "id is at the bottom edge of the box");
+                var closeRect = FromTop(RestaurantSceneTests.InReferenceCanvas((RectTransform)Named(scene, "ProfilePopup").GetComponentsInChildren<Button>(true).Single(b => b.name == "CloseButton").transform));
+                foreach (var other in new[] { FromTop(scene, "AvatarGrid"), closeRect, FromTop(scene, "ProfileStatus"), FromTop(scene, "ProfileNameText"), FromTop(scene, "NameEditBtn_PH_70x70") })
                     foreach (var (name, rect) in new[] { (id, idRect), (copy, copyRect), (copied, FromTop(scene, copied)) })
                         Assert.IsFalse(rect.Overlaps(other), $"{name} {rect} overlaps {other}");
+            });
+
+        // Hồ sơ: hộp rộng 78/84/92% bề ngang ở 16:9, 16:10, 4:3 (dung sai 2%: neo kéo giãn tuyến tính theo bề ngang), luôn trong safe area, rìa ngoài tối.
+        [Test]
+        public void Profile_BoxWidth_FollowsAspect_InsideSafeArea()
+        {
+            WithLobby(scene =>
+            {
+                var box = Named(scene, "ProfileBox_PH_1500x800");
+                foreach (var (aspect, share) in new[] { (16f / 9f, 0.78f), (1.6f, 0.84f), (4f / 3f, 0.92f) })
+                {
+                    var width = 1080f * aspect;
+                    var rect = RectAtWidth(box, width);
+                    Assert.AreEqual(share, rect.width / width, 0.02f, $"aspect {aspect}: box share of the width");
+                    Assert.GreaterOrEqual(rect.xMin, width * 0.03f, $"aspect {aspect}: inside the safe area (left)");
+                    Assert.LessOrEqual(rect.xMax, width * 0.97f, $"aspect {aspect}: inside the safe area (right)");
+                    Assert.AreEqual(width / 2f, rect.center.x, 0.5f, $"aspect {aspect}: centred");
+                    Assert.AreEqual(800f, rect.height, 0.01f);
+                }
+                foreach (var (aspectName, aspect) in Aspects)
+                    Assert.LessOrEqual(RectAtWidth(box, 1080f * aspect).xMax, 1080f * aspect * 0.97f, aspectName);
+                Assert.GreaterOrEqual(Named(scene, "ProfilePopup").GetComponent<Image>().color.a, 0.8f, "the area outside the box is darker");
+            });
+        }
+
+        // Hồ sơ: hai nút dưới khung avatar cùng hàng, mỗi nút nửa bề rộng khung; Link nối luồng thật, Gift code "Sắp có"; bút đổi tên mở hộp con có ô nhập.
+        [Test]
+        public void Profile_ActionRow_PenAndRenameBox() =>
+            WithLobby(scene =>
+            {
+                var root = Named(scene, "ProfilePopup");
+                Assert.IsNull(Named(scene, "ProfileBox_PH_1500x800").GetComponent<InputField>());
+                Assert.IsEmpty(Named(scene, "ProfileBox_PH_1500x800").GetComponentsInChildren<InputField>(true).Where(i => !i.transform.IsChildOf(Named(scene, "RenameBox"))), "the main box has no InputField");
+                var pen = Named(scene, "NameEditBtn_PH_70x70");
+                Assert.IsNotNull(pen.GetComponent<Button>());
+                Assert.IsNull(pen.GetComponentInChildren<Text>(true), "the pen is an icon");
+                var name = FromTop(scene, "ProfileNameText");
+                var penRect = FromTop(scene, "NameEditBtn_PH_70x70");
+                Assert.GreaterOrEqual(penRect.xMin, name.xMax - 0.01f, "the pen sits next to the name");
+                Assert.AreEqual(name.center.y, penRect.center.y, 1f);
+
+                var grid = FromTop(scene, "AvatarGrid");
+                var link = FromTop(scene, "ProfileLinkBtn_PH_460x80");
+                var gift = FromTop(scene, "ProfileGiftBtn_PH_460x80");
+                Assert.GreaterOrEqual(link.yMin, grid.yMax, "Link is under the avatar frame");
+                Assert.AreEqual(link.y, gift.y, 0.01f, "one row");
+                Assert.AreEqual(link.width, gift.width, 1f, "half each");
+                Assert.AreEqual(grid.width, link.width + gift.width, grid.width * 0.1f, "the two buttons span the frame");
+                Assert.IsFalse(link.Overlaps(gift));
+                Assert.AreEqual("account.link_btn", Named(scene, "ProfileLinkBtn_PH_460x80").GetComponentInChildren<LocalizedText>(true).Key);
+                Assert.AreEqual("profile.gift_btn", Named(scene, "ProfileGiftBtn_PH_460x80").GetComponentInChildren<LocalizedText>(true).Key);
+
+                var rename = Named(scene, "RenameBox");
+                Assert.IsFalse(rename.gameObject.activeSelf, "the rename box starts closed");
+                Assert.IsTrue(rename.IsChildOf(root));
+                var input = rename.GetComponentInChildren<InputField>(true);
+                Assert.IsNotNull(input);
+                Assert.AreEqual(12, input.characterLimit);
+                Assert.IsTrue(input.placeholder is Text);
+                Assert.IsNull(input.placeholder.GetComponent<LocalizedText>(), "InputField.placeholder is written at runtime");
+                foreach (var n in new[] { "RenameConfirmBtn", "RenameCancelBtn" }) Assert.IsNotNull(Named(scene, n).GetComponent<Button>(), n);
+                Assert.AreEqual("profile.rename_ok", Named(scene, "RenameConfirmBtn").GetComponentInChildren<LocalizedText>(true).Key);
+                Assert.IsNotNull(Named(scene, "RenameInfo").GetComponent<Text>());
             });
 
         // Nút của chính thanh và hộp vẽ trên thanh (Canvas con overrideSorting) được miễn; trang Gacha lúc thanh ẩn (cutscene, lộ, tổng) cũng vậy.
@@ -552,28 +611,20 @@ namespace BunDauPeo.Tests
             var dim = root.GetComponent<Image>();
             Assert.IsNotNull(dim, "the root draws the dim");
             Assert.IsTrue(dim.raycastTarget, "the dim blocks clicks behind it");
-            Assert.AreEqual(0.5f, dim.color.a, 0.01f);
+            Assert.AreEqual(0.85f, dim.color.a, 0.01f);
             Assert.AreEqual(0f, dim.color.r + dim.color.g + dim.color.b, "black dim");
             Assert.IsNull(root.GetComponent<Button>(), "tapping the dim must not close the box (typed text would be lost)");
 
-            AssertRect(360, 140, 1200, 800, FromTop(scene, "ProfileBox_PH_1200x800"), "ProfileBox");
-            Assert.IsTrue(Named(scene, "ProfileBox_PH_1200x800").IsChildOf(root));
+            AssertRect(211.2f, 140, 1497.6f, 800, FromTop(scene, "ProfileBox_PH_1500x800"), "ProfileBox");
+            Assert.IsTrue(Named(scene, "ProfileBox_PH_1500x800").IsChildOf(root));
             Assert.AreEqual("profile.title", Named(scene, "ProfileTitle").GetComponent<LocalizedText>().Key);
-            AssertRect(440, 280, 240, 240, FromTop(scene, "ProfileAvatar_PH_240x240"), "ProfileAvatar");
+            AssertRect(211.2f + 120, 270, 240, 240, FromTop(scene, "ProfileAvatar_PH_240x240"), "ProfileAvatar");
             var avatar = Named(scene, "ProfileAvatar_PH_240x240");
             Assert.IsNotNull(avatar.GetComponent<AvatarView>());
             RestaurantSceneTests.AssertAllReferencesAssigned(avatar.GetComponent<AvatarView>(), "_followProfile");
             Assert.IsNotNull(avatar.Find("AvatarInitial"));
 
-            var input = Named(scene, "NameInput_PH_400x90").GetComponent<InputField>();
-            Assert.IsNotNull(input);
-            AssertRect(400, 590, 400, 90, FromTop(scene, "NameInput_PH_400x90"), "NameInput");
-            Assert.AreEqual(12, input.characterLimit);
-            Assert.AreEqual(InputField.LineType.SingleLine, input.lineType);
-            Assert.AreEqual(InputField.ContentType.Standard, input.contentType);
-            Assert.IsTrue(input.placeholder is Text, "the placeholder is a Text the popup fills with the default name");
-            Assert.IsNull(input.placeholder.GetComponent<LocalizedText>(), "InputField.placeholder is written at runtime, so no LocalizedText");
-            Assert.AreEqual("profile.name_hint", Named(scene, "NameHint").GetComponent<LocalizedText>().Key);
+            Assert.IsNotNull(Named(scene, "ProfileNameText").GetComponent<Text>());
             Assert.IsNotNull(Named(scene, "ProfileStatus").GetComponent<Text>());
             Assert.AreEqual("", Named(scene, "ProfileStatus").GetComponent<Text>().text, "no error line at first");
             Assert.AreEqual("profile.change_avatar", Named(scene, "AvatarLabel").GetComponent<LocalizedText>().Key);

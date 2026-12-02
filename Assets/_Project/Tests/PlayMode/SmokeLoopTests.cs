@@ -723,11 +723,11 @@ namespace BunDauPeo.PlayModeTests
         }
 
         // Đợt C, Hồ sơ (spec 5.4): tên và avatar giữ qua nạp lại save. Reset (đường DEV) lúc hộp mở và ô tên đang gõ dở: hộp đóng, chữ dở không vào save mới
-        // (Review Focus 1, L-035). Mở hộp, bấm ô, bấm Đóng qua raycast thật (L-036); bàn phím không giả được nên kết thúc gõ bằng onEndEdit.
+        // (Review Focus 1, L-035). Mở hộp, bấm ô, bấm Đóng qua raycast thật (L-036); bàn phím không giả được nên chữ gõ gán thẳng vào ô, rồi bấm Xác nhận qua raycast. Luật đổi tên 30 ngày: lần đầu miễn phí, lần hai bị khoá, Reset xong đổi lại được.
         [UnityTest, Timeout(300000)]
         public IEnumerator Hub_Profile_NameAvatarPersistAndReset()
         {
-            const string avatarButton = "Avatar_PH_140x140", popup = "ProfilePopup", nameInput = "NameInput_PH_400x90", cell = "AvatarCell_PH_120x120", ring = "AvatarSelected_PH_136x136";
+            const string avatarButton = "Avatar_PH_140x140", popup = "ProfilePopup", nameInput = "NameInput_PH_560x90", pen = "NameEditBtn_PH_70x70", confirm = "RenameConfirmBtn", cell = "AvatarCell_PH_120x120", ring = "AvatarSelected_PH_136x136";
             var gray = new Color(0.55f, 0.57f, 0.62f);
             _step = "P1 Boot, game mới chưa có tên";
             yield return BootToLobby();
@@ -743,26 +743,36 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady(avatarButton);
             Assert.IsTrue(FindAny(popup).activeSelf, Where("bấm avatar mà hộp Hồ sơ không mở"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("hộp nổi không được đổi bố cục Lobby"));
-            var input = FindAny(nameInput).GetComponent<InputField>();
-            Assert.AreEqual(UiText.Get("profile.default_name"), input.placeholder.GetComponent<Text>().text, Where("ô trống phải hiện tên mặc định"));
-            Assert.AreEqual("", input.text, Where("chưa đặt tên thì ô trống"));
+            Assert.AreEqual(UiText.Get("profile.default_name"), FindAny("ProfileNameText").GetComponent<Text>().text, Where("chưa đặt tên thì hiện tên mặc định"));
+            Assert.IsFalse(FindAny("RenameBox").activeSelf, Where("hộp đổi tên đóng lúc đầu"));
 
             _step = "P2b dòng ID, Sao chép (Online đợt 1)";
             StringAssert.Contains(_server.PlayerId, FindAny("ProfileIdText").GetComponent<Text>().text, Where("dòng ID có PlayerId đầy đủ"));
             Assert.IsFalse(FindAny("CopiedText").activeSelf, Where("chưa bấm Sao chép"));
             GUIUtility.systemCopyBuffer = "";
-            yield return ClickWhenReady("ProfileIdCopyBtn_PH_200x70");
+            yield return ClickWhenReady("ProfileIdCopyBtn_PH_56x56");
             Assert.AreEqual(_server.PlayerId, GUIUtility.systemCopyBuffer, Where("clipboard có ID"));
             Assert.IsTrue(FindAny("CopiedText").activeSelf, Where("hiện Đã chép"));
 
-            _step = "P3 đặt tên (trim, cắt 12 ký tự), chọn avatar ô thứ hai";
-            input.text = " An  ";
-            input.onEndEdit.Invoke(input.text);
-            Assert.AreEqual("An", profile.Name, Where("tên phải được trim"));
-            Assert.AreEqual("An", input.text, Where("ô phải hiện giá trị đã chuẩn hoá"));
-            input.onEndEdit.Invoke("   0123456789ABCDEF   ");
-            Assert.AreEqual("0123456789AB", profile.Name, Where("tên dài phải bị cắt còn 12 ký tự trước khi lưu"));
-            input.onEndEdit.Invoke(" An  ");
+            _step = "P3 đổi tên lần đầu (trim, cắt 12 ký tự), lần hai bị khoá, chọn avatar ô thứ hai";
+            yield return ClickWhenReady(pen);
+            Assert.IsTrue(FindAny("RenameBox").activeSelf, Where("bấm bút phải mở hộp đổi tên"));
+            var input = FindAny(nameInput).GetComponent<InputField>();
+            Assert.AreEqual(UiText.Get("profile.default_name"), input.placeholder.GetComponent<Text>().text, Where("ô trống phải hiện tên mặc định"));
+            Assert.AreEqual(UiText.Get("profile.rename_free"), FindAny("RenameInfo").GetComponent<Text>().text, Where("lần đầu: dòng miễn phí"));
+            input.text = "0123456789ABCDEF"; // InputField.characterLimit tự cắt còn 12
+            yield return ClickWhenReady(confirm);
+            Assert.AreEqual("0123456789AB", profile.Name, Where("tên dài phải bị trim và cắt còn 12 ký tự trước khi lưu"));
+            Assert.IsFalse(FindAny("RenameBox").activeSelf, Where("đổi xong hộp con đóng"));
+            Assert.AreEqual("0123456789AB", FindAny("ProfileNameText").GetComponent<Text>().text, Where("tên hiện trên hộp chính"));
+            Assert.AreEqual(30, profile.NameDaysLeft, Where("vừa đổi: còn đủ 30 ngày"));
+            yield return ClickWhenReady(pen);
+            Assert.IsFalse(input.interactable, Where("đang khoá: ô nhập tắt"));
+            Assert.IsFalse(FindAny(confirm).GetComponent<Button>().interactable, Where("đang khoá: Xác nhận tắt"));
+            StringAssert.Contains("30", FindAny("RenameInfo").GetComponent<Text>().text, Where("dòng Còn 30 ngày"));
+            yield return ClickWhenReady("RenameCancelBtn");
+            Assert.IsFalse(FindAny("RenameBox").activeSelf, Where("Huỷ đóng hộp con"));
+            Assert.AreEqual("0123456789AB", profile.Name, Where("Huỷ không đổi tên"));
             // FindButtons không đảm bảo thứ tự; ô được thêm theo thứ tự sở hữu nên xếp theo vị trí trong lưới.
             var cells = UiDriver.FindButtons(cell).OrderBy(b => b.transform.GetSiblingIndex()).ToList();
             Assert.AreEqual(owned.Count, cells.Count, Where("mỗi nhân vật đã sở hữu một ô"));
@@ -774,23 +784,19 @@ namespace BunDauPeo.PlayModeTests
                 Assert.AreEqual(i == 1, cells[i].transform.Find(ring).gameObject.activeSelf, Where($"viền vàng của ô {i}"));
             AssertAvatarShows(owned[1], default, Where("avatar Lobby sau khi chọn"));
 
-            _step = "P4 gõ dở 'Bo' rồi Đóng, nạp lại save";
-            input.text = "Bo"; // không gọi onEndEdit: chỉ đường Close() mới ghi được chữ gõ dở
+            _step = "P4 Đóng hộp, nạp lại save";
             yield return ClickWhenReady("CloseButton");
             Assert.IsFalse(FindAny(popup).activeSelf, Where("Đóng phải tắt hộp"));
-            Assert.AreEqual("Bo", profile.Name, Where("Đóng phải ghi chữ gõ dở vào hồ sơ"));
+            Assert.AreEqual("0123456789AB", profile.Name, Where("tên giữ nguyên"));
             var saved = new SaveService(_savePath).Load();
-            Assert.AreEqual("Bo", saved.PlayerName, Where("tên trong file save"));
+            Assert.AreEqual("0123456789AB", saved.PlayerName, Where("tên trong file save"));
+            Assert.AreNotEqual(0L, saved.NameChangedUtcTicks, Where("mốc đổi tên trong file save"));
             Assert.AreEqual(owned[1].Id, saved.AvatarCharacterId, Where("avatar trong file save"));
 
-            _step = "P5 mở lại, gõ dở 'Zed', Reset đường DEV";
+            _step = "P5 mở hộp đổi tên, gõ dở 'Zed', Reset đường DEV";
             yield return ClickWhenReady(avatarButton);
+            yield return ClickWhenReady(pen);
             input = FindAny(nameInput).GetComponent<InputField>();
-            Assert.AreEqual("Bo", input.text, Where("mở lại phải hiện tên đã lưu"));
-            input.ActivateInputField();
-            yield return null;
-            yield return null;
-            Assert.IsTrue(input.isFocused, Where("ô tên phải đang focus, nếu không ca này không thử gì"));
             input.text = "Zed";
             var oldHub = Object.FindFirstObjectByType<HubNav>();
             Assert.AreEqual(OnlineStatus.Ok, Done(DevOverlay.ResetAll()), Where("Reset"));
@@ -806,6 +812,31 @@ namespace BunDauPeo.PlayModeTests
             var after = new SaveService(_savePath).Load();
             Assert.AreEqual("", after.PlayerName, Where("tên trong file save sau Reset"));
             Assert.AreEqual("", after.AvatarCharacterId, Where("avatar trong file save sau Reset"));
+            Assert.AreEqual(0L, after.NameChangedUtcTicks, Where("Reset xoá mốc đổi tên"));
+            Assert.AreEqual(0, profile.NameDaysLeft, Where("Reset xong đổi tên lại được"));
+        }
+
+        // Ảnh Hồ sơ ở 16:9, 16:10, 4:3, 20:9 (và hộp đổi tên) ra D:/bdp_BunDauPeo/shots/profile-*.png cho user duyệt. Capture dựng Canvas theo cỡ camera đích;
+        // HudScale/safe area thật của máy chỉ có trên thiết bị, nên ảnh 4:3 offline không phản ánh hết CanvasScaler.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Profile_Screenshots_Aspects()
+        {
+            _step = "S1 Boot, mở Hồ sơ";
+            yield return BootToLobby();
+            ServiceLocator.Get<PlayerProfile>().SetName("Bé Peo");
+            yield return ClickWhenReady("Avatar_PH_140x140");
+            yield return null;
+            foreach (var (tag, width) in new[] { ("16x9", 1920), ("16x10", 1728), ("4x3", 1440), ("20x9", 2400) })
+            {
+                _step = "S2 chụp " + tag;
+                var path = ScreenCapture1080.Capture($"profile-{tag}.png", null, width, 1080);
+                Assert.IsFalse(path.StartsWith("ERROR"), Where(path));
+                yield return null;
+            }
+
+            _step = "S3 hộp đổi tên";
+            yield return ClickWhenReady("NameEditBtn_PH_70x70");
+            Assert.IsFalse(ScreenCapture1080.Capture("profile-rename.png").StartsWith("ERROR"), Where("chụp hộp đổi tên"));
         }
 
         // Avatar Lobby: chưa chọn → màu xám, không chữ; đã chọn → màu theo độ hiếm, chữ cái đầu.
@@ -1528,7 +1559,7 @@ namespace BunDauPeo.PlayModeTests
             _step = "S Hộp tài khoản" + suffix;
             yield return ClickWhenReady("Avatar_PH_140x140");
             yield return Shot("profile-account", suffix, "online3");
-            yield return ClickWhenReady("ProfileAccountBtn_PH_160x55");
+            yield return ClickWhenReady("ProfileLinkBtn_PH_460x80");
             yield return Shot("account-choose", suffix, "online3");
             yield return ClickWhenReady("AccountUserPassBtn_PH_700x90");
             GameObject.Find("CredentialUser_PH_700x80").GetComponent<InputField>().text = "ab";
