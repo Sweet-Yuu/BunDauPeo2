@@ -38,11 +38,12 @@
 
 **Mới (theo ảnh duyệt):**
 
-1. **Hộp rộng ra hai bên:** khoảng 78% bề ngang ở 16:9, 84% ở 16:10, 92% ở 4:3; ở màn dài tai thỏ hộp nằm trong safe area (không vượt). Chiều cao giữ như hôm nay. Rìa ngoài hộp tối hơn (alpha nền 0,5 lên khoảng 0,85).
-2. **Khung avatar cuộn:** vẫn là lưới trong `ScrollRect` nhưng khung to hơn, nhiều cột hơn khi hộp rộng (7 cột ở 16:9, 5 cột ở 4:3, cột theo bề rộng khung). Làm theo L-045: `ConfigureScroll`, ô trong hàng là Button, lăn chuột chạy.
+1. **Hộp rộng ra hai bên:** khoảng 78% bề ngang ở 16:9, 84% ở 16:10, 92% ở 4:3 (dung sai 2%; bản đã làm: 16:10 ≈ 83%, chấp nhận); ở màn dài tai thỏ hộp nằm trong safe area (không vượt). Chiều cao giữ như hôm nay. Rìa ngoài hộp tối hơn (alpha nền 0,5 lên khoảng 0,85).
+2. **Khung avatar cuộn:** vẫn là lưới trong `ScrollRect` nhưng khung to hơn, nhiều cột hơn khi hộp rộng (7 cột ở 16:9, 5 đến 6 cột ở 4:3; bản đã làm 6 cột, chấp nhận; cột theo bề rộng khung). Làm theo L-045: `ConfigureScroll`, ô trong hàng là Button, lăn chuột chạy.
 3. **Link account và Gift code:** hai nút nằm ngay dưới khung avatar, cùng hàng, mỗi nút nửa bề rộng khung.
-   - Luồng đã có trong code: `IAccountService` (`LinkGoogleAsync`, `LinkUserPassAsync`, `IsLinked`, `LinkedNames`), `GiftService` (danh sách quà server và nhận quà, **không** phải ô nhập mã). Chưa có màn UI nào gọi chúng, và không có khái niệm "mã quà".
-   - **Quyết định (🧭 chỉ đạo, không viết luồng mới):** hai nút tồn tại, bấm ra dòng trạng thái "Sắp có" (như nút Shop ở Lobby, cách `HubNav` đã dùng), kèm `// TODO(user): nối vào IAccountService / mã quà` ở chỗ gắn. User chọn luồng thật ở đợt sau. Không thêm test cho luồng, chỉ test nút có mặt và bấm ra "Sắp có".
+   - **Link account GIỮ luồng thật** (🧭 chốt phương án A sau khi 🔨 phát hiện, 2026-12-03). ProfilePopup đã có dòng Tài khoản và nút `ProfileAccountBtn_PH_160x55` gọi `AccountBoxes.ShowLink` (liên kết Google hoặc tên + mật khẩu qua `IAccountService`; Conflict thì chuyển tài khoản). Ba test PlayMode dựa vào đó: `AccountPlayTests`, `OnlinePlaytest2`, `SmokeLoopTests`. Nút mới thay chỗ nút cũ (đổi tên/vị trí cho khớp ảnh), vẫn gọi `OpenLink`; khi đã liên kết thì **hiện trạng thái đã liên kết** (nút tắt), không ẩn. Chỉ sửa tên nút hoặc đường dẫn trong ba test nếu đổi.
+   - **Gift code: "Sắp có"** + `// TODO(user)`. Code không có khái niệm "mã quà" (`GiftService` chỉ nhận quà server theo `giftId`). Bấm ra dòng trạng thái "Sắp có" (cách `HubNav` đã dùng cho Shop). Chỉ test nút có mặt và bấm ra "Sắp có".
+   - *Bản đầu của mục này ghi sai "chưa có UI nào gọi IAccountService" và cho cả hai nút "Sắp có"; đã sửa.*
 4. **ID và sao chép:** dòng ID ở **góc dưới cùng bên trái** của hộp; nút Sao chép là **icon, không chữ**, nằm cùng hàng ngang với ID, kế bên phải. Dòng "Đã chép" hiện cạnh icon vài giây như hôm nay. ID dài vẫn co chữ vừa dòng (L-039: không để co dưới cỡ đọc được).
 5. **Tên:** không còn ô nhập trên hộp chính. Tên hiện dạng chữ, kế bên là **nút icon bút**. Bấm bút mở hộp con nhỏ:
    - ô nhập (tối đa `PlayerNameRule.MaxLength` = 12, chuẩn hoá bằng `PlayerNameRule.Normalize`), nút **Xác nhận**, nút Huỷ;
@@ -90,5 +91,5 @@
 
 - Test đang gọi `PlayerProfile.SetName` ở 5 file (kể cả `OnlinePlaytest2`, `MissionsPlayTests`): đổi chữ ký sẽ vỡ hàng loạt. Chọn: giữ `SetName` (không áp luật, chỉ cho test/seed) và thêm `TryRename` cho UI. 🔨 chọn theo cách ít sửa test nhất, ghi lại trong báo cáo.
 - Đổi giờ máy lách được luật 30 ngày (đã nêu); không phải lỗi, đừng cố vá bằng server.
-- Hai nút Link/Gift là "Sắp có" nên chưa kiểm được luồng thật; user sẽ chọn luồng sau.
+- Gift code là "Sắp có" nên chưa kiểm được luồng thật; user sẽ chọn luồng sau. Link account dùng luồng thật: giữ ba test PlayMode (đổi nút thì chỉ sửa tên/đường dẫn).
 - Hộp ProfilePopup rộng ra có thể che thanh dưới ở màn thấp: hộp vẫn vẽ trên thanh (`OverBar`) như hôm nay, kiểm bằng ảnh chụp ở 4 tỉ lệ.

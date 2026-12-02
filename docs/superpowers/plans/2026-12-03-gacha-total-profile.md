@@ -42,9 +42,9 @@ Spec: mục "Việc 9". Đụng save (D-005) nên làm TDD, ưu tiên model Opus
 - [ ] Test: lưu xuống đĩa và mở lại còn mốc; Reset Save Data về 0 (cả file sau Reset); save cũ thiếu field = 0; lưu lỗi vẫn giữ giá trị trong bộ nhớ; field qua `ServerStateApplier.ToUploadJson` và cloud sync không rơi.
 
 **2b. UI:**
-- [ ] Test đỏ ở `LobbySceneTests`: hộp trong safe area ở 4 tỉ lệ và rộng đúng tỉ lệ (78/84/92%), nền ngoài tối hơn; ID và icon sao chép cùng hàng ở góc dưới trái; không còn `InputField` trên hộp chính; nút bút có mặt; hai nút Link/Gift dưới khung avatar; lưới avatar có `ScrollRect` cấu hình đúng (L-045).
+- [ ] Test đỏ ở `LobbySceneTests`: hộp trong safe area ở 4 tỉ lệ và rộng đúng tỉ lệ (78/84/92%), nền ngoài tối hơn; ID và icon sao chép cùng hàng ở góc dưới trái; không còn `InputField` trên hộp chính; nút bút có mặt; hai nút Link account/Gift code dưới khung avatar; lưới avatar có `ScrollRect` cấu hình đúng (L-045).
 - [ ] `BuildProfilePopup`: bố cục mới; hộp đổi tên con (OverBar) có ô nhập, Xác nhận, Huỷ, dòng "Còn N ngày" hoặc "miễn phí".
-- [ ] `ProfilePopup`: bỏ `_nameInput` trên hộp chính; bấm bút mở hộp con; Xác nhận gọi `TryRename`, hiện kết quả (thành công, bị khoá, tên rỗng, lưu lỗi); Link/Gift ra "Sắp có" kèm `TODO(user)`; icon sao chép + "Đã chép".
+- [ ] `ProfilePopup`: bỏ `_nameInput` trên hộp chính; bấm bút mở hộp con; Xác nhận gọi `TryRename`, hiện kết quả (thành công, bị khoá, tên rỗng, lưu lỗi); Link account giữ luồng `AccountBoxes.ShowLink` (hiện trạng thái đã liên kết khi xong), chỉ Gift code ra "Sắp có" kèm `TODO(user)`; icon sao chép + "Đã chép".
 - [ ] Sửa các test gọi tên (`SmokeLoopTests` ~771/795/1542, `MissionsPlayTests`, `OnlinePlaytest2`) theo chữ ký; thêm smoke: đổi tên lần đầu thành công, lần hai bị khoá, Reset xong đổi lại được.
 - [ ] Dựng lại scene, chạy EditMode và PlayMode xanh; chụp 4 tỉ lệ; báo cáo kèm danh sách khoá chữ mới.
 
