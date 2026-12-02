@@ -30,6 +30,10 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _doneButton;
         [SerializeField] private Transform _ghostRoot;
         [SerializeField] private Sprite _sprite;
+        // Mục Xây dựng của menu Quản lý (không bắt buộc): vào chế độ đặt không chọn món nào.
+        [SerializeField] private Button _buildButton;
+        // Cả HUD (Lobby, thanh tài nguyên, thanh dưới, nút Thông báo) mờ hẳn lúc xây dựng để dễ trang trí; không bắt buộc.
+        [SerializeField] private CanvasGroup[] _hud;
 
         private RestaurantService _service;
         private PlaceMode _mode;
@@ -71,6 +75,7 @@ namespace BunDauPeo.UI
             _rotateButton.onClick.AddListener(OnRotate);
             _storeButton.onClick.AddListener(OnStore);
             _doneButton.onClick.AddListener(Exit);
+            if (_buildButton != null) _buildButton.onClick.AddListener(OnBuild);
             Refresh();
         }
 
@@ -87,6 +92,7 @@ namespace BunDauPeo.UI
             _rotateButton.onClick.RemoveListener(OnRotate);
             _storeButton.onClick.RemoveListener(OnStore);
             _doneButton.onClick.RemoveListener(Exit);
+            if (_buildButton != null) _buildButton.onClick.RemoveListener(OnBuild);
             ClearGhost();
             _mode = null;
             _service = null;
@@ -107,11 +113,15 @@ namespace BunDauPeo.UI
 
         public void Tap(Vector2 world) => _mode?.Tap(world);
 
+        public void LongPress(Vector2 world) => _mode?.LongPress(world);
+
         public bool BeginDrag(Vector2 world) => _mode != null && _mode.BeginDrag(world);
 
         public void Drag(Vector2 world) => _mode?.Drag(world);
 
         public void EndDrag(Vector2 world) => _mode?.EndDrag(world);
+
+        private void OnBuild() => _mode.Enter();
 
         private void OnRotate() => _mode.Rotate();
 
@@ -131,6 +141,7 @@ namespace BunDauPeo.UI
 
             var active = _mode.Active;
             ApplyHud(active);
+            SyncWorld();
             if (!active)
             {
                 _controls.gameObject.SetActive(false);
@@ -139,11 +150,11 @@ namespace BunDauPeo.UI
                 return;
             }
 
-            var config = _service.Config;
-            var gain = 0;
+            var max = Mathf.RoundToInt(_service.Config.DecorMax);
             var selected = _mode.TryGetSelected(out var piece, out _);
-            if (selected && !piece.Def.IsFunctional) gain = piece.Def.DecorPoints;
-            _infoText.text = FurnitureViewText.PlaceInfo(_service.Furniture.DecorPoints, Mathf.RoundToInt(config.DecorMax), gain);
+            _infoText.text = selected
+                ? FurnitureViewText.PlacePiece(piece.Def, piece.Size, _service.Furniture.DecorPoints, max)
+                : FurnitureViewText.PlaceNone(_service.Furniture.DecorPoints, max);
 
             _controls.gameObject.SetActive(selected);
             _hasControlsAnchor = selected;
@@ -164,16 +175,51 @@ namespace BunDauPeo.UI
             // Lúc dỡ scene các object này có thể đã bị huỷ trước OnDisable của ta.
             if (_bar != null) _bar.Hidden = active;
             if (_view != null) _view.IncidentHidden = active;
+            if (_view != null) _view.ActorsHidden = active;
+            if (_hud != null)
+                foreach (var group in _hud)
+                {
+                    if (group == null) continue;
+                    group.alpha = active ? 0f : 1f;
+                    group.interactable = !active;
+                    group.blocksRaycasts = !active;
+                }
+
             // Như trang Nhân viên: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
             _service?.Incidents.SetSpawnBlocked(this, active);
             if (_hudInfoBar != null) _hudInfoBar.SetActive(!active);
             if (_infoRoot != null) _infoRoot.SetActive(active);
         }
 
+        // Lúc kéo, chính món hiện ở ô đang kéo tới (kể cả ô đỏ); thả xong dựng lại theo bố cục đã lưu.
+        private void SyncWorld()
+        {
+            var world = _view.World;
+            if (world == null) return;
+
+            if (_mode.Active && _mode.Dragging && _mode.TryGetSelected(out var piece, out var index))
+            {
+                if (_previewShown && _previewCell == _mode.PreviewCell) return;
+                var layout = _service.Furniture.Layout();
+                layout[index] = piece.At(_mode.PreviewCell.x, _mode.PreviewCell.y, piece.Rotation);
+                world.Sync(layout);
+                _previewShown = true;
+                _previewCell = _mode.PreviewCell;
+            }
+            else if (_previewShown)
+            {
+                world.Sync(_service.Furniture.Layout());
+                _previewShown = false;
+            }
+        }
+
+        private bool _previewShown;
+        private Vector2Int _previewCell;
+
         private void DrawGhost(in PlacedFurniture piece)
         {
             var size = piece.Size;
-            var cell = _mode.Dragging ? _mode.PreviewCell : new Vector2Int(piece.Col, piece.Row);
+            var cell = _mode.PreviewCell; // ô thật của món khi không kéo; ô xem trước khi kéo hoặc khi chạm ô bị chặn
             var valid = _mode.PreviewValid;
             if (_fill != null && cell == _drawnCell && size == _drawnSize && valid == _drawnValid && piece.Col == _drawnOutlineCol && piece.Row == _drawnOutlineRow) return;
 

@@ -1110,7 +1110,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(FindAny("RestaurantBar_PH_180x320").activeSelf, Where("chế độ đặt ẩn hộp quán"));
             Assert.AreEqual(barOpenBefore, session.Save.RestaurantBarOpen, Where("ẩn hộp bằng trạng thái view, không ghi đè cờ đã lưu"));
             Assert.IsFalse(FindAny("IncidentBubble").activeSelf, Where("dấu '!' ẩn khi đang đặt"));
-            Assert.IsTrue(FindAny("PlaceInfoBar_PH_800x68").activeSelf, Where("thanh Trang trí thay InfoBar"));
+            Assert.IsTrue(FindAny("PlaceInfoPanel_PH_380x240").activeSelf, Where("thanh Trang trí thay InfoBar"));
             Assert.IsFalse(FindAny("InfoBar").activeSelf, Where("InfoBar ẩn khi đặt"));
 
             _step = "F4 Xong → điểm Trang trí > 0, hộp quán về đúng trạng thái";

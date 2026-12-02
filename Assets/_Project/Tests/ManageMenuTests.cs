@@ -11,7 +11,7 @@ namespace BunDauPeo.Tests
     // Nút Quản lý + menu nổi (spec Nội thất mục 6). Phần bố cục đọc từ Restaurant.unity (L-002); phần hành vi dựng bằng tay (L-029).
     public class ManageMenuTests
     {
-        private static readonly string[] MenuButtons = { "StaffButton", "UpgradeButton", "FurnitureShopButton", "FurnitureStorageButton" };
+        private static readonly string[] MenuButtons = { "StaffButton", "UpgradeButton", "FurnitureShopButton", "FurnitureStorageButton", "BuildButton" };
 
         [Test]
         public void Menu_HasStaffUpgradeShopStorageButtons_NamesKept() =>

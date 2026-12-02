@@ -83,8 +83,9 @@ namespace BunDauPeo.UI
         // Cất kho chỉ cho món trang trí.
         public bool CanStore => TryGetSelected(out var piece, out _) && !piece.Def.IsFunctional;
 
-        // Chạm một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn món đó (spec §2): sắp xếp lại bàn/bếp/thu ngân hay cất đồ không cần mua gì.
-        public void Tap(Vector2 world)
+        // Giữ tay lên một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn món đó: sắp xếp lại bàn/bếp/thu ngân hay cất đồ không cần mua gì.
+        // Chạm thường ngoài chế độ đặt không làm gì (tránh vô tình vào).
+        public void LongPress(Vector2 world)
         {
             var layout = _service.Layout();
             var cell = CellAt(world);
@@ -95,8 +96,39 @@ namespace BunDauPeo.UI
                 Select(layout[i]);
                 return;
             }
+        }
 
-            if (Active) Deselect();
+        // Trong chế độ đặt: chạm món thì chọn nó; đang chọn một món mà chạm ô trống trong sàn thì món đi theo vào ô đó (đỏ và không đặt nếu chồng món khác).
+        // Chạm ngoài sàn không có tác động gì (không mất lựa chọn).
+        public void Tap(Vector2 world)
+        {
+            if (!Active) return;
+            var layout = _service.Layout();
+            var cell = CellAt(world);
+            for (var i = layout.Count - 1; i >= 0; i--)
+            {
+                if (!Contains(layout[i], cell)) continue;
+                if (layout[i].Def.Id == _selectedId && layout[i].Index == _selectedIndex) return;
+                Select(layout[i]);
+                return;
+            }
+
+            if (!InsideFloor(cell) || !TryGetSelected(out var piece, out var index)) return;
+
+            var size = piece.Size;
+            var anchor = ClampAnchor(cell - new Vector2Int(size.x / 2, size.y / 2), size);
+            if (FurnitureLayout.CanPlace(layout, _config, piece.Def, anchor.x, anchor.y, piece.Rotation, index))
+            {
+                _service.Move(index, anchor.x, anchor.y);
+                ResetPreview();
+            }
+            else
+            {
+                PreviewCell = anchor;
+                PreviewValid = false;
+            }
+
+            Changed.SafeInvoke();
         }
 
         // true: cú kéo này dời món đang chọn (camera đứng yên). Kéo ngoài món thì false.
@@ -117,7 +149,7 @@ namespace BunDauPeo.UI
         public void Drag(Vector2 world)
         {
             if (!_dragging || !TryGetSelected(out var piece, out var index)) return;
-            var anchor = CellAt(world) - _grab;
+            var anchor = ClampAnchor(CellAt(world) - _grab, piece.Size); // không kéo ra khỏi sàn
             PreviewCell = anchor;
             PreviewValid = FurnitureLayout.CanPlace(_service.Layout(), _config, piece.Def, anchor.x, anchor.y, piece.Rotation, index);
             Changed.SafeInvoke();
@@ -187,6 +219,11 @@ namespace BunDauPeo.UI
             if (TryGetSelected(out var piece, out _)) PreviewCell = new Vector2Int(piece.Col, piece.Row);
             PreviewValid = true;
         }
+
+        private static bool InsideFloor(Vector2Int cell) => cell.x >= 0 && cell.y >= 0 && cell.x < FurnitureLayout.Size && cell.y < FurnitureLayout.Size;
+
+        private static Vector2Int ClampAnchor(Vector2Int anchor, Vector2Int size) =>
+            new(Mathf.Clamp(anchor.x, 0, FurnitureLayout.Size - size.x), Mathf.Clamp(anchor.y, 0, FurnitureLayout.Size - size.y));
 
         private static Vector2Int CellAt(Vector2 world)
         {

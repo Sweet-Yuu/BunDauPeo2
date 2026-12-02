@@ -2,22 +2,35 @@ using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace BunDauPeo.UI
 {
     // Camera của quán (spec Nội thất 5.2): kéo trên lớp WorldDrag (Image trong suốt dưới mọi HUD) dời tâm camera, kẹp trong hộp quanh sàn.
-    public class RestaurantCamera : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
+    public class RestaurantCamera : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler
     {
         // Chế độ đặt nội thất: nhận chạm và kéo trước camera. BeginDrag trả true nếu kéo này dời món (camera đứng yên).
         public interface IWorldPointer
         {
             void Tap(Vector2 world);
+            void LongPress(Vector2 world);
             bool BeginDrag(Vector2 world);
             void Drag(Vector2 world);
             void EndDrag(Vector2 world);
         }
 
+        // shortcut: giới hạn zoom là hằng số theo cỡ camera mặc định (CameraSize), chưa đưa vào RestaurantConfig; đưa vào khi cần chỉnh theo asset.
+        public const float ZoomInFactor = 0.5f;
+
+        public const float LongPressSeconds = 0.5f;
+
         private bool _draggingPiece;
+        private bool _pressing;
+        private bool _longFired;
+        private Vector2 _downPosition;
+        private float _downTime;
+        private float _baseSize;
+        private float _lastPinch;
         private int _piecePointer;
 
         // Tâm mặc định: giữa sàn hơi lên trên để thấy hai tường, dời 0,4 sang phải để sàn không chạm thanh quán đang mở ở 16:10.
@@ -41,6 +54,7 @@ namespace BunDauPeo.UI
                 var config = ServiceLocator.Get<RestaurantService>().Config;
                 _camera.orthographicSize = config.CameraSize;
                 _panLimit = config.PanLimit;
+                _baseSize = config.CameraSize;
             }
             catch (System.InvalidOperationException)
             {
@@ -65,8 +79,27 @@ namespace BunDauPeo.UI
 
         public Vector2 ScreenToWorld(Vector2 screen) => _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 0f));
 
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            _pressing = true;
+            _longFired = false;
+            _downPosition = eventData.position;
+            _downTime = Time.unscaledTime;
+        }
+
+        public void OnPointerUp(PointerEventData eventData) => _pressing = false;
+
+        // Giữ yên quá LongPressSeconds (kéo thì huỷ ở OnBeginDrag): báo con trỏ đúng một lần.
+        public void TickLongPress(float now)
+        {
+            if (!_pressing || _longFired || now - _downTime < LongPressSeconds) return;
+            _longFired = true;
+            Pointer?.LongPress(ScreenToWorld(_downPosition));
+        }
+
         public void OnBeginDrag(PointerEventData eventData)
         {
+            _pressing = false;
             if (_draggingPiece) return; // ngón thứ hai không giành cú kéo món đang dở
             _draggingPiece = Pointer != null && Pointer.BeginDrag(ScreenToWorld(eventData.pressPosition));
             _piecePointer = eventData.pointerId;
@@ -74,7 +107,10 @@ namespace BunDauPeo.UI
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (!_draggingPiece) Pan(eventData.delta);
+            if (!_draggingPiece)
+            {
+                if (_lastPinch <= 0f) Pan(eventData.delta); // hai ngón đang zoom thì không kéo camera
+            }
             else if (eventData.pointerId == _piecePointer) Pointer?.Drag(ScreenToWorld(eventData.position));
         }
 
@@ -87,7 +123,35 @@ namespace BunDauPeo.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
+            if (_longFired) return; // đã xử lý giữ tay: không tính thêm một cú chạm
             if (!eventData.dragging) Pointer?.Tap(ScreenToWorld(eventData.position));
+        }
+
+        public static float ClampZoom(float size, float baseSize) => Mathf.Clamp(size, baseSize * ZoomInFactor, baseSize);
+
+        // factor > 1 phóng to (kích thước camera nhỏ lại), kẹp giữa [cỡ mặc định × ZoomInFactor, cỡ mặc định].
+        public void ZoomBy(float factor)
+        {
+            if (_baseSize <= 0f) _baseSize = _camera.orthographicSize;
+            _camera.orthographicSize = ClampZoom(_camera.orthographicSize / factor, _baseSize);
+            MoveTo(Center);
+        }
+
+        // Hai ngón chụm/giãn hoặc lăn chuột (Editor). Không cấp phát: đọc thẳng thiết bị.
+        private void Update()
+        {
+            TickLongPress(Time.unscaledTime);
+            var touch = Touchscreen.current;
+            if (touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)
+            {
+                var span = Vector2.Distance(touch.touches[0].position.ReadValue(), touch.touches[1].position.ReadValue());
+                if (_lastPinch > 0f && span > 0f) ZoomBy(span / _lastPinch);
+                _lastPinch = span;
+            }
+            else _lastPinch = 0f;
+
+            var wheel = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
+            if (wheel != 0f) ZoomBy(Mathf.Pow(1.001f, wheel));
         }
 
         // Kéo `screenDelta` pixel: thế giới đi theo ngón tay nên tâm đi ngược lại.

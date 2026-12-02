@@ -442,6 +442,13 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        // Tai thỏ (Xiaomi...): không vẽ vào vùng khuyết của màn hình. Chạy một lần: `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.ApplyAndroidSafeArea`.
+        public static void ApplyAndroidSafeArea()
+        {
+            PlayerSettings.Android.renderOutsideSafeArea = false;
+            AssetDatabase.SaveAssets();
+        }
+
         private static void SetVectors(SerializedProperty array, Vector2[] values)
         {
             array.arraySize = values.Length;

@@ -380,8 +380,9 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(new Vector2(60, 160), toggle.size);
                 Assert.AreEqual(new Vector2(180, 320), bar.size);
                 Assert.AreEqual(1920f, toggle.xMax, 0.01f, "toggle hugs the right edge");
-                Assert.AreEqual(540f, toggle.center.y, 0.01f);
-                Assert.AreEqual(540f, bar.center.y, 0.01f);
+                // Cao hơn giữa màn 150 để xa nút Nhiệm vụ/Thư ở mép phải.
+                Assert.AreEqual(540f + 150f, toggle.center.y, 0.01f);
+                Assert.AreEqual(540f + 150f, bar.center.y, 0.01f);
                 Assert.AreEqual(toggle.xMin, bar.xMax, 0.01f, "the bar sits right against the toggle");
                 Assert.IsNotNull(Named(scene, "RestaurantBarToggle_PH_60x160").GetComponent<Button>());
 

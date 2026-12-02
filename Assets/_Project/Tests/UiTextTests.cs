@@ -108,7 +108,7 @@ namespace BunDauPeo.Tests
             {
                 "furniture.manage", "furniture.shop", "furniture.storage", "furniture.shop_title", "furniture.storage_title", "furniture.close", "furniture.buy_store",
                 "furniture.buy_place", "furniture.place", "furniture.shop_card", "furniture.storage_card", "furniture.footer", "furniture.coin", "furniture.rotate",
-                "furniture.store", "furniture.done", "furniture.place_info", "furniture.msg_bought", "furniture.msg_not_enough", "furniture.msg_max",
+                "furniture.store", "furniture.done", "furniture.place_info", "furniture.place_piece", "furniture.place_fixed", "furniture.place_none", "furniture.msg_bought", "furniture.msg_not_enough", "furniture.msg_max",
                 "furniture.msg_no_room", "furniture.msg_none_storage", "furniture.msg_invalid", "furniture.msg_unknown", "furniture.msg_functional", "furniture.msg_unsaved",
             })
                 Assert.IsTrue(furniture.Any(e => e.Key == key), $"thiếu khoá {key}");

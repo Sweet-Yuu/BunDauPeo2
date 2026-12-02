@@ -27,6 +27,7 @@ namespace BunDauPeo.Tests
         public GameObject HudInfoBar;
         public GameObject PlaceInfo;
         public PlaceController Place;
+        public Button BuildButton;
 
         public FurnitureUiRig(long coin = 10000)
         {
@@ -89,6 +90,7 @@ namespace BunDauPeo.Tests
             WorldCamera = worldCamera;
             Set(worldCamera, "_camera", camera);
             View = Child("View").AddComponent<RestaurantView>();
+            Set(View, "_actors", Child("Actors").transform);
             Bar = Child("BarView").AddComponent<RestaurantBarView>();
             HudInfoBar = Child("InfoBar");
             PlaceInfo = Child("PlaceInfo", active: false);
@@ -109,6 +111,8 @@ namespace BunDauPeo.Tests
             Set(Place, "_doneButton", NewButton("Done", controls));
             Set(Place, "_ghostRoot", Child("Ghost").transform);
             Set(Place, "_sprite", sprite);
+            BuildButton = NewButton("Build");
+            Set(Place, "_buildButton", BuildButton);
             Call(Place, "OnEnable");
             return Place;
         }

@@ -31,7 +31,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Tap_SelectsPieceUnderPointer_AndEmptyFloorDeselects()
+        public void Tap_SelectsPieceUnderPointer_EmptyFloorMovesIt_OutsideDoesNothing()
         {
             var plant = PlacePlant();
             _mode.Tap(FurnitureUiRig.CenterOf(_rig.Find("kitchen")));
@@ -42,21 +42,166 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(_mode.TryGetSelected(out selected, out _));
             Assert.AreEqual("plant", selected.Def.Id);
 
+            // Chạm ô trống trong sàn: món đang chọn đi theo vào ô đó, vẫn được chọn.
             var free = _rig.FreeCell();
             _mode.Tap(FurnitureUiRig.CenterOfCell(free.x, free.y));
-            Assert.IsFalse(_mode.HasSelection, "empty floor clears the selection");
+            var moved = _rig.Find("plant");
+            Assert.AreEqual(free, new Vector2Int(moved.Col, moved.Row), "the selected plant follows the tap");
+            Assert.IsTrue(_mode.TryGetSelected(out selected, out _));
+            Assert.AreEqual("plant", selected.Def.Id);
+
+            // Chạm ngoài sàn: không tác động gì (giữ lựa chọn).
+            _mode.Tap(FurnitureUiRig.CenterOfCell(-4, -4));
+            Assert.IsTrue(_mode.HasSelection, "outside the floor does nothing");
             Assert.IsTrue(_mode.Active, "still in place mode");
         }
 
-        // Spec §2: chạm một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn nó.
         [Test]
-        public void Tap_WhenNotActive_EntersPlaceMode_AndSelectsPiece()
+        public void Tap_BlockedEmptyCell_ShowsRed_AndKeepsPiece()
+        {
+            var plant = PlacePlant();
+            var door = _rig.Service.Config.DoorLobby[0];
+
+            _mode.Tap(FurnitureUiRig.CenterOfCell(door.x, door.y));
+
+            var after = _rig.Find("plant");
+            Assert.AreEqual(new Vector2Int(plant.Col, plant.Row), new Vector2Int(after.Col, after.Row), "the plant stays");
+            Assert.IsFalse(_mode.PreviewValid, "red");
+            Assert.AreEqual(door, _mode.PreviewCell, "the red cell is the tapped one");
+            Assert.IsTrue(_mode.HasSelection);
+        }
+
+        // Không kéo món ra khỏi sàn: ô xem trước bị kẹp trong 0..Size-1.
+        [Test]
+        public void Drag_FarOutsideFloor_IsClampedInsideFloor()
+        {
+            var plant = PlacePlant();
+            Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(plant)));
+
+            _mode.Drag(FurnitureUiRig.CenterOfCell(40, 40));
+            Assert.AreEqual(new Vector2Int(FurnitureLayout.Size - 1, FurnitureLayout.Size - 1), _mode.PreviewCell);
+
+            _mode.Drag(FurnitureUiRig.CenterOfCell(-40, -40));
+            Assert.AreEqual(Vector2Int.zero, _mode.PreviewCell);
+        }
+
+        [Test]
+        public void ClampZoom_KeepsBetweenHalfAndDefaultSize()
+        {
+            Assert.AreEqual(2.5f, RestaurantCamera.ClampZoom(1f, 5f), 1e-5);
+            Assert.AreEqual(5f, RestaurantCamera.ClampZoom(100f, 5f), 1e-5);
+            Assert.AreEqual(4f, RestaurantCamera.ClampZoom(4f, 5f), 1e-5);
+        }
+
+        [Test]
+        public void Camera_ZoomBy_ZoomsInAndStopsAtLimit()
+        {
+            _rig.MakePlace();
+            var camera = _rig.WorldCamera;
+            var unity = camera.Camera;
+            var start = unity.orthographicSize;
+
+            camera.ZoomBy(2f);
+            Assert.AreEqual(start / 2f, unity.orthographicSize, 1e-4);
+            camera.ZoomBy(10f);
+            Assert.AreEqual(start * RestaurantCamera.ZoomInFactor, unity.orthographicSize, 1e-4, "stops at the zoom-in limit");
+            camera.ZoomBy(0.01f);
+            Assert.AreEqual(start, unity.orthographicSize, 1e-4, "and does not zoom out past the default");
+        }
+
+        // Chế độ xây dựng: vào từ mục Xây dựng, không chọn món nào, ẩn người và khách; Xong thì trả lại.
+        [Test]
+        public void BuildButton_EntersPlaceMode_HidesActors_UntilDone()
+        {
+            var controller = _rig.MakePlace();
+            Assert.IsFalse(_rig.View.ActorsHidden);
+
+            _rig.BuildButton.onClick.Invoke();
+
+            Assert.IsTrue(controller.Active);
+            Assert.IsFalse(controller.Mode.HasSelection);
+            Assert.IsTrue(_rig.View.ActorsHidden);
+
+            controller.Exit();
+            Assert.IsFalse(_rig.View.ActorsHidden);
+        }
+
+        // Spec §2: chạm một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn nó.
+        // Chạm thường ngoài chế độ đặt không làm gì; phải giữ tay mới vào.
+        [Test]
+        public void Tap_WhenNotActive_DoesNothing()
         {
             _rig.Furniture.Buy("plant", place: true);
             _mode.Tap(FurnitureUiRig.CenterOf(_rig.Find("plant")));
+            Assert.IsFalse(_mode.Active);
+            Assert.IsFalse(_mode.HasSelection);
+        }
+
+        [Test]
+        public void LongPress_OnPiece_EntersPlaceMode_AndSelectsIt()
+        {
+            _rig.Furniture.Buy("plant", place: true);
+            _mode.LongPress(FurnitureUiRig.CenterOf(_rig.Find("plant")));
             Assert.IsTrue(_mode.Active);
             Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
             Assert.AreEqual("plant", selected.Def.Id);
+        }
+
+        [Test]
+        public void LongPress_OnEmptyFloor_StaysOut()
+        {
+            var free = _rig.FreeCell();
+            _mode.LongPress(FurnitureUiRig.CenterOfCell(free.x, free.y));
+            Assert.IsFalse(_mode.Active);
+        }
+
+        [Test]
+        public void Tap_OutsideFloor_KeepsSelection()
+        {
+            PlacePlant();
+            _mode.Tap(FurnitureUiRig.CenterOfCell(-6, -6));
+            Assert.IsTrue(_mode.HasSelection, "outside the floor does nothing");
+        }
+
+        [Test]
+        public void Camera_LongPress_FiresOnce_AfterHoldingStill_AndSuppressesTap()
+        {
+            _rig.MakePlace();
+            var camera = _rig.WorldCamera;
+            var pointer = new FakePointer();
+            camera.Pointer = pointer;
+            var down = new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(100, 100) };
+
+            camera.OnPointerDown(down);
+            camera.TickLongPress(Time.unscaledTime + RestaurantCamera.LongPressSeconds * 0.5f);
+            Assert.AreEqual(0, pointer.LongPresses, "too early");
+            camera.TickLongPress(Time.unscaledTime + RestaurantCamera.LongPressSeconds + 0.1f);
+            camera.TickLongPress(Time.unscaledTime + RestaurantCamera.LongPressSeconds + 0.2f);
+            Assert.AreEqual(1, pointer.LongPresses, "exactly once");
+        }
+
+        [Test]
+        public void Camera_LongPress_CancelledByDrag()
+        {
+            _rig.MakePlace();
+            var camera = _rig.WorldCamera;
+            var pointer = new FakePointer();
+            camera.Pointer = pointer;
+            var e = new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(100, 100) };
+
+            camera.OnPointerDown(e);
+            camera.OnBeginDrag(e);
+            camera.TickLongPress(Time.unscaledTime + 5f);
+            Assert.AreEqual(0, pointer.LongPresses);
+        }
+
+        [Test]
+        public void HudScale_ReferenceHeight_ZoomsOnTallPhones_AndNeverCutsTheDesignWidth()
+        {
+            Assert.AreEqual(900f, HudScale.ReferenceHeight(2400f / 1080f), 1e-3, "20:9 phone zooms 1.2x");
+            Assert.AreEqual(1080f, HudScale.ReferenceHeight(16f / 9f), 1e-3, "16:9 keeps the design size");
+            Assert.AreEqual(1080f, HudScale.ReferenceHeight(4f / 3f), 1e-3);
+            Assert.GreaterOrEqual(HudScale.ReferenceHeight(2f) * 2f, HudScale.DesignWidth - 1e-2f, "virtual width never below 1920");
         }
 
         [Test]
@@ -74,9 +219,9 @@ namespace BunDauPeo.Tests
             _rig.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, _rig.Wallet.Get(CurrencyType.Coin)));
             var kitchen = _rig.Find("kitchen");
 
-            _mode.Tap(FurnitureUiRig.CenterOf(kitchen));
+            _mode.LongPress(FurnitureUiRig.CenterOf(kitchen));
 
-            Assert.IsTrue(_mode.Active, "tapping the kitchen enters place mode with nothing bought");
+            Assert.IsTrue(_mode.Active, "holding the kitchen enters place mode with nothing bought");
             Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
             Assert.AreEqual("kitchen", selected.Def.Id);
             Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(kitchen)), "and it can be dragged");
@@ -143,7 +288,9 @@ namespace BunDauPeo.Tests
         {
             public int Drags;
             public int Ends;
+            public int LongPresses;
             public void Tap(Vector2 world) { }
+            public void LongPress(Vector2 world) => LongPresses++;
             public bool BeginDrag(Vector2 world) => true;
             public void Drag(Vector2 world) => Drags++;
             public void EndDrag(Vector2 world) => Ends++;
@@ -244,14 +391,14 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Drop_OutsideTheFloor_IsInvalid_AndKeepsOldCell()
+        public void Drop_OutsideTheFloor_LandsClampedOnTheEdge_NeverOffFloor()
         {
             var plant = PlacePlant();
             _mode.BeginDrag(FurnitureUiRig.CenterOf(plant));
             _mode.EndDrag(FurnitureUiRig.CenterOfCell(-3, 20));
 
             var after = _rig.Find("plant");
-            Assert.AreEqual(new Vector2Int(plant.Col, plant.Row), new Vector2Int(after.Col, after.Row));
+            Assert.AreEqual(new Vector2Int(0, FurnitureLayout.Size - 1), new Vector2Int(after.Col, after.Row), "clamped to the nearest floor corner cell");
         }
 
         [Test]

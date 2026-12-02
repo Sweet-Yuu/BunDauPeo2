@@ -133,6 +133,15 @@ namespace BunDauPeo.UI
         // Chế độ đặt nội thất ẩn dấu "!" (spec Nội thất mục 6); sự cố vẫn chạy.
         public bool IncidentHidden { get; set; }
 
+        // Chế độ đặt/xây dựng ẩn nhân vật và khách để dễ trang trí; mô phỏng vẫn chạy.
+        public bool ActorsHidden
+        {
+            get => _actors != null && !_actors.gameObject.activeSelf;
+            set { if (_actors != null) _actors.gameObject.SetActive(!value); }
+        }
+
+        public FurnitureWorldView World => _furniture;
+
         private void OnIncidentClicked() => _service.Incidents.Resolve();
 
         private IncidentDefinition _shownDefinition;

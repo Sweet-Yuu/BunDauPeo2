@@ -51,6 +51,15 @@ namespace BunDauPeo.UI
         public static string Footer(int placed, float points, int max) =>
             UiText.Format("furniture.footer", placed, UiText.Decimal(points, "0.#"), max);
 
+        // Thông tin món đang chọn ở khung bên phải lúc xây dựng; `size` là kích thước theo hướng hiện tại.
+        public static string PlacePiece(FurnitureDefinition def, UnityEngine.Vector2Int size, float totalPoints, int max) =>
+            def.IsFunctional
+                ? UiText.Format("furniture.place_fixed", def.DisplayName, size.x, size.y, UiText.Decimal(totalPoints, "0.#"), max)
+                : UiText.Format("furniture.place_piece", def.DisplayName, def.DecorPoints, size.x, size.y, UiText.Decimal(totalPoints, "0.#"), max);
+
+        public static string PlaceNone(float totalPoints, int max) =>
+            UiText.Format("furniture.place_none", UiText.Decimal(totalPoints, "0.#"), max);
+
         public static string PlaceInfo(float points, int max, int gain) =>
             UiText.Format("furniture.place_info", UiText.Decimal(points, "0.#"), max, gain);
     }

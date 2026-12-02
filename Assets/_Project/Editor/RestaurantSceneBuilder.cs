@@ -93,6 +93,8 @@ namespace BunDauPeo.EditorTools
             var canvas = CreateCanvas(scene);
             // Bố cục cao đúng 1080 nên khớp theo chiều cao: Game view rộng (vd. 2658×960) không cắt phía dưới như match 0,5.
             canvas.GetComponent<CanvasScaler>().matchWidthOrHeight = 1f;
+            // Màn dài (điện thoại) phóng HUD lên ~1,2 lần lúc chạy; bố cục trong scene vẫn là 1920×1080.
+            canvas.gameObject.AddComponent<HudScale>();
 
             // Lớp dưới cùng của HUD: Image trong suốt nhận kéo; "!" của sự cố là con nên uGUI chuyển kéo lên đây.
             var drag = NewRect("WorldDrag", canvas);
@@ -189,7 +191,7 @@ namespace BunDauPeo.EditorTools
             var mailPage = MailPageBuilder.BuildPage(canvas, mailButton, mailButton.transform.Find("MailDot_PH_28x28").gameObject, font, sprite, knob);
             BuildAfkButton(restaurantBar, font, knob, hud);
             var qualityPopup = BuildQualityPopup(canvas, font, sprite, statsButton);
-            var placeController = BuildPlaceController(canvas, lobbyHud, world, worldCamera, view, sprite, font, knob);
+            var placeController = BuildPlaceController(canvas, lobbyHud, manageMenu, world, worldCamera, view, sprite, font, knob);
             var shopPanel = BuildFurnitureShop(canvas, manageMenu, placeController, font, sprite, knob);
             var storagePanel = BuildFurnitureStorage(canvas, manageMenu, placeController, font, sprite, knob);
             WireManageMenu(manageMenu);
@@ -227,6 +229,8 @@ namespace BunDauPeo.EditorTools
             MissionsPageBuilder.WireTargets(missionsPage, hub, staffPanel, upgradePanel, afkPopup, profilePopup);
             NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, worldCamera, (RectTransform)bubble.transform, staffPanel, afkPopup,
                 charactersPanel.GetComponentInChildren<CharactersView>(true), missionsPage, mailPage);
+
+            WireBuildHud(canvas, lobbyHud, placeController);
 
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
@@ -533,7 +537,8 @@ namespace BunDauPeo.EditorTools
             var dismissButton = dismiss.gameObject.AddComponent<ClickCatcher>();
             dismiss.gameObject.SetActive(false);
 
-            var toggle = NewButton("RestaurantBarToggle_PH_60x160", hud, sprite, font, "<", ButtonColor, right, Vector2.zero, new Vector2(60, 160));
+            // Cao hơn giữa màn 150: tránh nút Nhiệm vụ/Thư ở mép phải.
+            var toggle = NewButton("RestaurantBarToggle_PH_60x160", hud, sprite, font, "<", ButtonColor, right, new Vector2(0, 150), new Vector2(60, 160));
             var toggleText = toggle.GetComponentInChildren<Text>();
             toggleText.fontSize = 56;
             toggleText.fontStyle = FontStyle.Bold;
@@ -544,7 +549,7 @@ namespace BunDauPeo.EditorTools
 
             // Hộp còn hai nút: Quản lý (menu mở bên trái hộp) và Thu AFK.
             var bar = NewRect("RestaurantBar_PH_180x320", hud);
-            Place(bar, right, right, new Vector2(-60, 0), new Vector2(180, 320));
+            Place(bar, right, right, new Vector2(-60, 150), new Vector2(180, 320));
             AddImage(bar, sprite, CardColor, raycast: false);
 
             var manage = LabelButton("ManageButton_PH_130x130", bar, knob, font, "furniture.manage", ButtonColor, TopCenter, new Vector2(0, -20), new Vector2(130, 130));
@@ -956,14 +961,17 @@ namespace BunDauPeo.EditorTools
         }
 
         // Chế độ đặt (spec Nội thất mục 6): thanh "Trang trí" cùng chỗ InfoBar, ba nút nổi neo trên món chọn, ô xanh/đỏ dựng lúc chạy dưới World.
-        private static PlaceController BuildPlaceController(RectTransform canvas, RectTransform lobbyHud, Transform world, RestaurantCamera worldCamera, RestaurantView view,
+        private static PlaceController BuildPlaceController(RectTransform canvas, RectTransform lobbyHud, RectTransform manageMenu, Transform world, RestaurantCamera worldCamera, RestaurantView view,
             Sprite sprite, Font font, Sprite knob)
         {
-            var info = NewRect("PlaceInfoBar_PH_800x68", lobbyHud);
-            Place(info, TopLeft, TopLeft, new Vector2(180, -108), new Vector2(800, 68));
+            // Khung thông tin món đang chọn ở mép phải (ngoài LobbyHud để còn hiện khi HUD mờ đi lúc xây dựng).
+            var info = NewRect("PlaceInfoPanel_PH_380x240", canvas);
+            Place(info, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(380, 240));
             AddImage(info, sprite, BarColor, raycast: false);
             var infoText = NewText("PlaceInfoText", info, font, "", 32, TextAnchor.MiddleCenter, DarkText);
             Stretch(infoText.rectTransform);
+            infoText.rectTransform.offsetMin = new Vector2(12, 8);
+            infoText.rectTransform.offsetMax = new Vector2(-12, -8);
             FitText(infoText, 18, 32);
             info.gameObject.SetActive(false);
 
@@ -985,8 +993,14 @@ namespace BunDauPeo.EditorTools
             var ghost = new GameObject("PlaceGhost").transform;
             ghost.SetParent(world, false);
 
+            // Mục Xây dựng của menu Quản lý (ô 2,1): vào chế độ đặt không chọn món, ẩn người và khách.
+            var build = LabelButton("BuildButton", manageMenu, knob, font, "furniture.build", ButtonColor, TopLeft, MenuCell(1, 1), new Vector2(130, 130));
+            ((Image)build.targetGraphic).type = Image.Type.Simple;
+            build.GetComponentInChildren<Text>().fontSize = 24;
+
             var controller = NewRect("PlaceController", lobbyHud).gameObject.AddComponent<PlaceController>();
             var so = new SerializedObject(controller);
+            so.FindProperty("_buildButton").objectReferenceValue = build;
             so.FindProperty("_camera").objectReferenceValue = worldCamera;
             so.FindProperty("_view").objectReferenceValue = view;
             so.FindProperty("_bar").objectReferenceValue = lobbyHud.GetComponentInChildren<RestaurantBarView>(true);
@@ -1001,6 +1015,23 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_sprite").objectReferenceValue = sprite;
             so.ApplyModifiedPropertiesWithoutUndo();
             return controller;
+        }
+
+        // Lúc xây dựng cả HUD mờ đi: mỗi gốc HUD có một CanvasGroup (không bật/tắt object nên view bên trong vẫn chạy).
+        private static void WireBuildHud(RectTransform canvas, RectTransform lobbyHud, PlaceController place)
+        {
+            var roots = new[] { lobbyHud, canvas.Find("ResourceBar_PH_1120x76"), canvas.Find("NavBar_PH_1920x120"), canvas.Find("NotifyBtn_PH_110x100") };
+            var groups = new List<Object>();
+            foreach (var root in roots)
+            {
+                if (root == null) throw new System.InvalidOperationException("A HUD root for the build mode is missing from the scene.");
+                var group = root.GetComponent<CanvasGroup>();
+                groups.Add(group != null ? group : root.gameObject.AddComponent<CanvasGroup>());
+            }
+
+            var so = new SerializedObject(place);
+            SetRefs(so.FindProperty("_hud"), groups.ToArray());
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static FurnitureShopPanel BuildFurnitureShop(RectTransform canvas, RectTransform menu, PlaceController place, Font font, Sprite sprite, Sprite knob) =>

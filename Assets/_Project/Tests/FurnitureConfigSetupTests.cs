@@ -26,6 +26,10 @@ namespace BunDauPeo.Tests
 
         private static float[] Parts(RestaurantConfig config) => new[] { config.AttendanceMax, config.IncidentMax, config.DecorMax };
 
+        // Tai thỏ: không vẽ vào vùng khuyết (ProjectSetup.ApplyAndroidSafeArea đã chạy).
+        [Test]
+        public void Android_DoesNotRenderOutsideSafeArea() => Assert.IsFalse(UnityEditor.PlayerSettings.Android.renderOutsideSafeArea);
+
         [Test]
         public void Old5050WithDecor20_IsPatchedTo404020()
         {
