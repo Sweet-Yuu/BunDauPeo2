@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Điều phối: bấm quay, giao kết quả cho reveal, trang tổng, popup quay tiếp và lịch sử. Không giữ luật nào.
+    // Điều phối: bấm quay, giao kết quả cho reveal, trang tổng (có Cancel / Pull again) và lịch sử. Không giữ luật nào.
     public class GachaView : MonoBehaviour
     {
         [SerializeField] private GachaBannerDefinition _banner;
@@ -25,7 +25,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _historyButton;
         [SerializeField] private GachaRevealView _revealView;
         [SerializeField] private GachaTotalView _totalView;
-        [SerializeField] private GachaRollAgainPopup _rollAgainPopup;
         [SerializeField] private GachaHistoryPopup _historyPopup;
         // Thanh dưới ẩn từ lúc bấm quay (cutscene, lộ, tổng) tới lúc về trang roll (spec UI hub 5.3).
         [SerializeField] private HubNav _hub;
@@ -67,9 +66,8 @@ namespace BunDauPeo.UI
             _skipButton.onClick.AddListener(_revealView.SkipToSsrOrTotal);
             _historyButton.onClick.AddListener(OpenHistory);
             _revealView.Finished += ShowTotal;
-            _totalView.OkClicked += OpenRollAgain;
-            _rollAgainPopup.RollAgainClicked += RollAgain;
-            _rollAgainPopup.DismissClicked += Dismiss;
+            _totalView.PullAgainClicked += RollAgain;
+            _totalView.CancelClicked += Dismiss;
             _historyPopup.CloseClicked += CloseHistory;
             _subscribed = true;
             Redraw();
@@ -88,9 +86,8 @@ namespace BunDauPeo.UI
             _skipButton.onClick.RemoveListener(_revealView.SkipToSsrOrTotal);
             _historyButton.onClick.RemoveListener(OpenHistory);
             _revealView.Finished -= ShowTotal;
-            _totalView.OkClicked -= OpenRollAgain;
-            _rollAgainPopup.RollAgainClicked -= RollAgain;
-            _rollAgainPopup.DismissClicked -= Dismiss;
+            _totalView.PullAgainClicked -= RollAgain;
+            _totalView.CancelClicked -= Dismiss;
             _historyPopup.CloseClicked -= CloseHistory;
         }
 
@@ -105,7 +102,7 @@ namespace BunDauPeo.UI
             var ok = _banner != null && _characters != null && _bannerNameText != null
                      && _pityText != null && _messageText != null && _singleButton != null && _tenButton != null
                      && _skipButton != null && _historyButton != null && _revealView != null && _totalView != null
-                     && _rollAgainPopup != null && _historyPopup != null && _hub != null;
+                     && _historyPopup != null && _hub != null;
             if (!ok) Debug.LogError($"{nameof(GachaView)}: a serialized reference is not assigned.", this);
             return ok;
         }
@@ -163,25 +160,22 @@ namespace BunDauPeo.UI
             Redraw();
         }
 
-        private void ShowTotal() => _totalView.Show(_entries);
-
-        private void OpenRollAgain()
+        private void ShowTotal()
         {
-            _totalView.Hide();
             var cost = CurrentCost();
-            _rollAgainPopup.Open(GachaViewText.RollAgainLabel(cost), GachaViewText.CanRollAgain(_wallet, cost), TotalGem(cost));
+            _totalView.Show(_entries, GachaViewText.RollAgainLabel(cost), GachaViewText.CanRollAgain(_wallet, cost), TotalGem(cost));
         }
 
         private void RollAgain()
         {
-            _rollAgainPopup.Close();
+            _totalView.Hide();
             if (_lastIsTen) PullTen();
             else PullSingle();
         }
 
         private void Dismiss()
         {
-            _rollAgainPopup.Close();
+            _totalView.Hide();
             _busy = false;
             // Cảnh báo chưa lưu được nằm trên trang roll, bị reveal che; giữ lại tới lúc người chơi về trang này.
             _messageText.text = GachaViewText.StatusMessage(GachaPullStatus.Success, _lastSaved);

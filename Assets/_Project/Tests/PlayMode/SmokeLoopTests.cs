@@ -705,9 +705,21 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("TenButton");
             yield return null;
             Assert.IsFalse(FindAny(notify).activeInHierarchy, Where("đang lộ nhân vật mà nút Thông báo còn hiện"));
-            typeof(GachaView).GetMethod("Dismiss", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(Object.FindFirstObjectByType<GachaView>(), null);
+
+            _step = "N8 Pull again tại Total trừ Gem và quay lại; Cancel về trang roll";
+            yield return WaitForGachaTotal();
+            Assert.IsFalse(FindAny("TotalWarningText").GetComponent<UnityEngine.UI.Text>().text.Length > 0, Where("đủ Gem thì dòng cảnh báo phải rỗng"));
+            var gemAtTotal = session.Wallet.Get(CurrencyType.Gem);
+            yield return ClickWhenReady("TotalPullAgainButton");
+            Assert.IsFalse(FindAny("TotalRoot").activeInHierarchy, Where("Pull again phải ẩn Total"));
+            var gemAfterAgain = session.Wallet.Get(CurrencyType.Gem);
+            Assert.Less(gemAfterAgain, gemAtTotal, Where("Pull again phải trừ Gem"));
+            yield return WaitForGachaTotal();
+            yield return ClickWhenReady("TotalCancelButton");
             yield return null;
-            Assert.IsTrue(FindAny(notify).activeInHierarchy, Where("về trang roll mà nút vẫn ẩn"));
+            Assert.IsFalse(FindAny("TotalRoot").activeInHierarchy, Where("Cancel phải ẩn Total"));
+            Assert.AreEqual(gemAfterAgain, session.Wallet.Get(CurrencyType.Gem), Where("Cancel không được trừ Gem"));
+            Assert.IsTrue(FindAny(notify).activeInHierarchy, Where("Cancel phải về trang roll"));
         }
 
         // Đợt C, Hồ sơ (spec 5.4): tên và avatar giữ qua nạp lại save. Reset (đường DEV) lúc hộp mở và ô tên đang gõ dở: hộp đóng, chữ dở không vào save mới
@@ -2381,6 +2393,18 @@ namespace BunDauPeo.PlayModeTests
             }
         }
 
+        // Bấm Bỏ qua khi được phép, chờ tới khi trang Total hiện.
+        private IEnumerator WaitForGachaTotal()
+        {
+            var deadline = Time.realtimeSinceStartup + 60f;
+            while (!FindAny("TotalRoot").activeInHierarchy)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, Where("trang Total không hiện sau 60 giây"));
+                if (FindAny("SkipButton").activeSelf) UiDriver.Click("SkipButton");
+                yield return null;
+            }
+        }
+
         private IEnumerator ClickWhenReady(string name)
         {
             yield return WaitForButtonStep(name);
@@ -2761,6 +2785,43 @@ namespace BunDauPeo.PlayModeTests
             }
 
             restaurantView.enabled = true;
+        }
+
+        // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp trang Total của Gacha ở 16:9, 16:10, 4:3, 20:9 và đo khung/GC.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator GachaTotal_Screenshots_And_Perf()
+        {
+            var dir = Environment.GetEnvironmentVariable("BDP_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("đặt BDP_SHOT_DIR để chụp ảnh và đo");
+            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080), ("20x9", 2400, 1080) };
+            _step = "G1 vào Gacha, quay 10, chờ Total";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            ServerGem(session, 5000);
+            yield return ClickWhenReady("NavTabGacha_PH_320x120");
+            yield return ClickWhenReady("TenButton");
+            yield return WaitForGachaTotal();
+            yield return new WaitForSecondsRealtime(1.5f);
+            foreach (var (name, w, h) in sizes)
+            {
+                var path = ScreenCapture1080.Capture($"gacha-total-{name}.png", dir, w, h);
+                Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+            }
+
+            using var recorder = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+            yield return null;
+            const int frames = 300;
+            var samples = new long[frames];
+            var start = Time.realtimeSinceStartup;
+            for (var i = 0; i < frames; i++)
+            {
+                yield return null;
+                samples[i] = recorder.LastValue;
+            }
+
+            var ms = (Time.realtimeSinceStartup - start) * 1000f / frames;
+            Array.Sort(samples);
+            Debug.Log($"[PERF] GachaTotal: {ms:F2} ms/khung (gồm chờ vsync), GC mean {samples.Average():F0} B, median {samples[frames / 2]} B, worst {samples[frames - 1]} B");
         }
     }
 }

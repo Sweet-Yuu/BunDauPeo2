@@ -43,7 +43,7 @@ namespace BunDauPeo.Tests
                 foreach (var field in new[]
                          {
                              "_banner", "_characters", "_singleButton", "_tenButton", "_skipButton", "_historyButton",
-                             "_bannerNameText", "_pityText", "_messageText", "_revealView", "_totalView", "_rollAgainPopup", "_historyPopup",
+                             "_bannerNameText", "_pityText", "_messageText", "_revealView", "_totalView", "_historyPopup",
                          })
                     Assert.IsNotNull(so.FindProperty(field).objectReferenceValue, field);
 
@@ -61,12 +61,10 @@ namespace BunDauPeo.Tests
                     Assert.IsNotNull(reveal.FindProperty(field).objectReferenceValue, "reveal " + field);
 
                 var total = new SerializedObject(All<GachaTotalView>(scene).Single());
-                foreach (var field in new[] { "_root", "_grid", "_iconTemplate", "_okButton" })
+                foreach (var field in new[] { "_root", "_grid", "_iconTemplate", "_cancelButton", "_pullAgainButton", "_pullAgainLabel", "_warningText" })
                     Assert.IsNotNull(total.FindProperty(field).objectReferenceValue, "total " + field);
-
-                var again = new SerializedObject(All<GachaRollAgainPopup>(scene).Single());
-                foreach (var field in new[] { "_root", "_warningText", "_rollAgainLabel", "_rollAgainButton", "_dismissButton" })
-                    Assert.IsNotNull(again.FindProperty(field).objectReferenceValue, "popup " + field);
+                Assert.IsNull(total.FindProperty("_okButton"), "OK button is gone");
+                Assert.IsFalse(All<Transform>(scene).Any(t => t.name == "RollAgainPopup"), "the roll-again popup is gone");
 
                 var history = new SerializedObject(All<GachaHistoryPopup>(scene).Single());
                 foreach (var field in new[] { "_root", "_listText", "_closeButton" })
@@ -216,10 +214,21 @@ namespace BunDauPeo.Tests
                 // 10 ô = 5 cột × 2 hàng phải vừa khung lưới.
                 Assert.LessOrEqual(2 * grid.cellSize.y + grid.spacing.y, gridRect.height);
                 Assert.LessOrEqual(5 * grid.cellSize.x + 4 * grid.spacing.x, gridRect.width);
-                var ok = Box(scene, "OkButton");
-                Assert.IsFalse(Overlap(ok, total), "OkButton must sit below TotalPanel");
-                Assert.Less(ok.yMax, total.yMin + 1f);
-                Assert.GreaterOrEqual(ok.yMin, 0f);
+                var cancel = Box(scene, "TotalCancelButton");
+                var pullAgain = Box(scene, "TotalPullAgainButton");
+                var warning = Box(scene, "TotalWarningText");
+                foreach (var button in new[] { cancel, pullAgain })
+                {
+                    Assert.IsFalse(Overlap(button, total), "Total buttons must sit below TotalPanel");
+                    Assert.Less(button.yMax, total.yMin + 1f);
+                    Assert.GreaterOrEqual(button.yMin, 0f);
+                    Assert.LessOrEqual(button.yMax, warning.yMin + 1f, "warning line sits above the button row");
+                    Assert.GreaterOrEqual(button.xMin, 0f);
+                    Assert.LessOrEqual(button.xMax, 1920f);
+                }
+                Assert.IsFalse(Overlap(cancel, pullAgain), "Cancel and Pull again must not overlap");
+                Assert.Less(cancel.center.x, pullAgain.center.x, "Cancel on the left, Pull again on the right");
+                Assert.IsFalse(Overlap(warning, total), "warning line must not cover TotalPanel");
                 Assert.AreEqual("Kết quả quay", All<Text>(scene).Single(t => t.name == "TitleText" && t.GetComponentInParent<GachaTotalView>(true) != null).text);
             });
 

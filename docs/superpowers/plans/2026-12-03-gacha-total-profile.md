@@ -24,13 +24,13 @@ Hai task độc lập, **mỗi task một phiên 🔨** (user test trực quan t
 
 Spec: mục "Việc 7". Không đụng save/server.
 
-- [ ] Viết test đỏ trước: `GachaSceneTests` kiểm Total có hai nút (Cancel trái, Pull again phải) nằm dưới `TotalPanel`, không đè nhau, trong safe area; không còn `GachaRollAgainPopup`.
-- [ ] `GachaTotalView`: thay `OkClicked` bằng `CancelClicked`, `PullAgainClicked`; thêm hàm nhận nhãn, bật nút, dòng cảnh báo.
-- [ ] `GachaView`: bỏ popup, nối hai sự kiện vào `Dismiss` và `RollAgain`; khi Total hiện thì gọi `GachaViewText.RollAgainLabel`, `CanRollAgain`, `InsufficientGemText`.
+- [x] Viết test đỏ trước: `GachaSceneTests` kiểm Total có hai nút (Cancel trái, Pull again phải) nằm dưới `TotalPanel`, không đè nhau, trong safe area; không còn `GachaRollAgainPopup`.
+- [x] `GachaTotalView`: thay `OkClicked` bằng `CancelClicked`, `PullAgainClicked`; thêm hàm nhận nhãn, bật nút, dòng cảnh báo.
+- [x] `GachaView`: bỏ popup, nối hai sự kiện vào `Dismiss` và `RollAgain`; khi Total hiện thì gọi `GachaViewText.RollAgainLabel`, `CanRollAgain`, `InsufficientGemText`.
 - [ ] `GachaSceneBuilder`: dựng hai nút, bỏ khối `RollAgainPopup`, nối trường; xoá `GachaRollAgainPopup.cs` và `.meta` bằng công cụ Unity (không xoá tay `.meta`).
 - [ ] Sửa `GachaSceneTests`, `SmokeLoopTests` (3 chỗ `Dismiss`), thêm kịch bản Pull again tại Total (đủ Gem quay tiếp; thiếu Gem nút xám + dòng cảnh báo; Cancel về trang roll).
-- [ ] Xoá khoá chữ chỉ popup dùng (grep trước). Dựng lại scene bằng builder, chạy EditMode và PlayMode xanh.
-- [ ] Chụp 4 tỉ lệ, báo cáo.
+- [x] Xoá khoá chữ chỉ popup dùng (grep trước). Dựng lại scene bằng builder, chạy EditMode và PlayMode xanh.
+- [x] Chụp 4 tỉ lệ, báo cáo.
 
 ## Task 2. ProfilePopup mới và luật đổi tên 30 ngày
 

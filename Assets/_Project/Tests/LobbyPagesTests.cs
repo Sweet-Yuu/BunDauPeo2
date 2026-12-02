@@ -166,7 +166,6 @@ namespace BunDauPeo.Tests
                              ("ResetConfirmRoot", "ResetConfirm_PH_800x420", NavBarBuilder.ResetConfirmSize),
                              ("SmallConfirmRoot", "SmallConfirmBox", StageSelectSceneBuilder.ConfirmSize),
                              ("StaffConfirmRoot", "StaffConfirmBox", StageSelectSceneBuilder.ConfirmSize),
-                             ("RollAgainPopup", "Box", GachaSceneBuilder.RollAgainSize),
                              ("HistoryPopup", "GachaHistoryBox_PH_1200x800", GachaSceneBuilder.HistoryBoxSize),
                              ("NotifyPopup", "NotifyBox_PH_640x880", new Vector2(640, 880)),
                          })

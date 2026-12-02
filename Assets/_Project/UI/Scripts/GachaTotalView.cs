@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Trang tổng: icon hiện lần lượt, nút OK. Không có logic quay.
+    // Trang tổng: icon hiện lần lượt, hai nút Cancel / Pull again. Quyết định bật nút nằm ở GachaViewText.CanRollAgain.
     public class GachaTotalView : MonoBehaviour
     {
         private const float IconInterval = 0.08f;
@@ -16,22 +16,35 @@ namespace BunDauPeo.UI
         [SerializeField] private GameObject _root;
         [SerializeField] private RectTransform _grid;
         [SerializeField] private GameObject _iconTemplate;
-        [SerializeField] private Button _okButton;
+        [SerializeField] private Button _cancelButton;
+        [SerializeField] private Button _pullAgainButton;
+        [SerializeField] private Text _pullAgainLabel;
+        [SerializeField] private Text _warningText;
 
         private Coroutine _routine;
 
-        public event Action OkClicked;
+        public event Action CancelClicked;
+        public event Action PullAgainClicked;
 
         private void Awake()
         {
             _iconTemplate.SetActive(false);
-            _okButton.onClick.AddListener(() => OkClicked.SafeInvoke());
+            _cancelButton.onClick.AddListener(() => CancelClicked.SafeInvoke());
+            _pullAgainButton.onClick.AddListener(() => PullAgainClicked.SafeInvoke());
         }
 
-        private void OnDestroy() => _okButton.onClick.RemoveAllListeners();
-
-        public void Show(IReadOnlyList<GachaPullEntry> entries)
+        private void OnDestroy()
         {
+            _cancelButton.onClick.RemoveAllListeners();
+            _pullAgainButton.onClick.RemoveAllListeners();
+        }
+
+        // Nhãn có giá; thiếu Gem thì nút xám và dòng cảnh báo hiện (needed = tổng Gem của lượt quay).
+        public void Show(IReadOnlyList<GachaPullEntry> entries, string pullAgainLabel, bool canPullAgain, long needed)
+        {
+            _pullAgainLabel.text = pullAgainLabel;
+            _pullAgainButton.interactable = canPullAgain;
+            _warningText.text = canPullAgain ? "" : GachaViewText.InsufficientGemText(needed);
             if (_routine != null) StopCoroutine(_routine);
             for (var i = _grid.childCount - 1; i >= 0; i--)
             {

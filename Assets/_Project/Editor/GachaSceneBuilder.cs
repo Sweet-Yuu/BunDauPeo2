@@ -27,8 +27,6 @@ namespace BunDauPeo.EditorTools
         private static readonly Color Warning = new(1f, 0.55f, 0.45f);
         private static readonly Color BannerColor = new(0.28f, 0.31f, 0.43f);
 
-        // Hộp quay tiếp giữ cỡ cũ; test đọc lại hằng này.
-        internal static readonly Vector2 RollAgainSize = new(900, 540);
         internal static readonly Vector2 HistoryBoxSize = new(1200, 800);
 
         private static readonly Vector2 TopLeft = new(0, 1);
@@ -139,13 +137,21 @@ namespace BunDauPeo.EditorTools
             Place(iconLabel, BottomCenter, BottomCenter, new Vector2(0, 8), new Vector2(190, 56));
             AddText(iconLabel, font, "", 24, TextAnchor.MiddleCenter, Color.white);
             icon.gameObject.SetActive(false);
-            var ok = NewButton("OkButton", totalRoot, sprite, font, "OK", ButtonColor, Center, new Vector2(0, -395), new Vector2(360, 90));
+            // Dòng cảnh báo thiếu Gem nằm giữa panel và hàng nút; Cancel trái, Pull again phải.
+            var totalWarning = NewText("TotalWarningText", totalRoot, font, "", 34, TextAnchor.MiddleCenter, Warning);
+            Place(totalWarning.rectTransform, Center, Center, new Vector2(0, -345), new Vector2(900, 50));
+            var cancel = NewButton("TotalCancelButton", totalRoot, sprite, font, UiText.Get("common.cancel"), GreyButton, Center, new Vector2(-250, -430), new Vector2(420, 90));
+            Localize(cancel.GetComponentInChildren<Text>(), "common.cancel");
+            var pullAgain = NewButton("TotalPullAgainButton", totalRoot, sprite, font, UiText.Get("gacha.roll_again"), ButtonColor, Center, new Vector2(250, -430), new Vector2(420, 90));
             var totalView = totalRoot.gameObject.AddComponent<GachaTotalView>();
             var totalSo = new SerializedObject(totalView);
             totalSo.FindProperty("_root").objectReferenceValue = totalRoot.gameObject;
             totalSo.FindProperty("_grid").objectReferenceValue = grid;
             totalSo.FindProperty("_iconTemplate").objectReferenceValue = icon.gameObject;
-            totalSo.FindProperty("_okButton").objectReferenceValue = ok;
+            totalSo.FindProperty("_cancelButton").objectReferenceValue = cancel;
+            totalSo.FindProperty("_pullAgainButton").objectReferenceValue = pullAgain;
+            totalSo.FindProperty("_pullAgainLabel").objectReferenceValue = pullAgain.GetComponentInChildren<Text>();
+            totalSo.FindProperty("_warningText").objectReferenceValue = totalWarning;
             totalSo.ApplyModifiedPropertiesWithoutUndo();
             totalRoot.gameObject.SetActive(false);
 
@@ -154,32 +160,6 @@ namespace BunDauPeo.EditorTools
             var skip = NewButton("SkipButton", panel, sprite, font, UiText.Get("gacha.skip"), GreyButton, TopRight, new Vector2(-40, -40), new Vector2(300, 90));
             Localize(skip.GetComponentInChildren<Text>(), "gacha.skip");
             skip.gameObject.SetActive(false);
-
-            // Popup quay tiếp.
-            var againRoot = NewRect("RollAgainPopup", panel);
-            Stretch(againRoot);
-            AddImage(againRoot, sprite, Dim, raycast: true);
-            // Hộp giữ cỡ cũ nhưng nền mờ kín màn và vẽ trên thanh (spec 5.5).
-            NavBarBuilder.OverBar(againRoot);
-            var againBox = NewRect("Box", againRoot);
-            Place(againBox, Center, Center, Vector2.zero, RollAgainSize);
-            AddImage(againBox, sprite, Panel, raycast: false);
-            var againTitle = NewLabel("TitleText", againBox, font, "gacha.roll_again_title", 52, TextAnchor.MiddleCenter, Color.white);
-            Place(againTitle.rectTransform, TopCenter, TopCenter, new Vector2(0, -50), new Vector2(800, 70));
-            var againWarning = NewText("WarningText", againBox, font, "", 34, TextAnchor.MiddleCenter, Warning);
-            Place(againWarning.rectTransform, TopCenter, TopCenter, new Vector2(0, -140), new Vector2(800, 60));
-            var rollAgain = NewButton("RollAgainButton", againBox, sprite, font, UiText.Get("gacha.roll_again"), ButtonColor, BottomCenter, new Vector2(0, 170), new Vector2(640, 100));
-            var dismiss = NewButton("DismissButton", againBox, sprite, font, UiText.Get("common.not_now"), GreyButton, BottomCenter, new Vector2(0, 50), new Vector2(640, 100));
-            Localize(dismiss.GetComponentInChildren<Text>(), "common.not_now");
-            var againPopup = againRoot.gameObject.AddComponent<GachaRollAgainPopup>();
-            var againSo = new SerializedObject(againPopup);
-            againSo.FindProperty("_root").objectReferenceValue = againRoot.gameObject;
-            againSo.FindProperty("_warningText").objectReferenceValue = againWarning;
-            againSo.FindProperty("_rollAgainLabel").objectReferenceValue = rollAgain.GetComponentInChildren<Text>();
-            againSo.FindProperty("_rollAgainButton").objectReferenceValue = rollAgain;
-            againSo.FindProperty("_dismissButton").objectReferenceValue = dismiss;
-            againSo.ApplyModifiedPropertiesWithoutUndo();
-            againRoot.gameObject.SetActive(false);
 
             // Hộp lịch sử (spec UI hub B 5.7): nền mờ kín màn vẽ trên thanh, hộp giữa màn; danh sách nằm trong ScrollRect để 50 mục vẫn cuộn được.
             var historyRoot = NewRect("HistoryPopup", panel);
@@ -240,7 +220,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_historyButton").objectReferenceValue = history;
             so.FindProperty("_revealView").objectReferenceValue = revealView;
             so.FindProperty("_totalView").objectReferenceValue = totalView;
-            so.FindProperty("_rollAgainPopup").objectReferenceValue = againPopup;
             so.FindProperty("_historyPopup").objectReferenceValue = historyPopup;
             so.ApplyModifiedPropertiesWithoutUndo();
 

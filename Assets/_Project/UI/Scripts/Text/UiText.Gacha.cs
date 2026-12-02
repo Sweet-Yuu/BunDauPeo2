@@ -20,7 +20,6 @@ namespace BunDauPeo.UI
             ("gacha.history", "Lịch sử", "History"),
             ("gacha.total_title", "Kết quả quay", "Pull results"),
             ("gacha.skip", "Bỏ qua", "Skip"),
-            ("gacha.roll_again_title", "Quay tiếp?", "Pull again?"),
             ("gacha.roll_again", "Quay tiếp", "Pull again"),
             ("gacha.history_title", "Lịch sử quay", "Pull history"),
         };
