@@ -12,6 +12,16 @@
 - **Mốc** (user chốt 2026-11-16): itch.io giữa T12; thử kín Play ~12–13/12 (hạn cứng 15/12); công khai đầu T1/2027. Đường găng: tài khoản Play (trước 30/11) → 12 người opt-in → 14 ngày.
 - **Chờ user:** email hỗ trợ, tài khoản Play (25 USD), U3 khoá upload, U5 deploy `production`, U7 icon PNG + feature graphic + ảnh store, U9 thử save trên điện thoại, 15–20 người thử, duyệt D-015.
 
+## Bản web itch.io (user chốt 2026-12-04)
+
+- **Luật:** demo, không cập nhật, chơi được bằng chuột; ẩn trên web Liên kết tài khoản (kể cả thư nhắc liên kết) và Xoá tài khoản; giữ "Sắp có", đổi tên, Reset Save Data; hộp "Cần cập nhật" thành "Bản demo đã kết thúc" (UiText hai ngôn ngữ). Chi tiết ở [board.md](../board.md) mục "Bản web itch.io".
+- **Điều kiện bắt đầu build (user đổi 2026-12-04, qua 👑):** chỉ build lên web khi game đã đủ tính năng cần thiết ban đầu, chạy được, có đủ hình ảnh, âm thanh, hiệu ứng yêu cầu (bản web là bản test để có dữ liệu trước khi lên CH Play). Trừ khi user yêu cầu build, còn không thì hoàn thành tiến độ trước. **Không giao 🔨, không giữ khoá Unity cho tới lúc đó.** Luồng Phát hành nghỉ.
+- **Bước 1 (chờ điều kiện trên):** phiên 🔨 "build thử web" ngắn trên `development` để biết UGS (Auth, Cloud Save, Cloud Code) và chuột chạy trên trình duyệt. 🎨 viết spec + kế hoạch (`docs/web-demo-spec`) rồi để đó.
+- **Bước 2:** bản demo cuối, chỉ sau khi PR #27 + Vẽ lại quán merge vào `main` và user cho phép deploy `production`. Sổ đo ghi dung lượng (≤ 50 MB nén).
+- **Dừng hỏi user:** UGS không chạy trên WebGL, thêm package, ẩn/bỏ thêm phần nào, deploy server.
+
 ## Nhật ký
+
+- 2026-12-04 — 🧭 Phát hành #1 mở (bản web itch.io), giao 🎨 spec + kế hoạch build thử web. User đổi: chỉ build khi game đủ tiến độ hoặc user yêu cầu; khoá Unity đã trả; luồng nghỉ.
 
 - 2026-11-16 — Chuyển sang luồng của mô hình mới. R1 đã merge. Chưa mở Leader: chờ U3/U7.
