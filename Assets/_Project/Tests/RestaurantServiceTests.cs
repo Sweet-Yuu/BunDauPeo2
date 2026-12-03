@@ -25,16 +25,21 @@ namespace BunDauPeo.Tests
         }
 
         // Một chỗ dựng duy nhất: Task 10, 11, 13 chỉ phải sửa ở đây.
-        private static Fixture Make(System.Random random = null, RestaurantConfig config = null, bool staffed = true, Func<bool> persist = null, Action<PlayerSave> seed = null, int potionPercent = 0)
+        private static Fixture Make(System.Random random = null, RestaurantConfig config = null, bool staffed = true, Func<bool> persist = null, Action<PlayerSave> seed = null, int potionPercent = 0, int extraCharacters = 0)
         {
             var save = new PlayerSave();
             seed?.Invoke(save);
-            var catalog = TestData.Catalog(
+            var workers = new System.Collections.Generic.List<CharacterDefinition>
+            {
                 RestaurantTestData.Worker("cook0", 0, 0, 0),
                 RestaurantTestData.Worker("serve0", 0, 0, 0),
-                RestaurantTestData.Worker("cashier0", 0, 0, 0));
+                RestaurantTestData.Worker("cashier0", 0, 0, 0),
+            };
+            // Người thêm (extra0…) cho test save cũ nhiều nhân viên: có trong catalog và đã sở hữu.
+            for (var i = 0; i < extraCharacters; i++) workers.Add(RestaurantTestData.Worker("extra" + i, 0, 0, 0));
+            var catalog = TestData.Catalog(workers.ToArray());
             var roster = new Roster(save, catalog);
-            foreach (var id in new[] { "cook0", "serve0", "cashier0" }) roster.Add(id);
+            foreach (var worker in workers) roster.Add(worker.Id);
             if (staffed)
             {
                 roster.AssignStaff("cook0", StaffRole.Cook);
@@ -260,17 +265,64 @@ namespace BunDauPeo.Tests
         [Test]
         public void OldSave_WithNineStaff_IsTrimmedToMaxStaff_AndPersisted()
         {
-            var ids = new[] { "cook0", "serve0", "cashier0", "x3", "x4", "x5", "x6", "x7", "x8" };
-            var f = Make(staffed: false, seed: save =>
+            var ids = new[] { "cook0", "serve0", "cashier0", "extra0", "extra1", "extra2", "extra3", "extra4", "extra5" };
+            var f = Make(staffed: false, extraCharacters: 6, seed: save =>
             {
                 foreach (var id in ids) save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
             });
 
             Assert.AreEqual(5, f.Save.Staff.Count);
             CollectionAssert.AreEqual(ids.Take(5).ToArray(), f.Save.Staff.Select(s => s.CharacterId).ToArray());
-            Assert.AreEqual(3, f.Roster.GetOwned().Count, "không mất nhân vật nào");
+            Assert.AreEqual(9, f.Roster.GetOwned().Count, "không mất nhân vật nào");
             Assert.AreEqual(5, f.Service.Staffing.Count);
             Assert.Greater(f.Persists, 0, "đã lưu lại");
+        }
+
+        // Id lạ (server có nhân vật mới hơn client) không phải nhân viên: không tính vào Count, không chiếm ô, không bị gỡ khỏi save.
+        [Test]
+        public void StaffWithUnknownIds_AreNotCounted_NorTrimmed()
+        {
+            var ids = new[] { "cook0", "serve0", "cashier0", "x3", "x4", "x5", "x6", "x7", "x8" };
+            var f = Make(staffed: false, seed: save =>
+            {
+                foreach (var id in ids) save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+            });
+
+            Assert.AreEqual(3, f.Service.Staffing.Count, "chỉ ba người có trong catalog");
+            Assert.AreEqual(9, f.Save.Staff.Count, "id lạ giữ nguyên trong save");
+            Assert.AreEqual(0, f.Persists, "không có gì bị cắt nên không lưu");
+        }
+
+        [Test]
+        public void TrimStaff_KeepsUnknownIds_DropsOnlyRealStaffBeyondMax()
+        {
+            var f = Make(staffed: false, extraCharacters: 3, seed: save =>
+            {
+                foreach (var id in new[] { "ghost1", "cook0", "serve0", "ghost2", "cashier0", "extra0", "extra1", "extra2" })
+                    save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+            });
+
+            CollectionAssert.AreEqual(new[] { "ghost1", "cook0", "serve0", "ghost2", "cashier0", "extra0", "extra1" },
+                f.Save.Staff.Select(s => s.CharacterId).ToArray(), "đủ 5 người thật (đầu danh sách); extra2 bị gỡ, id lạ ở nguyên chỗ");
+            Assert.AreEqual(5, f.Service.Staffing.Count);
+        }
+
+        // L-003: lưu lỗi (trả false hoặc ném) lúc cắt nhân viên không được làm constructor ném; bộ nhớ vẫn cắt, lần lưu sau sẽ mang theo.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TrimStaff_PersistFails_DoesNotThrow_StillTrimsInMemory(bool throws)
+        {
+            if (throws) LogAssert.Expect(LogType.Warning, new Regex("save after trimming staff failed"));
+            else LogAssert.Expect(LogType.Warning, new Regex("save after trimming staff did not complete"));
+            Func<bool> persist = throws ? () => throw new InvalidOperationException("disk full") : () => false;
+
+            var f = Make(staffed: false, extraCharacters: 6, persist: persist, seed: save =>
+            {
+                foreach (var id in new[] { "cook0", "serve0", "cashier0", "extra0", "extra1", "extra2", "extra3", "extra4", "extra5" })
+                    save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+            });
+
+            Assert.AreEqual(5, f.Save.Staff.Count);
         }
 
         [Test]

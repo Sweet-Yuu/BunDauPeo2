@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace BunDauPeo.UI
 {
     // Camera của quán (spec Nội thất 5.2): kéo trên lớp WorldDrag (Image trong suốt dưới mọi HUD) dời tâm camera, kẹp trong hộp quanh sàn.
-    public class RestaurantCamera : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler
+    public class RestaurantCamera : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler, IScrollHandler
     {
         // Chế độ đặt nội thất: nhận chạm và kéo trước camera. BeginDrag trả true nếu kéo này dời món (camera đứng yên).
         public interface IWorldPointer
@@ -79,15 +79,32 @@ namespace BunDauPeo.UI
 
         public Vector2 ScreenToWorld(Vector2 screen) => _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 0f));
 
+        // Số ngón đang chạm TRÊN lớp này (WorldDrag): trang hay popup mở thì chạm rơi vào chúng, không vào đây, nên không chụm-zoom quán phía sau.
+        public int WorldTouches { get; private set; }
+
         public void OnPointerDown(PointerEventData eventData)
         {
+            if (eventData.pointerId >= 0) WorldTouches++;
             _pressing = true;
             _longFired = false;
             _downPosition = eventData.position;
             _downTime = Time.unscaledTime;
         }
 
-        public void OnPointerUp(PointerEventData eventData) => _pressing = false;
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (eventData.pointerId >= 0 && WorldTouches > 0) WorldTouches--;
+            _pressing = false;
+        }
+
+        private void OnDisable() => WorldTouches = 0;
+
+        // Lăn chuột: uGUI chỉ chuyển cú lăn tới đây khi lớp này là thứ trên cùng dưới con trỏ (không có trang/popup/HUD che).
+        public void OnScroll(PointerEventData eventData)
+        {
+            var wheel = eventData.scrollDelta.y;
+            if (wheel != 0f) ZoomBy(Mathf.Pow(1.001f, wheel));
+        }
 
         // Giữ yên quá LongPressSeconds (kéo thì huỷ ở OnBeginDrag): báo con trỏ đúng một lần.
         public void TickLongPress(float now)
@@ -137,40 +154,18 @@ namespace BunDauPeo.UI
             MoveTo(Center);
         }
 
-        // Chỉ zoom khi không có trang/popup nào mở và con trỏ (hoặc ngón) không nằm trên UI: trang Nhân viên, Cửa hàng... cuộn không được zoom quán phía sau.
-        public static bool ZoomAllowed(bool pageOpen, bool pointerOverUi) => !pageOpen && !pointerOverUi;
-
-        private HubNav _hub;
-
-        private bool PageOpen()
-        {
-            if (_hub == null) _hub = FindFirstObjectByType<HubNav>();
-            return _hub != null && _hub.AnyPageOpen;
-        }
-
-        private static bool OverUi(int pointerId) => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId);
-
-        // Hai ngón chụm/giãn hoặc lăn chuột (Editor). Không cấp phát: đọc thẳng thiết bị.
+        // Hai ngón chụm/giãn (chỉ khi cả hai ngón chạm trên lớp này). Không cấp phát: đọc thẳng thiết bị.
         private void Update()
         {
             TickLongPress(Time.unscaledTime);
             var touch = Touchscreen.current;
-            if (touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)
+            if (WorldTouches >= 2 && touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)
             {
-                if (!ZoomAllowed(PageOpen(), OverUi(touch.touches[0].touchId.ReadValue()) || OverUi(touch.touches[1].touchId.ReadValue())))
-                {
-                    _lastPinch = 0f;
-                    return;
-                }
-
                 var span = Vector2.Distance(touch.touches[0].position.ReadValue(), touch.touches[1].position.ReadValue());
                 if (_lastPinch > 0f && span > 0f) ZoomBy(span / _lastPinch);
                 _lastPinch = span;
             }
             else _lastPinch = 0f;
-
-            var wheel = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
-            if (wheel != 0f && ZoomAllowed(PageOpen(), OverUi(-1))) ZoomBy(Mathf.Pow(1.001f, wheel));
         }
 
         // Kéo `screenDelta` pixel: thế giới đi theo ngón tay nên tâm đi ngược lại.

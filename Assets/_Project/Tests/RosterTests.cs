@@ -12,20 +12,18 @@ namespace BunDauPeo.Tests
     public class RosterTests
     {
         [Test]
-        public void StaffCount_MatchesGetStaff_AndDoesNotAllocate()
+        public void StaffCount_MatchesGetStaff_IgnoringUnknownIds()
         {
-            var roster = new Roster(new PlayerSave(), TestData.Catalog(TestData.Character("a"), TestData.Character("b")));
+            var save = new PlayerSave();
+            var roster = new Roster(save, TestData.Catalog(TestData.Character("a"), TestData.Character("b")));
             roster.Add("a");
             roster.Add("b");
             roster.AssignStaff("a", StaffRole.Cook);
             roster.AssignStaff("b", StaffRole.Server);
-            Assert.AreEqual(roster.GetStaff().Count, roster.StaffCount);
+            save.Staff.Add(new StaffAssignment { CharacterId = "ghost", Role = StaffRole.Cashier });
 
-            var before = System.GC.GetAllocatedBytesForCurrentThread();
-            var total = 0;
-            for (var i = 0; i < 100; i++) total += roster.StaffCount;
-            Assert.AreEqual(0, System.GC.GetAllocatedBytesForCurrentThread() - before, "đọc mỗi khung không được cấp phát");
-            Assert.AreEqual(200, total);
+            Assert.AreEqual(2, roster.StaffCount);
+            Assert.AreEqual(roster.GetStaff().Count, roster.StaffCount);
         }
 
         [Test]

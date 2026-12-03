@@ -648,16 +648,24 @@ namespace BunDauPeo.EditorTools
                 var asset = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>($"{RestaurantData}/Upgrade_{id}.asset");
                 if (asset == null) { Debug.LogWarning($"ProjectSetup: Upgrade_{id} not found."); continue; }
 
-                var so = new SerializedObject(asset);
-                var vi = so.FindProperty("_displayName");
-                var en = so.FindProperty("_displayNameEn");
-                if (vi.stringValue == oldVi) vi.stringValue = newVi;
-                if (en.stringValue == oldEn || string.IsNullOrWhiteSpace(en.stringValue)) en.stringValue = newEn;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(asset);
+                if (RelabelIfOld(new SerializedObject(asset), oldVi, oldEn, newVi, newEn)) EditorUtility.SetDirty(asset);
             }
 
             AssetDatabase.SaveAssets();
+        }
+
+        // Chỉ đổi cặp tên khi CẢ tên Việt lẫn Anh còn bản cũ (Anh rỗng cũng tính cũ): user đã sửa tay một trong hai thì giữ nguyên cả hai. Trả true nếu có đổi.
+        public static bool RelabelIfOld(SerializedObject so, string oldVi, string oldEn, string newVi, string newEn)
+        {
+            var vi = so.FindProperty("_displayName");
+            var en = so.FindProperty("_displayNameEn");
+            var enIsOld = en.stringValue == oldEn || string.IsNullOrWhiteSpace(en.stringValue);
+            if (vi.stringValue != oldVi || !enIsOld) return false;
+
+            vi.stringValue = newVi;
+            en.stringValue = newEn;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return true;
         }
 
         // Chỉ điền ô _displayNameEn đang rỗng, không đè bản user đã sửa. Tên không dấu sẵn (Basic Strike, 1-1) dùng lại nguyên văn.

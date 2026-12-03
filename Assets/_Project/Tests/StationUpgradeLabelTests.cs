@@ -8,6 +8,35 @@ namespace BunDauPeo.Tests
     // Nâng cấp "ô" theo vai không còn nghĩa (nhân viên tự xếp trạm): nhãn phải nói "số trạm", cả tiếng Việt và tiếng Anh.
     public class StationUpgradeLabelTests
     {
+        private static SerializedObject Upgrade(string vi, string en)
+        {
+            var asset = UnityEngine.ScriptableObject.CreateInstance<UpgradeDefinition>();
+            var so = new SerializedObject(asset);
+            so.FindProperty("_displayName").stringValue = vi;
+            so.FindProperty("_displayNameEn").stringValue = en;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return so;
+        }
+
+        [Test]
+        public void RelabelIfOld_ChangesBothNames_WhenBothAreOld()
+        {
+            var so = Upgrade("Ô đầu bếp", "Cook Slots");
+            Assert.IsTrue(BunDauPeo.EditorTools.ProjectSetup.RelabelIfOld(so, "Ô đầu bếp", "Cook Slots", "Số trạm bếp", "Cook Stations"));
+            Assert.AreEqual("Số trạm bếp", so.FindProperty("_displayName").stringValue);
+            Assert.AreEqual("Cook Stations", so.FindProperty("_displayNameEn").stringValue);
+        }
+
+        [TestCase("Bếp của tôi", "Cook Slots")]
+        [TestCase("Ô đầu bếp", "My Kitchen")]
+        public void RelabelIfOld_LeavesBothNames_WhenUserEditedEither(string vi, string en)
+        {
+            var so = Upgrade(vi, en);
+            Assert.IsFalse(BunDauPeo.EditorTools.ProjectSetup.RelabelIfOld(so, "Ô đầu bếp", "Cook Slots", "Số trạm bếp", "Cook Stations"));
+            Assert.AreEqual(vi, so.FindProperty("_displayName").stringValue);
+            Assert.AreEqual(en, so.FindProperty("_displayNameEn").stringValue);
+        }
+
         [TestCase("up_cook_slots", "Số trạm bếp", "Cook Stations")]
         [TestCase("up_serve_slots", "Số trạm phục vụ", "Server Stations")]
         [TestCase("up_cashier_slots", "Số trạm thu ngân", "Cashier Stations")]

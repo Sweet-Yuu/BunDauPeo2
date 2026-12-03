@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-054 — `IsPointerOverGameObject` luôn true trên lớp kéo phủ kín màn, nên chặn zoom bằng nó giết luôn zoom (2026-12-03)  #input #ui #process
+- Triệu chứng: review phát hiện zoom lăn chuột/chụm ngón của quán chết hẳn ở Lobby và Xây dựng sau khi thêm điều kiện "con trỏ không nằm trên UI"; test chỉ kiểm hàm `!a && !b` nên xanh.
+- Nguyên nhân gốc: `WorldDrag` (Image raycast phủ kín Canvas, chính `RestaurantCamera` gắn trên đó) luôn trúng raycast, nên `EventSystem.IsPointerOverGameObject` luôn true.
+- Luật từ nay: không chặn input của lớp phủ kín bằng `IsPointerOverGameObject`; nhận sự kiện qua uGUI (`IScrollHandler`, đếm ngón ở `OnPointerDown/Up`) để thứ nằm trên (trang, popup) tự chặn. Test input phải đi qua đường thật (raycast → `ExecuteEvents`), không chỉ test hàm điều kiện.
+
 ### L-053 — Test EditMode gọi `ResetToDefaults` làm rò ngôn ngữ sang test khác; tên object trùng trong scene làm `Named` ném lỗi (2026-12-03)  #ui #process
 - Triệu chứng: `NotifyRuleTests.GiftReward_HiddenWhenAllClaimed` đỏ ("Gifts to claim" thay vì tiếng Việt) chỉ khi chạy cả bộ; `Single` ném "more than one matching element" vì `NameText` có 25 chỗ trong scene.
 - Nguyên nhân gốc: `ResetToDefaults` gọi `ApplyLanguage` đặt `GameLanguage.Current` = tiếng Anh, test mới không trả lại; tên chung chung ở popup mới trùng tên ở màn khác.
@@ -39,7 +44,7 @@
 ### L-052 — Lớp bắt chạm toàn màn không được là Button; test gọi hàm private của lớp cha phải đi lên chuỗi kế thừa (2026-12-02)  #ui #script #process
 - Triệu chứng: lớp tắt menu phủ cả màn bị test bố cục quét như một nút đè mọi thứ; `GetMethod("OnEnable")` trên lớp con trả null nên 13 test NullReference.
 - Nguyên nhân gốc: test layout quét mọi `Button` của LobbyHud (cả tắt, L-025); reflection `NonPublic` không thấy hàm private khai báo ở lớp cha.
-- Luật từ nay: lớp bắt chạm dùng `ClickCatcher` (`IPointerClickHandler`, không phải Button); điều khiển nổi theo thế giới đặt ngoài LobbyHud. Gọi private bằng reflection thì duyệt `BaseType` với `DeclaredOnly` (`FurnitureUiRig.Call`).
+- Luật từ nay: lớp bắt chạm toàn màn là `Image` + `IPointerClickHandler`, không phải Button (script `ClickCatcher` từng làm việc này đã gỡ 2026-12-03 vì không còn nơi dùng; cần lại thì viết lại theo luật này); điều khiển nổi theo thế giới đặt ngoài LobbyHud. Gọi private bằng reflection thì duyệt `BaseType` với `DeclaredOnly` (`FurnitureUiRig.Call`).
 
 ### L-051 — Thế giới SpriteRenderer nằm ngoài Canvas: view bị dỡ sau người; ảnh chụp để sprite đè HUD (2026-12-02)  #scene-prefab #ui
 - Triệu chứng: sau khi quán chuyển sang thế giới Tilemap, `RestaurantView.OnDisable` ném `MissingReferenceException` ở mọi lần dỡ scene (3 test PlayMode đỏ); ảnh `ScreenCapture1080` có cây đè banner và thanh dưới.

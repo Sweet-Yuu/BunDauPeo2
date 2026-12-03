@@ -143,18 +143,40 @@ namespace BunDauPeo.Characters
         }
 
         // Chỉ giữ n nhân viên đầu (thứ tự thêm); phần dư thôi làm nhân viên nhưng vẫn là nhân vật của người chơi. Trả số người bị gỡ.
+        // Id lạ (không có trong catalog, vd server có nhân vật mới hơn client) không tính và không bị gỡ: giữ nguyên để khôi phục khi SO quay lại.
         public int TrimStaff(int max)
         {
-            if (max < 0 || _save.Staff.Count <= max) return 0;
+            if (max < 0) return 0;
 
-            var removed = _save.Staff.Count - max;
-            _save.Staff.RemoveRange(max, removed);
-            Changed.SafeInvoke();
+            var known = 0;
+            var removed = 0;
+            for (var i = 0; i < _save.Staff.Count;)
+            {
+                if (!_catalog.TryGet(_save.Staff[i].CharacterId, out _) || ++known <= max)
+                {
+                    i++;
+                    continue;
+                }
+
+                _save.Staff.RemoveAt(i);
+                removed++;
+            }
+
+            if (removed > 0) Changed.SafeInvoke();
             return removed;
         }
 
-        // Số dòng nhân viên trong save, không cấp phát: dùng được ở đường chạy mỗi khung.
-        public int StaffCount => _save.Staff.Count;
+        // Số nhân viên thật (id có trong catalog, như GetStaff), đếm bằng vòng for: dùng được ở đường chạy mỗi khung.
+        public int StaffCount
+        {
+            get
+            {
+                var count = 0;
+                for (var i = 0; i < _save.Staff.Count; i++)
+                    if (_catalog.TryGet(_save.Staff[i].CharacterId, out _)) count++;
+                return count;
+            }
+        }
 
         public bool RemoveStaff(string id)
         {

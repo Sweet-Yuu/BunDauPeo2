@@ -1055,6 +1055,36 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(HubTab.Gacha, hub.State.Current, Where("banner phải mở ô Gacha"));
         }
 
+        // Lăn chuột đi qua đúng đường của uGUI (raycast → thứ trên cùng → IScrollHandler): trên quán thì zoom, có trang Nhân viên mở che thì không.
+        private void ScrollAtCenter(float y)
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            var data = new UnityEngine.EventSystems.PointerEventData(es) { position = new Vector2(Screen.width / 2f, Screen.height / 2f), scrollDelta = new Vector2(0f, y) };
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            es.RaycastAll(data, hits);
+            Assert.Greater(hits.Count, 0, Where("không có gì dưới con trỏ"));
+            data.pointerCurrentRaycast = hits[0];
+            UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, data, UnityEngine.EventSystems.ExecuteEvents.scrollHandler);
+        }
+
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Lobby_MouseWheel_ZoomsRestaurant_ButNotUnderAnOpenPage()
+        {
+            _step = "Z1 Lobby, lăn trên quán";
+            yield return BootToLobby();
+            var camera = FindAny("WorldDrag").GetComponent<RestaurantCamera>();
+            var size = camera.Camera.orthographicSize;
+            ScrollAtCenter(240f);
+            Assert.Less(camera.Camera.orthographicSize, size, Where("lăn lên trên quán phải phóng to"));
+
+            _step = "Z2 mở trang Nhân viên, lăn";
+            yield return ClickWhenReady("StaffButton");
+            yield return null;
+            var zoomed = camera.Camera.orthographicSize;
+            ScrollAtCenter(-240f);
+            Assert.AreEqual(zoomed, camera.Camera.orthographicSize, 1e-6f, Where("trang đang mở thì lăn không zoom quán phía sau"));
+        }
+
         // Xây dựng ẩn "!" nên đồng hồ sự cố phải đứng yên (không nhân viên): chờ quá hạn không được ghi Missed oan; thoát thì đồng hồ chạy tiếp.
         [UnityTest, Timeout(180000)]
         public IEnumerator BuildMode_PausesIncidentClock_NoMissedWhileHidden()

@@ -74,6 +74,41 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(50, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin), "Coin kept");
         }
 
+        // Save cũ có 6 nhân viên (MaxStaff 5): cắt lúc khởi động và bản đã cắt được đẩy lên server, không chờ lần lưu sau.
+        [Test]
+        public async Task Start_OldSaveWithTooManyStaff_TrimsAndUploadsTrimmedSave()
+        {
+            var ids = new[] { "s1", "s2", "s3", "s4", "s5", "s6" };
+            var data = new GameData
+            {
+                NewGame = new NewGameData { StartingGem = 300 },
+                Stamina = new StaminaData { Max = 100, RegenSeconds = 300 },
+            };
+            data.NewGame.StarterCharacterIds.AddRange(ids);
+            var server = new LocalGameServer(data);
+            var characters = new CharacterDefinition[ids.Length];
+            for (var i = 0; i < ids.Length; i++) characters[i] = TestData.Character(ids[i]);
+            var startup = new OnlineStartup(server, new ServerTime(), Path.Combine(_dir, "trim.json"),
+                TestData.Catalog(characters), TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, characters),
+                TestData.GachaCatalog(TestData.Banner("b", characters)), RestaurantTestData.Config(), CombatTestData.Config(),
+                ScriptableObject.CreateInstance<StarConfig>(), data, _host);
+            ServiceLocator.Clear();
+            startup.RegisterBase();
+
+            var old = new PlayerSave();
+            old.OwnedCharacterIds.AddRange(ids);
+            foreach (var id in ids) old.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+            await server.SignInAsync();
+            await server.UploadSaveAsync(JsonUtility.ToJson(old));
+
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+
+            Assert.AreEqual(5, startup.Session.Save.Staff.Count);
+            await ServiceLocator.Get<CloudSync>().FlushAsync();
+            var uploaded = JsonUtility.FromJson<PlayerSave>((await server.LoadSaveAsync()).Value);
+            Assert.AreEqual(5, uploaded.Staff.Count, "server nhận bản đã cắt");
+        }
+
         [Test]
         public async Task Start_NewPlayer_GemFromServer_CoinFromConfig()
         {

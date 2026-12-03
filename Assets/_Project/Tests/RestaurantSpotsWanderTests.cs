@@ -52,9 +52,12 @@ namespace BunDauPeo.Tests
                 foreach (var world in new[] { spots.Cook(i), spots.Server(i) })
                 {
                     var cell = GridMath.WorldToCell(world);
-                    Assert.That(cell.x, Is.InRange(-1e-3f, size + 1e-3f), "cột trong sàn");
-                    Assert.That(cell.y, Is.InRange(-1e-3f, size + 1e-3f), "hàng trong sàn");
+                    Assert.That(cell.x, Is.InRange(0.5f - 1e-3f, size - 0.5f + 1e-3f), "cột trong ô ngoài cùng");
+                    Assert.That(cell.y, Is.InRange(0.5f - 1e-3f, size - 0.5f + 1e-3f), "hàng trong ô ngoài cùng");
                 }
+
+            // Cả hai bên mép (dương và âm) đều kẹp, và hai điểm khác nhau không bị gộp thành một chỗ cùng ô khi chúng vốn nằm khác ô trong sàn.
+            Assert.AreNotEqual(spots.Cook(0), spots.Cook(1), "hai điểm ở hai phía sàn không gộp lại");
         }
 
         [Test]

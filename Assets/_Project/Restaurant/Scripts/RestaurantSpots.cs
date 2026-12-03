@@ -81,8 +81,8 @@ namespace BunDauPeo.Restaurant
             for (var i = 0; i < locals.Count; i++)
             {
                 var cell = FurnitureLayout.SpotCell(placed, locals[i]);
-                // Xoay/dời món sát mép làm điểm đứng lệch ra ngoài sàn: kẹp vào sàn.
-                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x, 0f, FurnitureLayout.Size), Mathf.Clamp(cell.y, 0f, FurnitureLayout.Size)));
+                // Xoay/dời món sát mép làm điểm đứng lệch ra ngoài sàn: kẹp vào giữa ô ngoài cùng (như Wander) để người không đứng đúng mép và các điểm không dồn một chỗ.
+                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x, 0.5f, FurnitureLayout.Size - 0.5f), Mathf.Clamp(cell.y, 0.5f, FurnitureLayout.Size - 0.5f)));
             }
         }
     }
