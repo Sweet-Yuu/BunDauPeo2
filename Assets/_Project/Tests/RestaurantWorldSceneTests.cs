@@ -43,6 +43,38 @@ namespace BunDauPeo.Tests
 
         private static void WithScene(System.Action<Scene> check) => RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, check);
 
+        // Bụi hoa trang trí (Plant8..11) nằm cách sàn ≥ 3 ô: sàn 10×10 chạm tới y −5 nên hoa cũ ở y −4,6..−5 trông như người đứng lệch dưới sàn.
+        [Test]
+        public void RestaurantScene_GardenFlowers_ClearOfTheFloor() =>
+            WithScene(scene =>
+            {
+                foreach (var name in new[] { "Plant8", "Plant9", "Plant10", "Plant11" })
+                {
+                    var flower = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name == name);
+                    var cell = GridMath.WorldToCell(flower.position);
+                    var beyond = Mathf.Max(cell.x, cell.y) - FurnitureLayout.Size;
+                    Assert.GreaterOrEqual(beyond, 3f, $"{name} at {flower.position} is only {beyond} cells past the floor");
+                }
+            });
+
+        // Mọi điểm đứng của khách và nhân viên (bàn, bếp, thu ngân, cửa, đi dạo) nằm trong sàn, đo theo toạ độ thế giới.
+        [Test]
+        public void RestaurantSpots_AllWorldPoints_InsideFloorDiamond()
+        {
+            var layout = DefaultLayout();
+            var spots = new RestaurantSpots();
+            spots.Rebuild(layout);
+            var points = new List<Vector2> { RestaurantSpots.DoorSpot };
+            for (var i = 0; i < spots.TableCount; i++) points.Add(spots.Table(i));
+            for (var i = 0; i < spots.WanderCount; i++) points.Add(spots.Wander(i));
+            foreach (var p in points)
+            {
+                var cell = GridMath.WorldToCell(p);
+                Assert.That(cell.x, Is.InRange(-0.001f, FurnitureLayout.Size + 0.001f), $"{p} c");
+                Assert.That(cell.y, Is.InRange(-0.001f, FurnitureLayout.Size + 0.001f), $"{p} r");
+            }
+        }
+
         // Lưới ô của chế độ Xây dựng: Tilemap thứ hai cùng Grid, đủ 100 ô trùng ô sàn, lưu sẵn trong scene và tắt lúc đầu.
         [Test]
         public void RestaurantScene_BuildGridLayer_100CellsSameAsFloor_StartsOff() =>

@@ -336,8 +336,8 @@ namespace BunDauPeo.EditorTools
             {
                 (-3.4f, 0.9f, 1.5f, dark), (3.5f, 0.8f, 1.6f, dark), (-1.9f, 1.7f, 1.0f, light), (2.0f, 1.6f, 1.1f, light),
                 (-5.0f, -1.0f, 1.4f, dark), (-5.4f, -2.4f, 1.0f, light), (5.0f, -1.1f, 1.5f, dark), (5.4f, -2.5f, 1.0f, light),
-                (-2.8f, -4.7f, 0.7f, new Color(0.55f, 0.65f, 0.95f)), (-1.6f, -5.0f, 0.6f, new Color(0.95f, 0.65f, 0.80f)),
-                (1.8f, -4.9f, 0.7f, new Color(0.75f, 0.60f, 0.90f)), (3.0f, -4.6f, 0.6f, new Color(0.55f, 0.65f, 0.95f)),
+                (-2.8f, -5.7f, 0.7f, new Color(0.55f, 0.65f, 0.95f)), (-1.6f, -6.0f, 0.6f, new Color(0.95f, 0.65f, 0.80f)),
+                (1.8f, -5.9f, 0.7f, new Color(0.75f, 0.60f, 0.90f)), (3.0f, -5.6f, 0.6f, new Color(0.55f, 0.65f, 0.95f)),
             };
             for (var i = 0; i < trees.Length; i++)
             {
