@@ -8,9 +8,19 @@ namespace BunDauPeo.Tests
     // Nâng cấp "ô" theo vai không còn nghĩa (nhân viên tự xếp trạm): nhãn phải nói "số trạm", cả tiếng Việt và tiếng Anh.
     public class StationUpgradeLabelTests
     {
-        private static SerializedObject Upgrade(string vi, string en)
+        private readonly System.Collections.Generic.List<UnityEngine.Object> _created = new();
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var asset in _created) UnityEngine.Object.DestroyImmediate(asset);
+            _created.Clear();
+        }
+
+        private SerializedObject Upgrade(string vi, string en)
         {
             var asset = UnityEngine.ScriptableObject.CreateInstance<UpgradeDefinition>();
+            _created.Add(asset);
             var so = new SerializedObject(asset);
             so.FindProperty("_displayName").stringValue = vi;
             so.FindProperty("_displayNameEn").stringValue = en;

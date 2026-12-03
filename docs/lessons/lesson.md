@@ -30,6 +30,7 @@
 - Triệu chứng: review phát hiện zoom lăn chuột/chụm ngón của quán chết hẳn ở Lobby và Xây dựng sau khi thêm điều kiện "con trỏ không nằm trên UI"; test chỉ kiểm hàm `!a && !b` nên xanh.
 - Nguyên nhân gốc: `WorldDrag` (Image raycast phủ kín Canvas, chính `RestaurantCamera` gắn trên đó) luôn trúng raycast, nên `EventSystem.IsPointerOverGameObject` luôn true.
 - Luật từ nay: không chặn input của lớp phủ kín bằng `IsPointerOverGameObject`; nhận sự kiện qua uGUI (`IScrollHandler`, đếm ngón ở `OnPointerDown/Up`) để thứ nằm trên (trang, popup) tự chặn. Test input phải đi qua đường thật (raycast → `ExecuteEvents`), không chỉ test hàm điều kiện.
+- Vòng 2: `scrollDelta` của uGUI đã tính theo nấc × `scrollDeltaPerTick` (cảnh đặt 6), không phải `Mouse.scroll` thô, nên hệ số phải tính theo nấc (test chèn đúng MỘT nấc). `pointerId` của chuột/bút dương (deviceId), của chạm là `(deviceId<<24)+touchId` (có thể âm): phân biệt bằng `ExtendedPointerEventData.pointerType`, không bằng dấu. Module có thể xoá con trỏ chạm không gọi `OnPointerUp`: đếm ngón phải kẹp theo ngón thật mỗi frame.
 
 ### L-053 — Test EditMode gọi `ResetToDefaults` làm rò ngôn ngữ sang test khác; tên object trùng trong scene làm `Named` ném lỗi (2026-12-03)  #ui #process
 - Triệu chứng: `NotifyRuleTests.GiftReward_HiddenWhenAllClaimed` đỏ ("Gifts to claim" thay vì tiếng Việt) chỉ khi chạy cả bộ; `Single` ném "more than one matching element" vì `NameText` có 25 chỗ trong scene.

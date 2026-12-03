@@ -1056,8 +1056,12 @@ namespace BunDauPeo.PlayModeTests
         }
 
         // Lăn chuột đi qua đúng đường của uGUI (raycast → thứ trên cùng → IScrollHandler): trên quán thì zoom, có trang Nhân viên mở che thì không.
-        private void ScrollAtCenter(float y)
+        // Một nấc lăn như InputSystemUIInputModule chuẩn hoá: raw / scrollWheelDeltaPerTick × scrollDeltaPerTick (module trong scene, mặc định 6), không phải số thô.
+        private void ScrollAtCenter(float ticks)
         {
+            var module = UnityEngine.EventSystems.EventSystem.current.currentInputModule as UnityEngine.InputSystem.UI.InputSystemUIInputModule;
+            Assert.IsNotNull(module, Where("scene phải dùng InputSystemUIInputModule"));
+            var y = ticks * module.scrollDeltaPerTick;
             var es = UnityEngine.EventSystems.EventSystem.current;
             var data = new UnityEngine.EventSystems.PointerEventData(es) { position = new Vector2(Screen.width / 2f, Screen.height / 2f), scrollDelta = new Vector2(0f, y) };
             var hits = new List<UnityEngine.EventSystems.RaycastResult>();
@@ -1074,14 +1078,16 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             var camera = FindAny("WorldDrag").GetComponent<RestaurantCamera>();
             var size = camera.Camera.orthographicSize;
-            ScrollAtCenter(240f);
-            Assert.Less(camera.Camera.orthographicSize, size, Where("lăn lên trên quán phải phóng to"));
+            ScrollAtCenter(1f);
+            var oneTick = camera.Camera.orthographicSize;
+            Assert.LessOrEqual(oneTick, size * 0.95f, Where("MỘT nấc lăn phải phóng to ít nhất ~5%"));
+            Assert.GreaterOrEqual(oneTick, size * 0.80f, Where("MỘT nấc lăn không được quá mạnh (>20%)"));
 
             _step = "Z2 mở trang Nhân viên, lăn";
             yield return ClickWhenReady("StaffButton");
             yield return null;
             var zoomed = camera.Camera.orthographicSize;
-            ScrollAtCenter(-240f);
+            ScrollAtCenter(-1f);
             Assert.AreEqual(zoomed, camera.Camera.orthographicSize, 1e-6f, Where("trang đang mở thì lăn không zoom quán phía sau"));
         }
 

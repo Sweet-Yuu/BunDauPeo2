@@ -3,6 +3,7 @@ using BunDauPeo.Restaurant;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 
 namespace BunDauPeo.UI
 {
@@ -80,11 +81,17 @@ namespace BunDauPeo.UI
         public Vector2 ScreenToWorld(Vector2 screen) => _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 0f));
 
         // Số ngón đang chạm TRÊN lớp này (WorldDrag): trang hay popup mở thì chạm rơi vào chúng, không vào đây, nên không chụm-zoom quán phía sau.
+        // Mỗi nấc lăn phóng to ~12.7%.
+        private const float WheelZoomPerTick = 1.127f;
+
         public int WorldTouches { get; private set; }
+
+        // pointerId của chuột/bút là deviceId (dương), của chạm là (deviceId<<24)+touchId (có thể âm): chỉ kiểu con trỏ mới phân biệt được.
+        private static bool IsTouch(PointerEventData e) => e is ExtendedPointerEventData { pointerType: UIPointerType.Touch };
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (eventData.pointerId >= 0) WorldTouches++;
+            if (IsTouch(eventData)) WorldTouches++;
             _pressing = true;
             _longFired = false;
             _downPosition = eventData.position;
@@ -93,7 +100,7 @@ namespace BunDauPeo.UI
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (eventData.pointerId >= 0 && WorldTouches > 0) WorldTouches--;
+            if (IsTouch(eventData) && WorldTouches > 0) WorldTouches--;
             _pressing = false;
         }
 
@@ -102,8 +109,10 @@ namespace BunDauPeo.UI
         // Lăn chuột: uGUI chỉ chuyển cú lăn tới đây khi lớp này là thứ trên cùng dưới con trỏ (không có trang/popup/HUD che).
         public void OnScroll(PointerEventData eventData)
         {
-            var wheel = eventData.scrollDelta.y;
-            if (wheel != 0f) ZoomBy(Mathf.Pow(1.001f, wheel));
+            // scrollDelta của uGUI đã tính theo nấc × scrollDeltaPerTick (cảnh đặt 6), không phải số thô: đổi lại về nấc.
+            var perTick = (eventData.currentInputModule as InputSystemUIInputModule)?.scrollDeltaPerTick ?? 6f;
+            var ticks = eventData.scrollDelta.y / Mathf.Max(1f, perTick);
+            if (ticks != 0f) ZoomBy(Mathf.Pow(WheelZoomPerTick, ticks));
         }
 
         // Giữ yên quá LongPressSeconds (kéo thì huỷ ở OnBeginDrag): báo con trỏ đúng một lần.
@@ -159,6 +168,15 @@ namespace BunDauPeo.UI
         {
             TickLongPress(Time.unscaledTime);
             var touch = Touchscreen.current;
+            // Module có thể xoá con trỏ chạm mà không gọi OnPointerUp: không để đếm vượt số ngón thật.
+            if (WorldTouches > 0)
+            {
+                var fingers = 0;
+                if (touch != null)
+                    for (var i = 0; i < touch.touches.Count; i++)
+                        if (touch.touches[i].isInProgress) fingers++;
+                if (WorldTouches > fingers) WorldTouches = fingers;
+            }
             if (WorldTouches >= 2 && touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)
             {
                 var span = Vector2.Distance(touch.touches[0].position.ReadValue(), touch.touches[1].position.ReadValue());

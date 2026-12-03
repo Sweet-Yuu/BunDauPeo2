@@ -60,6 +60,23 @@ namespace BunDauPeo.Tests
             Assert.AreNotEqual(spots.Cook(0), spots.Cook(1), "hai điểm ở hai phía sàn không gộp lại");
         }
 
+        // Kẹp từng điểm làm các điểm của cùng một món dồn về một chỗ (hai người phục vụ chồng nhau): phải dời cả nhóm vào sàn, giữ khoảng cách.
+        [Test]
+        public void StationSpots_NearEdge_KeepTheirSpacing_WhenShiftedInside()
+        {
+            var spots = new RestaurantSpots();
+            var line = new[] { new Vector2(0.5f, -1.5f), new Vector2(0.5f, -0.5f), new Vector2(0.5f, 0.5f) };
+            var kitchen = new PlacedFurniture(RestaurantTestData.Furniture("kitchen", FurnitureKind.Kitchen, 3, 1, spots: line, serveSpots: line), 0, 2, 1, 0);
+            spots.Rebuild(new List<PlacedFurniture> { kitchen });
+
+            var a = spots.Server(0);
+            var b = spots.Server(1);
+            var c = spots.Server(2);
+            Assert.AreNotEqual(a, b, "điểm 0 và 1 không gộp");
+            Assert.AreNotEqual(b, c, "điểm 1 và 2 không gộp");
+            Assert.AreNotEqual(a, c, "điểm 0 và 2 không gộp");
+        }
+
         [Test]
         public void Wander_IndexIsClamped_AndNeverOutsideFloor()
         {

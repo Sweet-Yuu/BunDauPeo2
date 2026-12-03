@@ -78,12 +78,24 @@ namespace BunDauPeo.Restaurant
 
         private static void AddSpots(List<Vector2> into, in PlacedFurniture placed, IReadOnlyList<Vector2> locals)
         {
-            for (var i = 0; i < locals.Count; i++)
+            if (locals.Count == 0) return;
+            var cells = new Vector2[locals.Count];
+            Vector2 min = new(float.MaxValue, float.MaxValue), max = new(float.MinValue, float.MinValue);
+            for (var i = 0; i < cells.Length; i++)
             {
-                var cell = FurnitureLayout.SpotCell(placed, locals[i]);
-                // Xoay/dời món sát mép làm điểm đứng lệch ra ngoài sàn: kẹp vào giữa ô ngoài cùng (như Wander) để người không đứng đúng mép và các điểm không dồn một chỗ.
-                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x, 0.5f, FurnitureLayout.Size - 0.5f), Mathf.Clamp(cell.y, 0.5f, FurnitureLayout.Size - 0.5f)));
+                cells[i] = FurnitureLayout.SpotCell(placed, locals[i]);
+                min = Vector2.Min(min, cells[i]);
+                max = Vector2.Max(max, cells[i]);
             }
+
+            // Xoay/dời món sát mép làm điểm đứng lệch ra ngoài sàn: dời CẢ nhóm vào sàn (giữ khoảng cách để người không chồng nhau); nhóm rộng hơn sàn thì kẹp từng điểm.
+            var lo = 0.5f;
+            var hi = FurnitureLayout.Size - 0.5f;
+            var shift = new Vector2(Shift(min.x, max.x, lo, hi), Shift(min.y, max.y, lo, hi));
+            foreach (var cell in cells)
+                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x + shift.x, lo, hi), Mathf.Clamp(cell.y + shift.y, lo, hi)));
         }
+
+        private static float Shift(float min, float max, float lo, float hi) => min < lo ? lo - min : max > hi ? hi - max : 0f;
     }
 }
