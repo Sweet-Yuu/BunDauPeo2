@@ -26,13 +26,13 @@
 4. **Sự cố.** Có ≥1 nhân viên thì sự cố tự được giải quyết sau một khoảng trễ (nhiều nhân viên thì nhanh hơn); người chơi vẫn bấm được để xử lý ngay. Bỏ điều kiện "vai đó có người" của `CanResolve`.
 5. **Đi lại là phần nhìn.** Nhân viên đi quanh quán trên view, không có toạ độ trong mô phỏng (đúng nguyên tắc spec nội thất: mô phỏng không biết toạ độ).
 6. **Ba nâng cấp ô** (Nấu/Phục vụ/Thu ngân) đổi nhãn thành "số trạm" cùng tác dụng: không đổi số cấp hay giá.
-7. **Vẫn loại trừ khỏi đội chiến đấu** (giữ căng thẳng trong vision).
+7. **BỎ luật loại trừ** (user quyết 2026-12-03, đảo bản đầu): nhân vật vừa ở đội chiến đấu vừa làm nhân viên được. `Roster.AddToTeam` thôi gỡ khỏi `Staff`; `Roster.AssignStaff` thôi gỡ khỏi `BattleTeam`; `TeamSelectRows`/`TeamCardView`/`TeamSelectPopup` bỏ nhãn "đang ở quán" và hộp xác nhận "rời quán" (`CombatViewText.StaffTag/ConfirmFromStaff`). Server và Combat không chặn gì (đã kiểm): đây là đổi hoàn toàn ở client. **Đổi hướng game**: `vision.md` dòng 12 mất vế "không thể làm cả hai".
 
 **Phương án khác (không đề xuất):** bỏ hẳn trạm và nâng cấp ô (đổi luật cân bằng lớn); hoặc nhân viên chỉ giúp sự cố, không cộng tốc độ (đơn giản hơn nhưng nhân vật mất lý do tồn tại ở quán).
 
 ## Cân bằng (phải làm, chưa làm)
 
-Bỏ "0 khi thiếu người" làm thu nhập khi ít nhân viên **cao hơn hôm nay**. 🔨 tính lại bảng thu nhập lý thuyết (game-design dòng ~75) và báo user trước khi chốt số gốc/trạm. Chưa tính được ở bước docs.
+Bỏ "0 khi thiếu người" **và** bỏ luật loại trừ (đội mạnh + quán đông cùng lúc) làm thu nhập **cao hơn hôm nay**, có thể nhiều. 🔨 tính lại bảng thu nhập lý thuyết (game-design dòng ~75) và báo user trước khi chốt số gốc/trạm. Chưa tính được ở bước docs.
 
 ## Sửa tài liệu (user duyệt 2026-12-03, ĐÃ SỬA)
 
@@ -40,7 +40,9 @@ Chữ thật nằm ở `vision.md` và `game-design.md`; bảng dưới là ý �
 
 | File:dòng | Hiện | Đề xuất |
 |---|---|---|
-| `vision/vision.md:12` | nhân vật vừa chiến đấu vừa làm quán (nêu vai trò quán) | giữ ý, thêm "tự đi lại trong quán, tối đa 5, tự giúp sự cố" |
+| `vision/vision.md:12` | "...không thể làm cả hai cùng lúc, nên ... cân nhắc giữa đội mạnh và quán đông" | bỏ vế đó; "vừa đi chiến đấu vừa vào quán cùng lúc; tối đa 5 nhân viên, tự đi lại, tự giúp xử lý sự cố" (ĐÃ SỬA) |
+| `design/game-design.md:25` | "chỉ ở một nơi..." | "có thể vừa ở đội vừa làm quán" (ĐÃ SỬA) |
+| `design/game-design.md:57` | "thiếu người thì đứng yên... đội mạnh hay quán đông" | "thiếu nhân viên thì tốc độ gốc" (ĐÃ SỬA) |
 | `vision/vision.md:50` | "Xếp nhân viên, quán tự kiếm Coin." | "Cho nhân viên vào quán (tối đa 5), quán tự kiếm Coin." |
 | `design/game-design.md:23` | chỉ số quán (nấu, phục vụ, thu ngân) | giữ chỉ số; ghi "tự chọn trạm hợp nhất" |
 | `design/game-design.md:49` | "nhân vật làm việc ... ở vị trí được xếp" | "nhân vật tự đi làm; người chơi chỉ chọn ai vào quán" |
@@ -67,4 +69,5 @@ Chữ thật nằm ở `vision.md` và `game-design.md`; bảng dưới là ý �
 ## Rủi ro
 - Cân bằng thu nhập (trên). Chỉ số "Cooking/Serving/Cashier" trong dữ liệu nhân vật vẫn dùng nhưng người chơi không thấy vai: UI cần cho biết nhân vật mạnh trạm nào.
 - Tài liệu nói "xếp nhân viên" nhiều chỗ (ideas, screen-flow, roadmap): quét sót thì docs mâu thuẫn.
+- Bỏ loại trừ đụng thêm `Roster`, `RosterTests` (17), `TeamSelect*`/`TeamCardView`, `CombatViewText`, `TeamSelectRowsTests` (7), `CombatViewTextTests` (5), `StageSelectSceneTests` (4).
 - Hơn 40 file bị đụng, riêng test ~250 dòng khớp: dễ vỡ; làm theo thứ tự trong kế hoạch, mỗi bước test xanh.

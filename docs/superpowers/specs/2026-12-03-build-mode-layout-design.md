@@ -20,6 +20,14 @@
 - Hàng nút dưới màn: **[Cửa hàng] [Kho] [Nâng cấp]** + **[Xong]** (thoát chế độ). Góc phải: thẻ món đang chọn; "Trang trí n/20" như spec nội thất.
 - Mọi thứ nằm trong safe area (tai thỏ).
 
+## Lưới 10×10 (user quyết 2026-12-03: 5 nhân viên đi lại nên quán to hơn)
+
+- `FurnitureLayout.Size` 8 → **10**: 100 ô (+56%), dùng được 96 (trừ 4 ô cửa lobby). Camera zoom ra ~15% (`RestaurantConfig` cỡ 3.4 → ~3.9) để sàn chiếm nhiều màn hơn trước một chút; đồ vật hiện nhỏ hơn ~13%.
+- **Mở rộng về phía người xem:** thêm ô ở c ≥ 8 và r ≥ 8. Gốc (0,0), cửa ở (0,5)–(1,6), hai tường sau và `RestaurantSpots.DoorCell` (0,5; 5,5) không đổi. Tường sau dài ra theo `Size`.
+- **Save cũ:** đồ đã đặt lưu theo (c,r) trong 0..7 nên vẫn đúng chỗ; chỉ phép kiểm biên đổi. Thêm test: save bố cục 8×8 cũ nạp xong không đổi vị trí, và đặt được ở ô c/r 8..9. Ô trang trí, giới hạn chậu/kệ (5 mỗi loại), `DecorMax` 20: giữ nguyên, không đổi kinh tế.
+- Chỗ đụng: `FurnitureLayout.cs` (`Size`), `GridMath.cs` (`FloorBounds`), `FurnitureDefinition.cs` (kiểm Width/Height ≤ Size), `PlaceMode.cs` (`InsideFloor`, kẹp), `RestaurantSpots.cs` (điểm ngoài ô mặc định), `RestaurantSceneBuilder.cs` (vòng tô gạch 264-265, tường 303-307), `RestaurantConfig` camera, `FurnitureLayoutTests`/`GridMathTests`/`PlaceControllerTests` và test scene có số 8.
+- Đặt trong C, **Task 1 riêng, làm trước** hàng nút Xây dựng (cùng file builder). Bố cục UI C đã duyệt không đổi; chỉ lưới hiển thị to hơn. Ảnh lưới 10×10 chưa vẽ: 🔨 chụp ảnh sau khi làm cho user xem.
+
 ## Ba điều mình tự quyết (user đã duyệt chung với ảnh)
 
 1. Nút **Nhân viên** nằm dưới Xây dựng (cột phải), không vào menu.

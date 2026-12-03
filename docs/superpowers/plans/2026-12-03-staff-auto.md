@@ -10,6 +10,7 @@
 
 ## Tasks (làm tuần tự, mỗi bước test xanh)
 - [ ] **1. Luật trong dữ liệu.** `RestaurantConfig.MaxStaff = 5`; `StaffingService` giới hạn tổng nhân viên (thay `RoleFull` bằng `StaffFull`); test đỏ trước.
+- [ ] **1b. Bỏ loại trừ đội/quán.** Test đỏ trước (`RosterTests`): thêm vào đội không gỡ khỏi Staff và ngược lại; `Roster.AddToTeam/AssignStaff` thôi gỡ chéo; bỏ nhãn "đang ở quán" và hộp xác nhận ở `TeamSelect*`/`TeamCardView`/`CombatViewText`. Server không đổi.
 - [ ] **2. Hồ sơ tự xếp trạm.** `RestaurantProfile.Build` chọn nhân viên hợp nhất theo chỉ số trạm, tới số ô; `Workers(role)` giữ chữ ký. Test: 5 người, nhiều trạm, người thừa, người giỏi nhiều trạm.
 - [ ] **3. Hết dừng vì thiếu người.** `IncomeCalculator` bỏ nhánh 0 khi trạm trống (tốc độ gốc); `RestaurantSimulation` tương ứng. Tính lại bảng thu nhập lý thuyết và **báo user** số mới (cân bằng) trước khi chốt.
 - [ ] **4. Sự cố tự giải quyết.** `IncidentDirector`: có nhân viên thì tự giải quyết sau độ trễ giảm theo số người; vẫn cho bấm. Test thời gian bằng đồng hồ giả (`IClock`).
