@@ -9,12 +9,12 @@
 - Lesson: `#script`, `#ui`, L-015 (cờ chặn dùng chung), L-016 (Validate không dừng quán), L-047.
 
 ## Tasks (làm tuần tự, mỗi bước test xanh)
-- [ ] **1. Luật trong dữ liệu.** `RestaurantConfig.MaxStaff = 5`; `StaffingService` giới hạn tổng nhân viên (thay `RoleFull` bằng `StaffFull`); test đỏ trước.
-- [ ] **1b. Bỏ loại trừ đội/quán.** Test đỏ trước (`RosterTests`): thêm vào đội không gỡ khỏi Staff và ngược lại; `Roster.AddToTeam/AssignStaff` thôi gỡ chéo; bỏ nhãn "đang ở quán" và hộp xác nhận ở `TeamSelect*`/`TeamCardView`/`CombatViewText`. Server không đổi.
-- [ ] **2. Hồ sơ tự xếp trạm.** `RestaurantProfile.Build` chọn nhân viên hợp nhất theo chỉ số trạm, tới số ô; `Workers(role)` giữ chữ ký. Test: 5 người, nhiều trạm, người thừa, người giỏi nhiều trạm.
-- [ ] **3. Hết dừng vì thiếu người.** `IncomeCalculator` bỏ nhánh 0 khi trạm trống (tốc độ gốc); `RestaurantSimulation` tương ứng. Tính lại bảng thu nhập lý thuyết và **báo user** số mới (cân bằng) trước khi chốt.
-- [ ] **4. Sự cố tự giải quyết.** `IncidentDirector`: có nhân viên thì tự giải quyết sau độ trễ giảm theo số người; vẫn cho bấm. Test thời gian bằng đồng hồ giả (`IClock`).
-- [ ] **5. UI.** `StaffPanel`/`StaffPanelRows`: danh sách nhân viên (≤5) có thêm/gỡ, **không có chọn vai**; hiện trạm mạnh nhất của từng người; `RestaurantView` cho nhân viên đi lại (chỉ phần nhìn, không allocation trong `Update`, L-044). Nhãn ba nâng cấp ô đổi thành "số trạm" (`UiText` hai ngôn ngữ).
+- [x] **1. Luật trong dữ liệu.** `RestaurantConfig.MaxStaff = 5`; `StaffingService` giới hạn tổng nhân viên (thay `RoleFull` bằng `StaffFull`); test đỏ trước.
+- [x] **1b. Bỏ loại trừ đội/quán.** Test đỏ trước (`RosterTests`): thêm vào đội không gỡ khỏi Staff và ngược lại; `Roster.AddToTeam/AssignStaff` thôi gỡ chéo; bỏ nhãn "đang ở quán" và hộp xác nhận ở `TeamSelect*`/`TeamCardView`/`CombatViewText`. Server không đổi.
+- [x] **2. Hồ sơ tự xếp trạm.** `RestaurantProfile.Build` chọn nhân viên hợp nhất theo chỉ số trạm, tới số ô; `Workers(role)` giữ chữ ký. Test: 5 người, nhiều trạm, người thừa, người giỏi nhiều trạm.
+- [x] **3. Hết dừng vì thiếu người.** `IncomeCalculator` bỏ nhánh 0 khi trạm trống (tốc độ gốc); `RestaurantSimulation` tương ứng. Tính lại bảng thu nhập lý thuyết và **báo user** số mới (cân bằng) trước khi chốt.
+- [x] **4. Sự cố tự giải quyết.** `IncidentDirector`: có nhân viên thì tự giải quyết sau độ trễ giảm theo số người; vẫn cho bấm. Test thời gian bằng đồng hồ giả (`IClock`).
+- [x] **5. UI.** `StaffPanel`/`StaffPanelRows`: danh sách nhân viên (≤5) có thêm/gỡ, **không có chọn vai**; hiện trạm mạnh nhất của từng người; `RestaurantView` cho nhân viên đi lại (chỉ phần nhìn, không allocation trong `Update`, L-044). Nhãn ba nâng cấp ô đổi thành "số trạm" (`UiText` hai ngôn ngữ).
 - [ ] **6. Dọn và tài liệu.** vision/game-design đã sửa sẵn; còn screen-flow, roadmap, ideas (quét chữ "xếp nhân viên"); cập nhật bảng thu nhập lý thuyết ở game-design khi có số mới; chạy EditMode + PlayMode; báo cáo 📋 + 🧭, ghi số test thực sự đổi.
 
 ## Hình tạm

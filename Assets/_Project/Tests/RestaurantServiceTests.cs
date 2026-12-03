@@ -45,8 +45,16 @@ namespace BunDauPeo.Tests
             var fixture = new Fixture { Save = save, Wallet = new Wallet(save), Roster = roster, Clock = new FakeClock() };
             fixture.Persist = persist ?? (() => { fixture.Persists++; return true; });
             fixture.Service = new RestaurantService(config ?? RestaurantTestData.Config(), save, fixture.Wallet, roster,
-                random ?? new ScriptedRandom(0.99, 0.0, 0.0, 0.0), fixture.Clock, ScriptableObject.CreateInstance<LevelConfig>(), fixture.Persist);
+                random ?? new ScriptedRandom(0.99, 0.0, 0.0, 0.0), fixture.Clock, LevelConfigNoPotion(), fixture.Persist);
             return fixture;
+        }
+
+        // Khách trả tiền gọi Random.Next(100) cho thuốc EXP, mà ScriptedRandom chỉ giả NextDouble: để mặc định 3% thì test đỏ ngẫu nhiên (ví đổi 2 lần). Đặt 0% cho mọi test không nói về thuốc.
+        private static LevelConfig LevelConfigNoPotion()
+        {
+            var level = ScriptableObject.CreateInstance<LevelConfig>();
+            TestData.Edit(level, so => so.FindProperty("_restaurantPotionChancePercent").intValue = 0);
+            return level;
         }
 
         private static void Run(RestaurantService service, float seconds, float dt = 0.1f)
