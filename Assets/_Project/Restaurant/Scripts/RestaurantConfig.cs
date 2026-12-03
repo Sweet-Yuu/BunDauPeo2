@@ -37,7 +37,7 @@ namespace BunDauPeo.Restaurant
         [Header("Nội thất")]
         [SerializeField] private float _decorMax = 20f;
         // Nửa chiều cao khung nhìn (đơn vị thế giới) và hộp kéo camera quanh sàn; Task 3 chỉnh khi nhìn.
-        [SerializeField] private float _cameraSize = 3.4f;
+        [SerializeField] private float _cameraSize = 3.9f;
         [SerializeField] private float _panLimit = 3f;
         [SerializeField] private FurnitureSlot _kitchenDefault = new(2, 0, 0);
         [SerializeField] private FurnitureSlot _cashierDefault = new(0, 2, 1);

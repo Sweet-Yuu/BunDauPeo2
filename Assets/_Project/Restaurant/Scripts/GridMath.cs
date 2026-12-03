@@ -19,7 +19,7 @@ namespace BunDauPeo.Restaurant
         // Lớn hơn = gần góc trước hơn = vẽ sau (đè lên).
         public static float DepthKey(float c, float r) => c + r;
 
-        // Hộp bao của cả sàn 8×8.
+        // Hộp bao của cả sàn Size×Size.
         public static Rect FloorBounds
         {
             get

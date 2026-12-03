@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace BunDauPeo.UI
 {
     // Nối PlaceMode với màn: nhận chạm/kéo từ RestaurantCamera, vẽ ô xanh/đỏ + viền vàng, ba nút nổi (Xoay, Cất kho, Xong) neo trên món chọn,
-    // thanh trên "Trang trí x/20" thay InfoBar, ẩn thanh quán và dấu "!" bằng trạng thái view (không ghi đè cờ đã lưu). Nằm trong LobbyHud:
+    // thanh trên "Trang trí x/20" thay InfoBar, hàng nút dưới màn (Cửa hàng, Kho, Nâng cấp, Xong) và lưới ô hiện lúc đặt, ẩn dấu "!" bằng trạng thái view. Nằm trong LobbyHud:
     // hub tắt LobbyHud (mở trang khác) thì OnDisable thoát chế độ đặt.
     public class PlaceController : MonoBehaviour, RestaurantCamera.IWorldPointer
     {
@@ -19,7 +19,9 @@ namespace BunDauPeo.UI
 
         [SerializeField] private RestaurantCamera _camera;
         [SerializeField] private RestaurantView _view;
-        [SerializeField] private RestaurantBarView _bar;
+        // Hàng nút dưới màn và lưới ô sàn: chỉ hiện lúc xây dựng (HUD và thanh dưới đã ẩn bằng _hud).
+        [SerializeField] private GameObject _buildRow;
+        [SerializeField] private GameObject _grid;
         // InfoBar thường của HUD: ẩn lúc đặt; _infoRoot là thanh "Trang trí" cùng chỗ.
         [SerializeField] private GameObject _hudInfoBar;
         [SerializeField] private GameObject _infoRoot;
@@ -30,7 +32,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _doneButton;
         [SerializeField] private Transform _ghostRoot;
         [SerializeField] private Sprite _sprite;
-        // Mục Xây dựng của menu Quản lý (không bắt buộc): vào chế độ đặt không chọn món nào.
+        // Nút Xây dựng ngoài Lobby (không bắt buộc): vào chế độ đặt không chọn món nào.
         [SerializeField] private Button _buildButton;
         // Cả HUD (Lobby, thanh tài nguyên, thanh dưới, nút Thông báo) mờ hẳn lúc xây dựng để dễ trang trí; không bắt buộc.
         [SerializeField] private CanvasGroup[] _hud;
@@ -100,7 +102,7 @@ namespace BunDauPeo.UI
 
         private bool HasAllReferences()
         {
-            var ok = _camera != null && _view != null && _bar != null && _hudInfoBar != null && _infoRoot != null && _infoText != null
+            var ok = _camera != null && _view != null && _buildRow != null && _grid != null && _hudInfoBar != null && _infoRoot != null && _infoText != null
                      && _controls != null && _rotateButton != null && _storeButton != null && _doneButton != null && _ghostRoot != null && _sprite != null;
             if (!ok) Debug.LogError($"{nameof(PlaceController)}: a serialized reference is not assigned.", this);
             return ok;
@@ -173,7 +175,8 @@ namespace BunDauPeo.UI
         private void ApplyHud(bool active)
         {
             // Lúc dỡ scene các object này có thể đã bị huỷ trước OnDisable của ta.
-            if (_bar != null) _bar.Hidden = active;
+            if (_buildRow != null) _buildRow.SetActive(active);
+            if (_grid != null) _grid.SetActive(active);
             if (_view != null) _view.IncidentHidden = active;
             if (_view != null) _view.ActorsHidden = active;
             if (_hud != null)

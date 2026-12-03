@@ -131,7 +131,7 @@ namespace BunDauPeo.Tests
         {
             var config = RestaurantTestData.Config();
             config.Furniture.TryGet("plant", out var plant);
-            TestData.Edit(plant, so => so.FindProperty("_width").intValue = 9);
+            TestData.Edit(plant, so => so.FindProperty("_width").intValue = FurnitureLayout.Size + 1);
             AssertReports(config.Validate(), "Width");
         }
 

@@ -47,6 +47,18 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void OldCameraSize34_IsPatchedTo39_UserValueKept()
+        {
+            var config = Make(40f, 40f, 20f);
+            TestData.Edit(config, so => so.FindProperty("_cameraSize").floatValue = 3.4f);
+            Run(config);
+            Assert.AreEqual(3.9f, config.CameraSize, 1e-4f);
+            TestData.Edit(config, so => so.FindProperty("_cameraSize").floatValue = 4.2f);
+            Run(config);
+            Assert.AreEqual(4.2f, config.CameraSize, 1e-4f);
+        }
+
+        [Test]
         public void Run_Twice_ChangesNothingMore()
         {
             var config = Make(50f, 50f, 20f);

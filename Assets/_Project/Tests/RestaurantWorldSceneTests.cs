@@ -43,8 +43,29 @@ namespace BunDauPeo.Tests
 
         private static void WithScene(System.Action<Scene> check) => RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, check);
 
+        // Lưới ô của chế độ Xây dựng: Tilemap thứ hai cùng Grid, đủ 100 ô trùng ô sàn, lưu sẵn trong scene và tắt lúc đầu.
         [Test]
-        public void RestaurantScene_HasGridIsometric_WithFloorTilemap64Cells() =>
+        public void RestaurantScene_BuildGridLayer_100CellsSameAsFloor_StartsOff() =>
+            WithScene(scene =>
+            {
+                var layer = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
+                Assert.IsFalse(layer.gameObject.activeSelf);
+                var tilemap = layer.GetComponent<Tilemap>();
+                var floor = RestaurantSceneTests.All<Tilemap>(scene).Single(t => t.name == "Floor");
+                Assert.AreSame(floor.transform.parent, layer.parent, "same Grid as the floor");
+                var used = 0;
+                foreach (var position in tilemap.cellBounds.allPositionsWithin)
+                {
+                    if (tilemap.GetTile(position) == null) continue;
+                    used++;
+                    Assert.IsNotNull(floor.GetTile(position), $"grid cell {position} has no floor under it");
+                }
+
+                Assert.AreEqual(FurnitureLayout.Size * FurnitureLayout.Size, used);
+            });
+
+        [Test]
+        public void RestaurantScene_HasGridIsometric_WithFloorTilemap100Cells() =>
             WithScene(scene =>
             {
                 var grid = RestaurantSceneTests.All<Grid>(scene).Single();
@@ -55,7 +76,7 @@ namespace BunDauPeo.Tests
                 var used = 0;
                 foreach (var position in floor.cellBounds.allPositionsWithin)
                     if (floor.GetTile(position) != null) used++;
-                Assert.AreEqual(64, used);
+                Assert.AreEqual(100, used);
                 // Mỗi ô của sàn nằm đúng tâm ô GridMath (c đi xuống-phải, r đi xuống-trái).
                 for (var c = 0; c < FurnitureLayout.Size; c++)
                 for (var r = 0; r < FurnitureLayout.Size; r++)
@@ -308,7 +329,10 @@ namespace BunDauPeo.Tests
         public void Scene_ActorsAndFurnitureSortByGroup_FloorUnderEverything() =>
             WithScene(scene =>
             {
-                var floor = RestaurantSceneTests.All<TilemapRenderer>(scene).Single();
+                var floor = RestaurantSceneTests.All<TilemapRenderer>(scene).Single(t => t.name == "Floor");
+                var gridLayer = RestaurantSceneTests.All<TilemapRenderer>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
+                Assert.Greater(gridLayer.sortingOrder, floor.sortingOrder, "the build grid draws over the floor");
+                Assert.Less(gridLayer.sortingOrder, -500, "and still under every piece");
                 Assert.Less(floor.sortingOrder, -500);
                 foreach (var template in RestaurantSceneTests.All<SortingGroup>(scene)) Assert.IsNotNull(template);
                 Assert.AreEqual(0, RestaurantSceneTests.All<RawImage>(scene).Length);

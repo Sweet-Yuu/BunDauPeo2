@@ -436,6 +436,14 @@ namespace BunDauPeo.EditorTools
                 Debug.LogWarning($"ProjectSetup: {config.name} quality parts do not add up to 100; left as the user set them.");
             }
 
+            // Lưới 8→10: cỡ camera mặc định cũ 3,4 lên 3,9; số user đã chỉnh khác 3,4 giữ nguyên.
+            var camera = so.FindProperty("_cameraSize");
+            if (Mathf.Approximately(camera.floatValue, 3.4f))
+            {
+                camera.floatValue = 3.9f;
+                changed = true;
+            }
+
             if (!changed) return;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(config);

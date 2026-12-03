@@ -22,7 +22,8 @@ namespace BunDauPeo.Tests
         public bool PersistOk = true;
         public RestaurantCamera WorldCamera;
 
-        public RestaurantBarView Bar;
+        public GameObject BuildRow;
+        public GameObject Grid;
         public RestaurantView View;
         public GameObject HudInfoBar;
         public GameObject PlaceInfo;
@@ -91,7 +92,8 @@ namespace BunDauPeo.Tests
             Set(worldCamera, "_camera", camera);
             View = Child("View").AddComponent<RestaurantView>();
             Set(View, "_actors", Child("Actors").transform);
-            Bar = Child("BarView").AddComponent<RestaurantBarView>();
+            BuildRow = Child("BuildRow", active: false);
+            Grid = Child("Grid", active: false);
             HudInfoBar = Child("InfoBar");
             PlaceInfo = Child("PlaceInfo", active: false);
             var controls = Child("Controls");
@@ -101,7 +103,8 @@ namespace BunDauPeo.Tests
             Place = Child("PlaceController").AddComponent<PlaceController>();
             Set(Place, "_camera", worldCamera);
             Set(Place, "_view", View);
-            Set(Place, "_bar", Bar);
+            Set(Place, "_buildRow", BuildRow);
+            Set(Place, "_grid", Grid);
             Set(Place, "_hudInfoBar", HudInfoBar);
             Set(Place, "_infoRoot", PlaceInfo);
             Set(Place, "_infoText", NewText("PlaceText", PlaceInfo));

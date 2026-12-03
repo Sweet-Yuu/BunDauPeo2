@@ -318,35 +318,17 @@ namespace BunDauPeo.Tests
             CollectionAssert.AreEqual(new[] { Language.En }, seenInHandler, "ngôn ngữ đã đổi trước khi ResetCompleted chạy");
         }
 
+        // Cờ thanh quán đã bỏ (spec Xây dựng): save cũ còn khoá RestaurantBarOpen vẫn nạp được, field lạ bị bỏ qua, Reset ghi đè sạch.
         [Test]
-        public void RestaurantBarOpen_DefaultFalse_PersistsAndResets()
+        public void OldSaveWithRestaurantBarOpenKey_Loads_AndResetClearsIt()
         {
-            var session = new GameSession(_service, _catalog, _config);
-            Assert.IsFalse(session.Save.RestaurantBarOpen, "game mới: thanh quán đóng");
-
-            Assert.IsTrue(session.SetRestaurantBarOpen(true));
-            Assert.IsTrue(session.Save.RestaurantBarOpen);
-            var reopened = new GameSession(new SaveService(_path), _catalog, _config);
-            Assert.IsTrue(reopened.Save.RestaurantBarOpen, "đã ghi xuống đĩa");
+            File.WriteAllText(_path, "{\"RestaurantBarOpen\":true,\"PlayerName\":\"Mai\"}");
+            var session = new GameSession(new SaveService(_path), _catalog, _config);
+            Assert.AreEqual("Mai", session.Save.PlayerName, "phần còn lại của save cũ vẫn đọc được");
 
             Assert.IsTrue(session.ResetToDefaults());
-            Assert.IsFalse(session.Save.RestaurantBarOpen);
-            var afterReset = new GameSession(new SaveService(_path), _catalog, _config);
-            Assert.IsFalse(afterReset.Save.RestaurantBarOpen, "file sau Reset cũng false");
-        }
-
-        // Khác SetLanguage: cờ giao diện nên lưu lỗi vẫn giữ giá trị mới trong bộ nhớ, lần lưu sau sẽ ghi lại.
-        [Test]
-        public void SetRestaurantBarOpen_SaveFails_KeepsValueInMemory()
-        {
-            var session = new GameSession(_service, _catalog, _config);
-            LogAssert.Expect(LogType.Error, new Regex("Save failed"));
-            using (new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.None))
-                Assert.IsFalse(session.SetRestaurantBarOpen(true));
-            Assert.IsTrue(session.Save.RestaurantBarOpen);
-
-            Assert.IsTrue(session.Persist(), "khoá đã nhả, lần lưu sau ghi lại được");
-            Assert.IsTrue(new GameSession(new SaveService(_path), _catalog, _config).Save.RestaurantBarOpen);
+            Assert.AreEqual("", new GameSession(new SaveService(_path), _catalog, _config).Save.PlayerName);
+            StringAssert.DoesNotContain("RestaurantBarOpen", File.ReadAllText(_path), "file sau Reset không còn khoá cũ");
         }
 
         [Test]

@@ -39,7 +39,7 @@ MonoBehaviour:
   _incidentMax: 40
   _dailyGoalSeconds: 300
   _decorMax: 20
-  _cameraSize: 3.4
+  _cameraSize: 3.9
   _panLimit: 3
   _kitchenDefault:
     Col: 2

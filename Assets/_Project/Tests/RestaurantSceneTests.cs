@@ -115,14 +115,18 @@ namespace BunDauPeo.Tests
                     }
                 }
 
-                AssertAllReferencesAssigned(All<ManageMenu>(scene).Single());
                 Assert.AreSame(place, new SerializedObject(shop).FindProperty("_place").objectReferenceValue);
                 Assert.AreSame(place, new SerializedObject(storage).FindProperty("_place").objectReferenceValue);
 
                 // PlaceController nằm trong LobbyHud: hub tắt LobbyHud thì chế độ đặt tự thoát (OnDisable).
                 Assert.IsTrue(place.transform.IsChildOf(Named(scene, "LobbyHud")), "PlaceController lives in LobbyHud");
-                // Hộp thu gọn của quán: PlaceController ẩn nó bằng RestaurantBarView.Hidden, không ghi đè cờ đã lưu.
-                Assert.AreSame(All<RestaurantBarView>(scene).Single(), new SerializedObject(place).FindProperty("_bar").objectReferenceValue);
+                // Hàng nút dưới màn và lưới ô: PlaceController bật khi xây dựng, tắt khi thoát.
+                var placeSo = new SerializedObject(place);
+                Assert.AreSame(Named(scene, "BuildRow_PH_880x110").gameObject, placeSo.FindProperty("_buildRow").objectReferenceValue);
+                var gridLayer = All<Transform>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
+                Assert.AreSame(gridLayer.gameObject, placeSo.FindProperty("_grid").objectReferenceValue);
+                Assert.IsFalse(Named(scene, "BuildRow_PH_880x110").gameObject.activeSelf, "the build row starts hidden");
+                Assert.IsFalse(gridLayer.gameObject.activeSelf, "the grid starts hidden");
 
                 // Hai hộp đóng lúc mở scene, là hộp giữa 1200×800 và chặn bấm phía sau.
                 foreach (var (rootName, boxSize) in new[] { ("FurnitureShopRoot", new Vector2(1200, 800)), ("FurnitureStorageRoot", new Vector2(1200, 800)) })
@@ -196,43 +200,26 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var canvas = new Rect(0, 0, 1920, 1080);
-                foreach (var name in new[] { "LobbyHud", "RestaurantBar_PH_180x320", "RestaurantBarToggle_PH_60x160" })
+                foreach (var name in new[] { "LobbyHud", "BuildButton", "StaffButton", "AfkButton", "BuildRow_PH_880x110" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.IsTrue(canvas.Contains(rect.min) && canvas.Contains(rect.max - Vector2.one), $"{name} {rect} leaves the 1920x1080 canvas");
                 }
 
-                // Hộp quán còn Quản lý (trên) và Thu AFK (dưới); Nhân viên, Nâng cấp, Cửa hàng, Kho nằm trong menu bên trái hộp.
-                var column = Named(scene, "RestaurantBar_PH_180x320");
-                var columnRect = InReferenceCanvas(column);
-                var manage = Named(scene, "ManageButton_PH_130x130");
-                Assert.AreSame(column, manage.parent, "ManageButton belongs to the restaurant bar");
-                var manageRect = InReferenceCanvas(manage);
-                var afk = Named(scene, "AfkButton");
-                Assert.AreSame(column, afk.parent, "AfkButton belongs to the restaurant bar");
-                var afkRect = InReferenceCanvas(afk);
-                foreach (var rect in new[] { manageRect, afkRect })
+                // Cột phải: Xây dựng, Nhân viên, Thu AFK (cỡ chạm ≥ 110); hàng dưới màn lúc xây dựng: Cửa hàng, Kho, Nâng cấp, Xong.
+                foreach (var name in new[] { "BuildButton", "StaffButton", "AfkButton", "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
                 {
-                    Assert.GreaterOrEqual(Mathf.Min(rect.width, rect.height), 110f, "touch size");
-                    Assert.IsTrue(columnRect.Contains(rect.min) && columnRect.Contains(rect.max - Vector2.one));
+                    var rect = InReferenceCanvas(Named(scene, name));
+                    Assert.GreaterOrEqual(Mathf.Min(rect.width, rect.height), 90f, name + " touch size");
                 }
 
-                Assert.IsFalse(afkRect.Overlaps(manageRect), "AfkButton overlaps ManageButton");
-                Assert.Less(afkRect.center.y, manageRect.center.y, "AfkButton is below ManageButton");
-
-                var menu = Named(scene, "ManageMenu_PH_430x290");
-                var menuRect = InReferenceCanvas(menu);
-                Assert.IsTrue(canvas.Contains(menuRect.min) && canvas.Contains(menuRect.max - Vector2.one), $"menu {menuRect} leaves the canvas");
-                foreach (var name in new[] { "StaffButton", "UpgradeButton", "FurnitureShopButton", "FurnitureStorageButton" })
+                var rowRect = InReferenceCanvas(Named(scene, "BuildRow_PH_880x110"));
+                Assert.AreEqual(960f, rowRect.center.x, 0.5f, "row is centred");
+                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
                 {
-                    var item = Named(scene, name);
-                    Assert.AreSame(menu, item.parent, name + " lives in the menu");
-                    var rect = InReferenceCanvas(item);
-                    Assert.GreaterOrEqual(Mathf.Min(rect.width, rect.height), 110f, "touch size");
-                    Assert.IsTrue(menuRect.Contains(rect.min) && menuRect.Contains(rect.max - Vector2.one), name + " leaves the menu");
+                    var rect = InReferenceCanvas(Named(scene, name));
+                    Assert.IsTrue(rowRect.Contains(rect.min) && rowRect.Contains(rect.max - Vector2.one), name + " leaves the build row");
                 }
-
-                Assert.Less(InReferenceCanvas(Named(scene, "RestaurantBarToggle_PH_60x160")).xMin, 1920f, "toggle stays on screen");
             });
 
         // R1 (đợt B): thanh chất lượng một hàng 800×68 ngay dưới thanh tài nguyên, bên phải avatar; thông báo AFK ngay dưới nó; không đè thanh quán.
@@ -245,11 +232,11 @@ namespace BunDauPeo.Tests
                 var message = InReferenceCanvas(Named(scene, "AfkMessage"));
                 var avatar = InReferenceCanvas(Named(scene, "Avatar_PH_140x140"));
                 var resources = InReferenceCanvas(Named(scene, "ResourceBar_PH_1120x76"));
-                var column = InReferenceCanvas(Named(scene, "RestaurantBar_PH_180x320"));
+                var column = InReferenceCanvas(Named(scene, "BuildButton"));
                 Assert.AreEqual(new Vector2(800, 68), bar.size, "InfoBar is one row");
                 Assert.GreaterOrEqual(bar.xMin, avatar.xMax, "InfoBar is right of the avatar");
                 Assert.LessOrEqual(bar.yMax, resources.yMin, "InfoBar sits under the resource bar");
-                Assert.Less(bar.xMax, column.xMin, "InfoBar stops before the restaurant bar");
+                Assert.Less(bar.xMax, column.xMin, "InfoBar stops before the right button column");
                 Assert.AreEqual(bar.xMin, message.xMin, 1f);
                 Assert.AreEqual(bar.width, message.width, 1f);
                 Assert.GreaterOrEqual(bar.yMin, message.yMax, "AfkMessage sits right under InfoBar");

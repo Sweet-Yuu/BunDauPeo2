@@ -495,29 +495,30 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Controller_BeginPlace_HidesBarAndIncidentBang_WithoutTouchingSavedFlag()
+        public void Controller_BeginPlace_ShowsBuildRowAndGrid_HidesIncidentBang_ThenExitRestores()
         {
-            _rig.Save.RestaurantBarOpen = true;
             var controller = _rig.MakePlace();
             _rig.Furniture.Buy("plant", place: true);
+            Assert.IsFalse(_rig.BuildRow.activeSelf, "the build row starts hidden");
+            Assert.IsFalse(_rig.Grid.activeSelf, "the grid starts hidden");
 
             controller.BeginPlace("plant");
 
             Assert.IsTrue(controller.Active);
-            Assert.IsTrue(_rig.Bar.Hidden, "restaurant bar is hidden by view state");
+            Assert.IsTrue(_rig.BuildRow.activeSelf, "the bottom row shows");
+            Assert.IsTrue(_rig.Grid.activeSelf, "the grid shows");
             Assert.IsTrue(_rig.View.IncidentHidden, "the '!' is hidden");
             Assert.IsFalse(_rig.HudInfoBar.activeSelf, "InfoBar is replaced");
             Assert.IsTrue(_rig.PlaceInfo.activeSelf, "the decor bar shows");
-            Assert.IsTrue(_rig.Save.RestaurantBarOpen, "the saved flag is not overwritten");
 
             controller.Exit();
 
             Assert.IsFalse(controller.Active);
-            Assert.IsFalse(_rig.Bar.Hidden, "the bar box shows again");
+            Assert.IsFalse(_rig.BuildRow.activeSelf);
+            Assert.IsFalse(_rig.Grid.activeSelf);
             Assert.IsFalse(_rig.View.IncidentHidden);
             Assert.IsTrue(_rig.HudInfoBar.activeSelf);
             Assert.IsFalse(_rig.PlaceInfo.activeSelf);
-            Assert.IsTrue(_rig.Save.RestaurantBarOpen, "the bar returns to the saved state");
         }
 
         [Test]
@@ -529,7 +530,7 @@ namespace BunDauPeo.Tests
 
             FurnitureUiRig.Call(controller, "OnDisable");
 
-            Assert.IsFalse(_rig.Bar.Hidden, "another page opening ends place mode and restores the HUD");
+            Assert.IsFalse(_rig.BuildRow.activeSelf, "another page opening ends place mode and restores the HUD");
             Assert.IsFalse(_rig.View.IncidentHidden);
         }
 
@@ -546,7 +547,7 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(controller.Active);
             Assert.AreEqual(0, _rig.Furniture.OwnedCount("plant"));
             Assert.AreEqual(0, _rig.Furniture.PlacedCount("plant"));
-            Assert.IsFalse(_rig.Bar.Hidden);
+            Assert.IsFalse(_rig.BuildRow.activeSelf);
         }
 
         [Test]

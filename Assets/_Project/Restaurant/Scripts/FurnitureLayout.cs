@@ -27,10 +27,10 @@ namespace BunDauPeo.Restaurant
         public PlacedFurniture At(int col, int row, int rotation) => new(Def, Index, col, row, rotation);
     }
 
-    // Luật lưới 8×8 (spec Nội thất 3): thuần, không giữ trạng thái, không ghi save.
+    // Luật lưới 10×10 (spec Nội thất 3; 8→10 theo spec Xây dựng, mở về phía người xem nên ô cũ giữ nguyên): thuần, không giữ trạng thái, không ghi save.
     public static class FurnitureLayout
     {
-        public const int Size = 8;
+        public const int Size = 10;
 
         public static Vector2Int Footprint(FurnitureDefinition def, int rotation) =>
             (rotation & 1) == 0 ? new Vector2Int(def.Width, def.Height) : new Vector2Int(def.Height, def.Width);

@@ -2,7 +2,7 @@ using System;
 
 namespace BunDauPeo.Core
 {
-    // Cầu nối để UI đọc/ghi tên và avatar mà không phụ thuộc Boot (như RestaurantBarPref).
+    // Cầu nối để UI đọc/ghi tên và avatar mà không phụ thuộc Boot.
     public sealed class PlayerProfile
     {
         private readonly Func<string> _getName;

@@ -33,8 +33,8 @@ namespace BunDauPeo.UI
         private float _lastPinch;
         private int _piecePointer;
 
-        // Tâm mặc định: giữa sàn hơi lên trên để thấy hai tường, dời 0,4 sang phải để sàn không chạm thanh quán đang mở ở 16:10.
-        public static readonly Vector2 Home = new(0.4f, -1.6f);
+        // Tâm mặc định: giữa sàn hơi lên trên để thấy hai tường; sàn 10×10 vừa bề ngang 4:3 khi tâm đúng giữa.
+        public static readonly Vector2 Home = new(0f, -2.1f);
         private const float CameraZ = -10f;
 
         [SerializeField] private Camera _camera;

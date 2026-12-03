@@ -121,14 +121,14 @@ namespace BunDauPeo.Tests
             var result = f.Service.Buy("plant", place: true);
             Assert.AreEqual(FurnitureStatus.Success, result.Status);
             var plant = f.Service.Layout().Find(p => p.Def.Id == "plant");
-            Assert.AreEqual((3, 4), (plant.Col, plant.Row), "(3,3) là bàn 1; ô trống gần tâm nhất kế đó");
+            Assert.AreEqual((4, 4), (plant.Col, plant.Row), "ô trống gần tâm sàn 10×10 nhất");
             Assert.AreEqual((1, 0), (f.Service.PlacedCount("plant"), f.Service.StorageCount("plant")));
 
             // Lấp mọi ô còn trống bằng chậu cây (đã mua đủ), rồi mua thêm một chậu.
             var layout = f.Service.Layout();
             f.Config.Furniture.TryGet("plant", out var def);
-            for (var row = 0; row < 8; row++)
-                for (var col = 0; col < 8; col++)
+            for (var row = 0; row < FurnitureLayout.Size; row++)
+                for (var col = 0; col < FurnitureLayout.Size; col++)
                     if (FurnitureLayout.CanPlace(layout, f.Config, def, col, row, 0)) layout.Add(new PlacedFurniture(def, 0, col, row, 0));
             var plants = 0;
             f.Save.Furniture.Placed.Clear();
@@ -216,7 +216,7 @@ namespace BunDauPeo.Tests
             var changes = f.Changes;
 
             var onTable = f.Service.Move(IndexOf(f, "plant"), 3, 3); // bàn 1
-            var outside = f.Service.Move(IndexOf(f, "plant"), 8, 0);
+            var outside = f.Service.Move(IndexOf(f, "plant"), FurnitureLayout.Size, 0);
             var door = f.Service.Move(IndexOf(f, "plant"), 0, 5);
 
             Assert.AreEqual(FurnitureStatus.InvalidPlacement, onTable.Status);
@@ -246,10 +246,10 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
             f.Service.Buy("shelf", true);
-            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 4, 7).Status);
+            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 4, 9).Status);
             var persists = f.Persists;
 
-            var result = f.Service.Rotate(IndexOf(f, "shelf")); // 1×2 tràn hàng 8
+            var result = f.Service.Rotate(IndexOf(f, "shelf")); // 1×2 tràn hàng 10
 
             Assert.AreEqual(FurnitureStatus.InvalidPlacement, result.Status);
             Assert.AreEqual(0, f.Service.Layout().Find(p => p.Def.Id == "shelf").Rotation);

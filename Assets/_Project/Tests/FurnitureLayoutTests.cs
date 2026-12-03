@@ -62,12 +62,46 @@ namespace BunDauPeo.Tests
 
         [TestCase(-1, 0, 0)]
         [TestCase(0, -1, 0)]
-        [TestCase(8, 0, 0)]
-        [TestCase(0, 8, 0)]
-        [TestCase(7, 0, 0)] // kệ 2×1 tràn cột 8
-        [TestCase(0, 7, 1)] // xoay 90° thành 1×2 tràn hàng 8
+        [TestCase(10, 0, 0)]
+        [TestCase(0, 10, 0)]
+        [TestCase(9, 0, 0)] // kệ 2×1 tràn cột 10
+        [TestCase(0, 9, 1)] // xoay 90° thành 1×2 tràn hàng 10
         public void CanPlace_OutsideFloor_False(int col, int row, int rotation) =>
             Assert.IsFalse(FurnitureLayout.CanPlace(new List<PlacedFurniture>(), _config, _shelf, col, row, rotation));
+
+        [Test]
+        public void Size_IsTenWith96UsableCells()
+        {
+            Assert.AreEqual(10, FurnitureLayout.Size);
+            var usable = 0;
+            for (var row = 0; row < FurnitureLayout.Size; row++)
+                for (var col = 0; col < FurnitureLayout.Size; col++)
+                    if (FurnitureLayout.CanPlace(new List<PlacedFurniture>(), _config, _plant, col, row, 0)) usable++;
+            Assert.AreEqual(96, usable, "100 ô trừ 4 ô sảnh cửa");
+        }
+
+        [TestCase(8, 8, 0)]
+        [TestCase(8, 9, 0)]
+        [TestCase(8, 0, 0)]
+        [TestCase(0, 9, 0)]
+        [TestCase(8, 8, 1)]
+        public void CanPlace_NewRowsAndColumns8And9_True(int col, int row, int rotation) =>
+            Assert.IsTrue(FurnitureLayout.CanPlace(new List<PlacedFurniture>(), _config, _shelf, col, row, rotation));
+
+        [Test]
+        public void OldEightByEightSave_KeepsPositions()
+        {
+            var save = new PlayerSave();
+            Own(save, "shelf", 1);
+            Own(save, "plant", 1);
+            Place(save, "shelf", 0, 6, 6);
+            Place(save, "plant", 0, 7, 7);
+            var layout = Resolve(save);
+            var shelf = layout.Find(p => p.Def == _shelf);
+            var plant = layout.Find(p => p.Def == _plant);
+            Assert.AreEqual((6, 6), (shelf.Col, shelf.Row));
+            Assert.AreEqual((7, 7), (plant.Col, plant.Row));
+        }
 
         [Test]
         public void CanPlace_OverlapsOtherPiece_False()
@@ -112,8 +146,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void TryRotate_Invalid_KeepsPlacement()
         {
-            // Kệ ở hàng 7: xoay thành 1×2 sẽ tràn sàn; ở cạnh chậu cây: xoay chồng chậu.
-            var edge = new List<PlacedFurniture> { new(_shelf, 0, 3, 7, 0) };
+            // Kệ ở hàng 9: xoay thành 1×2 sẽ tràn sàn; ở cạnh chậu cây: xoay chồng chậu.
+            var edge = new List<PlacedFurniture> { new(_shelf, 0, 3, 9, 0) };
             Assert.IsFalse(FurnitureLayout.TryRotate(edge, _config, 0));
             Assert.AreEqual(0, edge[0].Rotation);
 
@@ -156,7 +190,7 @@ namespace BunDauPeo.Tests
                 foreach (var spot in spots)
                 {
                     var cell = FurnitureLayout.SpotCell(piece, spot);
-                    Assert.IsTrue(cell.x >= 0 && cell.x <= 8 && cell.y >= 0 && cell.y <= 8, $"{piece.Def.Id} spot {spot} → {cell} outside the floor");
+                    Assert.IsTrue(cell.x >= 0 && cell.x <= FurnitureLayout.Size && cell.y >= 0 && cell.y <= FurnitureLayout.Size, $"{piece.Def.Id} spot {spot} → {cell} outside the floor");
                     for (var j = 0; j < layout.Count; j++)
                     {
                         if (j == i) continue;
@@ -183,13 +217,13 @@ namespace BunDauPeo.Tests
         public void Resolve_InvalidFunctionalPlacement_FallsBackToDefaultThenFirstFree()
         {
             var save = new PlayerSave();
-            Place(save, "kitchen", 0, 7, 7); // tràn sàn → ô mặc định (2,0)
+            Place(save, "kitchen", 0, 9, 9); // tràn sàn → ô mặc định (2,0)
             var kitchen = Resolve(save).Find(p => p.Def == _kitchen);
             Assert.AreEqual((2, 0), (kitchen.Col, kitchen.Row));
 
             // Món chức năng khác đã đứng đúng ô mặc định của bếp: bếp sang ô trống đầu tiên quét theo hàng.
             var save2 = new PlayerSave();
-            Place(save2, "kitchen", 0, 7, 7);
+            Place(save2, "kitchen", 0, 9, 9);
             Place(save2, "table", 0, 2, 0);
             var layout = Resolve(save2);
             kitchen = layout.Find(p => p.Def == _kitchen);
@@ -278,21 +312,21 @@ namespace BunDauPeo.Tests
         [Test]
         public void Resolve_NoRoomForFunctional_StoresOneDecorAndRetries()
         {
-            // Sàn kín chậu cây (60 ô dùng được): mọi món chức năng đều phải giành chỗ bằng cách cất bớt chậu đặt sau cùng.
+            // Sàn kín chậu cây (96 ô dùng được): mọi món chức năng đều phải giành chỗ bằng cách cất bớt chậu đặt sau cùng.
             var save = new PlayerSave();
-            Own(save, "plant", 60);
+            Own(save, "plant", 96);
             var n = 0;
-            for (var row = 0; row < 8; row++)
-                for (var col = 0; col < 8; col++)
+            for (var row = 0; row < FurnitureLayout.Size; row++)
+                for (var col = 0; col < FurnitureLayout.Size; col++)
                     if (FurnitureLayout.CanPlace(new List<PlacedFurniture>(), _config, _plant, col, row, 0)) Place(save, "plant", n++, col, row);
-            Assert.AreEqual(60, n);
+            Assert.AreEqual(96, n);
 
             var layout = Resolve(save, 3);
 
             Assert.AreEqual(1, layout.FindAll(p => p.Def == _kitchen).Count);
             Assert.AreEqual(1, layout.FindAll(p => p.Def == _cashier).Count);
             Assert.AreEqual(3, layout.FindAll(p => p.Def == _table).Count);
-            Assert.Less(layout.FindAll(p => p.Def == _plant).Count, 60, "some plants went to storage");
+            Assert.Less(layout.FindAll(p => p.Def == _plant).Count, 96, "some plants went to storage");
             for (var i = 0; i < layout.Count; i++)
                 Assert.IsTrue(FurnitureLayout.CanPlace(layout, _config, layout[i].Def, layout[i].Col, layout[i].Row, layout[i].Rotation, i), $"piece {i} overlaps");
             Assert.AreEqual((0, 0), (layout.Find(p => p.Def == _plant).Col, layout.Find(p => p.Def == _plant).Row), "the earliest plants stay");
@@ -302,18 +336,18 @@ namespace BunDauPeo.Tests
         public void FirstFreeNear_CenterIsPreferred()
         {
             Assert.IsTrue(FurnitureLayout.TryFirstFreeNear(new List<PlacedFurniture>(), _config, _plant, 0, out var cell));
-            Assert.AreEqual(new Vector2Int(3, 3), cell, "ô gần tâm sàn nhất, hoà thì hàng nhỏ rồi cột nhỏ");
+            Assert.AreEqual(new Vector2Int(4, 4), cell, "ô gần tâm sàn nhất, hoà thì hàng nhỏ rồi cột nhỏ");
         }
 
         [Test]
         public void FirstFreeNear_NoRoom_ReturnsFalse()
         {
             var layout = new List<PlacedFurniture>();
-            for (var row = 0; row < 8; row++)
-                for (var col = 0; col < 8; col++)
+            for (var row = 0; row < FurnitureLayout.Size; row++)
+                for (var col = 0; col < FurnitureLayout.Size; col++)
                     if (FurnitureLayout.CanPlace(layout, _config, _plant, col, row, 0)) layout.Add(new PlacedFurniture(_plant, 0, col, row, 0));
 
-            Assert.AreEqual(60, layout.Count, "64 ô trừ 4 ô sảnh cửa");
+            Assert.AreEqual(96, layout.Count, "100 ô trừ 4 ô sảnh cửa");
             Assert.IsFalse(FurnitureLayout.TryFirstFreeNear(layout, _config, _plant, 0, out _));
         }
 

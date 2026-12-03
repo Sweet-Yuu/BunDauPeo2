@@ -95,7 +95,7 @@ namespace BunDauPeo.Tests
             TestData.Edit(_rig.Furniture.Catalog.Items[3], so => so.FindProperty("_maxOwned").intValue = 200);
             _panel.Open();
             // Lấp kín sàn bằng chậu 1×1.
-            for (var i = 0; i < 80 && _rig.Furniture.Buy("plant", place: true).Status != FurnitureStatus.NoRoom; i++) { }
+            for (var i = 0; i < 150 && _rig.Furniture.Buy("plant", place: true).Status != FurnitureStatus.NoRoom; i++) { }
             var owned = _rig.Furniture.OwnedCount("plant");
             var placed = _rig.Furniture.PlacedCount("plant");
             _place.Exit();

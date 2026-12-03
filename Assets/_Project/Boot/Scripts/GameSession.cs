@@ -71,13 +71,6 @@ namespace BunDauPeo.Boot
 
         public void ApplyLanguage() => GameLanguage.Current = GameLanguage.Resolve(Save.Language);
 
-        // Khác SetLanguage: đây là cờ giao diện nên lưu lỗi vẫn giữ giá trị mới trong bộ nhớ, lần lưu sau sẽ ghi lại.
-        public bool SetRestaurantBarOpen(bool open)
-        {
-            Save.RestaurantBarOpen = open;
-            return Persist();
-        }
-
         public int NameDaysLeft(long nowUtcTicks) => NameChangeRule.DaysLeft(Save.NameChangedUtcTicks, nowUtcTicks);
 
         // Đổi tên có luật 30 ngày. Lưu lỗi vẫn giữ giá trị mới trong bộ nhớ (như SetPlayerName) nhưng báo SaveFailed.

@@ -9,9 +9,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void CellToWorld_WorldToCell_RoundTrip()
         {
-            for (var r = 0; r < 8; r++)
+            for (var r = 0; r < FurnitureLayout.Size; r++)
             {
-                for (var c = 0; c < 8; c++)
+                for (var c = 0; c < FurnitureLayout.Size; c++)
                 {
                     foreach (var offset in new[] { 0f, 0.5f, 0.37f })
                     {
@@ -40,17 +40,17 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void FloorBounds_Contains8x8()
+        public void FloorBounds_ContainsWholeFloor()
         {
             var bounds = GridMath.FloorBounds;
-            foreach (var corner in new[] { new Vector2Int(0, 0), new Vector2Int(8, 0), new Vector2Int(0, 8), new Vector2Int(8, 8) })
+            foreach (var corner in new[] { new Vector2Int(0, 0), new Vector2Int(10, 0), new Vector2Int(0, 10), new Vector2Int(10, 10) })
             {
                 // Rect.Contains bỏ cạnh trên và phải, nên so sánh tay.
                 var p = GridMath.CellToWorld(corner.x, corner.y);
                 Assert.IsTrue(p.x >= bounds.xMin - 1e-5f && p.x <= bounds.xMax + 1e-5f && p.y >= bounds.yMin - 1e-5f && p.y <= bounds.yMax + 1e-5f, $"{corner}");
             }
-            Assert.AreEqual(8f, bounds.width, 1e-5f);
-            Assert.AreEqual(4f, bounds.height, 1e-5f);
+            Assert.AreEqual(10f, bounds.width, 1e-5f);
+            Assert.AreEqual(5f, bounds.height, 1e-5f);
         }
     }
 }
