@@ -17,5 +17,8 @@
 - [ ] **5. UI.** `StaffPanel`/`StaffPanelRows`: danh sách nhân viên (≤5) có thêm/gỡ, **không có chọn vai**; hiện trạm mạnh nhất của từng người; `RestaurantView` cho nhân viên đi lại (chỉ phần nhìn, không allocation trong `Update`, L-044). Nhãn ba nâng cấp ô đổi thành "số trạm" (`UiText` hai ngôn ngữ).
 - [ ] **6. Dọn và tài liệu.** vision/game-design đã sửa sẵn; còn screen-flow, roadmap, ideas (quét chữ "xếp nhân viên"); cập nhật bảng thu nhập lý thuyết ở game-design khi có số mới; chạy EditMode + PlayMode; báo cáo 📋 + 🧭, ghi số test thực sự đổi.
 
+## Hình tạm
+Làm theo mục "Chỗ tạm (_PH)" trong spec; không sinh hình/âm thanh lúc chạy (nhân viên đi lại là prefab, không `Sprite.Create`).
+
 ## Review Focus
 Không còn đường nào vẫn bắt chọn vai; save cũ có `Role` đọc bình thường; Reset xoá đội nhân viên (D-005); không dừng thu nhập khi 0 nhân viên; thu nhập lý thuyết khớp cân bằng mới; không đổi server.

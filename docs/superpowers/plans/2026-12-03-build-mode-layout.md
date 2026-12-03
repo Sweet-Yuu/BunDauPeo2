@@ -19,5 +19,8 @@
 - [x] Sửa các test còn lại (liệt kê trong spec); dựng lại scene bằng builder; EditMode và PlayMode xanh.
 - [x] Chụp 4 tỉ lệ hai trạng thái, đặt cạnh mô tả; đo hiệu năng theo `docs/studio/performance.md`; báo cáo 📋 + 🧭 kèm số test thực sự đổi.
 
+## Hình tạm
+Làm theo mục "Chỗ tạm (_PH)" trong spec; không sinh hình/âm thanh lúc chạy.
+
 ## Review Focus
 Reset Save Data (D-005) không phụ thuộc cờ đã bỏ; không còn tham chiếu `RestaurantBar*`/`ManageMenu` trong scene, prefab, test; thanh dưới hiện lại sau khi thoát Xây dựng; không allocation trong `Update` (L-044).

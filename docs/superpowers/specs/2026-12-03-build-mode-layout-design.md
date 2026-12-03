@@ -47,6 +47,19 @@
 | Test: `LobbySceneTests` (11), `RestaurantSceneTests` (8), `GameSessionTests` (11), `PlaceControllerTests` (3), `FurnitureUiRig` (2), `PlayMode/SmokeLoopTests` (41) | sửa theo bố cục mới; 🔨 đếm số test thực sự vỡ (nghi ~33) và ghi vào báo cáo |
 | `docs/design/screen-flow.md` (3), `docs/project/structure.md` (2), `docs/roadmap.md` (1), `docs/studio/streams/content.md` (1) | cập nhật khi xong (🔨/🧭); tài liệu lịch sử `history.md` và spec cũ giữ nguyên |
 
+## Chỗ tạm (_PH)
+
+Luật hình tạm (user 2026-12-03, `CLAUDE.md` + `docs/guides/unity-workflow.md` "UI và hình tạm"): mọi hình, âm thanh, hiệu ứng tạm là object/asset trong Unity, thay được qua Inspector; **không** sinh lúc chạy bằng code (Sprite.Create, Texture2D, AudioClip.Create, GL/OnGUI, mesh tự tạo); script Editor dựng rồi lưu vào scene/asset thì được. Báo cáo cuối kênh liệt kê chỗ tạm mới.
+
+| Việc | Tên | Kích thước | Ghi chú |
+|---|---|---|---|
+| Lưới 10×10 | (không tên mới) | | dùng lại tile sàn và tường có sẵn, builder tô thêm hai hàng/cột; không thêm hình |
+| Chế độ Xây dựng | `BuildGridCell_PH_128x64` | 128×64 | ô lưới trên sàn thoi, là Tilemap/Sprite lưu trong scene (không dựng bằng GL/LineRenderer lúc chạy) |
+| Cột phải Lobby | `BuildEnterBtn_PH_220x90`, `StaffBtn_PH_220x90`, `AfkCollectBtn_PH_220x90`, `AfkDot_PH_28x28` | như tên | nút Image + Text, hình vuông có sẵn của Unity; chấm đỏ AFK gắn nút Thu AFK |
+| Hàng dưới Xây dựng | `BuildShopBtn_PH_240x90`, `BuildStorageBtn_PH_240x90`, `BuildUpgradeBtn_PH_240x90`, `BuildDoneBtn_PH_240x90` | như tên | như trên |
+
+Kích thước là đề xuất; 🔨 chỉnh theo `BuildButton` hiện có và ghi con số thật vào báo cáo.
+
 ## Rủi ro
 
 - Nhiều test PlayMode (SmokeLoop 41 khớp) bấm qua thanh/menu cũ: sửa nhiều, dễ sót; chạy PlayMode đủ trước khi báo.
