@@ -3,6 +3,8 @@ using BunDauPeo.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.InputSystem.UI;
 
 namespace BunDauPeo.Tests
@@ -83,11 +85,59 @@ namespace BunDauPeo.Tests
                 _camera.OnPointerDown(Pointer((1 << 24) + 1, UIPointerType.Touch));
                 Assert.AreEqual(2, _camera.WorldTouches);
 
-                typeof(RestaurantCamera).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_camera, null);
+                Run("LateUpdate");
 
                 Assert.AreEqual(0, _camera.WorldTouches, "không còn ngón nào chạm thật nên đếm về 0");
             }
             finally { Object.DestroyImmediate(cam.gameObject); }
+        }
+
+        private void Run(string method) => typeof(RestaurantCamera).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_camera, null);
+
+        // Kẹp phải chạy SAU EventSystem.Update (nơi OnPointerUp được gửi): kẹp ở Update (cùng thứ tự 0) có thể hạ đếm trước, rồi OnPointerUp hạ tiếp lần nữa khi ngón kia vẫn chạm.
+        [Test]
+        public void Update_DoesNotClampTouches()
+        {
+            var cam = EnableWithCamera();
+            try
+            {
+                _camera.OnPointerDown(Pointer((1 << 24) + 0, UIPointerType.Touch));
+                _camera.OnPointerDown(Pointer((1 << 24) + 1, UIPointerType.Touch));
+
+                Run("Update");
+
+                Assert.AreEqual(2, _camera.WorldTouches, "Update không được đụng tới đếm ngón");
+            }
+            finally { Object.DestroyImmediate(cam.gameObject); }
+        }
+
+        // Nhấc một trong hai ngón (một ngón còn chạm thật): đếm đúng 1, không âm, và ngón thứ hai đặt lại thì đủ 2 để chụm.
+        [Test]
+        public void LiftOneOfTwoFingers_KeepsTheOther_AndRepinches()
+        {
+            var cam = EnableWithCamera();
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                var a = (1 << 24) + 0;
+                var b = (1 << 24) + 1;
+                InputSystem.QueueStateEvent(screen, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Began, position = new Vector2(10, 10) });
+                InputSystem.Update();
+                _camera.OnPointerDown(Pointer(a, UIPointerType.Touch));
+                _camera.OnPointerDown(Pointer(b, UIPointerType.Touch));
+
+                _camera.OnPointerUp(Pointer(b, UIPointerType.Touch)); // EventSystem.Update chạy trước
+                Run("LateUpdate");
+                Assert.AreEqual(1, _camera.WorldTouches, "ngón A vẫn chạm");
+
+                _camera.OnPointerDown(Pointer(b, UIPointerType.Touch));
+                Assert.AreEqual(2, _camera.WorldTouches);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(screen);
+                Object.DestroyImmediate(cam.gameObject);
+            }
         }
 
         [Test]

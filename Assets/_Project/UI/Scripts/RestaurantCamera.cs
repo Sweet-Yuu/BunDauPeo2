@@ -110,8 +110,8 @@ namespace BunDauPeo.UI
         public void OnScroll(PointerEventData eventData)
         {
             // scrollDelta của uGUI đã tính theo nấc × scrollDeltaPerTick (cảnh đặt 6), không phải số thô: đổi lại về nấc.
-            var perTick = (eventData.currentInputModule as InputSystemUIInputModule)?.scrollDeltaPerTick ?? 6f;
-            var ticks = eventData.scrollDelta.y / Mathf.Max(1f, perTick);
+            var module = eventData.currentInputModule;
+            var ticks = module != null ? module.ConvertPointerEventScrollDeltaToTicks(eventData.scrollDelta).y : 0f;
             if (ticks != 0f) ZoomBy(Mathf.Pow(WheelZoomPerTick, ticks));
         }
 
@@ -168,15 +168,6 @@ namespace BunDauPeo.UI
         {
             TickLongPress(Time.unscaledTime);
             var touch = Touchscreen.current;
-            // Module có thể xoá con trỏ chạm mà không gọi OnPointerUp: không để đếm vượt số ngón thật.
-            if (WorldTouches > 0)
-            {
-                var fingers = 0;
-                if (touch != null)
-                    for (var i = 0; i < touch.touches.Count; i++)
-                        if (touch.touches[i].isInProgress) fingers++;
-                if (WorldTouches > fingers) WorldTouches = fingers;
-            }
             if (WorldTouches >= 2 && touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)
             {
                 var span = Vector2.Distance(touch.touches[0].position.ReadValue(), touch.touches[1].position.ReadValue());
@@ -184,6 +175,19 @@ namespace BunDauPeo.UI
                 _lastPinch = span;
             }
             else _lastPinch = 0f;
+        }
+
+        // Module có thể xoá con trỏ chạm mà không gọi OnPointerUp: không để đếm vượt số ngón thật.
+        // Phải ở LateUpdate: OnPointerUp được gửi trong EventSystem.Update (cùng thứ tự 0 với Update này), kẹp trước nó thì hạ đếm hai lần cho một ngón nhấc.
+        private void LateUpdate()
+        {
+            if (WorldTouches == 0) return;
+            var touch = Touchscreen.current;
+            var fingers = 0;
+            if (touch != null)
+                for (var i = 0; i < touch.touches.Count; i++)
+                    if (touch.touches[i].isInProgress) fingers++;
+            if (WorldTouches > fingers) WorldTouches = fingers;
         }
 
         // Kéo `screenDelta` pixel: thế giới đi theo ngón tay nên tâm đi ngược lại.

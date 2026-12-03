@@ -1091,6 +1091,25 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(zoomed, camera.Camera.orthographicSize, 1e-6f, Where("trang đang mở thì lăn không zoom quán phía sau"));
         }
 
+        // Hệ số mỗi nấc phải đi qua API của module (ConvertPointerEventScrollDeltaToTicks), không tự chia: scrollDeltaPerTick < 1 vẫn là một nấc.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Lobby_MouseWheel_OneTick_WithSmallScrollDeltaPerTick_StillOneTick()
+        {
+            _step = "Z3 scrollDeltaPerTick nhỏ";
+            yield return BootToLobby();
+            var module = UnityEngine.EventSystems.EventSystem.current.currentInputModule as UnityEngine.InputSystem.UI.InputSystemUIInputModule;
+            var saved = module.scrollDeltaPerTick;
+            var camera = FindAny("WorldDrag").GetComponent<RestaurantCamera>();
+            try
+            {
+                module.scrollDeltaPerTick = 0.5f;
+                var size = camera.Camera.orthographicSize;
+                ScrollAtCenter(1f);
+                Assert.AreEqual(size / 1.127f, camera.Camera.orthographicSize, size * 0.01f, Where("một nấc vẫn phóng ~12,7% dù scrollDeltaPerTick = 0,5"));
+            }
+            finally { module.scrollDeltaPerTick = saved; }
+        }
+
         // Xây dựng ẩn "!" nên đồng hồ sự cố phải đứng yên (không nhân viên): chờ quá hạn không được ghi Missed oan; thoát thì đồng hồ chạy tiếp.
         [UnityTest, Timeout(180000)]
         public IEnumerator BuildMode_PausesIncidentClock_NoMissedWhileHidden()
