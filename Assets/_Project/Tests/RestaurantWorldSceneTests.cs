@@ -43,14 +43,16 @@ namespace BunDauPeo.Tests
 
         private static void WithScene(System.Action<Scene> check) => RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, check);
 
-        // Bụi hoa trang trí (Plant8..11) nằm cách sàn ≥ 3 ô: sàn 10×10 chạm tới y −5 nên hoa cũ ở y −4,6..−5 trông như người đứng lệch dưới sàn.
+        // Bụi hoa trang trí (Flower8..11_PH) nằm cách sàn ≥ 3 ô: sàn 10×10 chạm tới y −5 nên hoa cũ ở y −4,6..−5 trông như người đứng lệch dưới sàn.
         [Test]
         public void RestaurantScene_GardenFlowers_ClearOfTheFloor() =>
             WithScene(scene =>
             {
-                foreach (var name in new[] { "Plant8", "Plant9", "Plant10", "Plant11" })
+                var flowers = RestaurantSceneTests.All<Transform>(scene).Where(t => t.name.StartsWith("Flower") && !t.name.StartsWith("FlowerShadow")).ToArray();
+                Assert.AreEqual(4, flowers.Length, "four flowers named Flower<i>_PH_<w>x<h>");
+                foreach (var flower in flowers)
                 {
-                    var flower = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name == name);
+                    var name = flower.name;
                     var cell = GridMath.WorldToCell(flower.position);
                     var beyond = Mathf.Max(cell.x, cell.y) - FurnitureLayout.Size;
                     Assert.GreaterOrEqual(beyond, 3f, $"{name} at {flower.position} is only {beyond} cells past the floor");

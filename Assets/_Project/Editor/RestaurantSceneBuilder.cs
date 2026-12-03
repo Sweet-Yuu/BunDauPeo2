@@ -343,10 +343,12 @@ namespace BunDauPeo.EditorTools
             {
                 var (x, y, size, color) = trees[i];
                 var order = Mathf.RoundToInt(-y * 40f);
-                var shadow = Piece(garden, $"TreeShadow{i}", knob, new Color(0f, 0f, 0f, 0.18f), new Vector3(x + 0.08f, y - size * 0.45f), new Vector2(size, size / 3f), -900);
-                shadow.name = $"TreeShadow{i}";
-                if (size >= 1f) Piece(garden, $"Trunk{i}", sprite, WoodDark, new Vector3(x, y - size * 0.3f), new Vector2(size * 0.14f, size * 0.45f), order);
-                Piece(garden, $"Plant{i}", knob, color, new Vector3(x, y), new Vector2(size, size), order + 1);
+                // Tên theo luật _PH: kích thước tính bằng px ở camera 3,9 (138 px/đơn vị) trên khung tham chiếu 1080.
+                int Px(float units) => Mathf.RoundToInt(units * 138f);
+                var kind = i < 8 ? "Tree" : "Flower";
+                Piece(garden, $"{kind}Shadow{i}_PH_{Px(size)}x{Px(size / 3f)}", knob, new Color(0f, 0f, 0f, 0.18f), new Vector3(x + 0.08f, y - size * 0.45f), new Vector2(size, size / 3f), -900);
+                if (size >= 1f) Piece(garden, $"Trunk{i}_PH_{Px(size * 0.14f)}x{Px(size * 0.45f)}", sprite, WoodDark, new Vector3(x, y - size * 0.3f), new Vector2(size * 0.14f, size * 0.45f), order);
+                Piece(garden, $"{kind}{i}_PH_{Px(size)}x{Px(size)}", knob, color, new Vector3(x, y), new Vector2(size, size), order + 1);
             }
         }
 
