@@ -1,10 +1,12 @@
 # Kế hoạch: build thử web (WebGL)
 
 > **Đọc khi:** nhận việc này (🔨 Kỹ thuật, luồng Phát hành). **Cập nhật khi:** tick checkbox lúc xong từng bước.
-> Spec: [specs/2026-12-04-web-demo-trial-design.md](../specs/2026-12-04-web-demo-trial-design.md). Chờ user duyệt spec trước khi giao.
+> Spec: [specs/2026-12-04-web-demo-trial-design.md](../specs/2026-12-04-web-demo-trial-design.md). Cần user duyệt spec và đủ "Điều kiện bắt đầu build" trước khi giao.
+
+> **ĐIỀU KIỆN BẮT ĐẦU BUILD (user chốt 2026-12-04, qua 👑):** chỉ giao 🔨 khi game đã đủ tính năng cần thiết ban đầu, chạy được, có đủ hình ảnh, âm thanh, hiệu ứng yêu cầu (bản web là bản test để có dữ liệu trước CH Play), hoặc khi user yêu cầu build. Chưa tới lúc đó thì để nguyên, không xin khoá Unity.
 
 ## Trước khi bắt đầu
-- **Một phiên 🔨**, `use_worktree: false`, cần **khoá Unity** (CEO cấp; board: nhận ngay sau phiên 🔨 Vẽ lại quán, trước Combat 2-S).
+- **Một phiên 🔨**, `use_worktree: false`, cần **khoá Unity** (CEO cấp khi đủ điều kiện bắt đầu build ở trên).
 - **Nhánh code:** `feature/web-demo`. Cắt từ `feature/restaurant-tilemap` nếu PR #27 và Vẽ lại quán chưa merge; đã merge thì cắt từ `main`. Kiểm `git log origin/main` trước. Các dòng/class trong spec lấy ở `feature/restaurant-tilemap`: chạy lại `Grep` ở nhánh gốc của bạn.
 - Lesson: `Grep "#build" docs/lessons/lesson.md -A 4` (L-040 setter ghi rác vào `ProjectSettings.asset`, L-046), `#ui` (L-045 lăn chuột, L-054), `#online`.
 - Model: **Sonnet 5.5 high** cả phiên. Task 2 chỉ đụng cài đặt build, không đụng save/server nên không cần Opus; **nếu Task 4 buộc sửa save/server hoặc lệnh Cloud Code thì dừng và báo, không sửa** (nếu user giao sau thì dùng Opus 5.5 high).
