@@ -15,7 +15,7 @@
 - [x] **3. Hết dừng vì thiếu người.** `IncomeCalculator` bỏ nhánh 0 khi trạm trống (tốc độ gốc); `RestaurantSimulation` tương ứng. Tính lại bảng thu nhập lý thuyết và **báo user** số mới (cân bằng) trước khi chốt.
 - [x] **4. Sự cố tự giải quyết.** `IncidentDirector`: có nhân viên thì tự giải quyết sau độ trễ giảm theo số người; vẫn cho bấm. Test thời gian bằng đồng hồ giả (`IClock`).
 - [x] **5. UI.** `StaffPanel`/`StaffPanelRows`: danh sách nhân viên (≤5) có thêm/gỡ, **không có chọn vai**; hiện trạm mạnh nhất của từng người; `RestaurantView` cho nhân viên đi lại (chỉ phần nhìn, không allocation trong `Update`, L-044). Nhãn ba nâng cấp ô đổi thành "số trạm" (`UiText` hai ngôn ngữ).
-- [ ] **6. Dọn và tài liệu.** vision/game-design đã sửa sẵn; còn screen-flow, roadmap, ideas (quét chữ "xếp nhân viên"); cập nhật bảng thu nhập lý thuyết ở game-design khi có số mới; chạy EditMode + PlayMode; báo cáo 📋 + 🧭, ghi số test thực sự đổi.
+- [x] **6. Dọn và tài liệu.** vision/game-design đã sửa sẵn; còn screen-flow, roadmap, ideas (quét chữ "xếp nhân viên"); cập nhật bảng thu nhập lý thuyết ở game-design khi có số mới; chạy EditMode + PlayMode; báo cáo 📋 + 🧭, ghi số test thực sự đổi.
 
 ## Hình tạm
 Làm theo mục "Chỗ tạm (_PH)" trong spec; không sinh hình/âm thanh lúc chạy (nhân viên đi lại là prefab, không `Sprite.Create`).

@@ -253,7 +253,7 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 Transform Find(string name) => All<Transform>(scene).First(t => t.name == name);
-                foreach (var name in new[] { "CustomerTemplate", "WorkerTemplate" })
+                foreach (var name in new[] { "CustomerTemplate", "StaffWalker_PH_69x119" })
                 {
                     var template = Find(name);
                     Assert.IsNotNull(template.GetComponent<UnityEngine.Rendering.SortingGroup>(), name + " sorts as one group");
@@ -267,8 +267,22 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(bubble.gameObject.activeSelf, "bubble starts hidden");
                 Assert.IsNotNull(bubble.Find("FoodDots"));
                 Assert.IsNotNull(bubble.Find("PayCoin"));
-                Assert.IsNull(Find("WorkerTemplate").Find("StatusBubble_PH_64x44"), "only customers wear a bubble");
-                Assert.IsNotNull(Find("WorkerTemplate").Find("NameText"), "the worker keeps a name label");
+                Assert.IsNull(Find("StaffWalker_PH_69x119").Find("StatusBubble_PH_64x44"), "only customers wear a bubble");
+                Assert.IsNotNull(Find("StaffWalker_PH_69x119").Find("NameText"), "the worker keeps a name label");
+            });
+
+        // Chỗ tạm của nhân viên tự động (spec staff-auto, mục _PH): object trong scene thay được qua Inspector, không sinh lúc chạy.
+        [Test]
+        public void IncidentAutoPlaceholders_AreSceneObjects() =>
+            WithScene(ProjectSetup.RestaurantScenePath, scene =>
+            {
+                var mark = All<RectTransform>(scene).First(t => t.name == "IncidentAutoBubble_PH_48x48");
+                Assert.AreEqual(new Vector2(48, 48), mark.sizeDelta);
+                Assert.IsNotNull(mark.GetComponent<UnityEngine.UI.Image>());
+                Assert.IsFalse(mark.gameObject.activeSelf, "hidden until staff handle an incident");
+
+                var effect = All<Transform>(scene).First(t => t.name == "IncidentAutoResolve_PH");
+                Assert.IsNotNull(effect.GetComponent<ParticleSystem>());
             });
 
         [Test]

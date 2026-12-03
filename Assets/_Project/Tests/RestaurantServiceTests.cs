@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
         }
 
         // Một chỗ dựng duy nhất: Task 10, 11, 13 chỉ phải sửa ở đây.
-        private static Fixture Make(System.Random random = null, RestaurantConfig config = null, bool staffed = true, Func<bool> persist = null, Action<PlayerSave> seed = null)
+        private static Fixture Make(System.Random random = null, RestaurantConfig config = null, bool staffed = true, Func<bool> persist = null, Action<PlayerSave> seed = null, int potionPercent = 0)
         {
             var save = new PlayerSave();
             seed?.Invoke(save);
@@ -45,15 +45,15 @@ namespace BunDauPeo.Tests
             var fixture = new Fixture { Save = save, Wallet = new Wallet(save), Roster = roster, Clock = new FakeClock() };
             fixture.Persist = persist ?? (() => { fixture.Persists++; return true; });
             fixture.Service = new RestaurantService(config ?? RestaurantTestData.Config(), save, fixture.Wallet, roster,
-                random ?? new ScriptedRandom(0.99, 0.0, 0.0, 0.0), fixture.Clock, LevelConfigNoPotion(), fixture.Persist);
+                random ?? new ScriptedRandom(0.99, 0.0, 0.0, 0.0), fixture.Clock, LevelConfigWithPotion(potionPercent), fixture.Persist);
             return fixture;
         }
 
         // Khách trả tiền gọi Random.Next(100) cho thuốc EXP, mà ScriptedRandom chỉ giả NextDouble: để mặc định 3% thì test đỏ ngẫu nhiên (ví đổi 2 lần). Đặt 0% cho mọi test không nói về thuốc.
-        private static LevelConfig LevelConfigNoPotion()
+        private static LevelConfig LevelConfigWithPotion(int percent)
         {
             var level = ScriptableObject.CreateInstance<LevelConfig>();
-            TestData.Edit(level, so => so.FindProperty("_restaurantPotionChancePercent").intValue = 0);
+            TestData.Edit(level, so => so.FindProperty("_restaurantPotionChancePercent").intValue = percent);
             return level;
         }
 
@@ -238,6 +238,22 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, f.Service.Simulation.Served);
             Assert.AreEqual(20, f.Wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(1, changes);
+        }
+
+        // Thuốc rơi (100%) không được làm khách trả tiền hai lần: Coin đúng một lần giá món, thuốc đúng 1, ví báo đổi hai lần hợp lệ (Coin rồi thuốc).
+        [Test]
+        public void CustomerPaid_WithPotionDrop_PaysCoinOnce_AndAddsOnePotion()
+        {
+            var f = Make(potionPercent: 100);
+            var changes = 0;
+            f.Wallet.Changed += () => changes++;
+
+            Run(f.Service, 30f);
+
+            Assert.AreEqual(1, f.Service.Simulation.Served);
+            Assert.AreEqual(20, f.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(1, f.Wallet.Get(CurrencyType.ExpPotion));
+            Assert.AreEqual(2, changes);
         }
 
         [Test]

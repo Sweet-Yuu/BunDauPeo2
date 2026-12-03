@@ -124,7 +124,7 @@ namespace BunDauPeo.EditorTools
             templates.SetParent(world, false);
             var customerTemplate = BuildPerson("CustomerTemplate", templates, 0.42f, sprite, knob);
             BuildStatusBubble(customerTemplate, font, sprite, knob);
-            var workerTemplate = BuildPerson("WorkerTemplate", templates, 0.5f, sprite, knob);
+            var workerTemplate = BuildPerson("StaffWalker_PH_69x119", templates, 0.5f, sprite, knob);
             // Tên nhân viên nằm dưới chân.
             var workerLabel = NewWorldText("NameText", workerTemplate, font, TextAnchor.UpperCenter, 0.022f, DarkText, new Vector3(0f, -0.04f, 0f), 8);
             workerLabel.gameObject.SetActive(true);
@@ -155,7 +155,36 @@ namespace BunDauPeo.EditorTools
             Place(incidentLabel.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(56, 20), new Vector2(460, 34));
             var incidentHint = NewText("IncidentHint", (RectTransform)bubble.transform, font, "", 26, TextAnchor.MiddleLeft, IncidentHintText);
             Place(incidentHint.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(56, -18), new Vector2(460, 34));
+            // Dấu "nhân viên đang xử lý" phía trên "!" (_PH, thay ảnh qua Inspector); RestaurantView bật khi có nhân viên.
+            var autoMark = NewRect("IncidentAutoBubble_PH_48x48", (RectTransform)bubble.transform);
+            Place(autoMark, Center, Center, new Vector2(0f, 66f), new Vector2(48f, 48f));
+            var autoImage = autoMark.gameObject.AddComponent<Image>();
+            autoImage.sprite = knob;
+            autoImage.color = AfkGreen;
+            autoImage.raycastTarget = false;
+            autoMark.gameObject.SetActive(false);
             bubble.gameObject.SetActive(false);
+
+            // Hiệu ứng tạm khi nhân viên tự xử lý xong sự cố: ParticleSystem dựng sẵn trong scene (_PH), không sinh lúc chạy.
+            var autoEffect = new GameObject("IncidentAutoResolve_PH", typeof(ParticleSystem)).GetComponent<ParticleSystem>();
+            autoEffect.transform.SetParent(world, false);
+            var effectMain = autoEffect.main;
+            effectMain.playOnAwake = false;
+            effectMain.loop = false;
+            effectMain.duration = 0.6f;
+            effectMain.startLifetime = 0.6f;
+            effectMain.startSpeed = 1.2f;
+            effectMain.startSize = 0.15f;
+            effectMain.startColor = AfkGreen;
+            var effectEmission = autoEffect.emission;
+            effectEmission.rateOverTime = 0f;
+            effectEmission.SetBursts(new[] { new ParticleSystem.Burst(0f, 12) });
+            var effectShape = autoEffect.shape;
+            effectShape.shapeType = ParticleSystemShapeType.Circle;
+            effectShape.radius = 0.2f;
+            var effectRenderer = autoEffect.GetComponent<ParticleSystemRenderer>();
+            effectRenderer.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Particle.mat");
+            effectRenderer.sortingOrder = 50;
 
             var viewObject = NewRect("RestaurantView", canvas);
             var view = viewObject.gameObject.AddComponent<RestaurantView>();
@@ -168,6 +197,8 @@ namespace BunDauPeo.EditorTools
             viewSo.FindProperty("_incidentButton").objectReferenceValue = bubble;
             viewSo.FindProperty("_incidentLabel").objectReferenceValue = incidentLabel;
             viewSo.FindProperty("_incidentHint").objectReferenceValue = incidentHint;
+            viewSo.FindProperty("_autoMark").objectReferenceValue = autoMark.gameObject;
+            viewSo.FindProperty("_autoEffect").objectReferenceValue = autoEffect;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
 
             // HUD Lobby (spec UI hub B 5.1, 5.4): gom trong LobbyHud để HubNav bật/tắt cả nhóm. RestaurantView và RestaurantHud nằm ngoài nhóm nên quán vẫn chạy.

@@ -2730,11 +2730,12 @@ namespace BunDauPeo.PlayModeTests
         {
             var dir = Environment.GetEnvironmentVariable("BDP_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("đặt BDP_SHOT_DIR để chụp ảnh và đo");
-            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080) };
+            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080), ("20x9", 2400, 1080) };
             _step = "L1 Boot Lobby";
             yield return BootToLobby();
             var worldCamera = FindAny("WorldDrag").GetComponent<RestaurantCamera>();
-            // Chờ khách tới bàn.
+            // Có đủ nhân viên để ảnh thấy họ đi lại trên lưới (staff auto), rồi chờ thêm cho họ rời trạm.
+            yield return SeedRestaurantForShots(Object.FindFirstObjectByType<GameBootstrap>());
             yield return new WaitForSecondsRealtime(4f);
             foreach (var (tag, offset) in new[] { ("home", Vector2.zero), ("left", new Vector2(-3f, 0f)), ("right", new Vector2(3f, 0f)) })
             {

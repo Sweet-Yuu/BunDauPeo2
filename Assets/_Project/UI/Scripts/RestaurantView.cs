@@ -25,6 +25,9 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _incidentButton;
         [SerializeField] private Text _incidentLabel;
         [SerializeField] private Text _incidentHint;
+        // Chỗ tạm: dấu và hiệu ứng khi nhân viên tự xử lý sự cố (có thể để trống).
+        [SerializeField] private GameObject _autoMark;
+        [SerializeField] private ParticleSystem _autoEffect;
         // Hiện khi vừa vắng đủ lâu; view là nơi duy nhất lấy số giây vắng (TakePendingAbsence) vì chỉ nó biết màn quán đang mở.
         [SerializeField] private AfkPopup _afkPopup;
 
@@ -85,6 +88,7 @@ namespace BunDauPeo.UI
 
             _service.SetPresent(true);
             _service.ProfileChanged += RefreshStaff;
+            _service.Incidents.AutoResolved += OnAutoResolved;
             RefreshStaff();
             _incidentButton.onClick.AddListener(OnIncidentClicked);
             _incidentButton.gameObject.SetActive(false);
@@ -96,6 +100,7 @@ namespace BunDauPeo.UI
             if (_service == null) return;
             _service.SetPresent(false);
             _service.ProfileChanged -= RefreshStaff;
+            _service.Incidents.AutoResolved -= OnAutoResolved;
             _incidentButton.onClick.RemoveListener(OnIncidentClicked);
             _incidentButton.gameObject.SetActive(false);
             _service = null;
@@ -157,6 +162,15 @@ namespace BunDauPeo.UI
         private StaffRole _shownRole;
         private int _shownStaff = -1;
 
+        private Vector3 _lastIncidentStation;
+
+        private void OnAutoResolved()
+        {
+            if (_autoEffect == null) return;
+            _autoEffect.transform.position = _lastIncidentStation;
+            _autoEffect.Play();
+        }
+
         private void ShowIncident()
         {
             var active = _service.Incidents.Active;
@@ -176,7 +190,9 @@ namespace BunDauPeo.UI
             var screen = _camera.WorldToScreenPoint(new Vector3(station.x, station.y + 0.9f, 0f));
             _incidentButton.transform.position = new Vector3(screen.x, screen.y, 0f);
             // Chữ chỉ dựng lại khi sự cố hoặc số nhân viên đổi (chuỗi mới mỗi khung là GC).
+            _lastIncidentStation = new Vector3(station.x, station.y, 0f);
             var staff = _service.Staffing.Count;
+            if (_autoMark != null) _autoMark.SetActive(staff > 0);
             if (!ReferenceEquals(incident.Definition, _shownDefinition) || incident.Role != _shownRole || staff != _shownStaff)
             {
                 _shownDefinition = incident.Definition;
