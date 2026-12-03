@@ -61,11 +61,32 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void StaffRole_Values_ArePinned()
+        public void StationRole_Values_ArePinned()
         {
-            Assert.AreEqual(0, (int)StaffRole.Cook);
-            Assert.AreEqual(1, (int)StaffRole.Server);
-            Assert.AreEqual(2, (int)StaffRole.Cashier);
+            Assert.AreEqual(0, (int)StationRole.Cook);
+            Assert.AreEqual(1, (int)StationRole.Server);
+            Assert.AreEqual(2, (int)StationRole.Cashier);
+        }
+
+        // Save cũ không có field cast: đọc được, chưa tuỳ chỉnh, cast rỗng (Roster tự lấy theo thứ tự nhận).
+        [Test]
+        public void OldSave_WithoutCastFields_LoadsNotCustomized()
+        {
+            var loaded = JsonUtility.FromJson<PlayerSave>("{\"Version\":1,\"OwnedCharacterIds\":[\"a\"]}");
+            Assert.IsNotNull(loaded.RestaurantCast);
+            Assert.AreEqual(0, loaded.RestaurantCast.Count);
+            Assert.IsFalse(loaded.RestaurantCastCustomized);
+        }
+
+        // Save cũ còn "Staff": JsonUtility vẫn đọc được (struct Obsolete chỉ để di trú), Roster chép sang RestaurantCast.
+        [Test]
+        public void OldSave_WithStaff_IsReadable()
+        {
+            var loaded = JsonUtility.FromJson<PlayerSave>("{\"Staff\":[{\"CharacterId\":\"a\",\"Role\":2}]}");
+#pragma warning disable CS0618
+            Assert.AreEqual("a", loaded.Staff[0].CharacterId);
+            Assert.AreEqual((int)StationRole.Cashier, (int)loaded.Staff[0].Role);
+#pragma warning restore CS0618
         }
 
         [Test]

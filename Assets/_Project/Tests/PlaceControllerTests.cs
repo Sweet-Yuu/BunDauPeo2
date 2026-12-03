@@ -1,7 +1,9 @@
+using System.Linq;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using BunDauPeo.UI;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace BunDauPeo.Tests
@@ -126,6 +128,48 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(_rig.View.ActorsHidden);
         }
 
+        // Nút mắt (spec 1e): ẩn/hiện mọi root HUD bằng cơ chế _hud của Xây dựng; tắt lúc xây dựng; không lưu qua OnDisable.
+        [Test]
+        public void HudToggle_HidesAndShowsEveryHudRoot_OffWhileBuilding_ResetsOnDisable()
+        {
+            var controller = _rig.MakePlace();
+            FurnitureUiRig.Call(controller, "OnDisable");
+            var groups = new[] { _rig.Child("HudA"), _rig.Child("HudB"), _rig.Child("HudC") }.Select(g => g.AddComponent<CanvasGroup>()).ToArray();
+            var so = new SerializedObject(controller);
+            var array = so.FindProperty("_hud");
+            array.arraySize = groups.Length;
+            for (var i = 0; i < groups.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = groups[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var toggle = _rig.NewButton("Eye");
+            FurnitureUiRig.Set(controller, "_hudToggle", toggle);
+            FurnitureUiRig.Call(controller, "OnEnable");
+
+            Assert.IsTrue(groups.All(g => g.alpha == 1f && g.interactable && g.blocksRaycasts), "HUD shows at start");
+            Assert.IsTrue(toggle.gameObject.activeSelf);
+
+            toggle.onClick.Invoke();
+            Assert.IsTrue(groups.All(g => g.alpha == 0f && !g.interactable && !g.blocksRaycasts), "every root hides");
+            Assert.IsTrue(toggle.gameObject.activeSelf, "the eye stays");
+            Assert.AreEqual(0.6f, toggle.targetGraphic.canvasRenderer.GetAlpha(), 0.01f, "dimmed 60% while hidden");
+
+            toggle.onClick.Invoke();
+            Assert.IsTrue(groups.All(g => g.alpha == 1f && g.interactable && g.blocksRaycasts), "shows again as before");
+            Assert.AreEqual(1f, toggle.targetGraphic.canvasRenderer.GetAlpha(), 0.01f);
+
+            _rig.BuildButton.onClick.Invoke();
+            Assert.IsFalse(toggle.gameObject.activeSelf, "off in build mode");
+            controller.Exit();
+            Assert.IsTrue(toggle.gameObject.activeSelf);
+            Assert.IsTrue(groups.All(g => g.alpha == 1f), "leaving build mode shows the HUD");
+
+            toggle.onClick.Invoke();
+            FurnitureUiRig.Call(controller, "OnDisable");
+            Assert.IsTrue(groups.All(g => g.alpha == 1f), "scene change shows the HUD again");
+            FurnitureUiRig.Call(controller, "OnEnable");
+            Assert.IsTrue(groups.All(g => g.alpha == 1f), "and it is not remembered");
+        }
+
+        // "!" của sự cố nằm trong WorldDrag, không thuộc root nào bị ẩn nên vẫn bấm được khi HUD ẩn (scene test kiểm cha của nó).
         // Spec §2: chạm một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn nó.
         // Chạm thường ngoài chế độ đặt không làm gì; phải giữ tay mới vào.
         [Test]

@@ -127,7 +127,7 @@ namespace BunDauPeo.PlayModeTests
             var tabClick = UiDriver.Click(tabs[1]);
             Assert.AreEqual(ClickStatus.Clicked, tabClick.Status, tabClick.ToString());
             yield return null;
-            Assert.AreEqual(9, ShownRows().Length, "newbie tab: 9 rows");
+            Assert.AreEqual(8, ShownRows().Length, "newbie tab: 8 rows (no new_staff)");
             Assert.AreEqual(0, ShownRows().Count(r => r.State == MissionButtonState.Locked));
             ScreenCapture1080.Capture("o3b-missions-newbie-en.png");
 

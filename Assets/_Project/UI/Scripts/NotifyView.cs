@@ -23,7 +23,6 @@ namespace BunDauPeo.UI
         // Các đích của dòng.
         [SerializeField] private RestaurantCamera _worldCamera;
         [SerializeField] private RectTransform _incidentBubble;
-        [SerializeField] private StaffPanel _staffPanel;
         [SerializeField] private AfkPopup _afkPopup;
         [SerializeField] private CharactersView _characters;
         [SerializeField] private MissionsPage _missionsPage;
@@ -73,7 +72,7 @@ namespace BunDauPeo.UI
         private bool HasAllReferences()
         {
             var ok = _hub != null && _button != null && _dot != null && _popup != null
-                     && _worldCamera != null && _incidentBubble != null && _staffPanel != null && _afkPopup != null && _characters != null
+                     && _worldCamera != null && _incidentBubble != null && _afkPopup != null && _characters != null
                      && _missionsPage != null && _mailPage != null;
             if (!ok) Debug.LogError($"{nameof(NotifyView)}: references are not assigned.", this);
             return ok;

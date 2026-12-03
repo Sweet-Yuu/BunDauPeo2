@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
             HubPending.TryTake(out _, out _);
             var save = new PlayerSave();
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
-            _service = new RestaurantService(RestaurantTestData.Config(null, RestaurantTestData.Incident(StaffRole.Cook)), save, new Wallet(save),
+            _service = new RestaurantService(RestaurantTestData.Config(null, RestaurantTestData.Incident(StationRole.Cook)), save, new Wallet(save),
                 new Roster(save, catalog), new ScriptedRandom(0.0), new FakeClock(), ScriptableObject.CreateInstance<LevelConfig>(), () => true);
             ServiceLocator.Register(_service);
 

@@ -8,11 +8,11 @@ namespace BunDauPeo.Restaurant
     {
         [SerializeField] private string _displayName = "Sự cố";
         [SerializeField] private string _displayNameEn;
-        [SerializeField] private StaffRole _role;
+        [SerializeField] private StationRole _role;
         [SerializeField] private float _weight = 1f;
 
         public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
-        public StaffRole Role => _role;
+        public StationRole Role => _role;
         public float Weight => _weight;
     }
 }

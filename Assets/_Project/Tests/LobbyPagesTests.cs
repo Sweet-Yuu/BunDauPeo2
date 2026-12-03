@@ -51,63 +51,29 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void StaffPage_FullScreen_BackTopLeft() =>
-            WithLobby(scene => FullScreenPage(scene, "StaffPanelRoot", "Box/CloseButton", typeof(StaffPanel)));
-
-        [Test]
-        public void StaffListPage_FullScreen_BackTopLeft() =>
-            WithLobby(scene => FullScreenPage(scene, "StaffListPopup", "Box/CloseButton", typeof(StaffPanel)));
-
-        [Test]
         public void UpgradePage_FullScreen_BackTopLeft() =>
             WithLobby(scene => FullScreenPage(scene, "UpgradePanelRoot", "Box/CloseButton", typeof(UpgradeTestPanel)));
 
-        // Năm ô nhân viên 500×220 (3 + 2, không cột theo vai), mỗi ô có chân dung, tên, dòng phụ và nút Gỡ nằm trong ô; trên vạch.
+        // Popup Xếp nhân vật (CastPanelRoot): hộp 1200×760 giữa màn, thẻ mẫu 130×150 có dấu chọn, hai nút Cancel/Done; mở từ thanh Xây dựng.
         [Test]
-        public void StaffPage_FiveSlots_AboveBar() =>
+        public void CastPopup_BoxCardAndButtons() =>
             WithLobby(scene =>
             {
-                var centersX = new[] { 390f, 960f, 1530f, 675f, 1245f };
-                var tops = new[] { 210f, 210f, 210f, 460f, 460f };
-                var panel = new SerializedObject(RestaurantSceneTests.All<StaffPanel>(scene).Single());
-                var infoTexts = panel.FindProperty("_slotInfoTexts");
-                var portraits = panel.FindProperty("_portraits");
-                var texts = panel.FindProperty("_slotTexts");
-                Assert.AreEqual(5, infoTexts.arraySize, "_slotInfoTexts");
-                Assert.AreEqual(5, portraits.arraySize, "_portraits");
-                {
-                    for (var index = 0; index < 5; index++)
-                    {
-                        var name = $"Slot{index}";
-                        var cell = Named(scene, name);
-                        Assert.IsNotNull(cell.GetComponent<Button>(), name + " is a Button");
-                        AssertRect(centersX[index] - 250f, tops[index], 500f, 220f, FromTop(scene, name), name);
-
-                        var portrait = (Image)portraits.GetArrayElementAtIndex(index).objectReferenceValue;
-                        Assert.IsNotNull(portrait, $"_portraits[{index}]");
-                        Assert.AreEqual("Portrait_PH_140x140", portrait.name);
-                        Assert.IsTrue(portrait.transform.IsChildOf(cell), $"{name} owns its portrait");
-                        Assert.AreEqual(new Vector2(140, 140), RestaurantSceneTests.InReferenceCanvas((RectTransform)portrait.transform).size);
-
-                        foreach (var (label, text) in new[] { ("_slotTexts", texts), ("_slotInfoTexts", infoTexts) })
-                        {
-                            var component = (Text)text.GetArrayElementAtIndex(index).objectReferenceValue;
-                            Assert.IsNotNull(component, $"{label}[{index}]");
-                            Assert.IsTrue(component.transform.IsChildOf(cell), $"{label}[{index}] belongs to {name}");
-                        }
-
-                        var remove = cell.Find("RemoveButton") as RectTransform;
-                        Assert.IsNotNull(remove, name + "/RemoveButton");
-                        var removeRect = RestaurantSceneTests.InReferenceCanvas(remove);
-                        Assert.AreEqual(new Vector2(120, 60), removeRect.size);
-                        var cellRect = RestaurantSceneTests.InReferenceCanvas(cell);
-                        Assert.IsTrue(cellRect.Contains(removeRect.min) && cellRect.Contains(removeRect.max - Vector2.one), $"{name}: RemoveButton {removeRect} leaves its slot {cellRect}");
-                        Assert.GreaterOrEqual(cellRect.yMin, HubNav.BarHeight, $"{name} reaches the bar strip");
-                    }
-                }
+                var box = Named(scene, "CastBox_PH_1200x760");
+                Assert.AreSame(Named(scene, "CastPanelRoot"), box.parent);
+                Assert.AreEqual(new Vector2(1200, 760), RestaurantSceneTests.InReferenceCanvas(box).size);
+                var card = Named(scene, "CastCard_PH_130x150");
+                Assert.IsFalse(card.gameObject.activeSelf, "the card template starts off");
+                Assert.IsNotNull(card.Find("CastTick_PH_36x36"));
+                foreach (var name in new[] { "CastCancelButton", "CastDoneButton" })
+                    Assert.IsNotNull(box.Find(name)?.GetComponent<Button>(), name);
+                var open = Named(scene, "CastButton");
+                Assert.AreSame(Named(scene, "BuildRow_PH_1100x110"), open.parent, "opened from the build bar");
+                Assert.AreSame(open.GetComponent<Button>(),
+                    new SerializedObject(RestaurantSceneTests.All<CastPanel>(scene).Single()).FindProperty("_openButton").objectReferenceValue);
+                Assert.IsFalse(Named(scene, "CastPanelRoot").gameObject.activeSelf, "popup starts closed");
             });
 
-        // Spec UI hub B 5.7: thẻ nâng cấp 540×360 lưới 3×2, thẻ mẫu không phải Button, nút Mua riêng.
         [Test]
         public void UpgradePage_CardsWithBuyButton() =>
             WithLobby(scene =>

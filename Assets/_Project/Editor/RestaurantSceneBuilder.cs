@@ -124,8 +124,8 @@ namespace BunDauPeo.EditorTools
             templates.SetParent(world, false);
             var customerTemplate = BuildPerson("CustomerTemplate", templates, 0.42f, sprite, knob);
             BuildStatusBubble(customerTemplate, font, sprite, knob);
-            var workerTemplate = BuildPerson("StaffWalker_PH_69x119", templates, 0.5f, sprite, knob);
-            // Tên nhân viên nằm dưới chân.
+            var workerTemplate = BuildPerson("CastWalker_PH_69x119", templates, 0.5f, sprite, knob);
+            // Tên nhân vật nằm dưới chân.
             var workerLabel = NewWorldText("NameText", workerTemplate, font, TextAnchor.UpperCenter, 0.022f, DarkText, new Vector3(0f, -0.04f, 0f), 8);
             workerLabel.gameObject.SetActive(true);
             templates.gameObject.SetActive(false);
@@ -155,7 +155,7 @@ namespace BunDauPeo.EditorTools
             Place(incidentLabel.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(56, 20), new Vector2(460, 34));
             var incidentHint = NewText("IncidentHint", (RectTransform)bubble.transform, font, "", 26, TextAnchor.MiddleLeft, IncidentHintText);
             Place(incidentHint.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(56, -18), new Vector2(460, 34));
-            // Dấu "nhân viên đang xử lý" phía trên "!" (_PH, thay ảnh qua Inspector); RestaurantView bật khi có nhân viên.
+            // Dấu "nhân vật đang xử lý" phía trên "!" (_PH, thay ảnh qua Inspector); RestaurantView bật khi có nhân vật trong quán.
             var autoMark = NewRect("IncidentAutoBubble_PH_48x48", (RectTransform)bubble.transform);
             Place(autoMark, Center, Center, new Vector2(0f, 66f), new Vector2(48f, 48f));
             var autoImage = autoMark.gameObject.AddComponent<Image>();
@@ -165,7 +165,7 @@ namespace BunDauPeo.EditorTools
             autoMark.gameObject.SetActive(false);
             bubble.gameObject.SetActive(false);
 
-            // Hiệu ứng tạm khi nhân viên tự xử lý xong sự cố: ParticleSystem dựng sẵn trong scene (_PH), không sinh lúc chạy.
+            // Hiệu ứng tạm khi nhân vật trong quán tự xử lý xong sự cố: ParticleSystem dựng sẵn trong scene (_PH), không sinh lúc chạy.
             var autoEffect = new GameObject("IncidentAutoResolve_PH", typeof(ParticleSystem)).GetComponent<ParticleSystem>();
             autoEffect.transform.SetParent(world, false);
             var effectMain = autoEffect.main;
@@ -214,10 +214,10 @@ namespace BunDauPeo.EditorTools
             var hud = BuildHud(floatLayer, lobbyHud, font, sprite, knob, floatOrigin, out var statsButton);
             var (avatar, banner, shop) = BuildLobbyButtons(lobbyHud, font, sprite, knob);
             // Hàng nút dưới màn của chế độ Xây dựng (ngoài LobbyHud để còn hiện khi HUD ẩn); PlaceController bật/tắt nó.
-            var buildRow = NewRect("BuildRow_PH_880x110", canvas);
-            Place(buildRow, BottomCenter, BottomCenter, new Vector2(0, 20), new Vector2(880, 110));
+            var buildRow = NewRect("BuildRow_PH_1100x110", canvas);
+            Place(buildRow, BottomCenter, BottomCenter, new Vector2(0, 20), new Vector2(1100, 110));
             buildRow.gameObject.SetActive(false);
-            var staffPanel = BuildStaffPanel(canvas, lobbyHud, font, sprite, knob);
+            var castPanel = BuildCastPanel(canvas, buildRow, font, sprite, knob);
             var upgradePanel = BuildUpgradePanel(canvas, buildRow, font, sprite, knob);
             var (missionsButton, mailButton) = MissionsPageBuilder.BuildLobbyButtons(lobbyHud, font, knob);
             var missionsPage = MissionsPageBuilder.BuildPage(canvas, missionsButton, font, sprite, knob);
@@ -225,6 +225,7 @@ namespace BunDauPeo.EditorTools
             BuildAfkButton(lobbyHud, font, knob, hud);
             var qualityPopup = BuildQualityPopup(canvas, font, sprite, statsButton);
             var placeController = BuildPlaceController(canvas, lobbyHud, buildRow, world, worldCamera, view, sprite, font, knob);
+            BuildHudToggle(canvas, placeController, knob);
             var shopPanel = BuildFurnitureShop(canvas, buildRow, placeController, font, sprite, knob);
             var storagePanel = BuildFurnitureStorage(canvas, buildRow, placeController, font, sprite, knob);
 
@@ -243,7 +244,7 @@ namespace BunDauPeo.EditorTools
             // Trang kín màn: bấm ô khác thì HubNav đóng từng trang đang mở qua IHubPage.Close() (Chọn đội trả đội như lúc mở).
             NavBarBuilder.Wire(hub, menuView, charactersPanel, stagesPanel, gachaPanel, menuPanel, new Object[]
             {
-                staffPanel, upgradePanel, shopPanel, storagePanel, missionsPage, mailPage, qualityPopup, notifyPopup, profilePopup, stageMapPanel.GetComponentInChildren<StageMapView>(true),
+                upgradePanel, shopPanel, storagePanel, missionsPage, mailPage, qualityPopup, notifyPopup, profilePopup, stageMapPanel.GetComponentInChildren<StageMapView>(true),
                 stageMapPanel.GetComponentInChildren<StageInfoPopup>(true), stageMapPanel.GetComponentInChildren<StoryPlaceholderPopup>(true),
                 stageMapPanel.GetComponentInChildren<TeamSelectPopup>(true), gachaPanel.GetComponentInChildren<GachaHistoryPopup>(true),
             });
@@ -258,8 +259,8 @@ namespace BunDauPeo.EditorTools
             CharactersSceneBuilder.BuildLevelUpPopup(canvas, sprite, font);
             viewSo.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
-            MissionsPageBuilder.WireTargets(missionsPage, hub, staffPanel, upgradePanel, afkPopup, profilePopup);
-            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, worldCamera, (RectTransform)bubble.transform, staffPanel, afkPopup,
+            MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, afkPopup, profilePopup);
+            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, worldCamera, (RectTransform)bubble.transform, afkPopup,
                 charactersPanel.GetComponentInChildren<CharactersView>(true), missionsPage, mailPage);
 
             WireBuildHud(canvas, lobbyHud, placeController);
@@ -577,15 +578,20 @@ namespace BunDauPeo.EditorTools
             return (avatar, banner, shop);
         }
 
-        // Cột nút bên phải của Lobby (spec Xây dựng): Xây dựng, Nhân viên, Thu AFK, 130×130, sát mép phải, từ trên xuống; xa nút Nhiệm vụ/Thư (≤ y 490) và chỗ nút Thông báo (≥ y 960).
-        private static readonly Vector2 RightMiddle = new(1, 0.5f);
-        private static readonly Vector2 ColumnSize = new(130, 130);
-        private static Vector2 ColumnPos(int slot) => new(-20, 330 - slot * 150);
+        // Một cột nút bên phải (spec Nhân viên-bỏ 1a): Alerts (NavBarBuilder), Xây dựng, Thu AFK, từ trên xuống, cùng neo trên-phải.
+        // Mỗi nút đặt ở đáy nút trước + ColumnGap; không có toạ độ riêng từng nút. Cột phải thấp ≤ 380 px để không chạm Nhiệm vụ (neo đáy, đỉnh 490 từ đáy) ở canvas 900 cao (20:9).
+        internal const float ColumnGap = 20f;
+        internal const float ColumnEdge = 20f;
+        internal static readonly Vector2 AlertsSize = new(110, 100);
+        private static readonly Vector2 TopRightAnchor = new(1, 1);
+        private static readonly Vector2 ColumnSize = new(110, 110);
+        // slot 0 = Xây dựng, 1 = Thu AFK (Alerts nằm trên slot 0).
+        private static Vector2 ColumnPos(int slot) => new(-ColumnEdge, -(ColumnEdge + AlertsSize.y + ColumnGap + slot * (ColumnSize.y + ColumnGap)));
 
-        // Nút thứ ba của cột phải; RestaurantHud ẩn/hiện theo Coin AFK đang chờ.
+        // Nút thứ hai của cột phải; RestaurantHud ẩn/hiện theo Coin AFK đang chờ.
         private static void BuildAfkButton(RectTransform column, Font font, Sprite knob, RestaurantHud hud)
         {
-            var button = NewButton("AfkButton", column, knob, font, "Thu AFK", AfkGreen, RightMiddle, ColumnPos(2), ColumnSize);
+            var button = NewButton("AfkButton", column, knob, font, "Thu AFK", AfkGreen, TopRightAnchor, ColumnPos(1), ColumnSize);
             ((Image)button.targetGraphic).type = Image.Type.Simple;
             var text = button.GetComponentInChildren<Text>();
             text.fontSize = 22;
@@ -606,7 +612,7 @@ namespace BunDauPeo.EditorTools
         // Hàng nút dưới màn lúc xây dựng (880×110): bốn ô 200×90 cách 220; ô 3 là Xong (BuildDone).
         private static Button RowButton(string name, RectTransform row, Sprite sprite, Font font, string key, Color color, int slot)
         {
-            var button = LabelButton(name, row, sprite, font, key, color, Center, new Vector2(-330 + slot * 220, 0), new Vector2(200, 90));
+            var button = LabelButton(name, row, sprite, font, key, color, Center, new Vector2(-440 + slot * 220, 0), new Vector2(200, 90));
             var text = button.GetComponentInChildren<Text>();
             text.fontSize = 30;
             FitText(text, 18, 30);
@@ -631,68 +637,16 @@ namespace BunDauPeo.EditorTools
         internal static Button BackButton(RectTransform box, Font font, Sprite sprite) =>
             LabelButton("CloseButton", box, sprite, font, "hub.back", GreyButton, TopLeft, new Vector2(30, -25), new Vector2(200, 80));
 
-        // Trang Nhân viên: tối đa 5 ô (3 + 2), không chọn vai; danh sách nhân vật mở khi bấm ô (trang con, Quay lại về trang Nhân viên).
-        private static StaffPanel BuildStaffPanel(RectTransform canvas, RectTransform column, Font font, Sprite sprite, Sprite knob)
+        // Popup Xếp nhân vật (spec 1c, ảnh B): mở từ thanh Xây dựng; lưới thẻ 130×150 cuộn được, dòng "Đang ở quán (n/5)", Cancel và Done.
+        private static CastPanel BuildCastPanel(RectTransform canvas, RectTransform buildRow, Font font, Sprite sprite, Sprite knob)
         {
-            const int slotCount = 5;
-            // Nút tròn thứ hai của cột phải, cỡ chạm 130.
-            var open = LabelButton("StaffButton", column, knob, font, "restaurant.staff", ButtonColor, RightMiddle, ColumnPos(1), ColumnSize);
-            ((Image)open.targetGraphic).type = Image.Type.Simple;
-            open.GetComponentInChildren<Text>().fontSize = 24;
+            var open = RowButton("CastButton", buildRow, sprite, font, "cast.button", ButtonColor, 2);
 
-            var (root, box) = PageFrame(canvas, "StaffPanelRoot", "Box", PanelColor);
-            var title = NewLabel("TitleText", box, font, "restaurant.staff", 52, TextAnchor.MiddleCenter, TextColor);
-            Place(title.rectTransform, TopCenter, TopCenter, new Vector2(0, -25), new Vector2(800, 70));
-            var close = BackButton(box, font, sprite);
-            // Dải 930–960 (từ trên) giữa hàng ô cuối và vạch 120 px: chỉ đủ một dòng nhỏ.
-            var message = NewText("MessageText", box, font, "", 26, TextAnchor.MiddleCenter, Warning);
-            Place(message.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 0), new Vector2(1300, 30));
-
-            // Ô 500×220, hàng đầu 3 ô (tâm x 390 / 960 / 1530), hàng hai 2 ô; y từ trên 210 và 460.
-            var slotButtons = new Button[slotCount];
-            var slotTexts = new Text[slotCount];
-            var slotInfoTexts = new Text[slotCount];
-            var portraits = new Image[slotCount];
-            var removeButtons = new Button[slotCount];
-            for (var index = 0; index < slotCount; index++)
-            {
-                var x = (index % 3 - 1) * 570f + (index >= 3 ? 285f : 0f);
-                var button = NewButton($"Slot{index}", box, sprite, font, "", ButtonColor, TopCenter, new Vector2(x, -210 - index / 3 * 250), new Vector2(500, 220));
-                // Viền sáng chỉ bật ở ô trống (StaffPanel.Redraw).
-                var outline = button.gameObject.AddComponent<Outline>();
-                outline.effectColor = new Color(0.85f, 0.93f, 1f);
-                outline.effectDistance = new Vector2(4, -4);
-                outline.enabled = false;
-
-                var portrait = NewRect("Portrait_PH_140x140", button.transform);
-                Place(portrait, TopLeft, TopLeft, new Vector2(20, -40), new Vector2(140, 140));
-                portraits[index] = AddImage(portrait, knob, AvatarColor, raycast: false);
-                portraits[index].type = Image.Type.Simple;
-
-                slotTexts[index] = button.GetComponentInChildren<Text>();
-                var label = slotTexts[index].rectTransform;
-                Place(label, TopLeft, TopLeft, new Vector2(180, -20), new Vector2(300, 110));
-                slotTexts[index].alignment = TextAnchor.MiddleLeft;
-                slotTexts[index].fontSize = 40;
-                // Tên dài và chữ gợi ý ô khoá co lại cho vừa ô.
-                slotTexts[index].resizeTextForBestFit = true;
-                slotTexts[index].resizeTextMinSize = 20;
-                slotTexts[index].resizeTextMaxSize = 40;
-                slotInfoTexts[index] = NewText("InfoText", button.transform as RectTransform, font, "", 28, TextAnchor.MiddleLeft, Gold);
-                Place(slotInfoTexts[index].rectTransform, TopLeft, TopLeft, new Vector2(180, -130), new Vector2(180, 50));
-                slotButtons[index] = button;
-                removeButtons[index] = LabelButton("RemoveButton", button.transform as RectTransform, sprite, font, "restaurant.remove", GreyButton,
-                    new Vector2(1, 0), new Vector2(-15, 15), new Vector2(120, 60));
-                // Bản Anh "Remove" tràn nút 120 px ở cỡ chữ mặc định.
-                removeButtons[index].GetComponentInChildren<Text>().fontSize = 26;
-            }
-
-            // Danh sách nhân vật: ScrollRect với Content tự co giãn theo số hàng; hàng mẫu nằm ngoài Content và tắt.
-            var (listRoot, listBox) = PageFrame(root, "StaffListPopup", "Box", PanelColor);
-            var listTitle = NewText("TitleText", listBox, font, "", 48, TextAnchor.MiddleCenter, TextColor);
-            Place(listTitle.rectTransform, TopCenter, TopCenter, new Vector2(0, -25), new Vector2(1100, 70));
-            var scrollRoot = NewRect("ScrollView", listBox);
-            Place(scrollRoot, Center, Center, new Vector2(0, -30), new Vector2(1500, 720));
+            var (root, box) = PopupFrame(canvas, sprite, "CastPanelRoot", "CastBox_PH_1200x760", new Vector2(1200, 760));
+            var title = NewText("TitleText", box, font, "", 52, TextAnchor.MiddleCenter, DarkText);
+            Place(title.rectTransform, TopCenter, TopCenter, new Vector2(0, -24), new Vector2(1000, 70));
+            var scrollRoot = NewRect("ScrollView", box);
+            Place(scrollRoot, TopCenter, TopCenter, new Vector2(0, -110), new Vector2(1120, 440));
             var viewport = NewRect("Viewport", scrollRoot);
             Stretch(viewport);
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -702,12 +656,10 @@ namespace BunDauPeo.EditorTools
             content.pivot = new Vector2(0.5f, 1);
             content.anchoredPosition = Vector2.zero;
             content.sizeDelta = Vector2.zero;
-            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 10;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
+            var grid = content.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(130, 150);
+            grid.spacing = new Vector2(16, 16);
+            grid.childAlignment = TextAnchor.UpperCenter;
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
@@ -718,39 +670,39 @@ namespace BunDauPeo.EditorTools
             scroll.movementType = ScrollRect.MovementType.Clamped;
             ConfigureScroll(scroll);
 
-            var rowTemplate = NewButton("RowTemplate", listBox, sprite, font, "", ButtonColor, Center, Vector2.zero, new Vector2(1150, 90));
-            var rowLabel = (RectTransform)rowTemplate.transform.GetChild(0);
-            rowLabel.offsetMin = new Vector2(16, 0);
-            rowLabel.offsetMax = new Vector2(-16, 0);
-            var rowText = rowLabel.GetComponent<Text>();
-            rowText.alignment = TextAnchor.MiddleLeft;
-            rowText.fontSize = 28;
-            var rowSize = rowTemplate.gameObject.AddComponent<LayoutElement>();
-            rowSize.minHeight = 90;
-            rowSize.preferredHeight = 90;
-            rowTemplate.gameObject.SetActive(false);
-            var listClose = BackButton(listBox, font, sprite);
-            listRoot.gameObject.SetActive(false);
+            var count = NewText("CountText", box, font, "", 34, TextAnchor.MiddleCenter, DarkText);
+            Place(count.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 164), new Vector2(900, 40));
+            var message = NewText("MessageText", box, font, "", 28, TextAnchor.MiddleCenter, IncidentHintText);
+            Place(message.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 120), new Vector2(900, 36));
+            var cancel = LabelButton("CastCancelButton", box, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(-220, 24), new Vector2(300, 80));
+            var done = LabelButton("CastDoneButton", box, sprite, font, "cast.done", AfkGreen, BottomCenter, new Vector2(220, 24), new Vector2(300, 80));
 
+            // Thẻ mẫu nằm ngoài Content và tắt; dấu chọn là hình tròn tạm.
+            var card = NewButton("CastCard_PH_130x150", box, sprite, font, "", ButtonColor, Center, Vector2.zero, new Vector2(130, 150));
+            var cardText = card.GetComponentInChildren<Text>();
+            cardText.fontSize = 22;
+            FitText(cardText, 14, 22);
+            cardText.rectTransform.offsetMin = new Vector2(6, 6);
+            cardText.rectTransform.offsetMax = new Vector2(-6, -6);
+            var tick = NewRect("CastTick_PH_36x36", card.transform);
+            Place(tick, TopRight, TopRight, new Vector2(-6, -6), new Vector2(36, 36));
+            AddImage(tick, knob, Gold, raycast: false).type = Image.Type.Simple;
+            tick.gameObject.SetActive(false);
+            card.gameObject.SetActive(false);
             root.gameObject.SetActive(false);
 
-            var panelObject = NewRect("StaffPanel", canvas);
-            var panel = panelObject.gameObject.AddComponent<StaffPanel>();
+            var panelObject = NewRect("CastPanel", canvas);
+            var panel = panelObject.gameObject.AddComponent<CastPanel>();
             var so = new SerializedObject(panel);
             so.FindProperty("_openButton").objectReferenceValue = open;
-            so.FindProperty("_closeButton").objectReferenceValue = close;
+            so.FindProperty("_cancelButton").objectReferenceValue = cancel;
+            so.FindProperty("_doneButton").objectReferenceValue = done;
             so.FindProperty("_root").objectReferenceValue = root.gameObject;
+            so.FindProperty("_titleText").objectReferenceValue = title;
+            so.FindProperty("_countText").objectReferenceValue = count;
             so.FindProperty("_messageText").objectReferenceValue = message;
-            SetRefs(so.FindProperty("_slotButtons"), slotButtons);
-            SetRefs(so.FindProperty("_slotTexts"), slotTexts);
-            SetRefs(so.FindProperty("_slotInfoTexts"), slotInfoTexts);
-            SetRefs(so.FindProperty("_portraits"), portraits);
-            SetRefs(so.FindProperty("_removeButtons"), removeButtons);
-            so.FindProperty("_listRoot").objectReferenceValue = listRoot.gameObject;
-            so.FindProperty("_listTitle").objectReferenceValue = listTitle;
-            so.FindProperty("_listContent").objectReferenceValue = content;
-            so.FindProperty("_rowTemplate").objectReferenceValue = rowTemplate;
-            so.FindProperty("_listCloseButton").objectReferenceValue = listClose;
+            so.FindProperty("_content").objectReferenceValue = content;
+            so.FindProperty("_cardTemplate").objectReferenceValue = card;
             so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
         }
@@ -759,7 +711,7 @@ namespace BunDauPeo.EditorTools
         private static UpgradeTestPanel BuildUpgradePanel(RectTransform canvas, RectTransform column, Font font, Sprite sprite, Sprite knob)
         {
             // Ô thứ ba của hàng nút dưới màn lúc xây dựng.
-            var open = RowButton("UpgradeButton", column, sprite, font, "restaurant.upgrade", ButtonColor, 2);
+            var open = RowButton("UpgradeButton", column, sprite, font, "restaurant.upgrade", ButtonColor, 3);
 
             var (root, box) = PageFrame(canvas, "UpgradePanelRoot", "Box", PanelColor);
             var title = NewLabel("TitleText", box, font, "restaurant.upgrade_title", 52, TextAnchor.MiddleCenter, TextColor);
@@ -952,7 +904,7 @@ namespace BunDauPeo.EditorTools
             Place(controls, Center, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(520, 80));
             var rotate = LabelButton("PlaceRotateButton", controls, sprite, font, "furniture.rotate", ButtonColor, Center, new Vector2(-90, 40), new Vector2(160, 80));
             var store = LabelButton("PlaceStoreButton", controls, sprite, font, "furniture.store", GreyButton, Center, new Vector2(90, 40), new Vector2(160, 80));
-            var done = RowButton("PlaceDoneButton", buildRow, sprite, font, "furniture.done", AfkGreen, 3);
+            var done = RowButton("PlaceDoneButton", buildRow, sprite, font, "furniture.done", AfkGreen, 4);
             foreach (var button in new[] { rotate, store })
             {
                 var text = button.GetComponentInChildren<Text>();
@@ -966,7 +918,7 @@ namespace BunDauPeo.EditorTools
             ghost.SetParent(world, false);
 
             // Nút Xây dựng ngoài Lobby (đầu cột phải): vào chế độ đặt không chọn món, ẩn người và khách.
-            var build = LabelButton("BuildButton", lobbyHud, knob, font, "furniture.build", ButtonColor, RightMiddle, ColumnPos(0), ColumnSize);
+            var build = LabelButton("BuildButton", lobbyHud, knob, font, "furniture.build", ButtonColor, TopRightAnchor, ColumnPos(0), ColumnSize);
             ((Image)build.targetGraphic).type = Image.Type.Simple;
             build.GetComponentInChildren<Text>().fontSize = 24;
 
@@ -988,6 +940,27 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_sprite").objectReferenceValue = sprite;
             so.ApplyModifiedPropertiesWithoutUndo();
             return controller;
+        }
+
+        // Nút Ẩn/Hiện HUD (spec 1e): góc dưới-trái, trên thanh dưới, cách mép ColumnGap. Nằm ngoài LobbyHud và các root bị ẩn; PlaceController bật/tắt cả HUD bằng cơ chế _hud của Xây dựng.
+        private static void BuildHudToggle(RectTransform canvas, PlaceController place, Sprite knob)
+        {
+            var rect = NewRect("HudToggleButton_PH_90x90", canvas);
+            Place(rect, new Vector2(0, 0), new Vector2(0, 0), new Vector2(ColumnGap, HubNav.BarHeight + ColumnGap), new Vector2(90, 90));
+            var image = AddImage(rect, knob, new Color(0.18f, 0.20f, 0.27f, 0.85f), raycast: true);
+            image.type = Image.Type.Simple;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            // Con mắt tạm: tròng trắng và đồng tử tối.
+            var white = NewRect("EyeWhite_PH_56x56", rect);
+            Place(white, Center, Center, Vector2.zero, new Vector2(56, 56));
+            AddImage(white, knob, Color.white, raycast: false).type = Image.Type.Simple;
+            var iris = NewRect("EyeIris_PH_26x26", rect);
+            Place(iris, Center, Center, Vector2.zero, new Vector2(26, 26));
+            AddImage(iris, knob, DarkText, raycast: false).type = Image.Type.Simple;
+            var so = new SerializedObject(place);
+            so.FindProperty("_hudToggle").objectReferenceValue = button;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // Lúc xây dựng cả HUD mờ đi: mỗi gốc HUD có một CanvasGroup (không bật/tắt object nên view bên trong vẫn chạy).

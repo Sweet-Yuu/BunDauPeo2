@@ -28,7 +28,6 @@ namespace BunDauPeo.UI
         [SerializeField] private StaminaCapConfirm _confirm;
         // Đích của "Đi tới".
         [SerializeField] private HubNav _hub;
-        [SerializeField] private StaffPanel _staffPanel;
         [SerializeField] private UpgradeTestPanel _upgradePanel;
         [SerializeField] private AfkPopup _afkPopup;
         [SerializeField] private ProfilePopup _profilePopup;
@@ -92,7 +91,7 @@ namespace BunDauPeo.UI
         {
             var ok = _root != null && _openButton != null && _closeButton != null && _tabButtons is { Length: 2 } && _tabBadges is { Length: 2 }
                      && _tabBadgeTexts is { Length: 2 } && _content != null && _rowTemplate != null && _remainingText != null
-                     && _completedText != null && _claimAllButton != null && _confirm != null && _hub != null && _staffPanel != null
+                     && _completedText != null && _claimAllButton != null && _confirm != null && _hub != null
                      && _upgradePanel != null && _afkPopup != null && _profilePopup != null;
             if (!ok) Debug.LogError($"{nameof(MissionsPage)}: a serialized reference is not assigned.", this);
             return ok;
@@ -204,7 +203,6 @@ namespace BunDauPeo.UI
                     // Không còn Coin chờ thì chỉ về Lobby.
                     if (_restaurant != null && _restaurant.Afk.PreviewCollect() > 0) _afkPopup.Show(_restaurant.Afk.AccumulatedSeconds);
                     break;
-                case HubGoto.Staff: _hub.Select(HubTab.Restaurant); _staffPanel.Open(); break;
                 case HubGoto.Upgrade: _hub.Select(HubTab.Restaurant); _upgradePanel.Open(); break;
                 case HubGoto.Profile: _hub.Select(HubTab.Restaurant); _profilePopup.Open(); break;
             }

@@ -340,10 +340,9 @@ namespace BunDauPeo.Tests
                 popup.Close();
             });
 
-        // Review Focus 2: Huỷ (cũng là Close() của IHubPage) trả đội và vai ở quán về như lúc mở popup. AddToTeam gỡ người khỏi quán,
-        // nên phải trả cả hai danh sách; chỉ trả đội thì người đó mất chỗ ở quán.
+        // Review Focus 2: Huỷ (cũng là Close() của IHubPage) trả đội về như lúc mở popup; cast ở quán không bị đụng.
         [Test]
-        public void TeamSelect_Cancel_RestoresTeamAndStaffAsOpened() =>
+        public void TeamSelect_Cancel_RestoresTeamAndKeepsCast() =>
             WithStageSelect(scene =>
             {
                 var heroes = Enumerable.Range(0, 4).Select(i => CombatTestData.Hero($"h{i:00}")).ToArray();
@@ -351,24 +350,24 @@ namespace BunDauPeo.Tests
                 var rig = new CombatRig(new[] { stage }, heroes);
                 rig.Roster.RemoveFromTeam("h02");
                 rig.Roster.RemoveFromTeam("h03");
-                Assert.IsTrue(rig.Roster.AssignStaff("h02", StaffRole.Cook));
+                Assert.IsTrue(rig.Roster.AddToCast("h02"));
                 var teamBefore = rig.Roster.GetBattleTeam().Select(c => c.Id).ToArray();
-                var staffBefore = rig.Roster.GetStaff().Select(c => c.Id).ToArray();
+                var staffBefore = rig.Roster.GetCast(int.MaxValue).Select(c => c.Id).ToArray();
                 var persistsBefore = rig.PersistCalls;
                 var popup = RestaurantSceneTests.All<TeamSelectPopup>(scene).Single();
                 popup.Open(rig.Service, rig.Roster, stage);
 
-                // Giữa chừng: bỏ h00, thêm h03 và thêm h02 (nhân viên quán) vào đội.
+                // Giữa chừng: bỏ h00, thêm h03 và thêm h02 (người ở quán) vào đội.
                 Assert.IsTrue(rig.Roster.RemoveFromTeam("h00"));
                 Assert.IsTrue(rig.Roster.AddToTeam("h03"));
                 Assert.IsTrue(rig.Roster.AddToTeam("h02"));
-                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff().Select(c => c.Id).ToArray(), "h02 stays at the restaurant while in the team");
+                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetCast(int.MaxValue).Select(c => c.Id).ToArray(), "h02 stays at the restaurant while in the team");
 
                 popup.Cancel();
 
                 Assert.IsFalse(popup.IsOpen);
                 CollectionAssert.AreEqual(teamBefore, rig.Roster.GetBattleTeam().Select(c => c.Id).ToArray(), "team after Cancel");
-                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff().Select(c => c.Id).ToArray(), "staff unchanged after Cancel");
+                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetCast(int.MaxValue).Select(c => c.Id).ToArray(), "staff unchanged after Cancel");
                 // Autosave của quán có thể đã ghi đội chọn dở xuống đĩa lúc popup mở: Huỷ lưu lại đội đã trả về (một lần).
                 Assert.AreEqual(persistsBefore + 1, rig.PersistCalls, "Cancel saves the restored team once, never the half-made one");
             });

@@ -4,11 +4,13 @@ using BunDauPeo.Rules;
 
 namespace BunDauPeo.Core
 {
+    // Chỉ để JsonUtility đọc save cũ; Roster di trú sang RestaurantCast rồi để rỗng. Xoá sau khi user xác nhận không còn save cũ.
+    [Obsolete("Khái niệm nhân viên đã bỏ; dùng PlayerSave.RestaurantCast.")]
     [Serializable]
     public struct StaffAssignment
     {
         public string CharacterId;
-        public StaffRole Role;
+        public StationRole Role;
     }
 
     // JsonUtility không đọc được Dictionary nên mọi tập hợp là List; field mới phải có giá trị khởi tạo để save cũ vẫn đọc được.
@@ -19,7 +21,13 @@ namespace BunDauPeo.Core
         public List<CurrencyAmount> Balances = new();
         public List<string> OwnedCharacterIds = new();
         public List<string> BattleTeam = new();
+#pragma warning disable CS0618
+        // Obsolete: chỉ đọc save cũ, Roster di trú sang RestaurantCast ngay khi dựng.
         public List<StaffAssignment> Staff = new();
+#pragma warning restore CS0618
+        // Nhân vật trong quán (người chơi chọn ở popup Xếp nhân vật). Customized = false thì tự lấy theo thứ tự nhận. Reset ghi đè về mặc định.
+        public List<string> RestaurantCast = new();
+        public bool RestaurantCastCustomized = false;
         public List<FragmentCount> Fragments = new();
         public List<PityEntry> GachaPity = new();
         public List<GachaHistoryEntry> GachaHistory = new();

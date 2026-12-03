@@ -40,11 +40,13 @@ namespace BunDauPeo.Tests
             var catalog = TestData.Catalog(workers.ToArray());
             var roster = new Roster(save, catalog);
             foreach (var worker in workers) roster.Add(worker.Id);
+            // Chưa tuỳ chỉnh thì cast tự lấy mọi người sở hữu: "không ai" phải đặt rõ.
+            if (!staffed && !save.RestaurantCastCustomized) roster.SetCast(new string[0]);
             if (staffed)
             {
-                roster.AssignStaff("cook0", StaffRole.Cook);
-                roster.AssignStaff("serve0", StaffRole.Server);
-                roster.AssignStaff("cashier0", StaffRole.Cashier);
+                roster.AddToCast("cook0");
+                roster.AddToCast("serve0");
+                roster.AddToCast("cashier0");
             }
 
             var fixture = new Fixture { Save = save, Wallet = new Wallet(save), Roster = roster, Clock = new FakeClock() };
@@ -71,7 +73,7 @@ namespace BunDauPeo.Tests
         // Sự cố sinh đúng lúc 66 giây (bếp rảnh: khách ở t = 60 nấu xong lúc 65, khách kế đến lúc 67,5); chọn Cook vì RNG luôn trả 0.
         private static Fixture MakeWithIncidentAt66(Func<bool> persist = null)
         {
-            var config = RestaurantTestData.Config(null, RestaurantTestData.Incident(StaffRole.Cook));
+            var config = RestaurantTestData.Config(null, RestaurantTestData.Incident(StationRole.Cook));
             TestData.Edit(config, so =>
             {
                 so.FindProperty("_incidentSpawnMin").floatValue = 66f;
@@ -190,7 +192,7 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(f.Service.Incidents.Active.HasValue, "chưa tới 66 giây");
             Run(f.Service, 5f);
 
-            Assert.AreEqual(StaffRole.Cook, f.Service.Incidents.Active.Value.Role);
+            Assert.AreEqual(StationRole.Cook, f.Service.Incidents.Active.Value.Role);
             var customers = f.Service.Simulation.Customers;
             Assert.IsTrue(customers.Any(c => c.State == CustomerState.WaitingForCook), "khách đến sau 66 giây không được nấu");
             Assert.IsFalse(customers.Any(c => c.State == CustomerState.Cooking));
@@ -261,68 +263,45 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2, changes);
         }
 
-        // Save cũ có tới 9 nhân viên (ô nâng cấp 3 mỗi vai): nạp xong chỉ còn MaxStaff người đầu, nhân vật không mất, và lưu lại.
+        // Save cũ có tới 9 nhân viên (ô nâng cấp 3 mỗi vai): di trú giữ đủ 9 id trong cast, quán chỉ hiện MaxCast người đầu, nhân vật không mất.
         [Test]
-        public void OldSave_WithNineStaff_IsTrimmedToMaxStaff_AndPersisted()
+        public void OldSave_WithNineStaff_KeepsAllIds_ShowsMaxCast()
         {
             var ids = new[] { "cook0", "serve0", "cashier0", "extra0", "extra1", "extra2", "extra3", "extra4", "extra5" };
             var f = Make(staffed: false, extraCharacters: 6, seed: save =>
             {
-                foreach (var id in ids) save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+#pragma warning disable CS0618
+                foreach (var id in ids) save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StationRole.Cook });
+#pragma warning restore CS0618
             });
 
-            Assert.AreEqual(5, f.Save.Staff.Count);
-            CollectionAssert.AreEqual(ids.Take(5).ToArray(), f.Save.Staff.Select(s => s.CharacterId).ToArray());
+            CollectionAssert.AreEqual(ids, f.Save.RestaurantCast);
+            Assert.AreEqual(0, f.Save.Staff.Count);
             Assert.AreEqual(9, f.Roster.GetOwned().Count, "không mất nhân vật nào");
-            Assert.AreEqual(5, f.Service.Staffing.Count);
-            Assert.Greater(f.Persists, 0, "đã lưu lại");
+            Assert.AreEqual(5, f.Roster.CastCount(f.Service.Config.MaxCast));
+            CollectionAssert.AreEqual(ids.Take(5).ToArray(), f.Roster.GetCast(f.Service.Config.MaxCast).Select(c => c.Id).ToArray());
         }
 
-        // Id lạ (server có nhân vật mới hơn client) không phải nhân viên: không tính vào Count, không chiếm ô, không bị gỡ khỏi save.
+        // Id lạ (server có nhân vật mới hơn client) không tính vào cast và không bị gỡ khỏi save.
         [Test]
-        public void StaffWithUnknownIds_AreNotCounted_NorTrimmed()
+        public void CastWithUnknownIds_AreNotCounted_NorRemoved()
         {
             var ids = new[] { "cook0", "serve0", "cashier0", "x3", "x4", "x5", "x6", "x7", "x8" };
+            LogAssert.Expect(LogType.Warning, new Regex("x3"));
+            LogAssert.Expect(LogType.Warning, new Regex("x4"));
+            LogAssert.Expect(LogType.Warning, new Regex("x5"));
+            LogAssert.Expect(LogType.Warning, new Regex("x6"));
+            LogAssert.Expect(LogType.Warning, new Regex("x7"));
+            LogAssert.Expect(LogType.Warning, new Regex("x8"));
             var f = Make(staffed: false, seed: save =>
             {
-                foreach (var id in ids) save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+                save.RestaurantCast.AddRange(ids);
+                save.RestaurantCastCustomized = true;
             });
 
-            Assert.AreEqual(3, f.Service.Staffing.Count, "chỉ ba người có trong catalog");
-            Assert.AreEqual(9, f.Save.Staff.Count, "id lạ giữ nguyên trong save");
-            Assert.AreEqual(0, f.Persists, "không có gì bị cắt nên không lưu");
-        }
-
-        [Test]
-        public void TrimStaff_KeepsUnknownIds_DropsOnlyRealStaffBeyondMax()
-        {
-            var f = Make(staffed: false, extraCharacters: 3, seed: save =>
-            {
-                foreach (var id in new[] { "ghost1", "cook0", "serve0", "ghost2", "cashier0", "extra0", "extra1", "extra2" })
-                    save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
-            });
-
-            CollectionAssert.AreEqual(new[] { "ghost1", "cook0", "serve0", "ghost2", "cashier0", "extra0", "extra1" },
-                f.Save.Staff.Select(s => s.CharacterId).ToArray(), "đủ 5 người thật (đầu danh sách); extra2 bị gỡ, id lạ ở nguyên chỗ");
-            Assert.AreEqual(5, f.Service.Staffing.Count);
-        }
-
-        // L-003: lưu lỗi (trả false hoặc ném) lúc cắt nhân viên không được làm constructor ném; bộ nhớ vẫn cắt, lần lưu sau sẽ mang theo.
-        [TestCase(false)]
-        [TestCase(true)]
-        public void TrimStaff_PersistFails_DoesNotThrow_StillTrimsInMemory(bool throws)
-        {
-            if (throws) LogAssert.Expect(LogType.Warning, new Regex("save after trimming staff failed"));
-            else LogAssert.Expect(LogType.Warning, new Regex("save after trimming staff did not complete"));
-            Func<bool> persist = throws ? () => throw new InvalidOperationException("disk full") : () => false;
-
-            var f = Make(staffed: false, extraCharacters: 6, persist: persist, seed: save =>
-            {
-                foreach (var id in new[] { "cook0", "serve0", "cashier0", "extra0", "extra1", "extra2", "extra3", "extra4", "extra5" })
-                    save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
-            });
-
-            Assert.AreEqual(5, f.Save.Staff.Count);
+            Assert.AreEqual(3, f.Roster.CastCount(f.Service.Config.MaxCast), "chỉ ba người có trong catalog");
+            Assert.AreEqual(9, f.Save.RestaurantCast.Count, "id lạ giữ nguyên trong save");
+            Assert.AreEqual(0, f.Persists, "không có gì đổi nên không lưu");
         }
 
         [Test]
@@ -350,7 +329,7 @@ namespace BunDauPeo.Tests
         public void NoStaff_RestaurantStillServesAtBaseSpeed()
         {
             var f = Make(staffed: false);
-            Assert.AreEqual(0, f.Service.Staffing.Count);
+            Assert.AreEqual(0, f.Roster.CastCount(f.Service.Config.MaxCast));
 
             Run(f.Service, 60f);
 
@@ -361,7 +340,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void IncidentWithStaff_ResolvesItselfAndCountsAsOnTime()
         {
-            var config = RestaurantTestData.Config(null, RestaurantTestData.Incident(StaffRole.Cook));
+            var config = RestaurantTestData.Config(null, RestaurantTestData.Incident(StationRole.Cook));
             TestData.Edit(config, so =>
             {
                 so.FindProperty("_incidentSpawnMin").floatValue = 66f;
@@ -372,7 +351,7 @@ namespace BunDauPeo.Tests
 
             Run(f.Service, 66.5f);
             Assert.IsTrue(f.Service.Incidents.Active.HasValue, "vừa sinh");
-            Assert.AreEqual(3, f.Service.Staffing.Count);
+            Assert.AreEqual(3, f.Roster.CastCount(f.Service.Config.MaxCast));
 
             // Ba người: 6 ÷ 3 = 2 giây.
             Run(f.Service, 2.5f);
@@ -387,12 +366,12 @@ namespace BunDauPeo.Tests
             var f = Make(staffed: false);
             var raised = 0;
             f.Service.ProfileChanged += () => raised++;
-            Assert.IsNull(f.Service.Profile.Workers(StaffRole.Cook)[0].CharacterId, "trạm trống: người tốc độ gốc");
+            Assert.IsNull(f.Service.Profile.Workers(StationRole.Cook)[0].CharacterId, "trạm trống: người tốc độ gốc");
 
-            f.Roster.AssignStaff("cook0", StaffRole.Cook);
+            f.Roster.AddToCast("cook0");
 
             Assert.AreEqual(1, raised);
-            Assert.AreEqual("cook0", f.Service.Profile.Workers(StaffRole.Cook)[0].CharacterId);
+            Assert.AreEqual("cook0", f.Service.Profile.Workers(StationRole.Cook)[0].CharacterId);
             // Mô phỏng cũng nhận hồ sơ mới, không chỉ service: một người phụ cả ba trạm.
             Assert.AreEqual("cook0", f.Service.Simulation.Workers[0].CharacterId);
         }
@@ -498,9 +477,9 @@ namespace BunDauPeo.Tests
             var empty = f.Service.Estimate.CoinsPerSecond;
             Assert.Greater(empty, 0);
 
-            f.Roster.AssignStaff("cook0", StaffRole.Cook);
-            f.Roster.AssignStaff("serve0", StaffRole.Server);
-            f.Roster.AssignStaff("cashier0", StaffRole.Cashier);
+            f.Roster.AddToCast("cook0");
+            f.Roster.AddToCast("serve0");
+            f.Roster.AddToCast("cashier0");
 
             Assert.GreaterOrEqual(f.Service.Estimate.CoinsPerSecond, empty);
         }

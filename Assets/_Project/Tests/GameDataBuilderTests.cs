@@ -227,14 +227,14 @@ namespace BunDauPeo.Tests
             CollectionAssert.AreEqual(new[]
             {
                 "daily_win_5", "daily_pull_1", "daily_level_1", "daily_login_am", "daily_login_pm",
-                "new_link", "new_name", "new_staff", "new_first_win", "new_first_pull", "new_upgrade", "new_afk", "new_star_up", "new_win_10",
+                "new_link", "new_name", "new_first_win", "new_first_pull", "new_upgrade", "new_afk", "new_star_up", "new_win_10",
             }, data.Missions.ConvertAll(m => m.Id));
             Assert.IsTrue(data.Missions.Find(m => m.Id == "daily_level_1").Locked);
             Assert.AreEqual(1, data.Missions.Find(m => m.Id == "new_link").Tab);
             Assert.AreEqual(5, data.Missions.FindIndex(m => m.Id == "new_link"), "new_link opens the newbie tab");
             var pm = data.Missions.Find(m => m.Id == "daily_login_pm");
             Assert.AreEqual((12, 24, 100), (pm.WindowStartHour, pm.WindowEndHour, pm.RewardStamina));
-            Assert.AreEqual(750, data.Missions.FindAll(m => m.Tab == 1).ConvertAll(m => m.RewardGem).Sum(), "newbie total is 750 Gem");
+            Assert.AreEqual(700, data.Missions.FindAll(m => m.Tab == 1).ConvertAll(m => m.RewardGem).Sum(), "newbie total is 700 Gem (no new_staff)");
             Assert.AreEqual(40, data.Missions.FindAll(m => m.Tab == 0).ConvertAll(m => m.RewardGem).Sum(), "daily Gem per day");
             Assert.IsEmpty(GameDataBuilder.Validate(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, catalog));
         }

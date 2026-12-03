@@ -165,18 +165,18 @@ namespace BunDauPeo.Tests
         public void Validate_IncidentTimes_Reported(string field, double value, string expected) =>
             AssertReports(Edited(so => SetNumber(so, field, value)).Validate(), expected);
 
-        // Tự xử lý sự cố phải nhanh hơn ngưỡng "kịp" (8 giây) thì mới tính là kịp; MaxStaff phải dương.
+        // Tự xử lý sự cố phải nhanh hơn ngưỡng "kịp" (8 giây) thì mới tính là kịp; MaxCast phải dương.
         [TestCase("_incidentAutoSeconds", 8, "IncidentAutoSeconds")]
         [TestCase("_incidentAutoSeconds", 0, "IncidentAutoSeconds")]
-        [TestCase("_maxStaff", 0, "MaxStaff")]
-        public void Validate_StaffAutoRules_Reported(string field, double value, string expected) =>
+        [TestCase("_maxCast", 0, "MaxCast")]
+        public void Validate_CastAutoRules_Reported(string field, double value, string expected) =>
             AssertReports(Edited(so => SetNumber(so, field, value)).Validate(), expected);
 
         [Test]
-        public void Defaults_StaffAutoRules_AreValid()
+        public void Defaults_CastAutoRules_AreValid()
         {
             var config = RestaurantTestData.Config();
-            Assert.AreEqual(5, config.MaxStaff);
+            Assert.AreEqual(5, config.MaxCast);
             Assert.Less(config.IncidentAutoSeconds, config.IncidentFastSeconds);
             CollectionAssert.IsEmpty(config.Validate());
         }

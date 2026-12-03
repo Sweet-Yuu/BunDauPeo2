@@ -18,7 +18,7 @@ namespace BunDauPeo.Restaurant
     {
         public static IncomeEstimate Estimate(RestaurantConfig config, RestaurantProfile profile)
         {
-            var roles = new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier };
+            var roles = new[] { StationRole.Cook, StationRole.Server, StationRole.Cashier };
             // Trạm trống đã có "người" tốc độ gốc trong profile.Workers, nên không còn nhánh dừng.
             var totalPrice = 0.0;
             var totalCook = 0.0;

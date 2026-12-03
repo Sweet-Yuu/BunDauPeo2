@@ -20,7 +20,7 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private int _baseServeSlots = 1;
         [SerializeField] private int _baseCashierSlots = 1;
         // Tối đa nhân viên trong quán (user 2026-12-03); vai tự xếp, không còn chọn.
-        [SerializeField] private int _maxStaff = 5;
+        [UnityEngine.Serialization.FormerlySerializedAs("_maxStaff")] [SerializeField] private int _maxCast = 5;
         // Trung bình; khoảng cách thực tế = giá trị × ngẫu nhiên đều từ 0,5 đến 1,5.
         [SerializeField] private float _baseArrivalInterval = 15f;
         // Hàng chờ bàn tối đa; khách đến khi hàng đầy thì không vào và tính là bỏ về.
@@ -99,7 +99,7 @@ namespace BunDauPeo.Restaurant
         public int BaseCookSlots => _baseCookSlots;
         public int BaseServeSlots => _baseServeSlots;
         public int BaseCashierSlots => _baseCashierSlots;
-        public int MaxStaff => _maxStaff;
+        public int MaxCast => _maxCast;
         public float BaseArrivalInterval => _baseArrivalInterval;
         public int MaxWaitingLine => _maxWaitingLine;
         public float ServeSeconds => _serveSeconds;
@@ -152,7 +152,7 @@ namespace BunDauPeo.Restaurant
             Positive(errors, "BaseCookSlots", _baseCookSlots);
             Positive(errors, "BaseServeSlots", _baseServeSlots);
             Positive(errors, "BaseCashierSlots", _baseCashierSlots);
-            Positive(errors, "MaxStaff", _maxStaff);
+            Positive(errors, "MaxCast", _maxCast);
             Positive(errors, "BaseArrivalInterval", _baseArrivalInterval);
             Positive(errors, "ServeSeconds", _serveSeconds);
             Positive(errors, "EatSeconds", _eatSeconds);

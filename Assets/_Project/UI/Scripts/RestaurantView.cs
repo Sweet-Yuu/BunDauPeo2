@@ -25,7 +25,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _incidentButton;
         [SerializeField] private Text _incidentLabel;
         [SerializeField] private Text _incidentHint;
-        // Chỗ tạm: dấu và hiệu ứng khi nhân viên tự xử lý sự cố (có thể để trống).
+        // Chỗ tạm: dấu và hiệu ứng khi nhân vật trong quán tự xử lý sự cố (có thể để trống).
         [SerializeField] private GameObject _autoMark;
         [SerializeField] private ParticleSystem _autoEffect;
         // Hiện khi vừa vắng đủ lâu; view là nơi duy nhất lấy số giây vắng (TakePendingAbsence) vì chỉ nó biết màn quán đang mở.
@@ -37,7 +37,7 @@ namespace BunDauPeo.UI
             public SpriteRenderer Body;
             public Transform Figure;
             public SortingGroup Group;
-            // Bóng trạng thái chỉ có ở khách (null ở nhân viên).
+            // Bóng trạng thái chỉ có ở khách (null ở nhân vật trong quán).
             public GameObject Bubble, FoodDots, PayCoin;
             public CustomerBubbleKind Kind = CustomerBubbleKind.None;
             public TextMesh Label;
@@ -45,7 +45,7 @@ namespace BunDauPeo.UI
             public Vector3 Target;
             public float Elapsed;
             public bool Seen;
-            // Nhân viên không có trạm: giây còn lại trước khi đi tiếp tới ô khác.
+            // Không có trạm: giây còn lại trước khi đi tiếp tới ô khác.
             public float WanderWait;
         }
 
@@ -61,8 +61,8 @@ namespace BunDauPeo.UI
         private readonly List<int> _staleCustomers = new();
         private readonly List<string> _staleWorkers = new();
         private readonly int[] _perRole = new int[3];
-        // Id nhân viên, dựng lại khi đội đổi (Update không được cấp phát).
-        private readonly List<string> _staffIds = new();
+        // Id nhân vật trong quán, dựng lại khi cast đổi (Update không được cấp phát).
+        private readonly List<string> _castIds = new();
         private readonly System.Random _wanderRandom = new();
 
         private RestaurantService _service;
@@ -87,9 +87,9 @@ namespace BunDauPeo.UI
             }
 
             _service.SetPresent(true);
-            _service.ProfileChanged += RefreshStaff;
+            _service.ProfileChanged += RefreshCast;
             _service.Incidents.AutoResolved += OnAutoResolved;
-            RefreshStaff();
+            RefreshCast();
             _incidentButton.onClick.AddListener(OnIncidentClicked);
             _incidentButton.gameObject.SetActive(false);
             _settle = true;
@@ -99,7 +99,7 @@ namespace BunDauPeo.UI
         {
             if (_service == null) return;
             _service.SetPresent(false);
-            _service.ProfileChanged -= RefreshStaff;
+            _service.ProfileChanged -= RefreshCast;
             _service.Incidents.AutoResolved -= OnAutoResolved;
             _incidentButton.onClick.RemoveListener(OnIncidentClicked);
             _incidentButton.gameObject.SetActive(false);
@@ -159,8 +159,8 @@ namespace BunDauPeo.UI
         private void OnIncidentClicked() => _service.Incidents.Resolve();
 
         private IncidentDefinition _shownDefinition;
-        private StaffRole _shownRole;
-        private int _shownStaff = -1;
+        private StationRole _shownRole;
+        private int _shownCast = -1;
 
         private Vector3 _lastIncidentStation;
 
@@ -183,8 +183,8 @@ namespace BunDauPeo.UI
             var spots = _furniture.Spots;
             var station = incident.Role switch
             {
-                StaffRole.Cook => spots.Cook(0),
-                StaffRole.Server => spots.Server(0),
+                StationRole.Cook => spots.Cook(0),
+                StationRole.Server => spots.Server(0),
                 _ => spots.Cashier(0),
             };
             // "!" nằm ở tầng Canvas, neo vào trạm bằng toạ độ màn hình của camera quán.
@@ -192,15 +192,15 @@ namespace BunDauPeo.UI
             _incidentButton.transform.position = new Vector3(screen.x, screen.y, 0f);
             // Chữ chỉ dựng lại khi sự cố hoặc số nhân viên đổi (chuỗi mới mỗi khung là GC).
             _lastIncidentStation = new Vector3(station.x, station.y, 0f);
-            var staff = _service.Staffing.Count;
-            if (_autoMark != null) _autoMark.SetActive(staff > 0);
-            if (!ReferenceEquals(incident.Definition, _shownDefinition) || incident.Role != _shownRole || staff != _shownStaff)
+            var cast = _roster.CastCount(_service.Config.MaxCast);
+            if (_autoMark != null) _autoMark.SetActive(cast > 0);
+            if (!ReferenceEquals(incident.Definition, _shownDefinition) || incident.Role != _shownRole || cast != _shownCast)
             {
                 _shownDefinition = incident.Definition;
                 _shownRole = incident.Role;
-                _shownStaff = staff;
+                _shownCast = cast;
                 _incidentLabel.text = RestaurantViewText.IncidentLabel(incident);
-                _incidentHint.text = RestaurantViewText.IncidentHint(staff);
+                _incidentHint.text = RestaurantViewText.IncidentHint(cast);
             }
         }
 
@@ -235,11 +235,11 @@ namespace BunDauPeo.UI
             }
         }
 
-        private void RefreshStaff()
+        private void RefreshCast()
         {
-            _staffIds.Clear();
-            var staff = _roster.GetStaff();
-            for (var i = 0; i < staff.Count; i++) _staffIds.Add(staff[i].Id);
+            _castIds.Clear();
+            var cast = _roster.GetCast(_service.Config.MaxCast);
+            for (var i = 0; i < cast.Count; i++) _castIds.Add(cast[i].Id);
         }
 
         private void SyncWorkers(RestaurantSimulation simulation, float dt)
@@ -268,11 +268,11 @@ namespace BunDauPeo.UI
                 Retarget(actor, target);
             }
 
-            // Nhân viên không có trạm đi loanh quanh các ô sàn trống.
+            // Nhân vật không có trạm đi loanh quanh các ô sàn trống.
             var spots = _furniture.Spots;
-            for (var i = 0; i < _staffIds.Count; i++)
+            for (var i = 0; i < _castIds.Count; i++)
             {
-                var id = _staffIds[i];
+                var id = _castIds[i];
                 if (!_workers.TryGetValue(id, out var actor))
                 {
                     actor = Create(_workerTemplate);
@@ -312,9 +312,9 @@ namespace BunDauPeo.UI
         {
             switch (worker.Role)
             {
-                case StaffRole.Cook:
+                case StationRole.Cook:
                     return _furniture.Spots.Cook(index);
-                case StaffRole.Cashier:
+                case StationRole.Cashier:
                     return _furniture.Spots.Cashier(index);
                 default:
                     // Đang bưng thì đứng cạnh bàn của khách.
@@ -451,10 +451,10 @@ namespace BunDauPeo.UI
             _ => new Color(0.95f, 0.85f, 0.45f),
         };
 
-        private static Color RoleColor(StaffRole role) => role switch
+        private static Color RoleColor(StationRole role) => role switch
         {
-            StaffRole.Cook => new Color(0.95f, 0.60f, 0.20f),
-            StaffRole.Server => new Color(0.30f, 0.60f, 0.95f),
+            StationRole.Cook => new Color(0.95f, 0.60f, 0.20f),
+            StationRole.Server => new Color(0.30f, 0.60f, 0.95f),
             _ => new Color(0.65f, 0.40f, 0.85f),
         };
     }

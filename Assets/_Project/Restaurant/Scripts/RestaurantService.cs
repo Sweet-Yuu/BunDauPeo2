@@ -37,16 +37,13 @@ namespace BunDauPeo.Restaurant
 
             Simulation = new RestaurantSimulation(config, random);
             Quality = new RestaurantQuality(save, config, clock ?? throw new ArgumentNullException(nameof(clock)), () => Furniture?.DecorPoints ?? 0.0);
-            Incidents = new IncidentDirector(config, random, Simulation, Quality, () => Staffing.Count);
+            Incidents = new IncidentDirector(config, random, Simulation, Quality, () => roster.CastCount(config.MaxCast));
             Weather = new WeatherService(config, save, clock, random, persist);
             Afk = new AfkService(save, wallet, config, clock, Quality, () => Estimate.CoinsPerSecond, levelConfig, persist);
-            Staffing = new StaffingService(roster, config);
             // Catalog thiếu là lỗi cấu hình (đã báo ở trên): không có dịch vụ nâng cấp, view phải kiểm null.
             if (config.Upgrades != null) Upgrades = new UpgradeService(save, wallet, config.Upgrades, persist);
             // Như Upgrades: catalog thiếu thì không có dịch vụ nội thất và điểm trang trí = 0.
             if (config.Furniture != null) Furniture = new FurnitureService(save, wallet, config, () => Profile.Tables, persist);
-            // Save cũ có thể có hơn MaxStaff nhân viên (ô nâng cấp tới 3 mỗi vai): giữ người đầu, lưu lại qua đường persist.
-            if (IsRunning && roster.TrimStaff(config.MaxStaff) > 0) TryPersist();
             RebuildProfile();
 
             Simulation.CustomerPaid += OnCustomerPaid;
@@ -65,7 +62,6 @@ namespace BunDauPeo.Restaurant
         public RestaurantConfig Config => _config;
         public bool IsRunning { get; }
         public RestaurantSimulation Simulation { get; }
-        public StaffingService Staffing { get; }
         public UpgradeService Upgrades { get; }
         public FurnitureService Furniture { get; }
         public RestaurantQuality Quality { get; }

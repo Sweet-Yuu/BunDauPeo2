@@ -207,7 +207,7 @@ namespace BunDauPeo.Tests
 
                 var total = Box(scene, "TotalPanel");
                 Assert.AreEqual(new Vector2(1300, 640), total.size);
-                var grid = All<GridLayoutGroup>(scene).Single();
+                var grid = All<GridLayoutGroup>(scene).Single(g => g.GetComponentsInParent<Transform>(true).All(t => t.name != "CastPanelRoot"));
                 var gridRect = RestaurantSceneTests.InReferenceCanvas((RectTransform)grid.transform);
                 Assert.IsTrue(total.Contains(gridRect.min) && total.Contains(gridRect.max - Vector2.one), "Grid leaves TotalPanel");
                 Assert.AreEqual(new Vector2(200, 220), grid.cellSize);

@@ -80,7 +80,7 @@ namespace BunDauPeo.Tests
 
             f.Director.Update(60f);
 
-            Assert.AreEqual(StaffRole.Server, f.Director.Active.Value.Role);
+            Assert.AreEqual(StationRole.Server, f.Director.Active.Value.Role);
         }
 
         [Test]
@@ -367,10 +367,10 @@ namespace BunDauPeo.Tests
         public void Pick_IsWeighted()
         {
             var config = RestaurantTestData.Config(null,
-                RestaurantTestData.Incident(StaffRole.Cook, 1), RestaurantTestData.Incident(StaffRole.Server, 3), RestaurantTestData.Incident(StaffRole.Cashier, 1));
+                RestaurantTestData.Incident(StationRole.Cook, 1), RestaurantTestData.Incident(StationRole.Server, 3), RestaurantTestData.Incident(StationRole.Cashier, 1));
             foreach (var (u, expected) in new[]
                      {
-                         (0.1, StaffRole.Cook), (0.3, StaffRole.Server), (0.79, StaffRole.Server), (0.8, StaffRole.Cashier),
+                         (0.1, StationRole.Cook), (0.3, StationRole.Server), (0.79, StationRole.Server), (0.8, StationRole.Cashier),
                      })
             {
                 var f = Make(new ScriptedRandom(0.0, 0.0, u), config);

@@ -104,12 +104,13 @@ namespace BunDauPeo.Tests
         [Test]
         public void ResetToDefaults_ClearsEveryFieldOfTheSave()
         {
-            // Dữ liệu mà NewGameConfig không cấp (Gem, Id lạ, nhân viên) cũng phải biến mất: reset ghi đè cả PlayerSave chứ không xoá từng field.
+            // Dữ liệu mà NewGameConfig không cấp (Gem, Id lạ, cast) cũng phải biến mất: reset ghi đè cả PlayerSave chứ không xoá từng field.
             var session = new GameSession(_service, _catalog, _config);
             session.Save.Balances.Add(new CurrencyAmount(CurrencyType.Gem, 99));
             session.Save.OwnedCharacterIds.Add("ghost");
             session.Save.BattleTeam.Add("ghost");
-            session.Save.Staff.Add(new StaffAssignment { CharacterId = "ghost", Role = StaffRole.Cook });
+            session.Save.RestaurantCast.Add("ghost");
+            session.Save.RestaurantCastCustomized = true;
             session.Save.Fragments.Add(new FragmentCount { CharacterId = "a", Count = 3 });
             session.Save.GachaPity.Add(new PityEntry { BannerId = "b", Pulls = 7 });
             session.Save.GachaHistory.Add(new GachaHistoryEntry { BannerId = "b", Count = 1, CharacterIds = new[] { "a" } });
@@ -122,7 +123,8 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Gem));
             Assert.IsFalse(session.Roster.IsOwned("ghost"));
             Assert.AreEqual(0, session.Save.BattleTeam.Count);
-            Assert.AreEqual(0, session.Save.Staff.Count);
+            Assert.AreEqual(0, session.Save.RestaurantCast.Count);
+            Assert.IsFalse(session.Save.RestaurantCastCustomized);
             Assert.AreEqual(0, session.Save.Fragments.Count);
             Assert.AreEqual(0, session.Save.GachaPity.Count);
             Assert.AreEqual(0, session.Save.GachaHistory.Count);

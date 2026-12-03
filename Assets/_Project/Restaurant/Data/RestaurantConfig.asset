@@ -30,7 +30,7 @@ MonoBehaviour:
   _baseCookSlots: 1
   _baseServeSlots: 1
   _baseCashierSlots: 1
-  _maxStaff: 5
+  _maxCast: 5
   _baseArrivalInterval: 15
   _maxWaitingLine: 4
   _serveSeconds: 4

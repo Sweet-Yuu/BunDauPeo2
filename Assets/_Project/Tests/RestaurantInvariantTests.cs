@@ -33,7 +33,7 @@ namespace BunDauPeo.Tests
             for (var i = 0; i < characters.Length; i++)
             {
                 roster.Add(characters[i].Id);
-                roster.AssignStaff(characters[i].Id, (StaffRole)(i / perRole));
+                roster.AddToCast(characters[i].Id);
             }
 
             return RestaurantProfile.Build(config, save, roster);
@@ -91,7 +91,7 @@ namespace BunDauPeo.Tests
 
             var profile = Staffed(config, save, 2, 50);
             Assert.AreEqual(8, profile.Tables);
-            Assert.AreEqual(2, profile.Workers(StaffRole.Cook).Count);
+            Assert.AreEqual(2, profile.Workers(StationRole.Cook).Count);
             AssertRealIncomeWithinBounds(config, profile);
         }
 

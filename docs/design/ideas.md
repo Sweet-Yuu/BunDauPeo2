@@ -40,4 +40,4 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 - **Cấp và EXP người chơi** trên thanh trên (🎨, user đồng ý 2026-11-09): game không có cấp người chơi.
 - **Nhân vật lớn và bong bóng thoại ở Lobby** (🎨, 2026-11-09, suy ra từ việc user chọn Quán là nền Lobby): chỗ đó là quán.
 - **Nội thất có hiệu ứng sản xuất vật phẩm theo giờ** (🎨, 2026-11-22, từ ảnh `restaurant-furniture-effects.jpg`): game này dùng điểm trang trí cho Chất lượng quán, không có sản xuất vật phẩm. Bỏ để không trùng AFK.
-- **Xếp nhân vật đứng trong phòng theo tầng** (🎨, 2026-11-22, từ ảnh `restaurant-character-placement.jpg`): nhân viên đứng theo vai ở màn Nhân viên. Bỏ.
+- **Xếp nhân vật đứng trong phòng theo tầng** (🎨, 2026-11-22, từ ảnh `restaurant-character-placement.jpg`): nhân vật đứng theo vai ở màn Nhân viên cũ. Bỏ; thay bằng popup Xếp nhân vật (2026-12-04).

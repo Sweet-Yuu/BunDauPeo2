@@ -93,19 +93,17 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Prune_RemovesUnownedFromTeamStaffAvatar()
+        public void Prune_RemovesUnownedFromTeamCastAvatar()
         {
             var save = new PlayerSave { AvatarCharacterId = "x" };
             save.OwnedCharacterIds.AddRange(new[] { "a", "b" });
             save.BattleTeam.AddRange(new[] { "a", "x", "b" });
-            save.Staff.Add(new StaffAssignment { CharacterId = "x", Role = StaffRole.Cook });
-            save.Staff.Add(new StaffAssignment { CharacterId = "b", Role = StaffRole.Server });
+            save.RestaurantCast.AddRange(new[] { "x", "b" });
 
             Assert.IsTrue(ServerStateApplier.PruneUnowned(save));
 
             CollectionAssert.AreEqual(new[] { "a", "b" }, save.BattleTeam, "order of the rest is kept");
-            Assert.AreEqual(1, save.Staff.Count);
-            Assert.AreEqual("b", save.Staff[0].CharacterId);
+            CollectionAssert.AreEqual(new[] { "b" }, save.RestaurantCast);
             Assert.AreEqual("", save.AvatarCharacterId);
             Assert.IsFalse(ServerStateApplier.PruneUnowned(save), "nothing left to remove");
 

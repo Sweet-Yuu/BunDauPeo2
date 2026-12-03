@@ -30,9 +30,9 @@ namespace BunDauPeo.Tests
             roster.Add("cook0");
             roster.Add("serve0");
             roster.Add("cashier0");
-            roster.AssignStaff("cook0", StaffRole.Cook);
-            roster.AssignStaff("serve0", StaffRole.Server);
-            roster.AssignStaff("cashier0", StaffRole.Cashier);
+            roster.AddToCast("cook0");
+            roster.AddToCast("serve0");
+            roster.AddToCast("cashier0");
             var levels = ScriptableObject.CreateInstance<LevelConfig>();
             edit?.Invoke(levels);
             var wallet = new Wallet(save);

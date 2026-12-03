@@ -34,7 +34,7 @@ Quy tắc:
   - `run_tests` của MCP với PlayMode **không khởi động được** ở dự án này ("tests did not start within timeout", Editor kẹt ở Play): chạy PlayMode bằng `unity test` khi Editor đóng. EditMode chạy được bằng `unity command test run --mode EditMode`.
   - Vào Play mất 10–25 giây vì nạp lại domain; kiểm `editor/state` `play_mode.is_playing` trước khi làm gì. Dừng Play bằng lệnh riêng (`unity command editor.playmode stop`).
 - Trước khi Play: mở Boot bằng `PlaytestTools.OpenBoot()` (xem mục "Công cụ thử tự động"). Lý do: Editor mở bằng CLI không tự chạy Boot, nên không có dịch vụ và không có `DevOverlay`; kiểm `GameObject.Find("DevOverlay")` có trước khi thử gì (L-019).
-- Mỗi lệnh thử Play đổi trạng thái (gỡ nhân viên, tắt AUTO…) thì ghi một dòng "đã đổi X" và đặt lại ngay lệnh kế; đầu mỗi kịch bản in các số nền (vd. `Estimate.CoinsPerSecond`, `MissingRole`) trước khi tin con số nào (L-014).
+- Mỗi lệnh thử Play đổi trạng thái (bỏ nhân vật khỏi quán, tắt AUTO…) thì ghi một dòng "đã đổi X" và đặt lại ngay lệnh kế; đầu mỗi kịch bản in các số nền (vd. `Estimate.CoinsPerSecond`, `MissingRole`) trước khi tin con số nào (L-014).
 - Hành vi công cụ lạ: đọc mã nguồn của công cụ trong `Library/PackageCache` trước khi đặt giả thuyết; mỗi phép thử chỉ đổi một thứ (L-004).
 - Điều khiển Play qua `unity command` (Editor mở): `editor.playmode start|stop`, `capture game_view --save_path`, `console get --level error`, `eval '<câu lệnh C#>;'` (phải là câu lệnh, ví dụ `Debug.Log(...)`; đọc kết quả ở `console get`).
   - `capture --save_path` chỉ nhận đường dẫn trong thư mục project và đường dẫn dạng `D:/.../x.png` lại ghi vào `Assets/`, sinh thêm `.meta`: xoá cả hai khi xong, đừng commit.

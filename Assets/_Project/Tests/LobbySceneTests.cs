@@ -284,7 +284,7 @@ namespace BunDauPeo.Tests
                 foreach (var button in RestaurantSceneTests.All<Button>(scene))
                 {
                     if (button.transform.IsChildOf(bar)) continue;
-                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "BuildRow_PH_880x110")) continue; // thanh dưới ẩn lúc xây dựng, hàng này thế chỗ
+                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "BuildRow_PH_1100x110")) continue; // thanh dưới ẩn lúc xây dựng, hàng này thế chỗ
                     if (button.GetComponentsInParent<Canvas>(true).Any(c => c.overrideSorting)) continue;
                     if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "RevealRoot" || t.name == "TotalRoot")) continue;
 
@@ -308,7 +308,7 @@ namespace BunDauPeo.Tests
                 var layers = new[]
                 {
                     new[] { "WorldDrag", "FloatLayer", "LobbyHud" },
-                    new[] { "StaffPanelRoot", "UpgradePanelRoot", "QualityPopupRoot" },
+                    new[] { "UpgradePanelRoot", "QualityPopupRoot" },
                     new[] { CharactersPanel, StagesPanel, StageMapPanel, GachaPanel },
                     new[] { ResourceBar },
                     new[] { MenuPanel },
@@ -377,12 +377,71 @@ namespace BunDauPeo.Tests
                 {
                     var width = 1080f * aspect;
                     var left = new[] { "WeatherBadge_PH_380x68", "InfoBar", "AfkMessage" }.Select(n => (n, RectAtWidth(Named(scene, n), width))).ToArray();
-                    foreach (var button in new[] { "BuildButton", "StaffButton", "AfkButton" })
+                    foreach (var button in new[] { "BuildButton", "AfkButton" })
                     {
                         var rect = RectAtWidth(Named(scene, button), width);
                         foreach (var (name, other) in left)
                             Assert.IsFalse(rect.Overlaps(other), $"{aspectName}: {button} {rect} overlaps {name} {other}");
                     }
+                }
+            });
+
+        // Rect (gốc dưới-trái) khi canvas chạy đúng như máy thật: HudScale đổi chiều cao tham chiếu theo tỉ lệ, rộng = cao × tỉ lệ.
+        private static Rect RectAtAspect(RectTransform rt, float aspect)
+        {
+            var height = HudScale.ReferenceHeight(aspect);
+            return Frame(rt, new Vector2(height * aspect, height)).Rect;
+        }
+
+        private static readonly (string Name, float Aspect)[] FourAspects = { ("16:10", 1.6f), ("16:9", 16f / 9f), ("20:9", 20f / 9f), ("4:3", 4f / 3f) };
+
+        // Spec 1a: Alerts, Xây dựng, Thu AFK, Nhiệm vụ, Thư, Shop không cặp nào chồng nhau, nằm trong màn và trên thanh dưới, ở 4 tỉ lệ.
+        [Test]
+        public void RightColumn_SixButtons_NeverOverlap_InsideScreen_AboveBar_At4Aspects() =>
+            WithLobby(scene =>
+            {
+                var names = new[] { NotifyButton, "BuildButton", "AfkButton", "HubRoundBtnMissions_PH_110x110", "HubRoundBtnMail_PH_110x110", "HubRoundBtnShop_PH_110x110" };
+                foreach (var (aspectName, aspect) in FourAspects)
+                {
+                    var height = HudScale.ReferenceHeight(aspect);
+                    var screen = new Rect(0, 0, height * aspect, height);
+                    var rects = names.Select(n => RectAtAspect(Named(scene, n), aspect)).ToArray();
+                    for (var i = 0; i < rects.Length; i++)
+                    {
+                        Assert.GreaterOrEqual(rects[i].yMin, HubNav.BarHeight, $"{aspectName}: {names[i]} {rects[i]} reaches the bar strip");
+                        Assert.IsTrue(screen.Contains(rects[i].min) && screen.Contains(rects[i].max - Vector2.one), $"{aspectName}: {names[i]} {rects[i]} leaves the screen {screen}");
+                        for (var j = i + 1; j < rects.Length; j++)
+                            Assert.IsFalse(rects[i].Overlaps(rects[j]), $"{aspectName}: {names[i]} {rects[i]} overlaps {names[j]} {rects[j]}");
+                    }
+                }
+            });
+
+        // Spec 1e: nút mắt góc dưới-trái, trong màn, trên thanh dưới, không chồng nút nào của HUD; nằm ngoài các root bị ẩn; dấu "!" ở WorldDrag nên vẫn bấm được.
+        [Test]
+        public void HudToggle_BottomLeft_NoOverlap_OutsideHiddenRoots_At4Aspects() =>
+            WithLobby(scene =>
+            {
+                const string toggleName = "HudToggleButton_PH_90x90";
+                var toggle = Named(scene, toggleName);
+                var place = new SerializedObject(RestaurantSceneTests.All<PlaceController>(scene).Single());
+                Assert.AreSame(toggle.GetComponent<Button>(), place.FindProperty("_hudToggle").objectReferenceValue);
+                var roots = place.FindProperty("_hud");
+                var rootNames = Enumerable.Range(0, roots.arraySize).Select(i => ((CanvasGroup)roots.GetArrayElementAtIndex(i).objectReferenceValue).name).ToArray();
+                CollectionAssert.AreEquivalent(new[] { "LobbyHud", ResourceBar, Bar, NotifyButton }, rootNames, "every HUD root is in the hide list");
+                foreach (var root in rootNames) Assert.IsFalse(toggle.IsChildOf(Named(scene, root)), $"the eye must not sit under {root}");
+                Assert.IsTrue(Named(scene, "IncidentBubble").IsChildOf(Named(scene, "WorldDrag")), "'!' lives outside the hidden roots");
+
+                var others = rootNames.SelectMany(r => Named(scene, r).GetComponentsInChildren<Button>(true)).Select(b => (RectTransform)b.transform).Where(r => r != toggle).ToArray();
+                foreach (var (aspectName, aspect) in FourAspects)
+                {
+                    var height = HudScale.ReferenceHeight(aspect);
+                    var screen = new Rect(0, 0, height * aspect, height);
+                    var rect = RectAtAspect(toggle, aspect);
+                    Assert.IsTrue(screen.Contains(rect.min) && screen.Contains(rect.max - Vector2.one), $"{aspectName}: eye {rect} leaves the screen");
+                    Assert.GreaterOrEqual(rect.yMin, HubNav.BarHeight, $"{aspectName}: eye {rect} reaches the bar strip");
+                    Assert.Less(rect.center.x, screen.width / 2f, $"{aspectName}: eye is on the left");
+                    foreach (var other in others)
+                        Assert.IsFalse(rect.Overlaps(RectAtAspect(other, aspect)), $"{aspectName}: eye {rect} overlaps {other.name}");
                 }
             });
 
@@ -453,13 +512,13 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(140f, shop.yMin, 0.01f, "140 above the bottom edge");
                 Assert.IsTrue(Named(scene, "ShopLock_PH_40x48").IsChildOf(Named(scene, "HubRoundBtnShop_PH_110x110")));
 
-                // Cột phải: Xây dựng, Nhân viên, Thu AFK (130×130, sát mép phải, từ trên xuống, không đè nhau).
+                // Cột phải: Xây dựng, Thu AFK (110×110, sát mép phải, từ trên xuống, không đè nhau).
                 var previous = default(Rect);
-                foreach (var name in new[] { "BuildButton", "StaffButton", "AfkButton" })
+                foreach (var name in new[] { "BuildButton", "AfkButton" })
                 {
                     Assert.IsTrue(Named(scene, name).IsChildOf(hud), name + " belongs to LobbyHud");
                     var rect = RestaurantSceneTests.InReferenceCanvas(Named(scene, name));
-                    Assert.AreEqual(new Vector2(130, 130), rect.size, name);
+                    Assert.AreEqual(new Vector2(110, 110), rect.size, name);
                     Assert.AreEqual(1900f, rect.xMax, 0.01f, name + " is 20 from the right edge");
                     if (previous.size != Vector2.zero)
                     {
@@ -738,17 +797,15 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // Bố cục Xây dựng: nút Nhân viên và Nâng cấp mở đúng trang; Nâng cấp, Cửa hàng, Kho nằm ở hàng nút dưới màn lúc xây dựng.
+        // Bố cục Xây dựng: nút Nâng cấp mở đúng trang; Cửa hàng, Kho, Xếp nhân vật, Nâng cấp, Xong nằm ở hàng nút dưới màn lúc xây dựng.
         [Test]
-        public void StaffAndUpgradeButtons_WiredToTheirPanels() =>
+        public void UpgradeButton_WiredToItsPanel_AndRowHoldsFiveButtons() =>
             WithLobby(scene =>
             {
-                Assert.AreSame(Named(scene, "StaffButton").GetComponent<Button>(),
-                    new SerializedObject(RestaurantSceneTests.All<StaffPanel>(scene).Single()).FindProperty("_openButton").objectReferenceValue);
                 Assert.AreSame(Named(scene, "UpgradeButton").GetComponent<Button>(),
                     new SerializedObject(RestaurantSceneTests.All<UpgradeTestPanel>(scene).Single()).FindProperty("_openButton").objectReferenceValue);
-                var row = Named(scene, "BuildRow_PH_880x110");
-                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
+                var row = Named(scene, "BuildRow_PH_1100x110");
+                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "CastButton", "UpgradeButton", "PlaceDoneButton" })
                     Assert.AreSame(row, Named(scene, name).parent, name + " lives in the build row");
             });
 

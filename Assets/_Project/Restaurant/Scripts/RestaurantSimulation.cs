@@ -40,7 +40,7 @@ namespace BunDauPeo.Restaurant
 
     public readonly struct WorkerSnapshot
     {
-        public WorkerSnapshot(string characterId, StaffRole role, int customerId)
+        public WorkerSnapshot(string characterId, StationRole role, int customerId)
         {
             CharacterId = characterId;
             Role = role;
@@ -48,7 +48,7 @@ namespace BunDauPeo.Restaurant
         }
 
         public string CharacterId { get; }
-        public StaffRole Role { get; }
+        public StationRole Role { get; }
         // -1 khi rảnh.
         public int CustomerId { get; }
     }
@@ -76,7 +76,7 @@ namespace BunDauPeo.Restaurant
         private sealed class Worker
         {
             public string CharacterId;
-            public StaffRole Role;
+            public StationRole Role;
             public int Stat;
             public Customer Current;
             public double Remaining;
@@ -154,7 +154,7 @@ namespace BunDauPeo.Restaurant
         {
             var previous = new List<Worker>(_workers);
             _workers.Clear();
-            foreach (var role in new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier })
+            foreach (var role in new[] { StationRole.Cook, StationRole.Server, StationRole.Cashier })
             {
                 foreach (var info in profile.Workers(role))
                 {
@@ -179,15 +179,15 @@ namespace BunDauPeo.Restaurant
                 QueueOf(gone.Role).Insert(insertAt[(int)gone.Role]++, gone.Current);
                 gone.Current.State = gone.Role switch
                 {
-                    StaffRole.Cook => CustomerState.WaitingForCook,
-                    StaffRole.Server => CustomerState.WaitingForServer,
+                    StationRole.Cook => CustomerState.WaitingForCook,
+                    StationRole.Server => CustomerState.WaitingForServer,
                     _ => CustomerState.WaitingForCashier,
                 };
             }
         }
 
         // Sự cố: người của vai ngừng nhận việc mới và việc đang làm đóng băng tiến độ.
-        public void SetStationBlocked(StaffRole role, bool blocked) => _blocked[(int)role] = blocked;
+        public void SetStationBlocked(StationRole role, bool blocked) => _blocked[(int)role] = blocked;
 
         public void Reset()
         {
@@ -278,11 +278,11 @@ namespace BunDauPeo.Restaurant
                 worker.Current = null;
                 switch (worker.Role)
                 {
-                    case StaffRole.Cook:
+                    case StationRole.Cook:
                         customer.State = CustomerState.WaitingForServer;
                         _serveQueue.Add(customer);
                         break;
-                    case StaffRole.Server:
+                    case StationRole.Server:
                         customer.State = CustomerState.Eating;
                         customer.EatRemaining = _config.EatSeconds;
                         customer.Patience = customer.Definition.PatienceSeconds;
@@ -396,24 +396,24 @@ namespace BunDauPeo.Restaurant
                 worker.Remaining = BaseSeconds(worker.Role, customer) * 100.0 / (100.0 + worker.Stat);
                 customer.State = worker.Role switch
                 {
-                    StaffRole.Cook => CustomerState.Cooking,
-                    StaffRole.Server => CustomerState.Serving,
+                    StationRole.Cook => CustomerState.Cooking,
+                    StationRole.Server => CustomerState.Serving,
                     _ => CustomerState.Paying,
                 };
             }
         }
 
-        private List<Customer> QueueOf(StaffRole role) => role switch
+        private List<Customer> QueueOf(StationRole role) => role switch
         {
-            StaffRole.Cook => _cookQueue,
-            StaffRole.Server => _serveQueue,
+            StationRole.Cook => _cookQueue,
+            StationRole.Server => _serveQueue,
             _ => _cashierQueue,
         };
 
-        private double BaseSeconds(StaffRole role, Customer customer) => role switch
+        private double BaseSeconds(StationRole role, Customer customer) => role switch
         {
-            StaffRole.Cook => customer.Dish.CookSeconds,
-            StaffRole.Server => _config.ServeSeconds,
+            StationRole.Cook => customer.Dish.CookSeconds,
+            StationRole.Server => _config.ServeSeconds,
             _ => _config.CashierSeconds,
         };
 

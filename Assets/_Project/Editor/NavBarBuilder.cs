@@ -191,7 +191,7 @@ namespace BunDauPeo.EditorTools
         public static NotifyView BuildNotifyButton(RectTransform canvas, Font font, Sprite sprite, Sprite knob)
         {
             var rect = NewRect("NotifyBtn_PH_110x100", canvas);
-            Place(rect, TopRight, TopRight, new Vector2(-20, -20), new Vector2(110, 100));
+            Place(rect, TopRight, TopRight, new Vector2(-RestaurantSceneBuilder.ColumnEdge, -RestaurantSceneBuilder.ColumnEdge), RestaurantSceneBuilder.AlertsSize);
             var image = AddImage(rect, sprite, NotifyColor, raycast: true);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
@@ -276,14 +276,13 @@ namespace BunDauPeo.EditorTools
 
         // Nối nút Thông báo với HubNav, hộp và các đích (dựng sau cả thanh lẫn hộp AFK).
         public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, RestaurantCamera worldCamera, RectTransform incidentBubble,
-            StaffPanel staffPanel, AfkPopup afkPopup, CharactersView characters, MissionsPage missionsPage, MailPage mailPage)
+            AfkPopup afkPopup, CharactersView characters, MissionsPage missionsPage, MailPage mailPage)
         {
             var so = new SerializedObject(view);
             so.FindProperty("_hub").objectReferenceValue = hub;
             so.FindProperty("_popup").objectReferenceValue = popup;
             so.FindProperty("_worldCamera").objectReferenceValue = worldCamera;
             so.FindProperty("_incidentBubble").objectReferenceValue = incidentBubble;
-            so.FindProperty("_staffPanel").objectReferenceValue = staffPanel;
             so.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
             so.FindProperty("_characters").objectReferenceValue = characters;
             so.FindProperty("_missionsPage").objectReferenceValue = missionsPage;

@@ -162,11 +162,10 @@ namespace BunDauPeo.EditorTools
         }
 
         // Đích của "Đi tới": nối sau khi mọi trang đã dựng.
-        internal static void WireTargets(MissionsPage page, HubNav hub, StaffPanel staff, UpgradeTestPanel upgrade, AfkPopup afk, ProfilePopup profile)
+        internal static void WireTargets(MissionsPage page, HubNav hub, UpgradeTestPanel upgrade, AfkPopup afk, ProfilePopup profile)
         {
             var so = new SerializedObject(page);
             so.FindProperty("_hub").objectReferenceValue = hub;
-            so.FindProperty("_staffPanel").objectReferenceValue = staff;
             so.FindProperty("_upgradePanel").objectReferenceValue = upgrade;
             so.FindProperty("_afkPopup").objectReferenceValue = afk;
             so.FindProperty("_profilePopup").objectReferenceValue = profile;

@@ -52,7 +52,7 @@ namespace BunDauPeo.Tests
             return customer;
         }
 
-        public static IncidentDefinition Incident(StaffRole role, float weight = 1, string name = null)
+        public static IncidentDefinition Incident(StationRole role, float weight = 1, string name = null)
         {
             var incident = ScriptableObject.CreateInstance<IncidentDefinition>();
             TestData.Edit(incident, so =>
@@ -154,7 +154,7 @@ namespace BunDauPeo.Tests
             SetList(config, "_dishes", Dish());
             SetList(config, "_customers", Customer());
             if (incidents == null || incidents.Length == 0)
-                incidents = new[] { Incident(StaffRole.Cook), Incident(StaffRole.Server), Incident(StaffRole.Cashier) };
+                incidents = new[] { Incident(StationRole.Cook), Incident(StationRole.Server), Incident(StationRole.Cashier) };
             SetList(config, "_incidents", incidents);
             TestData.SetRef(config, "_upgrades", upgrades != null ? upgrades : UpgradeCatalog());
             TestData.SetRef(config, "_furniture", FurnitureCatalog());
@@ -180,9 +180,9 @@ namespace BunDauPeo.Tests
             save ??= new PlayerSave();
             var roster = new Roster(save, TestData.Catalog());
             return RestaurantProfile.Build(config, save, roster)
-                .WithWorkers(StaffRole.Cook, Crew("cook", cook))
-                .WithWorkers(StaffRole.Server, Crew("serve", serve))
-                .WithWorkers(StaffRole.Cashier, Crew("cashier", cashier));
+                .WithWorkers(StationRole.Cook, Crew("cook", cook))
+                .WithWorkers(StationRole.Server, Crew("serve", serve))
+                .WithWorkers(StationRole.Cashier, Crew("cashier", cashier));
         }
 
         private static WorkerInfo[] Crew(string prefix, int[] stats)

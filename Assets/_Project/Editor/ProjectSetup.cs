@@ -85,11 +85,11 @@ namespace BunDauPeo.EditorTools
             ("Customer_Hurry", "Khách vội", 1f, 20f, 1.2f),
         };
 
-        private static readonly (string File, string Name, StaffRole Role)[] IncidentTable =
+        private static readonly (string File, string Name, StationRole Role)[] IncidentTable =
         {
-            ("Incident_GasBlocked", "Bếp tắc ga", StaffRole.Cook),
-            ("Incident_SpilledFood", "Khách làm đổ đồ", StaffRole.Server),
-            ("Incident_RegisterFrozen", "Máy tính tiền treo", StaffRole.Cashier),
+            ("Incident_GasBlocked", "Bếp tắc ga", StationRole.Cook),
+            ("Incident_SpilledFood", "Khách làm đổ đồ", StationRole.Server),
+            ("Incident_RegisterFrozen", "Máy tính tiền treo", StationRole.Cashier),
         };
 
         private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials)[] UpgradeTable =
@@ -564,7 +564,6 @@ namespace BunDauPeo.EditorTools
             ("daily_login_pm", MissionTab.Daily, MissionCounter.LoginWindow, 1, false, 0, 100, 12, 24),
             ("new_link", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 100, 0, 0, 0),
             ("new_name", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
-            ("new_staff", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
             ("new_first_win", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 1, false, 100, 0, 0, 0),
             ("new_first_pull", MissionTab.Newbie, MissionCounter.GachaEver, 1, false, 50, 0, 0, 0),
             ("new_upgrade", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
@@ -573,7 +572,7 @@ namespace BunDauPeo.EditorTools
             ("new_win_10", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 10, false, 200, 0, 0, 0),
         };
 
-        // Tạo MissionCatalog + 14 MissionDefinition nếu chưa có; asset đã có thì giữ số user đã chỉnh.
+        // Tạo MissionCatalog + 13 MissionDefinition nếu chưa có; asset đã có thì giữ số user đã chỉnh.
         // Lần tạo catalog đầu tiên cũng đặt banner hiện tại thành "quay miễn phí mỗi ngày" (spec 5.3).
         public static void CreateMissionData()
         {
@@ -598,8 +597,11 @@ namespace BunDauPeo.EditorTools
                     so.FindProperty("_windowEndHour").intValue = row.To;
                 }));
             }
-            GetOrCreateAsset<MissionCatalog>(MissionCatalogPath, asset =>
+            var catalogAsset = GetOrCreateAsset<MissionCatalog>(MissionCatalogPath, asset =>
                 Apply(asset, so => SetObjects(so.FindProperty("_items"), items)));
+            // Nhiệm vụ đã bỏ (new_staff, 2026-12-04): GetOrCreateAsset không áp lại init lên catalog cũ (L-047), nên ghi lại danh sách và xoá asset thừa bằng Unity.
+            Apply(catalogAsset, so => SetObjects(so.FindProperty("_items"), items));
+            AssetDatabase.DeleteAsset($"{MissionsFolder}/new_staff.asset");
 
             var banner = AssetDatabase.LoadAssetAtPath<GachaBannerDefinition>(BannerPath);
             if (firstTime && banner != null)

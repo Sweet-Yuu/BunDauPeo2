@@ -267,16 +267,16 @@ namespace BunDauPeo.Tests
 
         // Khách 1 đến lúc 7,5 và hết kiên nhẫn lúc 17,5 (patience 10); khách 2 đến lúc 18,0, sau khi khách 1 đã đi.
         [TestCase(CustomerState.WaitingForTable, 5f, 4f, -1, 0)]
-        [TestCase(CustomerState.WaitingForCook, 5f, 4f, (int)StaffRole.Cook, 1)]
+        [TestCase(CustomerState.WaitingForCook, 5f, 4f, (int)StationRole.Cook, 1)]
         [TestCase(CustomerState.Cooking, 100f, 4f, -1, 1)]
-        [TestCase(CustomerState.WaitingForServer, 5f, 4f, (int)StaffRole.Server, 1)]
+        [TestCase(CustomerState.WaitingForServer, 5f, 4f, (int)StationRole.Server, 1)]
         [TestCase(CustomerState.Serving, 5f, 100f, -1, 1)]
         public void Patience1_ExpiresInEachState_NoPayment_FreesResources(CustomerState state, float cook, float serve, int blockedRole, int tablesAtStart)
         {
             var config = Cfg(patience: 10f, cook: cook, serve: serve, tables: tablesAtStart);
             var oneTable = ProfileOf(Cfg(patience: 10f, cook: cook, serve: serve, tables: 1));
             var sim = Make(config, new ScriptedRandom(0.99, 0.0, 0.0, 0.0, 0.2), ProfileOf(config));
-            if (blockedRole >= 0) sim.SetStationBlocked((StaffRole)blockedRole, true);
+            if (blockedRole >= 0) sim.SetStationBlocked((StationRole)blockedRole, true);
             var paid = 0;
             sim.CustomerPaid += (_, _) => paid++;
 
@@ -304,7 +304,7 @@ namespace BunDauPeo.Tests
         {
             var config = Cfg(patience: 10f, arrival: 40f);
             var sim = Make(config, new ScriptedRandom(0.99, 0.0, 0.0, 0.0), ProfileOf(config));
-            sim.SetStationBlocked(StaffRole.Cashier, true);
+            sim.SetStationBlocked(StationRole.Cashier, true);
             var paid = 0;
             sim.CustomerPaid += (_, _) => paid++;
 
@@ -329,14 +329,14 @@ namespace BunDauPeo.Tests
 
             sim.Tick(46.8f);
             Assert.AreEqual(CustomerState.Paying, sim.Customers.Single().State);
-            Assert.AreEqual(sim.Customers.Single().Id, sim.Workers.Single(w => w.Role == StaffRole.Cashier).CustomerId);
+            Assert.AreEqual(sim.Customers.Single().Id, sim.Workers.Single(w => w.Role == StationRole.Cashier).CustomerId);
 
             sim.Tick(0.4f);
 
             Assert.AreEqual(0, sim.Customers.Count);
             Assert.AreEqual(1, sim.Abandoned);
             Assert.AreEqual(0, paid);
-            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StaffRole.Cashier).CustomerId);
+            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StationRole.Cashier).CustomerId);
         }
 
         [Test]
@@ -354,14 +354,14 @@ namespace BunDauPeo.Tests
         }
 
         // Trạm trống chạy tốc độ gốc (người chỉ số 0), không dừng: khách vẫn được phục vụ và trả tiền (user 2026-12-03).
-        [TestCase(StaffRole.Cook)]
-        [TestCase(StaffRole.Server)]
-        [TestCase(StaffRole.Cashier)]
-        public void EmptyStation_StillServesCustomers(StaffRole empty)
+        [TestCase(StationRole.Cook)]
+        [TestCase(StationRole.Server)]
+        [TestCase(StationRole.Cashier)]
+        public void EmptyStation_StillServesCustomers(StationRole empty)
         {
             var config = RestaurantTestData.Config();
-            int[] Crew(StaffRole role) => role == empty ? new int[0] : One;
-            var sim = Make(config, new ScriptedRandom(), ProfileOf(config, Crew(StaffRole.Cook), Crew(StaffRole.Server), Crew(StaffRole.Cashier)));
+            int[] Crew(StationRole role) => role == empty ? new int[0] : One;
+            var sim = Make(config, new ScriptedRandom(), ProfileOf(config, Crew(StationRole.Cook), Crew(StationRole.Server), Crew(StationRole.Cashier)));
 
             sim.Tick(90f);
 
@@ -390,8 +390,8 @@ namespace BunDauPeo.Tests
             var config = RestaurantTestData.Config();
             var sim = Make(config, OneCustomerOnly(), ProfileOf(config, new int[0], One, One));
 
-            Assert.IsNull(sim.Workers.Single(w => w.Role == StaffRole.Cook).CharacterId);
-            Assert.AreEqual("serve0", sim.Workers.Single(w => w.Role == StaffRole.Server).CharacterId);
+            Assert.IsNull(sim.Workers.Single(w => w.Role == StationRole.Cook).CharacterId);
+            Assert.AreEqual("serve0", sim.Workers.Single(w => w.Role == StationRole.Server).CharacterId);
         }
 
         [Test]
@@ -401,11 +401,11 @@ namespace BunDauPeo.Tests
             var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());
             sim.Tick(10f);
             var id = sim.Customers.Single().Id;
-            sim.SetStationBlocked(StaffRole.Cook, true);
+            sim.SetStationBlocked(StationRole.Cook, true);
 
             sim.Tick(10f);
             Assert.AreEqual(CustomerState.Cooking, sim.Customers.Single(c => c.Id == id).State);
-            sim.SetStationBlocked(StaffRole.Cook, false);
+            sim.SetStationBlocked(StationRole.Cook, false);
 
             sim.Tick(2.2f);
             Assert.AreEqual(CustomerState.Cooking, sim.Customers.Single(c => c.Id == id).State);
@@ -417,14 +417,14 @@ namespace BunDauPeo.Tests
         public void StationBlocked_NoNewJobsStarted()
         {
             var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());
-            sim.SetStationBlocked(StaffRole.Server, true);
+            sim.SetStationBlocked(StationRole.Server, true);
 
             // Khách thứ hai của OneCustomerOnly đến lúc 29,85, nên dừng ở 29.
             sim.Tick(29f);
             Assert.AreEqual(CustomerState.WaitingForServer, sim.Customers.Single().State);
-            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StaffRole.Server).CustomerId);
+            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StationRole.Server).CustomerId);
 
-            sim.SetStationBlocked(StaffRole.Server, false);
+            sim.SetStationBlocked(StationRole.Server, false);
             sim.Tick(0.2f);
 
             Assert.AreEqual(CustomerState.Serving, sim.Customers.Single().State);
@@ -470,12 +470,12 @@ namespace BunDauPeo.Tests
             sim.Tick(6f);
             Assert.AreEqual(1, sim.Customers.Count(c => c.State == CustomerState.WaitingForCook));
 
-            sim.SetProfile(ProfileOf(config).WithWorkers(StaffRole.Cook, new[] { new WorkerInfo("replacement", 0) }));
+            sim.SetProfile(ProfileOf(config).WithWorkers(StationRole.Cook, new[] { new WorkerInfo("replacement", 0) }));
             Assert.AreEqual(CustomerState.WaitingForCook, sim.Customers.Single(c => c.Id == first).State);
 
             sim.Tick(0.2f);
             Assert.AreEqual(first, sim.Customers.Single(c => c.State == CustomerState.Cooking).Id);
-            Assert.AreEqual("replacement", sim.Workers.Single(w => w.Role == StaffRole.Cook).CharacterId);
+            Assert.AreEqual("replacement", sim.Workers.Single(w => w.Role == StationRole.Cook).CharacterId);
 
             // Làm lại đủ 20 giây từ lúc 16,1 (xong 36,1), không phải 11,5 giây còn lại (xong 27,5).
             sim.Tick(19f);
@@ -524,10 +524,10 @@ namespace BunDauPeo.Tests
 
             sim.Tick(5f);
             var cooking = sim.Customers.Single(c => c.State == CustomerState.Cooking);
-            Assert.AreEqual(cooking.Id, sim.Workers.Single(w => w.Role == StaffRole.Cook).CustomerId);
-            Assert.AreEqual("cook0", sim.Workers.Single(w => w.Role == StaffRole.Cook).CharacterId);
-            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StaffRole.Server).CustomerId);
-            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StaffRole.Cashier).CustomerId);
+            Assert.AreEqual(cooking.Id, sim.Workers.Single(w => w.Role == StationRole.Cook).CustomerId);
+            Assert.AreEqual("cook0", sim.Workers.Single(w => w.Role == StationRole.Cook).CharacterId);
+            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StationRole.Server).CustomerId);
+            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StationRole.Cashier).CustomerId);
         }
 
         // Khách đến mỗi 7,5 giây (RNG trả 0,0 nên ×0,5); đếm mọi khách đã đến.

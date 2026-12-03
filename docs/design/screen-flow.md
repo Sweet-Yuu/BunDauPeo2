@@ -19,7 +19,7 @@ Trạng thái: **có** = đã có trong game · **mới** = user chốt, chưa l
 4. **Nút Thông báo nằm trên mọi panel và trang của hub** (trừ lúc thanh dưới ẩn). Có **chấm đỏ** khi có ít nhất một việc, không hiện số. Bấm vào hiện danh sách việc, bấm một dòng thì tới đúng chỗ ([mục dưới](#nút-thông-báo)).
 5. **Phải có mạng mới chơi được** (O1, user chốt 2026-11-13, đổi vision). Tiêu đề: chạm → "Đang kết nối…" → Lobby. Ba hộp mạng (mục [Hộp mạng](#hộp-mạng)).
 
-**Trang và hộp:** popup màn, chọn đội, màn cốt truyện giữ chỗ, Nhân viên (tối đa 5 ô, bấm ô trống chọn người, không chọn vai), Nâng cấp, Chất lượng, Nhiệm vụ (O3), Hộp thư (O3) là **trang kín màn**, nút **Quay lại** ở góc trên-trái, thanh dưới vẫn hiện. Bấm ô khác của thanh thì trang đang mở đóng như khi bấm Quay lại. **Giữ cỡ hộp**, nền mờ che cả thanh: hộp xác nhận (đội thiếu người, quay tiếp, Reset, Xoá tài khoản), popup thu AFK, Lịch sử quay, hộp mạng. Hai ngoại lệ của luật "trang mới kín màn" (L-033, user chốt 2026-11-12): danh sách Thông báo là hộp thả xuống dưới nút, Hồ sơ là hộp giữa màn rộng 78% (16:9) đến 92% (4:3), cao 800.
+**Trang và hộp:** popup màn, chọn đội, màn cốt truyện giữ chỗ, Nâng cấp, Chất lượng, Nhiệm vụ (O3), Hộp thư (O3) là **trang kín màn**, nút **Quay lại** ở góc trên-trái, thanh dưới vẫn hiện. Bấm ô khác của thanh thì trang đang mở đóng như khi bấm Quay lại. **Giữ cỡ hộp**, nền mờ che cả thanh: hộp xác nhận (đội thiếu người, quay tiếp, Reset, Xoá tài khoản), popup thu AFK, Lịch sử quay, hộp mạng. Hai ngoại lệ của luật "trang mới kín màn" (L-033, user chốt 2026-11-12): danh sách Thông báo là hộp thả xuống dưới nút, Hồ sơ là hộp giữa màn rộng 78% (16:9) đến 92% (4:3), cao 800.
 
 ## Sơ đồ
 
@@ -61,10 +61,10 @@ flowchart TD
 | Màn | Mở từ | Quay về | Ảnh `ReferenceImages/` | Trạng thái |
 |---|---|---|---|---|
 | Tiêu đề | Boot, mỗi lần mở app (không hiện khi về từ trận, đổi ngôn ngữ, Reset, quay lại từ nền) | chạm → Lobby | `title-touch-to-start.jpg` | có: scene `Title`, "Bun Dau Peo" trong `Logo_PH_900x300`, "Chạm để bắt đầu", số phiên bản, không có nút góc (O3 thêm nút nhỏ **Đăng nhập bằng tài khoản** dưới dòng chạm, mở hộp chọn cách; cảnh báo mất tiến độ ẩn danh). O1: chạm → chữ đổi thành "Đang kết nối…" → đăng nhập → Lobby; hộp "Tài khoản đang dùng ở máy khác" cũng đưa về đây |
-| Lobby (quán) | ô **Quán**; về từ Trận | — | `hub-home-annotated-en.png`, `restaurant-layout-*` | có: sàn thoi 10×10 Tilemap + camera thế giới kéo được + bố cục hub; cột nút phải Xây dựng / Nhân viên / Thu AFK, chế độ Xây dựng (nội thất) với hàng nút dưới Cửa hàng / Kho / Nâng cấp / Xong ([spec](../superpowers/specs/2026-11-23-restaurant-tilemap-furniture-design.md)) ([mục dưới](#bố-cục-lobby-user-duyệt-ảnh-mô-phỏng-bản-2-2026-11-09)) |
+| Lobby (quán) | ô **Quán**; về từ Trận | — | `hub-home-annotated-en.png`, `restaurant-layout-*` | có: sàn thoi 10×10 Tilemap + camera thế giới kéo được + bố cục hub; cột nút phải Alerts / Xây dựng / Thu AFK (một cột, cách nhau `ColumnGap`), nút mắt Ẩn/Hiện HUD góc dưới-trái, chế độ Xây dựng (nội thất) với hàng nút dưới Cửa hàng / Kho / Xếp nhân vật / Nâng cấp / Xong ([spec](../superpowers/specs/2026-11-23-restaurant-tilemap-furniture-design.md)) ([mục dưới](#bố-cục-lobby-user-duyệt-ảnh-mô-phỏng-bản-2-2026-11-09)) |
 | Thanh dưới 6 ô | mọi màn trừ Trận, Tiêu đề | — | `hub-home-annotated-en.png` | có: `NavBar_PH_1920x120`, 6 ô `NavTab*_PH_320x120`, ô đang mở tô nổi. Ẩn trong cutscene, lộ, tổng của Gacha |
 | Popup thu AFK | tự hiện khi vào Lobby sau khi vắng ≥ 5 phút; nút Thu AFK; dòng AFK của Thông báo | Lobby | — | có, hộp |
-| Nhân viên, Nâng cấp, Chất lượng | Nhân viên: `StaffButton` ở cột phải Lobby; Nâng cấp: `UpgradeButton` ở hàng nút dưới màn của chế độ Xây dựng (mở trang thì thoát chế độ Xây dựng; ảnh `restaurant-furniture-*`); Chất lượng: bấm `InfoBar` | Quay lại → Lobby | `quest-team-select-popup.jpg` (Nhân viên) | có, trang kín màn. Ba trang này vẫn chặn sinh sự cố ([game-design](game-design.md#quán)). Nhân viên 5 ô (3+2), người ở đội chiến đấu vẫn thêm được; Nâng cấp lưới thẻ có nút Mua |
+| Xếp nhân vật, Nâng cấp, Chất lượng | Xếp nhân vật: `CastButton` ở hàng nút dưới màn của chế độ Xây dựng (popup giữa màn, tối đa 5, Cancel/Done); Nâng cấp: `UpgradeButton` ở hàng nút dưới màn của chế độ Xây dựng (mở trang thì thoát chế độ Xây dựng; ảnh `restaurant-furniture-*`); Chất lượng: bấm `InfoBar` | Quay lại → Lobby | `restaurant-character-placement.jpg` (Xếp nhân vật) | có, trang kín màn. Ba trang này vẫn chặn sinh sự cố ([game-design](game-design.md#quán)). Xếp nhân vật: lưới thẻ chọn/bỏ chọn, người ở đội chiến đấu vẫn chọn được; Nâng cấp lưới thẻ có nút Mua |
 | Nhân vật | ô **Nhân vật**; dòng "đủ mảnh" của Thông báo | ô khác của thanh | `character-list-en.png`, `character-upgrade.png` | có, panel kín màn |
 | Cốt truyện | ô **Cốt truyện** | — | — (thiếu) | khoá: ổ khoá, bấm hiện "Sắp có" tới khi có hội thoại Chương 1 |
 | Chọn chế độ | ô **Màn chơi** (bấm lại luôn về đây); dòng "Thể lực đầy" | ô khác của thanh | `quest-mode-select.jpg` | có: thẻ "Chương chính" (→ Bản đồ) và 4 ô khoá **Khó, Sự kiện, Thử thách, Đấu trường** ("Sắp có"; Đấu trường giữ khoá sau 31/12) |
@@ -107,7 +107,7 @@ Dựng ở UI hub đợt B, nút Thông báo ở đợt C. Khung 1920×1080, kí
 [Avatar] [Thể lực 80/100 + | Coin + | Material | Gem +]                 [Báo •]
          [★ chất lượng · ≈ Coin/giây · Phục vụ]
 [Banner                                                            ]  [Xây dựng]
- → Gacha]        QUÁN ĐANG CHẠY, FULL MÀN, VUỐT KÉO                [Nhân viên]
+ → Gacha]        QUÁN ĐANG CHẠY, FULL MÀN, VUỐT KÉO                [Ẩn HUD 👁]
                                                                      [Thu AFK]
                                                       (Nhiệm vụ O3) (Hộp thư O3) (Shop)
 [ Quán | Nhân vật | Cốt truyện (khoá) | Màn chơi | Gacha | Menu ]
@@ -122,7 +122,7 @@ Dựng ở UI hub đợt B, nút Thông báo ở đợt C. Khung 1920×1080, kí
 | Lớp phủ mưa | `WeatherTint_PH` | xanh lam alpha 0,28 kín khung quán, dưới mọi HUD, không chặn chạm. Chỉ hiện khi mưa |
 | Nút Thông báo trên-phải | `NotifyBtn_PH_110x100` | chấm đỏ khi có việc |
 | Banner trái | `BannerGacha_PH_360x200` | "Gacha / Quay ngay", bấm mở ô Gacha, đặt ở `(20, 340)`. Chấm trang làm khi có nhiều banner |
-| Cột nút phải | `BuildButton`, `StaffButton`, `AfkButton` (130×130, sát mép phải, x −20, từ trên xuống; `LobbyHud`) | **Xây dựng**, **Nhân viên**, **Thu AFK** (chỉ hiện khi có Coin chờ). Không còn `RestaurantBar`, nút Quản lý, menu Quản lý và cờ `RestaurantBarOpen` (save cũ còn khoá thừa vẫn nạp được). Xa nút Nhiệm vụ/Thư (≤ y 490) và nút Thông báo (≥ y 960) |
+| Cột nút phải | `NotifyBtn_PH_110x100` (Alerts), `BuildButton`, `AfkButton` (110×110, sát mép phải, từ trên xuống, mỗi nút cách đáy nút trước `ColumnGap` = 20, neo trên-phải) | **Alerts**, **Xây dựng**, **Thu AFK** (chỉ hiện khi có Coin chờ). Không còn `RestaurantBar`, nút Quản lý, menu Quản lý và cờ `RestaurantBarOpen` (save cũ còn khoá thừa vẫn nạp được). Xa nút Nhiệm vụ/Thư (≤ y 490) và nút Thông báo (≥ y 960) |
 | Hàng nút Xây dựng | `BuildRow_PH_880x110` (gốc `Canvas`, ngoài `LobbyHud`, dưới giữa, tắt lúc đầu) | `FurnitureShopButton`, `FurnitureStorageButton`, `UpgradeButton`, `PlaceDoneButton` (Xong): bốn ô 200×90 cách 220. Chỉ hiện lúc ở chế độ Xây dựng cùng lưới ô `BuildGrid_PH_10x10` |
 | Cửa hàng, Kho nội thất | `FurnitureShopRoot`, `FurnitureStorageRoot` (hộp giữa 1200×800, dim bấm được) | Lưới thẻ 2×2: hình tạm, tên, "+N điểm · sở hữu x/5" (Kho: "×m trong kho"), giá Coin; Cửa hàng có **Mua cất kho** / **Mua và đặt**, Kho có **Đặt** (xám khi hết Coin, đủ 5 hoặc kho trống). Chân hộp: "Đã đặt: n · Trang trí x/20", Coin, Đóng. Là hộp nổi (`IHubOverlay`), đóng khi bấm ô khác của thanh dưới |
 | Chế độ đặt nội thất | `PlaceController` (trong `LobbyHud`), `PlaceControls_PH`, `PlaceInfoBar_PH_800x68`, `PlaceGhost` (trong World) | Vào từ Mua và đặt / Đặt (popup đóng, món chọn sẵn) hoặc chạm một món trên sàn khi chưa ở chế độ đặt (sắp xếp lại bàn/bếp/thu ngân hay cất đồ không cần mua gì). Lúc đặt không sinh sự cố mới, và đồng hồ của sự cố đang chạy đứng yên (kể cả khi có nhân viên, như panel che quán ở `HubNav`; user chấp nhận 2026-12-03), nên không bị Missed oan. Xoay không hợp lệ: món giữ nguyên, ô đỏ. Mua/Đặt tự thử xoay 90° trước khi báo hết chỗ; lưu lỗi thì hộp ở lại hiện báo lỗi. Kéo món bám lưới (ô xanh hợp lệ / đỏ không; thả ở ô đỏ thì món về ô cũ, không lưu), chạm món khác để chọn, chạm sàn trống bỏ chọn, kéo ngoài món thì dời camera. Hai nút nổi Xoay / Cất kho (ẩn với bàn, bếp, thu ngân) neo trên món; Xong nằm ở hàng nút dưới (`BuildRow_PH_880x110`). Ẩn cả HUD Lobby lẫn thanh dưới, hiện lưới ô `BuildGrid_PH_10x10` (Tilemap thứ hai cùng Grid, ô nhỏ hơn ô sàn 13%). Thanh trên "Trang trí x/20 · ≈ +N nếu đặt" thay `InfoBar`; dấu "!" ẩn. Mở trang khác (hub tắt `LobbyHud`) hoặc Reset Save Data thì tự thoát |
@@ -138,7 +138,7 @@ Có từ UI hub đợt C. Bấm thì hiện hộp thả xuống dưới nút, n�
 | Dòng | Bấm thì |
 |---|---|
 | Sự cố đang chờ | về Lobby, kéo khung quán cho "!" ra giữa màn |
-| Quán chưa có nhân viên (trạm chạy tốc độ gốc, sự cố không tự xử lý) | về Lobby, mở trang Nhân viên |
+| Quán chưa có nhân vật (trạm chạy tốc độ gốc, sự cố không tự xử lý) | vào Xây dựng, mở Xếp nhân vật |
 | Coin AFK chờ thu | về Lobby, mở popup thu AFK |
 | Thể lực đầy | mở Chọn chế độ |
 | Nhân vật đủ mảnh nâng sao | mở Nhân vật, chọn sẵn người đầu tiên đủ mảnh |

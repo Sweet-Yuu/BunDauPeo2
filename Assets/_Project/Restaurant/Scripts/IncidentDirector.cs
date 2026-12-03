@@ -6,7 +6,7 @@ namespace BunDauPeo.Restaurant
 {
     public readonly struct ActiveIncident
     {
-        public ActiveIncident(IncidentDefinition definition, StaffRole role, float elapsed)
+        public ActiveIncident(IncidentDefinition definition, StationRole role, float elapsed)
         {
             Definition = definition;
             Role = role;
@@ -14,7 +14,7 @@ namespace BunDauPeo.Restaurant
         }
 
         public IncidentDefinition Definition { get; }
-        public StaffRole Role { get; }
+        public StationRole Role { get; }
         public float Elapsed { get; }
     }
 

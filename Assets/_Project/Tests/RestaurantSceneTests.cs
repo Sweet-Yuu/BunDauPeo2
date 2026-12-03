@@ -82,8 +82,8 @@ namespace BunDauPeo.Tests
             });
 
         [Test]
-        public void RestaurantScene_StaffPanelWired() =>
-            WithScene(ProjectSetup.RestaurantScenePath, scene => AssertAllReferencesAssigned(All<StaffPanel>(scene).Single()));
+        public void RestaurantScene_CastPanelWired() =>
+            WithScene(ProjectSetup.RestaurantScenePath, scene => AssertAllReferencesAssigned(All<CastPanel>(scene).Single()));
 
         [Test]
         public void RestaurantScene_UpgradePanelWired() =>
@@ -122,10 +122,10 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(place.transform.IsChildOf(Named(scene, "LobbyHud")), "PlaceController lives in LobbyHud");
                 // Hàng nút dưới màn và lưới ô: PlaceController bật khi xây dựng, tắt khi thoát.
                 var placeSo = new SerializedObject(place);
-                Assert.AreSame(Named(scene, "BuildRow_PH_880x110").gameObject, placeSo.FindProperty("_buildRow").objectReferenceValue);
+                Assert.AreSame(Named(scene, "BuildRow_PH_1100x110").gameObject, placeSo.FindProperty("_buildRow").objectReferenceValue);
                 var gridLayer = All<Transform>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
                 Assert.AreSame(gridLayer.gameObject, placeSo.FindProperty("_grid").objectReferenceValue);
-                Assert.IsFalse(Named(scene, "BuildRow_PH_880x110").gameObject.activeSelf, "the build row starts hidden");
+                Assert.IsFalse(Named(scene, "BuildRow_PH_1100x110").gameObject.activeSelf, "the build row starts hidden");
                 Assert.IsFalse(gridLayer.gameObject.activeSelf, "the grid starts hidden");
 
                 // Hai hộp đóng lúc mở scene, là hộp giữa 1200×800 và chặn bấm phía sau.
@@ -200,22 +200,22 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var canvas = new Rect(0, 0, 1920, 1080);
-                foreach (var name in new[] { "LobbyHud", "BuildButton", "StaffButton", "AfkButton", "BuildRow_PH_880x110" })
+                foreach (var name in new[] { "LobbyHud", "BuildButton", "AfkButton", "BuildRow_PH_1100x110" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.IsTrue(canvas.Contains(rect.min) && canvas.Contains(rect.max - Vector2.one), $"{name} {rect} leaves the 1920x1080 canvas");
                 }
 
-                // Cột phải: Xây dựng, Nhân viên, Thu AFK (cỡ chạm ≥ 110); hàng dưới màn lúc xây dựng: Cửa hàng, Kho, Nâng cấp, Xong.
-                foreach (var name in new[] { "BuildButton", "StaffButton", "AfkButton", "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
+                // Cột phải: Xây dựng, Thu AFK (cỡ chạm ≥ 110); hàng dưới màn lúc xây dựng: Cửa hàng, Kho, Nâng cấp, Xong.
+                foreach (var name in new[] { "BuildButton", "AfkButton", "FurnitureShopButton", "FurnitureStorageButton", "CastButton", "UpgradeButton", "PlaceDoneButton" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.GreaterOrEqual(Mathf.Min(rect.width, rect.height), 90f, name + " touch size");
                 }
 
-                var rowRect = InReferenceCanvas(Named(scene, "BuildRow_PH_880x110"));
+                var rowRect = InReferenceCanvas(Named(scene, "BuildRow_PH_1100x110"));
                 Assert.AreEqual(960f, rowRect.center.x, 0.5f, "row is centred");
-                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
+                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "CastButton", "UpgradeButton", "PlaceDoneButton" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.IsTrue(rowRect.Contains(rect.min) && rowRect.Contains(rect.max - Vector2.one), name + " leaves the build row");
@@ -253,7 +253,7 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 Transform Find(string name) => All<Transform>(scene).First(t => t.name == name);
-                foreach (var name in new[] { "CustomerTemplate", "StaffWalker_PH_69x119" })
+                foreach (var name in new[] { "CustomerTemplate", "CastWalker_PH_69x119" })
                 {
                     var template = Find(name);
                     Assert.IsNotNull(template.GetComponent<UnityEngine.Rendering.SortingGroup>(), name + " sorts as one group");
@@ -267,8 +267,8 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(bubble.gameObject.activeSelf, "bubble starts hidden");
                 Assert.IsNotNull(bubble.Find("FoodDots"));
                 Assert.IsNotNull(bubble.Find("PayCoin"));
-                Assert.IsNull(Find("StaffWalker_PH_69x119").Find("StatusBubble_PH_64x44"), "only customers wear a bubble");
-                Assert.IsNotNull(Find("StaffWalker_PH_69x119").Find("NameText"), "the worker keeps a name label");
+                Assert.IsNull(Find("CastWalker_PH_69x119").Find("StatusBubble_PH_64x44"), "only customers wear a bubble");
+                Assert.IsNotNull(Find("CastWalker_PH_69x119").Find("NameText"), "the worker keeps a name label");
             });
 
         // Chỗ tạm của nhân viên tự động (spec staff-auto, mục _PH): object trong scene thay được qua Inspector, không sinh lúc chạy.

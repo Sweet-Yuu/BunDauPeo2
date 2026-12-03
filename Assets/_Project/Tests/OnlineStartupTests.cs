@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using BunDauPeo.Boot;
 using BunDauPeo.Characters;
@@ -58,7 +59,8 @@ namespace BunDauPeo.Tests
             old.Balances.Add(new CurrencyAmount(CurrencyType.Gem, 5000));
             old.OwnedCharacterIds.AddRange(new[] { "a", "x" });
             old.BattleTeam.AddRange(new[] { "a", "x" });
-            old.Staff.Add(new StaffAssignment { CharacterId = "x", Role = StaffRole.Cashier });
+            old.RestaurantCast.Add("x");
+            old.RestaurantCastCustomized = true;
             old.AvatarCharacterId = "x";
             await _server.SignInAsync();
             await _server.UploadSaveAsync(JsonUtility.ToJson(old));
@@ -69,14 +71,14 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(300, ServiceLocator.Get<Wallet>().Get(CurrencyType.Gem), "Gem comes from state, not the old save");
             CollectionAssert.AreEqual(new[] { "a" }, save.OwnedCharacterIds, "x is not owned by the server");
             CollectionAssert.AreEqual(new[] { "a" }, save.BattleTeam);
-            Assert.AreEqual(0, save.Staff.Count);
+            Assert.AreEqual(0, save.RestaurantCast.Count, "x is pruned from the cast too");
             Assert.AreEqual("", save.AvatarCharacterId);
             Assert.AreEqual(50, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin), "Coin kept");
         }
 
-        // Save cũ có 6 nhân viên (MaxStaff 5): cắt lúc khởi động và bản đã cắt được đẩy lên server, không chờ lần lưu sau.
+        // Save cũ có 6 nhân viên (ô nâng cấp tới 3 mỗi vai): di trú sang cast giữ đủ 6 id (không mất ai), nhưng quán chỉ hiện MaxCast người đầu.
         [Test]
-        public async Task Start_OldSaveWithTooManyStaff_TrimsAndUploadsTrimmedSave()
+        public async Task Start_OldSaveWithSixStaff_MigratesToCast_KeepsAllIds_ShowsMaxCast()
         {
             var ids = new[] { "s1", "s2", "s3", "s4", "s5", "s6" };
             var data = new GameData
@@ -88,60 +90,25 @@ namespace BunDauPeo.Tests
             var server = new LocalGameServer(data);
             var characters = new CharacterDefinition[ids.Length];
             for (var i = 0; i < ids.Length; i++) characters[i] = TestData.Character(ids[i]);
+            var restaurantConfig = RestaurantTestData.Config();
             var startup = new OnlineStartup(server, new ServerTime(), Path.Combine(_dir, "trim.json"),
                 TestData.Catalog(characters), TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, characters),
-                TestData.GachaCatalog(TestData.Banner("b", characters)), RestaurantTestData.Config(), CombatTestData.Config(),
+                TestData.GachaCatalog(TestData.Banner("b", characters)), restaurantConfig, CombatTestData.Config(),
                 ScriptableObject.CreateInstance<StarConfig>(), data, _host);
             ServiceLocator.Clear();
             startup.RegisterBase();
 
-            var old = new PlayerSave();
-            old.OwnedCharacterIds.AddRange(ids);
-            foreach (var id in ids) old.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+            var json = JsonUtility.ToJson(new PlayerSave { OwnedCharacterIds = ids.ToList() });
+            json = json.Replace("\"Staff\":[]", "\"Staff\":[" + string.Join(",", ids.Select(id => "{\"CharacterId\":\"" + id + "\",\"Role\":0}")) + "]");
             await server.SignInAsync();
-            await server.UploadSaveAsync(JsonUtility.ToJson(old));
+            await server.UploadSaveAsync(json);
 
             Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
 
-            Assert.AreEqual(5, startup.Session.Save.Staff.Count);
-            await ServiceLocator.Get<CloudSync>().FlushAsync();
-            var uploaded = JsonUtility.FromJson<PlayerSave>((await server.LoadSaveAsync()).Value);
-            Assert.AreEqual(5, uploaded.Staff.Count, "server nhận bản đã cắt");
-        }
-
-        // L-016: config quán lỗi thì RestaurantService không chạy và không cắt nhân viên; khởi động online cũng không được cắt rồi đẩy lên server.
-        [Test]
-        public async Task Start_OldSaveWithTooManyStaff_InvalidRestaurantConfig_DoesNotTrim()
-        {
-            var ids = new[] { "s1", "s2", "s3", "s4", "s5", "s6" };
-            var data = new GameData
-            {
-                NewGame = new NewGameData { StartingGem = 300 },
-                Stamina = new StaminaData { Max = 100, RegenSeconds = 300 },
-            };
-            data.NewGame.StarterCharacterIds.AddRange(ids);
-            var server = new LocalGameServer(data);
-            var characters = new CharacterDefinition[ids.Length];
-            for (var i = 0; i < ids.Length; i++) characters[i] = TestData.Character(ids[i]);
-            var broken = RestaurantTestData.Config();
-            TestData.Edit(broken, so => so.FindProperty("_incidentAutoSeconds").floatValue = 0f); // MaxStaff vẫn 5, nhưng config không hợp lệ
-            var startup = new OnlineStartup(server, new ServerTime(), Path.Combine(_dir, "broken.json"),
-                TestData.Catalog(characters), TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, characters),
-                TestData.GachaCatalog(TestData.Banner("b", characters)), broken, CombatTestData.Config(),
-                ScriptableObject.CreateInstance<StarConfig>(), data, _host);
-            ServiceLocator.Clear();
-            startup.RegisterBase();
-
-            var old = new PlayerSave();
-            old.OwnedCharacterIds.AddRange(ids);
-            foreach (var id in ids) old.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
-            await server.SignInAsync();
-            await server.UploadSaveAsync(JsonUtility.ToJson(old));
-            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("invalid config"));
-
-            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
-
-            Assert.AreEqual(6, startup.Session.Save.Staff.Count, "config lỗi: không cắt nhân viên");
+            var save = startup.Session.Save;
+            CollectionAssert.AreEqual(ids, save.RestaurantCast, "không mất ai");
+            Assert.AreEqual(0, save.Staff.Count);
+            Assert.AreEqual(restaurantConfig.MaxCast, startup.Session.Roster.GetCast(restaurantConfig.MaxCast).Count);
         }
 
         [Test]

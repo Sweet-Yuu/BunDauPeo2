@@ -258,8 +258,6 @@ namespace BunDauPeo.Boot
             // Server là bản chính của Gem, nhân vật, mảnh… (spec con 4.3); save đợt 1 còn đội/nhân viên/avatar trỏ tới nhân vật server không biết.
             session.ApplyServerState(_bootstrap.State);
             var pruned = ServerStateApplier.PruneUnowned(session.Save);
-            // Save cũ có thể có hơn MaxStaff nhân viên (ô nâng cấp tới 3 mỗi vai): cắt ở đây để cờ pruned đẩy bản đã cắt lên server ngay (RestaurantService cũng cắt nhưng quá muộn để đánh dấu đồng bộ).
-            if (_restaurantConfig != null && _restaurantConfig.Validate().Count == 0 && session.Roster.TrimStaff(_restaurantConfig.MaxStaff) > 0) pruned = true;
             if (pruned) session.Persist();
             ServiceLocator.Register(session.Wallet);
             ServiceLocator.Register(session.Roster);

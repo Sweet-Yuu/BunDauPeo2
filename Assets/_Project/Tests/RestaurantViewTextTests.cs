@@ -9,7 +9,7 @@ namespace BunDauPeo.Tests
 {
     public class RestaurantViewTextTests
     {
-        private static ActiveIncident Incident(StaffRole role, string name) =>
+        private static ActiveIncident Incident(StationRole role, string name) =>
             new ActiveIncident(RestaurantTestData.Incident(role, 1, name), role, 0f);
 
         [TearDown]
@@ -50,17 +50,17 @@ namespace BunDauPeo.Tests
         [Test]
         public void IncidentLabel_NamesDefinition()
         {
-            Assert.AreEqual("Bếp tắc ga", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cook, "Bếp tắc ga")));
-            Assert.AreEqual("Máy tính tiền treo", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cashier, "Máy tính tiền treo")));
+            Assert.AreEqual("Bếp tắc ga", RestaurantViewText.IncidentLabel(Incident(StationRole.Cook, "Bếp tắc ga")));
+            Assert.AreEqual("Máy tính tiền treo", RestaurantViewText.IncidentLabel(Incident(StationRole.Cashier, "Máy tính tiền treo")));
         }
 
         [Test]
-        public void IncidentHint_OnlyWhenThereIsStaff()
+        public void IncidentHint_OnlyWhenThereIsCast()
         {
             Assert.AreEqual("", RestaurantViewText.IncidentHint(0));
-            Assert.AreEqual("Nhân viên đang xử lý", RestaurantViewText.IncidentHint(1));
+            Assert.AreEqual("Nhân vật đang xử lý", RestaurantViewText.IncidentHint(1));
             GameLanguage.Current = Language.En;
-            Assert.AreEqual("Staff are on it", RestaurantViewText.IncidentHint(3));
+            Assert.AreEqual("Characters are on it", RestaurantViewText.IncidentHint(3));
         }
 
         [Test]

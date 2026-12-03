@@ -73,7 +73,6 @@ namespace BunDauPeo.UI
             ("missions.daily_login_pm", "Nhận thể lực 12:00–24:00 (giờ VN)", "Claim stamina 12:00–24:00 (Vietnam time)"),
             ("missions.new_link", "Liên kết tài khoản", "Link your account"),
             ("missions.new_name", "Đặt tên trong Hồ sơ", "Set a name in Profile"),
-            ("missions.new_staff", "Xếp 1 nhân viên", "Assign 1 staff member"),
             ("missions.new_first_win", "Xếp đội và thắng màn đầu tiên", "Form a team and win your first stage"),
             ("missions.new_first_pull", "Quay gacha lần đầu", "Pull gacha for the first time"),
             ("missions.new_upgrade", "Mua nâng cấp quán đầu tiên", "Buy your first restaurant upgrade"),

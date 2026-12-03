@@ -36,6 +36,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _buildButton;
         // Cả HUD (Lobby, thanh tài nguyên, thanh dưới, nút Thông báo) mờ hẳn lúc xây dựng để dễ trang trí; không bắt buộc.
         [SerializeField] private CanvasGroup[] _hud;
+        // Nút mắt góc dưới-trái (không bắt buộc): ẩn/hiện cả HUD để ngắm quán, bằng đúng cơ chế _hud của xây dựng. Không lưu; tắt lúc xây dựng.
+        [SerializeField] private Button _hudToggle;
 
         private RestaurantService _service;
         private PlaceMode _mode;
@@ -48,6 +50,7 @@ namespace BunDauPeo.UI
         private bool _drawnValid;
         private Vector2 _controlsWorld;
         private bool _hasControlsAnchor;
+        private bool _userHidden;
 
         public bool Active => _mode != null && _mode.Active;
         public PlaceMode Mode => _mode;
@@ -78,6 +81,7 @@ namespace BunDauPeo.UI
             _storeButton.onClick.AddListener(OnStore);
             _doneButton.onClick.AddListener(Exit);
             if (_buildButton != null) _buildButton.onClick.AddListener(OnBuild);
+            if (_hudToggle != null) _hudToggle.onClick.AddListener(OnHudToggle);
             Refresh();
         }
 
@@ -86,6 +90,8 @@ namespace BunDauPeo.UI
             if (_mode == null) return;
 
             _mode.Exit();
+            // Đổi màn hay tắt view thì HUD hiện lại.
+            _userHidden = false;
             ApplyHud(false);
             _mode.Changed -= Refresh;
             _service.Furniture.Changed -= Refresh;
@@ -95,6 +101,7 @@ namespace BunDauPeo.UI
             _storeButton.onClick.RemoveListener(OnStore);
             _doneButton.onClick.RemoveListener(Exit);
             if (_buildButton != null) _buildButton.onClick.RemoveListener(OnBuild);
+            if (_hudToggle != null) _hudToggle.onClick.RemoveListener(OnHudToggle);
             ClearGhost();
             _mode = null;
             _service = null;
@@ -172,8 +179,23 @@ namespace BunDauPeo.UI
             DrawGhost(piece);
         }
 
+        private void OnHudToggle()
+        {
+            _userHidden = !_userHidden;
+            ApplyHud(_mode != null && _mode.Active);
+        }
+
+        // Ra nền rồi quay lại: HUD luôn hiện.
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused || !_userHidden || _mode == null) return;
+            _userHidden = false;
+            ApplyHud(_mode.Active);
+        }
+
         private void ApplyHud(bool active)
         {
+            var hide = active || _userHidden;
             // Lúc dỡ scene các object này có thể đã bị huỷ trước OnDisable của ta.
             if (_buildRow != null) _buildRow.SetActive(active);
             if (_grid != null) _grid.SetActive(active);
@@ -183,14 +205,21 @@ namespace BunDauPeo.UI
                 foreach (var group in _hud)
                 {
                     if (group == null) continue;
-                    group.alpha = active ? 0f : 1f;
-                    group.interactable = !active;
-                    group.blocksRaycasts = !active;
+                    group.alpha = hide ? 0f : 1f;
+                    group.interactable = !hide;
+                    group.blocksRaycasts = !hide;
                 }
 
-            // Như trang Nhân viên: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
+            if (_hudToggle != null)
+            {
+                _hudToggle.gameObject.SetActive(!active);
+                // Mờ 60% khi HUD đang ẩn.
+                _hudToggle.targetGraphic.canvasRenderer.SetAlpha(_userHidden ? 0.6f : 1f);
+            }
+
+            // Như popup Xếp nhân vật: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
             _service?.Incidents.SetSpawnBlocked(this, active);
-            // Sự cố đang chạy cũng đứng đồng hồ (kể cả khi có nhân viên, như HubNav khi panel che quán; trang Nhân viên chỉ chặn sinh mới để nhân viên vẫn tự xử lý): "!" bị ẩn thì không thể kịp xử lý, bỏ lỡ là phạt oan.
+            // Sự cố đang chạy cũng đứng đồng hồ (kể cả khi có nhân vật trong quán, như HubNav khi panel che quán; popup Xếp nhân vật chỉ chặn sinh mới để họ vẫn tự xử lý): "!" bị ẩn thì không thể kịp xử lý, bỏ lỡ là phạt oan.
             _service?.Incidents.SetClockPaused(this, active);
             if (_hudInfoBar != null) _hudInfoBar.SetActive(!active);
             if (_infoRoot != null) _infoRoot.SetActive(active);

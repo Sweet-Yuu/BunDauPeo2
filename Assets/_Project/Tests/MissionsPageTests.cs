@@ -58,7 +58,7 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(HubGoto.Gacha, MissionGoto.Destination(id), id);
             Assert.AreEqual(HubGoto.Characters, MissionGoto.Destination("new_star_up"));
             Assert.AreEqual(HubGoto.Afk, MissionGoto.Destination("new_afk"));
-            Assert.AreEqual(HubGoto.Staff, MissionGoto.Destination("new_staff"));
+            Assert.AreEqual(HubGoto.None, MissionGoto.Destination("new_staff"), "việc đã bỏ: không có Đi tới");
             Assert.AreEqual(HubGoto.Upgrade, MissionGoto.Destination("new_upgrade"));
             Assert.AreEqual(HubGoto.Profile, MissionGoto.Destination("new_name"));
             Assert.AreEqual(HubGoto.Profile, MissionGoto.Destination("new_link"));
