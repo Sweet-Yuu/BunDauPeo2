@@ -9,6 +9,8 @@ _Cập nhật 2026-11-30 bởi 👑 CEO #1._
 
 `main` ở `54dd0be` (PR #22 Online đợt 2 merge 2026-11-21, user playtest đạt; trước đó PR #20 mô hình studio mới): Foundation, Gacha, Restaurant, Combat, công cụ thử, layout theo ảnh tham khảo, Build Android thử, Song ngữ, Nâng sao, UI hub 3 đợt, Online đợt 1 (PR #18), Release prep R1 (PR #19). Test: 944 EditMode + 41 PlayMode + `dotnet test` 3/3.
 
+**Bản web itch.io (user chốt 2026-12-04):** là **bản demo, không cập nhật**, chủ yếu để người chơi thử tính năng; **phải chơi được bằng chuột máy tính** (lăn chuột cuộn danh sách và zoom quán, kéo, giữ chuột thay giữ tay…); phần nào không cần trên web thì **báo user trước** khi bỏ/ẩn. User chọn 2026-12-04: **ẩn trên web** dòng Liên kết tài khoản (kể cả thư nhắc liên kết) và nút Xoá tài khoản; **giữ** nút "Sắp có", đổi tên, Reset Save Data; hộp "Cần cập nhật" trên web đổi chữ thành "Bản demo đã kết thúc" (server nâng `MinProtocolVersion` tự do, không giữ tương thích cho demo). Trạng thái 2026-12-04: chưa build lần nào, chưa có kênh; nén WebGL đang Brotli mặc định (chưa hợp itch.io); UGS trên WebGL chưa thử; cần `production` deploy + PR #27 và Vẽ lại quán merge trước bản demo.
+
 **Lịch** (user chốt 2026-11-16): itch.io giữa T12, đủ tính năng ~~31/12~~ **lùi, ngày mới chưa chốt** (user chọn 2026-11-30 để làm cả Vẽ lại quán lẫn Combat Ẩm Chiến); CH Play thử kín ~~12–13/12 (hạn cứng 15/12)~~ và công khai ~~đầu T1/2027~~ **lùi theo, ngày chưa chốt** (user 2026-11-30; đường găng vẫn là 12 người opt-in → 14 ngày thử kín trước công khai). Thứ tự cắt khi trễ: Hộp quà → Nhiệm vụ ngày → dời ngày công khai.
 
 ## Khoá Unity
