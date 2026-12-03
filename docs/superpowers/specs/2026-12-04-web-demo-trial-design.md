@@ -5,10 +5,6 @@
 
 > **ĐIỀU KIỆN BẮT ĐẦU BUILD (user chốt 2026-12-04, qua 👑):** chỉ giao 🔨 khi game đã đủ tính năng cần thiết ban đầu, chạy được, có đủ hình ảnh, âm thanh, hiệu ứng yêu cầu (bản web là bản test để có dữ liệu trước CH Play), hoặc khi user yêu cầu build. Chưa tới lúc đó thì để nguyên, không xin khoá Unity.
 
-## Điều kiện bắt đầu build
-
-User chốt 2026-12-04: **chỉ build web khi game đã đủ tính năng ban đầu, chạy được, có đủ hình ảnh, âm thanh, hiệu ứng yêu cầu**, trừ khi user yêu cầu build. Spec này viết sẵn để đó; chưa giao 🔨, chưa cần khoá Unity.
-
 ## 1. Mục tiêu
 
 Một phiên 🔨 ngắn **build thử WebGL Development**, chạy trên server UGS `development`, mở bằng trình duyệt, để **biết sớm game có chạy trên web không**. Không phải bản demo cuối, không tải lên itch.io, không đụng `production`. Kết quả: báo cáo "chạy / không chạy, hỏng ở đâu" + dung lượng + các chỗ ẩn theo `UNITY_WEBGL` đã xong.
