@@ -4,13 +4,12 @@ namespace BunDauPeo.UI
     {
         private static readonly (string Key, string Vi, string En)[] Furniture =
         {
-            ("furniture.manage", "Quản lý", "Manage"),
             ("furniture.shop", "Cửa hàng", "Shop"),
             ("furniture.storage", "Kho", "Storage"),
             ("furniture.build", "Xây dựng", "Build"),
             ("furniture.place_piece", "{0}\n+{1} điểm Trang trí · {2}×{3}\nTrang trí {4}/{5}", "{0}\n+{1} decor pts · {2}×{3}\nDecor {4}/{5}"),
             ("furniture.place_fixed", "{0}\nCố định · {1}×{2}\nTrang trí {3}/{4}", "{0}\nFixed · {1}×{2}\nDecor {3}/{4}"),
-            ("furniture.place_none", "Trang trí {0}/{1}\nGiữ tay lên món để chọn", "Decor {0}/{1}\nTap a piece to select"),
+            ("furniture.place_none", "Trang trí {0}/{1}\nChạm vào món để chọn", "Decor {0}/{1}\nTap a piece to select"),
             ("furniture.shop_title", "Cửa hàng nội thất", "Furniture shop"),
             ("furniture.storage_title", "Kho nội thất", "Furniture storage"),
             ("furniture.close", "Đóng", "Close"),
@@ -24,7 +23,6 @@ namespace BunDauPeo.UI
             ("furniture.rotate", "Xoay", "Rotate"),
             ("furniture.store", "Cất kho", "Store"),
             ("furniture.done", "Xong", "Done"),
-            ("furniture.place_info", "Trang trí {0}/{1} · ≈ +{2} nếu đặt", "Decor {0}/{1} · ≈ +{2} if placed"),
             ("furniture.msg_bought", "Đã mua, món nằm trong kho.", "Bought, the item is in storage."),
             ("furniture.msg_not_enough", "Không đủ Coin.", "Not enough Coin."),
             ("furniture.msg_max", "Đã sở hữu đủ số lượng tối đa.", "You already own the maximum."),

@@ -1055,6 +1055,28 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(HubTab.Gacha, hub.State.Current, Where("banner phải mở ô Gacha"));
         }
 
+        // Xây dựng ẩn "!" nên đồng hồ sự cố phải đứng yên (không nhân viên): chờ quá hạn không được ghi Missed oan; thoát thì đồng hồ chạy tiếp.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator BuildMode_PausesIncidentClock_NoMissedWhileHidden()
+        {
+            _step = "P1 có sự cố, không nhân viên";
+            yield return BootToLobby();
+            var restaurant = ServiceLocator.Get<RestaurantService>();
+            yield return ForceIncident(restaurant);
+            var before = restaurant.Incidents.Active.Value.Elapsed;
+
+            _step = "P2 vào Xây dựng, chờ quá hạn";
+            yield return ClickWhenReady("BuildButton");
+            yield return new WaitForSecondsRealtime(restaurant.Config.IncidentLateSeconds + 2f);
+            Assert.IsTrue(restaurant.Incidents.Active.HasValue, Where("sự cố không được bị bỏ lỡ lúc đang Xây dựng"));
+            Assert.Less(restaurant.Incidents.Active.Value.Elapsed - before, 1f, Where("đồng hồ phải đứng yên lúc Xây dựng"));
+
+            _step = "P3 thoát, đồng hồ chạy tiếp";
+            yield return ClickWhenReady("PlaceDoneButton");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.IsTrue(restaurant.Incidents.Active.HasValue && restaurant.Incidents.Active.Value.Elapsed - before > 1f, Where("thoát Xây dựng thì đồng hồ tiếp"));
+        }
+
         // Bố cục Xây dựng: Lobby không còn thanh quán/menu Quản lý; Xây dựng ẩn HUD và thanh dưới, hiện lưới + hàng nút dưới; Xong trả lại; Reset không để lại gì.
         [UnityTest, Timeout(180000)]
         public IEnumerator Hub_BuildMode_HidesHudAndNav_ShowsRowAndGrid_ExitRestores()

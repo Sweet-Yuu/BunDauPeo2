@@ -89,7 +89,7 @@ namespace BunDauPeo.Restaurant
                 if (staff > 0 && _elapsed >= _config.IncidentAutoSeconds / staff)
                 {
                     Finish(_elapsed <= _config.IncidentFastSeconds ? IncidentOutcome.Fast : IncidentOutcome.Late);
-                    AutoResolved?.Invoke();
+                    AutoResolved.SafeInvoke();
                 }
                 else if (_elapsed > _config.IncidentLateSeconds) Finish(IncidentOutcome.Missed);
                 return;

@@ -353,7 +353,7 @@ namespace BunDauPeo.Tests
                 rig.Roster.RemoveFromTeam("h03");
                 Assert.IsTrue(rig.Roster.AssignStaff("h02", StaffRole.Cook));
                 var teamBefore = rig.Roster.GetBattleTeam().Select(c => c.Id).ToArray();
-                var staffBefore = rig.Roster.GetStaff(StaffRole.Cook).Select(c => c.Id).ToArray();
+                var staffBefore = rig.Roster.GetStaff().Select(c => c.Id).ToArray();
                 var persistsBefore = rig.PersistCalls;
                 var popup = RestaurantSceneTests.All<TeamSelectPopup>(scene).Single();
                 popup.Open(rig.Service, rig.Roster, stage);
@@ -362,13 +362,13 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(rig.Roster.RemoveFromTeam("h00"));
                 Assert.IsTrue(rig.Roster.AddToTeam("h03"));
                 Assert.IsTrue(rig.Roster.AddToTeam("h02"));
-                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff(StaffRole.Cook).Select(c => c.Id).ToArray(), "h02 stays at the restaurant while in the team");
+                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff().Select(c => c.Id).ToArray(), "h02 stays at the restaurant while in the team");
 
                 popup.Cancel();
 
                 Assert.IsFalse(popup.IsOpen);
                 CollectionAssert.AreEqual(teamBefore, rig.Roster.GetBattleTeam().Select(c => c.Id).ToArray(), "team after Cancel");
-                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff(StaffRole.Cook).Select(c => c.Id).ToArray(), "staff unchanged after Cancel");
+                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff().Select(c => c.Id).ToArray(), "staff unchanged after Cancel");
                 // Autosave của quán có thể đã ghi đội chọn dở xuống đĩa lúc popup mở: Huỷ lưu lại đội đã trả về (một lần).
                 Assert.AreEqual(persistsBefore + 1, rig.PersistCalls, "Cancel saves the restored team once, never the half-made one");
             });

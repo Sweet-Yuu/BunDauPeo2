@@ -11,6 +11,37 @@ namespace BunDauPeo.Tests
 {
     public class RosterTests
     {
+        [Test]
+        public void StaffCount_MatchesGetStaff_AndDoesNotAllocate()
+        {
+            var roster = new Roster(new PlayerSave(), TestData.Catalog(TestData.Character("a"), TestData.Character("b")));
+            roster.Add("a");
+            roster.Add("b");
+            roster.AssignStaff("a", StaffRole.Cook);
+            roster.AssignStaff("b", StaffRole.Server);
+            Assert.AreEqual(roster.GetStaff().Count, roster.StaffCount);
+
+            var before = System.GC.GetAllocatedBytesForCurrentThread();
+            var total = 0;
+            for (var i = 0; i < 100; i++) total += roster.StaffCount;
+            Assert.AreEqual(0, System.GC.GetAllocatedBytesForCurrentThread() - before, "đọc mỗi khung không được cấp phát");
+            Assert.AreEqual(200, total);
+        }
+
+        [Test]
+        public void TrimStaff_KeepsFirstN_KeepsCharactersOwned()
+        {
+            var save = new PlayerSave();
+            var roster = new Roster(save, TestData.Catalog(TestData.Character("a"), TestData.Character("b"), TestData.Character("c"), TestData.Character("d")));
+            foreach (var id in new[] { "a", "b", "c", "d" }) { roster.Add(id); roster.AssignStaff(id, StaffRole.Cook); }
+
+            Assert.AreEqual(2, roster.TrimStaff(2));
+
+            CollectionAssert.AreEqual(new[] { "a", "b" }, roster.GetStaff().Select(c => c.Id).ToArray());
+            Assert.AreEqual(4, roster.GetOwned().Count, "gỡ khỏi quán không làm mất nhân vật");
+            Assert.AreEqual(0, roster.TrimStaff(2), "đủ rồi thì không đổi gì");
+        }
+
         private CharacterCatalog _catalog;
         private PlayerSave _save;
         private Roster _roster;
@@ -42,7 +73,7 @@ namespace BunDauPeo.Tests
         {
             _roster.AssignStaff("c0", StaffRole.Cook);
             Assert.IsTrue(_roster.AddToTeam("c0"));
-            Assert.AreEqual("c0", _roster.GetStaff(StaffRole.Cook)[0].Id);
+            Assert.AreEqual("c0", _roster.GetStaff()[0].Id);
             Assert.AreEqual("c0", _roster.GetBattleTeam()[0].Id);
         }
 
@@ -52,7 +83,7 @@ namespace BunDauPeo.Tests
             _roster.AddToTeam("c0");
             Assert.IsTrue(_roster.AssignStaff("c0", StaffRole.Cook));
             Assert.AreEqual("c0", _roster.GetBattleTeam()[0].Id);
-            Assert.AreEqual("c0", _roster.GetStaff(StaffRole.Cook)[0].Id);
+            Assert.AreEqual("c0", _roster.GetStaff()[0].Id);
         }
 
         [Test]
@@ -72,7 +103,7 @@ namespace BunDauPeo.Tests
             _roster.AssignStaff("c0", StaffRole.Cook);
             Assert.IsFalse(_roster.AddToTeam("c0"));
             Assert.AreEqual(5, _roster.GetBattleTeam().Count);
-            Assert.AreEqual("c0", _roster.GetStaff(StaffRole.Cook)[0].Id);
+            Assert.AreEqual("c0", _roster.GetStaff()[0].Id);
         }
 
         [Test]
@@ -88,8 +119,8 @@ namespace BunDauPeo.Tests
         {
             _roster.AssignStaff("c0", StaffRole.Cook);
             Assert.IsTrue(_roster.AssignStaff("c0", StaffRole.Cashier));
-            CollectionAssert.IsEmpty(_roster.GetStaff(StaffRole.Cook));
-            Assert.AreEqual(1, _roster.GetStaff(StaffRole.Cashier).Count);
+            Assert.AreEqual(StaffRole.Cashier, _save.Staff[0].Role);
+            Assert.AreEqual(1, _roster.GetStaff().Count);
             Assert.AreEqual(1, _save.Staff.Count);
         }
 

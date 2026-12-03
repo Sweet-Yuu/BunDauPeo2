@@ -95,9 +95,9 @@ namespace BunDauPeo.EditorTools
         private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials)[] UpgradeTable =
         {
             ("up_tables", "Bàn", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
-            ("up_cook_slots", "Ô đầu bếp", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_serve_slots", "Ô phục vụ", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_cashier_slots", "Ô thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
+            ("up_cook_slots", "Số trạm bếp", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
+            ("up_serve_slots", "Số trạm phục vụ", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
+            ("up_cashier_slots", "Số trạm thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
             ("up_arrivals", "Biển hiệu", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
             ("up_prices", "Thực đơn", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }),
         };
@@ -621,7 +621,7 @@ namespace BunDauPeo.EditorTools
             ["Cào mạnh"] = "Savage Claw", ["Gầm"] = "Roar",
             ["Khách thường"] = "Regular Customer", ["Khách sành ăn"] = "Gourmet Customer", ["Khách vội"] = "Hurried Customer",
             ["Bếp tắc ga"] = "Blocked Stove", ["Khách làm đổ đồ"] = "Spilled Food", ["Máy tính tiền treo"] = "Frozen Register",
-            ["Bàn"] = "Tables", ["Ô đầu bếp"] = "Cook Slots", ["Ô phục vụ"] = "Server Slots", ["Ô thu ngân"] = "Cashier Slots",
+            ["Bàn"] = "Tables", ["Số trạm bếp"] = "Cook Stations", ["Số trạm phục vụ"] = "Server Stations", ["Số trạm thu ngân"] = "Cashier Stations",
             ["Biển hiệu"] = "Signboard", ["Thực đơn"] = "Menu",
             ["Ruồi Bàn"] = "Table Fly", ["Chuột Bếp"] = "Kitchen Rat", ["Gián Kho"] = "Storeroom Roach", ["Chuột Chúa"] = "Rat King",
             ["Cốt truyện 1"] = "Story 1", ["Cốt truyện 2"] = "Story 2", ["Banner Thường"] = "Standard Banner",
@@ -632,6 +632,33 @@ namespace BunDauPeo.EditorTools
             typeof(CharacterDefinition), typeof(SkillDefinition), typeof(GachaBannerDefinition), typeof(DishDefinition),
             typeof(CustomerDefinition), typeof(IncidentDefinition), typeof(UpgradeDefinition), typeof(EnemyDefinition), typeof(StageDefinition),
         };
+
+        // Ba nâng cấp "Ô ..." nay là số TRẠM (nhân viên tự xếp, không còn ô theo vai; user 2026-12-03). Asset đã sinh không bị Setup ghi đè nên đổi riêng,
+        // và chỉ đổi khi tên còn đúng bản cũ nguyên văn: tên user đã sửa tay giữ nguyên. Chạy: `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.RelabelStationUpgrades`.
+        public static void RelabelStationUpgrades()
+        {
+            var renames = new[]
+            {
+                ("up_cook_slots", "Ô đầu bếp", "Cook Slots", "Số trạm bếp", "Cook Stations"),
+                ("up_serve_slots", "Ô phục vụ", "Server Slots", "Số trạm phục vụ", "Server Stations"),
+                ("up_cashier_slots", "Ô thu ngân", "Cashier Slots", "Số trạm thu ngân", "Cashier Stations"),
+            };
+            foreach (var (id, oldVi, oldEn, newVi, newEn) in renames)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>($"{RestaurantData}/Upgrade_{id}.asset");
+                if (asset == null) { Debug.LogWarning($"ProjectSetup: Upgrade_{id} not found."); continue; }
+
+                var so = new SerializedObject(asset);
+                var vi = so.FindProperty("_displayName");
+                var en = so.FindProperty("_displayNameEn");
+                if (vi.stringValue == oldVi) vi.stringValue = newVi;
+                if (en.stringValue == oldEn || string.IsNullOrWhiteSpace(en.stringValue)) en.stringValue = newEn;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(asset);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
 
         // Chỉ điền ô _displayNameEn đang rỗng, không đè bản user đã sửa. Tên không dấu sẵn (Basic Strike, 1-1) dùng lại nguyên văn.
         internal static void FillEnglishNames()

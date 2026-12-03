@@ -60,7 +60,5 @@ namespace BunDauPeo.UI
         public static string PlaceNone(float totalPoints, int max) =>
             UiText.Format("furniture.place_none", UiText.Decimal(totalPoints, "0.#"), max);
 
-        public static string PlaceInfo(float points, int max, int gain) =>
-            UiText.Format("furniture.place_info", UiText.Decimal(points, "0.#"), max, gain);
     }
 }

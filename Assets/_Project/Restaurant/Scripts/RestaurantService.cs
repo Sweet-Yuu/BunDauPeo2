@@ -45,6 +45,8 @@ namespace BunDauPeo.Restaurant
             if (config.Upgrades != null) Upgrades = new UpgradeService(save, wallet, config.Upgrades, persist);
             // Như Upgrades: catalog thiếu thì không có dịch vụ nội thất và điểm trang trí = 0.
             if (config.Furniture != null) Furniture = new FurnitureService(save, wallet, config, () => Profile.Tables, persist);
+            // Save cũ có thể có hơn MaxStaff nhân viên (ô nâng cấp tới 3 mỗi vai): giữ người đầu, lưu lại qua đường persist.
+            if (IsRunning && roster.TrimStaff(config.MaxStaff) > 0) TryPersist();
             RebuildProfile();
 
             Simulation.CustomerPaid += OnCustomerPaid;
@@ -140,6 +142,18 @@ namespace BunDauPeo.Restaurant
             // Save đã bị ghi đè: bố cục về mặc định, view vẽ lại trước khi chế độ đặt thoát (RuntimeReset).
             Furniture?.Refresh();
             RuntimeReset.SafeInvoke();
+        }
+
+        private void TryPersist()
+        {
+            try
+            {
+                if (!_persist()) Debug.LogWarning($"{nameof(RestaurantService)}: save after trimming staff did not complete.");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"{nameof(RestaurantService)}: save after trimming staff failed: {e.Message}");
+            }
         }
 
         private void OnRosterChanged()

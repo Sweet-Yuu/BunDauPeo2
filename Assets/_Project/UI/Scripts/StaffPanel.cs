@@ -10,6 +10,7 @@ namespace BunDauPeo.UI
     // Tối đa 5 ô nhân viên, không chọn vai (quán tự xếp trạm). Bấm ô trống mở danh sách nhân vật đã có; mọi tính toán nằm ở StaffPanelRows.
     public class StaffPanel : MonoBehaviour, IHubPage
     {
+        // Số ô dựng sẵn trong giao diện; số ô dùng được là RestaurantConfig.MaxStaff.
         private const int SlotCount = 5;
         private static readonly Color OccupiedColor = new(0.30f, 0.50f, 0.90f);
         private static readonly Color EmptyColor = new(0.24f, 0.38f, 0.68f);
@@ -121,8 +122,13 @@ namespace BunDauPeo.UI
             if (!_root.activeSelf) return;
 
             var staff = _roster.GetStaff();
+            // Số ô thật theo cấu hình (MaxStaff); ô thừa của giao diện ẩn đi.
+            var max = Mathf.Min(SlotCount, _service.Config.MaxStaff);
             for (var s = 0; s < SlotCount; s++)
             {
+                _slotButtons[s].gameObject.SetActive(s < max);
+                if (s >= max) continue;
+
                 var occupied = s < staff.Count;
                 // Quán đủ 5 người thì không còn ô trống; ô trống luôn bấm được để thêm.
                 _slotButtons[s].interactable = !occupied;

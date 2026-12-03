@@ -142,6 +142,20 @@ namespace BunDauPeo.Characters
             return true;
         }
 
+        // Chỉ giữ n nhân viên đầu (thứ tự thêm); phần dư thôi làm nhân viên nhưng vẫn là nhân vật của người chơi. Trả số người bị gỡ.
+        public int TrimStaff(int max)
+        {
+            if (max < 0 || _save.Staff.Count <= max) return 0;
+
+            var removed = _save.Staff.Count - max;
+            _save.Staff.RemoveRange(max, removed);
+            Changed.SafeInvoke();
+            return removed;
+        }
+
+        // Số dòng nhân viên trong save, không cấp phát: dùng được ở đường chạy mỗi khung.
+        public int StaffCount => _save.Staff.Count;
+
         public bool RemoveStaff(string id)
         {
             if (_save.Staff.RemoveAll(s => s.CharacterId == id) == 0) return false;
@@ -158,14 +172,6 @@ namespace BunDauPeo.Characters
         {
             var ids = new List<string>();
             foreach (var staff in _save.Staff) ids.Add(staff.CharacterId);
-            return Resolve(ids);
-        }
-
-        public IReadOnlyList<CharacterDefinition> GetStaff(StaffRole role)
-        {
-            var ids = new List<string>();
-            foreach (var staff in _save.Staff)
-                if (staff.Role == role) ids.Add(staff.CharacterId);
             return Resolve(ids);
         }
 

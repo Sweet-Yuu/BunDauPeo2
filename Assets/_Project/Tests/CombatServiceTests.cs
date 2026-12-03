@@ -247,7 +247,7 @@ namespace BunDauPeo.Tests
             three.AssignStaff("c", StaffRole.Cook);
             Assert.AreEqual(3, DevOverlay.FillTeamIfEmpty(three));
             CollectionAssert.AreEqual(new[] { "a", "b", "c" }, TeamIds(three));
-            Assert.AreEqual("c", three.GetStaff(StaffRole.Cook).Single().Id, "c is in the team and still works at the restaurant");
+            Assert.AreEqual("c", three.GetStaff().Single().Id, "c is in the team and still works at the restaurant");
 
             var seven = RosterWith(Enumerable.Range(1, 7).Select(i => Hero($"h{i}")).ToArray());
             Assert.AreEqual(5, DevOverlay.FillTeamIfEmpty(seven));

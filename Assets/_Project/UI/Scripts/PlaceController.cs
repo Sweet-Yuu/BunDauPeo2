@@ -190,6 +190,8 @@ namespace BunDauPeo.UI
 
             // Như trang Nhân viên: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
             _service?.Incidents.SetSpawnBlocked(this, active);
+            // Sự cố đang chạy cũng đứng đồng hồ: "!" bị ẩn thì không thể kịp xử lý, bỏ lỡ là phạt oan (khi chưa có nhân viên).
+            _service?.Incidents.SetClockPaused(this, active);
             if (_hudInfoBar != null) _hudInfoBar.SetActive(!active);
             if (_infoRoot != null) _infoRoot.SetActive(active);
         }

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Upgrade_up_serve_slots
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.UpgradeDefinition
   _id: up_serve_slots
-  _displayName: "\xD4 ph\u1EE5c v\u1EE5"
-  _displayNameEn: Server Slots
+  _displayName: "S\u1ED1 tr\u1EA1m ph\u1EE5c v\u1EE5"
+  _displayNameEn: Server Stations
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _effect: 2
   _levels:

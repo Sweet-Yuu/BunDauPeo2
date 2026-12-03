@@ -256,6 +256,23 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2, changes);
         }
 
+        // Save cũ có tới 9 nhân viên (ô nâng cấp 3 mỗi vai): nạp xong chỉ còn MaxStaff người đầu, nhân vật không mất, và lưu lại.
+        [Test]
+        public void OldSave_WithNineStaff_IsTrimmedToMaxStaff_AndPersisted()
+        {
+            var ids = new[] { "cook0", "serve0", "cashier0", "x3", "x4", "x5", "x6", "x7", "x8" };
+            var f = Make(staffed: false, seed: save =>
+            {
+                foreach (var id in ids) save.Staff.Add(new StaffAssignment { CharacterId = id, Role = StaffRole.Cook });
+            });
+
+            Assert.AreEqual(5, f.Save.Staff.Count);
+            CollectionAssert.AreEqual(ids.Take(5).ToArray(), f.Save.Staff.Select(s => s.CharacterId).ToArray());
+            Assert.AreEqual(3, f.Roster.GetOwned().Count, "không mất nhân vật nào");
+            Assert.AreEqual(5, f.Service.Staffing.Count);
+            Assert.Greater(f.Persists, 0, "đã lưu lại");
+        }
+
         [Test]
         public void StaffInBattleTeam_KeepsWorkingAndEarning()
         {

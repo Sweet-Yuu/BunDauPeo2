@@ -38,6 +38,25 @@ namespace BunDauPeo.Tests
                 Assert.Greater(Vector2.Distance(spots.Wander(i), taken), 1e-3f, "ô của bàn không được là điểm đi loanh quanh");
         }
 
+        // Bếp/quầy xoay hoặc dời sát mép: điểm đứng lệch tính từ chân món có thể ra ngoài sàn, nên phải kẹp vào sàn.
+        [Test]
+        public void StationSpots_NearEdge_AreClampedInsideFloor()
+        {
+            var spots = new RestaurantSpots();
+            var far = new[] { new Vector2(6f, 6f), new Vector2(-6f, -6f) };
+            var kitchen = new PlacedFurniture(RestaurantTestData.Furniture("kitchen", FurnitureKind.Kitchen, 3, 1, spots: far, serveSpots: far), 0, 8, 9, 0);
+            spots.Rebuild(new List<PlacedFurniture> { kitchen });
+
+            var size = FurnitureLayout.Size;
+            for (var i = 0; i < 2; i++)
+                foreach (var world in new[] { spots.Cook(i), spots.Server(i) })
+                {
+                    var cell = GridMath.WorldToCell(world);
+                    Assert.That(cell.x, Is.InRange(-1e-3f, size + 1e-3f), "cột trong sàn");
+                    Assert.That(cell.y, Is.InRange(-1e-3f, size + 1e-3f), "hàng trong sàn");
+                }
+        }
+
         [Test]
         public void Wander_IndexIsClamped_AndNeverOutsideFloor()
         {

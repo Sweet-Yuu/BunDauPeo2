@@ -166,7 +166,8 @@ namespace BunDauPeo.UI
 
         private void OnAutoResolved()
         {
-            if (_autoEffect == null) return;
+            // "!" đang ẩn (Xây dựng) thì cả hiệu ứng cũng không phát.
+            if (_autoEffect == null || IncidentHidden) return;
             _autoEffect.transform.position = _lastIncidentStation;
             _autoEffect.Play();
         }

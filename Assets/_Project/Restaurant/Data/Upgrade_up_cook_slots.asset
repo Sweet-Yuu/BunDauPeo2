@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Upgrade_up_cook_slots
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.UpgradeDefinition
   _id: up_cook_slots
-  _displayName: "\xD4 \u0111\u1EA7u b\u1EBFp"
-  _displayNameEn: Cook Slots
+  _displayName: "S\u1ED1 tr\u1EA1m b\u1EBFp"
+  _displayNameEn: Cook Stations
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _effect: 1
   _levels:

@@ -18,7 +18,7 @@ namespace BunDauPeo.Restaurant
             _config = config ?? throw new ArgumentNullException(nameof(config));
         }
 
-        public int Count => _roster.GetStaff().Count;
+        public int Count => _roster.StaffCount;
 
         public StaffAssignResult TryAdd(string characterId)
         {
