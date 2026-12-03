@@ -15,6 +15,7 @@ Commit theo từng báo cáo (một báo cáo = một cụm task), không theo t
 3. Add theo đường dẫn cụ thể (cả thư mục để không sót `.meta`, L-005), không `git add -A` hay `git add .`. Add cả docs studio đang sửa.
    - Không bao giờ add: `Assets/_Recovery*`, `ProjectSettings/Packages/com.unity.pipeline/`, ảnh chụp tạm, `_Scratch/`.
    - File lạ không thuộc báo cáo: để lại, hỏi user.
+   - Luôn commit bằng `git commit -F <file> -- <các file được nhờ>`; trước commit chạy `git diff --cached --name-only` và báo nếu index có file ngoài danh sách (L-055).
 4. Commit theo kiểu message đang có (`feat:`, `fix:`, `test:`, `docs:`), ghi Task a–b trong thân. Message nhiều dòng: ghi ra file trong scratchpad rồi `git commit -F` (L-017). Kết thúc bằng dòng Co-Authored-By theo hướng dẫn hệ thống.
 5. `git push origin <nhánh>` (chưa có upstream thì `-u`). Không force push. Kiểm `git log --oneline -3 origin/<nhánh>`.
 6. Ghi trong kênh: **Commit** (hash, dòng đầu), **Thay đổi** (gom theo nhóm code/test/scene/docs), **Để lại** (file không add và vì sao).

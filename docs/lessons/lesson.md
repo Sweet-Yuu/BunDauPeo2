@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-055 — `git commit` không đường dẫn cuốn theo file phiên khác đã stage trong index chung (2026-12-04)  #git #process
+- Triệu chứng: 7b45ecb (spec C/D lẫn vào commit luật hình tạm) và 98d3a6d (4 file xoá của việc bỏ nhân viên lẫn vào commit board.md, làm HEAD remote không biên dịch). Cả hai: `git add` đúng file được nhờ nhưng `git commit` lấy cả index, mà index chung còn file phiên khác stage sẵn.
+- Nguyên nhân gốc: checkout dùng chung, index là của chung; `git add` chỉ thêm vào, không loại phần người khác để lại.
+- Luật từ nay: 📋 luôn `git commit -F <msg> -- <các file được nhờ>`; trước commit chạy `git diff --cached --name-only` và báo nếu index có file ngoài danh sách.
+
 ### L-054 — `IsPointerOverGameObject` luôn true trên lớp kéo phủ kín màn, nên chặn zoom bằng nó giết luôn zoom (2026-12-03)  #input #ui #process
 - Triệu chứng: review phát hiện zoom lăn chuột/chụm ngón của quán chết hẳn ở Lobby và Xây dựng sau khi thêm điều kiện "con trỏ không nằm trên UI"; test chỉ kiểm hàm `!a && !b` nên xanh.
 - Nguyên nhân gốc: `WorldDrag` (Image raycast phủ kín Canvas, chính `RestaurantCamera` gắn trên đó) luôn trúng raycast, nên `EventSystem.IsPointerOverGameObject` luôn true.
