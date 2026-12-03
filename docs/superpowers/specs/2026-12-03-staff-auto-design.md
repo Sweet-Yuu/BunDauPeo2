@@ -1,6 +1,6 @@
 # Nhân viên tự động: bỏ chọn vai Nấu/Phục vụ/Thu ngân (ĐỔI LUẬT GAME)
 
-> **Đọc khi:** làm lại cơ chế nhân viên của quán (user playtest 2026-12-03). **Việc này đổi luật game**, không giao 🔨 trước khi user duyệt chữ sửa vision/game-design ở mục "Sửa tài liệu".
+> **Đọc khi:** làm lại cơ chế nhân viên của quán (user playtest 2026-12-03). **Việc này đổi luật game.** User đã DUYỆT gói nhỏ nhất và chữ sửa vision/game-design (2026-12-03); các dòng đó đã được sửa trong cùng nhánh. Còn lại: tính lại cân bằng khi làm (Task 3).
 > **Cập nhật khi:** user đổi luật nhân viên.
 > Kế hoạch: [plans/2026-12-03-staff-auto.md](../plans/2026-12-03-staff-auto.md). Độc lập với [bố cục Xây dựng](2026-12-03-build-mode-layout-design.md) (nhưng cùng đụng `RestaurantView`, `RestaurantSceneBuilder`: làm lần lượt, không song song).
 
@@ -34,7 +34,9 @@
 
 Bỏ "0 khi thiếu người" làm thu nhập khi ít nhân viên **cao hơn hôm nay**. 🔨 tính lại bảng thu nhập lý thuyết (game-design dòng ~75) và báo user trước khi chốt số gốc/trạm. Chưa tính được ở bước docs.
 
-## Sửa tài liệu cần user duyệt (chưa sửa)
+## Sửa tài liệu (user duyệt 2026-12-03, ĐÃ SỬA)
+
+Chữ thật nằm ở `vision.md` và `game-design.md`; bảng dưới là ý định. Riêng sự cố: độ trễ tự xử lý ngắn hơn 8 giây và tính là "kịp"; số cụ thể do 🔨 đặt trong config.
 
 | File:dòng | Hiện | Đề xuất |
 |---|---|---|
