@@ -66,6 +66,17 @@ Chữ thật nằm ở `vision.md` và `game-design.md`; bảng dưới là ý �
 - Không thêm field save; `StaffAssignment.Role` còn trong save (giá trị cũ vô hại). Reset Save Data vẫn ghi đè cả `PlayerSave`, nên đội nhân viên bị xoá như cũ.
 - Server không đổi.
 
+## Chỗ tạm (_PH)
+
+Luật hình tạm (user 2026-12-03, `CLAUDE.md` + `docs/guides/unity-workflow.md` "UI và hình tạm"): mọi hình, âm thanh, hiệu ứng tạm là object/asset trong Unity, thay được qua Inspector; **không** sinh lúc chạy bằng code (Sprite.Create, Texture2D, AudioClip.Create, GL/OnGUI, mesh tự tạo); script Editor dựng rồi lưu vào scene/asset thì được. Báo cáo cuối kênh liệt kê chỗ tạm mới.
+
+| Việc | Tên | Kích thước | Ghi chú |
+|---|---|---|---|
+| Nhân viên đi lại | `StaffWalker_PH_64x96` | 64×96 | prefab SpriteRenderer, gán sprite nhân vật có sẵn nếu có, không thì hình có sẵn của Unity; tối đa 5 bản, nhân bản từ prefab, không tạo sprite lúc chạy |
+| Bong bóng sự cố tự xử lý | `IncidentAutoBubble_PH_48x48` | 48×48 | Image gắn sẵn trên trạm, bật/tắt |
+| Hiệu ứng xử lý xong | `IncidentAutoResolve_PH` | | ParticleSystem prefab trong scene; không thêm âm thanh nếu user chưa yêu cầu |
+| Panel Nhân viên (≤5, không chọn vai) | dùng lại hàng `StaffPanel` có sẵn | | tên mới nếu thêm: `<Tên>_PH_<w>x<h>` |
+
 ## Rủi ro
 - Cân bằng thu nhập (trên). Chỉ số "Cooking/Serving/Cashier" trong dữ liệu nhân vật vẫn dùng nhưng người chơi không thấy vai: UI cần cho biết nhân vật mạnh trạm nào.
 - Tài liệu nói "xếp nhân viên" nhiều chỗ (ideas, screen-flow, roadmap): quét sót thì docs mâu thuẫn.
