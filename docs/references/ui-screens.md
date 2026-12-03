@@ -48,7 +48,7 @@
 | Quán · Nội thất | `restaurant-furniture-bulk-store.jpg` | Hộp xác nhận cất tất cả: số đã đặt, số trong kho, ô chọn loại, cảnh báo đỏ không hoàn tác |
 | Quán · Nội thất | `restaurant-furniture-myset.jpg` | Bộ cài sẵn: nhiều ô lưu bố cục (xoá, đổi tên, lưu bố cục hiện tại, áp dụng). Có thể để sau |
 | Quán · Nội thất | `restaurant-furniture-effects.jpg` | Danh sách nội thất có hiệu ứng (sản xuất vật phẩm theo giờ). Chỉ tham khảo bố cục danh sách; hiệu ứng của game này là điểm trang trí |
-| Quán · Nội thất | `restaurant-character-placement.jpg` | Chọn nhân vật đứng trong phòng theo tầng. Game này không làm (nhân viên theo vai ở màn Nhân viên) |
+| Quán · Nội thất | `restaurant-character-placement.jpg` | Chọn nhân vật đứng trong phòng theo tầng. **Mẫu cho popup "Xếp nhân vật vào quán"** (user chốt 2026-12-04, [spec](../superpowers/specs/2026-12-04-staff-removal-alerts-list-gacha-design.md)): lưới icon + dấu tick + hàng "đang ở quán" + Cancel/Done; không lấy tab tầng |
 | Hub | `hub-missions.png` | **Màn Nhiệm vụ cần theo** (user gửi 2026-11-21, Princess Connect): tab Daily/Normal, mỗi dòng có nhãn loại, mô tả, thanh Status, ô thưởng, nút Challenge; dưới có Deadline (giờ còn lại), Completion Status 0/9, nút Receive All. Nhân vật lớn bên trái không lấy. Đã nhận: nút xám, không bấm được (user nói) |
 | Hub | `hub-missions-daily.jpg` | Nhiệm vụ, tab Daily (user gửi 2026-11-21): dòng Quest 0/10 nút Challenge, dòng đã đủ nút Receive sáng; dưới có Deadline (giờ còn lại) và Completion Status 0/5, nút Receive All |
 | Hub | `hub-missions-normal.jpg` | Nhiệm vụ, tab Normal (tân thủ): dòng đã đủ nút Receive sáng, dòng chưa đủ nút Challenge trắng; Completion Status 2/12 |
