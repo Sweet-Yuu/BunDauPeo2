@@ -84,11 +84,10 @@ namespace BunDauPeo.Characters
 
         public bool AddToTeam(string id)
         {
-            // Kiểm hết điều kiện trước khi gỡ khỏi Staff, để bị từ chối thì nhân vật vẫn ở quán.
+            // Vừa ở đội vừa làm nhân viên quán được (user 2026-12-03): không gỡ khỏi Staff.
             if (!IsOwned(id) || !_catalog.TryGet(id, out _)) return false;
             if (_save.BattleTeam.Contains(id) || _save.BattleTeam.Count >= MaxBattleTeamSize) return false;
 
-            _save.Staff.RemoveAll(s => s.CharacterId == id);
             _save.BattleTeam.Add(id);
             Changed.SafeInvoke();
             return true;
@@ -137,7 +136,6 @@ namespace BunDauPeo.Characters
             if (!IsOwned(id) || !_catalog.TryGet(id, out _)) return false;
             if (_save.Staff.Exists(s => s.CharacterId == id && s.Role == role)) return false;
 
-            _save.BattleTeam.RemoveAll(x => x == id);
             _save.Staff.RemoveAll(s => s.CharacterId == id);
             _save.Staff.Add(new StaffAssignment { CharacterId = id, Role = role });
             Changed.SafeInvoke();
@@ -154,6 +152,14 @@ namespace BunDauPeo.Characters
         public IReadOnlyList<CharacterDefinition> GetOwned() => Resolve(_save.OwnedCharacterIds);
 
         public IReadOnlyList<CharacterDefinition> GetBattleTeam() => Resolve(_save.BattleTeam);
+
+        // Mọi nhân viên theo thứ tự thêm; Role trong save không còn ý nghĩa (vai tự xếp ở RestaurantProfile).
+        public IReadOnlyList<CharacterDefinition> GetStaff()
+        {
+            var ids = new List<string>();
+            foreach (var staff in _save.Staff) ids.Add(staff.CharacterId);
+            return Resolve(ids);
+        }
 
         public IReadOnlyList<CharacterDefinition> GetStaff(StaffRole role)
         {

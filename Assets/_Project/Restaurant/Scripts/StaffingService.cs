@@ -4,35 +4,31 @@ using BunDauPeo.Core;
 
 namespace BunDauPeo.Restaurant
 {
-    public enum StaffAssignResult { Success, NotOwned, RoleFull }
+    public enum StaffAssignResult { Success, NotOwned, StaffFull, AlreadyStaff }
 
-    // Số ô lấy từ hồ sơ hiện tại (không từ UpgradeService), nên mua ô mới có hiệu lực ngay ở lần gán kế tiếp.
+    // Người chơi chỉ thêm/gỡ nhân viên (tối đa MaxStaff); vai do RestaurantProfile tự xếp.
     public sealed class StaffingService
     {
         private readonly Roster _roster;
-        private readonly Func<RestaurantProfile> _currentProfile;
+        private readonly RestaurantConfig _config;
 
-        public StaffingService(Roster roster, Func<RestaurantProfile> currentProfile)
+        public StaffingService(Roster roster, RestaurantConfig config)
         {
             _roster = roster ?? throw new ArgumentNullException(nameof(roster));
-            _currentProfile = currentProfile ?? throw new ArgumentNullException(nameof(currentProfile));
+            _config = config ?? throw new ArgumentNullException(nameof(config));
         }
 
-        public StaffAssignResult TryAssign(string characterId, StaffRole role)
+        public int Count => _roster.GetStaff().Count;
+
+        public StaffAssignResult TryAdd(string characterId)
         {
             if (!IsOwned(characterId)) return StaffAssignResult.NotOwned;
-            if (IsFull(role, characterId, null)) return StaffAssignResult.RoleFull;
-            _roster.AssignStaff(characterId, role);
-            return StaffAssignResult.Success;
-        }
+            foreach (var staff in _roster.GetStaff())
+                if (staff.Id == characterId) return StaffAssignResult.AlreadyStaff;
+            if (Count >= _config.MaxStaff) return StaffAssignResult.StaffFull;
 
-        public StaffAssignResult TryReplace(string oldId, string newId, StaffRole role)
-        {
-            // Kiểm hết trước khi gỡ người cũ, để bị từ chối thì vai không bị bỏ trống.
-            if (!IsOwned(newId)) return StaffAssignResult.NotOwned;
-            if (IsFull(role, newId, oldId)) return StaffAssignResult.RoleFull;
-            _roster.RemoveStaff(oldId);
-            _roster.AssignStaff(newId, role);
+            // Role chỉ để save cũ đọc được; giá trị cố định vì người chơi không chọn vai nữa.
+            _roster.AssignStaff(characterId, StaffRole.Cook);
             return StaffAssignResult.Success;
         }
 
@@ -44,16 +40,6 @@ namespace BunDauPeo.Restaurant
             foreach (var character in _roster.GetOwned())
                 if (character.Id == characterId) return true;
             return false;
-        }
-
-        // Không đếm chính người được gán (và người bị thay): họ không chiếm thêm ô.
-        private bool IsFull(StaffRole role, string incomingId, string leavingId)
-        {
-            var profile = _currentProfile();
-            var others = 0;
-            foreach (var worker in profile.Workers(role))
-                if (worker.CharacterId != incomingId && worker.CharacterId != leavingId) others++;
-            return others >= profile.Slots(role);
         }
     }
 }

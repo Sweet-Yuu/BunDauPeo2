@@ -576,13 +576,6 @@ namespace BunDauPeo.PlayModeTests
             var stars = ServiceLocator.Get<StarService>();
             var roster = session.Roster;
             var hub = Object.FindFirstObjectByType<HubNav>();
-            foreach (var role in new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier })
-                if (restaurant.Profile.Workers(role).Count == 0)
-                {
-                    // Người đã có vai thì TryAssign chuyển vai (vai cũ lại thiếu): chỉ xếp người chưa có vai nào.
-                    var free = roster.GetOwned().Where(c => new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier }.All(r => restaurant.Profile.Workers(r).All(w => w.CharacterId != c.Id)));
-                    Assert.IsTrue(free.Any(c => restaurant.Staffing.TryAssign(c.Id, role) == StaffAssignResult.Success), Where($"không xếp được ai vào vai {role}"));
-                }
             // Đợt 4: thưởng nhiệm vụ chưa nhận cũng là việc (dòng MissionReward); nhận hết để bắt đầu từ trạng thái không có việc.
             var missions = ServiceLocator.Get<BunDauPeo.Missions.MissionService>();
             foreach (var tab in new[] { BunDauPeo.Missions.MissionService.TabDaily, BunDauPeo.Missions.MissionService.TabNewbie })
@@ -596,7 +589,7 @@ namespace BunDauPeo.PlayModeTests
             ServerStamina(session, combat.Stamina.Max - 1);
             session.Save.Afk.PendingTheoretical = 0;
             yield return new WaitForSecondsRealtime(0.7f);
-            Assert.IsFalse(FindAny(dot).activeSelf, Where($"không có việc mà chấm vẫn bật (sự cố {restaurant.Incidents.Active.HasValue}, thiếu {restaurant.Estimate.MissingRole}, AFK {restaurant.Afk.PreviewCollect()}, " +
+            Assert.IsFalse(FindAny(dot).activeSelf, Where($"không có việc mà chấm vẫn bật (sự cố {restaurant.Incidents.Active.HasValue}, AFK {restaurant.Afk.PreviewCollect()}, " +
                                                           $"thể lực {combat.Stamina.Current}/{combat.Stamina.Max}, đủ mảnh {CharacterListRows.Build(roster, stars).Count(r => r.NextCost > 0 && r.Fragments >= r.NextCost)})"));
 
             yield return ClickWhenReady(notify);
@@ -606,10 +599,9 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("NotifyDim");
             Assert.IsFalse(FindAny(popup).activeSelf, Where("bấm nền mờ phải đóng hộp"));
 
-            _step = "N2 ép đủ 5 việc";
+            _step = "N2 ép đủ 4 việc";
             yield return ForceIncident(restaurant);
 
-            foreach (var worker in restaurant.Profile.Workers(StaffRole.Cashier).ToList()) restaurant.Staffing.Remove(worker.CharacterId);
             session.Save.Afk.PendingTheoretical = 1000;
             session.Save.Afk.AccumulatedSeconds = 3600;
             ServerStamina(session, combat.Stamina.Max);
@@ -619,27 +611,26 @@ namespace BunDauPeo.PlayModeTests
             yield return new WaitForSecondsRealtime(0.7f);
             Assert.IsTrue(FindAny(dot).activeSelf, Where("có đủ việc mà chấm không bật"));
 
-            _step = "N3 hộp có 5 dòng đúng thứ tự";
+            _step = "N3 hộp có 4 dòng đúng thứ tự";
             yield return ClickWhenReady(notify);
             var rows = UiDriver.FindButtons(row).OrderBy(b => b.transform.GetSiblingIndex()).ToList();
-            Assert.AreEqual(5, rows.Count, Where("hộp phải có đủ 5 dòng"));
+            Assert.AreEqual(4, rows.Count, Where("hộp phải có đủ 4 dòng"));
             Assert.IsFalse(FindAny("NotifyEmpty").activeSelf, Where("có việc mà dòng trống vẫn bật"));
             var texts = rows.Select(b => b.GetComponentInChildren<Text>().text).ToList();
             Assert.AreEqual(UiText.Get("notify.incident"), texts[0], Where("dòng 1"));
-            Assert.AreEqual(UiText.Format("notify.staff_missing", StaffPanelRows.RoleName(StaffRole.Cashier)), texts[1], Where("dòng 2"));
-            StringAssert.Contains(restaurant.Afk.PreviewCollect().ToString(), texts[2], Where("dòng AFK phải ghi số Coin"));
-            Assert.AreEqual(UiText.Get("notify.stamina_full"), texts[3], Where("dòng 4"));
-            StringAssert.Contains(UiText.Format("notify.star_up", CharacterListRows.Build(roster, stars).Count(r => r.NextCost > 0 && r.Fragments >= r.NextCost)), texts[4], Where("dòng 5"));
+            StringAssert.Contains(restaurant.Afk.PreviewCollect().ToString(), texts[1], Where("dòng AFK phải ghi số Coin"));
+            Assert.AreEqual(UiText.Get("notify.stamina_full"), texts[2], Where("dòng 3"));
+            StringAssert.Contains(UiText.Format("notify.star_up", CharacterListRows.Build(roster, stars).Count(r => r.NextCost > 0 && r.Fragments >= r.NextCost)), texts[3], Where("dòng 4"));
             yield return ClickWhenReady("NotifyDim");
 
             // Mỗi lần đứng ở ô Gacha rồi mới bấm: đích phải tự kéo về ô của nó.
-            for (var i = 0; i < 5; i++)
+            for (var i = 0; i < 4; i++)
             {
                 _step = $"N4.{i} bấm dòng {i + 1}";
                 yield return ClickWhenReady("NavTabGacha_PH_320x120");
                 yield return ClickWhenReady(notify);
                 var current = UiDriver.FindButtons(row).OrderBy(b => b.transform.GetSiblingIndex()).ToList();
-                Assert.AreEqual(5, current.Count, Where($"mở lại hộp lần {i + 1}"));
+                Assert.AreEqual(4, current.Count, Where($"mở lại hộp lần {i + 1}"));
                 var result = UiDriver.Click(current[i]);
                 Assert.AreEqual(ClickStatus.Clicked, result.Status, Where(result.ToString()));
                 yield return null;
@@ -654,19 +645,15 @@ namespace BunDauPeo.PlayModeTests
                         break;
                     case 1:
                         Assert.AreEqual(HubTab.Restaurant, hub.State.Current);
-                        Assert.IsTrue(FindAny("StaffPanelRoot").activeSelf, Where("Thiếu người phải mở trang Nhân viên"));
-                        break;
-                    case 2:
-                        Assert.AreEqual(HubTab.Restaurant, hub.State.Current);
                         Assert.IsTrue(FindAny("AfkPopupRoot").activeSelf, Where("Coin AFK phải mở popup thu AFK"));
                         yield return ClickWhenReady("LaterButton");
                         break;
-                    case 3:
+                    case 2:
                         Assert.AreEqual(HubTab.Stages, hub.State.Current, Where("Thể lực đầy phải tới ô Màn chơi"));
                         Assert.IsTrue(FindAny("ModeSelectPanel_PH_1920x1080").activeSelf, Where("Thể lực đầy phải mở Chọn chế độ"));
                         Assert.IsFalse(FindAny("StageMapPanel_PH_1920x1080").activeSelf, Where("Thể lực đầy không được mở thẳng Bản đồ"));
                         break;
-                    case 4:
+                    case 3:
                         Assert.AreEqual(HubTab.Characters, hub.State.Current, Where("Đủ mảnh phải tới ô Nhân vật"));
                         var selected = typeof(CharactersView).GetField("_selectedId", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Object.FindFirstObjectByType<CharactersView>());
                         Assert.AreEqual(starUpId, selected, Where("Nhân vật phải chọn sẵn người đủ mảnh đầu tiên"));
@@ -680,7 +667,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady(notify);
             Assert.IsTrue(FindAny(popup).activeSelf, Where("hộp phải mở được trên Menu"));
             var menuRows = UiDriver.FindButtons(row).OrderBy(b => b.transform.GetSiblingIndex()).ToList();
-            var menuResult = UiDriver.Click(menuRows[3]);
+            var menuResult = UiDriver.Click(menuRows[2]);
             Assert.AreEqual(ClickStatus.Clicked, menuResult.Status, Where(menuResult.ToString()));
             yield return null;
             Assert.IsFalse(FindAny("MenuPanel_PH_1920x1080").activeSelf, Where("bấm dòng phải đóng Menu"));
@@ -1273,6 +1260,7 @@ namespace BunDauPeo.PlayModeTests
             var oldMax = max.GetValue(config);
             min.SetValue(config, 1f);
             max.SetValue(config, 2f);
+            ClearStaff(restaurant);
             try
             {
                 // Vai Thu ngân: "!" của nó đứng gần HUD trái nhất, chỗ banner từng che (N1). Sinh lại tới khi trúng vai này (1/3 mỗi lần).
@@ -1288,13 +1276,6 @@ namespace BunDauPeo.PlayModeTests
                 }
 
                 Assert.IsTrue(restaurant.Incidents.Active.HasValue && restaurant.Incidents.Active.Value.Role == StaffRole.Cashier, Where("30 lần sinh mà không có sự cố Thu ngân"));
-                var role = restaurant.Incidents.Active.Value.Role;
-                if (!restaurant.Incidents.Active.Value.CanResolve)
-                {
-                    var assigned = ServiceLocator.Get<Roster>().GetOwned().Any(c => restaurant.Staffing.TryAssign(c.Id, role) == StaffAssignResult.Success);
-                    Assert.IsTrue(assigned, Where($"không xếp được ai vào vai {role} để xử lý sự cố"));
-                }
-
                 yield return null;
                 yield return null;
                 var bubble = FindAny("IncidentBubble");
@@ -1581,14 +1562,6 @@ namespace BunDauPeo.PlayModeTests
             var combat = ServiceLocator.Get<CombatService>();
             var stars = ServiceLocator.Get<StarService>();
             var roster = session.Roster;
-            var roles = new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier };
-            foreach (var role in roles)
-                if (restaurant.Profile.Workers(role).Count == 0)
-                {
-                    var free = roster.GetOwned().First(c => roles.All(r => restaurant.Profile.Workers(r).All(w => w.CharacterId != c.Id)));
-                    Assert.AreEqual(StaffAssignResult.Success, restaurant.Staffing.TryAssign(free.Id, role), Where($"không xếp lại được vai {role}"));
-                }
-
             if (restaurant.Incidents.Active.HasValue) restaurant.Incidents.Cancel();
             session.Save.Afk.PendingTheoretical = 0;
             session.Save.Afk.AccumulatedSeconds = 0;
@@ -1600,9 +1573,8 @@ namespace BunDauPeo.PlayModeTests
             yield return Shot("notify-empty", suffix, "hubc");
             yield return ClickWhenReady("NotifyDim");
 
-            _step = "S Thông báo đủ 5 dòng" + suffix;
+            _step = "S Thông báo đủ 4 dòng" + suffix;
             yield return ForceIncident(restaurant);
-            foreach (var worker in restaurant.Profile.Workers(StaffRole.Cashier).ToList()) restaurant.Staffing.Remove(worker.CharacterId);
             session.Save.Afk.PendingTheoretical = 1000;
             session.Save.Afk.AccumulatedSeconds = 3600;
             ServerStamina(session, combat.Stamina.Max);
@@ -1610,15 +1582,22 @@ namespace BunDauPeo.PlayModeTests
             roster.AddFragments(ready.Character.Id, Math.Max(0L, ready.NextCost - ready.Fragments));
             yield return new WaitForSecondsRealtime(0.7f);
             yield return ClickWhenReady(notify);
-            // 5 dòng cũ; dòng thưởng nhiệm vụ và quà (đợt 4) có thêm khi có thưởng chưa nhận.
-            Assert.GreaterOrEqual(UiDriver.FindButtons("NotifyRow_PH_600x100").Count, 5, Where("hộp phải đủ 5 dòng"));
+            // 4 dòng (sự cố, AFK, thể lực, nâng sao); dòng thưởng nhiệm vụ và quà (đợt 4) có thêm khi có thưởng chưa nhận.
+            Assert.GreaterOrEqual(UiDriver.FindButtons("NotifyRow_PH_600x100").Count, 4, Where("hộp phải đủ 4 dòng"));
             yield return Shot("notify-full", suffix, "hubc");
             yield return ClickWhenReady("NotifyDim");
+        }
+
+        // Có nhân viên thì sự cố tự xử lý sau vài giây (user 2026-12-03): test cần sự cố nằm yên thì cho quán không nhân viên.
+        private static void ClearStaff(RestaurantService restaurant)
+        {
+            foreach (var staff in ServiceLocator.Get<Roster>().GetStaff().ToList()) restaurant.Staffing.Remove(staff.Id);
         }
 
         // Ép sự cố sinh trong 1–2 giây (đặt lại khoảng sinh rồi trả về), chờ tới khi có sự cố.
         private IEnumerator ForceIncident(RestaurantService restaurant)
         {
+            ClearStaff(restaurant);
             var config = restaurant.Config;
             var min = typeof(RestaurantConfig).GetField("_incidentSpawnMin", BindingFlags.NonPublic | BindingFlags.Instance);
             var max = typeof(RestaurantConfig).GetField("_incidentSpawnMax", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -1655,9 +1634,8 @@ namespace BunDauPeo.PlayModeTests
                 if (roster.GetOwned().Count < 6) roster.Add(character.Id);
 
             var restaurant = ServiceLocator.Get<RestaurantService>();
-            var roles = new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier };
             var owned = roster.GetOwned();
-            for (var i = 0; i < owned.Count; i++) restaurant.Staffing.TryAssign(owned[i].Id, roles[i % roles.Length]);
+            for (var i = 0; i < owned.Count; i++) restaurant.Staffing.TryAdd(owned[i].Id);
 
             var deadline = Time.realtimeSinceStartup + 45f;
             while (Time.realtimeSinceStartup < deadline && !restaurant.Simulation.Customers.Any(c => c.State == CustomerState.Eating)) yield return null;

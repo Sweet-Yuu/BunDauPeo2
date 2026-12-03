@@ -358,17 +358,17 @@ namespace BunDauPeo.Tests
                 var popup = RestaurantSceneTests.All<TeamSelectPopup>(scene).Single();
                 popup.Open(rig.Service, rig.Roster, stage);
 
-                // Giữa chừng: bỏ h00, thêm h03 và kéo h02 từ quán vào đội.
+                // Giữa chừng: bỏ h00, thêm h03 và thêm h02 (nhân viên quán) vào đội.
                 Assert.IsTrue(rig.Roster.RemoveFromTeam("h00"));
                 Assert.IsTrue(rig.Roster.AddToTeam("h03"));
                 Assert.IsTrue(rig.Roster.AddToTeam("h02"));
-                Assert.IsEmpty(rig.Roster.GetStaff(StaffRole.Cook), "h02 left the restaurant");
+                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff(StaffRole.Cook).Select(c => c.Id).ToArray(), "h02 stays at the restaurant while in the team");
 
                 popup.Cancel();
 
                 Assert.IsFalse(popup.IsOpen);
                 CollectionAssert.AreEqual(teamBefore, rig.Roster.GetBattleTeam().Select(c => c.Id).ToArray(), "team after Cancel");
-                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff(StaffRole.Cook).Select(c => c.Id).ToArray(), "h02 must be back in the kitchen");
+                CollectionAssert.AreEqual(staffBefore, rig.Roster.GetStaff(StaffRole.Cook).Select(c => c.Id).ToArray(), "staff unchanged after Cancel");
                 // Autosave của quán có thể đã ghi đội chọn dở xuống đĩa lúc popup mở: Huỷ lưu lại đội đã trả về (một lần).
                 Assert.AreEqual(persistsBefore + 1, rig.PersistCalls, "Cancel saves the restored team once, never the half-made one");
             });
@@ -391,11 +391,11 @@ namespace BunDauPeo.Tests
             });
 
         [Test]
-        public void TeamSelect_ConfirmBoxesStartClosed() =>
+        public void TeamSelect_ConfirmBoxStartsClosed() =>
             WithStageSelect(scene =>
             {
                 var so = new SerializedObject(RestaurantSceneTests.All<TeamSelectPopup>(scene).Single());
-                foreach (var field in new[] { "_smallConfirmRoot", "_staffConfirmRoot" })
+                foreach (var field in new[] { "_smallConfirmRoot" })
                 {
                     var root = (GameObject)so.FindProperty(field).objectReferenceValue;
                     Assert.IsNotNull(root, field);

@@ -113,11 +113,6 @@ namespace BunDauPeo.UI
 
         public static string ConfirmSmallTeam(int count) => UiText.Format("combat.confirm_small_team", count);
 
-        public static string ConfirmFromStaff(string name, StaffRole role) =>
-            UiText.Format("combat.confirm_from_staff", name, StaffPanelRows.RoleName(role));
-
-        public static string StaffTag(StaffRole role) => UiText.Format("combat.staff_tag", StaffPanelRows.RoleName(role));
-
         public static string ClassName(CharacterClass cls) => cls switch
         {
             CharacterClass.Tank => UiText.Get("combat.class_tank"),

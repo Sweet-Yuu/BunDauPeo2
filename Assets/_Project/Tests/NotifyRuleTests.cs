@@ -12,16 +12,16 @@ namespace BunDauPeo.Tests
         [TearDown]
         public void ResetLanguage() => GameLanguage.Current = Language.Vi;
 
-        private static NotifySnapshot Snap(bool incident = false, StaffRole? missing = null, long afk = 0, int stamina = 0, int staminaMax = 0,
+        private static NotifySnapshot Snap(bool incident = false, long afk = 0, int stamina = 0, int staminaMax = 0,
             IReadOnlyList<string> starUp = null, bool daily = false, bool newbie = false, bool gift = false) =>
-            new NotifySnapshot(incident, missing, afk, stamina, staminaMax, starUp, daily, newbie, gift);
+            new NotifySnapshot(incident, afk, stamina, staminaMax, starUp, daily, newbie, gift);
 
         [Test]
         public void Rows_MissionRewardAndGiftReward_AppendedAtEnd_InEnumOrder()
         {
-            var all = Snap(true, StaffRole.Server, 5, 100, 100, new[] { "a" }, daily: true, gift: true);
+            var all = Snap(true, 5, 100, 100, new[] { "a" }, daily: true, gift: true);
             CollectionAssert.AreEqual(
-                new[] { NotifyKind.Incident, NotifyKind.StaffMissing, NotifyKind.AfkCoins, NotifyKind.StaminaFull, NotifyKind.StarUp, NotifyKind.MissionReward, NotifyKind.GiftReward },
+                new[] { NotifyKind.Incident, NotifyKind.AfkCoins, NotifyKind.StaminaFull, NotifyKind.StarUp, NotifyKind.MissionReward, NotifyKind.GiftReward },
                 NotifyRule.Rows(all));
             Assert.AreEqual(NotifyKind.StarUp + 1, NotifyKind.MissionReward, "appended after StarUp, enum order kept");
             Assert.AreEqual(NotifyKind.MissionReward + 1, NotifyKind.GiftReward);
@@ -31,9 +31,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void Rows_NoRewards_SameAsPhase3()
         {
-            var phase3 = Snap(true, StaffRole.Server, 5, 100, 100, new[] { "a" });
+            var phase3 = Snap(true, 5, 100, 100, new[] { "a" });
             CollectionAssert.AreEqual(
-                new[] { NotifyKind.Incident, NotifyKind.StaffMissing, NotifyKind.AfkCoins, NotifyKind.StaminaFull, NotifyKind.StarUp },
+                new[] { NotifyKind.Incident, NotifyKind.AfkCoins, NotifyKind.StaminaFull, NotifyKind.StarUp },
                 NotifyRule.Rows(phase3));
             Assert.AreEqual(0, NotifyRule.Rows(Snap()).Count);
         }
@@ -60,9 +60,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void Rows_AllFive_InEnumOrder()
         {
-            var all = Snap(true, StaffRole.Server, 5, 100, 100, new[] { "a" });
+            var all = Snap(true, 5, 100, 100, new[] { "a" });
             CollectionAssert.AreEqual(
-                new[] { NotifyKind.Incident, NotifyKind.StaffMissing, NotifyKind.AfkCoins, NotifyKind.StaminaFull, NotifyKind.StarUp },
+                new[] { NotifyKind.Incident, NotifyKind.AfkCoins, NotifyKind.StaminaFull, NotifyKind.StarUp },
                 NotifyRule.Rows(all));
 
             var two = Snap(incident: true, starUp: new[] { "a" });
@@ -82,16 +82,11 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(NotifyRule.Rows(Snap(starUp: new string[0])).Contains(NotifyKind.StarUp), "empty ids");
             Assert.IsTrue(NotifyRule.Rows(Snap(starUp: new[] { "a" })).Contains(NotifyKind.StarUp), "one id");
 
-            // Vai đầu tiên của enum (giá trị 0) vẫn là "có thiếu vai".
-            Assert.IsTrue(NotifyRule.Rows(Snap(missing: StaffRole.Cook)).Contains(NotifyKind.StaffMissing), "Cook = 0 still counts");
-            Assert.IsFalse(NotifyRule.Rows(Snap(missing: null)).Contains(NotifyKind.StaffMissing), "no missing role");
-
             var empty = Snap();
             Assert.AreEqual(0, NotifyRule.Rows(empty).Count);
             Assert.IsFalse(NotifyRule.HasAny(empty));
 
             Assert.IsTrue(NotifyRule.HasAny(Snap(incident: true)), "incident");
-            Assert.IsTrue(NotifyRule.HasAny(Snap(missing: StaffRole.Cook)), "missing");
             Assert.IsTrue(NotifyRule.HasAny(Snap(afk: 1)), "afk");
             Assert.IsTrue(NotifyRule.HasAny(Snap(stamina: 1, staminaMax: 1)), "stamina");
             Assert.IsTrue(NotifyRule.HasAny(Snap(starUp: new[] { "a" })), "star up");
@@ -101,15 +96,11 @@ namespace BunDauPeo.Tests
         public void Text_FillsNumbersAndRole_ViAndEn()
         {
             var afk = Snap(afk: 320);
-            var cashier = Snap(missing: StaffRole.Cashier);
-            var cook = Snap(missing: StaffRole.Cook);
             var two = Snap(starUp: new[] { "a", "b" });
             var three = Snap(starUp: new[] { "a", "b", "c" });
 
             GameLanguage.Current = Language.Vi;
             Assert.AreEqual("Có 320 Coin AFK chờ thu", NotifyRule.Text(NotifyKind.AfkCoins, afk));
-            Assert.AreEqual("Thiếu Thu ngân, quán đứng yên", NotifyRule.Text(NotifyKind.StaffMissing, cashier));
-            Assert.AreEqual("Thiếu Đầu bếp, quán đứng yên", NotifyRule.Text(NotifyKind.StaffMissing, cook));
             Assert.AreEqual("2 nhân vật đủ mảnh nâng sao", NotifyRule.Text(NotifyKind.StarUp, two));
             Assert.AreEqual("3 nhân vật đủ mảnh nâng sao", NotifyRule.Text(NotifyKind.StarUp, three));
             Assert.AreEqual("Quán có sự cố đang chờ", NotifyRule.Text(NotifyKind.Incident, Snap(incident: true)));
@@ -117,8 +108,6 @@ namespace BunDauPeo.Tests
 
             GameLanguage.Current = Language.En;
             Assert.AreEqual("320 AFK Coin to collect", NotifyRule.Text(NotifyKind.AfkCoins, afk));
-            Assert.AreEqual("No Cashier, the shop is stopped", NotifyRule.Text(NotifyKind.StaffMissing, cashier));
-            Assert.AreEqual("No Cook, the shop is stopped", NotifyRule.Text(NotifyKind.StaffMissing, cook));
             Assert.AreEqual("Ready to star up: 2", NotifyRule.Text(NotifyKind.StarUp, two));
             Assert.AreEqual("Ready to star up: 1", NotifyRule.Text(NotifyKind.StarUp, Snap(starUp: new[] { "a" })), "no plural to get wrong at 1");
             Assert.AreEqual("An incident needs you", NotifyRule.Text(NotifyKind.Incident, Snap(incident: true)));

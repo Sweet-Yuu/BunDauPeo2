@@ -152,9 +152,8 @@ namespace BunDauPeo.UI
 
         private void RedrawIncome()
         {
-            var missing = _service.Estimate.MissingRole.HasValue;
             _incomeText.text = _service.IsRunning ? RestaurantViewText.IncomeLine(_service.Estimate) : RestaurantViewText.InvalidConfigLine();
-            _warningIcon.enabled = !_service.IsRunning || missing;
+            _warningIcon.enabled = !_service.IsRunning;
         }
 
         private void OnCustomerPaid(int customerId, long coins)

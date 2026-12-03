@@ -606,7 +606,7 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(Vector2.one, box.anchorMin, "top-right anchor");
                 var boxTop = FromTop(scene, "NotifyBox_PH_640x880");
                 var rows = box.GetComponentsInChildren<Button>(true).Where(b => b.name == "NotifyRow_PH_600x100").ToArray();
-                Assert.AreEqual(7, rows.Length);
+                Assert.AreEqual(6, rows.Length);
                 for (var i = 0; i < rows.Length; i++)
                 {
                     var row = FromTop(RestaurantSceneTests.InReferenceCanvas((RectTransform)rows[i].transform));

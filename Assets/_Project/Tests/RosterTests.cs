@@ -38,20 +38,31 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void AddToTeam_RemovesFromStaff()
+        public void AddToTeam_KeepsStaff()
         {
             _roster.AssignStaff("c0", StaffRole.Cook);
             Assert.IsTrue(_roster.AddToTeam("c0"));
-            CollectionAssert.IsEmpty(_roster.GetStaff(StaffRole.Cook));
+            Assert.AreEqual("c0", _roster.GetStaff(StaffRole.Cook)[0].Id);
             Assert.AreEqual("c0", _roster.GetBattleTeam()[0].Id);
         }
 
         [Test]
-        public void AssignStaff_RemovesFromTeam()
+        public void AssignStaff_KeepsTeam()
         {
             _roster.AddToTeam("c0");
             Assert.IsTrue(_roster.AssignStaff("c0", StaffRole.Cook));
-            CollectionAssert.IsEmpty(_roster.GetBattleTeam());
+            Assert.AreEqual("c0", _roster.GetBattleTeam()[0].Id);
+            Assert.AreEqual("c0", _roster.GetStaff(StaffRole.Cook)[0].Id);
+        }
+
+        [Test]
+        public void GetStaff_NoRole_ReturnsEveryoneInAddOrder_OldRolesIgnored()
+        {
+            _roster.AssignStaff("c1", StaffRole.Cashier);
+            _roster.AssignStaff("c0", StaffRole.Cook);
+            _roster.AssignStaff("c2", StaffRole.Server);
+
+            CollectionAssert.AreEqual(new[] { "c1", "c0", "c2" }, _roster.GetStaff().Select(c => c.Id).ToArray());
         }
 
         [Test]

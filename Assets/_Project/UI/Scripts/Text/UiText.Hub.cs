@@ -33,7 +33,6 @@ namespace BunDauPeo.UI
             ("notify.title", "Việc cần làm", "To do"),
             ("notify.empty", "Không có việc cần làm", "Nothing to do"),
             ("notify.incident", "Quán có sự cố đang chờ", "An incident needs you"),
-            ("notify.staff_missing", "Thiếu {0}, quán đứng yên", "No {0}, the shop is stopped"),
             ("notify.afk", "Có {0} Coin AFK chờ thu", "{0} AFK Coin to collect"),
             ("notify.stamina_full", "Thể lực đã đầy", "Stamina is full"),
             ("notify.star_up", "{0} nhân vật đủ mảnh nâng sao", "Ready to star up: {0}"),

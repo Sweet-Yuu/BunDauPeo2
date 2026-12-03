@@ -62,7 +62,6 @@ namespace BunDauPeo.EditorTools
         private static readonly Color FullText = new(0.78f, 0.35f, 0f);
 
         // Hộp vẽ trên thanh giữ cỡ cũ (spec UI hub 5.5); test đọc lại hai hằng này.
-        internal static readonly Vector2 StaffConfirmSize = new(900, 420);
         internal static readonly Vector2 AfkPopupSize = new(1100, 700);
 
         private static readonly Vector2 Center = new(0.5f, 0.5f);
@@ -599,10 +598,10 @@ namespace BunDauPeo.EditorTools
         internal static Button BackButton(RectTransform box, Font font, Sprite sprite) =>
             LabelButton("CloseButton", box, sprite, font, "hub.back", GreyButton, TopLeft, new Vector2(30, -25), new Vector2(200, 80));
 
-        // Trang Nhân viên: ba cột ô và danh sách nhân vật mở khi bấm ô (trang con, Quay lại về trang Nhân viên).
+        // Trang Nhân viên: tối đa 5 ô (3 + 2), không chọn vai; danh sách nhân vật mở khi bấm ô (trang con, Quay lại về trang Nhân viên).
         private static StaffPanel BuildStaffPanel(RectTransform canvas, RectTransform column, Font font, Sprite sprite, Sprite knob)
         {
-            const int slotsPerRole = 3;
+            const int slotCount = 5;
             // Nút tròn thứ hai của cột phải, cỡ chạm 130.
             var open = LabelButton("StaffButton", column, knob, font, "restaurant.staff", ButtonColor, RightMiddle, ColumnPos(1), ColumnSize);
             ((Image)open.targetGraphic).type = Image.Type.Simple;
@@ -616,50 +615,43 @@ namespace BunDauPeo.EditorTools
             var message = NewText("MessageText", box, font, "", 26, TextAnchor.MiddleCenter, Warning);
             Place(message.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 0), new Vector2(1300, 30));
 
-            // Spec UI hub B 5.7: ba cột × ba ô 500×220, tâm cột x 390 / 960 / 1530, hàng từ y 210 / 460 / 710 (tính từ trên).
-            var columnTitles = new Text[3];
-            var slotButtons = new Button[3 * slotsPerRole];
-            var slotTexts = new Text[3 * slotsPerRole];
-            var slotInfoTexts = new Text[3 * slotsPerRole];
-            var portraits = new Image[3 * slotsPerRole];
-            var removeButtons = new Button[3 * slotsPerRole];
-            for (var role = 0; role < 3; role++)
+            // Ô 500×220, hàng đầu 3 ô (tâm x 390 / 960 / 1530), hàng hai 2 ô; y từ trên 210 và 460.
+            var slotButtons = new Button[slotCount];
+            var slotTexts = new Text[slotCount];
+            var slotInfoTexts = new Text[slotCount];
+            var portraits = new Image[slotCount];
+            var removeButtons = new Button[slotCount];
+            for (var index = 0; index < slotCount; index++)
             {
-                var x = (role - 1) * 570f;
-                columnTitles[role] = NewText($"ColumnTitle{role}", box, font, "", 44, TextAnchor.MiddleCenter, Gold);
-                Place(columnTitles[role].rectTransform, TopCenter, TopCenter, new Vector2(x, -130), new Vector2(500, 60));
-                for (var slot = 0; slot < slotsPerRole; slot++)
-                {
-                    var index = role * slotsPerRole + slot;
-                    var button = NewButton($"Slot{role}_{slot}", box, sprite, font, "", ButtonColor, TopCenter, new Vector2(x, -210 - slot * 250), new Vector2(500, 220));
-                    // Viền sáng chỉ bật ở ô trống (StaffPanel.Redraw).
-                    var outline = button.gameObject.AddComponent<Outline>();
-                    outline.effectColor = new Color(0.85f, 0.93f, 1f);
-                    outline.effectDistance = new Vector2(4, -4);
-                    outline.enabled = false;
+                var x = (index % 3 - 1) * 570f + (index >= 3 ? 285f : 0f);
+                var button = NewButton($"Slot{index}", box, sprite, font, "", ButtonColor, TopCenter, new Vector2(x, -210 - index / 3 * 250), new Vector2(500, 220));
+                // Viền sáng chỉ bật ở ô trống (StaffPanel.Redraw).
+                var outline = button.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(0.85f, 0.93f, 1f);
+                outline.effectDistance = new Vector2(4, -4);
+                outline.enabled = false;
 
-                    var portrait = NewRect("Portrait_PH_140x140", button.transform);
-                    Place(portrait, TopLeft, TopLeft, new Vector2(20, -40), new Vector2(140, 140));
-                    portraits[index] = AddImage(portrait, knob, AvatarColor, raycast: false);
-                    portraits[index].type = Image.Type.Simple;
+                var portrait = NewRect("Portrait_PH_140x140", button.transform);
+                Place(portrait, TopLeft, TopLeft, new Vector2(20, -40), new Vector2(140, 140));
+                portraits[index] = AddImage(portrait, knob, AvatarColor, raycast: false);
+                portraits[index].type = Image.Type.Simple;
 
-                    slotTexts[index] = button.GetComponentInChildren<Text>();
-                    var label = slotTexts[index].rectTransform;
-                    Place(label, TopLeft, TopLeft, new Vector2(180, -20), new Vector2(300, 110));
-                    slotTexts[index].alignment = TextAnchor.MiddleLeft;
-                    slotTexts[index].fontSize = 40;
-                    // Tên dài và chữ gợi ý ô khoá co lại cho vừa ô.
-                    slotTexts[index].resizeTextForBestFit = true;
-                    slotTexts[index].resizeTextMinSize = 20;
-                    slotTexts[index].resizeTextMaxSize = 40;
-                    slotInfoTexts[index] = NewText("InfoText", button.transform as RectTransform, font, "", 28, TextAnchor.MiddleLeft, Gold);
-                    Place(slotInfoTexts[index].rectTransform, TopLeft, TopLeft, new Vector2(180, -130), new Vector2(180, 50));
-                    slotButtons[index] = button;
-                    removeButtons[index] = LabelButton("RemoveButton", button.transform as RectTransform, sprite, font, "restaurant.remove", GreyButton,
-                        new Vector2(1, 0), new Vector2(-15, 15), new Vector2(120, 60));
-                    // Bản Anh "Remove" tràn nút 120 px ở cỡ chữ mặc định.
-                    removeButtons[index].GetComponentInChildren<Text>().fontSize = 26;
-                }
+                slotTexts[index] = button.GetComponentInChildren<Text>();
+                var label = slotTexts[index].rectTransform;
+                Place(label, TopLeft, TopLeft, new Vector2(180, -20), new Vector2(300, 110));
+                slotTexts[index].alignment = TextAnchor.MiddleLeft;
+                slotTexts[index].fontSize = 40;
+                // Tên dài và chữ gợi ý ô khoá co lại cho vừa ô.
+                slotTexts[index].resizeTextForBestFit = true;
+                slotTexts[index].resizeTextMinSize = 20;
+                slotTexts[index].resizeTextMaxSize = 40;
+                slotInfoTexts[index] = NewText("InfoText", button.transform as RectTransform, font, "", 28, TextAnchor.MiddleLeft, Gold);
+                Place(slotInfoTexts[index].rectTransform, TopLeft, TopLeft, new Vector2(180, -130), new Vector2(180, 50));
+                slotButtons[index] = button;
+                removeButtons[index] = LabelButton("RemoveButton", button.transform as RectTransform, sprite, font, "restaurant.remove", GreyButton,
+                    new Vector2(1, 0), new Vector2(-15, 15), new Vector2(120, 60));
+                // Bản Anh "Remove" tràn nút 120 px ở cỡ chữ mặc định.
+                removeButtons[index].GetComponentInChildren<Text>().fontSize = 26;
             }
 
             // Danh sách nhân vật: ScrollRect với Content tự co giãn theo số hàng; hàng mẫu nằm ngoài Content và tắt.
@@ -707,19 +699,6 @@ namespace BunDauPeo.EditorTools
             var listClose = BackButton(listBox, font, sprite);
             listRoot.gameObject.SetActive(false);
 
-            var confirmRoot = NewRect("StaffConfirmPopup", root);
-            Stretch(confirmRoot);
-            AddImage(confirmRoot, null, Dim, raycast: true);
-            NavBarBuilder.OverBar(confirmRoot);
-            var confirmBox = NewRect("Box", confirmRoot);
-            Place(confirmBox, Center, Center, Vector2.zero, StaffConfirmSize);
-            AddImage(confirmBox, sprite, PanelColor, raycast: false);
-            var confirmText = NewText("ConfirmText", confirmBox, font, "", 40, TextAnchor.MiddleCenter, TextColor);
-            Place(confirmText.rectTransform, TopCenter, TopCenter, new Vector2(0, -40), new Vector2(820, 190));
-            var yes = LabelButton("YesButton", confirmBox, sprite, font, "common.move", ButtonColor, BottomCenter, new Vector2(-200, 40), new Vector2(340, 90));
-            var no = LabelButton("NoButton", confirmBox, sprite, font, "common.not_now", GreyButton, BottomCenter, new Vector2(200, 40), new Vector2(340, 90));
-            confirmRoot.gameObject.SetActive(false);
-
             root.gameObject.SetActive(false);
 
             var panelObject = NewRect("StaffPanel", canvas);
@@ -729,7 +708,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_closeButton").objectReferenceValue = close;
             so.FindProperty("_root").objectReferenceValue = root.gameObject;
             so.FindProperty("_messageText").objectReferenceValue = message;
-            SetRefs(so.FindProperty("_columnTitles"), columnTitles);
             SetRefs(so.FindProperty("_slotButtons"), slotButtons);
             SetRefs(so.FindProperty("_slotTexts"), slotTexts);
             SetRefs(so.FindProperty("_slotInfoTexts"), slotInfoTexts);
@@ -740,10 +718,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_listContent").objectReferenceValue = content;
             so.FindProperty("_rowTemplate").objectReferenceValue = rowTemplate;
             so.FindProperty("_listCloseButton").objectReferenceValue = listClose;
-            so.FindProperty("_confirmRoot").objectReferenceValue = confirmRoot.gameObject;
-            so.FindProperty("_confirmText").objectReferenceValue = confirmText;
-            so.FindProperty("_confirmYesButton").objectReferenceValue = yes;
-            so.FindProperty("_confirmNoButton").objectReferenceValue = no;
             so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
         }

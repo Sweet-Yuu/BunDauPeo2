@@ -9,8 +9,8 @@ namespace BunDauPeo.Tests
 {
     public class RestaurantViewTextTests
     {
-        private static ActiveIncident Incident(StaffRole role, string name, bool canResolve) =>
-            new ActiveIncident(RestaurantTestData.Incident(role, 1, name), role, 0f, canResolve);
+        private static ActiveIncident Incident(StaffRole role, string name) =>
+            new ActiveIncident(RestaurantTestData.Incident(role, 1, name), role, 0f);
 
         [TearDown]
         public void TearDown() => GameLanguage.Current = Language.Vi;
@@ -20,8 +20,7 @@ namespace BunDauPeo.Tests
         {
             GameLanguage.Current = Language.En;
 
-            Assert.AreEqual("≈ 1.5 Coin/s", RestaurantViewText.IncomeLine(new IncomeEstimate(1.5, null)));
-            StringAssert.Contains("Cook", RestaurantViewText.IncomeLine(new IncomeEstimate(0, StaffRole.Cook)));
+            Assert.AreEqual("≈ 1.5 Coin/s", RestaurantViewText.IncomeLine(new IncomeEstimate(1.5)));
         }
 
         [Test]
@@ -51,22 +50,17 @@ namespace BunDauPeo.Tests
         [Test]
         public void IncidentLabel_NamesDefinition()
         {
-            Assert.AreEqual("Bếp tắc ga", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cook, "Bếp tắc ga", true)));
-            Assert.AreEqual("Máy tính tiền treo", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cashier, "Máy tính tiền treo", false)));
+            Assert.AreEqual("Bếp tắc ga", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cook, "Bếp tắc ga")));
+            Assert.AreEqual("Máy tính tiền treo", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cashier, "Máy tính tiền treo")));
         }
 
         [Test]
-        public void IncidentHint_AsksForStaff_OnlyWhenRoleEmpty()
+        public void IncidentHint_OnlyWhenThereIsStaff()
         {
-            var hints = new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier }
-                .Select(role => RestaurantViewText.IncidentHint(Incident(role, "x", false))).ToArray();
-
-            StringAssert.Contains("đầu bếp", hints[0].ToLowerInvariant());
-            StringAssert.Contains("phục vụ", hints[1].ToLowerInvariant());
-            StringAssert.Contains("thu ngân", hints[2].ToLowerInvariant());
-            Assert.AreEqual(3, hints.Distinct().Count());
-            foreach (var role in new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier })
-                Assert.AreEqual("", RestaurantViewText.IncidentHint(Incident(role, "x", true)));
+            Assert.AreEqual("", RestaurantViewText.IncidentHint(0));
+            Assert.AreEqual("Nhân viên đang xử lý", RestaurantViewText.IncidentHint(1));
+            GameLanguage.Current = Language.En;
+            Assert.AreEqual("Staff are on it", RestaurantViewText.IncidentHint(3));
         }
 
         [Test]
@@ -79,7 +73,7 @@ namespace BunDauPeo.Tests
                 foreach (var name in new[] { "en-US", "de-DE", "vi-VN" })
                 {
                     CultureInfo.CurrentCulture = new CultureInfo(name);
-                    var line = RestaurantViewText.IncomeLine(new IncomeEstimate(1.56, null));
+                    var line = RestaurantViewText.IncomeLine(new IncomeEstimate(1.56));
                     StringAssert.Contains("1,6", line, name);
                     StringAssert.Contains("Coin/giây", line, name);
                     StringAssert.DoesNotContain("1.6", line, name);
@@ -91,11 +85,9 @@ namespace BunDauPeo.Tests
             }
         }
 
-        [TestCase(StaffRole.Cook, "Thiếu đầu bếp, quán không kiếm tiền")]
-        [TestCase(StaffRole.Server, "Thiếu nhân viên phục vụ, quán không kiếm tiền")]
-        [TestCase(StaffRole.Cashier, "Thiếu thu ngân, quán không kiếm tiền")]
-        public void IncomeLine_MissingRole_NamesRole(StaffRole role, string expected) =>
-            Assert.AreEqual(expected, RestaurantViewText.IncomeLine(new IncomeEstimate(0, role)));
+        [Test]
+        public void IncomeLine_NoStaff_ShowsRateNotMissing() =>
+            StringAssert.Contains("Coin/giây", RestaurantViewText.IncomeLine(new IncomeEstimate(1.5)));
 
         [Test]
         public void CounterLine_ShowsServedAndAbandoned() =>

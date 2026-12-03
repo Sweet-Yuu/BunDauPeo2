@@ -19,7 +19,7 @@ Trạng thái: **có** = đã có trong game · **mới** = user chốt, chưa l
 4. **Nút Thông báo nằm trên mọi panel và trang của hub** (trừ lúc thanh dưới ẩn). Có **chấm đỏ** khi có ít nhất một việc, không hiện số. Bấm vào hiện danh sách việc, bấm một dòng thì tới đúng chỗ ([mục dưới](#nút-thông-báo)).
 5. **Phải có mạng mới chơi được** (O1, user chốt 2026-11-13, đổi vision). Tiêu đề: chạm → "Đang kết nối…" → Lobby. Ba hộp mạng (mục [Hộp mạng](#hộp-mạng)).
 
-**Trang và hộp:** popup màn, chọn đội, màn cốt truyện giữ chỗ, Nhân viên (kèm chọn người cho ô), Nâng cấp, Chất lượng, Nhiệm vụ (O3), Hộp thư (O3) là **trang kín màn**, nút **Quay lại** ở góc trên-trái, thanh dưới vẫn hiện. Bấm ô khác của thanh thì trang đang mở đóng như khi bấm Quay lại. **Giữ cỡ hộp**, nền mờ che cả thanh: hộp xác nhận (chuyển nhân viên, đội thiếu người, quay tiếp, Reset, Xoá tài khoản), popup thu AFK, Lịch sử quay, hộp mạng. Hai ngoại lệ của luật "trang mới kín màn" (L-033, user chốt 2026-11-12): danh sách Thông báo là hộp thả xuống dưới nút, Hồ sơ là hộp giữa màn rộng 78% (16:9) đến 92% (4:3), cao 800.
+**Trang và hộp:** popup màn, chọn đội, màn cốt truyện giữ chỗ, Nhân viên (tối đa 5 ô, bấm ô trống chọn người, không chọn vai), Nâng cấp, Chất lượng, Nhiệm vụ (O3), Hộp thư (O3) là **trang kín màn**, nút **Quay lại** ở góc trên-trái, thanh dưới vẫn hiện. Bấm ô khác của thanh thì trang đang mở đóng như khi bấm Quay lại. **Giữ cỡ hộp**, nền mờ che cả thanh: hộp xác nhận (đội thiếu người, quay tiếp, Reset, Xoá tài khoản), popup thu AFK, Lịch sử quay, hộp mạng. Hai ngoại lệ của luật "trang mới kín màn" (L-033, user chốt 2026-11-12): danh sách Thông báo là hộp thả xuống dưới nút, Hồ sơ là hộp giữa màn rộng 78% (16:9) đến 92% (4:3), cao 800.
 
 ## Sơ đồ
 
@@ -64,7 +64,7 @@ flowchart TD
 | Lobby (quán) | ô **Quán**; về từ Trận | — | `hub-home-annotated-en.png`, `restaurant-layout-*` | có: sàn thoi 10×10 Tilemap + camera thế giới kéo được + bố cục hub; cột nút phải Xây dựng / Nhân viên / Thu AFK, chế độ Xây dựng (nội thất) với hàng nút dưới Cửa hàng / Kho / Nâng cấp / Xong ([spec](../superpowers/specs/2026-11-23-restaurant-tilemap-furniture-design.md)) ([mục dưới](#bố-cục-lobby-user-duyệt-ảnh-mô-phỏng-bản-2-2026-11-09)) |
 | Thanh dưới 6 ô | mọi màn trừ Trận, Tiêu đề | — | `hub-home-annotated-en.png` | có: `NavBar_PH_1920x120`, 6 ô `NavTab*_PH_320x120`, ô đang mở tô nổi. Ẩn trong cutscene, lộ, tổng của Gacha |
 | Popup thu AFK | tự hiện khi vào Lobby sau khi vắng ≥ 5 phút; nút Thu AFK; dòng AFK của Thông báo | Lobby | — | có, hộp |
-| Nhân viên, Nâng cấp, Chất lượng | Nhân viên: `StaffButton` ở cột phải Lobby; Nâng cấp: `UpgradeButton` ở hàng nút dưới màn của chế độ Xây dựng (mở trang thì thoát chế độ Xây dựng; ảnh `restaurant-furniture-*`); Chất lượng: bấm `InfoBar` | Quay lại → Lobby | `quest-team-select-popup.jpg` (Nhân viên) | có, trang kín màn. Ba trang này vẫn chặn sinh sự cố ([game-design](game-design.md#quán)). Nhân viên 3 cột × 3 ô to; Nâng cấp lưới thẻ có nút Mua |
+| Nhân viên, Nâng cấp, Chất lượng | Nhân viên: `StaffButton` ở cột phải Lobby; Nâng cấp: `UpgradeButton` ở hàng nút dưới màn của chế độ Xây dựng (mở trang thì thoát chế độ Xây dựng; ảnh `restaurant-furniture-*`); Chất lượng: bấm `InfoBar` | Quay lại → Lobby | `quest-team-select-popup.jpg` (Nhân viên) | có, trang kín màn. Ba trang này vẫn chặn sinh sự cố ([game-design](game-design.md#quán)). Nhân viên 5 ô (3+2), người ở đội chiến đấu vẫn thêm được; Nâng cấp lưới thẻ có nút Mua |
 | Nhân vật | ô **Nhân vật**; dòng "đủ mảnh" của Thông báo | ô khác của thanh | `character-list-en.png`, `character-upgrade.png` | có, panel kín màn |
 | Cốt truyện | ô **Cốt truyện** | — | — (thiếu) | khoá: ổ khoá, bấm hiện "Sắp có" tới khi có hội thoại Chương 1 |
 | Chọn chế độ | ô **Màn chơi** (bấm lại luôn về đây); dòng "Thể lực đầy" | ô khác của thanh | `quest-mode-select.jpg` | có: thẻ "Chương chính" (→ Bản đồ) và 4 ô khoá **Khó, Sự kiện, Thử thách, Đấu trường** ("Sắp có"; Đấu trường giữ khoá sau 31/12) |
@@ -138,7 +138,7 @@ Có từ UI hub đợt C. Bấm thì hiện hộp thả xuống dưới nút, n�
 | Dòng | Bấm thì |
 |---|---|
 | Sự cố đang chờ | về Lobby, kéo khung quán cho "!" ra giữa màn |
-| Quán thiếu người ở một vai | về Lobby, mở trang Nhân viên |
+| Quán chưa có nhân viên (trạm chạy tốc độ gốc, sự cố không tự xử lý) | về Lobby, mở trang Nhân viên |
 | Coin AFK chờ thu | về Lobby, mở popup thu AFK |
 | Thể lực đầy | mở Chọn chế độ |
 | Nhân vật đủ mảnh nâng sao | mở Nhân vật, chọn sẵn người đầu tiên đủ mảnh |

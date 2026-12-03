@@ -353,19 +353,45 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, sim.Abandoned);
         }
 
+        // Trạm trống chạy tốc độ gốc (người chỉ số 0), không dừng: khách vẫn được phục vụ và trả tiền (user 2026-12-03).
         [TestCase(StaffRole.Cook)]
         [TestCase(StaffRole.Server)]
         [TestCase(StaffRole.Cashier)]
-        public void MissingRole_CustomersLeaveUnpaid(StaffRole missing)
+        public void EmptyStation_StillServesCustomers(StaffRole empty)
         {
             var config = RestaurantTestData.Config();
-            int[] Crew(StaffRole role) => role == missing ? new int[0] : One;
+            int[] Crew(StaffRole role) => role == empty ? new int[0] : One;
             var sim = Make(config, new ScriptedRandom(), ProfileOf(config, Crew(StaffRole.Cook), Crew(StaffRole.Server), Crew(StaffRole.Cashier)));
 
             sim.Tick(90f);
 
-            Assert.AreEqual(0, sim.Served);
-            Assert.GreaterOrEqual(sim.Abandoned, 1);
+            Assert.GreaterOrEqual(sim.Served, 1);
+        }
+
+        [Test]
+        public void NoStaffAtAll_ServesLikeBaseSpeedWorkers()
+        {
+            var config = RestaurantTestData.Config();
+            var none = new int[0];
+            var baseline = new[] { 0 };
+            var empty = Make(config, OneCustomerOnly(), ProfileOf(config, none, none, none));
+            var zero = Make(config, OneCustomerOnly(), ProfileOf(config, baseline, baseline, baseline));
+
+            empty.Tick(60f);
+            zero.Tick(60f);
+
+            Assert.AreEqual(zero.Served, empty.Served);
+            Assert.Greater(empty.Served, 0);
+        }
+
+        [Test]
+        public void EmptyStation_HasWorkerWithoutCharacterId()
+        {
+            var config = RestaurantTestData.Config();
+            var sim = Make(config, OneCustomerOnly(), ProfileOf(config, new int[0], One, One));
+
+            Assert.IsNull(sim.Workers.Single(w => w.Role == StaffRole.Cook).CharacterId);
+            Assert.AreEqual("serve0", sim.Workers.Single(w => w.Role == StaffRole.Server).CharacterId);
         }
 
         [Test]

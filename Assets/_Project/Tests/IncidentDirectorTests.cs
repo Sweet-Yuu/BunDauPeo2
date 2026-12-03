@@ -16,7 +16,8 @@ namespace BunDauPeo.Tests
             public RestaurantQuality Quality;
             public PlayerSave Save;
             public ScriptedRandom Random;
-            public readonly bool[] HasStaff = { true, true, true };
+            // Mặc định 0: sự cố chỉ xử lý tay; test tự động đặt số nhân viên.
+            public int StaffCount;
         }
 
         // Mô phỏng cho khách đầu đến lúc 7,5 giây và nấu 5 giây; chặn bếp thì khách ngồi bàn mà không được nấu.
@@ -27,7 +28,7 @@ namespace BunDauPeo.Tests
             f.Quality = new RestaurantQuality(f.Save, config, new FakeClock());
             f.Simulation = new RestaurantSimulation(config, new ScriptedRandom(0.99, 0.0, 0.0, 0.0));
             f.Simulation.SetProfile(RestaurantTestData.Profile(config, new[] { 0 }, new[] { 0 }, new[] { 0 }));
-            f.Director = new IncidentDirector(config, f.Random, f.Simulation, f.Quality, role => f.HasStaff[(int)role]);
+            f.Director = new IncidentDirector(config, f.Random, f.Simulation, f.Quality, () => f.StaffCount);
             return f;
         }
 
@@ -71,17 +72,15 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void EmptyRole_StillSpawns()
+        public void NoStaff_StillSpawns()
         {
             // u = 0 cho đồng hồ, 0,4 chọn sự cố thứ hai (Server): 0,4 × 3 = 1,2.
             var f = Make(new ScriptedRandom(0.0, 0.0, 0.4));
-            f.HasStaff[(int)StaffRole.Server] = false;
             f.Director.SetPresent(true);
 
             f.Director.Update(60f);
 
             Assert.AreEqual(StaffRole.Server, f.Director.Active.Value.Role);
-            Assert.IsFalse(f.Director.Active.Value.CanResolve);
         }
 
         [Test]
@@ -214,52 +213,120 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Resolve_EmptyRole_ReturnsFalse_NoScoreNoStateChange()
+        public void Resolve_WithoutStaff_WorksByHand()
         {
             var f = Make();
-            f.HasStaff[(int)StaffRole.Cook] = false;
             f.Director.SetPresent(true);
             f.Director.Update(60f);
             f.Director.Update(3f);
 
-            Assert.IsFalse(f.Director.Resolve());
-
-            Assert.IsTrue(f.Director.Active.HasValue);
-            Assert.AreEqual(3f, f.Director.Active.Value.Elapsed, 1e-4f);
-            Assert.AreEqual(0, f.Save.IncidentScores.Count);
-            // Trạm vẫn đóng: khách ngồi bàn mà bếp không nhận việc.
-            f.Simulation.Tick(10f);
-            Assert.AreEqual(CustomerState.WaitingForCook, Customer(f));
-        }
-
-        [Test]
-        public void Resolve_AfterStaffAssignedInTime_ReturnsTrue()
-        {
-            var f = Make();
-            f.HasStaff[(int)StaffRole.Cook] = false;
-            f.Director.SetPresent(true);
-            f.Director.Update(60f);
-            f.Director.Update(5f);
-            Assert.IsFalse(f.Director.Active.Value.CanResolve);
-
-            f.HasStaff[(int)StaffRole.Cook] = true;
-
-            Assert.IsTrue(f.Director.Active.Value.CanResolve);
             Assert.IsTrue(f.Director.Resolve());
+
+            Assert.IsFalse(f.Director.Active.HasValue);
             CollectionAssert.AreEqual(new[] { 2 }, f.Save.IncidentScores);
         }
 
         [Test]
-        public void Resolve_StaffRemovedMidIncident_ReturnsFalse()
+        public void AutoResolve_OneStaff_AfterAutoSeconds_CountsAsFast()
         {
             var f = Spawned();
-            f.Director.Update(2f);
-            f.HasStaff[(int)StaffRole.Cook] = false;
+            f.StaffCount = 1;
+            var auto = 0;
+            f.Director.AutoResolved += () => auto++;
 
-            Assert.IsFalse(f.Director.Active.Value.CanResolve);
-            Assert.IsFalse(f.Director.Resolve());
+            f.Director.Update(5.9f);
+            Assert.IsTrue(f.Director.Active.HasValue, "chưa tới 6 giây");
+            Assert.AreEqual(0, auto);
+
+            f.Director.Update(0.2f);
+            Assert.IsFalse(f.Director.Active.HasValue);
+            Assert.AreEqual(1, auto);
+            CollectionAssert.AreEqual(new[] { 2 }, f.Save.IncidentScores);
+        }
+
+        [Test]
+        public void AutoResolve_MoreStaff_IsFaster()
+        {
+            var f = Spawned();
+            f.StaffCount = 3;
+
+            f.Director.Update(1.9f);
+            Assert.IsTrue(f.Director.Active.HasValue, "ba người: 6 ÷ 3 = 2 giây");
+            f.Director.Update(0.2f);
+            Assert.IsFalse(f.Director.Active.HasValue);
+        }
+
+        [Test]
+        public void AutoResolve_EveryStaffCount_IsFastAndUnderFastSeconds()
+        {
+            var config = RestaurantTestData.Config();
+            for (var staff = 1; staff <= 5; staff++)
+            {
+                var f = Spawned();
+                f.StaffCount = staff;
+                f.Director.Update(config.IncidentFastSeconds - 0.01f);
+                Assert.IsFalse(f.Director.Active.HasValue, $"{staff} nhân viên phải tự xử lý trước {config.IncidentFastSeconds} giây");
+                CollectionAssert.AreEqual(new[] { 2 }, f.Save.IncidentScores);
+            }
+        }
+
+        [Test]
+        public void AutoResolve_StaffAddedMidIncident_ResolvesByNewDelay()
+        {
+            var f = Spawned();
+            f.Director.Update(5f);
+            Assert.IsTrue(f.Director.Active.HasValue, "không nhân viên: không tự xử lý");
+
+            f.StaffCount = 2;
+            f.Director.Update(0.1f);
+
+            Assert.IsFalse(f.Director.Active.HasValue, "đã quá 3 giây của hai người");
+        }
+
+        [Test]
+        public void AutoResolve_ByHandBeforeDelay_StillWorksAndSkipsAutoEvent()
+        {
+            var f = Spawned();
+            f.StaffCount = 1;
+            var auto = 0;
+            f.Director.AutoResolved += () => auto++;
+            f.Director.Update(2f);
+
+            Assert.IsTrue(f.Director.Resolve());
+
+            Assert.AreEqual(0, auto);
+            CollectionAssert.AreEqual(new[] { 2 }, f.Save.IncidentScores);
+        }
+
+        [Test]
+        public void AutoResolve_ClockPaused_DoesNotAdvance()
+        {
+            var f = Spawned();
+            f.StaffCount = 1;
+            var owner = new object();
+            f.Director.SetClockPaused(owner, true);
+
+            f.Director.Update(30f);
             Assert.IsTrue(f.Director.Active.HasValue);
-            Assert.AreEqual(0, f.Save.IncidentScores.Count);
+
+            f.Director.SetClockPaused(owner, false);
+            f.Director.Update(6.1f);
+            Assert.IsFalse(f.Director.Active.HasValue);
+        }
+
+        [Test]
+        public void AutoResolve_UnblocksStation()
+        {
+            var f = Spawned();
+            f.StaffCount = 1;
+
+            f.Simulation.Tick(10f);
+            Assert.AreEqual(CustomerState.WaitingForCook, Customer(f), "bếp đóng nên khách chưa được nấu");
+
+            f.Director.Update(6.1f);
+            f.Simulation.Tick(0.2f);
+
+            Assert.AreEqual(CustomerState.Cooking, Customer(f));
         }
 
         [Test]

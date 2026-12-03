@@ -64,7 +64,8 @@ namespace BunDauPeo.Tests
                 so.FindProperty("_incidentSpawnMin").floatValue = 66f;
                 so.FindProperty("_incidentSpawnMax").floatValue = 66f;
             });
-            return Make(new ScriptedRandom(0.0), config, persist: persist);
+            // Không nhân viên: sự cố không tự xử lý, các test dưới đây tự điều khiển.
+            return Make(new ScriptedRandom(0.0), config, staffed: false, persist: persist);
         }
 
         [Test]
@@ -232,24 +233,59 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void StaffMovedToBattleTeam_StopsIncomeAndEstimate()
+        public void StaffInBattleTeam_KeepsWorkingAndEarning()
         {
             var f = Make();
-            Assert.Greater(f.Service.Estimate.CoinsPerSecond, 0);
+            var estimate = f.Service.Estimate.CoinsPerSecond;
+            Assert.Greater(estimate, 0);
 
-            // Khách đầu đang được nấu thì người nấu duy nhất bị chuyển sang đội chiến đấu.
+            // Khách đầu đang được nấu thì người nấu được thêm vào đội chiến đấu: vẫn ở quán (user 2026-12-03).
             Run(f.Service, 10f);
             Assert.AreEqual(CustomerState.Cooking, f.Service.Simulation.Customers[0].State);
             var before = f.Wallet.Get(CurrencyType.Coin);
             Assert.IsTrue(f.Roster.AddToTeam("cook0"));
 
-            Assert.AreEqual(0, f.Service.Estimate.CoinsPerSecond);
-            Assert.AreEqual(StaffRole.Cook, f.Service.Estimate.MissingRole);
-            Assert.AreEqual(CustomerState.WaitingForCook, f.Service.Simulation.Customers[0].State);
+            Assert.AreEqual(estimate, f.Service.Estimate.CoinsPerSecond, 1e-9);
+            Assert.AreEqual(CustomerState.Cooking, f.Service.Simulation.Customers[0].State);
 
             Run(f.Service, 60f);
-            Assert.AreEqual(0, f.Service.Simulation.Served);
-            Assert.AreEqual(before, f.Wallet.Get(CurrencyType.Coin));
+            Assert.Greater(f.Service.Simulation.Served, 0);
+            Assert.Greater(f.Wallet.Get(CurrencyType.Coin), before);
+        }
+
+        [Test]
+        public void NoStaff_RestaurantStillServesAtBaseSpeed()
+        {
+            var f = Make(staffed: false);
+            Assert.AreEqual(0, f.Service.Staffing.Count);
+
+            Run(f.Service, 60f);
+
+            Assert.Greater(f.Service.Simulation.Served, 0);
+            Assert.Greater(f.Wallet.Get(CurrencyType.Coin), 0);
+        }
+
+        [Test]
+        public void IncidentWithStaff_ResolvesItselfAndCountsAsOnTime()
+        {
+            var config = RestaurantTestData.Config(null, RestaurantTestData.Incident(StaffRole.Cook));
+            TestData.Edit(config, so =>
+            {
+                so.FindProperty("_incidentSpawnMin").floatValue = 66f;
+                so.FindProperty("_incidentSpawnMax").floatValue = 66f;
+            });
+            var f = Make(new ScriptedRandom(0.0), config, staffed: true);
+            f.Service.SetPresent(true);
+
+            Run(f.Service, 66.5f);
+            Assert.IsTrue(f.Service.Incidents.Active.HasValue, "vừa sinh");
+            Assert.AreEqual(3, f.Service.Staffing.Count);
+
+            // Ba người: 6 ÷ 3 = 2 giây.
+            Run(f.Service, 2.5f);
+
+            Assert.IsFalse(f.Service.Incidents.Active.HasValue);
+            CollectionAssert.AreEqual(new[] { 2 }, f.Save.IncidentScores);
         }
 
         [Test]
@@ -258,14 +294,14 @@ namespace BunDauPeo.Tests
             var f = Make(staffed: false);
             var raised = 0;
             f.Service.ProfileChanged += () => raised++;
-            Assert.AreEqual(0, f.Service.Profile.Workers(StaffRole.Cook).Count);
+            Assert.IsNull(f.Service.Profile.Workers(StaffRole.Cook)[0].CharacterId, "trạm trống: người tốc độ gốc");
 
             f.Roster.AssignStaff("cook0", StaffRole.Cook);
 
             Assert.AreEqual(1, raised);
-            Assert.AreEqual(1, f.Service.Profile.Workers(StaffRole.Cook).Count);
-            // Mô phỏng cũng nhận hồ sơ mới, không chỉ service.
-            Assert.AreEqual(1, f.Service.Simulation.Workers.Count);
+            Assert.AreEqual("cook0", f.Service.Profile.Workers(StaffRole.Cook)[0].CharacterId);
+            // Mô phỏng cũng nhận hồ sơ mới, không chỉ service: một người phụ cả ba trạm.
+            Assert.AreEqual("cook0", f.Service.Simulation.Workers[0].CharacterId);
         }
 
         // Review: cấu hình lỗi không được làm Awake của Boot ném lỗi (game kẹt ở Boot, Gacha cũng không vào được).
@@ -363,19 +399,17 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Estimate_ReportsMissingRole()
+        public void Estimate_WithoutStaff_StillPositive_AndSameAfterStaffing()
         {
             var f = Make(staffed: false);
-            Assert.AreEqual(0, f.Service.Estimate.CoinsPerSecond);
-            Assert.AreEqual(StaffRole.Cook, f.Service.Estimate.MissingRole);
+            var empty = f.Service.Estimate.CoinsPerSecond;
+            Assert.Greater(empty, 0);
 
             f.Roster.AssignStaff("cook0", StaffRole.Cook);
             f.Roster.AssignStaff("serve0", StaffRole.Server);
-            Assert.AreEqual(StaffRole.Cashier, f.Service.Estimate.MissingRole);
-
             f.Roster.AssignStaff("cashier0", StaffRole.Cashier);
-            Assert.IsNull(f.Service.Estimate.MissingRole);
-            Assert.Greater(f.Service.Estimate.CoinsPerSecond, 0);
+
+            Assert.GreaterOrEqual(f.Service.Estimate.CoinsPerSecond, empty);
         }
 
         [Test]

@@ -1,3 +1,4 @@
+using System.Linq;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
@@ -32,7 +33,13 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, profile.CashierSlots);
             Assert.AreEqual(1f, profile.ArrivalIntervalMultiplier);
             Assert.AreEqual(1f, profile.PriceMultiplier);
-            Assert.AreEqual(0, profile.Workers(StaffRole.Cook).Count);
+            // Không nhân viên: mỗi trạm có một "người" tốc độ gốc (không phải nhân vật).
+            foreach (var role in new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier })
+            {
+                Assert.AreEqual(1, profile.Workers(role).Count);
+                Assert.IsNull(profile.Workers(role)[0].CharacterId);
+                Assert.AreEqual(0, profile.Workers(role)[0].Stat);
+            }
         }
 
         [Test]
@@ -88,7 +95,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Build_TrimsStaffToSlots_WithoutRemovingFromSave()
+        public void Build_TrimsStaffToSlots_BestFirst_WithoutRemovingFromSave()
         {
             var cooks = new[] { RestaurantTestData.Worker("c1", 10, 0, 0), RestaurantTestData.Worker("c2", 20, 0, 0), RestaurantTestData.Worker("c3", 30, 0, 0) };
             var save = new PlayerSave();
@@ -98,15 +105,66 @@ namespace BunDauPeo.Tests
             var profile = RestaurantProfile.Build(ConfigWith(), save, roster);
 
             Assert.AreEqual(1, profile.Workers(StaffRole.Cook).Count);
-            Assert.AreEqual("c1", profile.Workers(StaffRole.Cook)[0].CharacterId);
-            Assert.AreEqual(3, roster.GetStaff(StaffRole.Cook).Count);
+            Assert.AreEqual("c3", profile.Workers(StaffRole.Cook)[0].CharacterId, "một ô: người nấu giỏi nhất");
+            Assert.AreEqual(3, roster.GetStaff().Count);
 
-            // Hai ô thì giữ hai người đầu, không phải luôn một.
+            // Hai ô thì giữ hai người giỏi nhất, không phải luôn một.
             var wider = ConfigWith(RestaurantTestData.Upgrade("up_cook_slots", UpgradeEffect.CookSlots, RestaurantTestData.Level(2, 1, 1)));
             SetLevel(save, "up_cook_slots", 1);
             var widerProfile = RestaurantProfile.Build(wider, save, roster);
             Assert.AreEqual(2, widerProfile.Workers(StaffRole.Cook).Count);
+            Assert.AreEqual("c3", widerProfile.Workers(StaffRole.Cook)[0].CharacterId);
             Assert.AreEqual("c2", widerProfile.Workers(StaffRole.Cook)[1].CharacterId);
+        }
+
+        [Test]
+        public void Build_AutoAssignsEachStationToItsSpecialist_IgnoringSavedRole()
+        {
+            var cook = RestaurantTestData.Worker("cook", 60, 0, 0);
+            var server = RestaurantTestData.Worker("server", 0, 60, 0);
+            var cashier = RestaurantTestData.Worker("cashier", 0, 0, 60);
+            var save = new PlayerSave();
+            var roster = RosterOf(save, cook, server, cashier);
+            // Save cũ gán vai sai (hoặc cùng một vai): vai trong save không còn ý nghĩa.
+            roster.AssignStaff("cook", StaffRole.Cashier);
+            roster.AssignStaff("server", StaffRole.Cashier);
+            roster.AssignStaff("cashier", StaffRole.Cashier);
+
+            var profile = RestaurantProfile.Build(ConfigWith(), save, roster);
+
+            Assert.AreEqual("cook", profile.Workers(StaffRole.Cook)[0].CharacterId);
+            Assert.AreEqual("server", profile.Workers(StaffRole.Server)[0].CharacterId);
+            Assert.AreEqual("cashier", profile.Workers(StaffRole.Cashier)[0].CharacterId);
+        }
+
+        [Test]
+        public void Build_OneStaff_CoversEveryStation()
+        {
+            var hero = RestaurantTestData.Worker("hero", 50, 40, 30);
+            var save = new PlayerSave();
+            var roster = RosterOf(save, hero);
+            roster.AssignStaff("hero", StaffRole.Cook);
+
+            var profile = RestaurantProfile.Build(ConfigWith(), save, roster);
+
+            Assert.AreEqual(50, profile.Workers(StaffRole.Cook)[0].Stat);
+            Assert.AreEqual(40, profile.Workers(StaffRole.Server)[0].Stat);
+            Assert.AreEqual(30, profile.Workers(StaffRole.Cashier)[0].Stat);
+            Assert.AreEqual("hero", profile.Workers(StaffRole.Cashier)[0].CharacterId);
+        }
+
+        [Test]
+        public void Build_FiveStaffMoreThanSlots_KeepsAllInSave()
+        {
+            var crew = Enumerable.Range(0, 5).Select(i => RestaurantTestData.Worker("w" + i, i * 10, 0, 0)).ToArray();
+            var save = new PlayerSave();
+            var roster = RosterOf(save, crew);
+            foreach (var w in crew) roster.AssignStaff(w.Id, StaffRole.Cook);
+
+            var profile = RestaurantProfile.Build(ConfigWith(), save, roster);
+
+            Assert.AreEqual(5, save.Staff.Count, "người thừa không bị gỡ khỏi save");
+            Assert.AreEqual("w4", profile.Workers(StaffRole.Cook)[0].CharacterId);
         }
 
         [Test]
@@ -161,7 +219,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2, changed.Workers(StaffRole.Server).Count);
             Assert.AreEqual(99, changed.Workers(StaffRole.Server)[0].Stat);
             Assert.AreEqual("c", changed.Workers(StaffRole.Cook)[0].CharacterId);
-            Assert.AreEqual(0, changed.Workers(StaffRole.Cashier).Count);
+            Assert.AreEqual(profile.Workers(StaffRole.Cashier)[0].CharacterId, changed.Workers(StaffRole.Cashier)[0].CharacterId);
             Assert.AreEqual(profile.Tables, changed.Tables);
             Assert.AreEqual("s", profile.Workers(StaffRole.Server)[0].CharacterId, "bản gốc không bị đổi");
         }

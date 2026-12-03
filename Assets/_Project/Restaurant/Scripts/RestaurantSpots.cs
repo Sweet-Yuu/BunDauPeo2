@@ -15,9 +15,12 @@ namespace BunDauPeo.Restaurant
         private Vector2[] _serve = Array.Empty<Vector2>();
         private Vector2[] _cashier = Array.Empty<Vector2>();
         private Vector2[] _table = Array.Empty<Vector2>();
+        private Vector2[] _wander = Array.Empty<Vector2>();
 
         public static Vector2 DoorSpot => GridMath.CellToWorld(DoorCell.x, DoorCell.y);
         public int TableCount => _table.Length;
+        // Ô sàn không có món nào: nơi nhân viên đi loanh quanh (chỉ phần nhìn).
+        public int WanderCount => _wander.Length;
 
         public void Rebuild(IReadOnlyList<PlacedFurniture> layout)
         {
@@ -25,9 +28,14 @@ namespace BunDauPeo.Restaurant
             var serve = new List<Vector2>();
             var cashier = new List<Vector2>();
             var tables = new List<(int Index, Vector2 Spot)>();
+            var taken = new bool[FurnitureLayout.Size, FurnitureLayout.Size];
             for (var i = 0; i < layout.Count; i++)
             {
                 var placed = layout[i];
+                var footprint = placed.Size;
+                for (var c = placed.Col; c < placed.Col + footprint.x; c++)
+                    for (var r = placed.Row; r < placed.Row + footprint.y; r++)
+                        if (c >= 0 && r >= 0 && c < FurnitureLayout.Size && r < FurnitureLayout.Size) taken[c, r] = true;
                 switch (placed.Def.Kind)
                 {
                     case FurnitureKind.Kitchen:
@@ -44,6 +52,11 @@ namespace BunDauPeo.Restaurant
                 }
             }
 
+            var wander = new List<Vector2>();
+            for (var c = 0; c < FurnitureLayout.Size; c++)
+                for (var r = 0; r < FurnitureLayout.Size; r++)
+                    if (!taken[c, r]) wander.Add(GridMath.CellToWorld(c + 0.5f, r + 0.5f));
+            _wander = wander.ToArray();
             _cook = cook.ToArray();
             _serve = serve.ToArray();
             _cashier = cashier.ToArray();
@@ -57,6 +70,8 @@ namespace BunDauPeo.Restaurant
         public Vector2 Server(int index) => Pick(_serve, index);
         public Vector2 Cashier(int index) => Pick(_cashier, index);
         public Vector2 Table(int index) => Pick(_table, index);
+        // Không còn ô trống thì giữa sàn như các điểm khác.
+        public Vector2 Wander(int index) => Pick(_wander, index);
 
         private static Vector2 Pick(Vector2[] spots, int index) =>
             spots.Length == 0 ? GridMath.CellToWorld(FurnitureLayout.Size / 2f, FurnitureLayout.Size / 2f) : spots[Mathf.Clamp(index, 0, spots.Length - 1)];

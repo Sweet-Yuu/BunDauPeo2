@@ -6,20 +6,16 @@ namespace BunDauPeo.Restaurant
 {
     public readonly struct ActiveIncident
     {
-        public ActiveIncident(IncidentDefinition definition, StaffRole role, float elapsed, bool canResolve)
+        public ActiveIncident(IncidentDefinition definition, StaffRole role, float elapsed)
         {
             Definition = definition;
             Role = role;
             Elapsed = elapsed;
-            CanResolve = canResolve;
         }
 
         public IncidentDefinition Definition { get; }
         public StaffRole Role { get; }
         public float Elapsed { get; }
-
-        // Vai của sự cố đang có người; khi false thì Resolve() từ chối.
-        public bool CanResolve { get; }
     }
 
     // Sự cố loại A (spec 4.5). Chỉ chạy khi người chơi có mặt; thuần C#, RNG và đồng hồ do người gọi tiêm vào.
@@ -29,7 +25,7 @@ namespace BunDauPeo.Restaurant
         private readonly Random _random;
         private readonly RestaurantSimulation _simulation;
         private readonly RestaurantQuality _quality;
-        private readonly Func<StaffRole, bool> _roleHasStaff;
+        private readonly Func<int> _staffCount;
 
         private bool _present;
         // Mỗi panel/popup đang che màn là một chủ; chặn khi còn ít nhất một chủ (đóng cái này không mở khoá cái kia).
@@ -41,18 +37,21 @@ namespace BunDauPeo.Restaurant
         private double? _spawnTimer;
 
         public IncidentDirector(RestaurantConfig config, Random random, RestaurantSimulation simulation, RestaurantQuality quality,
-            Func<StaffRole, bool> roleHasStaff)
+            Func<int> staffCount)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _simulation = simulation ?? throw new ArgumentNullException(nameof(simulation));
             _quality = quality ?? throw new ArgumentNullException(nameof(quality));
-            _roleHasStaff = roleHasStaff ?? throw new ArgumentNullException(nameof(roleHasStaff));
+            _staffCount = staffCount ?? throw new ArgumentNullException(nameof(staffCount));
         }
 
         public ActiveIncident? Active => _active == null
             ? null
-            : new ActiveIncident(_active, _active.Role, (float)_elapsed, _roleHasStaff(_active.Role));
+            : new ActiveIncident(_active, _active.Role, (float)_elapsed);
+
+        // Có ≥1 nhân viên thì sự cố tự xử lý sau AutoSeconds ÷ số nhân viên (< IncidentFastSeconds nên luôn tính "kịp").
+        public event Action AutoResolved;
 
         public void SetPresent(bool present)
         {
@@ -86,7 +85,13 @@ namespace BunDauPeo.Restaurant
                 if (_clockPausers.Count > 0) return;
 
                 _elapsed += dt;
-                if (_elapsed > _config.IncidentLateSeconds) Finish(IncidentOutcome.Missed);
+                var staff = _staffCount();
+                if (staff > 0 && _elapsed >= _config.IncidentAutoSeconds / staff)
+                {
+                    Finish(_elapsed <= _config.IncidentFastSeconds ? IncidentOutcome.Fast : IncidentOutcome.Late);
+                    AutoResolved?.Invoke();
+                }
+                else if (_elapsed > _config.IncidentLateSeconds) Finish(IncidentOutcome.Missed);
                 return;
             }
 
@@ -98,10 +103,10 @@ namespace BunDauPeo.Restaurant
             if (_spawnBlockers.Count == 0) Spawn();
         }
 
-        // Không đổi gì khi không có sự cố hoặc vai của sự cố không có nhân vật.
+        // Người chơi bấm xử lý ngay; không đổi gì khi không có sự cố.
         public bool Resolve()
         {
-            if (_active == null || !_roleHasStaff(_active.Role)) return false;
+            if (_active == null) return false;
 
             Finish(_elapsed <= _config.IncidentFastSeconds ? IncidentOutcome.Fast : IncidentOutcome.Late);
             return true;

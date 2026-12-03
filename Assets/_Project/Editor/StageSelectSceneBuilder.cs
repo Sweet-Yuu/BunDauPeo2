@@ -453,7 +453,6 @@ namespace BunDauPeo.EditorTools
             var start = BattleSceneBuilder.LabelButton("StartButton", box, sprite, font, "combat.start", ButtonColor, Center, new Vector2(660, -255), new Vector2(300, 100));
 
             var small = BuildConfirm(root, sprite, font, "SmallConfirm", "combat.start", "common.no", out var smallText, out var smallYes, out var smallNo);
-            var staff = BuildConfirm(root, sprite, font, "StaffConfirm", "common.move", "common.no", out var staffText, out var staffYes, out var staffNo);
             root.gameObject.SetActive(false);
 
             var popup = holder.gameObject.AddComponent<TeamSelectPopup>();
@@ -475,10 +474,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_smallConfirmText").objectReferenceValue = smallText;
             so.FindProperty("_smallYesButton").objectReferenceValue = smallYes;
             so.FindProperty("_smallNoButton").objectReferenceValue = smallNo;
-            so.FindProperty("_staffConfirmRoot").objectReferenceValue = staff.gameObject;
-            so.FindProperty("_staffConfirmText").objectReferenceValue = staffText;
-            so.FindProperty("_staffYesButton").objectReferenceValue = staffYes;
-            so.FindProperty("_staffNoButton").objectReferenceValue = staffNo;
             so.ApplyModifiedPropertiesWithoutUndo();
             return popup;
         }
@@ -500,9 +495,6 @@ namespace BunDauPeo.EditorTools
             Place(portraitRect, Center, Center, new Vector2(0, 20), new Vector2(140, 140));
             var portrait = AddImage(portraitRect, null, Color.white, raycast: false);
 
-            var tag = NewText("Tag", root, font, "", 22, TextAnchor.MiddleCenter, Gold);
-            Place(tag.rectTransform, Center, Center, new Vector2(0, 62), new Vector2(130, 44));
-            FitText(tag, 22);
             var info = NewText("Info", root, font, "", 22, TextAnchor.MiddleCenter, Color.white);
             Place(info.rectTransform, Center, Center, new Vector2(0, -30), new Vector2(130, 30));
             FitText(info, 22);
@@ -519,7 +511,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_portrait").objectReferenceValue = portrait;
             so.FindProperty("_name").objectReferenceValue = name;
             so.FindProperty("_info").objectReferenceValue = info;
-            so.FindProperty("_tag").objectReferenceValue = tag;
             so.FindProperty("_check").objectReferenceValue = check.gameObject;
             so.ApplyModifiedPropertiesWithoutUndo();
             root.gameObject.SetActive(false);

@@ -19,6 +19,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private int _baseCookSlots = 1;
         [SerializeField] private int _baseServeSlots = 1;
         [SerializeField] private int _baseCashierSlots = 1;
+        // Tối đa nhân viên trong quán (user 2026-12-03); vai tự xếp, không còn chọn.
+        [SerializeField] private int _maxStaff = 5;
         // Trung bình; khoảng cách thực tế = giá trị × ngẫu nhiên đều từ 0,5 đến 1,5.
         [SerializeField] private float _baseArrivalInterval = 15f;
         // Hàng chờ bàn tối đa; khách đến khi hàng đầy thì không vào và tính là bỏ về.
@@ -54,6 +56,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _incidentSpawnMax = 120f;
         [SerializeField] private float _incidentFastSeconds = 8f;
         [SerializeField] private float _incidentLateSeconds = 20f;
+        // Có nhân viên thì sự cố tự xử lý sau (số này ÷ số nhân viên) giây; phải < IncidentFastSeconds để tính là kịp.
+        [SerializeField] private float _incidentAutoSeconds = 6f;
 
         [Header("AFK")]
         [SerializeField] private float _afkMaxHours = 12f;
@@ -95,6 +99,7 @@ namespace BunDauPeo.Restaurant
         public int BaseCookSlots => _baseCookSlots;
         public int BaseServeSlots => _baseServeSlots;
         public int BaseCashierSlots => _baseCashierSlots;
+        public int MaxStaff => _maxStaff;
         public float BaseArrivalInterval => _baseArrivalInterval;
         public int MaxWaitingLine => _maxWaitingLine;
         public float ServeSeconds => _serveSeconds;
@@ -107,6 +112,7 @@ namespace BunDauPeo.Restaurant
         public float IncidentSpawnMax => _incidentSpawnMax;
         public float IncidentFastSeconds => _incidentFastSeconds;
         public float IncidentLateSeconds => _incidentLateSeconds;
+        public float IncidentAutoSeconds => _incidentAutoSeconds;
         public float AfkMaxHours => _afkMaxHours;
         public float AfkFactorMin => _afkFactorMin;
         public float AfkFactorMax => _afkFactorMax;
@@ -146,6 +152,7 @@ namespace BunDauPeo.Restaurant
             Positive(errors, "BaseCookSlots", _baseCookSlots);
             Positive(errors, "BaseServeSlots", _baseServeSlots);
             Positive(errors, "BaseCashierSlots", _baseCashierSlots);
+            Positive(errors, "MaxStaff", _maxStaff);
             Positive(errors, "BaseArrivalInterval", _baseArrivalInterval);
             Positive(errors, "ServeSeconds", _serveSeconds);
             Positive(errors, "EatSeconds", _eatSeconds);
@@ -162,6 +169,8 @@ namespace BunDauPeo.Restaurant
 
             if (_incidentSpawnMin > _incidentSpawnMax) errors.Add("IncidentSpawnMin: must be <= IncidentSpawnMax");
             if (_incidentFastSeconds >= _incidentLateSeconds) errors.Add("IncidentFastSeconds: must be < IncidentLateSeconds");
+            if (!(_incidentAutoSeconds > 0f) || _incidentAutoSeconds >= _incidentFastSeconds)
+                errors.Add("IncidentAutoSeconds: must be > 0 and < IncidentFastSeconds");
 
             Positive(errors, "AutosaveSeconds", _autosaveSeconds);
             // 0 ở ba field này lọt qua mà làm chất lượng NaN, mọi khách bỏ về, hoặc popup mất số giây vắng.

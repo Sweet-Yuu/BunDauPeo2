@@ -33,17 +33,12 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _smallConfirmText;
         [SerializeField] private Button _smallYesButton;
         [SerializeField] private Button _smallNoButton;
-        [SerializeField] private GameObject _staffConfirmRoot;
-        [SerializeField] private Text _staffConfirmText;
-        [SerializeField] private Button _staffYesButton;
-        [SerializeField] private Button _staffNoButton;
 
         private CombatService _service;
         private Roster _roster;
         private Roster.TeamSnapshot _opened;
         private StageDefinition _stage;
         private int _page;
-        private string _pendingStaffId;
         // Đã bấm Vào trận và chưa có kết quả: giữ nút tắt (chống bấm đôi).
         private bool _busy;
 
@@ -61,11 +56,9 @@ namespace BunDauPeo.UI
             _stage = stage;
             _page = 0;
             _busy = false;
-            _pendingStaffId = null;
             _title.text = UiText.Format("combat.team_title", stage.DisplayName);
             _messageText.text = "";
             _smallConfirmRoot.SetActive(false);
-            _staffConfirmRoot.SetActive(false);
             for (var i = 0; i < _positionLabels.Length; i++) _positionLabels[i].text = CombatViewText.PositionName((BattlePosition)i);
             _root.SetActive(true);
             Refresh();
@@ -89,9 +82,7 @@ namespace BunDauPeo.UI
         {
             _stage = null;
             _opened = null;
-            _pendingStaffId = null;
             if (_smallConfirmRoot != null) _smallConfirmRoot.SetActive(false);
-            if (_staffConfirmRoot != null) _staffConfirmRoot.SetActive(false);
             if (_root != null) _root.SetActive(false);
         }
 
@@ -105,8 +96,6 @@ namespace BunDauPeo.UI
             _nextButton.onClick.AddListener(NextPage);
             _smallYesButton.onClick.AddListener(OnSmallYes);
             _smallNoButton.onClick.AddListener(HideConfirms);
-            _staffYesButton.onClick.AddListener(OnStaffYes);
-            _staffNoButton.onClick.AddListener(HideConfirms);
             for (var i = 0; i < _cards.Length; i++)
             {
                 var card = _cards[i];
@@ -122,8 +111,6 @@ namespace BunDauPeo.UI
             if (_nextButton != null) _nextButton.onClick.RemoveListener(NextPage);
             if (_smallYesButton != null) _smallYesButton.onClick.RemoveListener(OnSmallYes);
             if (_smallNoButton != null) _smallNoButton.onClick.RemoveListener(HideConfirms);
-            if (_staffYesButton != null) _staffYesButton.onClick.RemoveListener(OnStaffYes);
-            if (_staffNoButton != null) _staffNoButton.onClick.RemoveListener(HideConfirms);
             if (_cards != null)
                 foreach (var card in _cards)
                     if (card != null) card.Button.onClick.RemoveAllListeners();
@@ -134,7 +121,6 @@ namespace BunDauPeo.UI
             var ok = _root != null && _title != null && _prevButton != null && _nextButton != null && _pageText != null
                      && _teamHeader != null && _messageText != null && _cancelButton != null && _startButton != null
                      && _smallConfirmRoot != null && _smallConfirmText != null && _smallYesButton != null && _smallNoButton != null
-                     && _staffConfirmRoot != null && _staffConfirmText != null && _staffYesButton != null && _staffNoButton != null
                      && Complete(_cards, CardsPerPage) && Complete(_positionLabels, 3)
                      && Complete(_chips, Roster.MaxBattleTeamSize) && Complete(_chipTexts, Roster.MaxBattleTeamSize);
             if (!ok) Debug.LogError($"{nameof(TeamSelectPopup)}: references are not assigned.", this);
@@ -197,33 +183,14 @@ namespace BunDauPeo.UI
             _messageText.text = "";
             var row = card.Row;
             if (row.InTeam) _roster.RemoveFromTeam(row.Character.Id);
-            else if (row.StaffRole.HasValue)
-            {
-                // Đang làm quán: hỏi trước, vì vào đội là rời quán.
-                _pendingStaffId = row.Character.Id;
-                _staffConfirmText.text = CombatViewText.ConfirmFromStaff(
-                    string.IsNullOrEmpty(row.Character.DisplayName) ? row.Character.Id : row.Character.DisplayName, row.StaffRole.Value);
-                _staffConfirmRoot.SetActive(true);
-                return;
-            }
             else if (!_roster.AddToTeam(row.Character.Id)) _messageText.text = CombatViewText.TeamFull();
 
-            Refresh();
-        }
-
-        private void OnStaffYes()
-        {
-            _staffConfirmRoot.SetActive(false);
-            if (_pendingStaffId != null && !_roster.AddToTeam(_pendingStaffId)) _messageText.text = CombatViewText.TeamFull();
-            _pendingStaffId = null;
             Refresh();
         }
 
         private void HideConfirms()
         {
             _smallConfirmRoot.SetActive(false);
-            _staffConfirmRoot.SetActive(false);
-            _pendingStaffId = null;
         }
 
         private void OnStartClicked()

@@ -248,18 +248,8 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ConfirmFromStaff_NamesRole()
+        public void ClassName_AndPositionName()
         {
-            Assert.AreEqual("Nem Chua đang làm Đầu bếp, chuyển vào đội chiến đấu?", CombatViewText.ConfirmFromStaff("Nem Chua", StaffRole.Cook));
-            StringAssert.Contains("Thu ngân", CombatViewText.ConfirmFromStaff("x", StaffRole.Cashier));
-            StringAssert.Contains("Phục vụ", CombatViewText.ConfirmFromStaff("x", StaffRole.Server));
-        }
-
-        [Test]
-        public void StaffTag_AndClassName()
-        {
-            Assert.AreEqual("Quán: Đầu bếp", CombatViewText.StaffTag(StaffRole.Cook));
-            Assert.AreEqual("Quán: Thu ngân", CombatViewText.StaffTag(StaffRole.Cashier));
             Assert.AreEqual("Đỡ đòn", CombatViewText.ClassName(CharacterClass.Tank));
             Assert.AreEqual("Đấu sĩ", CombatViewText.ClassName(CharacterClass.Fighter));
             Assert.AreEqual("Hỗ trợ", CombatViewText.ClassName(CharacterClass.Support));

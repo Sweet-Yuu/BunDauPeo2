@@ -44,7 +44,6 @@ namespace BunDauPeo.Tests
             var profile = Staffed(config, new[] { 0 }, new[] { 0 }, new[] { 0 });
             var estimate = IncomeCalculator.Estimate(config, profile);
             Assert.AreEqual(20.0 / 15.0, estimate.CoinsPerSecond, Delta);
-            Assert.IsNull(estimate.MissingRole);
         }
 
         [Test]
@@ -81,19 +80,28 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(20.0 * 3.0 / 14.0, Income(config, profile), Delta);
         }
 
+        // Trạm trống chạy tốc độ gốc (như một người chỉ số 0), không dừng thu nhập (user 2026-12-03).
         [TestCase(StaffRole.Cook)]
         [TestCase(StaffRole.Server)]
         [TestCase(StaffRole.Cashier)]
-        public void MissingRole_GivesZeroAndNamesRole(StaffRole missing)
+        public void EmptyStation_RunsAtBaseSpeed(StaffRole empty)
+        {
+            var config = Config(arrival: 1, tables: 8);
+            int[] Crew(StaffRole role) => role == empty ? new int[0] : new[] { 50 };
+            var withNobody = Staffed(config, Crew(StaffRole.Cook), Crew(StaffRole.Server), Crew(StaffRole.Cashier));
+            int[] Base(StaffRole role) => role == empty ? new[] { 0 } : new[] { 50 };
+            var withBase = Staffed(config, Base(StaffRole.Cook), Base(StaffRole.Server), Base(StaffRole.Cashier));
+
+            Assert.Greater(Income(config, withNobody), 0.0);
+            Assert.AreEqual(Income(config, withBase), Income(config, withNobody), Delta);
+        }
+
+        [Test]
+        public void NoStaffAtAll_StillEarns()
         {
             var config = Config();
-            int[] Crew(StaffRole role) => role == missing ? new int[0] : new[] { 50 };
-            var profile = Staffed(config, Crew(StaffRole.Cook), Crew(StaffRole.Server), Crew(StaffRole.Cashier));
-
-            var estimate = IncomeCalculator.Estimate(config, profile);
-
-            Assert.AreEqual(0.0, estimate.CoinsPerSecond);
-            Assert.AreEqual(missing, estimate.MissingRole);
+            var profile = Staffed(config, new int[0], new int[0], new int[0]);
+            Assert.AreEqual(20.0 / 15.0, Income(config, profile), Delta);
         }
 
         [Test]

@@ -30,8 +30,6 @@ namespace BunDauPeo.UI
             ("combat.node_story", "Truyện", "Story"),
             ("combat.story_empty", "Chưa có nội dung cốt truyện", "No story content yet"),
             ("combat.confirm_small_team", "Đội mới có {0} người, vào trận?", "Your team has only {0} so far. Start the battle?"),
-            ("combat.confirm_from_staff", "{0} đang làm {1}, chuyển vào đội chiến đấu?", "{0} works as {1}. Move to the battle team?"),
-            ("combat.staff_tag", "Quán: {0}", "Shop: {0}"),
             ("combat.class_tank", "Đỡ đòn", "Tank"),
             ("combat.class_fighter", "Đấu sĩ", "Fighter"),
             ("combat.class_support", "Hỗ trợ", "Support"),

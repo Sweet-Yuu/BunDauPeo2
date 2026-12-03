@@ -7,15 +7,14 @@ using BunDauPeo.Missions;
 namespace BunDauPeo.UI
 {
     // Thứ tự hiện trong hộp Thông báo = thứ tự enum.
-    public enum NotifyKind { Incident, StaffMissing, AfkCoins, StaminaFull, StarUp, MissionReward, GiftReward }
+    public enum NotifyKind { Incident, AfkCoins, StaminaFull, StarUp, MissionReward, GiftReward }
 
     public readonly struct NotifySnapshot
     {
-        public NotifySnapshot(bool hasIncident, StaffRole? missingRole, long afkCoins, int stamina, int staminaMax, IReadOnlyList<string> starUpReadyIds,
+        public NotifySnapshot(bool hasIncident, long afkCoins, int stamina, int staminaMax, IReadOnlyList<string> starUpReadyIds,
             bool dailyMissionReward = false, bool newbieMissionReward = false, bool hasGiftReward = false)
         {
             HasIncident = hasIncident;
-            MissingRole = missingRole;
             AfkCoins = afkCoins;
             Stamina = stamina;
             StaminaMax = staminaMax;
@@ -26,7 +25,6 @@ namespace BunDauPeo.UI
         }
 
         public bool HasIncident { get; }
-        public StaffRole? MissingRole { get; }
         public long AfkCoins { get; }
         public int Stamina { get; }
         public int StaminaMax { get; }
@@ -45,7 +43,6 @@ namespace BunDauPeo.UI
         {
             var rows = new List<NotifyKind>();
             if (s.HasIncident) rows.Add(NotifyKind.Incident);
-            if (s.MissingRole.HasValue) rows.Add(NotifyKind.StaffMissing);
             if (s.AfkCoins > 0) rows.Add(NotifyKind.AfkCoins);
             if (s.StaminaMax > 0 && s.Stamina >= s.StaminaMax) rows.Add(NotifyKind.StaminaFull);
             if (s.StarUpReadyIds != null && s.StarUpReadyIds.Count > 0) rows.Add(NotifyKind.StarUp);
@@ -62,7 +59,6 @@ namespace BunDauPeo.UI
         public static string Text(NotifyKind kind, NotifySnapshot s) => kind switch
         {
             NotifyKind.Incident => UiText.Get("notify.incident"),
-            NotifyKind.StaffMissing => UiText.Format("notify.staff_missing", StaffPanelRows.RoleName(s.MissingRole.GetValueOrDefault())),
             NotifyKind.AfkCoins => UiText.Format("notify.afk", s.AfkCoins),
             NotifyKind.StaminaFull => UiText.Get("notify.stamina_full"),
             NotifyKind.StarUp => UiText.Format("notify.star_up", s.StarUpReadyIds?.Count ?? 0),

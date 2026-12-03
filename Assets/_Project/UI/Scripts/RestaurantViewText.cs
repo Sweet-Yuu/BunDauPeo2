@@ -9,14 +9,9 @@ namespace BunDauPeo.UI
     // Mọi chọn chữ và số của màn quán nằm ở đây để test được; view chỉ gán kết quả vào Text.
     public static class RestaurantViewText
     {
-        public static string IncomeLine(IncomeEstimate estimate) => estimate.MissingRole switch
-        {
-            StaffRole.Cook => UiText.Get("restaurant.income_missing_cook"),
-            StaffRole.Server => UiText.Get("restaurant.income_missing_server"),
-            StaffRole.Cashier => UiText.Get("restaurant.income_missing_cashier"),
-            // Dấu thập phân theo ngôn ngữ (UiText.Decimal), không theo culture máy.
-            _ => UiText.Format("restaurant.income_rate", UiText.Decimal(estimate.CoinsPerSecond, "0.0")),
-        };
+        // Dấu thập phân theo ngôn ngữ (UiText.Decimal), không theo culture máy.
+        public static string IncomeLine(IncomeEstimate estimate) =>
+            UiText.Format("restaurant.income_rate", UiText.Decimal(estimate.CoinsPerSecond, "0.0"));
 
         public static string CounterLine(int served, int abandoned) => UiText.Format("restaurant.counter", served, abandoned);
 
@@ -26,12 +21,8 @@ namespace BunDauPeo.UI
 
         public static string IncidentLabel(ActiveIncident incident) => incident.Definition.DisplayName;
 
-        // Chỉ nhắc xếp người khi vai trống; có người thì "!" bấm được ngay.
-        public static string IncidentHint(ActiveIncident incident)
-        {
-            if (incident.CanResolve) return "";
-            return UiText.Format("restaurant.incident_hint", StaffPanelRows.RoleName(incident.Role));
-        }
+        // Có nhân viên thì sự cố tự xử lý; bấm vẫn xử lý ngay được.
+        public static string IncidentHint(int staff) => staff > 0 ? UiText.Get("restaurant.incident_auto") : "";
 
         public static string InvalidConfigLine() => UiText.Get("restaurant.invalid_config");
 

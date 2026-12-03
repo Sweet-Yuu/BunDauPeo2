@@ -62,28 +62,26 @@ namespace BunDauPeo.Tests
         public void UpgradePage_FullScreen_BackTopLeft() =>
             WithLobby(scene => FullScreenPage(scene, "UpgradePanelRoot", "Box/CloseButton", typeof(UpgradeTestPanel)));
 
-        // Spec UI hub B 5.7: ba cột × ba ô 500×220, mỗi ô có chân dung, tên, dòng phụ và nút Gỡ nằm trong ô; đáy hàng cuối y 930 (trên vạch).
+        // Năm ô nhân viên 500×220 (3 + 2, không cột theo vai), mỗi ô có chân dung, tên, dòng phụ và nút Gỡ nằm trong ô; trên vạch.
         [Test]
-        public void StaffPage_GridOfNine_AboveBar() =>
+        public void StaffPage_FiveSlots_AboveBar() =>
             WithLobby(scene =>
             {
-                var centersX = new[] { 390f, 960f, 1530f };
-                var tops = new[] { 210f, 460f, 710f };
+                var centersX = new[] { 390f, 960f, 1530f, 675f, 1245f };
+                var tops = new[] { 210f, 210f, 210f, 460f, 460f };
                 var panel = new SerializedObject(RestaurantSceneTests.All<StaffPanel>(scene).Single());
                 var infoTexts = panel.FindProperty("_slotInfoTexts");
                 var portraits = panel.FindProperty("_portraits");
                 var texts = panel.FindProperty("_slotTexts");
-                Assert.AreEqual(9, infoTexts.arraySize, "_slotInfoTexts");
-                Assert.AreEqual(9, portraits.arraySize, "_portraits");
-                for (var role = 0; role < 3; role++)
+                Assert.AreEqual(5, infoTexts.arraySize, "_slotInfoTexts");
+                Assert.AreEqual(5, portraits.arraySize, "_portraits");
                 {
-                    for (var slot = 0; slot < 3; slot++)
+                    for (var index = 0; index < 5; index++)
                     {
-                        var index = role * 3 + slot;
-                        var name = $"Slot{role}_{slot}";
+                        var name = $"Slot{index}";
                         var cell = Named(scene, name);
                         Assert.IsNotNull(cell.GetComponent<Button>(), name + " is a Button");
-                        AssertRect(centersX[role] - 250f, tops[slot], 500f, 220f, FromTop(scene, name), name);
+                        AssertRect(centersX[index] - 250f, tops[index], 500f, 220f, FromTop(scene, name), name);
 
                         var portrait = (Image)portraits.GetArrayElementAtIndex(index).objectReferenceValue;
                         Assert.IsNotNull(portrait, $"_portraits[{index}]");
@@ -161,11 +159,9 @@ namespace BunDauPeo.Tests
                 var barOrder = Named(scene, Bar).GetComponentInParent<Canvas>().sortingOrder;
                 foreach (var (rootName, boxName, size) in new[]
                          {
-                             ("StaffConfirmPopup", "Box", RestaurantSceneBuilder.StaffConfirmSize),
                              ("AfkPopupRoot", "AfkPopupBox", RestaurantSceneBuilder.AfkPopupSize),
                              ("ResetConfirmRoot", "ResetConfirm_PH_800x420", NavBarBuilder.ResetConfirmSize),
                              ("SmallConfirmRoot", "SmallConfirmBox", StageSelectSceneBuilder.ConfirmSize),
-                             ("StaffConfirmRoot", "StaffConfirmBox", StageSelectSceneBuilder.ConfirmSize),
                              ("HistoryPopup", "GachaHistoryBox_PH_1200x800", GachaSceneBuilder.HistoryBoxSize),
                              ("NotifyPopup", "NotifyBox_PH_640x880", new Vector2(640, 880)),
                          })

@@ -42,6 +42,8 @@ namespace BunDauPeo.UI
             public Vector3 Target;
             public float Elapsed;
             public bool Seen;
+            // Nhân viên không có trạm: giây còn lại trước khi đi tiếp tới ô khác.
+            public float WanderWait;
         }
 
         // 1 px của HUD cũ = 0,01 đơn vị thế giới (độ nhún khi đi).
@@ -56,6 +58,9 @@ namespace BunDauPeo.UI
         private readonly List<int> _staleCustomers = new();
         private readonly List<string> _staleWorkers = new();
         private readonly int[] _perRole = new int[3];
+        // Id nhân viên, dựng lại khi đội đổi (Update không được cấp phát).
+        private readonly List<string> _staffIds = new();
+        private readonly System.Random _wanderRandom = new();
 
         private RestaurantService _service;
         private Roster _roster;
@@ -79,6 +84,8 @@ namespace BunDauPeo.UI
             }
 
             _service.SetPresent(true);
+            _service.ProfileChanged += RefreshStaff;
+            RefreshStaff();
             _incidentButton.onClick.AddListener(OnIncidentClicked);
             _incidentButton.gameObject.SetActive(false);
             _settle = true;
@@ -88,6 +95,7 @@ namespace BunDauPeo.UI
         {
             if (_service == null) return;
             _service.SetPresent(false);
+            _service.ProfileChanged -= RefreshStaff;
             _incidentButton.onClick.RemoveListener(OnIncidentClicked);
             _incidentButton.gameObject.SetActive(false);
             _service = null;
@@ -112,9 +120,10 @@ namespace BunDauPeo.UI
             var simulation = _service.Simulation;
             foreach (var actor in _all) actor.Seen = false;
             SyncCustomers(simulation);
-            SyncWorkers(simulation);
+            var dt = Mathf.Min(Time.unscaledDeltaTime, RestaurantRunner.MaxDelta);
+            SyncWorkers(simulation, dt);
             RemoveUnseen();
-            Move(Mathf.Min(Time.unscaledDeltaTime, RestaurantRunner.MaxDelta));
+            Move(dt);
             SortByDepth();
             ShowDishes(simulation);
             ShowIncident();
@@ -146,7 +155,7 @@ namespace BunDauPeo.UI
 
         private IncidentDefinition _shownDefinition;
         private StaffRole _shownRole;
-        private bool _shownCanResolve;
+        private int _shownStaff = -1;
 
         private void ShowIncident()
         {
@@ -166,18 +175,16 @@ namespace BunDauPeo.UI
             // "!" nằm ở tầng Canvas, neo vào trạm bằng toạ độ màn hình của camera quán.
             var screen = _camera.WorldToScreenPoint(new Vector3(station.x, station.y + 0.9f, 0f));
             _incidentButton.transform.position = new Vector3(screen.x, screen.y, 0f);
-            // Chữ chỉ dựng lại khi sự cố hoặc khả năng giải quyết đổi (chuỗi mới mỗi khung là GC).
-            if (!ReferenceEquals(incident.Definition, _shownDefinition) || incident.Role != _shownRole || incident.CanResolve != _shownCanResolve)
+            // Chữ chỉ dựng lại khi sự cố hoặc số nhân viên đổi (chuỗi mới mỗi khung là GC).
+            var staff = _service.Staffing.Count;
+            if (!ReferenceEquals(incident.Definition, _shownDefinition) || incident.Role != _shownRole || staff != _shownStaff)
             {
                 _shownDefinition = incident.Definition;
                 _shownRole = incident.Role;
-                _shownCanResolve = incident.CanResolve;
+                _shownStaff = staff;
                 _incidentLabel.text = RestaurantViewText.IncidentLabel(incident);
-                _incidentHint.text = RestaurantViewText.IncidentHint(incident);
+                _incidentHint.text = RestaurantViewText.IncidentHint(staff);
             }
-
-            // Xám khi vai chưa có người: bấm không có tác dụng.
-            _incidentButton.targetGraphic.color = incident.CanResolve ? new Color(0.90f, 0.25f, 0.25f) : new Color(0.55f, 0.55f, 0.60f);
         }
 
         private bool HasAllReferences()
@@ -211,7 +218,14 @@ namespace BunDauPeo.UI
             }
         }
 
-        private void SyncWorkers(RestaurantSimulation simulation)
+        private void RefreshStaff()
+        {
+            _staffIds.Clear();
+            var staff = _roster.GetStaff();
+            for (var i = 0; i < staff.Count; i++) _staffIds.Add(staff[i].Id);
+        }
+
+        private void SyncWorkers(RestaurantSimulation simulation, float dt)
         {
             Array.Clear(_perRole, 0, _perRole.Length);
             var workers = simulation.Workers;
@@ -219,6 +233,8 @@ namespace BunDauPeo.UI
             {
                 var worker = workers[i];
                 var index = _perRole[(int)worker.Role]++;
+                // Trạm trống chạy tốc độ gốc bằng "người" không có Id: không có hình.
+                if (worker.CharacterId == null) continue;
                 var target = WorkerTarget(worker, index, simulation);
                 if (!_workers.TryGetValue(worker.CharacterId, out var actor))
                 {
@@ -229,8 +245,32 @@ namespace BunDauPeo.UI
                     Place(actor, target, target);
                 }
 
+                // Một người phụ nhiều trạm chỉ đi theo trạm đầu tiên (một hình, một đích).
+                if (actor.Seen) continue;
                 actor.Seen = true;
                 Retarget(actor, target);
+            }
+
+            // Nhân viên không có trạm đi loanh quanh các ô sàn trống.
+            var spots = _furniture.Spots;
+            for (var i = 0; i < _staffIds.Count; i++)
+            {
+                var id = _staffIds[i];
+                if (!_workers.TryGetValue(id, out var actor))
+                {
+                    actor = Create(_workerTemplate);
+                    actor.Label.text = NameOf(id);
+                    _workers.Add(id, actor);
+                    var start = spots.Wander(_wanderRandom.Next(Mathf.Max(1, spots.WanderCount)));
+                    Place(actor, start, start);
+                }
+
+                if (actor.Seen) continue;
+                actor.Seen = true;
+                actor.WanderWait -= dt;
+                if (actor.WanderWait > 0f || actor.Elapsed < WalkSeconds) continue;
+                actor.WanderWait = 1f + (float)_wanderRandom.NextDouble() * 3f;
+                Retarget(actor, spots.Wander(_wanderRandom.Next(Mathf.Max(1, spots.WanderCount))));
             }
         }
 

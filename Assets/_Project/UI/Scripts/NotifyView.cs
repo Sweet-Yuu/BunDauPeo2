@@ -102,7 +102,7 @@ namespace BunDauPeo.UI
             var stamina = _combat.Stamina;
             var ready = NotifyRule.StarUpReady(CharacterListRows.Build(_roster, _stars).Select(r => r.Character.Id), _stars.GetNextCost,
                 id => (int)Math.Min(int.MaxValue, _roster.GetFragments(id)));
-            return new NotifySnapshot(_restaurant.Incidents.Active.HasValue, _restaurant.Estimate.MissingRole, _restaurant.Afk.PreviewCollect(),
+            return new NotifySnapshot(_restaurant.Incidents.Active.HasValue, _restaurant.Afk.PreviewCollect(),
                 stamina.Current, stamina.Max, ready, _missions.ClaimableCount(MissionService.TabDaily) > 0,
                 _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0);
         }
@@ -127,9 +127,6 @@ namespace BunDauPeo.UI
             {
                 case NotifyKind.Incident:
                     FocusIncident();
-                    break;
-                case NotifyKind.StaffMissing:
-                    _staffPanel.Open();
                     break;
                 case NotifyKind.AfkCoins:
                     if (_restaurant != null) _afkPopup.Show(_restaurant.Afk.AccumulatedSeconds);

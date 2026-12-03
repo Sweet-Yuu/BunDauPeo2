@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 
@@ -20,7 +21,8 @@ namespace BunDauPeo.Restaurant
     // Điểm duy nhất mô phỏng và công thức thu nhập đọc: nguồn chỉ số mới chỉ cần đưa thêm giá trị vào đây.
     public readonly struct RestaurantProfile
     {
-        private static readonly IReadOnlyList<WorkerInfo> None = Array.Empty<WorkerInfo>();
+        // Trạm không có ai chạy ở tốc độ gốc: một "người" chỉ số 0, không phải nhân vật (CharacterId null; view bỏ qua).
+        private static readonly IReadOnlyList<WorkerInfo> None = new[] { new WorkerInfo(null, 0) };
 
         // Chỉ số theo StaffRole; null khi là default(RestaurantProfile).
         private readonly IReadOnlyList<WorkerInfo>[] _workers;
@@ -44,7 +46,12 @@ namespace BunDauPeo.Restaurant
         public float ArrivalIntervalMultiplier { get; }
         public float PriceMultiplier { get; }
 
-        public IReadOnlyList<WorkerInfo> Workers(StaffRole role) => _workers?[(int)role] ?? None;
+        public IReadOnlyList<WorkerInfo> Workers(StaffRole role)
+        {
+            var list = _workers?[(int)role];
+            return list == null || list.Count == 0 ? None : list;
+        }
+
 
         public int Slots(StaffRole role) => role switch
         {
@@ -65,12 +72,14 @@ namespace BunDauPeo.Restaurant
                 null);
 
             var workers = new IReadOnlyList<WorkerInfo>[3];
+            var staff = roster.GetStaff();
             foreach (var role in new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier })
             {
                 var list = new List<WorkerInfo>();
                 var slots = profile.Slots(role);
-                // Người thừa bị bỏ qua chứ không bị gỡ khỏi save: nâng cấp ô sau này sẽ dùng lại họ.
-                foreach (var character in roster.GetStaff(role))
+                // Mỗi trạm lấy những nhân viên hợp nhất theo chỉ số của trạm, tới số ô (một người có thể phụ nhiều trạm).
+                // Người thừa không bị gỡ khỏi save: nâng cấp ô sau này sẽ dùng lại họ. Sắp ổn định: bằng điểm giữ thứ tự thêm.
+                foreach (var character in staff.OrderByDescending(c => StatOf(c, role)))
                 {
                     if (list.Count >= slots) break;
                     list.Add(new WorkerInfo(character.Id, StatOf(character, role)));
@@ -86,8 +95,8 @@ namespace BunDauPeo.Restaurant
         public RestaurantProfile WithWorkers(StaffRole role, IReadOnlyList<WorkerInfo> workers)
         {
             var copy = new IReadOnlyList<WorkerInfo>[3];
-            for (var i = 0; i < copy.Length; i++) copy[i] = _workers?[i] ?? None;
-            copy[(int)role] = workers ?? None;
+            for (var i = 0; i < copy.Length; i++) copy[i] = _workers?[i] ?? Array.Empty<WorkerInfo>();
+            copy[(int)role] = workers ?? Array.Empty<WorkerInfo>();
             return WithWorkersArray(copy);
         }
 

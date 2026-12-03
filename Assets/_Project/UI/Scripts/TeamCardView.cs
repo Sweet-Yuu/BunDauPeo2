@@ -15,7 +15,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _portrait;
         [SerializeField] private Text _name;
         [SerializeField] private Text _info;
-        [SerializeField] private Text _tag;
         [SerializeField] private GameObject _check;
 
         public Button Button => _button;
@@ -33,7 +32,6 @@ namespace BunDauPeo.UI
             _name.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;
             _info.text = $"{character.Rarity} {new string('★', row.Stars)}";
             _check.SetActive(row.InTeam);
-            _tag.text = !row.InTeam && row.StaffRole.HasValue ? CombatViewText.StaffTag(row.StaffRole.Value) : "";
         }
 
         public void Hide()

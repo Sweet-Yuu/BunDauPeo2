@@ -5,16 +5,12 @@ namespace BunDauPeo.Restaurant
 {
     public readonly struct IncomeEstimate
     {
-        public IncomeEstimate(double coinsPerSecond, StaffRole? missingRole)
+        public IncomeEstimate(double coinsPerSecond)
         {
             CoinsPerSecond = coinsPerSecond;
-            MissingRole = missingRole;
         }
 
         public double CoinsPerSecond { get; }
-
-        // Vai đầu tiên (Cook, Server, Cashier) không có ai; khi đó CoinsPerSecond là 0.
-        public StaffRole? MissingRole { get; }
     }
 
     // Cận trên của mô phỏng (spec 4.2): người nhanh nhất mỗi vai, không tính khách hết kiên nhẫn hay ngẫu nhiên.
@@ -23,9 +19,7 @@ namespace BunDauPeo.Restaurant
         public static IncomeEstimate Estimate(RestaurantConfig config, RestaurantProfile profile)
         {
             var roles = new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier };
-            foreach (var role in roles)
-                if (profile.Workers(role).Count == 0) return new IncomeEstimate(0, role);
-
+            // Trạm trống đã có "người" tốc độ gốc trong profile.Workers, nên không còn nhánh dừng.
             var totalPrice = 0.0;
             var totalCook = 0.0;
             foreach (var dish in config.Dishes)
@@ -63,7 +57,7 @@ namespace BunDauPeo.Restaurant
             }
 
             var moneyPerCustomer = totalPrice / config.Dishes.Count * (weightedPay / weights) * profile.PriceMultiplier;
-            return new IncomeEstimate(throughput * moneyPerCustomer, null);
+            return new IncomeEstimate(throughput * moneyPerCustomer);
         }
     }
 }

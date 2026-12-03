@@ -5,6 +5,7 @@ using NUnit.Framework;
 
 namespace BunDauPeo.Tests
 {
+    // Luật nhân viên mới (user 2026-12-03): tối đa MaxStaff người, không chọn vai, vừa ở đội vừa làm quán được.
     public class StaffingServiceTests
     {
         private PlayerSave _save;
@@ -17,15 +18,15 @@ namespace BunDauPeo.Tests
         {
             _save = new PlayerSave();
             // "x" có trong catalog nhưng người chơi chưa sở hữu.
-            var characters = new[] { TestData.Character("c1"), TestData.Character("c2"), TestData.Character("c3"), TestData.Character("x") };
+            var characters = new[]
+            {
+                TestData.Character("c1"), TestData.Character("c2"), TestData.Character("c3"), TestData.Character("c4"),
+                TestData.Character("c5"), TestData.Character("c6"), TestData.Character("x"),
+            };
             _roster = new Roster(_save, TestData.Catalog(characters));
-            _roster.Add("c1");
-            _roster.Add("c2");
-            _roster.Add("c3");
-            _config = RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(
-                RestaurantTestData.Upgrade("up_cook_slots", UpgradeEffect.CookSlots, RestaurantTestData.Level(2, 1, 1))));
-            // Hồ sơ dựng lại mỗi lần gọi, nên mua ô mới thì lần TryAssign kế tiếp thấy ngay.
-            _staffing = new StaffingService(_roster, () => RestaurantProfile.Build(_config, _save, _roster));
+            foreach (var id in new[] { "c1", "c2", "c3", "c4", "c5", "c6" }) _roster.Add(id);
+            _config = RestaurantTestData.Config();
+            _staffing = new StaffingService(_roster, _config);
         }
 
         private static string[] Ids(System.Collections.Generic.IReadOnlyList<CharacterDefinition> list)
@@ -36,95 +37,93 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void TryAssign_FreeRole_Success()
+        public void MaxStaff_IsFive()
         {
-            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAssign("c1", StaffRole.Cook));
-            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff(StaffRole.Cook)));
+            Assert.AreEqual(5, _config.MaxStaff);
+        }
+
+        [Test]
+        public void TryAdd_Success_AndRemove()
+        {
+            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAdd("c1"));
+            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff()));
 
             Assert.IsTrue(_staffing.Remove("c1"));
-            CollectionAssert.IsEmpty(_roster.GetStaff(StaffRole.Cook));
+            CollectionAssert.IsEmpty(_roster.GetStaff());
             Assert.IsFalse(_staffing.Remove("c1"));
         }
 
         [Test]
-        public void TryAssign_RoleFull_ReturnsRoleFull_AndChangesNothing()
+        public void TryAdd_SixthPerson_ReturnsStaffFull_AndChangesNothing()
         {
-            _staffing.TryAssign("c1", StaffRole.Cook);
+            foreach (var id in new[] { "c1", "c2", "c3", "c4", "c5" })
+                Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAdd(id));
 
-            Assert.AreEqual(StaffAssignResult.RoleFull, _staffing.TryAssign("c2", StaffRole.Cook));
+            Assert.AreEqual(StaffAssignResult.StaffFull, _staffing.TryAdd("c6"));
 
-            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff(StaffRole.Cook)));
+            Assert.AreEqual(5, _staffing.Count);
+            CollectionAssert.DoesNotContain(Ids(_roster.GetStaff()), "c6");
         }
 
         [Test]
-        public void TryAssign_AfterSlotsIncrease_Succeeds()
+        public void TryAdd_AfterRemovingOne_FreesASeat()
         {
-            _staffing.TryAssign("c1", StaffRole.Cook);
-            Assert.AreEqual(StaffAssignResult.RoleFull, _staffing.TryAssign("c2", StaffRole.Cook));
+            foreach (var id in new[] { "c1", "c2", "c3", "c4", "c5" }) _staffing.TryAdd(id);
+            _staffing.Remove("c3");
 
-            _save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_cook_slots", Level = 1 });
-
-            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAssign("c2", StaffRole.Cook));
-            CollectionAssert.AreEqual(new[] { "c1", "c2" }, Ids(_roster.GetStaff(StaffRole.Cook)));
-            Assert.AreEqual(StaffAssignResult.RoleFull, _staffing.TryAssign("c3", StaffRole.Cook));
+            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAdd("c6"));
         }
 
         [Test]
-        public void TryAssign_NotOwned()
+        public void TryAdd_NotOwned()
         {
-            Assert.AreEqual(StaffAssignResult.NotOwned, _staffing.TryAssign("x", StaffRole.Cook));
-            CollectionAssert.IsEmpty(_roster.GetStaff(StaffRole.Cook));
+            Assert.AreEqual(StaffAssignResult.NotOwned, _staffing.TryAdd("x"));
+            Assert.AreEqual(StaffAssignResult.NotOwned, _staffing.TryAdd("nobody"));
+            CollectionAssert.IsEmpty(_roster.GetStaff());
         }
 
         [Test]
-        public void TryAssign_CharacterInBattleTeam_LeavesTeam()
+        public void TryAdd_AlreadyStaff_ReturnsAlreadyStaff_NotFull()
+        {
+            foreach (var id in new[] { "c1", "c2", "c3", "c4", "c5" }) _staffing.TryAdd(id);
+
+            Assert.AreEqual(StaffAssignResult.AlreadyStaff, _staffing.TryAdd("c1"));
+            Assert.AreEqual(5, _staffing.Count);
+        }
+
+        [Test]
+        public void TryAdd_CharacterInBattleTeam_StaysInTeam()
         {
             _roster.AddToTeam("c1");
 
-            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAssign("c1", StaffRole.Server));
+            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAdd("c1"));
 
-            CollectionAssert.IsEmpty(_roster.GetBattleTeam());
-            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff(StaffRole.Server)));
+            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetBattleTeam()));
+            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff()));
         }
 
         [Test]
-        public void TryAssign_CharacterAtOtherRole_MovesRole()
+        public void AddToTeam_AfterStaff_StaysStaff()
         {
-            _staffing.TryAssign("c1", StaffRole.Server);
+            _staffing.TryAdd("c1");
 
-            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAssign("c1", StaffRole.Cook));
+            Assert.IsTrue(_roster.AddToTeam("c1"));
 
-            CollectionAssert.IsEmpty(_roster.GetStaff(StaffRole.Server));
-            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff(StaffRole.Cook)));
+            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff()));
         }
 
         [Test]
-        public void TryAssign_SameRoleSameCharacter_NotRoleFull()
+        public void OldSave_WithRoles_CountsEveryoneRegardlessOfRole()
         {
-            _staffing.TryAssign("c1", StaffRole.Cook);
+            // Save cũ: ba vai cho ba người; Role còn trong save nhưng không còn ý nghĩa.
+            _roster.AssignStaff("c1", StaffRole.Cook);
+            _roster.AssignStaff("c2", StaffRole.Server);
+            _roster.AssignStaff("c3", StaffRole.Cashier);
 
-            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAssign("c1", StaffRole.Cook));
-            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff(StaffRole.Cook)));
-        }
-
-        [Test]
-        public void TryReplace_SwapsCharacter_KeepsRoleCount()
-        {
-            _staffing.TryAssign("c1", StaffRole.Cook);
-
-            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryReplace("c1", "c2", StaffRole.Cook));
-
-            CollectionAssert.AreEqual(new[] { "c2" }, Ids(_roster.GetStaff(StaffRole.Cook)));
-        }
-
-        [Test]
-        public void TryReplace_NewNotOwned_ChangesNothing()
-        {
-            _staffing.TryAssign("c1", StaffRole.Cook);
-
-            Assert.AreEqual(StaffAssignResult.NotOwned, _staffing.TryReplace("c1", "x", StaffRole.Cook));
-
-            CollectionAssert.AreEqual(new[] { "c1" }, Ids(_roster.GetStaff(StaffRole.Cook)));
+            Assert.AreEqual(3, _staffing.Count);
+            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAdd("c4"));
+            Assert.AreEqual(StaffAssignResult.Success, _staffing.TryAdd("c5"));
+            Assert.AreEqual(StaffAssignResult.StaffFull, _staffing.TryAdd("c6"));
         }
     }
 }
