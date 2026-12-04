@@ -2776,6 +2776,65 @@ namespace BunDauPeo.PlayModeTests
             yield return Shots("storage");
         }
 
+        // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Mail, Nhiệm vụ, Shop (Gacha) toàn màn ở 16:9, 16:10, 4:3, 20:9 và đo khung/GC.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator FullScreenPages_Screenshots_And_Perf()
+        {
+            var dir = Environment.GetEnvironmentVariable("BDP_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("đặt BDP_SHOT_DIR để chụp ảnh và đo");
+            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080), ("20x9", 2400, 1080) };
+            IEnumerator Shots(string tag)
+            {
+                yield return null;
+                yield return null;
+                foreach (var (name, w, h) in sizes)
+                {
+                    var path = ScreenCapture1080.Capture($"fullscreen-{tag}-{name}.png", dir, w, h);
+                    Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+                }
+            }
+
+            IEnumerator Measure(string label)
+            {
+                yield return new WaitForSecondsRealtime(1f);
+                using var recorder = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+                yield return null;
+                const int frames = 300;
+                var samples = new long[frames];
+                var start = Time.realtimeSinceStartup;
+                for (var i = 0; i < frames; i++)
+                {
+                    yield return null;
+                    samples[i] = recorder.LastValue;
+                }
+
+                var ms = (Time.realtimeSinceStartup - start) * 1000f / frames;
+                Array.Sort(samples);
+                Debug.Log($"[PERF] {label}: {ms:0.0} ms/frame, GC median {samples[frames / 2]} B, worst {samples[frames - 1]} B over {frames} frames");
+            }
+
+            _step = "F1 Nhiệm vụ";
+            yield return BootToLobby();
+            yield return ClickWhenReady("HubRoundBtnMissions_PH_110x110");
+            yield return Shots("missions");
+            yield return Measure("Nhiệm vụ");
+            CloseMissionsPage();
+            yield return null;
+
+            _step = "F2 Mail";
+            yield return ClickWhenReady("HubRoundBtnMail_PH_110x110");
+            yield return Shots("mail");
+            yield return Measure("Mail");
+            var mailRoot = FindAny("MailPageRoot").transform;
+            UiDriver.Click(UiDriver.FindButtons("CloseButton").First(b => b.transform.IsChildOf(mailRoot)));
+            yield return null;
+
+            _step = "F3 Shop (Gacha)";
+            yield return ClickWhenReady("NavTabGacha_PH_320x120");
+            yield return Shots("gacha");
+            yield return Measure("Shop (Gacha)");
+        }
+
         // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Bản đồ 16:9, 16:10, 4:3 (chapter mở, chapter khoá, nút thủ lĩnh) và đo khung/GC của Bản đồ (docs/studio/performance.md).
         [UnityTest, Timeout(180000)]
         public IEnumerator ChapterMap_Screenshots_And_Perf()
