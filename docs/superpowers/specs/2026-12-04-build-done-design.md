@@ -1,9 +1,9 @@
-# Xây dựng: nháp + Xong/Huỷ ở món, Xong ở thanh Build (NHÁP phương án B, chờ user duyệt ảnh)
+# Xây dựng: nháp + Xong/Huỷ ở món, Xong ở thanh Build (phương án B, user duyệt ảnh 2026-12-05)
 
 > **Đọc khi:** làm nút Xong/Huỷ trong chế độ Xây dựng. **Cập nhật khi:** user duyệt hoặc đổi.
-> Ảnh mô phỏng: [2026-12-04-build-done-mockup.html](2026-12-04-build-done-mockup.html) (4 tỉ lệ + luồng chạm; **chưa duyệt**). Kế hoạch: [plans/2026-12-04-build-done.md](../plans/2026-12-04-build-done.md).
+> Ảnh mô phỏng: [2026-12-04-build-done-mockup.html](2026-12-04-build-done-mockup.html) (4 tỉ lệ + luồng chạm; **user duyệt 2026-12-05**). Kế hoạch: [plans/2026-12-04-build-done.md](../plans/2026-12-04-build-done.md).
 > **Làm SAU** [spec Menu quán/Build gọn/sàn liền](2026-12-05-restaurant-menu-floor-design.md) (đã duyệt, 🔨 đang làm): cùng chạm `Restaurant.unity` và `PlaceController`. Hàng dưới khi đó là Cửa hàng · Kho · Xong.
-> Luật cũ chưa đổi trong `game-design.md`/`screen-flow.md` cho tới khi user duyệt.
+> **Đã duyệt 2026-12-05** (phương án B, chạm-khi-đang-chọn, Xong thanh Build chặn khi đỏ). 🔨 làm xong thì sửa `game-design.md`/`screen-flow.md` (Task 3).
 
 Lời user: (2026-12-04) "phần xong ở trong build thì hãy để cả ở đồ vật nội thất nữa, xong của build sẽ là chốt cuối để thoát build". **User chốt 2026-12-05: phương án B** (có nháp + Huỷ), kèm: "lúc đang chọn 1 món và ấn vào món khác thì món đã chọn cũng phải bay vào vị trí đấy dù biết bị chèn, tránh việc chọn 1 món xong ấn vào món khác thì chuyển sang món đó".
 

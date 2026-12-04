@@ -1,6 +1,6 @@
 # Kế hoạch: nháp + Xong/Huỷ ở món, Xong ở thanh Build (phương án B)
 
-> **Đọc khi:** nhận việc này (chỉ sau khi user duyệt ảnh mô phỏng). **Cập nhật khi:** tick checkbox lúc xong từng bước.
+> **Đọc khi:** nhận việc này (user đã duyệt ảnh mô phỏng 2026-12-05). **Cập nhật khi:** tick checkbox lúc xong từng bước.
 > Spec: [specs/2026-12-04-build-done-design.md](../specs/2026-12-04-build-done-design.md). User chốt phương án B 2026-12-05.
 > **Đứng SAU** [plans/2026-12-05-restaurant-menu-floor.md](2026-12-05-restaurant-menu-floor.md) (Task 1–3 xong: gỡ giữ nội thất, sàn liền, Menu + hàng Build 3 ô); đó là Task 4 của kế hoạch ấy. Không chạy song song vì cùng chạm `Restaurant.unity` và `PlaceController`.
 
