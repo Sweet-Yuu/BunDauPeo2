@@ -10,11 +10,11 @@
 - Một phiên 🔨, 3 task tuần tự (cùng chạm `PlaceController`/`PlaceMode`).
 
 ## Task 1. Nháp trong PlaceMode (code + test, chưa đụng scene)
-- [ ] Test đỏ theo spec §4: chạm món khác khi đang chọn không đổi chọn, nháp chèn, `Confirm` khoá khi sai, `Confirm` lưu một lần, `Cancel` hoàn nguyên, Xoay/Cất kho/kéo/chạm chính món/chạm ngoài sàn, `Exit` với nháp hợp lệ và nháp sai.
+- [ ] Test đỏ theo spec §4: chạm món khác khi đang chọn không đổi chọn, nháp chèn, `Confirm` khoá khi sai, `Confirm` lưu một lần, `Cancel` hoàn nguyên, Xoay/Cất kho/kéo/chạm chính món/chạm ngoài sàn, `Exit` với nháp hợp lệ (lưu rồi thoát) và nháp đỏ (chặn, vẫn `Active`).
 - [ ] `PlaceMode`: thêm nháp (`DraftCell/DraftRotation/DraftValid`), `Confirm`, `Cancel`; `Tap`, `EndDrag`, `Rotate` chỉ đổi nháp; `Exit` xử lý nháp; `Store` giữ nguyên (lưu ngay). Sửa test cũ ở `PlaceControllerTests.cs` (Store/Done, chạm món khác).
 
 ## Task 2. PlaceController: nút, bay, lật thanh
-- [ ] `PlaceController`: nút nổi Huỷ/Xong → `Cancel/Confirm`, Xong `interactable` theo `DraftValid`; nút hàng dưới → `Exit`; `FurnitureUiRig` thêm hai nút mới.
+- [ ] `PlaceController`: nút nổi Huỷ/Xong → `Cancel/Confirm`, Xong `interactable` theo `DraftValid`; nút hàng dưới → `Exit`, xám khoá khi nháp đỏ; `FurnitureUiRig` thêm hai nút mới.
 - [ ] `SyncWorld`: vẽ món ở ô nháp và trượt ~0,15 giây (transform có sẵn, không sinh hình); Huỷ trượt về; thanh nổi bám ô nháp, lật khi chạm HUD/hàng dưới.
 
 ## Task 3. Scene + ảnh chụp + docs

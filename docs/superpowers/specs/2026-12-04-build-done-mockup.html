@@ -13,9 +13,10 @@ h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#
 .fdone{background:#8fd18f;color:#173;border:2px solid #fff;border-radius:50%}
 .lock{background:#9aa;color:#566;border:2px dashed #667;border-radius:50%}
 .bdone{background:#2d8a3a;border:2px solid #fff;font-weight:bold}
+.bdlock{background:#9aa;color:#566;border:2px dashed #667;font-weight:bold}
 </style></head><body>
 <h1>Ảnh mô phỏng (phương án B, user chốt 2026-12-05): nháp, Xong/Huỷ ở món, Xong chốt cuối ở thanh Build — NHÁP, chưa duyệt</h1>
-<p class="n">Khung thu nhỏ 0,3 của canvas 1080 cao. Hàng dưới là Cửa hàng · Kho · Xong (sau đợt Menu/Build gọn). Chọn món = bắt đầu nháp, chưa lưu. <b>Xong tròn xanh nhạt</b> (lưu nháp, bỏ chọn) và <b>Huỷ xám</b> (về chỗ cũ) nằm trên món; <b>Xong chữ nhật xanh đậm</b> ở hàng dưới = chốt cuối, thoát Build. Chạm món khác khi đang chọn thì món đang chọn bay tới chỗ chạm (đè lên món kia nếu có), ô đỏ, Xong nổi xám khoá. Viền nét đứt = chỗ cũ, mũi tên = hướng bay.</p>
+<p class="n">Khung thu nhỏ 0,3 của canvas 1080 cao. Hàng dưới là Cửa hàng · Kho · Xong (sau đợt Menu/Build gọn). Chọn món = bắt đầu nháp, chưa lưu. <b>Xong tròn xanh nhạt</b> (lưu nháp, bỏ chọn) và <b>Huỷ xám</b> (về chỗ cũ) nằm trên món; <b>Xong chữ nhật xanh đậm</b> ở hàng dưới = chốt cuối, thoát Build. Chạm món khác khi đang chọn thì món đang chọn bay tới chỗ chạm (đè lên món kia nếu có), ô đỏ, Xong nổi xám khoá. Khi món đỏ, <b>Xong hàng dưới cũng xám khoá</b> (user chốt 2026-12-05: không cho thoát tới khi Huỷ hoặc dời hết đỏ). Viền nét đứt = chỗ cũ, mũi tên = hướng bay.</p>
 <h2>1. Luồng chạm (16:9): chọn món → chạm món khác → chạm ô trống</h2>
 <div class="wrap" id="flow"></div>
 <h2>2. Đang chọn, nháp hợp lệ: thanh Xoay · Cất kho · Huỷ · Xong nổi trên món (4 tỉ lệ)</h2>
@@ -43,7 +44,7 @@ function frame(o){
  f.innerHTML=s;
  el(f,'hud',0,0,W,176,'Trang trí 12/20 · thanh trên');
  const bx=(W-660)/2,by=1080-110-20;
- el(f,'btn',bx,by+10,200,90,'Cửa hàng');el(f,'btn',bx+220,by+10,200,90,'Kho');el(f,'bdone',bx+440,by+10,200,90,'Xong (chốt, thoát)');
+ el(f,'btn',bx,by+10,200,90,'Cửa hàng');el(f,'btn',bx+220,by+10,200,90,'Kho');el(f,o.state==='bad'?'bdlock':'bdone',bx+440,by+10,200,90,o.state==='bad'?'Xong (khoá)':'Xong (chốt, thoát)');
  if(o.state!=='none'){
   const mid=P(o.draft[0]+1,o.draft[1]+1),w=4*120+3*12;
   const y=o.flip?P(o.draft[0]+sz,o.draft[1]+sz)[1]+30:P(o.draft[0],o.draft[1])[1]-70-90,x=mid[0]-w/2;

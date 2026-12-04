@@ -28,7 +28,7 @@ Lời user: (2026-12-04) "phần xong ở trong build thì hãy để cả ở �
 | Bấm **Huỷ** | món bay về chỗ + hướng cũ, bỏ chọn, ở lại Xây dựng |
 | Bấm **Xoay** | xoay nháp quanh neo hiện tại; không vừa sàn hoặc chèn thì đỏ + Xong khoá (không lưu) |
 | Bấm **Cất kho** | như cũ, lưu ngay: món vào kho, bỏ nháp, bỏ chọn (hành vi huỷ hẳn nháp) |
-| **Xong hàng dưới** | nháp hợp lệ → lưu rồi thoát; **nháp đang chèn → tự Huỷ nháp** (món về chỗ cũ) rồi thoát; không bao giờ lưu trạng thái sai; chưa chọn món → thoát |
+| **Xong hàng dưới** | nháp hợp lệ → lưu rồi thoát; **nháp đang chèn (đỏ) → CHẶN, không thoát** (user chốt 2026-12-05): phải Huỷ hoặc dời món cho hết đỏ; Xong hàng dưới xám khoá như Xong nổi; chưa chọn món → thoát |
 
 Đề xuất cho chỗ user chưa nói (đều đổi được):
 - Chạm **chính món đang chọn** (hoặc ô thuộc dấu chân nó): không làm gì.
@@ -37,7 +37,7 @@ Lời user: (2026-12-04) "phần xong ở trong build thì hãy để cả ở �
 - Món vừa Mua và đặt / Đặt từ Kho đã có chỗ lưu sẵn (`Place`): Huỷ về ô khởi đầu đó, không cất lại kho.
 - Thoát app, `RuntimeReset` hay Reset save khi đang nháp: nháp bị bỏ, dữ liệu là bản đã lưu lần Xong trước.
 
-**Câu hỏi cho user (một câu):** Bấm Xong ở **thanh Build** lúc món đang đỏ (chèn): tự Huỷ nháp rồi thoát (đề xuất), hay chặn không cho thoát tới khi sửa?
+**Đã chốt (user 2026-12-05):** Xong ở thanh Build lúc món đang đỏ thì chặn, không thoát. Không còn câu hỏi mở.
 
 ### 2.1 Hiệu ứng bay
 - Món bay (trượt mượt, ~0,15 giây, dùng transform của món có sẵn trong `World`, không sinh hình mới) từ ô cũ tới ô nháp mỗi lần nháp đổi; Huỷ bay ngược về chỗ cũ. Ô xanh/đỏ và viền vàng (`PlaceGhost`) đi theo tức thì, chỉ món bay.
@@ -52,8 +52,8 @@ Lời user: (2026-12-04) "phần xong ở trong build thì hãy để cả ở �
 
 | File | Việc |
 |---|---|
-| `PlaceMode.cs` | thêm nháp (`DraftCell/DraftRotation/DraftValid`), `Confirm()` (Xong), `Cancel()` (Huỷ); `Tap/EndDrag/Rotate` chỉ đổi nháp; `Tap` không `Select` món khác khi đang chọn; `Exit()` xử lý nháp (hợp lệ thì lưu, sai thì huỷ) |
-| `PlaceController.cs` | nút nổi Huỷ/Xong gọi `Cancel/Confirm`, Xong `interactable = DraftValid`; nút hàng dưới → `Exit`; `SyncWorld` vẽ món ở ô nháp + bay; thanh nổi lật |
+| `PlaceMode.cs` | thêm nháp (`DraftCell/DraftRotation/DraftValid`), `Confirm()` (Xong), `Cancel()` (Huỷ); `Tap/EndDrag/Rotate` chỉ đổi nháp; `Tap` không `Select` món khác khi đang chọn; `Exit()` chỉ chạy khi không có nháp sai (nháp hợp lệ thì lưu rồi thoát; nháp sai thì `Exit()` không làm gì) |
+| `PlaceController.cs` | nút nổi Huỷ/Xong gọi `Cancel/Confirm`, Xong `interactable = DraftValid`; nút hàng dưới → `Exit`, `interactable = !HasSelection || DraftValid`; `SyncWorld` vẽ món ở ô nháp + bay; thanh nổi lật |
 | `RestaurantSceneBuilder.cs` | `PlaceControls_PH` thêm `PlaceCancelButton_PH_120x90`, `PlaceFloatDoneButton_PH_120x90`; hàng dưới giữ `PlaceDoneButton` |
 | `FurnitureUiRig.cs`, `PlaceControllerTests.cs` | cập nhật rig và test |
 | `docs/design/screen-flow.md`, `game-design.md` (mục Nội thất) | sửa sau khi user duyệt |
@@ -64,7 +64,7 @@ Lời user: (2026-12-04) "phần xong ở trong build thì hãy để cả ở �
 - Chạm ô trống: nháp hợp lệ; `Confirm()` lưu đúng một lần (`Saved`), bỏ chọn; chọn món khác lúc này được.
 - `Cancel()`: layout và hướng như trước khi chọn, bỏ chọn, vẫn `Active`.
 - Xoay không vừa: nháp đỏ, lưu không đổi; Cất kho lúc nháp: món vào kho, nháp mất.
-- `Exit()` với nháp hợp lệ: lưu; với nháp đỏ: giữ vị trí cũ; cả hai: `Active` false, HUD/người/khách trở lại, sự cố hết chặn.
+- `Exit()` với nháp hợp lệ: lưu, `Active` false, HUD/người/khách trở lại, sự cố hết chặn; với nháp đỏ: **không thoát** (`Active` vẫn true, layout đã lưu không đổi); sau Huỷ hoặc dời hết đỏ thì thoát được.
 - Chạm chính món và chạm ngoài sàn: không đổi gì.
 - Test cũ "Store keeps place mode, Done leaves it" (`PlaceControllerTests.cs`) đổi sang Xong hàng dưới; test chạm-món-khác-thì-chọn-món-đó đổi theo luật mới.
 - Ảnh chụp 4 tỉ lệ: thanh nổi 4 nút trong khung, không đè HUD/hàng dưới; chụp trạng thái chèn (Xong xám).
