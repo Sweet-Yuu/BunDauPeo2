@@ -22,11 +22,29 @@ namespace BunDauPeo.Boot
             go.AddComponent<ImmersiveMode>();
         }
 
-        private void Start() => Apply();
+        // Legacy View flags: IMMERSIVE_STICKY | HIDE_NAVIGATION | FULLSCREEN (không LAYOUT_* để khỏi đổi safe area).
+        private const int LegacyImmersiveFlags = 0x1000 | 0x2 | 0x4;
+        private const int WindowFlagFullscreen = 0x400;
+
+        private void Start() => StartCoroutine(ApplyRepeatedly());
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (hasFocus) Apply();
+            if (hasFocus) StartCoroutine(ApplyRepeatedly());
+        }
+
+        // HyperOS/MIUI hiện lại thanh sau khi activity lấy focus: áp lại vài lần.
+        private System.Collections.IEnumerator ApplyRepeatedly()
+        {
+            Screen.fullScreen = true;
+            Apply();
+            yield return null;
+            Apply();
+            foreach (var delay in new[] { 0.5f, 0.5f, 1f })
+            {
+                yield return new WaitForSecondsRealtime(delay);
+                Apply();
+            }
         }
 
         private static void Apply()
@@ -51,6 +69,9 @@ namespace BunDauPeo.Boot
                 using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
                 using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
                 using var window = activity.Call<AndroidJavaObject>("getWindow");
+                window.Call("addFlags", WindowFlagFullscreen);
+                using (var decor = window.Call<AndroidJavaObject>("getDecorView"))
+                    decor.Call("setSystemUiVisibility", LegacyImmersiveFlags);
                 using var controller = window.Call<AndroidJavaObject>("getInsetsController");
                 if (controller == null)
                 {
