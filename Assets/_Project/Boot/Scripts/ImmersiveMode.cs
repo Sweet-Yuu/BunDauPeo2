@@ -25,6 +25,8 @@ namespace BunDauPeo.Boot
         // Legacy View flags: IMMERSIVE_STICKY | HIDE_NAVIGATION | FULLSCREEN (không LAYOUT_* để khỏi đổi safe area).
         private const int LegacyImmersiveFlags = 0x1000 | 0x2 | 0x4;
         private const int WindowFlagFullscreen = 0x400;
+        // ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE: xoay Landscape trái/phải theo cảm biến, bất kể công tắc Auto-rotate của OS.
+        private const int SensorLandscape = 6;
 
         private void Start() => StartCoroutine(ApplyRepeatedly());
 
@@ -77,6 +79,17 @@ namespace BunDauPeo.Boot
             }
         }
 
+        // Unity phát requestedOrientation=LANDSCAPE cố định một chiều; ép lại SENSOR_LANDSCAPE rồi đọc ngược để D xem logcat.
+        private static void LockSensorLandscape(AndroidJavaObject activity)
+        {
+            if (activity.Call<int>("getRequestedOrientation") != SensorLandscape) activity.Call("setRequestedOrientation", SensorLandscape);
+            var now = activity.Call<int>("getRequestedOrientation");
+            if (now != SensorLandscape) Debug.LogError($"{nameof(ImmersiveMode)}: requestedOrientation is {now}, expected {SensorLandscape}.");
+            else if (!_orientationLogged) { _orientationLogged = true; Debug.Log($"{nameof(ImmersiveMode)}: orientation locked to SENSOR_LANDSCAPE ({now})"); }
+        }
+
+        private static bool _orientationLogged;
+
         private static void ApplyOnUiThread()
         {
             try
@@ -84,6 +97,7 @@ namespace BunDauPeo.Boot
                 using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
                 using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
                 using var window = activity.Call<AndroidJavaObject>("getWindow");
+                LockSensorLandscape(activity);
                 window.Call("addFlags", WindowFlagFullscreen);
                 using (var decor = window.Call<AndroidJavaObject>("getDecorView"))
                     decor.Call("setSystemUiVisibility", LegacyImmersiveFlags);

@@ -937,6 +937,24 @@ namespace BunDauPeo.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            // Xoay theo cảm biến kể cả khi công tắc Auto-rotate của OS tắt (ImmersiveMode ép thêm SENSOR_LANDSCAPE lúc chạy).
+            SetUseOsAutorotation(false);
+        }
+
+        // PlayerSettings không có API công khai cho "Use OS Auto-rotation": ghi qua SerializedObject của ProjectSettings.asset.
+        internal static bool GetUseOsAutorotation() => OsAutorotationProperty(out _).boolValue;
+
+        private static void SetUseOsAutorotation(bool value)
+        {
+            var property = OsAutorotationProperty(out var so);
+            property.boolValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static SerializedProperty OsAutorotationProperty(out SerializedObject so)
+        {
+            so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            return so.FindProperty("useOSAutorotation");
         }
 
         // Số sao khởi điểm: R = 1, SR = 2, SSR = 3. Chỉ là giá trị mẫu, user chỉnh riêng từng nhân vật.

@@ -668,6 +668,7 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(PlayerSettings.allowedAutorotateToPortraitUpsideDown);
             Assert.IsTrue(PlayerSettings.allowedAutorotateToLandscapeLeft);
             Assert.IsTrue(PlayerSettings.allowedAutorotateToLandscapeRight);
+            Assert.IsFalse(ProjectSetup.GetUseOsAutorotation(), "xoay theo cảm biến, không theo công tắc Auto-rotate của OS");
         }
 
         [Test]
