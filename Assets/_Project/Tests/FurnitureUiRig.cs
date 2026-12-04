@@ -134,6 +134,7 @@ namespace BunDauPeo.Tests
             so.FindProperty("_footerText").objectReferenceValue = NewText("Footer");
             so.FindProperty("_coinText").objectReferenceValue = NewText("Coin");
             so.FindProperty("_place").objectReferenceValue = place;
+            if (!shop) so.FindProperty("_emptyNotice").objectReferenceValue = Child("Empty", active: false);
             cards = new FurnitureCard[cardCount];
             var property = so.FindProperty("_cards");
             property.arraySize = cardCount;

@@ -41,6 +41,8 @@ MonoBehaviour:
   _dailyGoalSeconds: 300
   _decorMax: 20
   _cameraSize: 3.9
+  _minCameraSize: 3.3
+  _floorFitWidth: 5.2
   _panLimit: 3
   _kitchenDefault:
     Col: 2

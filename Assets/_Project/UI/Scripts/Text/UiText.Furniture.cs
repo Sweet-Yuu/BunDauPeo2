@@ -12,6 +12,7 @@ namespace BunDauPeo.UI
             ("furniture.place_none", "Trang trí {0}/{1}\nChạm vào món để chọn", "Decor {0}/{1}\nTap a piece to select"),
             ("furniture.shop_title", "Cửa hàng nội thất", "Furniture shop"),
             ("furniture.storage_title", "Kho nội thất", "Furniture storage"),
+            ("furniture.storage_empty", "Kho trống, mua ở Cửa hàng", "Storage is empty, buy in the Shop"),
             ("furniture.close", "Đóng", "Close"),
             ("furniture.buy_store", "Mua cất kho", "Buy to storage"),
             ("furniture.buy_place", "Mua và đặt", "Buy and place"),

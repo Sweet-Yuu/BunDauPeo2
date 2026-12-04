@@ -20,8 +20,9 @@ namespace BunDauPeo.UI
             void EndDrag(Vector2 world);
         }
 
-        // shortcut: giới hạn zoom là hằng số theo cỡ camera mặc định (CameraSize), chưa đưa vào RestaurantConfig; đưa vào khi cần chỉnh theo asset.
+        // shortcut: giới hạn zoom là hằng số theo cỡ camera mặc định, chưa đưa vào RestaurantConfig; đưa vào khi cần chỉnh theo asset.
         public const float ZoomInFactor = 0.5f;
+        public const float ZoomOutFactor = 1.2f;
 
         public const float LongPressSeconds = 0.5f;
 
@@ -35,12 +36,15 @@ namespace BunDauPeo.UI
         private int _piecePointer;
 
         // Tâm mặc định: giữa sàn hơi lên trên để thấy hai tường; sàn 10×10 vừa bề ngang 4:3 khi tâm đúng giữa.
-        public static readonly Vector2 Home = new(0f, -2.1f);
+        public static readonly Vector2 Home = new(0f, -2.5f);
         private const float CameraZ = -10f;
 
         [SerializeField] private Camera _camera;
         // Mặc định khi chưa có RestaurantConfig (test); OnEnable lấy từ config.
         [SerializeField] private float _panLimit = 3f;
+
+        // Cỡ camera mặc định theo tỉ lệ màn (spec UI đợt 2, Việc 3): 4:3 → 3,9; 16:10, 16:9, 20:9 → 3,3.
+        public static float DefaultSize(float aspect, RestaurantConfig config) => Mathf.Max(config.MinCameraSize, config.FloorFitWidth / Mathf.Max(aspect, 0.01f));
 
         public Camera Camera => _camera;
         public Vector2 Center => _camera.transform.position;
@@ -53,9 +57,9 @@ namespace BunDauPeo.UI
             try
             {
                 var config = ServiceLocator.Get<RestaurantService>().Config;
-                _camera.orthographicSize = config.CameraSize;
+                _config = config;
                 _panLimit = config.PanLimit;
-                _baseSize = config.CameraSize;
+                ApplyDefaultSize();
             }
             catch (System.InvalidOperationException)
             {
@@ -63,6 +67,17 @@ namespace BunDauPeo.UI
             }
 
             MoveTo(Home);
+        }
+
+        private RestaurantConfig _config;
+        private float _appliedAspect;
+
+        // Đặt cỡ mặc định theo tỉ lệ hiện tại (cũng là cỡ zoom-out gốc); gọi lúc bật và khi tỉ lệ đổi.
+        private void ApplyDefaultSize()
+        {
+            _appliedAspect = _camera.aspect;
+            _baseSize = DefaultSize(_appliedAspect, _config);
+            _camera.orthographicSize = _baseSize;
         }
 
         private IWorldPointer _pointer;
@@ -153,9 +168,9 @@ namespace BunDauPeo.UI
             if (!eventData.dragging) Pointer?.Tap(ScreenToWorld(eventData.position));
         }
 
-        public static float ClampZoom(float size, float baseSize) => Mathf.Clamp(size, baseSize * ZoomInFactor, baseSize);
+        public static float ClampZoom(float size, float baseSize) => Mathf.Clamp(size, baseSize * ZoomInFactor, baseSize * ZoomOutFactor);
 
-        // factor > 1 phóng to (kích thước camera nhỏ lại), kẹp giữa [cỡ mặc định × ZoomInFactor, cỡ mặc định].
+        // factor > 1 phóng to (kích thước camera nhỏ lại), kẹp giữa [cỡ mặc định × ZoomInFactor, cỡ mặc định × ZoomOutFactor].
         public void ZoomBy(float factor)
         {
             if (_baseSize <= 0f) _baseSize = _camera.orthographicSize;
@@ -166,6 +181,12 @@ namespace BunDauPeo.UI
         // Hai ngón chụm/giãn (chỉ khi cả hai ngón chạm trên lớp này). Không cấp phát: đọc thẳng thiết bị.
         private void Update()
         {
+            if (_config != null && !Mathf.Approximately(_camera.aspect, _appliedAspect))
+            {
+                ApplyDefaultSize(); // đổi tỉ lệ: về cỡ mặc định của tỉ lệ mới
+                MoveTo(Center);
+            }
+
             TickLongPress(Time.unscaledTime);
             var touch = Touchscreen.current;
             if (WorldTouches >= 2 && touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)

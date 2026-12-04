@@ -88,10 +88,10 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ClampZoom_KeepsBetweenHalfAndDefaultSize()
+        public void ClampZoom_KeepsBetweenHalfAndOnePointTwoTimesDefault()
         {
             Assert.AreEqual(2.5f, RestaurantCamera.ClampZoom(1f, 5f), 1e-5);
-            Assert.AreEqual(5f, RestaurantCamera.ClampZoom(100f, 5f), 1e-5);
+            Assert.AreEqual(6f, RestaurantCamera.ClampZoom(100f, 5f), 1e-5, "zoom-out stops at x1.2");
             Assert.AreEqual(4f, RestaurantCamera.ClampZoom(4f, 5f), 1e-5);
         }
 
@@ -108,7 +108,7 @@ namespace BunDauPeo.Tests
             camera.ZoomBy(10f);
             Assert.AreEqual(start * RestaurantCamera.ZoomInFactor, unity.orthographicSize, 1e-4, "stops at the zoom-in limit");
             camera.ZoomBy(0.01f);
-            Assert.AreEqual(start, unity.orthographicSize, 1e-4, "and does not zoom out past the default");
+            Assert.AreEqual(start * RestaurantCamera.ZoomOutFactor, unity.orthographicSize, 1e-4, "and does not zoom out past x1.2");
         }
 
         // Chế độ xây dựng: vào từ mục Xây dựng, không chọn món nào, ẩn người và khách; Xong thì trả lại.

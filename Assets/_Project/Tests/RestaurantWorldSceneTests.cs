@@ -19,7 +19,7 @@ namespace BunDauPeo.Tests
     {
         private const string ConfigPath = "Assets/_Project/Restaurant/Data/RestaurantConfig.asset";
 
-        private static RestaurantConfig Config() => AssetDatabase.LoadAssetAtPath<RestaurantConfig>(ConfigPath);
+        internal static RestaurantConfig Config() => AssetDatabase.LoadAssetAtPath<RestaurantConfig>(ConfigPath);
 
         // Bố cục mặc định của asset thật: save trống, số bàn tối đa.
         internal static List<PlacedFurniture> DefaultLayout(int tables = 8)
@@ -140,7 +140,7 @@ namespace BunDauPeo.Tests
                 var camera = RestaurantSceneTests.All<Camera>(scene).Single();
                 Assert.IsTrue(camera.orthographic);
                 Assert.AreEqual("MainCamera", camera.tag);
-                Assert.AreEqual(Config().CameraSize, camera.orthographicSize, 0.001f);
+                Assert.AreEqual(Config().MinCameraSize, camera.orthographicSize, 0.001f);
                 Assert.AreEqual(RestaurantCamera.Home.x, camera.transform.position.x, 0.001f);
                 Assert.AreEqual(RestaurantCamera.Home.y, camera.transform.position.y, 0.001f);
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting);

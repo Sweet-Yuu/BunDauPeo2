@@ -22,7 +22,7 @@ namespace BunDauPeo.EditorTools
     {
         private const float ReferenceWidth = 1920f;
         // Cỡ camera (đơn vị thế giới, nửa chiều cao); RestaurantCamera đọc lại từ RestaurantConfig lúc chạy.
-        private const float CameraSize = 3.9f;
+        private const float CameraSize = 3.3f; // = RestaurantConfig.MinCameraSize; OnEnable của RestaurantCamera đặt lại theo tỉ lệ màn
         private const float WallHeight = 1.1f;
         private const string TilesFolder = "Assets/_Project/Restaurant/Data/Tiles";
 
@@ -1007,6 +1007,7 @@ namespace BunDauPeo.EditorTools
             Place(coin.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(600, 30), new Vector2(300, 60));
             FitText(coin, 16, 34);
             var close = LabelButton("CloseButton", box, sprite, font, "furniture.close", GreyButton, new Vector2(1, 0), new Vector2(-40, 30), new Vector2(220, 70));
+            var empty = shop ? null : PopupLabel(box, font, "EmptyText", "furniture.storage_empty", 40, DarkText, -380, 1000, 80);
             root.gameObject.SetActive(false);
 
             var panel = NewRect(typeof(T).Name, canvas).gameObject.AddComponent<T>();
@@ -1018,6 +1019,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_footerText").objectReferenceValue = footer;
             so.FindProperty("_coinText").objectReferenceValue = coin;
             so.FindProperty("_place").objectReferenceValue = place;
+            so.FindProperty("_emptyNotice").objectReferenceValue = empty != null ? empty.gameObject : null;
             var cardsProperty = so.FindProperty("_cards");
             cardsProperty.arraySize = cards.Length;
             for (var i = 0; i < cards.Length; i++)

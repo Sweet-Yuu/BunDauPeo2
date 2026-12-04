@@ -96,7 +96,7 @@ namespace BunDauPeo.Tests
                 var shop = All<FurnitureShopPanel>(scene).Single();
                 var storage = All<FurnitureStoragePanel>(scene).Single();
                 var place = All<PlaceController>(scene).Single();
-                AssertAllReferencesAssigned(shop, "_cards");
+                AssertAllReferencesAssigned(shop, "_cards", "_emptyNotice");
                 AssertAllReferencesAssigned(storage, "_cards");
                 AssertAllReferencesAssigned(place);
                 // Thẻ là class lồng nên đọc từng trường: Cửa hàng có Cost + Secondary, Kho không cần.
@@ -115,6 +115,10 @@ namespace BunDauPeo.Tests
                     }
                 }
 
+                Assert.IsNull(new SerializedObject(shop).FindProperty("_emptyNotice").objectReferenceValue, "the Shop lists every item: no empty notice");
+                var notice = (GameObject)new SerializedObject(storage).FindProperty("_emptyNotice").objectReferenceValue;
+                Assert.AreEqual(UiText.Get("furniture.storage_empty"), notice.GetComponent<Text>().text, "storage empty notice text");
+                Assert.IsTrue(notice.transform.IsChildOf(Named(scene, "FurnitureStorageRoot")), "the notice sits inside the Storage box");
                 Assert.AreSame(place, new SerializedObject(shop).FindProperty("_place").objectReferenceValue);
                 Assert.AreSame(place, new SerializedObject(storage).FindProperty("_place").objectReferenceValue);
 

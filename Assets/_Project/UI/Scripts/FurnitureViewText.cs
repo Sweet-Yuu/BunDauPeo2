@@ -14,6 +14,14 @@ namespace BunDauPeo.UI
             return result;
         }
 
+        // Kho: chỉ món đã sở hữu (kể cả đã đặt hết), theo thứ tự catalog.
+        public static System.Collections.Generic.List<FurnitureDefinition> StorageItems(FurnitureCatalog catalog, System.Func<string, int> ownedCount)
+        {
+            var result = DecorItems(catalog);
+            result.RemoveAll(item => ownedCount(item.Id) <= 0);
+            return result;
+        }
+
         public static int PlacedDecor(FurnitureService service)
         {
             var count = 0;

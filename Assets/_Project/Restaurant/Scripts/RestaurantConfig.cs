@@ -39,7 +39,11 @@ namespace BunDauPeo.Restaurant
         [Header("Nội thất")]
         [SerializeField] private float _decorMax = 20f;
         // Nửa chiều cao khung nhìn (đơn vị thế giới) và hộp kéo camera quanh sàn; Task 3 chỉnh khi nhìn.
+        // _cameraSize: cũ, camera quán không đọc nữa (nay dùng MinCameraSize + FloorFitWidth); giữ vì ProjectSetup còn vá nó.
         [SerializeField] private float _cameraSize = 3.9f;
+        // Cỡ camera mặc định = max(MinCameraSize, FloorFitWidth / tỉ lệ màn): sàn 10×10 kín bề ngang ở 4:3, các màn rộng thì phóng to tới MinCameraSize.
+        [SerializeField] private float _minCameraSize = 3.3f;
+        [SerializeField] private float _floorFitWidth = 5.2f;
         [SerializeField] private float _panLimit = 3f;
         [SerializeField] private FurnitureSlot _kitchenDefault = new(2, 0, 0);
         [SerializeField] private FurnitureSlot _cashierDefault = new(0, 2, 1);
@@ -90,6 +94,8 @@ namespace BunDauPeo.Restaurant
         public FurnitureCatalog Furniture => _furniture;
         public float DecorMax => _decorMax;
         public float CameraSize => _cameraSize;
+        public float MinCameraSize => _minCameraSize;
+        public float FloorFitWidth => _floorFitWidth;
         public float PanLimit => _panLimit;
         public FurnitureSlot KitchenDefault => _kitchenDefault;
         public FurnitureSlot CashierDefault => _cashierDefault;
@@ -258,6 +264,8 @@ namespace BunDauPeo.Restaurant
 
             if (_tableDefaults == null || _tableDefaults.Length < _baseTables) errors.Add("TableDefaults: must have a slot for every table");
             if (_cameraSize <= 0f) errors.Add("CameraSize: must be > 0");
+            if (_minCameraSize <= 0f) errors.Add("MinCameraSize: must be > 0");
+            if (_floorFitWidth <= 0f) errors.Add("FloorFitWidth: must be > 0");
             if (_panLimit < 0f) errors.Add("PanLimit: must be >= 0");
         }
 

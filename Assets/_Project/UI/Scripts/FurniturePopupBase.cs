@@ -19,6 +19,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _coinText;
         [SerializeField] private FurnitureCard[] _cards;
         [SerializeField] private PlaceController _place;
+        [SerializeField] private GameObject _emptyNotice; // chỉ Kho dùng ("Kho trống"); Cửa hàng để trống
 
         private readonly List<FurnitureDefinition> _items = new();
         private Wallet _wallet;
@@ -93,6 +94,9 @@ namespace BunDauPeo.UI
         // Nối cú bấm của thẻ thứ `index`; chạy một lần ở OnEnable.
         protected abstract void HookCard(int index, FurnitureCard card);
 
+        // Món hiện trong hộp; Cửa hàng liệt kê mọi món trang trí, Kho chỉ món đã có.
+        protected virtual List<FurnitureDefinition> SourceItems() => FurnitureViewText.DecorItems(Service.Furniture.Catalog);
+
         // Gán chữ và trạng thái bấm được cho thẻ của món `def`.
         protected abstract void BindCard(FurnitureDefinition def, FurnitureCard card);
 
@@ -126,7 +130,8 @@ namespace BunDauPeo.UI
             if (Service == null || !_root.activeSelf) return;
 
             _items.Clear();
-            _items.AddRange(FurnitureViewText.DecorItems(Service.Furniture.Catalog));
+            _items.AddRange(SourceItems());
+            if (_emptyNotice != null) _emptyNotice.SetActive(_items.Count == 0);
             for (var i = 0; i < _cards.Length; i++)
             {
                 var show = i < _items.Count;

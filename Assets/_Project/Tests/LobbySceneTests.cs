@@ -328,7 +328,7 @@ namespace BunDauPeo.Tests
             var camera = RestaurantSceneTests.All<Camera>(scene).Single();
             var spots = new BunDauPeo.Restaurant.RestaurantSpots();
             spots.Rebuild(RestaurantWorldSceneTests.DefaultLayout());
-            var pixelsPerUnit = 540f / camera.orthographicSize;
+            var pixelsPerUnit = 540f / BunDauPeo.UI.RestaurantCamera.DefaultSize(aspect, RestaurantWorldSceneTests.Config()); // cỡ mặc định theo tỉ lệ, không phải cỡ lúc dựng scene
             Vector2 ToCanvas(Vector2 world) => new(1080f * aspect / 2f + (world.x - camera.transform.position.x) * pixelsPerUnit,
                 540f + (world.y + 0.9f - camera.transform.position.y) * pixelsPerUnit);
             return new[] { ToCanvas(spots.Cook(0)), ToCanvas(spots.Server(0)), ToCanvas(spots.Cashier(0)) };
@@ -480,19 +480,19 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // Mép phải của sàn và cột nút Xây dựng/Nhân viên/Thu AFK. 4:3 bỏ qua như trước (người chơi kéo camera được).
+        // Mép phải của sàn không ra khỏi màn (được nằm dưới cột nút Xây dựng/Nhân viên/Thu AFK). 4:3 bỏ qua như trước (người chơi kéo camera được).
         [Test]
-        public void Room_ClearOfRightButtonColumn_AtWideAspects() =>
+        public void Room_StaysOnScreenRight_AtWideAspects() =>
             WithLobby(scene =>
             {
                 var camera = RestaurantSceneTests.All<Camera>(scene).Single();
-                var column = RestaurantSceneTests.InReferenceCanvas(Named(scene, "BuildButton"));
                 var pixelsPerUnit = 540f / camera.orthographicSize;
                 foreach (var (aspectName, aspect) in Aspects.Where(a => a.Aspect >= 1.6f))
                 {
                     var shift = 1920f - 1080f * aspect;
                     var floorRight = 1080f * aspect / 2f + (BunDauPeo.Restaurant.GridMath.FloorBounds.xMax - camera.transform.position.x) * pixelsPerUnit;
-                    Assert.Less(floorRight, column.xMin - shift, $"{aspectName}: floor edge {floorRight} runs under the right button column {column.xMin - shift}");
+                    // UI đợt 2 (user duyệt 2026-12-04): sàn phóng to nên đỉnh nhọn bên phải được nằm dưới cột nút, nhưng vẫn trong màn.
+                    Assert.LessOrEqual(floorRight, 1080f * aspect, $"{aspectName}: floor edge {floorRight} goes off the right of the screen");
                 }
             });
 

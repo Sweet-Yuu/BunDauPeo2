@@ -75,6 +75,28 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(_realSaveHash, HashRealSave(), "save thật đã bị đổi");
         }
 
+        // Ảnh quán ở 4 tỉ lệ, cỡ cũ (3,9 · Home −2,1) và mới (cỡ mặc định theo tỉ lệ · Home −2,5) cho user duyệt (UI đợt 2, Việc 3).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Restaurant_Screenshots_ZoomBeforeAfter_FourAspects()
+        {
+            _step = "chụp zoom quán";
+            yield return BootToLobby();
+            var main = Camera.main;
+            var config = ServiceLocator.Get<RestaurantService>().Config;
+            foreach (var (name, aspect) in new[] { ("169", 16f / 9f), ("1610", 1.6f), ("209", 20f / 9f), ("43", 4f / 3f) })
+            {
+                var width = Mathf.RoundToInt(1080f * aspect);
+                main.orthographicSize = 3.9f;
+                main.transform.position = new Vector3(0f, -2.1f, -10f);
+                yield return null;
+                Assert.IsFalse(ScreenCapture1080.Capture($"zoom-before-{name}.png", width: width, height: 1080).StartsWith("ERROR"), Where("chụp trước " + name));
+                main.orthographicSize = RestaurantCamera.DefaultSize(aspect, config);
+                main.transform.position = new Vector3(RestaurantCamera.Home.x, RestaurantCamera.Home.y, -10f);
+                yield return null;
+                Assert.IsFalse(ScreenCapture1080.Capture($"zoom-after-{name}.png", width: width, height: 1080).StartsWith("ERROR"), Where("chụp sau " + name));
+            }
+        }
+
         [UnityTest, Timeout(180000)]
         public IEnumerator FullLoop_NewGame_Stage1_AutoWin_RewardsAndSaveReload()
         {
