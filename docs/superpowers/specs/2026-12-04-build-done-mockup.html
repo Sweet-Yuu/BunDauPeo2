@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng Xong ở món và Xong ở thanh Build (2026-12-04, nháp chờ duyệt)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.fw{font-size:12px;color:#9ab}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;font-size:10px;color:#fff;margin-top:2px}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap}
+.hud{background:#e336;color:#fff;justify-content:flex-start;padding-left:6px}
+.btn{background:#3a6fd8;border-radius:4px}
+.fdone{background:#8fd18f;color:#173;border:2px solid #fff;border-radius:50%}
+.bdone{background:#2d8a3a;border:2px solid #fff;font-weight:bold}
+.sel{outline:2px solid #fc3}
+</style></head><body>
+<h1>Ảnh mô phỏng: Xong ở món (nổi) và Xong ở thanh Build (chốt cuối, thoát) — NHÁP, chưa duyệt</h1>
+<p class="n">Khung thu nhỏ 0,3 của canvas 1080 cao. Hình vuông/tròn tạm của Unity, chữ là nhãn tạm. <b>Xong tròn xanh nhạt trên món</b> = xong món này, bỏ chọn, ở lại Xây dựng. <b>Xong chữ nhật xanh đậm ở hàng dưới</b> = chốt cuối, thoát chế độ Xây dựng. Mọi thao tác kéo/xoay/cất vẫn lưu ngay (phương án A trong spec).</p>
+<h2>1. Đang chọn một món: thanh Xoay · Cất kho · Xong nổi trên món (4 tỉ lệ)</h2>
+<div class="wrap" id="sel"></div>
+<h2>2. Chưa chọn món: không có thanh nổi, chỉ có hàng dưới (chạm món để chọn)</h2>
+<div class="wrap" id="none"></div>
+<h2>3. Món sát đỉnh khung: thanh lật xuống dưới món (16:9)</h2>
+<div class="wrap" id="flip"></div>
+<script>
+const S=0.3;
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;${st||''}`;d.textContent=txt||'';p.appendChild(d);return d}
+// sàn thoi 10x10, ô 128x64; tâm sàn ở giữa khung, đỉnh trên y=cy
+function frame(W,selected,cy,pieceCell,flip){
+ const f=document.createElement('div');f.className='f';f.style.cssText=`width:${W*S}px;height:${1080*S}px`;
+ const cx=W/2,P=(c,r)=>[cx+(c-r)*64,cy+(c+r)*32];
+ const poly=[P(0,0),P(10,0),P(10,10),P(0,10)].map(p=>[p[0]*S,p[1]*S].join(',')).join(' ');
+ const [pc,pr]=pieceCell,sz=2;
+ const piece=[P(pc,pr),P(pc+sz,pr),P(pc+sz,pr+sz),P(pc,pr+sz)].map(p=>[p[0]*S,p[1]*S].join(',')).join(' ');
+ f.innerHTML=`<svg width="${W*S}" height="${1080*S}" style="position:absolute;left:0;top:0"><polygon points="${poly}" fill="#e8d3a8" stroke="#a83"/><polygon points="${piece}" fill="#a6724a" stroke="${selected?'#fc3':'#753'}" stroke-width="${selected?3:1}"/></svg>`;
+ el(f,'hud',0,0,W,176,'HUD trên (y 0..176)');
+ // hàng dưới 880x110, dưới giữa; 4 ô 200x90 cách 220
+ const bx=(W-880)/2,by=1080-110-20;
+ ['Cửa hàng','Kho','Nâng cấp'].forEach((t,i)=>el(f,'btn',bx+i*220,by+10,200,90,t));
+ el(f,'bdone',bx+660,by+10,200,90,'Xong (chốt, thoát)');
+ if(selected){
+  const mid=P(pc+sz/2,pr+sz/2);const top=P(pc,pr)[1]-(flip?-(sz*64+40):60); // đỉnh món
+  const y=flip?P(pc+sz,pr+sz)[1]+30:P(pc,pr)[1]-70-90;
+  const x=mid[0]-(3*120+2*12)/2;
+  ['Xoay','Cất kho'].forEach((t,i)=>el(f,'btn',x+i*132,y,120,90,t));
+  el(f,'fdone',x+264,y,120,90,'Xong (món)');
+ }
+ return f}
+function add(id,list,sel,cy,cell,flip){list.forEach(([n,W])=>{const b=document.createElement('div');b.innerHTML=`<div class="fw">${n} (${W}×1080)</div>`;b.appendChild(frame(W,sel,cy,cell,flip));document.getElementById(id).appendChild(b)})}
+const R=[['4:3',1440],['16:10',1728],['16:9',1920],['20:9',2160]];
+add('sel',R,true,260,[4,4],false);
+add('none',R,false,260,[4,4],false);
+add('flip',[['16:9',1920]],true,200,[4,0],true);
+</script></body></html>

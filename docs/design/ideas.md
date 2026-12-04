@@ -9,6 +9,7 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 
 ## Đang bàn
 
+- **Xong ở món và Xong ở thanh Build** (user, 2026-12-04; 🎨 viết [spec nháp](../superpowers/specs/2026-12-04-build-done-design.md)). Xong nổi cạnh món = xong món này (bỏ chọn, ở lại Xây dựng); Xong hàng dưới = chốt cuối, thoát. Hiện cả hai cùng thoát. `TODO(user)`: Xong ở món chỉ bỏ chọn (A, đề xuất) hay có nháp + Huỷ (B)?
 - **Mua thể lực trong Shop** (user, 2026-11-09). Ngược luật hiện tại ([D-008](../decisions/decisions.md), [Thể lực](game-design.md#thể-lực)). `TODO(user)`: mua bằng Gem hay tiền thật, giá, giới hạn mỗi ngày.
 - **Mua Coin trong Shop** (user, 2026-11-09): nút + ở Coin. `TODO(user)`: giá, có làm lệch vòng lặp "quán kiếm Coin" không.
 - **Đổi giá nâng cấp quán sang chỉ Material** (user, 2026-11-11: "nâng cấp nhân vật bằng Coin, quán bằng Material"): việc cân bằng riêng, chưa làm. Phần "nâng cấp nhân vật bằng Coin" đã chuyển thành **Đã làm** (xem dòng đầu mục này): Coin là chi phí phụ của cấp nhân vật ([spec](../superpowers/specs/2026-11-21-character-level-design.md)). Giá quán hiện vẫn Coin + Material ([spec đợt B mục 11](../superpowers/specs/2026-11-11-ui-hub-b-design.md)).

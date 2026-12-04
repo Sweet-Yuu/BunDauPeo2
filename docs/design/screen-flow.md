@@ -129,6 +129,8 @@ Dựng ở UI hub đợt B, nút Thông báo ở đợt C. Khung 1920×1080, kí
 | Hàng nút tròn | `HubRoundBtnShop_PH_110x110` | có Shop (khoá). Thêm **Nhiệm vụ** (O3) và **Hộp thư** (O3, hình phong thư, thay Hộp quà). Hội chưa dựng, Thông báo tin bỏ |
 | Thanh dưới | `NavTab<Ô>_PH_320x120` × 6 trong `NavBar_PH_1920x120` | Quán · Nhân vật · Cốt truyện (khoá) · Màn chơi · Gacha · Menu |
 
+> **Nháp chờ user duyệt (2026-12-04):** tách hai nút Xong trong chế độ Xây dựng: Xong nổi cạnh món chỉ bỏ chọn món, Xong hàng dưới mới thoát. Hiện cả hai đều thoát. Xem [spec](../superpowers/specs/2026-12-04-build-done-design.md); hai dòng "Hàng nút Xây dựng" và "Chế độ đặt nội thất" ở trên chưa đổi.
+
 Bỏ từ ảnh: cấp và EXP người chơi, Mana, nhân vật lớn và bong bóng thoại, 4 icon nhỏ trên-phải, Guildhouse, Story tách khỏi bản đồ, Clan và Announcement dạng cũ.
 
 ## Nút Thông báo
