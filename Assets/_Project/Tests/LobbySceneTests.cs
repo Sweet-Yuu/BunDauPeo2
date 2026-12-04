@@ -307,6 +307,8 @@ namespace BunDauPeo.Tests
                     if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "BuildRow_PH_1100x110")) continue; // thanh dưới ẩn lúc xây dựng, hàng này thế chỗ
                     if (button.GetComponentsInParent<Canvas>(true).Any(c => c.overrideSorting)) continue;
                     if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "RevealRoot" || t.name == "TotalRoot")) continue;
+                    // Mail, Nhiệm vụ phủ cả thanh; Shop ẩn thanh dưới (HubNav.NavBarCovered) nên nút Quay lại của nó nằm trong dải 0–120.
+                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name is "MissionsPageRoot" or "MailPageRoot" or "GachaBackButton")) continue;
 
                     var rect = RestaurantSceneTests.InReferenceCanvas((RectTransform)button.transform);
                     Assert.GreaterOrEqual(rect.yMin, HubNav.BarHeight, $"{Path(button.transform)} {rect} reaches the bar strip");

@@ -71,12 +71,12 @@ namespace BunDauPeo.EditorTools
 
         internal static MissionsPage BuildPage(RectTransform canvas, Button open, Font font, Sprite sprite, Sprite knob)
         {
-            var (root, outer) = RestaurantSceneBuilder.PageFrame(canvas, "MissionsPageRoot", "Box", PanelColor);
+            var (root, outer) = RestaurantSceneBuilder.PageFrame(canvas, "MissionsPageRoot", "Box", PanelColor, coverBar: true);
             // Khung 1920×960 neo trên-trái; FitWidthScale (trên Box) co đều khi màn hẹp hơn 16:9 (như panel Màn chơi).
             var box = NewRect("Frame", outer);
             box.anchorMin = box.anchorMax = box.pivot = TopLeft;
             box.anchoredPosition = Vector2.zero;
-            box.sizeDelta = new Vector2(1920, 960);
+            box.sizeDelta = new Vector2(1920, 1080);
             outer.gameObject.AddComponent<FitWidthScale>().Content = box;
             var title = NewLabel("TitleText", box, font, "missions.title", 52, TextAnchor.MiddleLeft, Color.white);
             title.fontStyle = FontStyle.Bold;

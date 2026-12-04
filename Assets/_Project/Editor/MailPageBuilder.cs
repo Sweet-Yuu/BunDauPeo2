@@ -25,11 +25,11 @@ namespace BunDauPeo.EditorTools
 
         internal static MailPage BuildPage(RectTransform canvas, Button open, GameObject dot, Font font, Sprite sprite, Sprite knob)
         {
-            var (root, outer) = RestaurantSceneBuilder.PageFrame(canvas, "MailPageRoot", "Box", PanelColor);
+            var (root, outer) = RestaurantSceneBuilder.PageFrame(canvas, "MailPageRoot", "Box", PanelColor, coverBar: true);
             var box = NewRect("Frame", outer);
             box.anchorMin = box.anchorMax = box.pivot = TopLeft;
             box.anchoredPosition = Vector2.zero;
-            box.sizeDelta = new Vector2(1920, 960);
+            box.sizeDelta = new Vector2(1920, 1080);
             outer.gameObject.AddComponent<FitWidthScale>().Content = box;
             var title = NewLabel("TitleText", box, font, "mail.title", 52, TextAnchor.MiddleLeft, Color.white);
             title.fontStyle = FontStyle.Bold;

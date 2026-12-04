@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace BunDauPeo.UI
 {
     // Hộp thư kín màn, mở từ nút tròn ở Lobby (spec đợt 3 8.2): danh sách trái, nội dung phải. Nguồn thư và trạng thái đọc ở MailService.
-    public class MailPage : MonoBehaviour, IHubPage
+    public class MailPage : MonoBehaviour, IHubFullScreen
     {
         private static readonly Color RowOn = new(0.36f, 0.42f, 0.60f);
         private static readonly Color RowOff = new(0.27f, 0.30f, 0.40f);

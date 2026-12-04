@@ -180,7 +180,8 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
 
             Assert.IsTrue(WaitOverlay.IsBlocking, "lớp chờ bật ngay khi gửi lệnh nhận");
-            Assert.AreEqual(ClickStatus.Blocked, UiDriver.Click("NavTabStages_PH_320x120").Status);
+            // Trang Nhiệm vụ che kín cả thanh dưới: ô Màn chơi không còn để bấm (NavBarCovered); lớp chờ vẫn chặn nút Quay lại.
+            Assert.AreEqual(ClickStatus.NotFound, UiDriver.Click("NavTabStages_PH_320x120").Status);
 
             open.SetResult(true);
             var deadline = Time.realtimeSinceStartup + SceneTimeout;

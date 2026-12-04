@@ -617,14 +617,15 @@ namespace BunDauPeo.EditorTools
 
         // Trang kín màn (spec UI hub 5.5): root phủ 1920×1080 với nền đặc chặn bấm, dưới thanh dưới; hộp nội dung chỉ phủ phần trên thanh
         // (offsetMin.y = BarHeight) nên con của nó neo theo mép trên/dưới không lọt xuống dải 0–120.
-        internal static (RectTransform Root, RectTransform Box) PageFrame(RectTransform parent, string rootName, string boxName, Color color)
+        internal static (RectTransform Root, RectTransform Box) PageFrame(RectTransform parent, string rootName, string boxName, Color color, bool coverBar = false)
         {
             var root = NewRect(rootName, parent);
             Stretch(root);
             AddImage(root, null, color, raycast: true);
             var box = NewRect(boxName, root);
             Stretch(box);
-            box.offsetMin = new Vector2(0, HubNav.BarHeight);
+            // coverBar: trang IHubFullScreen, HubNav ẩn thanh dưới nên hộp phủ tới mép dưới.
+            box.offsetMin = new Vector2(0, coverBar ? 0f : HubNav.BarHeight);
             AddImage(box, null, color, raycast: false);
             return (root, box);
         }

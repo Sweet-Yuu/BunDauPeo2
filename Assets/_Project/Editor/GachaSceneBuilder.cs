@@ -80,6 +80,8 @@ namespace BunDauPeo.EditorTools
             var history = NewButton("HistoryButton", panel, sprite, font, UiText.Get("gacha.history"), GreyButton,
                 BottomRight, new Vector2(-40, 320), new Vector2(300, 80));
             Localize(history.GetComponentInChildren<Text>(), "gacha.history");
+            // Thanh dưới ẩn khi ở Shop (HubNav.NavBarCovered): đường thoát về Quán là nút này, góc dưới-trái.
+            var back = BattleSceneBuilder.LabelButton("GachaBackButton", panel, sprite, font, "hub.back", GreyButton, Vector2.zero, new Vector2(30, 30), new Vector2(200, 80));
 
             // Reveal: hai cutscene (prefab của user) và thẻ nhân vật. Ẩn mặc định; GachaRevealView bật khi quay.
             var revealRoot = NewRect("RevealRoot", panel);
@@ -240,6 +242,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_tenButton").objectReferenceValue = ten;
             so.FindProperty("_skipButton").objectReferenceValue = skip;
             so.FindProperty("_historyButton").objectReferenceValue = history;
+            so.FindProperty("_backButton").objectReferenceValue = back;
             so.FindProperty("_revealView").objectReferenceValue = revealView;
             so.FindProperty("_totalView").objectReferenceValue = totalView;
             so.FindProperty("_historyPopup").objectReferenceValue = historyPopup;

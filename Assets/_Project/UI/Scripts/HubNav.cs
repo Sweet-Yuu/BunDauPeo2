@@ -62,6 +62,32 @@ namespace BunDauPeo.UI
             }
         }
 
+        public static bool CoversBar(IEnumerable<IHubPage> pages) => pages.Any(p => p.IsOpen && p is IHubFullScreen);
+
+        // Thanh dưới bị che hẳn: tab Gacha (Shop) và trang IHubFullScreen đang mở. Khác BarHidden: thanh tài nguyên vẫn hiện.
+        public static bool NavBarCovered(HubTab tab, bool menuOpen, bool fullPageOpen) => fullPageOpen || (tab == HubTab.Gacha && !menuOpen);
+
+        private bool FullPageOpen
+        {
+            get
+            {
+                if (_pages == null) return false;
+                // Vòng lặp thường, không LINQ: gọi mỗi khung.
+                for (var i = 0; i < _pages.Length; i++)
+                    if (_pages[i] is IHubFullScreen page && page.IsOpen) return true;
+                return false;
+            }
+        }
+
+        private void ApplyBar()
+        {
+            // Rời scene thì _bar có thể đã bị huỷ trước OnDisable của người gọi.
+            if (_bar == null) return;
+            var show = _barHiders.Count == 0 && !NavBarCovered(State.Current, State.MenuOpen, FullPageOpen);
+            if (_bar.activeSelf != show) _bar.SetActive(show);
+            if (_notifyButton != null && _notifyButton.activeSelf != show) _notifyButton.SetActive(show);
+        }
+
         // Trang đang mở quyết định bố cục và đồng hồ quán; hộp nổi (IHubOverlay) không tính.
         public static IEnumerable<IHubPage> LayoutPages(IEnumerable<IHubPage> pages) => pages.Where(p => p.IsOpen && p is not IHubOverlay);
 
@@ -145,6 +171,7 @@ namespace BunDauPeo.UI
         {
             // Trang của quán mở từ nút trong thanh quán nên không có event: xét lại mỗi khung (rẻ).
             ApplyLobbyHud();
+            ApplyBar();
             if (_toastLeft <= 0f) return;
 
             _toastLeft -= Time.unscaledDeltaTime;
@@ -207,9 +234,7 @@ namespace BunDauPeo.UI
             if (owner == null) throw new ArgumentNullException(nameof(owner));
             if (hidden) _barHiders.Add(owner);
             else _barHiders.Remove(owner);
-            // Rời scene thì _bar có thể đã bị huỷ trước OnDisable của người gọi.
-            if (_bar != null) _bar.SetActive(_barHiders.Count == 0);
-            if (_notifyButton != null) _notifyButton.SetActive(_barHiders.Count == 0);
+            ApplyBar();
         }
 
         // Bấm ô khác: trang kín màn đang mở đóng qua đúng đường nút Quay lại của nó (trả SetSpawnBlocked...).
@@ -228,6 +253,7 @@ namespace BunDauPeo.UI
             _gachaPanel.SetActive(State.Current == HubTab.Gacha);
             _menuPanel.SetActive(State.MenuOpen);
             ApplyLobbyHud();
+            ApplyBar();
         }
 
         private void ApplyLobbyHud()

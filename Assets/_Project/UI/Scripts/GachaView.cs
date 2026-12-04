@@ -23,6 +23,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _freeLeftText;
         [SerializeField] private Button _skipButton;
         [SerializeField] private Button _historyButton;
+        [SerializeField] private Button _backButton;
         [SerializeField] private GachaRevealView _revealView;
         [SerializeField] private GachaTotalView _totalView;
         [SerializeField] private GachaHistoryPopup _historyPopup;
@@ -65,6 +66,7 @@ namespace BunDauPeo.UI
             _tenButton.onClick.AddListener(PullTen);
             _skipButton.onClick.AddListener(_revealView.SkipToSsrOrTotal);
             _historyButton.onClick.AddListener(OpenHistory);
+            _backButton.onClick.AddListener(Back);
             _revealView.Finished += ShowTotal;
             _totalView.PullAgainClicked += RollAgain;
             _totalView.CancelClicked += Dismiss;
@@ -85,6 +87,7 @@ namespace BunDauPeo.UI
             _tenButton.onClick.RemoveListener(PullTen);
             _skipButton.onClick.RemoveListener(_revealView.SkipToSsrOrTotal);
             _historyButton.onClick.RemoveListener(OpenHistory);
+            _backButton.onClick.RemoveListener(Back);
             _revealView.Finished -= ShowTotal;
             _totalView.PullAgainClicked -= RollAgain;
             _totalView.CancelClicked -= Dismiss;
@@ -97,11 +100,13 @@ namespace BunDauPeo.UI
             if (_subscribed) _skipButton.gameObject.SetActive(_busy && _revealView.CanSkipAll);
         }
 
+        private void Back() => _hub.Select(HubTab.Restaurant);
+
         private bool HasAllReferences()
         {
             var ok = _banner != null && _characters != null && _bannerNameText != null
                      && _pityText != null && _messageText != null && _singleButton != null && _tenButton != null
-                     && _skipButton != null && _historyButton != null && _revealView != null && _totalView != null
+                     && _skipButton != null && _historyButton != null && _backButton != null && _revealView != null && _totalView != null
                      && _historyPopup != null && _hub != null;
             if (!ok) Debug.LogError($"{nameof(GachaView)}: a serialized reference is not assigned.", this);
             return ok;
@@ -221,6 +226,7 @@ namespace BunDauPeo.UI
                 if (free) _freeLeftText.text = UiText.Get("gacha.free_left");
             }
             _historyButton.interactable = !_busy;
+            _backButton.interactable = !_busy;
             _hub.SetBarHidden(this, _busy);
         }
 
