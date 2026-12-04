@@ -15,7 +15,9 @@ Không đổi hướng so với [vision](../../vision/vision.md). Đợt này ch
 5. HUD quán: thanh level người chơi cạnh avatar; Coin, Gem… hiện **icon + số lượng**; thanh chất lượng nhà hàng ở dưới hiện bằng **sao**, bỏ phần phục vụ và bỏ về.
 6. Chấm đỏ chỉ khi có nhân vật **cần nâng sao**; nâng level không hiện đỏ.
 7. Gacha Total: đổi vị trí hai nút Pull again / Cancel.
+8. (user thêm 2026-12-04) Game tự ẩn thanh trạng thái và thanh vuốt thông báo của điện thoại (giờ, pin, sóng): toàn màn immersive trên Android.
 
+Ảnh chụp thật của user (Xiaomi, APK `981e418`, ngoài repo: `side-session-notes/…/user-phone-restaurant-981e418.jpg`) xác nhận: (a) thanh trạng thái đen ~9% chiều cao vẫn hiện trên cùng; (b) sàn quán nhỏ, chỉ chiếm ~60% bề ngang màn; (c) thanh chất lượng đúng như bản mô tả ("Phục vụ 46 · Bỏ về 1 · Chất lượng 55/100", "Bỏ về" = số khách bỏ về); (d) vùng game đo được 1908×~784 (tỉ lệ ~2,43) vì thanh trạng thái ăn chiều cao, **rộng hơn 20:9**.
 ## Việc 1. HUD quán (ý 1 + ý 5)
 
 Hiện tại: avatar (trái trên), `ResourceBar_PH_1120x76` 4 ô chữ ở (180,−20), `InfoBar` 800×68 ở (180,−108) chứa 5 sao, cảnh báo, thu nhập, và bộ đếm "Phục vụ N · Bỏ về M · Chất lượng X/100"; nút mắt `HudToggleButton_PH_90x90` ở dưới-trái; Alerts `NotifyBtn_PH_110x100` ở trên-phải (cạnh phải 20 px).
@@ -92,6 +94,14 @@ Quyết định nhỏ (🔨 làm theo, user không phản đối khi duyệt mô
 - **Tiêu chí:** test `GachaSceneTests` (4 tỉ lệ): `Cancel.rect.center.x < PullAgain.rect.center.x` (theo toạ độ thế giới/màn), hai nút không chồng và trong vùng an toàn; bấm mỗi nút vẫn đúng việc (Cancel về trang roll, Pull again quay lại cùng số lượt kèm giá).
 - **Chỗ đụng:** `Editor/GachaSceneBuilder.cs` (dòng 150–152), `Tests/GachaSceneTests.cs`.
 
+## Việc 7. Toàn màn immersive trên Android (ý 8)
+
+- **Hiện trạng:** `ProjectSettings` đã có `androidStartInFullscreen: 1` nhưng ảnh máy thật vẫn hiện thanh trạng thái (giờ, pin, sóng). `ProjectSetup.ApplyAndroidSafeArea` cố ý đặt `renderOutsideSafeArea = false` để **không vẽ vào vùng tai thỏ** (Xiaomi): **giữ nguyên**, không bật lại.
+- **Mới:** ẩn thanh trạng thái và thanh điều hướng hệ thống kiểu **immersive sticky**: vuốt từ mép mới hiện tạm rồi tự ẩn lại. Áp lúc mở app, khi app lấy lại focus (`OnApplicationFocus`) và sau khi đóng bàn phím/popup hệ thống. 🔨 tra nguyên nhân vì sao `androidStartInFullscreen` không đủ (Unity 6: `Screen.fullScreen`/`Screen.fullScreenMode`, hoặc `WindowInsetsController` qua `AndroidJavaObject` nếu cần; **tra `unity_docs`/docs, không đoán API**) và chọn cách ít code nhất, ghi vào báo cáo.
+- **Hệ quả bố cục:** vùng game cao thêm ~9%, tỉ lệ thật quay về ~20:9 (2,22) thay vì ~2,43; canvas và camera đã co theo `Screen` nên không cần đổi số, nhưng **tai thỏ và vùng an toàn vẫn không được che HUD**: bố cục HUD (việc 1) phải đạt không-chồng ở cả hai tỉ lệ 2,22 và 2,43 (thêm tỉ lệ **21,9:9 ≈ 2,43** vào bộ ảnh chụp/test của phiên 1 nếu rẻ; tối thiểu kiểm bằng tay trên máy).
+- **Tiêu chí nghiệm thu:** (1) **thử trên máy thật** (Editor không thử được): thanh trạng thái ẩn lúc mở app, sau khi tắt/mở lại màn hình, sau khi quay lại từ app khác, sau thông báo kéo xuống; vuốt từ mép hiện tạm rồi ẩn lại; (2) tai thỏ không che HUD hay nút nào, không có dải đen mới ở cạnh tai thỏ; (3) bản Editor/test không vỡ (đổi chỉ chạy khi `UNITY_ANDROID && !UNITY_EDITOR`); (4) ảnh chụp trên máy user (Xiaomi) gửi 🧭 làm bằng chứng.
+- **Chỗ đụng:** `ProjectSettings/ProjectSettings.asset` (qua Unity/`ProjectSetup`, không sửa tay), `Boot/Scripts/GameBootstrap.cs` hoặc một component nhỏ `ImmersiveMode.cs` (Boot), `Editor/ProjectSetup.cs` (nếu đổi qua code), test thuần nếu có logic. Cần build APK để thử (xin khoá + build theo `unity-workflow.md`).
+
 ## Chỗ tạm (_PH)
 `ResIcon_Stamina_PH_44x44`, `ResIcon_Coin_PH_44x44`, `ResIcon_Material_PH_44x44`, `ResIcon_Gem_PH_44x44` (hình tròn/vuông/tam giác có sẵn của Unity), `PlayerLevelBar_PH_300x76` (đã có tên tương tự ở màn Nhân vật, cỡ khác), `HudToggleButton_PH_90x90` (giữ, đổi chỗ), `TabDot_PH_22x22`. Không sinh hình lúc chạy; tất cả là object trong scene thay được qua Inspector.
 
@@ -103,4 +113,5 @@ Quyết định nhỏ (🔨 làm theo, user không phản đối khi duyệt mô
 ## Rủi ro
 - Cả 6 việc đụng chung `Restaurant.unity`/`Characters`/`Gacha` qua builder và `UiText`; làm **tuần tự**, khoá Unity, `use_worktree: false`.
 - Việc 1 chạm component dùng chung (`ResourceBarView`): dễ vỡ các tab khác; bắt buộc ảnh chụp lại 4 tab ở 4 tỉ lệ.
+- Việc 7 chỉ kiểm được trên máy thật; nếu cách đầu không ẩn được trên Xiaomi thì thử cách `WindowInsetsController`, không làm tới lần thứ ba mà không báo 🧭.
 - Việc 3 đổi cỡ camera mặc định: test cũ đã dựa 3,9 (`PlaceControllerTests`, `SmokeLoopTests`) phải đổi theo, không nới sai số.
