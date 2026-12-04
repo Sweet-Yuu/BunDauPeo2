@@ -1,67 +1,78 @@
-# Xây dựng: Xong của món và Xong của thanh Build (NHÁP, chờ user duyệt)
+# Xây dựng: nháp + Xong/Huỷ ở món, Xong ở thanh Build (NHÁP phương án B, chờ user duyệt ảnh)
 
-> **Đọc khi:** làm nút Xong trong chế độ Xây dựng. **Cập nhật khi:** user duyệt hoặc đổi.
-> Ảnh mô phỏng: [2026-12-04-build-done-mockup.html](2026-12-04-build-done-mockup.html) (4 tỉ lệ; **chưa duyệt**). Kế hoạch: [plans/2026-12-04-build-done.md](../plans/2026-12-04-build-done.md).
-> Luật cũ chưa đổi trong `game-design.md`/`screen-flow.md` cho tới khi user duyệt; chỉ có dòng trỏ về spec này.
+> **Đọc khi:** làm nút Xong/Huỷ trong chế độ Xây dựng. **Cập nhật khi:** user duyệt hoặc đổi.
+> Ảnh mô phỏng: [2026-12-04-build-done-mockup.html](2026-12-04-build-done-mockup.html) (4 tỉ lệ + luồng chạm; **chưa duyệt**). Kế hoạch: [plans/2026-12-04-build-done.md](../plans/2026-12-04-build-done.md).
+> **Làm SAU** [spec Menu quán/Build gọn/sàn liền](2026-12-05-restaurant-menu-floor-design.md) (đã duyệt, 🔨 đang làm): cùng chạm `Restaurant.unity` và `PlaceController`. Hàng dưới khi đó là Cửa hàng · Kho · Xong.
+> Luật cũ chưa đổi trong `game-design.md`/`screen-flow.md` cho tới khi user duyệt.
 
-> **Cập nhật 2026-12-05:** hàng dưới sẽ chỉ còn Cửa hàng · Kho · Xong (Xếp nhân vật và Nâng cấp chuyển vào nút Menu quán), xem [spec Menu quán](2026-12-05-restaurant-menu-floor-design.md). Các bảng dưới giữ "Cửa hàng · Kho · Nâng cấp · Xong" là hiện trạng; làm theo kế hoạch 2026-12-05 (Task 4).
-
-Lời user (2026-12-04): "phần xong ở trong build thì hãy để cả ở đồ vật nội thất nữa, xong của build sẽ là chốt cuối để thoát build".
+Lời user: (2026-12-04) "phần xong ở trong build thì hãy để cả ở đồ vật nội thất nữa, xong của build sẽ là chốt cuối để thoát build". **User chốt 2026-12-05: phương án B** (có nháp + Huỷ), kèm: "lúc đang chọn 1 món và ấn vào món khác thì món đã chọn cũng phải bay vào vị trí đấy dù biết bị chèn, tránh việc chọn 1 món xong ấn vào món khác thì chuyển sang món đó".
 
 ## 1. Hiện trạng (đúng như code)
 
-- Ba nút nổi `PlaceControls_PH` (Xoay, Cất kho, Xong) neo trên món đang chọn ([PlaceController.cs](../../../Assets/_Project/UI/Scripts/PlaceController.cs)). **Xong nổi và `PlaceDoneButton` ở hàng dưới cùng gọi một hàm `Exit()`** → bấm Xong ở món cũng thoát cả chế độ Xây dựng.
-- Không có bước xác nhận từng món: kéo thả, chạm ô trống, Xoay, Cất đều gọi `FurnitureService.Move/Rotate/Store` và **lưu ngay** (`_persist()`); chỗ không hợp lệ (ô đỏ) thì không đổi gì. Thoát chế độ không lưu thêm gì.
-- Chưa chọn món thì không có thanh nổi; chỉ có hàng dưới (Cửa hàng, Kho, Nâng cấp, Xong).
-- Vậy lời user lệch hiện trạng ở một điểm: **hai nút Xong đang làm cùng một việc (thoát)**; user muốn tách: Xong ở món = xong món này, Xong ở hàng dưới = thoát.
+- Ba nút nổi `PlaceControls_PH` (Xoay, Cất kho, Xong) neo trên món đang chọn ([PlaceController.cs](../../../Assets/_Project/UI/Scripts/PlaceController.cs)). **Xong nổi và `PlaceDoneButton` ở hàng dưới cùng gọi `Exit()`**: bấm Xong ở món là thoát cả Xây dựng.
+- Không có nháp: kéo thả (`EndDrag`), chạm ô trống khi đang chọn (`Tap`), `Rotate`, `Store` đều gọi `FurnitureService.Move/Rotate/Store` và **lưu ngay**; ô đỏ thì không đổi gì.
+- Đang chọn một món mà chạm **món khác** thì chọn sang món đó (`Tap` → `Select`). User muốn bỏ hành vi này.
 
-## 2. Cách hiểu và phương án
+## 2. Hành vi (B)
 
-**A (đề xuất).** Xong nổi = *bỏ chọn món* (thanh nổi và ô vàng biến mất, vẫn ở chế độ Xây dựng, chọn món khác tiếp). Không đổi dữ liệu vì mọi thao tác đã lưu ngay. Xong hàng dưới = thoát chế độ Xây dựng (nếu đang chọn món thì bỏ chọn rồi thoát; dữ liệu đã lưu sẵn). Ít code nhất, không đụng `FurnitureService`.
+**Nháp.** Chọn một món = bắt đầu một *nháp* của món đó: `DraftCell`, `DraftRotation`, `DraftValid` (kiểm bằng `FurnitureLayout.CanPlace` bỏ qua chính món). Kéo, chạm chỗ khác, Xoay chỉ đổi nháp, **không lưu**, không gọi `FurnitureService`. Chỉ **Xong** (nháp hợp lệ) mới gọi `Move`/`Rotate` lưu một lần; **Huỷ** vứt nháp và món bay về chỗ cũ.
 
-**B.** Món chỉ *nháp* tới khi bấm Xong nổi (kéo/xoay thử được); thêm nút **Huỷ** (hoàn về chỗ cũ), Xong hàng dưới tự chốt món đang nháp rồi thoát. Cần trạng thái nháp trong `PlaceMode`, sửa luồng lưu, thêm nút và test; làm lại phần `Move/Rotate` đã chạy ổn.
+| Tình huống | Kết quả |
+|---|---|
+| Chưa chọn món, chạm món | chọn món (nháp = chỗ hiện tại); thanh nổi hiện |
+| Đang chọn, chạm **món khác** | **không đổi chọn**; món đang chọn *bay* tới ô chạm (neo giữa món theo ô chạm, kẹp trong sàn như `ClampAnchor`) dù chèn lên món kia |
+| Đang chọn, chạm ô trống trong sàn | như trên: món bay tới đó |
+| Nháp **hợp lệ** (không chèn) | ô xanh; **Xong sáng** |
+| Nháp **chèn / sai** | ô đỏ, món vẫn hiện ở ô đó; **Xong xám, khoá** (bấm không làm gì); Huỷ vẫn bấm được |
+| Bấm **Xong** (hợp lệ) | lưu vị trí + hướng, bỏ chọn, thanh nổi ẩn, ở lại Xây dựng; giờ mới chọn được món khác |
+| Bấm **Huỷ** | món bay về chỗ + hướng cũ, bỏ chọn, ở lại Xây dựng |
+| Bấm **Xoay** | xoay nháp quanh neo hiện tại; không vừa sàn hoặc chèn thì đỏ + Xong khoá (không lưu) |
+| Bấm **Cất kho** | như cũ, lưu ngay: món vào kho, bỏ nháp, bỏ chọn (hành vi huỷ hẳn nháp) |
+| **Xong hàng dưới** | nháp hợp lệ → lưu rồi thoát; **nháp đang chèn → tự Huỷ nháp** (món về chỗ cũ) rồi thoát; không bao giờ lưu trạng thái sai; chưa chọn món → thoát |
 
-**Câu hỏi cho user (một câu):** Xong ở món chỉ cần là "xong món này, bỏ chọn" (A, mọi thay đổi vẫn lưu ngay như bây giờ), hay muốn kéo thử rồi Xong mới lưu và có nút Huỷ (B)?
+Đề xuất cho chỗ user chưa nói (đều đổi được):
+- Chạm **chính món đang chọn** (hoặc ô thuộc dấu chân nó): không làm gì.
+- Chạm **ngoài sàn**: không làm gì, giữ chọn và nháp (như hiện nay).
+- Kéo (BeginDrag/Drag/EndDrag) vẫn dùng được: chỉ đổi nháp, thả không lưu.
+- Món vừa Mua và đặt / Đặt từ Kho đã có chỗ lưu sẵn (`Place`): Huỷ về ô khởi đầu đó, không cất lại kho.
+- Thoát app, `RuntimeReset` hay Reset save khi đang nháp: nháp bị bỏ, dữ liệu là bản đã lưu lần Xong trước.
 
-Phần dưới viết theo **A**; B chỉ thêm nút Huỷ + trạng thái nháp, sẽ viết lại nếu user chọn.
+**Câu hỏi cho user (một câu):** Bấm Xong ở **thanh Build** lúc món đang đỏ (chèn): tự Huỷ nháp rồi thoát (đề xuất), hay chặn không cho thoát tới khi sửa?
 
-## 3. Hành vi (A)
+### 2.1 Hiệu ứng bay
+- Món bay (trượt mượt, ~0,15 giây, dùng transform của món có sẵn trong `World`, không sinh hình mới) từ ô cũ tới ô nháp mỗi lần nháp đổi; Huỷ bay ngược về chỗ cũ. Ô xanh/đỏ và viền vàng (`PlaceGhost`) đi theo tức thì, chỉ món bay.
+- Hiệu ứng không đổi luật: trạng thái nháp đổi ngay lập tức, bay chỉ là hình.
 
-| Tình huống | Thanh nổi cạnh món | Hàng dưới |
-|---|---|---|
-| Chưa chọn món | ẩn | Cửa hàng · Kho · Nâng cấp · **Xong** |
-| Chọn một món | hiện: **Xoay · Cất kho · Xong** | giữ nguyên |
-| Bấm **Xong nổi** | ẩn, bỏ chọn, ở lại Xây dựng | giữ nguyên |
-| Bấm **Xong hàng dưới** | (nếu có thì ẩn) | thoát Xây dựng: hiện lại HUD, người, khách; lưu một lần cho chắc |
-| Món khoá chức năng (bàn, bếp, thu ngân) | Xoay · Xong (không Cất kho, như cũ) | giữ nguyên |
+### 2.2 Thanh nổi
+- 4 nút: **Xoay · Cất kho · Huỷ · Xong**, 120×90, cách 12 (rộng 516); Xong xanh lá sáng/xám khoá, Huỷ xám đậm. Món khoá chức năng (bàn, bếp, thu ngân): bỏ Cất kho (như cũ).
+- Thanh nằm trên món (cách 0,45 đơn vị như cũ); đỉnh chạm HUD trên (y < 176) thì lật xuống dưới, chạm hàng dưới (y > 850) thì lật lên. Thanh đi theo **vị trí nháp**.
+- Xong nổi **không bao giờ thoát** Xây dựng; Xong hàng dưới luôn thoát.
 
-- Xong nổi không bao giờ thoát chế độ; Xong hàng dưới luôn thoát. Lấy nhãn: nổi **"Xong"** (khoá `furniture.done`), hàng dưới **"Xong"** như cũ; ảnh mô phỏng đánh dấu hai nút bằng màu khác để phân biệt (nổi: xanh lá nhạt tròn; hàng dưới: xanh lá đậm chữ nhật).
-- Chạm ô trống khi đang chọn vẫn chuyển món tới đó (hành vi cũ); chạm món khác vẫn đổi chọn.
-- Thanh nổi nằm trên món (cách 0,45 đơn vị như cũ). Nếu đỉnh thanh chạm HUD trên (y < 176 px của canvas 1080) thì lật xuống **dưới** món. Không đè lên hàng dưới (y > 850): lật lên.
-- Nút nổi 120×90 canvas, cách nhau 12, chữ + icon; ba nút rộng 384.
-- Không đụng kinh tế, save, `FurnitureService`.
-
-## 4. Chỗ đụng
+## 3. Chỗ đụng
 
 | File | Việc |
 |---|---|
-| `PlaceMode.cs` | thêm `Deselect()` công khai (đã có private); `Exit()` giữ |
-| `PlaceController.cs` | `_doneButton` (nổi) → `_mode.Deselect()`; thêm `_exitButton` (hàng dưới) → `Exit()`; lật thanh nổi khi chạm HUD/hàng dưới |
-| `RestaurantSceneBuilder.cs` (~900) | tách tham chiếu: `PlaceFloatDoneButton_PH_120x90` trong `PlaceControls_PH`, `PlaceDoneButton` ở hàng dưới như cũ |
+| `PlaceMode.cs` | thêm nháp (`DraftCell/DraftRotation/DraftValid`), `Confirm()` (Xong), `Cancel()` (Huỷ); `Tap/EndDrag/Rotate` chỉ đổi nháp; `Tap` không `Select` món khác khi đang chọn; `Exit()` xử lý nháp (hợp lệ thì lưu, sai thì huỷ) |
+| `PlaceController.cs` | nút nổi Huỷ/Xong gọi `Cancel/Confirm`, Xong `interactable = DraftValid`; nút hàng dưới → `Exit`; `SyncWorld` vẽ món ở ô nháp + bay; thanh nổi lật |
+| `RestaurantSceneBuilder.cs` | `PlaceControls_PH` thêm `PlaceCancelButton_PH_120x90`, `PlaceFloatDoneButton_PH_120x90`; hàng dưới giữ `PlaceDoneButton` |
 | `FurnitureUiRig.cs`, `PlaceControllerTests.cs` | cập nhật rig và test |
-| `docs/design/screen-flow.md` (dòng "Hàng nút Xây dựng", "Chế độ đặt nội thất"), `game-design.md` (mục Nội thất) | sửa sau khi user duyệt |
+| `docs/design/screen-flow.md`, `game-design.md` (mục Nội thất) | sửa sau khi user duyệt |
 
-## 5. Test
+## 4. Test (EditMode, trên `PlaceMode`)
 
-- Chọn món → Xong nổi: `_mode.Active` vẫn true, `HasSelection` false, layout không đổi, thanh nổi ẩn.
-- Chọn món → Xong hàng dưới: `Active` false, `HasSelection` false, HUD/người/khách trở lại, sự cố hết bị chặn.
-- Không chọn món → Xong hàng dưới: thoát.
-- Test cũ "Store keeps place mode, Done leaves it" (`PlaceControllerTests.cs:490`) đổi sang Xong hàng dưới.
-- Ảnh chụp 4 tỉ lệ (16:9, 16:10, 4:3, 20:9): thanh nổi trong khung, không đè HUD/hàng dưới.
+- Chọn món A rồi chạm món B: vẫn chọn A, nháp A ở ô chạm, `DraftValid` false, layout đã lưu **không đổi**; `Confirm()` không làm gì khi false.
+- Chạm ô trống: nháp hợp lệ; `Confirm()` lưu đúng một lần (`Saved`), bỏ chọn; chọn món khác lúc này được.
+- `Cancel()`: layout và hướng như trước khi chọn, bỏ chọn, vẫn `Active`.
+- Xoay không vừa: nháp đỏ, lưu không đổi; Cất kho lúc nháp: món vào kho, nháp mất.
+- `Exit()` với nháp hợp lệ: lưu; với nháp đỏ: giữ vị trí cũ; cả hai: `Active` false, HUD/người/khách trở lại, sự cố hết chặn.
+- Chạm chính món và chạm ngoài sàn: không đổi gì.
+- Test cũ "Store keeps place mode, Done leaves it" (`PlaceControllerTests.cs`) đổi sang Xong hàng dưới; test chạm-món-khác-thì-chọn-món-đó đổi theo luật mới.
+- Ảnh chụp 4 tỉ lệ: thanh nổi 4 nút trong khung, không đè HUD/hàng dưới; chụp trạng thái chèn (Xong xám).
 
-## 6. Hình tạm
+## 5. Hình tạm
 
 | Chỗ | Tên | Cỡ |
 |---|---|---|
 | Xong nổi | `PlaceFloatDoneButton_PH_120x90` | 120×90, `Image` vuông có sẵn |
+| Huỷ nổi | `PlaceCancelButton_PH_120x90` | 120×90 |
 | Xoay, Cất kho nổi | giữ tên cũ trong `PlaceControls_PH` | đổi cỡ về 120×90 nếu lệch |

@@ -1,6 +1,6 @@
 # Kế hoạch: Menu quán, Build gọn, sàn liền (+ nút Xong)
 
-> **Đọc khi:** nhận việc này (chỉ sau khi user duyệt ảnh mô phỏng và trả lời hai câu hỏi). **Cập nhật khi:** tick checkbox lúc xong từng bước.
+> **Đọc khi:** nhận việc này (chỉ sau khi user duyệt ảnh mô phỏng và trả lời câu hỏi về Xong và nhãn Menu). **Cập nhật khi:** tick checkbox lúc xong từng bước.
 > Spec: [specs/2026-12-05-restaurant-menu-floor-design.md](../specs/2026-12-05-restaurant-menu-floor-design.md); nút Xong: [plans/2026-12-04-build-done.md](2026-12-04-build-done.md).
 
 ## Trước khi bắt đầu
@@ -22,8 +22,8 @@
 - [ ] `RestaurantSceneBuilder`: `BuildButton` → `MenuButton`, `MenuList_PH_300x312`; `CastButton`, `UpgradeButton` sang danh sách Menu; `BuildRow_PH_660x110`; khoá chữ mới; dựng lại scene.
 - [ ] Chụp 4 tỉ lệ, kiểm danh sách không đè Alerts, mắt, Thu AFK, Banner, thanh tài nguyên.
 
-## Task 4. Nút Xong (theo plan 2026-12-04-build-done)
-- [ ] Làm Task 1–3 của [plans/2026-12-04-build-done.md](2026-12-04-build-done.md) (tách Xong nổi/Xong hàng dưới, thanh nổi lật, scene) **trên hàng Build 3 ô**; bỏ qua phần dựng hàng 4 ô cũ. Phương án A hay B theo câu trả lời của user.
+## Task 4. Nháp + Xong/Huỷ (phương án B, user chốt 2026-12-05)
+- [ ] Làm Task 1–3 của [plans/2026-12-04-build-done.md](2026-12-04-build-done.md) **sau** Task 1–3 ở trên, trên hàng Build 3 ô (Cửa hàng · Kho · Xong).
 
 ## Cuối
 - [ ] Sửa `docs/design/screen-flow.md`, `game-design.md` cho khớp; ghi lesson nếu sai; báo cáo cuối kênh liệt kê chỗ tạm mới (mục 5 của spec).
