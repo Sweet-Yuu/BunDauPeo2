@@ -13,7 +13,6 @@ namespace BunDauPeo.UI
         public static string IncomeLine(IncomeEstimate estimate) =>
             UiText.Format("restaurant.income_rate", UiText.Decimal(estimate.CoinsPerSecond, "0.0"));
 
-        public static string CounterLine(int served, int abandoned) => UiText.Format("restaurant.counter", served, abandoned);
 
         public static string AfkButton(long coins) => UiText.Format("restaurant.afk_button", Whole(coins));
 

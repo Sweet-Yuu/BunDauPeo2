@@ -222,7 +222,7 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // R1 (đợt B): thanh chất lượng một hàng 800×68 ngay dưới thanh tài nguyên, bên phải avatar; thông báo AFK ngay dưới nó; không đè thanh quán.
+        // R1 (UI đợt 2): thanh chất lượng một hàng 460×68 ngay dưới thanh Lv, bên phải avatar; thông báo AFK ngay dưới nó; không đè thanh quán.
         // N1: banner Gacha nằm ngoài sàn (ở 16:9), như ảnh mô phỏng.
         [Test]
         public void RestaurantScene_InfoBarAndBannerClearOfFloorAndColumn() =>
@@ -231,11 +231,11 @@ namespace BunDauPeo.Tests
                 var bar = InReferenceCanvas(Named(scene, "InfoBar"));
                 var message = InReferenceCanvas(Named(scene, "AfkMessage"));
                 var avatar = InReferenceCanvas(Named(scene, "Avatar_PH_140x140"));
-                var resources = InReferenceCanvas(Named(scene, "ResourceBar_PH_1120x76"));
+                var resources = InReferenceCanvas(Named(scene, "PlayerLevelBar_PH_260x76"));
                 var column = InReferenceCanvas(Named(scene, "BuildButton"));
-                Assert.AreEqual(new Vector2(800, 68), bar.size, "InfoBar is one row");
+                Assert.AreEqual(new Vector2(460, 68), bar.size, "InfoBar is one row");
                 Assert.GreaterOrEqual(bar.xMin, avatar.xMax, "InfoBar is right of the avatar");
-                Assert.LessOrEqual(bar.yMax, resources.yMin, "InfoBar sits under the resource bar");
+                Assert.LessOrEqual(bar.yMax, resources.yMin, "InfoBar sits under the level bar");
                 Assert.Less(bar.xMax, column.xMin, "InfoBar stops before the right button column");
                 Assert.AreEqual(bar.xMin, message.xMin, 1f);
                 Assert.AreEqual(bar.width, message.width, 1f);

@@ -954,9 +954,9 @@ namespace BunDauPeo.PlayModeTests
 
         // Các ô tài nguyên đang hiện (tính cả cha bị tắt), ví dụ "Stamina,Coin". Rỗng khi cả thanh tắt.
         private static string ShownSlots() =>
-            string.Join(",", ResourceSlotNames.Where(n => FindAny($"Res{n}_PH_280x76").activeInHierarchy));
+            string.Join(",", ResourceSlotNames.Where(n => FindAny($"Res{n}_PH_175x76").activeInHierarchy));
 
-        // Nút trùng tên (ResPlus_PH_56x56 có 3 cái) thì UiDriver báo Ambiguous: bấm thẳng bằng sự kiện click.
+        // Nút trùng tên (ResPlus_PH_44x44 có 3 cái) thì UiDriver báo Ambiguous: bấm thẳng bằng sự kiện click.
         private static void ClickDirect(Button button) =>
             ExecuteEvents.Execute(button.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
 
@@ -975,12 +975,12 @@ namespace BunDauPeo.PlayModeTests
             var hub = Object.FindFirstObjectByType<HubNav>();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             ServerGem(session, 5000);
-            var bar = (RectTransform)FindAny("ResourceBar_PH_1120x76").transform;
+            var bar = (RectTransform)FindAny("ResourceBar_PH_700x76").transform;
             yield return null;
             Assert.AreEqual("Stamina,Coin,Material,Gem", ShownSlots(), Where("Lobby phải hiện đủ 4 ô"));
             Assert.AreEqual(0f, bar.anchorMin.x, Where("Lobby: thanh neo trái, cạnh avatar"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("Lobby phải bật LobbyHud"));
-            Assert.AreEqual($"Gem {session.Wallet.Get(CurrencyType.Gem)}", FindAny("ResGem_PH_280x76").GetComponentInChildren<Text>().text, Where("ô Gem phải ghi số trong ví"));
+            Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Gem)}",FindAny("ResGem_PH_175x76").GetComponentInChildren<Text>().text, Where("ô Gem phải ghi số trong ví"));
 
             _step = "B2 Nhân vật → Coin";
             yield return ClickWhenReady("NavTabCharacters_PH_320x120");
@@ -1018,7 +1018,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("TenButton");
             yield return null;
             Assert.IsFalse(FindAny("NavBar_PH_1920x120").activeSelf, Where("đang lộ mà thanh dưới còn hiện"));
-            Assert.IsFalse(FindAny("ResourceBar_PH_1120x76").activeInHierarchy, Where("đang lộ mà thanh tài nguyên còn hiện"));
+            Assert.IsFalse(FindAny("ResourceBar_PH_700x76").activeInHierarchy, Where("đang lộ mà thanh tài nguyên còn hiện"));
             Assert.IsFalse(FindAny("NotifyBtn_PH_110x100").activeSelf, Where("đang lộ mà nút Thông báo còn hiện"));
             yield return null;
             // Điều kiện để ca LobbySceneTests (nút đè nút) bỏ qua nút Bỏ qua của Gacha: nó chỉ bật khi thanh dưới và nút Thông báo đang ẩn.
@@ -1059,7 +1059,7 @@ namespace BunDauPeo.PlayModeTests
                 Assert.IsTrue(toast.activeSelf, Where($"{name} phải hiện Sắp có"));
             }
 
-            var plus = bar.GetComponentsInChildren<Button>(false).Where(b => b.name == "ResPlus_PH_56x56").ToArray();
+            var plus = bar.GetComponentsInChildren<Button>(false).Where(b => b.name == "ResPlus_PH_44x44").ToArray();
             Assert.AreEqual(3, plus.Length, Where("Lobby có 3 nút + (Thể lực, Coin, Gem)"));
             foreach (var button in plus)
             {

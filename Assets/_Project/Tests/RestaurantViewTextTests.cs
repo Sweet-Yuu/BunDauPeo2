@@ -90,10 +90,6 @@ namespace BunDauPeo.Tests
             StringAssert.Contains("Coin/giây", RestaurantViewText.IncomeLine(new IncomeEstimate(1.5)));
 
         [Test]
-        public void CounterLine_ShowsServedAndAbandoned() =>
-            Assert.AreEqual("Phục vụ 12 · Bỏ về 2", RestaurantViewText.CounterLine(12, 2));
-
-        [Test]
         public void InvalidConfigLine_NotEmpty() =>
             Assert.IsNotEmpty(RestaurantViewText.InvalidConfigLine());
 

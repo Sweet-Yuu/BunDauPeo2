@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Thanh chất lượng của màn quán: nhãn thu nhập, bộ đếm, sao chất lượng và chữ "+N" bay lên từ quầy. Số dư nằm ở ResourceBarView.
+    // Thanh chất lượng của màn quán: nhãn thu nhập, sao chất lượng và chữ "+N" bay lên từ quầy. Số dư nằm ở ResourceBarView.
     public class RestaurantHud : MonoBehaviour
     {
         private const float FloatSeconds = 1f;
@@ -15,7 +15,6 @@ namespace BunDauPeo.UI
         private const float MessageSeconds = 6f;
 
         [SerializeField] private Text _incomeText;
-        [SerializeField] private Text _counterText;
         [SerializeField] private Image _warningIcon;
         [SerializeField] private Image[] _stars;
         // Nút Thu AFK ở ô thứ ba của cột phải; chỉ hiện khi có Coin AFK đang chờ.
@@ -32,8 +31,6 @@ namespace BunDauPeo.UI
         private float[] _floatAge;
         private Vector3[] _floatStart;
         private int _nextFloat;
-        private int _shownServed = -1;
-        private int _shownAbandoned = -1;
         private double _shownTotal = -1;
         private long _shownAfkCoins = -1;
         private float _messageLeft;
@@ -65,8 +62,6 @@ namespace BunDauPeo.UI
             _service.Simulation.CustomerPaid += OnCustomerPaid;
             _afkButton.onClick.AddListener(CollectAfk);
             _shownAfkCoins = -1;
-            _shownServed = -1;
-            _shownAbandoned = -1;
             _shownTotal = -1;
             _messageLeft = 0f;
             _afkMessageRoot.SetActive(false);
@@ -93,15 +88,11 @@ namespace BunDauPeo.UI
         {
             if (_service == null) return;
 
-            var simulation = _service.Simulation;
             var total = _service.Quality.Total;
             // Chất lượng đổi khi qua nửa đêm hoặc sau mỗi sự cố, không có event, nên so mỗi khung (rẻ).
-            if (simulation.Served != _shownServed || simulation.Abandoned != _shownAbandoned || total != _shownTotal)
+            if (total != _shownTotal)
             {
-                _shownServed = simulation.Served;
-                _shownAbandoned = simulation.Abandoned;
                 _shownTotal = total;
-                _counterText.text = $"{RestaurantViewText.CounterLine(_shownServed, _shownAbandoned)} · {RestaurantViewText.QualityLine(total)}";
                 RedrawStars();
             }
 
@@ -143,7 +134,7 @@ namespace BunDauPeo.UI
         private bool HasAllReferences()
         {
             var ok = _incomeText != null
-                     && _counterText != null && _warningIcon != null && _floatOrigin != null
+                     && _warningIcon != null && _floatOrigin != null
                      && _afkButton != null && _afkText != null && _afkMessageRoot != null && _afkMessageText != null
                      && _stars != null && _stars.Length > 0 && _floatTexts != null && _floatTexts.Length > 0;
             if (!ok) Debug.LogError($"{nameof(RestaurantHud)}: a serialized reference is not assigned.", this);

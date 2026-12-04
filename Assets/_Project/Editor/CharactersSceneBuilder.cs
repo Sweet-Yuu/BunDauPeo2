@@ -54,7 +54,7 @@ namespace BunDauPeo.EditorTools
             var list = FitFrame(root, "CharactersListFrame", FrameHeight);
             var title = GachaSceneBuilder.NewLabel("TitleText", list, font, "characters.title", 56, TextAnchor.MiddleLeft, Color.white);
             GachaSceneBuilder.Place(title.rectTransform, TopLeft, TopLeft, new Vector2(40, -30), new Vector2(340, 80));
-            NewLevelBar("PlayerLevelBar_PH_420x80", list, sprite, font, 570);
+            NewLevelBar("PlayerLevelBar_PH_420x80", list, sprite, font, new Vector2(570, -30), new Vector2(420, 80));
 
             // Lưới thẻ.
             var cards = new CharacterCardView[CardCount];
@@ -87,7 +87,7 @@ namespace BunDauPeo.EditorTools
                 "characters.back");
             var detailTitle = GachaSceneBuilder.NewLabel("DetailTitleText", df, font, "characters.detail_title", 52, TextAnchor.MiddleLeft, Color.white);
             GachaSceneBuilder.Place(detailTitle.rectTransform, TopLeft, TopLeft, new Vector2(340, -30), new Vector2(600, 90));
-            NewLevelBar("PlayerLevelBar_PH_420x80", df, sprite, font, 960);
+            NewLevelBar("PlayerLevelBar_PH_420x80", df, sprite, font, new Vector2(960, -30), new Vector2(420, 80));
 
             // Trái: ảnh nhân vật (hình tạm), tên, độ hiếm, sao, cấp và chỉ số hiện tại.
             var portrait = GachaSceneBuilder.NewRect("DetailPortrait_PH_640x440", df);
@@ -319,18 +319,26 @@ namespace BunDauPeo.EditorTools
         }
 
         // Thanh Lv + EXP người chơi ở trên thanh tiêu đề, tránh thanh tài nguyên bên phải: nền tối, lớp xanh kéo từ trái, "Lv n" bên trái và "exp/cần" bên phải.
-        private static void NewLevelBar(string name, RectTransform parent, Sprite sprite, Font font, float x)
+        // Kích thước khác 420 thì chữ và lề co theo tỉ lệ (HUD quán dùng 260×76).
+        internal static void NewLevelBar(string name, RectTransform parent, Sprite sprite, Font font, Vector2 position, Vector2 size)
         {
+            var k = size.x / 420f;
             var bar = GachaSceneBuilder.NewRect(name, parent);
-            GachaSceneBuilder.Place(bar, TopLeft, TopLeft, new Vector2(x, -30), new Vector2(420, 80));
+            GachaSceneBuilder.Place(bar, TopLeft, TopLeft, position, size);
             GachaSceneBuilder.AddImage(bar, sprite, Panel, raycast: false);
             var fill = GachaSceneBuilder.NewRect("Fill", bar);
             GachaSceneBuilder.Stretch(fill);
             GachaSceneBuilder.AddImage(fill, sprite, ExpFill, raycast: false);
-            var level = GachaSceneBuilder.NewText("LevelText", bar, font, "", 40, TextAnchor.MiddleLeft, Color.white);
-            GachaSceneBuilder.Place(level.rectTransform, TopLeft, TopLeft, new Vector2(20, 0), new Vector2(200, 80));
-            var exp = GachaSceneBuilder.NewText("ExpText", bar, font, "", 32, TextAnchor.MiddleRight, Color.white);
-            GachaSceneBuilder.Place(exp.rectTransform, TopRight, TopRight, new Vector2(-20, 0), new Vector2(240, 80));
+            var level = GachaSceneBuilder.NewText("LevelText", bar, font, "", Mathf.RoundToInt(40 * k), TextAnchor.MiddleLeft, Color.white);
+            GachaSceneBuilder.Place(level.rectTransform, TopLeft, TopLeft, new Vector2(20 * k, 0), new Vector2(200 * k, size.y));
+            var exp = GachaSceneBuilder.NewText("ExpText", bar, font, "", Mathf.RoundToInt(32 * k), TextAnchor.MiddleRight, Color.white);
+            GachaSceneBuilder.Place(exp.rectTransform, TopRight, TopRight, new Vector2(-20 * k, 0), new Vector2(240 * k, size.y));
+            foreach (var text in new[] { level, exp })
+            {
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 12;
+                text.resizeTextMaxSize = text.fontSize;
+            }
 
             var view = bar.gameObject.AddComponent<PlayerLevelBarView>();
             var so = new SerializedObject(view);

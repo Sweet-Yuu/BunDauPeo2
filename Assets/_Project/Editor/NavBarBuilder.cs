@@ -40,7 +40,7 @@ namespace BunDauPeo.EditorTools
         private static readonly Color ResourceBarColor = new(1f, 1f, 1f, 0.92f);
         private static readonly Color ResourceTextColor = new(0.20f, 0.22f, 0.30f);
         private static readonly Color ResourceSubTextColor = new(0.36f, 0.38f, 0.46f);
-        private const float ResourceSlotWidth = 280f;
+        private const float ResourceSlotWidth = 175f;
 
         // Khớp tên ResetConfirm_PH_800x420; test đọc lại hằng này.
         internal static readonly Vector2 ResetConfirmSize = new(800, 420);
@@ -106,18 +106,21 @@ namespace BunDauPeo.EditorTools
             gachaSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // Thanh tài nguyên chung (spec UI hub B 5.3, lớp 3b): 4 ô 280×76 liền nhau, bố cục Lobby (neo trái cạnh avatar); ResourceBarView đổi bố cục
+        // Thanh tài nguyên chung (UI đợt 2): 4 ô 175×76 liền nhau (icon tạm + số + nút +), bố cục Lobby (neo trái, sau thanh Lv); ResourceBarView đổi bố cục
         // và bật/tắt ô lúc chạy. Dựng sau ba panel, trước Menu. View nằm ngoài thanh để còn chạy khi thanh tắt; HubNav nối ở WireLobby.
         public static ResourceBarView BuildResourceBar(RectTransform canvas, Font font, Sprite sprite, Sprite knob)
         {
             var viewRect = NewRect("ResourceBarView", canvas);
             var view = viewRect.gameObject.AddComponent<ResourceBarView>();
 
-            var bar = NewRect("ResourceBar_PH_1120x76", canvas);
-            Place(bar, TopLeft, TopLeft, new Vector2(180, -20), new Vector2(4 * ResourceSlotWidth, 76));
+            var bar = NewRect("ResourceBar_PH_700x76", canvas);
+            Place(bar, TopLeft, TopLeft, new Vector2(460, -20), new Vector2(4 * ResourceSlotWidth, 76));
             AddImage(bar, sprite, ResourceBarColor, raycast: false);
 
-            var slotNames = new[] { "ResStamina_PH_280x76", "ResCoin_PH_280x76", "ResMaterial_PH_280x76", "ResGem_PH_280x76" };
+            var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" };
+            // Icon tạm (hình có sẵn: tròn/vuông), thay qua Inspector: Thể lực tròn xanh lá, Coin tròn vàng, Vật liệu vuông nâu, Gem vuông xoay xanh dương.
+            var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Material_PH_36x36", "ResIcon_Gem_PH_36x36" };
+            var iconColors = new[] { new Color(0.35f, 0.75f, 0.35f), new Color(0.95f, 0.78f, 0.15f), new Color(0.55f, 0.37f, 0.20f), new Color(0.25f, 0.55f, 0.95f) };
             var slots = new GameObject[slotNames.Length];
             var texts = new Text[slotNames.Length];
             var plus = new System.Collections.Generic.List<Button>();
@@ -128,30 +131,39 @@ namespace BunDauPeo.EditorTools
                 Place(slot, TopLeft, TopLeft, new Vector2(i * ResourceSlotWidth, 0), new Vector2(ResourceSlotWidth, 76));
                 slots[i] = slot.gameObject;
                 var hasPlus = i != 2;
+                // Thể lực: icon + số ở dòng trên, "+1 sau m:ss" nhỏ ở dòng dưới (chỉ rộng tới trước nút +).
+                var icon = NewRect(iconNames[i], slot);
+                Place(icon, TopLeft, TopLeft, new Vector2(10, i == 0 ? -6 : -20), new Vector2(36, 36));
+                AddImage(icon, i < 2 ? knob : sprite, iconColors[i], raycast: false).type = Image.Type.Simple;
+                if (i == 3) icon.localRotation = Quaternion.Euler(0, 0, 45);
                 var value = NewText("ValueText", slot, font, "", 32, TextAnchor.MiddleLeft, ResourceTextColor);
+                var valueWidth = hasPlus ? 69f : 115f;
                 if (i == 0)
                 {
-                    // Thể lực: số ở dòng trên, "+1 sau m:ss" nhỏ ở dòng dưới.
-                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(24, -4), new Vector2(190, 42));
+                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, -4), new Vector2(valueWidth, 42));
                     next = NewText("NextText", slot, font, "", 22, TextAnchor.MiddleLeft, ResourceSubTextColor);
-                    Place(next.rectTransform, TopLeft, TopLeft, new Vector2(24, -44), new Vector2(190, 28));
+                    Place(next.rectTransform, TopLeft, TopLeft, new Vector2(10, -46), new Vector2(110, 26));
+                    next.resizeTextForBestFit = true;
+                    next.resizeTextMinSize = 12;
+                    next.resizeTextMaxSize = 22;
+                    next.horizontalOverflow = HorizontalWrapMode.Wrap;
                 }
                 else
                 {
-                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(24, 0), new Vector2(hasPlus ? 190 : 244, 76));
+                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, 0), new Vector2(valueWidth, 76));
                 }
 
                 value.resizeTextForBestFit = true;
-                value.resizeTextMinSize = 18;
+                value.resizeTextMinSize = 14;
                 value.resizeTextMaxSize = 32;
                 value.horizontalOverflow = HorizontalWrapMode.Wrap;
                 texts[i] = value;
 
                 if (!hasPlus) continue;
-                var button = NewButton("ResPlus_PH_56x56", slot, knob, font, "+", ButtonColor, new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(56, 56));
+                var button = NewButton("ResPlus_PH_44x44", slot, knob, font, "+", ButtonColor, new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(44, 44));
                 ((Image)button.targetGraphic).type = Image.Type.Simple;
                 var label = button.GetComponentInChildren<Text>();
-                label.fontSize = 44;
+                label.fontSize = 36;
                 label.fontStyle = FontStyle.Bold;
                 plus.Add(button);
             }

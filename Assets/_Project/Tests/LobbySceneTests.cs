@@ -20,7 +20,7 @@ namespace BunDauPeo.Tests
         internal const string StageMapPanel = "StageMapPanel_PH_1920x1080";
         internal const string GachaPanel = "GachaPanel_PH_1920x1080";
         internal const string MenuPanel = "MenuPanel_PH_1920x1080";
-        internal const string ResourceBar = "ResourceBar_PH_1120x76";
+        internal const string ResourceBar = "ResourceBar_PH_700x76";
 
         private static readonly string[] TabNames =
         {
@@ -416,9 +416,44 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // Spec 1e: nút mắt góc dưới-trái, trong màn, trên thanh dưới, không chồng nút nào của HUD; nằm ngoài các root bị ẩn; dấu "!" ở WorldDrag nên vẫn bấm được.
+        // UI đợt 2 Việc 1: vùng game thực của điện thoại user (~2,43:1) và ~2,22:1 (thanh trạng thái ăn chiều cao) cũng phải gọn.
+        private static readonly (string Name, float Aspect)[] HudAspects =
+            FourAspects.Concat(new[] { ("2.43:1", 2.43f), ("2.22:1", 2.22f) }).ToArray();
+
+        // UI đợt 2 Việc 1b: Avatar, Lv, Tài nguyên, Thanh chất lượng, Mắt, Alerts, Xây dựng, Thu AFK đôi một không chồng; mắt trong vùng an toàn,
+        // ngay trái Alerts cùng hàng; hở ≥ 20 px giữa ô tài nguyên cuối và mắt ở 4:3; không còn CounterText.
         [Test]
-        public void HudToggle_BottomLeft_NoOverlap_OutsideHiddenRoots_At4Aspects() =>
+        public void Hud_Groups_NeverOverlap_EyeTopRightBesideAlerts_At6Aspects() =>
+            WithLobby(scene =>
+            {
+                var names = new[] { "Avatar_PH_140x140", "PlayerLevelBar_PH_260x76", ResourceBar, "InfoBar", "HudToggleButton_PH_90x90", NotifyButton, "BuildButton", "AfkButton" };
+                foreach (var (aspectName, aspect) in HudAspects)
+                {
+                    var height = HudScale.ReferenceHeight(aspect);
+                    var screen = new Rect(0, 0, height * aspect, height);
+                    var rects = names.Select(n => RectAtAspect(Named(scene, n), aspect)).ToArray();
+                    for (var i = 0; i < rects.Length; i++)
+                    {
+                        Assert.IsTrue(screen.Contains(rects[i].min) && screen.Contains(rects[i].max - Vector2.one), $"{aspectName}: {names[i]} {rects[i]} leaves the screen {screen}");
+                        for (var j = i + 1; j < rects.Length; j++)
+                            Assert.IsFalse(rects[i].Overlaps(rects[j]), $"{aspectName}: {names[i]} {rects[i]} overlaps {names[j]} {rects[j]}");
+                    }
+
+                    var eye = rects[4];
+                    var alerts = rects[5];
+                    Assert.LessOrEqual(eye.xMax, alerts.xMin, $"{aspectName}: the eye is left of Alerts");
+                    Assert.AreEqual(alerts.yMax, eye.yMax, 0.5f, $"{aspectName}: the eye shares Alerts' top edge");
+                    Assert.Greater(eye.center.x, screen.width / 2f, $"{aspectName}: the eye is on the right");
+                    var lastSlot = RectAtAspect(Named(scene, "ResGem_PH_175x76"), aspect);
+                    Assert.GreaterOrEqual(eye.xMin - lastSlot.xMax, 20f, $"{aspectName}: gap between the last resource slot and the eye");
+                }
+
+                Assert.IsFalse(RestaurantSceneTests.All<RectTransform>(scene).Any(r => r.name == "CounterText"), "CounterText is gone");
+            });
+
+        // Spec 1e: nút mắt trên-phải cạnh Alerts, trong màn, trên thanh dưới, không chồng nút nào của HUD; nằm ngoài các root bị ẩn; dấu "!" ở WorldDrag nên vẫn bấm được.
+        [Test]
+        public void HudToggle_TopRight_NoOverlap_OutsideHiddenRoots_At4Aspects() =>
             WithLobby(scene =>
             {
                 const string toggleName = "HudToggleButton_PH_90x90";
@@ -439,7 +474,7 @@ namespace BunDauPeo.Tests
                     var rect = RectAtAspect(toggle, aspect);
                     Assert.IsTrue(screen.Contains(rect.min) && screen.Contains(rect.max - Vector2.one), $"{aspectName}: eye {rect} leaves the screen");
                     Assert.GreaterOrEqual(rect.yMin, HubNav.BarHeight, $"{aspectName}: eye {rect} reaches the bar strip");
-                    Assert.Less(rect.center.x, screen.width / 2f, $"{aspectName}: eye is on the left");
+                    Assert.Greater(rect.center.x, screen.width / 2f, $"{aspectName}: eye is on the right");
                     foreach (var other in others)
                         Assert.IsFalse(rect.Overlaps(RectAtAspect(other, aspect)), $"{aspectName}: eye {rect} overlaps {other.name}");
                 }
@@ -487,7 +522,7 @@ namespace BunDauPeo.Tests
 
                 foreach (var (name, x, y, w, h) in new[]
                          {
-                             ("Avatar_PH_140x140", 20f, 20f, 140f, 140f), ("InfoBar", 180f, 108f, 800f, 68f), ("BannerGacha_PH_360x200", 20f, 340f, 360f, 200f),
+                             ("Avatar_PH_140x140", 20f, 20f, 140f, 140f), ("InfoBar", 180f, 108f, 460f, 68f), ("BannerGacha_PH_360x200", 20f, 340f, 360f, 200f),
                          })
                 {
                     Assert.IsTrue(Named(scene, name).IsChildOf(hud), name + " belongs to LobbyHud");
@@ -499,7 +534,7 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(Named(scene, "AfkMessage").IsChildOf(hud));
                 Assert.AreEqual(180f, message.x, 0.01f);
                 Assert.AreEqual(186f, message.y, 0.01f);
-                Assert.AreEqual(800f, message.width, 0.01f);
+                Assert.AreEqual(460f, message.width, 0.01f);
 
                 // Hình mới có tên theo luật _PH_ (review cuối đợt B): mặt avatar 100×100.
                 Assert.IsNotNull(Named(scene, "Avatar_PH_140x140").Find("AvatarFace_PH_100x100"), "avatar face is named AvatarFace_PH_100x100");
@@ -619,13 +654,13 @@ namespace BunDauPeo.Tests
                 var skip = new SerializedObject(RestaurantSceneTests.All<GachaView>(scene).Single()).FindProperty("_skipButton").objectReferenceValue;
                 var buttons = RestaurantSceneTests.All<Button>(scene)
                     .Where(b => b.transform != notify && b.GetComponentsInParent<Canvas>(true).All(c => !c.overrideSorting)
-                                && b != skip).ToArray();
+                                && b != skip && b.name != "HudToggleButton_PH_90x90").ToArray(); // mắt nằm dưới các panel kín màn nên không lộ ở tab khác
                 Assert.Greater(buttons.Length, 10, "the scene has buttons to check against");
                 foreach (var (aspectName, aspect) in Aspects)
                 {
                     var width = 1080f * aspect;
                     var spot = RectAtWidth(notify, width);
-                    var resources = new Rect(width - ResourceBarView.RightMargin - 280f, 1080f - 20f - 76f, 280f, 76f);
+                    var resources = new Rect(width - ResourceBarView.RightMargin - 175f, 1080f - 20f - 76f, 175f, 76f);
                     Assert.IsFalse(spot.Overlaps(resources), $"{aspectName}: the moved resource bar runs under the notification button");
                     foreach (var button in buttons)
                     {
@@ -750,7 +785,7 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(lobbyAvatar.GetComponentsInChildren<Transform>(true).SingleOrDefault(t => t.name == "AvatarInitial"));
         }
 
-        // Spec 5.3: một ResourceBar 1120×76 với 4 ô 280 theo thứ tự Thể lực, Coin, Material, Gem; Material không có nút +.
+        // UI đợt 2: một ResourceBar 700×76 với 4 ô 175 theo thứ tự Thể lực, Coin, Material, Gem; mỗi ô có icon tạm 36×36; Material không có nút +.
         [Test]
         public void ResourceBar_SlotsWired() =>
             WithLobby(scene =>
@@ -758,16 +793,20 @@ namespace BunDauPeo.Tests
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
                 var bar = Named(scene, ResourceBar);
                 Assert.AreSame(canvas, bar.parent);
-                AssertRect(180, 20, 1120, 76, FromTop(scene, ResourceBar), ResourceBar);
+                AssertRect(460, 20, 700, 76, FromTop(scene, ResourceBar), ResourceBar);
 
-                var slotNames = new[] { "ResStamina_PH_280x76", "ResCoin_PH_280x76", "ResMaterial_PH_280x76", "ResGem_PH_280x76" };
+                var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" };
+                var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Material_PH_36x36", "ResIcon_Gem_PH_36x36" };
                 for (var i = 0; i < slotNames.Length; i++)
                 {
                     var slot = bar.Find(slotNames[i]) as RectTransform;
                     Assert.IsNotNull(slot, slotNames[i]);
                     Assert.AreEqual(i, slot.GetSiblingIndex(), slotNames[i] + " order");
-                    Assert.AreEqual(280f, RestaurantSceneTests.InReferenceCanvas(slot).width, 0.01f, slotNames[i]);
-                    Assert.AreEqual(i != 2, slot.Find("ResPlus_PH_56x56") != null, slotNames[i] + " plus button (Material has none)");
+                    Assert.AreEqual(175f, RestaurantSceneTests.InReferenceCanvas(slot).width, 0.01f, slotNames[i]);
+                    Assert.AreEqual(i != 2, slot.Find("ResPlus_PH_44x44") != null, slotNames[i] + " plus button (Material has none)");
+                    var icon = slot.Find(iconNames[i]) as RectTransform;
+                    Assert.IsNotNull(icon, iconNames[i]);
+                    Assert.AreEqual(new Vector2(36, 36), icon.sizeDelta, iconNames[i]);
                 }
 
                 var view = RestaurantSceneTests.All<ResourceBarView>(scene).Single();
@@ -792,7 +831,8 @@ namespace BunDauPeo.Tests
                 foreach (var (index, slotIndex) in new[] { (0, 0), (1, 1), (2, 3) })
                 {
                     var button = (Button)plus.GetArrayElementAtIndex(index).objectReferenceValue;
-                    Assert.AreEqual("ResPlus_PH_56x56", button.name);
+                    Assert.AreEqual("ResPlus_PH_44x44", button.name);
+                    Assert.AreEqual(new Vector2(44, 44), ((RectTransform)button.transform).sizeDelta);
                     Assert.AreSame(bar.Find(slotNames[slotIndex]), button.transform.parent, $"_plusButtons[{index}] sits in {slotNames[slotIndex]}");
                 }
             });

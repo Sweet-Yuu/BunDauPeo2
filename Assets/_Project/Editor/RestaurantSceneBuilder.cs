@@ -479,11 +479,13 @@ namespace BunDauPeo.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // Thanh chất lượng một hàng (spec UI hub B 5.4), neo trên-trái trong LobbyHud: sao, cảnh báo + nhãn thu nhập, bộ đếm. `lobbyHud` giữ HUD cố định; chữ bay nằm trong `world` để bay đúng chỗ khi quán đã kéo.
+        // Thanh chất lượng một hàng 460×68 dưới thanh Lv, neo trên-trái trong LobbyHud: sao, cảnh báo + nhãn thu nhập (số Phục vụ/Bỏ về/Chất lượng chỉ còn ở QualityPopup). `lobbyHud` giữ HUD cố định; chữ bay nằm trong `world` để bay đúng chỗ khi quán đã kéo.
         private static RestaurantHud BuildHud(RectTransform world, RectTransform lobbyHud, Font font, Sprite sprite, Sprite knob, RectTransform counter, out Button statsButton)
         {
+            // Thanh Lv người chơi cạnh avatar, trong LobbyHud nên ẩn cùng HUD (UI đợt 2 Việc 1).
+            CharactersSceneBuilder.NewLevelBar("PlayerLevelBar_PH_260x76", lobbyHud, sprite, font, new Vector2(180, -20), new Vector2(260, 76));
             var bar = NewRect("InfoBar", lobbyHud);
-            Place(bar, TopLeft, TopLeft, new Vector2(180, -108), new Vector2(800, 68));
+            Place(bar, TopLeft, TopLeft, new Vector2(180, -108), new Vector2(460, 68));
             // Cả thanh là nút mở QualityPopup (spec 5.4: bấm thẻ sao); con của nó đều tắt raycast nên bấm đâu cũng trúng thanh.
             var barImage = AddImage(bar, sprite, BarColor, raycast: true);
             statsButton = bar.gameObject.AddComponent<Button>();
@@ -505,20 +507,16 @@ namespace BunDauPeo.EditorTools
                 stars[i] = fill;
             }
 
-            // Bộ đếm dài ("Phục vụ 12 · Bỏ về 2 · Chất lượng 37/100"): ô 290×48 cho chữ co lại và xuống hai dòng.
-            var counterText = NewText("CounterText", bar, font, "", 26, TextAnchor.MiddleRight, DarkText);
-            Place(counterText.rectTransform, TopRight, TopRight, new Vector2(-14, -10), new Vector2(290, 48));
-            FitText(counterText, 14, 26);
             var warning = NewRect("WarningIcon", bar);
             Place(warning, TopLeft, TopLeft, new Vector2(212, -19), new Vector2(30, 30));
             var warningImage = AddImage(warning, null, new Color(0.95f, 0.40f, 0.30f), raycast: false);
             var income = NewText("IncomeText", bar, font, "", 30, TextAnchor.MiddleLeft, DarkText);
-            Place(income.rectTransform, TopLeft, TopLeft, new Vector2(250, -10), new Vector2(240, 48));
+            Place(income.rectTransform, TopLeft, TopLeft, new Vector2(250, -10), new Vector2(200, 48));
             FitText(income, 16, 30);
 
             // Thanh báo lỗi lưu khi thu AFK, ngay dưới thanh chất lượng; RestaurantHud bật 6 giây rồi tắt.
             var messageRoot = NewRect("AfkMessage", lobbyHud);
-            Place(messageRoot, TopLeft, TopLeft, new Vector2(180, -186), new Vector2(800, 56));
+            Place(messageRoot, TopLeft, TopLeft, new Vector2(180, -186), new Vector2(460, 56));
             AddImage(messageRoot, sprite, BarColor, raycast: false);
             var messageText = NewText("AfkMessageText", messageRoot, font, "", 30, TextAnchor.MiddleCenter, IncidentHintText);
             Stretch(messageText.rectTransform);
@@ -536,7 +534,6 @@ namespace BunDauPeo.EditorTools
             var hud = hudObject.gameObject.AddComponent<RestaurantHud>();
             var so = new SerializedObject(hud);
             so.FindProperty("_incomeText").objectReferenceValue = income;
-            so.FindProperty("_counterText").objectReferenceValue = counterText;
             so.FindProperty("_warningIcon").objectReferenceValue = warningImage;
             so.FindProperty("_afkMessageRoot").objectReferenceValue = messageRoot.gameObject;
             so.FindProperty("_afkMessageText").objectReferenceValue = messageText;
@@ -941,11 +938,11 @@ namespace BunDauPeo.EditorTools
             return controller;
         }
 
-        // Nút Ẩn/Hiện HUD (spec 1e): góc dưới-trái, trên thanh dưới, cách mép ColumnGap. Nằm ngoài LobbyHud và các root bị ẩn; PlaceController bật/tắt cả HUD bằng cơ chế _hud của Xây dựng.
+        // Nút Ẩn/Hiện HUD (spec 1e, UI đợt 2): trên-phải, ngay trái Alerts cách ColumnGap. Nằm ngoài LobbyHud và các root bị ẩn; PlaceController bật/tắt cả HUD bằng cơ chế _hud của Xây dựng.
         private static void BuildHudToggle(RectTransform canvas, PlaceController place, Sprite knob)
         {
             var rect = NewRect("HudToggleButton_PH_90x90", canvas);
-            Place(rect, new Vector2(0, 0), new Vector2(0, 0), new Vector2(ColumnGap, HubNav.BarHeight + ColumnGap), new Vector2(90, 90));
+            Place(rect, TopRightAnchor, TopRightAnchor, new Vector2(-(ColumnEdge + AlertsSize.x + ColumnGap), -ColumnEdge), new Vector2(90, 90));
             var image = AddImage(rect, knob, new Color(0.18f, 0.20f, 0.27f, 0.85f), raycast: true);
             image.type = Image.Type.Simple;
             var button = rect.gameObject.AddComponent<Button>();
@@ -965,7 +962,7 @@ namespace BunDauPeo.EditorTools
         // Lúc xây dựng cả HUD mờ đi: mỗi gốc HUD có một CanvasGroup (không bật/tắt object nên view bên trong vẫn chạy).
         private static void WireBuildHud(RectTransform canvas, RectTransform lobbyHud, PlaceController place)
         {
-            var roots = new[] { lobbyHud, canvas.Find("ResourceBar_PH_1120x76"), canvas.Find("NavBar_PH_1920x120"), canvas.Find("NotifyBtn_PH_110x100") };
+            var roots = new[] { lobbyHud, canvas.Find("ResourceBar_PH_700x76"), canvas.Find("NavBar_PH_1920x120"), canvas.Find("NotifyBtn_PH_110x100") };
             var groups = new List<Object>();
             foreach (var root in roots)
             {

@@ -5,7 +5,6 @@ namespace BunDauPeo.UI
         private static readonly (string Key, string Vi, string En)[] Restaurant =
         {
             ("restaurant.income_rate", "≈ {0} Coin/giây", "≈ {0} Coin/s"),
-            ("restaurant.counter", "Phục vụ {0} · Bỏ về {1}", "Served {0} · Left {1}"),
             ("restaurant.afk_button", "Thu AFK\n({0} Coin)", "Collect AFK\n({0} Coin)"),
             ("restaurant.quality_line", "Chất lượng {0}/100", "Quality {0}/100"),
             ("restaurant.incident_auto", "Nhân vật đang xử lý", "Characters are on it"),
