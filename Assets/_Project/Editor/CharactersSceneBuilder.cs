@@ -14,6 +14,8 @@ namespace BunDauPeo.EditorTools
         private const int Columns = 4;
         // Nội dung dựng tới y = 900 (dòng Tốc độ ở chi tiết), nên khung cao 900 là vừa; màn dài (cao tham chiếu 900) trừ thanh dưới còn 780 thì co 0,87.
         private const float FrameHeight = 900;
+        // Nội dung info nhân vật chạy từ x 40 tới 1540: khung rộng 1580 để lề trái = lề phải (căn giữa ngang).
+        internal const float DetailFrameWidth = 1580;
 
         private static readonly Color Background = new(0.10f, 0.11f, 0.15f);
         private static readonly Color Panel = new(0.18f, 0.20f, 0.27f);
@@ -29,18 +31,21 @@ namespace BunDauPeo.EditorTools
         private static readonly Vector2 BottomCenter = new(0.5f, 0);
 
         // Khung nội dung 1920 × height nằm trên thanh dưới; FitWidthScale co theo cả bề ngang lẫn chiều cao và canh giữa nên nội dung không dồn trái, không chui xuống thanh.
-        internal static RectTransform FitFrame(RectTransform parent, string name, float height)
+        // frameWidth/centerVertically: khung hẹp hơn 1920 hoặc canh giữa dọc trong vùng trên thanh dưới (Info nhân vật, trang Total).
+        internal static RectTransform FitFrame(RectTransform parent, string name, float height, float frameWidth = HudScale.DesignWidth, bool centerVertically = false, bool reserveBar = true)
         {
             var outer = GachaSceneBuilder.NewRect(name + "Outer", parent);
             GachaSceneBuilder.Stretch(outer);
-            outer.offsetMin = new Vector2(0, HubNav.BarHeight);
+            outer.offsetMin = new Vector2(0, reserveBar ? HubNav.BarHeight : 0f); // trang Total ẩn thanh dưới nên không chừa chỗ
             var frame = GachaSceneBuilder.NewRect(name, outer);
             frame.anchorMin = frame.anchorMax = frame.pivot = TopLeft;
             frame.anchoredPosition = Vector2.zero;
-            frame.sizeDelta = new Vector2(HudScale.DesignWidth, height);
+            frame.sizeDelta = new Vector2(frameWidth, height);
             var fit = outer.gameObject.AddComponent<FitWidthScale>();
             fit.Content = frame;
             fit.DesignHeight = height;
+            fit.FrameWidth = frameWidth;
+            fit.CenterVertically = centerVertically;
             return frame;
         }
 
@@ -82,7 +87,7 @@ namespace BunDauPeo.EditorTools
             GachaSceneBuilder.Stretch(detail);
             GachaSceneBuilder.AddImage(detail, sprite, Background, raycast: true);
 
-            var df = FitFrame(detail, "CharactersDetailFrame", FrameHeight);
+            var df = FitFrame(detail, "CharactersDetailFrame", FrameHeight, DetailFrameWidth, centerVertically: true);
             var back = Labeled(GachaSceneBuilder.NewButton("CharBackBtn_PH_260x90", df, sprite, font, "", TabColor, TopLeft, new Vector2(40, -30), new Vector2(260, 90)),
                 "characters.back");
             var detailTitle = GachaSceneBuilder.NewLabel("DetailTitleText", df, font, "characters.detail_title", 52, TextAnchor.MiddleLeft, Color.white);
@@ -115,23 +120,23 @@ namespace BunDauPeo.EditorTools
             var starTabDot = NewUpgradeDot(starTab.transform);
 
             var levelGroup = GachaSceneBuilder.NewRect("LevelGroup", df);
-            GachaSceneBuilder.Place(levelGroup, TopLeft, TopLeft, new Vector2(760, -270), new Vector2(1120, 560));
-            var levelChange = Line("LevelChangeText", levelGroup, font, 44, TextAnchor.MiddleLeft, Color.white, 0, 0, 1120, 70);
-            var levelPreview = Line("LevelPreviewText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -80, 1120, 70);
-            var levelCap = Line("LevelCapText", levelGroup, font, 36, TextAnchor.MiddleLeft, Gold, 0, -170, 1120, 60);
-            var potion = Line("PotionText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -250, 1120, 60);
-            var coin = Line("CoinText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -320, 1120, 60);
+            GachaSceneBuilder.Place(levelGroup, TopLeft, TopLeft, new Vector2(760, -270), new Vector2(780, 560));
+            var levelChange = Line("LevelChangeText", levelGroup, font, 44, TextAnchor.MiddleLeft, Color.white, 0, 0, 780, 70);
+            var levelPreview = Line("LevelPreviewText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -80, 780, 70);
+            var levelCap = Line("LevelCapText", levelGroup, font, 36, TextAnchor.MiddleLeft, Gold, 0, -170, 780, 60);
+            var potion = Line("PotionText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -250, 780, 60);
+            var coin = Line("CoinText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -320, 780, 60);
             var levelUp = GachaSceneBuilder.NewButton("LevelUpBtn_PH_760x110", levelGroup, sprite, font, "", ButtonColor, TopLeft, new Vector2(0, -420), new Vector2(760, 110));
             var levelUpLabel = levelUp.GetComponentInChildren<Text>();
 
             var starGroup = GachaSceneBuilder.NewRect("StarGroup", df);
-            GachaSceneBuilder.Place(starGroup, TopLeft, TopLeft, new Vector2(760, -270), new Vector2(1120, 560));
-            var starPreview = Line("StarPreviewText", starGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, 0, 1120, 70);
-            var fragments = Line("FragmentsText", starGroup, font, 40, TextAnchor.MiddleLeft, Gold, 0, -90, 1120, 60);
+            GachaSceneBuilder.Place(starGroup, TopLeft, TopLeft, new Vector2(760, -270), new Vector2(780, 560));
+            var starPreview = Line("StarPreviewText", starGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, 0, 780, 70);
+            var fragments = Line("FragmentsText", starGroup, font, 40, TextAnchor.MiddleLeft, Gold, 0, -90, 780, 60);
             var starUp = GachaSceneBuilder.NewButton("StarUpButton", starGroup, sprite, font, "", ButtonColor, TopLeft, new Vector2(0, -190), new Vector2(760, 110));
             var starUpLabel = starUp.GetComponentInChildren<Text>();
 
-            var status = Line("StarUpStatus", df, font, 36, TextAnchor.MiddleLeft, Gold, 760, -790, 1120, 80);
+            var status = Line("StarUpStatus", df, font, 36, TextAnchor.MiddleLeft, Gold, 760, -790, 780, 80);
 
             var viewObject = GachaSceneBuilder.NewRect("CharactersView", root);
             var view = viewObject.gameObject.AddComponent<CharactersView>();

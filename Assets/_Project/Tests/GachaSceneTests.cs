@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using BunDauPeo.Boot;
 using BunDauPeo.EditorTools;
@@ -187,26 +188,31 @@ namespace BunDauPeo.Tests
 
         private static bool Overlap(Rect a, Rect b) => a.xMin < b.xMax - 1 && b.xMin < a.xMax - 1 && a.yMin < b.yMax - 1 && b.yMin < a.yMax - 1;
 
-        // G2, G3: tên và sao ở góc dưới phải của panel mở thẻ, trang tổng gọn trong khung.
+        // G2, G3: thẻ nhân vật mở ra căn giữa (ảnh trên, tên và sao dưới, cùng tâm panel), trang tổng gọn trong khung.
         [Test]
-        public void GachaScene_RevealNameBottomRight_TotalInsidePanel() =>
+        public void GachaScene_RevealCentered_TotalInsidePanel() =>
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var panel = Box(scene, "RevealPanel");
-                Assert.AreEqual(new Vector2(1800, 1000), panel.size);
+                Assert.AreEqual(GachaSceneBuilder.RevealPanelSize, panel.size);
                 var portrait = RestaurantSceneTests.InReferenceCanvas((RectTransform)All<RectTransform>(scene).Single(r => r.name == "RevealPanel").Find("Portrait"));
-                Assert.AreEqual(new Vector2(760, 760), portrait.size);
-                Assert.Less(portrait.center.x, panel.center.x, "Portrait is in the left half");
+                Assert.AreEqual(new Vector2(660, 660), portrait.size);
+                Assert.AreEqual(panel.center.x, portrait.center.x, 1f, "Portrait is centered horizontally");
                 Assert.IsTrue(panel.Contains(portrait.min) && panel.Contains(portrait.max - Vector2.one));
+                var parts = new List<Rect> { portrait };
                 foreach (var name in new[] { "NameText", "StarsText" })
                 {
                     var rect = All<RectTransform>(scene).Where(r => r.name == name && r.GetComponentInParent<GachaRevealView>(true) != null)
                         .Select(RestaurantSceneTests.InReferenceCanvas).Single();
                     Assert.IsTrue(panel.Contains(rect.min) && panel.Contains(rect.max - Vector2.one), name + " leaves RevealPanel");
-                    Assert.Greater(rect.xMin, panel.center.x, name + " is in the right half");
-                    Assert.Less(rect.yMax, panel.y + panel.height / 4f, name + " is in the bottom quarter");
-                    Assert.IsFalse(Overlap(rect, portrait), name + " overlaps Portrait");
+                    Assert.AreEqual(panel.center.x, rect.center.x, 1f, name + " is centered horizontally");
+                    Assert.Less(rect.yMax, portrait.yMin + 1f, name + " is below Portrait");
+                    parts.Add(rect);
                 }
+
+                var top = parts.Max(r => r.yMax);
+                var bottom = parts.Min(r => r.yMin);
+                Assert.AreEqual(panel.center.y, (top + bottom) / 2f, 40f, "Reveal card group is centered vertically in the panel");
 
                 var total = Box(scene, "TotalPanel");
                 Assert.AreEqual(new Vector2(1500, 740), total.size);
@@ -224,7 +230,7 @@ namespace BunDauPeo.Tests
                 {
                     Assert.IsFalse(Overlap(button, total), "Total buttons must sit below TotalPanel");
                     Assert.Less(button.yMax, total.yMin + 1f);
-                    Assert.GreaterOrEqual(button.yMin, HubNav.BarHeight + GachaSceneBuilder.TotalButtonMargin - 1f, "buttons sit TotalButtonMargin above the bar");
+                    Assert.GreaterOrEqual(button.yMin, GachaSceneBuilder.TotalButtonMargin - 1f, "buttons sit TotalButtonMargin above the frame bottom (the bar is hidden during a pull)");
                     Assert.LessOrEqual(button.yMax, warning.yMin + 1f, "warning line sits above the button row");
                     Assert.GreaterOrEqual(button.xMin, 0f);
                     Assert.LessOrEqual(button.xMax, 1920f);
@@ -239,7 +245,7 @@ namespace BunDauPeo.Tests
 
         // Gacha Total hết tràn: ở 4 tỉ lệ (kể cả màn dài đã hạ chiều cao tham chiếu) khung kết quả, cảnh báo và hai nút nằm trọn trên thanh dưới.
         [Test]
-        public void GachaTotal_FitsAboveBar_AtFourAspects() =>
+        public void GachaTotal_FitsScreen_AtFourAspects() =>
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var frame = All<RectTransform>(scene).Single(r => r.name == "TotalFrame");
@@ -256,7 +262,7 @@ namespace BunDauPeo.Tests
                     Assert.LessOrEqual(cancelBox.xMax, pullBox.xMin, $"{aspectName}: Cancel must sit left of Pull again, no overlap");
                     var height = HudScale.ReferenceHeight(aspect);
                     var width = height * aspect;
-                    var available = height - HubNav.BarHeight;
+                    var available = height; // thanh dưới ẩn lúc quay: khung Total dùng cả chiều cao
                     var scale = FitWidthScale.ScaleFor(width, available, fit.DesignHeight);
                     var offset = FitWidthScale.OffsetFor(width, scale);
                     foreach (var (name, r) in parts)

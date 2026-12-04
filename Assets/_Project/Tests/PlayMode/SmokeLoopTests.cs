@@ -2832,6 +2832,56 @@ namespace BunDauPeo.PlayModeTests
             yield return Measure("Shop (Gacha)");
         }
 
+        // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp thẻ nhân vật nhận (reveal), trang Total của Gacha và info nhân vật ở 4 tỉ lệ (kiểm căn giữa).
+        [UnityTest, Timeout(240000)]
+        public IEnumerator GachaReveal_CharacterDetail_Screenshots()
+        {
+            var dir = Environment.GetEnvironmentVariable("BDP_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("đặt BDP_SHOT_DIR để chụp ảnh");
+            var sizes = new[] { ("16x9", 1920, 1080), ("16x10", 1920, 1200), ("4x3", 1440, 1080), ("20x9", 2400, 1080) };
+            IEnumerator Shots(string tag)
+            {
+                yield return null;
+                yield return null;
+                foreach (var (name, w, h) in sizes)
+                {
+                    var path = ScreenCapture1080.Capture($"center-{tag}-{name}.png", dir, w, h);
+                    Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+                }
+            }
+
+            _step = "G1 reveal";
+            yield return BootToLobby();
+            ServerGem(Object.FindFirstObjectByType<GameBootstrap>().Session, 5000);
+            yield return ClickWhenReady("NavTabGacha_PH_320x120");
+            yield return ClickWhenReady("SingleButton");
+            var deadline = Time.realtimeSinceStartup + 60f;
+            while (!FindAny("RevealPanel").activeInHierarchy)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, Where("RevealPanel không hiện"));
+                if (FindAny("SkipButton").activeSelf) UiDriver.Click("SkipButton");
+                yield return null;
+            }
+
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Shots("reveal");
+
+            _step = "G2 total";
+            // Chạm màn để sang bước tiếp theo (Input System không có chuột trong test): gọi thẳng Tap của chuỗi rồi Enter.
+            var reveal = Object.FindFirstObjectByType<GachaRevealView>();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var sequence = (GachaRevealSequence)typeof(GachaRevealView).GetField("_sequence", flags).GetValue(reveal);
+            if (sequence.Tap()) typeof(GachaRevealView).GetMethod("Enter", flags).Invoke(reveal, null);
+            yield return WaitForGachaTotal();
+            yield return Shots("total");
+            yield return ClickWhenReady("TotalCancelButton");
+
+            _step = "G3 info nhân vật";
+            yield return ClickWhenReady("NavTabCharacters_PH_320x120");
+            yield return ClickWhenReady("CharacterCard0");
+            yield return Shots("detail");
+        }
+
         // Không phải cổng: chỉ chạy khi đặt BDP_SHOT_DIR. Chụp Bản đồ 16:9, 16:10, 4:3 (chapter mở, chapter khoá, nút thủ lĩnh) và đo khung/GC của Bản đồ (docs/studio/performance.md).
         [UnityTest, Timeout(180000)]
         public IEnumerator ChapterMap_Screenshots_And_Perf()

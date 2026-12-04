@@ -28,6 +28,7 @@ namespace BunDauPeo.EditorTools
         private static readonly Color BannerColor = new(0.28f, 0.31f, 0.43f);
 
         internal static readonly Vector2 HistoryBoxSize = new(1200, 800);
+        internal static readonly Vector2 RevealPanelSize = new(1200, 1000);
         internal const float TotalFrameHeight = 960f;
         internal const float TotalButtonMargin = 24f;
         internal const float TotalButtonHeight = 90f;
@@ -88,15 +89,16 @@ namespace BunDauPeo.EditorTools
             var common = InstantiateCutscene(commonPrefab, revealRoot);
             var legendary = InstantiateCutscene(legendaryPrefab, revealRoot);
             var revealPanel = NewRect("RevealPanel", revealRoot);
-            Place(revealPanel, Center, Center, Vector2.zero, new Vector2(1800, 1000));
+            Place(revealPanel, Center, Center, Vector2.zero, RevealPanelSize);
             AddImage(revealPanel, sprite, Panel, raycast: false);
+            // Thẻ xếp dọc, mọi thứ canh giữa panel: ảnh trên, tên, sao dưới (lề trên = lề dưới = 80).
             var portrait = NewRect("Portrait", revealPanel);
-            Place(portrait, TopLeft, Center, new Vector2(640, -500), new Vector2(760, 760));
+            Place(portrait, TopCenter, TopCenter, new Vector2(0, -80), new Vector2(660, 660));
             var portraitImage = AddImage(portrait, sprite, Color.white, raycast: false);
-            var revealName = NewText("NameText", revealPanel, font, "", 64, TextAnchor.MiddleRight, Color.white);
-            Place(revealName.rectTransform, BottomRight, BottomRight, new Vector2(-60, 130), new Vector2(700, 90));
-            var revealStars = NewText("StarsText", revealPanel, font, "", 48, TextAnchor.MiddleRight, new Color(1f, 0.85f, 0.4f));
-            Place(revealStars.rectTransform, BottomRight, BottomRight, new Vector2(-60, 50), new Vector2(700, 70));
+            var revealName = NewText("NameText", revealPanel, font, "", 64, TextAnchor.MiddleCenter, Color.white);
+            Place(revealName.rectTransform, TopCenter, TopCenter, new Vector2(0, -755), new Vector2(1000, 90));
+            var revealStars = NewText("StarsText", revealPanel, font, "", 48, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f));
+            Place(revealStars.rectTransform, TopCenter, TopCenter, new Vector2(0, -850), new Vector2(1000, 70));
             var flash = NewRect("Flash", revealRoot);
             Stretch(flash);
             var flashImage = AddImage(flash, sprite, new Color(1f, 1f, 1f, 0f), raycast: false);
@@ -116,12 +118,12 @@ namespace BunDauPeo.EditorTools
             revealRoot.gameObject.SetActive(false);
 
             // Trang tổng: lưới 5 cột (10 icon thành 5 trên + 5 dưới), icon mẫu ẩn để GachaTotalView nhân bản.
-            // Mọi thứ nằm trong khung 1920×TotalFrameHeight trên thanh dưới (FitWidthScale co khung theo cả bề ngang lẫn chiều cao): khung kết quả neo trên,
+            // Mọi thứ nằm trong khung 1920×TotalFrameHeight, canh giữa toàn màn vì thanh dưới ẩn lúc quay (FitWidthScale co khung theo cả bề ngang lẫn chiều cao): khung kết quả neo trên,
             // cảnh báo và hai nút neo đáy khung, nên không chồng nhau và không tràn xuống thanh ở mọi tỉ lệ.
             var totalRoot = NewRect("TotalRoot", panel);
             Stretch(totalRoot);
             AddImage(totalRoot, sprite, Background, raycast: true);
-            var totalFrame = CharactersSceneBuilder.FitFrame(totalRoot, "TotalFrame", TotalFrameHeight);
+            var totalFrame = CharactersSceneBuilder.FitFrame(totalRoot, "TotalFrame", TotalFrameHeight, centerVertically: true, reserveBar: false);
             var totalPanel = NewRect("TotalPanel", totalFrame);
             Place(totalPanel, TopCenter, TopCenter, new Vector2(0, -30), new Vector2(1500, 740));
             AddImage(totalPanel, sprite, Panel, raycast: false);

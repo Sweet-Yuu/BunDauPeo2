@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-057 — Test "cân hai bên" đo rect của Text rộng hơn chữ nên không bắt được nội dung lệch (2026-12-04)  #ui #process
+- Triệu chứng: user báo màn kết quả Gacha và info nhân vật căn lệch, trong khi `PageFitTests` cân hai bên xanh. Info nhân vật: chữ cột phải dừng ở x ≈ 1520 trong khung 1920 vì rect `Text` rộng 1120; thẻ reveal có ảnh trái, tên phải-dưới; khung Total neo trên nên thừa 120 px dưới (thanh dưới ẩn lúc quay).
+- Nguyên nhân gốc: test đo bao của mọi `Graphic` (gồm rect Text rỗng hay rộng) và chỉ cân trái/phải, không có tâm dọc; vùng khả dụng không tính việc thanh dưới ẩn.
+- Luật từ nay: rect `Text` đặt đúng bề rộng chữ cần (không để 1120 cho dòng ngắn) để bao đo được là bao nhìn thấy; test căn giữa đo cả tâm ngang lẫn tâm dọc so với vùng khả dụng thật (`FitWidthScale.FrameWidth`, `CenterVertically`, `VerticalOffsetFor`) ở 4 tỉ lệ (`FrameContent_Centered_InAvailableArea_AtFourAspects`).
+
 ### L-056 — Toạ độ hai nút đặt ngược luật đã ghi trong game-design (Cancel/Pull again, 2026-12-04)  #ui #process
 - Triệu chứng: game-design (user chốt 2026-12-03) ghi "Cancel trái, Pull again phải"; `GachaSceneBuilder` đặt Cancel x=+250 (phải), Pull again x=−250 (trái); user thấy ngược và phải nhờ đổi.
 - Nguyên nhân gốc: neo `BottomCenter` có x dương = phải; code không kiểm đối chiếu luật, test chỉ kiểm không chồng/không tràn.

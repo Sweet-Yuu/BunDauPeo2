@@ -33,6 +33,21 @@ namespace BunDauPeo.Boot
             if (hasFocus) StartCoroutine(ApplyRepeatedly());
         }
 
+        // Lật máy 180° (Landscape Left <-> Right): Android tạo lại insets và hiện lại thanh trạng thái, nên áp lại.
+        // Screen.safeArea được đọc lại ở nơi dùng (không cache ở đây).
+        private ScreenOrientation lastOrientation;
+        private Vector2Int lastSize;
+
+        private void Update()
+        {
+            var size = new Vector2Int(Screen.width, Screen.height);
+            if (Screen.orientation == lastOrientation && size == lastSize) return;
+            bool first = lastSize == default;
+            lastOrientation = Screen.orientation;
+            lastSize = size;
+            if (!first) StartCoroutine(ApplyRepeatedly());
+        }
+
         // HyperOS/MIUI hiện lại thanh sau khi activity lấy focus: áp lại vài lần.
         private System.Collections.IEnumerator ApplyRepeatedly()
         {
