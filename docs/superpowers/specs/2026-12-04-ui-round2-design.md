@@ -1,8 +1,8 @@
 # Spec: sửa UI đợt 2 (HUD quán, Kho, zoom, danh sách nhân vật, chấm đỏ, Gacha Total)
 
 > **Đọc khi:** làm 7 ý kiến user nêu sau khi thử APK có đợt sửa [staff-removal-alerts-list-gacha](2026-12-04-staff-removal-alerts-list-gacha-design.md) (2026-12-04). **Cập nhật khi:** user duyệt mô phỏng hoặc đổi luật.
-> Mô phỏng (chờ user duyệt trước khi 🔨 dựng): [2026-12-04-ui-round2-mockup.html](2026-12-04-ui-round2-mockup.html). Kế hoạch: [plans/2026-12-04-ui-round2.md](../plans/2026-12-04-ui-round2.md).
-> Đã chốt bằng lời user (2026-12-04): 7 ý kiến bên dưới, cộng 3 câu trả lời: Gacha Total **Huỷ trái / Quay tiếp phải**; thanh chất lượng xoá cả dòng chữ, chỉ còn sao và **nằm dưới thanh Lv**; chấm đỏ nâng sao ở **thẻ và tab nav**. Các số đề xuất (zoom 3,3, kích thước ô) chờ user duyệt qua ảnh mô phỏng.
+> Mô phỏng (user duyệt 2026-12-04, giữ nút `+`): [2026-12-04-ui-round2-mockup.html](2026-12-04-ui-round2-mockup.html). Kế hoạch: [plans/2026-12-04-ui-round2.md](../plans/2026-12-04-ui-round2.md).
+> Đã chốt bằng lời user (2026-12-04): 7 ý kiến bên dưới, cộng 3 câu trả lời: Gacha Total **Huỷ trái / Quay tiếp phải**; thanh chất lượng xoá cả dòng chữ, chỉ còn sao và **nằm dưới thanh Lv**; chấm đỏ nâng sao ở **thẻ và tab nav**. **User duyệt mô phỏng và các số (zoom 3,3, Home −2,5, zoom-out ×1,2, lưới 4×3 cao 230, icon + số) ngày 2026-12-04, chỉ chỉnh một điểm: GIỮ nút `+` ở ô tài nguyên.** Mọi "đề xuất" dưới đây đã thành luật chốt.
 
 Không đổi hướng so với [vision](../../vision/vision.md). Đợt này chỉ đổi giao diện và một cỡ camera; không đổi luật chơi, save, server.
 
@@ -26,25 +26,25 @@ Hiện tại: avatar (trái trên), `ResourceBar_PH_1120x76` 4 ô chữ ở (180
 | Phần | Vị trí / kích thước | Ghi chú |
 |---|---|---|
 | Avatar | giữ nguyên | |
-| Thanh Lv | `PlayerLevelBar_PH_300x76` ở (180,−20) | dùng lại `PlayerLevelBarView` (đã có ở màn Nhân vật: chữ `Lv N`, chữ `EXP a/b`, nền fill). Chữ co theo ô (`FitText`) |
-| Tài nguyên | 4 ô **icon + số**, mỗi ô 160 rộng × 76 cao, bắt đầu x=500 (ra x=1140) | Thể lực, Coin, Vật liệu, Gem. Ô = icon tròn/vuông tạm 44×44 + số; Thể lực giữ dòng nhỏ "+1 sau m:ss" dưới số. Mất nhãn chữ "Coin", "Gem"… ; thay bằng icon |
+| Thanh Lv | `PlayerLevelBar_PH_260x76` ở (180,−20) | dùng lại `PlayerLevelBarView` (đã có ở màn Nhân vật: chữ `Lv N`, chữ `EXP a/b`, nền fill). Chữ co theo ô (`FitText`) |
+| Tài nguyên | 4 ô **icon + số + nút `+`**, mỗi ô **175 rộng** × 76 cao, bắt đầu x=460 (ra x=1160) | Thể lực, Coin, Vật liệu, Gem (Vật liệu không có `+` như cũ). Ô = icon tạm 36×36 + số (co chữ) + `ResPlus_PH_44x44` (nhỏ từ 56); Thể lực giữ dòng nhỏ "+1 sau m:ss" dưới số. Mất nhãn chữ "Coin", "Gem"… ; thay bằng icon |
 | Thanh chất lượng | `InfoBar` **460×68 ở (180,−108)** (ngay dưới thanh Lv) | còn **5 sao + cảnh báo + chữ thu nhập**; **xoá `CounterText`** (không còn Phục vụ / Bỏ về / Chất lượng X/100). Bấm thanh vẫn mở `QualityPopup` (popup vẫn giữ các số đó) |
 | Nút mắt | `HudToggleButton_PH_90x90` neo **trên-phải**, x = −(ColumnEdge + Alerts.x + ColumnGap) = **−150**, y = −20, ngay **trái Alerts** | vẫn ngoài `roots` bị ẩn; mờ 60% khi HUD ẩn; tắt khi Xây dựng/popup (luật 1e cũ giữ) |
 | Cột phải | Alerts, Build, Thu AFK như cũ | không đổi |
 | Thông báo AFK, thẻ mưa | giữ y như hôm nay (−186, −252) | thanh chất lượng không đổi chiều cao nên không dịch |
 
 Quyết định nhỏ (🔨 làm theo, user không phản đối khi duyệt mô phỏng thì thành luật):
-- **Icon tạm** (hình có sẵn của Unity, thay được qua Inspector, đặt tên có `_PH`): Thể lực `ResIcon_Stamina_PH_44x44` (tròn, xanh lá), Coin `ResIcon_Coin_PH_44x44` (tròn, vàng), Vật liệu `ResIcon_Material_PH_44x44` (vuông, nâu), Gem `ResIcon_Gem_PH_44x44` (vuông xoay 45° hoặc tam giác, xanh dương).
-- **Nút "+"** của ô tài nguyên: ô hẹp nên **bỏ nút `+` riêng, chạm cả ô** làm đúng việc của nút `+` cũ (`ResPlus_PH_56x56`): code nối vào `Button` của ô thay `_plusButtons`. Đổi ý thì nói với 🧭.
+- **Icon tạm** (hình có sẵn của Unity, thay được qua Inspector, đặt tên có `_PH`): Thể lực `ResIcon_Stamina_PH_36x36` (tròn, xanh lá), Coin `ResIcon_Coin_PH_36x36` (tròn, vàng), Vật liệu `ResIcon_Material_PH_36x36` (vuông, nâu), Gem `ResIcon_Gem_PH_36x36` (vuông xoay 45° hoặc tam giác, xanh dương).
+- **Nút "+" GIỮ** (user duyệt 2026-12-04, giữ nút `+`): chạm `+` để mua như cũ, không đổi hành vi; chỉ thu nhỏ 56 → 44 và thanh Lv co 300 → 260 để ô đủ chỗ. Chạm vào icon/số không làm gì.
 - Thanh tài nguyên là component dùng chung cho các tab hub (bố cục Lobby neo trái cạnh avatar; `ResourceBarView` đổi bố cục theo tab): icon + số áp **cho mọi bố cục** để nhất quán; vị trí các tab khác giữ nguyên, chỉ ô co lại. 🔨 chụp lại các tab Nhân vật, Gacha, Chiến đấu để chắc không vỡ.
 - Số lớn (≥ 1.000.000) co chữ (`FitText`); không tràn ô ở 4 tỉ lệ.
 
 ### 1b. Tiêu chí nghiệm thu
-1. Test `RectTransform` ở 4 tỉ lệ (16:10, 16:9, 20:9, 4:3): các nhóm **Avatar, Lv, Tài nguyên, Thanh chất lượng, Mắt, Alerts, Build, AFK** đôi một không chồng; nút mắt nằm trong vùng an toàn; **khoảng hở giữa ô tài nguyên cuối và nút mắt ≥ 20 px ở 4:3** (đề xuất cho 60 px; ở 16:9 là 540 px).
+1. Test `RectTransform` ở 4 tỉ lệ (16:10, 16:9, 20:9, 4:3): các nhóm **Avatar, Lv, Tài nguyên, Thanh chất lượng, Mắt, Alerts, Build, AFK** đôi một không chồng; nút mắt nằm trong vùng an toàn; **khoảng hở giữa ô tài nguyên cuối và nút mắt ≥ 20 px ở 4:3** (đề xuất cho 40 px; ở 16:9 là 520 px).
 2. `CounterText` không còn trong scene; `RestaurantHud` không còn ghi "Phục vụ/Bỏ về/Chất lượng X/100" lên HUD; `QualityPopup` vẫn hiện các số đó (test cũ giữ).
 3. Thanh Lv đổi đúng khi lên cấp (cùng test `PlayerLevelBarView`); sao hiện đúng số (test `RestaurantHud` sao cũ giữ).
 4. Mắt: bấm ẩn → mọi `roots` HUD tắt (nay thêm thanh Lv); bấm lại hiện đủ; các điều kiện 1e cũ (tắt khi Xây dựng, "!" vẫn bấm được, không lưu) vẫn đạt.
-5. Ô tài nguyên: icon đúng loại, số đúng, bấm ô làm việc của nút `+` cũ; chữ không tràn khi số ≥ 1.000.000.
+5. Ô tài nguyên: icon đúng loại, số đúng, nút `+` (Thể lực, Coin, Gem) làm đúng việc cũ; chữ không tràn khi số ≥ 1.000.000 (co chữ, không đè `+`).
 6. Ảnh chụp thật 4 tỉ lệ, không chồng.
 
 ### 1c. Chỗ đụng
@@ -60,7 +60,7 @@ Quyết định nhỏ (🔨 làm theo, user không phản đối khi duyệt mô
 ## Việc 3. Zoom quán (ý 3)
 
 - **Số liệu hiện có:** `RestaurantConfig._cameraSize = 3.9` (asset `Restaurant/Data/RestaurantConfig.asset`; builder cũng có hằng `CameraSize = 3.9`), `Home = (0, −2.1)`, `PanLimit = 3`. `RestaurantCamera.ClampZoom` kẹp trong `[mặc định × 0,5 ; mặc định]`, tức mặc định đang là mức **thu nhỏ tối đa**. Sàn 10×10 là thoi **10 rộng × 5 cao** (`GridMath`). Ở 4:3, cỡ 3,9 cho thấy 10,4 đơn vị bề ngang, vừa đúng sàn; ở 16:9 thấy 13,9 nên sàn chỉ chiếm 72% bề ngang, đây là chỗ user thấy "nhỏ".
-- **Đề xuất (chờ user duyệt qua ảnh B):**
+- **Chốt (user duyệt ảnh B 2026-12-04):**
   - Cỡ camera mặc định = `max(3,3 ; 5,2 ÷ tỉ lệ)` tính lúc vào màn (và khi xoay/đổi tỉ lệ): 4:3 = 3,9 (không đổi, sàn đã kín bề ngang), 16:10 = 3,3, 16:9 và 20:9 = 3,3. Tức vật to hơn **18%** ở các màn rộng; sàn 16:9 từ 1385 px lên 1636 px bề ngang.
   - `Home` = **(0, −2,5)** (giữa sàn) thay vì (0, −2,1): ở cỡ 3,3 đỉnh dưới của sàn còn nằm trên thanh nav (y = 949 < 960); với (0, −2,1) nó sẽ chui sau nav. Đổi lại tường sau bị cắt ở khung mặc định; kéo ngón (pan tới 3) vẫn thấy.
   - Giới hạn zoom: zoom-in vẫn `mặc định × 0,5`; **zoom-out cho phép tới `mặc định × 1,2`** (≈ cỡ cũ), để người chơi vẫn xem được cả quán.
@@ -103,11 +103,11 @@ Quyết định nhỏ (🔨 làm theo, user không phản đối khi duyệt mô
 - **Chỗ đụng:** `ProjectSettings/ProjectSettings.asset` (qua Unity/`ProjectSetup`, không sửa tay), `Boot/Scripts/GameBootstrap.cs` hoặc một component nhỏ `ImmersiveMode.cs` (Boot), `Editor/ProjectSetup.cs` (nếu đổi qua code), test thuần nếu có logic. Cần build APK để thử (xin khoá + build theo `unity-workflow.md`).
 
 ## Chỗ tạm (_PH)
-`ResIcon_Stamina_PH_44x44`, `ResIcon_Coin_PH_44x44`, `ResIcon_Material_PH_44x44`, `ResIcon_Gem_PH_44x44` (hình tròn/vuông/tam giác có sẵn của Unity), `PlayerLevelBar_PH_300x76` (đã có tên tương tự ở màn Nhân vật, cỡ khác), `HudToggleButton_PH_90x90` (giữ, đổi chỗ), `TabDot_PH_22x22`. Không sinh hình lúc chạy; tất cả là object trong scene thay được qua Inspector.
+`ResIcon_Stamina_PH_36x36`, `ResIcon_Coin_PH_36x36`, `ResIcon_Material_PH_36x36`, `ResIcon_Gem_PH_36x36` (hình tròn/vuông/tam giác có sẵn của Unity), `PlayerLevelBar_PH_260x76` (đã có tên tương tự ở màn Nhân vật, cỡ khác), `HudToggleButton_PH_90x90` (giữ, đổi chỗ), `TabDot_PH_22x22`. Không sinh hình lúc chạy; tất cả là object trong scene thay được qua Inspector.
 
-## Câu hỏi mở (mặc định đã chọn, user nói nếu muốn đổi khi duyệt mô phỏng)
+## Câu hỏi đã trả lời (user duyệt 2026-12-04)
 1. Con số zoom: mặc định 3,3 / sàn 5,2 / Home y −2,5 / zoom-out tối đa × 1,2 (ảnh B). Muốn **to hơn nữa** thì giảm 3,3 (hệ quả: đỉnh dưới sàn chui sau nav ở mặc định, phải kéo).
-2. Ô tài nguyên **bỏ nút `+`, chạm cả ô** (do ô hẹp). Muốn giữ nút `+` thì phải nới ô hoặc bỏ cột Vật liệu.
+2. ~~Bỏ nút `+`~~ → **user duyệt 2026-12-04: giữ nút `+`** (đã áp vào bảng Việc 1).
 3. Icon + số áp cho **thanh tài nguyên ở mọi tab**, không chỉ màn quán.
 
 ## Rủi ro

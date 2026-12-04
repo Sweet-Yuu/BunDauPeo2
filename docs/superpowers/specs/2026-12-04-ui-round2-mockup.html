@@ -17,11 +17,11 @@ h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#
 .card.sr{border-color:#a5d}.card.ssr{border-color:#fb3}
 .lbl{background:#0008;width:100%;height:24%;align-self:flex-end}
 </style></head><body>
-<h1>Ảnh mô phỏng: 7 ý kiến user 2026-12-04 sau khi thử APK (chờ user duyệt)</h1>
+<h1>Ảnh mô phỏng: 7 ý kiến user 2026-12-04 sau khi thử APK (user duyệt 2026-12-04, giữ nút +)</h1>
 <p class="n">Khung thu nhỏ 0,3 của canvas 1080 cao (rộng đổi theo tỉ lệ). Chữ trong ô là nhãn tạm; hình tạm là hình vuông/tròn có sẵn của Unity, tên object ghi dưới mỗi ảnh. Con số vẽ trong HTML đúng với spec; ảnh chụp thật ở 4 tỉ lệ vẫn là bước nghiệm thu của 🔨.</p>
 
 <h2>A. HUD quán (ý 1 + ý 5): level cạnh avatar, tài nguyên icon + số, sao chất lượng dưới thanh level, nút mắt cạnh Alerts</h2>
-<p class="n">Hàng 1: Avatar, thanh Lv (<code>PlayerLevelBar_PH_300x76</code>, dùng lại <code>PlayerLevelBarView</code>), 4 tài nguyên icon + số (ô 160 rộng). Hàng 2 ngay dưới thanh Lv: <b>chỉ 5 sao + cảnh báo + thu nhập</b> (đã xoá "Phục vụ / Bỏ về / Chất lượng X/100"). Góc trên-phải: nút mắt (<code>HudToggleButton_PH_90x90</code>) nằm bên trái Alerts; cột Build / Thu AFK bên dưới như cũ. Bốn ảnh dưới là 4 tỉ lệ; dòng xanh là kiểm số: khoảng hở giữa ô tài nguyên cuối và nút mắt.</p>
+<p class="n">Hàng 1: Avatar, thanh Lv (<code>PlayerLevelBar_PH_260x76</code>, dùng lại <code>PlayerLevelBarView</code>), 4 tài nguyên icon + số + nút [+] (ô 175 rộng; user duyệt 2026-12-04, giữ nút +). Hàng 2 ngay dưới thanh Lv: <b>chỉ 5 sao + cảnh báo + thu nhập</b> (đã xoá "Phục vụ / Bỏ về / Chất lượng X/100"). Góc trên-phải: nút mắt (<code>HudToggleButton_PH_90x90</code>) nằm bên trái Alerts; cột Build / Thu AFK bên dưới như cũ. Bốn ảnh dưới là 4 tỉ lệ; dòng xanh là kiểm số: khoảng hở giữa ô tài nguyên cuối và nút mắt.</p>
 <div class="wrap" id="hud"></div>
 
 <h2>B. Zoom quán (ý 3): trước (3,9) và sau (đề xuất)</h2>
@@ -68,7 +68,7 @@ h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#
 </div></div>
 
 <script>
-const S=0.3, RES_X=500, RES_W=160;
+const S=0.3, RES_X=460, RES_W=175;
 function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;${st||''}`;d.textContent=txt||'';p.appendChild(d);return d}
 // A. HUD
 [['4:3',1440],['16:10',1728],['16:9',1920],['20:9',2160]].forEach(([n,W])=>{
@@ -77,9 +77,9 @@ function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.classN
  lab.innerHTML=n+` (${W}×1080) <span class="ok">khoảng hở tài nguyên↔nút mắt = ${gap}px ${gap>=20?'OK':'ĐÈ!'}</span>`;
  const f=document.createElement('div');f.className='f';f.style.cssText=`width:${W*S}px;height:${1080*S}px`;
  el(f,'circ','',20,20,150,150,'Avatar','background:#778');
- el(f,'bar',180,20,300,76,'Lv 7 ▮▮▮▯ 120/300');
+ el(f,'bar',180,20,260,76,'Lv 7 ▮▮▮▯ 120/300');
  [['Thể lực','#4c4','Mid'],['Coin','#fc3',''],['Vật liệu','#a86',''],['Gem','#4bd','']].forEach(([t,c],i)=>{
-  el(f,'bar',RES_X+i*RES_W,20,RES_W-8,76,'●  1.500');f.lastChild.firstChild.nodeValue='● 1.500';f.lastChild.style.borderLeft='5px solid '+c;});
+  el(f,'bar',RES_X+i*RES_W,20,RES_W-8,76,'● 1.500 [+]');f.lastChild.firstChild.nodeValue='● 1.500 [+]';f.lastChild.style.borderLeft='5px solid '+c;});
  el(f,'bar',180,108,460,68,'★★★☆☆  ⚠  ≈ 1,6 Coin/s');
  el(f,'circ',eyeX,20,90,90,'👁','background:#3a6fd8');
  el(f,'',W-130,20,110,100,'Alerts','background:#3a6fd8');
