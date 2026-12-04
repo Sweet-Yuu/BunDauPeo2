@@ -857,6 +857,41 @@ namespace BunDauPeo.Tests
                 }
             });
 
+        // Ảnh phone: icon/số/nút + của Thể lực và Gem lệch so với Coin. Mọi ô phải chung tâm dọc (icon, số, nút +) và chung bề rộng; tỉ lệ khung chỉ co đều nên đúng ở cả 4 tỉ lệ.
+        [Test]
+        public void ResourceBar_IconValuePlus_ShareVerticalCenter_InEverySlot() =>
+            WithLobby(scene =>
+            {
+                var bar = Named(scene, ResourceBar);
+                var barRect = RestaurantSceneTests.InReferenceCanvas(bar);
+                float? center = null;
+                foreach (var slotName in new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" })
+                {
+                    var slot = (RectTransform)bar.Find(slotName);
+                    var parts = slot.GetComponentsInChildren<RectTransform>(true)
+                        .Where(r => r.name.StartsWith("ResIcon_") || r.name == "ValueText" || r.name == "ResPlus_PH_44x44").ToArray();
+                    Assert.GreaterOrEqual(parts.Length, 2, slotName);
+                    foreach (var part in parts)
+                    {
+                        var rect = RestaurantSceneTests.InReferenceCanvas(part);
+                        center ??= rect.center.y;
+                        Assert.AreEqual(center.Value, rect.center.y, 0.5f, $"{slotName}/{part.name} vertical center");
+                        Assert.IsTrue(barRect.Contains(rect.min) && barRect.Contains(rect.max - Vector2.one), $"{slotName}/{part.name} leaves the bar");
+                    }
+                }
+            });
+
+        // Thanh Lv người chơi chỉ ở màn Quán (Lobby): Nhân vật (danh sách và chi tiết) không còn thanh.
+        [Test]
+        public void PlayerLevelBar_OnlyInRestaurantLobby() =>
+            WithLobby(scene =>
+            {
+                var bars = RestaurantSceneTests.All<PlayerLevelBarView>(scene);
+                Assert.AreEqual(1, bars.Length);
+                Assert.AreEqual("PlayerLevelBar_PH_260x76", bars[0].name);
+                Assert.IsTrue(bars[0].transform.IsChildOf(Named(scene, "LobbyHud")), "the only bar belongs to the Lobby HUD");
+            });
+
         // Bố cục Xây dựng: nút Nâng cấp mở đúng trang; Cửa hàng, Kho, Xếp nhân vật, Nâng cấp, Xong nằm ở hàng nút dưới màn lúc xây dựng.
         [Test]
         public void UpgradeButton_WiredToItsPanel_AndRowHoldsFiveButtons() =>

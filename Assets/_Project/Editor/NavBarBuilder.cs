@@ -41,6 +41,8 @@ namespace BunDauPeo.EditorTools
         private static readonly Color ResourceTextColor = new(0.20f, 0.22f, 0.30f);
         private static readonly Color ResourceSubTextColor = new(0.36f, 0.38f, 0.46f);
         private const float ResourceSlotWidth = 175f;
+        // Tâm dọc chung của icon, số và nút + ở mọi ô: 30 px dưới đỉnh thanh (ô Thể lực còn chỗ dòng đếm ngược 26 px bên dưới).
+        private const float ResourceRowCenter = 30f, ResourceBarHeight = 76f;
 
         // Khớp tên ResetConfirm_PH_800x420; test đọc lại hằng này.
         internal static readonly Vector2 ResetConfirmSize = new(800, 420);
@@ -133,16 +135,16 @@ namespace BunDauPeo.EditorTools
                 var hasPlus = i != 2;
                 // Thể lực: icon + số ở dòng trên, "+1 sau m:ss" nhỏ ở dòng dưới (chỉ rộng tới trước nút +).
                 var icon = NewRect(iconNames[i], slot);
-                Place(icon, TopLeft, TopLeft, new Vector2(10, i == 0 ? -6 : -20), new Vector2(36, 36));
+                Place(icon, TopLeft, TopLeft, new Vector2(10, -(ResourceRowCenter - 18)), new Vector2(36, 36));
                 AddImage(icon, i < 2 ? knob : sprite, iconColors[i], raycast: false).type = Image.Type.Simple;
                 if (i == 3) icon.localRotation = Quaternion.Euler(0, 0, 45);
                 var value = NewText("ValueText", slot, font, "", 32, TextAnchor.MiddleLeft, ResourceTextColor);
                 var valueWidth = hasPlus ? 69f : 115f;
                 if (i == 0)
                 {
-                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, -4), new Vector2(valueWidth, 42));
+                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, -(ResourceRowCenter - 21)), new Vector2(valueWidth, 42));
                     next = NewText("NextText", slot, font, "", 22, TextAnchor.MiddleLeft, ResourceSubTextColor);
-                    Place(next.rectTransform, TopLeft, TopLeft, new Vector2(10, -46), new Vector2(110, 26));
+                    Place(next.rectTransform, TopLeft, TopLeft, new Vector2(10, -49), new Vector2(110, 26));
                     next.resizeTextForBestFit = true;
                     next.resizeTextMinSize = 12;
                     next.resizeTextMaxSize = 22;
@@ -150,7 +152,7 @@ namespace BunDauPeo.EditorTools
                 }
                 else
                 {
-                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, 0), new Vector2(valueWidth, 76));
+                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, -(ResourceRowCenter - 21)), new Vector2(valueWidth, 42));
                 }
 
                 value.resizeTextForBestFit = true;
@@ -160,7 +162,7 @@ namespace BunDauPeo.EditorTools
                 texts[i] = value;
 
                 if (!hasPlus) continue;
-                var button = NewButton("ResPlus_PH_44x44", slot, knob, font, "+", ButtonColor, new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(44, 44));
+                var button = NewButton("ResPlus_PH_44x44", slot, knob, font, "+", ButtonColor, new Vector2(1, 0.5f), new Vector2(-6, ResourceBarHeight / 2 - ResourceRowCenter), new Vector2(44, 44));
                 ((Image)button.targetGraphic).type = Image.Type.Simple;
                 var label = button.GetComponentInChildren<Text>();
                 label.fontSize = 36;

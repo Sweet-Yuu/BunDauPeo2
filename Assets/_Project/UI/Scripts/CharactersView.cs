@@ -22,6 +22,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _nextButton;
         [SerializeField] private Button _levelTabButton;
         [SerializeField] private Button _starTabButton;
+        [SerializeField] private GameObject _starTabDot;
         [SerializeField] private GameObject _levelGroup;
         [SerializeField] private GameObject _starGroup;
         [SerializeField] private Text _nameText;
@@ -286,6 +287,7 @@ namespace BunDauPeo.UI
             _fragmentsText.text = CharactersViewText.FragmentsLine(row);
             _starUpLabel.text = CharactersViewText.ButtonLabel(row);
             _starUpButton.interactable = row.CanStarUp;
+            _starTabDot.SetActive(row.CanStarUp);
 
             // Tab Cấp.
             var preview = CharacterUpgradePreview.Build(character, _stars.GetStarUps(character.Id), row.Level, cap, _levelConfig, _starConfig.StatPercentPerStar);

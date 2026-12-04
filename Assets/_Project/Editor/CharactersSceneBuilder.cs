@@ -54,7 +54,6 @@ namespace BunDauPeo.EditorTools
             var list = FitFrame(root, "CharactersListFrame", FrameHeight);
             var title = GachaSceneBuilder.NewLabel("TitleText", list, font, "characters.title", 56, TextAnchor.MiddleLeft, Color.white);
             GachaSceneBuilder.Place(title.rectTransform, TopLeft, TopLeft, new Vector2(40, -30), new Vector2(340, 80));
-            NewLevelBar("PlayerLevelBar_PH_420x80", list, sprite, font, new Vector2(570, -30), new Vector2(420, 80));
 
             // Lưới thẻ.
             var cards = new CharacterCardView[CardCount];
@@ -88,7 +87,6 @@ namespace BunDauPeo.EditorTools
                 "characters.back");
             var detailTitle = GachaSceneBuilder.NewLabel("DetailTitleText", df, font, "characters.detail_title", 52, TextAnchor.MiddleLeft, Color.white);
             GachaSceneBuilder.Place(detailTitle.rectTransform, TopLeft, TopLeft, new Vector2(340, -30), new Vector2(600, 90));
-            NewLevelBar("PlayerLevelBar_PH_420x80", df, sprite, font, new Vector2(960, -30), new Vector2(420, 80));
 
             // Trái: ảnh nhân vật (hình tạm), tên, độ hiếm, sao, cấp và chỉ số hiện tại.
             var portrait = GachaSceneBuilder.NewRect("DetailPortrait_PH_640x440", df);
@@ -113,6 +111,8 @@ namespace BunDauPeo.EditorTools
                 "characters.tab_level");
             var starTab = Labeled(GachaSceneBuilder.NewButton("StarTabBtn_PH_320x90", df, sprite, font, "", TabColor, TopLeft, new Vector2(1100, -150), new Vector2(320, 90)),
                 "characters.tab_star");
+            // Chấm đỏ cạnh chữ Sao: cùng điều kiện CanStarUp với thẻ (CharactersView bật/tắt).
+            var starTabDot = NewUpgradeDot(starTab.transform);
 
             var levelGroup = GachaSceneBuilder.NewRect("LevelGroup", df);
             GachaSceneBuilder.Place(levelGroup, TopLeft, TopLeft, new Vector2(760, -270), new Vector2(1120, 560));
@@ -145,6 +145,7 @@ namespace BunDauPeo.EditorTools
             Set(so, "_nextButton", next);
             Set(so, "_levelTabButton", levelTab);
             Set(so, "_starTabButton", starTab);
+            Set(so, "_starTabDot", starTabDot);
             Set(so, "_levelGroup", levelGroup.gameObject);
             Set(so, "_starGroup", starGroup.gameObject);
             Set(so, "_nameText", name);
@@ -321,6 +322,15 @@ namespace BunDauPeo.EditorTools
 
         // Thanh Lv + EXP người chơi ở trên thanh tiêu đề, tránh thanh tài nguyên bên phải: nền tối, lớp xanh kéo từ trái, "Lv n" bên trái và "exp/cần" bên phải.
         // Kích thước khác 420 thì chữ và lề co theo tỉ lệ (HUD quán dùng 260×76).
+        private static GameObject NewUpgradeDot(Transform parent)
+        {
+            var dot = GachaSceneBuilder.NewRect("UpgradeDot_PH_22x22", (RectTransform)parent);
+            GachaSceneBuilder.Place(dot, Vector2.one, Vector2.one, new Vector2(-10, -10), new Vector2(22, 22));
+            GachaSceneBuilder.AddImage(dot, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"), new Color(0.92f, 0.20f, 0.20f), raycast: false);
+            dot.gameObject.SetActive(false);
+            return dot.gameObject;
+        }
+
         internal static void NewLevelBar(string name, RectTransform parent, Sprite sprite, Font font, Vector2 position, Vector2 size)
         {
             var k = size.x / 420f;
@@ -379,10 +389,7 @@ namespace BunDauPeo.EditorTools
             GachaSceneBuilder.Place(name.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 8), new Vector2(textWidth, 64));
 
             // Chấm đỏ nâng cấp (spec 2026-12-04 Việc 2): góc trên-phải, lúc đầu tắt, không chặn bấm thẻ.
-            var dot = GachaSceneBuilder.NewRect("UpgradeDot_PH_22x22", root);
-            GachaSceneBuilder.Place(dot, Vector2.one, Vector2.one, new Vector2(-10, -10), new Vector2(22, 22));
-            GachaSceneBuilder.AddImage(dot, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"), new Color(0.92f, 0.20f, 0.20f), raycast: false);
-            dot.gameObject.SetActive(false);
+            var dot = NewUpgradeDot(root);
 
             var view = root.gameObject.AddComponent<CharacterCardView>();
             var so = new SerializedObject(view);
@@ -390,7 +397,7 @@ namespace BunDauPeo.EditorTools
             Set(so, "_frame", frame);
             Set(so, "_portrait", portrait);
             Set(so, "_name", name);
-            Set(so, "_upgradeDot", dot.gameObject);
+            Set(so, "_upgradeDot", dot);
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }

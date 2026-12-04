@@ -123,28 +123,28 @@ namespace BunDauPeo.EditorTools
             AddImage(totalRoot, sprite, Background, raycast: true);
             var totalFrame = CharactersSceneBuilder.FitFrame(totalRoot, "TotalFrame", TotalFrameHeight);
             var totalPanel = NewRect("TotalPanel", totalFrame);
-            Place(totalPanel, TopCenter, TopCenter, new Vector2(0, -40), new Vector2(1300, 660));
+            Place(totalPanel, TopCenter, TopCenter, new Vector2(0, -30), new Vector2(1500, 740));
             AddImage(totalPanel, sprite, Panel, raycast: false);
-            var totalTitle = NewLabel("TitleText", totalPanel, font, "gacha.total_title", 48, TextAnchor.MiddleLeft, Color.white);
-            Place(totalTitle.rectTransform, TopLeft, TopLeft, new Vector2(60, -25), new Vector2(800, 70));
+            var totalTitle = NewLabel("TitleText", totalPanel, font, "gacha.total_title", 54, TextAnchor.MiddleLeft, Color.white);
+            Place(totalTitle.rectTransform, TopLeft, TopLeft, new Vector2(60, -22), new Vector2(900, 80));
             var grid = NewRect("Grid", totalPanel);
-            Place(grid, TopCenter, TopCenter, new Vector2(0, -120), new Vector2(1120, 470));
+            Place(grid, TopCenter, TopCenter, new Vector2(0, -115), new Vector2(1286, 534));
             var layout = grid.gameObject.AddComponent<GridLayoutGroup>();
-            layout.cellSize = new Vector2(200, 220);
-            layout.spacing = new Vector2(30, 30);
+            layout.cellSize = new Vector2(230, 250);
+            layout.spacing = new Vector2(34, 34);
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = 5;
             layout.childAlignment = TextAnchor.UpperCenter;
             var icon = NewRect("IconTemplate", grid);
             AddImage(icon, sprite, Color.white, raycast: false);
             var iconPortrait = NewRect("Portrait", icon);
-            Place(iconPortrait, TopCenter, TopCenter, new Vector2(0, -12), new Vector2(160, 140));
+            Place(iconPortrait, TopCenter, TopCenter, new Vector2(0, -14), new Vector2(184, 162));
             AddImage(iconPortrait, sprite, Color.white, raycast: false);
             var iconLabel = NewRect("Label", icon);
-            Place(iconLabel, BottomCenter, BottomCenter, new Vector2(0, 8), new Vector2(190, 56));
-            AddText(iconLabel, font, "", 24, TextAnchor.MiddleCenter, Color.white);
+            Place(iconLabel, BottomCenter, BottomCenter, new Vector2(0, 8), new Vector2(220, 62));
+            AddText(iconLabel, font, "", 28, TextAnchor.MiddleCenter, Color.white);
             icon.gameObject.SetActive(false);
-            // Cảnh báo thiếu Gem ngay trên hàng nút; hai nút neo đáy khung, cách đáy TotalButtonMargin (Quay tiếp trái, Huỷ phải: user chốt 2026-12-04).
+            // Cảnh báo thiếu Gem ngay trên hàng nút; hai nút neo đáy khung, cách đáy TotalButtonMargin (Huỷ trái, Quay tiếp phải: user chốt 2026-12-04).
             var totalWarning = NewText("TotalWarningText", totalFrame, font, "", 34, TextAnchor.MiddleCenter, Warning);
             Place(totalWarning.rectTransform, BottomCenter, BottomCenter, new Vector2(0, TotalButtonMargin + TotalButtonHeight + 14), new Vector2(900, 50));
             var cancel = NewButton("TotalCancelButton", totalFrame, sprite, font, UiText.Get("common.cancel"), GreyButton, BottomCenter, new Vector2(-250, TotalButtonMargin), new Vector2(420, TotalButtonHeight));
