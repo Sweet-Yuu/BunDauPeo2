@@ -95,7 +95,7 @@ namespace BunDauPeo.UI
             RedrawAmount(3, slots, ResourceSlots.Gem, CurrencyType.Gem);
         }
 
-        // Lobby: bốn ô liền nhau từ (460, 20). Màn khác: chỉ ô cần, dồn sát góc trên-phải.
+        // Lobby: ba ô (Thể lực, Coin, Gem) liền nhau từ (460, 20); ô Vật liệu chỉ hiện ở trang Nâng cấp. Màn khác: chỉ ô cần, dồn sát góc trên-phải.
         private void ApplyLayout(ResourceSlots slots, bool lobby)
         {
             _layoutDone = true;

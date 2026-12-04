@@ -27,7 +27,10 @@ namespace BunDauPeo.Tests
         {
             var none = Array.Empty<IHubPage>();
 
-            Assert.AreEqual(ResourceSlots.All, ResourceBarRule.For(HubTab.Restaurant, false, none));
+            Assert.AreEqual(ResourceSlots.Stamina | ResourceSlots.Coin | ResourceSlots.Gem, ResourceBarRule.For(HubTab.Restaurant, false, none), "Quán: ba ô, không Vật liệu");
+            Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(HubTab.Restaurant, false, none) & ResourceSlots.Material);
+            foreach (HubTab tab in Enum.GetValues(typeof(HubTab)))
+                Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(tab, false, none) & ResourceSlots.Material, $"{tab}: Vật liệu chỉ ở trang Nâng cấp");
             Assert.AreEqual(ResourceSlots.Coin, ResourceBarRule.For(HubTab.Characters, false, none));
             Assert.AreEqual(ResourceSlots.Stamina, ResourceBarRule.For(HubTab.Stages, false, none));
             Assert.AreEqual(ResourceSlots.Gem, ResourceBarRule.For(HubTab.Gacha, false, none));

@@ -31,7 +31,8 @@ namespace BunDauPeo.EditorTools
         private static readonly Color WeatherBadgeFill = new(0.12f, 0.25f, 0.50f);
         private static readonly Color Background = new(0.74f, 0.89f, 0.66f);
         private static readonly Color FloorColor = new(1f, 0.93f, 0.78f);
-        private static readonly Color FloorColorAlt = new(0.96f, 0.86f, 0.68f);
+        private static readonly Color FloorEdgeLeftColor = new(0.72f, 0.55f, 0.38f);
+        private static readonly Color FloorEdgeRightColor = new(0.62f, 0.46f, 0.31f);
         private static readonly Color PersonSkin = new(1f, 0.87f, 0.72f);
         private static readonly Color WallTop = new(0.68f, 0.84f, 0.74f);
         private static readonly Color Wood = new(0.66f, 0.46f, 0.30f);
@@ -214,17 +215,19 @@ namespace BunDauPeo.EditorTools
             var hud = BuildHud(floatLayer, lobbyHud, font, sprite, knob, floatOrigin, out var statsButton);
             var (avatar, banner, shop) = BuildLobbyButtons(lobbyHud, font, sprite, knob);
             // Hàng nút dưới màn của chế độ Xây dựng (ngoài LobbyHud để còn hiện khi HUD ẩn); PlaceController bật/tắt nó.
-            var buildRow = NewRect("BuildRow_PH_1100x110", canvas);
-            Place(buildRow, BottomCenter, BottomCenter, new Vector2(0, 20), new Vector2(1100, 110));
+            var buildRow = NewRect("BuildRow_PH_660x110", canvas);
+            Place(buildRow, BottomCenter, BottomCenter, new Vector2(0, 20), new Vector2(660, 110));
             buildRow.gameObject.SetActive(false);
-            var castPanel = BuildCastPanel(canvas, buildRow, font, sprite, knob);
-            var upgradePanel = BuildUpgradePanel(canvas, buildRow, font, sprite, knob);
+            // Menu quán (spec Menu quán 2.1): Xếp nhân vật và Nâng cấp mở từ đây, không còn ở hàng Build.
+            var menu = BuildMenu(lobbyHud, font, sprite, knob);
+            var castPanel = BuildCastPanel(canvas, menu.Cast, font, sprite, knob);
+            var upgradePanel = BuildUpgradePanel(canvas, menu.Upgrade, font, sprite, knob);
             var (missionsButton, mailButton) = MissionsPageBuilder.BuildLobbyButtons(lobbyHud, font, knob);
             var missionsPage = MissionsPageBuilder.BuildPage(canvas, missionsButton, font, sprite, knob);
             var mailPage = MailPageBuilder.BuildPage(canvas, mailButton, mailButton.transform.Find("MailDot_PH_28x28").gameObject, font, sprite, knob);
             BuildAfkButton(lobbyHud, font, knob, hud);
             var qualityPopup = BuildQualityPopup(canvas, font, sprite, statsButton);
-            var placeController = BuildPlaceController(canvas, lobbyHud, buildRow, world, worldCamera, view, sprite, font, knob);
+            var placeController = BuildPlaceController(canvas, lobbyHud, buildRow, menu.Build, world, worldCamera, view, sprite, font, knob);
             BuildHudToggle(canvas, placeController, knob);
             var shopPanel = BuildFurnitureShop(canvas, buildRow, placeController, font, sprite, knob);
             var storagePanel = BuildFurnitureStorage(canvas, buildRow, placeController, font, sprite, knob);
@@ -262,13 +265,18 @@ namespace BunDauPeo.EditorTools
             MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, afkPopup, profilePopup);
             NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, missionsPage, mailPage);
 
+            // Danh sách Menu và lớp chặn chạm ngoài phải nằm trên mọi nút khác của LobbyHud.
+            menu.Root.SetAsLastSibling();
             WireBuildHud(canvas, lobbyHud, placeController);
 
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }
 
-        // Sàn Size×Size: Tilemap trên Grid Isometric, mỗi ô là một Tile dựng từ UISprite (hình có sẵn) co/xoay thành thoi bằng Tile.transform.
+        // Sàn: một mặt thoi liền `FloorSurface_PH_1280x640` phủ trọn Size×Size (thay Tilemap 100 ô cũ) cùng hai mép trước dày FloorEdge; dựng từ UISprite (hình có sẵn) bằng IsoShapes.Face như hai tường,
+        // lưu trong scene, thay Sprite ở Inspector bằng hình sàn thật 1280×640 được. Lưới logic không đổi: Grid Isometric giữ nguyên chỉ để chứa lưới ô Xây dựng.
+        private const float FloorEdge = 0.17f;
+
         private static void BuildFloor(Transform world, Sprite sprite)
         {
             var gridObject = new GameObject("Grid", typeof(Grid));
@@ -276,26 +284,21 @@ namespace BunDauPeo.EditorTools
             var grid = gridObject.GetComponent<Grid>();
             grid.cellLayout = GridLayout.CellLayout.Isometric;
             grid.cellSize = new Vector3(GridMath.CellWidth, GridMath.CellHeight, 1f);
-            var tilemapObject = new GameObject("Floor", typeof(Tilemap), typeof(TilemapRenderer));
-            tilemapObject.transform.SetParent(gridObject.transform, false);
-            var tilemap = tilemapObject.GetComponent<Tilemap>();
-            tilemapObject.GetComponent<TilemapRenderer>().sortingOrder = -1000;
 
-            // Ô thoi: hai cạnh là vector c, r của ô; phóng 6% để che góc bo của UISprite.
-            var size = sprite.bounds.size;
-            var cAxis = new Vector2(0.5f, -0.25f) * 1.06f;
-            var rAxis = new Vector2(-0.5f, -0.25f) * 1.06f;
-            var matrix = Matrix4x4.identity;
-            matrix.m00 = cAxis.x / size.x;
-            matrix.m10 = cAxis.y / size.x;
-            matrix.m01 = rAxis.x / size.y;
-            matrix.m11 = rAxis.y / size.y;
-            var tiles = new[] { MakeTile("Tile_FloorA", sprite, FloorColor, matrix), MakeTile("Tile_FloorB", sprite, FloorColorAlt, matrix) };
+            var cAxis = new Vector2(0.5f, -0.25f);
+            var rAxis = new Vector2(-0.5f, -0.25f);
+            var size = FurnitureLayout.Size;
+            var top = GridMath.CellToWorld(0f, 0f);
+            IsoShapes.Face(world, "FloorSurface_PH_1280x640", sprite, top, cAxis * size, rAxis * size, FloorColor, -1000);
+            // Mép: mặt đứng dưới hai cạnh trước (trái: góc trái → góc dưới; phải: góc dưới → góc phải), tối hơn sàn.
+            var down = new Vector2(0f, -FloorEdge);
+            IsoShapes.Face(world, "FloorEdgeLeft_PH", sprite, top + rAxis * size + down, cAxis * size, -down, FloorEdgeLeftColor, -1001);
+            IsoShapes.Face(world, "FloorEdgeRight_PH", sprite, top + (cAxis + rAxis) * size + down, -rAxis * size, -down, FloorEdgeRightColor, -1001);
+            // Ô vuông cũ (Tile_FloorA/B) không còn dùng.
+            AssetDatabase.DeleteAsset($"{TilesFolder}/Tile_FloorA.asset");
+            AssetDatabase.DeleteAsset($"{TilesFolder}/Tile_FloorB.asset");
 
             // Ô (c, r) của GridMath là ô Unity (−r−1, −c−1); sau đó dời Grid cho tâm ô (0,0) khớp GridMath (kiểm bằng test).
-            for (var c = 0; c < FurnitureLayout.Size; c++)
-            for (var r = 0; r < FurnitureLayout.Size; r++)
-                tilemap.SetTile(CellOf(c, r), tiles[(c + r) & 1]);
             var want = GridMath.CellToWorld(0.5f, 0.5f);
             var have = (Vector2)grid.GetCellCenterWorld(CellOf(0, 0));
             gridObject.transform.localPosition = want - have;
@@ -304,12 +307,13 @@ namespace BunDauPeo.EditorTools
             var gridMap = new GameObject("BuildGrid_PH_10x10", typeof(Tilemap), typeof(TilemapRenderer));
             gridMap.transform.SetParent(gridObject.transform, false);
             gridMap.GetComponent<TilemapRenderer>().sortingOrder = -999;
+            // Ô thoi 0,92 cạnh ô: hai cạnh là vector c, r của ô, chia cho cỡ sprite.
+            var spriteSize = sprite.bounds.size;
             var shrink = Matrix4x4.identity;
-            const float cellScale = 0.92f / 1.06f;
-            shrink.m00 = matrix.m00 * cellScale;
-            shrink.m10 = matrix.m10 * cellScale;
-            shrink.m01 = matrix.m01 * cellScale;
-            shrink.m11 = matrix.m11 * cellScale;
+            shrink.m00 = cAxis.x * 0.92f / spriteSize.x;
+            shrink.m10 = cAxis.y * 0.92f / spriteSize.x;
+            shrink.m01 = rAxis.x * 0.92f / spriteSize.y;
+            shrink.m11 = rAxis.y * 0.92f / spriteSize.y;
             var gridTile = MakeTile("Tile_BuildGrid", sprite, new Color(0.35f, 0.22f, 0.08f, 0.32f), shrink);
             var gridTilemap = gridMap.GetComponent<Tilemap>();
             for (var c = 0; c < FurnitureLayout.Size; c++)
@@ -605,10 +609,10 @@ namespace BunDauPeo.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // Hàng nút dưới màn lúc xây dựng (880×110): bốn ô 200×90 cách 220; ô 3 là Xong (BuildDone).
+        // Hàng nút dưới màn lúc xây dựng (660×110): ba ô 200×90 cách 220: Cửa hàng, Kho, Xong.
         private static Button RowButton(string name, RectTransform row, Sprite sprite, Font font, string key, Color color, int slot)
         {
-            var button = LabelButton(name, row, sprite, font, key, color, Center, new Vector2(-440 + slot * 220, 0), new Vector2(200, 90));
+            var button = LabelButton(name, row, sprite, font, key, color, Center, new Vector2((slot - 1) * 220, 0), new Vector2(200, 90));
             var text = button.GetComponentInChildren<Text>();
             text.fontSize = 30;
             FitText(text, 18, 30);
@@ -634,11 +638,9 @@ namespace BunDauPeo.EditorTools
         internal static Button BackButton(RectTransform box, Font font, Sprite sprite) =>
             LabelButton("CloseButton", box, sprite, font, "hub.back", GreyButton, TopLeft, new Vector2(30, -25), new Vector2(200, 80));
 
-        // Popup Xếp nhân vật (spec 1c, ảnh B): mở từ thanh Xây dựng; lưới thẻ 130×150 cuộn được, dòng "Đang ở quán (n/5)", Cancel và Done.
-        private static CastPanel BuildCastPanel(RectTransform canvas, RectTransform buildRow, Font font, Sprite sprite, Sprite knob)
+        // Popup Xếp nhân vật (spec 1c, ảnh B): mở từ Menu quán; lưới thẻ 130×150 cuộn được, dòng "Đang ở quán (n/5)", Cancel và Done.
+        private static CastPanel BuildCastPanel(RectTransform canvas, Button open, Font font, Sprite sprite, Sprite knob)
         {
-            var open = RowButton("CastButton", buildRow, sprite, font, "cast.button", ButtonColor, 2);
-
             var (root, box) = PopupFrame(canvas, sprite, "CastPanelRoot", "CastBox_PH_1200x760", new Vector2(1200, 760));
             var title = NewText("TitleText", box, font, "", 52, TextAnchor.MiddleCenter, DarkText);
             Place(title.rectTransform, TopCenter, TopCenter, new Vector2(0, -24), new Vector2(1000, 70));
@@ -705,11 +707,8 @@ namespace BunDauPeo.EditorTools
         }
 
         // Trang Nâng cấp (spec UI hub B 5.7): mỗi nâng cấp một thẻ do UpgradeTestPanel dựng từ thẻ mẫu vào lưới 3×2.
-        private static UpgradeTestPanel BuildUpgradePanel(RectTransform canvas, RectTransform column, Font font, Sprite sprite, Sprite knob)
+        private static UpgradeTestPanel BuildUpgradePanel(RectTransform canvas, Button open, Font font, Sprite sprite, Sprite knob)
         {
-            // Ô thứ ba của hàng nút dưới màn lúc xây dựng.
-            var open = RowButton("UpgradeButton", column, sprite, font, "restaurant.upgrade", ButtonColor, 3);
-
             var (root, box) = PageFrame(canvas, "UpgradePanelRoot", "Box", PanelColor);
             var title = NewLabel("TitleText", box, font, "restaurant.upgrade_title", 52, TextAnchor.MiddleCenter, TextColor);
             Place(title.rectTransform, TopCenter, TopCenter, new Vector2(0, -25), new Vector2(700, 70));
@@ -882,7 +881,7 @@ namespace BunDauPeo.EditorTools
         }
 
         // Chế độ đặt (spec Nội thất mục 6): thanh "Trang trí" cùng chỗ InfoBar, ba nút nổi neo trên món chọn, ô xanh/đỏ dựng lúc chạy dưới World.
-        private static PlaceController BuildPlaceController(RectTransform canvas, RectTransform lobbyHud, RectTransform buildRow, Transform world, RestaurantCamera worldCamera, RestaurantView view,
+        private static PlaceController BuildPlaceController(RectTransform canvas, RectTransform lobbyHud, RectTransform buildRow, Button build, Transform world, RestaurantCamera worldCamera, RestaurantView view,
             Sprite sprite, Font font, Sprite knob)
         {
             // Khung thông tin món đang chọn ở mép phải (ngoài LobbyHud để còn hiện khi HUD mờ đi lúc xây dựng).
@@ -901,7 +900,7 @@ namespace BunDauPeo.EditorTools
             Place(controls, Center, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(520, 80));
             var rotate = LabelButton("PlaceRotateButton", controls, sprite, font, "furniture.rotate", ButtonColor, Center, new Vector2(-90, 40), new Vector2(160, 80));
             var store = LabelButton("PlaceStoreButton", controls, sprite, font, "furniture.store", GreyButton, Center, new Vector2(90, 40), new Vector2(160, 80));
-            var done = RowButton("PlaceDoneButton", buildRow, sprite, font, "furniture.done", AfkGreen, 4);
+            var done = RowButton("PlaceDoneButton", buildRow, sprite, font, "furniture.done", AfkGreen, 2);
             foreach (var button in new[] { rotate, store })
             {
                 var text = button.GetComponentInChildren<Text>();
@@ -913,11 +912,6 @@ namespace BunDauPeo.EditorTools
 
             var ghost = new GameObject("PlaceGhost").transform;
             ghost.SetParent(world, false);
-
-            // Nút Xây dựng ngoài Lobby (đầu cột phải): vào chế độ đặt không chọn món, ẩn người và khách.
-            var build = LabelButton("BuildButton", lobbyHud, knob, font, "furniture.build", ButtonColor, TopRightAnchor, ColumnPos(0), ColumnSize);
-            ((Image)build.targetGraphic).type = Image.Type.Simple;
-            build.GetComponentInChildren<Text>().fontSize = 24;
 
             var controller = NewRect("PlaceController", lobbyHud).gameObject.AddComponent<PlaceController>();
             var so = new SerializedObject(controller);
@@ -937,6 +931,57 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_sprite").objectReferenceValue = sprite;
             so.ApplyModifiedPropertiesWithoutUndo();
             return controller;
+        }
+
+        // Menu quán (spec Menu quán 2.1): nút Menu tròn ở ô 0 của cột phải, danh sách dọc 3 mục ngay bên trái cột (đỉnh ngang đỉnh nút, dưới nút mắt),
+        // lớp chặn chạm ngoài (trong suốt, chỉ bật khi mở). Cả cụm nằm trong LobbyHud nên Build/HubNav ẩn nó theo HUD. Danh sách ẩn sẵn.
+        private static readonly Vector2 MenuItemSize = new(300, 96);
+        private const float MenuItemGap = 12f;
+
+        private static (RectTransform Root, Button Build, Button Cast, Button Upgrade) BuildMenu(RectTransform lobbyHud, Font font, Sprite sprite, Sprite knob)
+        {
+            var root = NewRect("RestaurantMenu", lobbyHud);
+            Stretch(root);
+            var blocker = NewRect("MenuBlocker", root);
+            Stretch(blocker);
+            AddImage(blocker, null, new Color(0f, 0f, 0f, 0f), raycast: true);
+            var blockerView = blocker.gameObject.AddComponent<MenuBlocker>();
+            blocker.gameObject.SetActive(false);
+
+            var menuButton = LabelButton("MenuButton", root, knob, font, "restaurant.menu", ButtonColor, TopRightAnchor, ColumnPos(0), ColumnSize);
+            ((Image)menuButton.targetGraphic).type = Image.Type.Simple;
+            var menuText = menuButton.GetComponentInChildren<Text>();
+            menuText.fontSize = 24;
+            FitText(menuText, 14, 24);
+            menuText.rectTransform.offsetMin = new Vector2(12, 0);
+            menuText.rectTransform.offsetMax = new Vector2(-12, 0);
+
+            var listHeight = MenuItemSize.y * 3 + MenuItemGap * 2;
+            var list = NewRect("MenuList_PH_300x312", root);
+            Place(list, TopRightAnchor, TopRightAnchor, new Vector2(-(ColumnEdge + ColumnSize.x + ColumnGap), -(ColumnEdge + AlertsSize.y + ColumnGap)), new Vector2(MenuItemSize.x, listHeight));
+            var items = new Button[3];
+            var specs = new[] { ("BuildButton", "furniture.build"), ("CastButton", "cast.button"), ("UpgradeButton", "restaurant.upgrade") };
+            for (var i = 0; i < items.Length; i++)
+            {
+                items[i] = LabelButton(specs[i].Item1, list, sprite, font, specs[i].Item2, ButtonColor, TopRightAnchor, new Vector2(0, -i * (MenuItemSize.y + MenuItemGap)), MenuItemSize);
+                var text = items[i].GetComponentInChildren<Text>();
+                text.fontSize = 36;
+                FitText(text, 20, 36);
+            }
+
+            list.gameObject.SetActive(false);
+
+            var menu = root.gameObject.AddComponent<RestaurantMenu>();
+            var so = new SerializedObject(menu);
+            so.FindProperty("_menuButton").objectReferenceValue = menuButton;
+            so.FindProperty("_list").objectReferenceValue = list.gameObject;
+            so.FindProperty("_blocker").objectReferenceValue = blocker.gameObject;
+            var blockerSo = new SerializedObject(blockerView);
+            blockerSo.FindProperty("_menu").objectReferenceValue = menu;
+            blockerSo.ApplyModifiedPropertiesWithoutUndo();
+            SetRefs(so.FindProperty("_items"), items);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return (root, items[0], items[1], items[2]);
         }
 
         // Nút Ẩn/Hiện HUD (spec 1e, UI đợt 2): trên-phải, ngay trái Alerts cách ColumnGap. Nằm ngoài LobbyHud và các root bị ẩn; PlaceController bật/tắt cả HUD bằng cơ chế _hud của Xây dựng.

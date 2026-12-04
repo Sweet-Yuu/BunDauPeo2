@@ -10,6 +10,7 @@ namespace BunDauPeo.UI
             ("restaurant.incident_auto", "Nhân vật đang xử lý", "Characters are on it"),
             ("cast.title", "Xếp nhân vật vào quán", "Arrange characters in the restaurant"),
             ("cast.button", "Xếp nhân vật", "Arrange"),
+            ("restaurant.menu", "Menu quán", "Restaurant"),
             ("cast.count", "Đang ở quán ({0}/{1})", "In the restaurant ({0}/{1})"),
             ("cast.full", "Quán tối đa {0} nhân vật", "At most {0} characters fit"),
             ("cast.done", "Xong", "Done"),

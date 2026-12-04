@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace BunDauPeo.UI
 {
     // Nối PlaceMode với màn: nhận chạm/kéo từ RestaurantCamera, vẽ ô xanh/đỏ + viền vàng, ba nút nổi (Xoay, Cất kho, Xong) neo trên món chọn,
-    // thanh trên "Trang trí x/20" thay InfoBar, hàng nút dưới màn (Cửa hàng, Kho, Nâng cấp, Xong) và lưới ô hiện lúc đặt, ẩn dấu "!" bằng trạng thái view. Nằm trong LobbyHud:
+    // thanh trên "Trang trí x/20" thay InfoBar, hàng nút dưới màn (Cửa hàng, Kho, Xong) và lưới ô hiện lúc đặt, ẩn dấu "!" bằng trạng thái view. Nằm trong LobbyHud:
     // hub tắt LobbyHud (mở trang khác) thì OnDisable thoát chế độ đặt.
     public class PlaceController : MonoBehaviour, RestaurantCamera.IWorldPointer
     {
@@ -134,7 +134,6 @@ namespace BunDauPeo.UI
 
         public void Tap(Vector2 world) => _mode?.Tap(world);
 
-        public void LongPress(Vector2 world) => _mode?.LongPress(world);
 
         public bool BeginDrag(Vector2 world) => _mode != null && _mode.BeginDrag(world);
 

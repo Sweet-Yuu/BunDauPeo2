@@ -54,7 +54,7 @@ namespace BunDauPeo.Tests
         public void UpgradePage_FullScreen_BackTopLeft() =>
             WithLobby(scene => FullScreenPage(scene, "UpgradePanelRoot", "Box/CloseButton", typeof(UpgradeTestPanel)));
 
-        // Popup Xếp nhân vật (CastPanelRoot): hộp 1200×760 giữa màn, thẻ mẫu 130×150 có dấu chọn, hai nút Cancel/Done; mở từ thanh Xây dựng.
+        // Popup Xếp nhân vật (CastPanelRoot): hộp 1200×760 giữa màn, thẻ mẫu 130×150 có dấu chọn, hai nút Cancel/Done; mở từ Menu quán.
         [Test]
         public void CastPopup_BoxCardAndButtons() =>
             WithLobby(scene =>
@@ -68,7 +68,7 @@ namespace BunDauPeo.Tests
                 foreach (var name in new[] { "CastCancelButton", "CastDoneButton" })
                     Assert.IsNotNull(box.Find(name)?.GetComponent<Button>(), name);
                 var open = Named(scene, "CastButton");
-                Assert.AreSame(Named(scene, "BuildRow_PH_1100x110"), open.parent, "opened from the build bar");
+                Assert.AreSame(Named(scene, "MenuList_PH_300x312"), open.parent, "opened from the Menu list");
                 Assert.AreSame(open.GetComponent<Button>(),
                     new SerializedObject(RestaurantSceneTests.All<CastPanel>(scene).Single()).FindProperty("_openButton").objectReferenceValue);
                 Assert.IsFalse(Named(scene, "CastPanelRoot").gameObject.activeSelf, "popup starts closed");

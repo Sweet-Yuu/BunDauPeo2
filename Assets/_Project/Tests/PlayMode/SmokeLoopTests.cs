@@ -872,6 +872,16 @@ namespace BunDauPeo.PlayModeTests
                 yield return null;
             }
 
+            _step = "R2b Menu quán mở ở 4 tỉ lệ";
+            yield return ClickWhenReady("MenuButton");
+            foreach (var (tag, width) in new[] { ("16x9", 1920), ("16x10", 1728), ("4x3", 1440), ("20x9", 2400) })
+            {
+                yield return null;
+                Assert.IsFalse(ScreenCapture1080.Capture($"restaurant-menu-open-{tag}.png", null, width, 1080).StartsWith("ERROR"), Where("chụp Menu mở " + tag));
+            }
+
+            yield return ClickWhenReady("MenuButton");
+
             _step = "R3 nút mắt";
             yield return ClickWhenReady("HudToggleButton_PH_90x90");
             yield return null;
@@ -881,8 +891,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsTrue(FindAny("LobbyHud").GetComponent<CanvasGroup>().interactable, Where("HUD phải hiện lại"));
 
             _step = "R4 Xếp nhân vật";
-            yield return EnterBuildMode();
-            yield return ClickWhenReady("CastButton");
+            yield return OpenMenuItem("CastButton");
             yield return null;
             Assert.IsFalse(ScreenCapture1080.Capture("restaurant-cast.png").StartsWith("ERROR"), Where("chụp popup"));
         }
@@ -962,12 +971,10 @@ namespace BunDauPeo.PlayModeTests
             // Review Focus 1: trang của quán đang mở mà bấm ô khác thì trang phải đóng qua IHubPage.Close() và trả SetSpawnBlocked,
             // nếu không sự cố không bao giờ sinh lại.
             _step = "T5 Xếp nhân vật → Cancel trả SetSpawnBlocked";
-            yield return EnterBuildMode();
-            yield return ClickWhenReady("CastButton");
+            yield return OpenMenuItem("CastButton");
             Assert.IsTrue(FindAny("CastPanelRoot").activeSelf, Where("CastButton không mở popup Xếp nhân vật"));
             yield return ClickWhenReady("CastCancelButton");
             Assert.IsFalse(FindAny("CastPanelRoot").activeSelf, Where("Cancel phải đóng popup"));
-            yield return ClickWhenReady("PlaceDoneButton");
 
             // Giờ thật như các ca chờ khác, nhưng rút bộ đếm sinh xuống 1–2 giây (mặc định 60–120) rồi trả lại; Reset xoá bộ đếm đã đặt.
             _step = "T6 sự cố vẫn sinh sau khi đóng trang";
@@ -1007,10 +1014,19 @@ namespace BunDauPeo.PlayModeTests
         private static void ClickDirect(Button button) =>
             ExecuteEvents.Execute(button.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
 
-        // Cửa hàng, Kho, Nâng cấp nằm ở hàng nút dưới màn của chế độ Xây dựng: bấm Xây dựng ở Lobby trước khi bấm chúng.
+        // Cửa hàng, Kho nằm ở hàng nút dưới màn của chế độ Xây dựng: vào Build từ Menu quán trước khi bấm chúng.
         private IEnumerator EnterBuildMode()
         {
-            if (!FindAny("BuildRow_PH_1100x110").activeSelf) yield return ClickWhenReady("BuildButton");
+            if (!FindAny("BuildRow_PH_660x110").activeSelf) yield return OpenMenuItem("BuildButton");
+        }
+
+        // Xây dựng, Xếp nhân vật, Nâng cấp là ba mục của danh sách Menu quán: bấm nút Menu rồi bấm mục.
+        private IEnumerator OpenMenuItem(string item)
+        {
+            yield return ClickWhenReady("MenuButton");
+            Assert.IsTrue(FindAny("MenuList_PH_300x312").activeSelf, Where("nút Menu phải mở danh sách"));
+            yield return ClickWhenReady(item);
+            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("chọn một mục phải đóng danh sách"));
         }
 
         // Spec UI hub B mục 7: thanh tài nguyên đổi theo ô và theo trang đang mở; avatar, Shop, nút + báo Sắp có; banner mở Gacha.
@@ -1024,7 +1040,7 @@ namespace BunDauPeo.PlayModeTests
             ServerGem(session, 5000);
             var bar = (RectTransform)FindAny("ResourceBar_PH_700x76").transform;
             yield return null;
-            Assert.AreEqual("Stamina,Coin,Material,Gem", ShownSlots(), Where("Lobby phải hiện đủ 4 ô"));
+            Assert.AreEqual("Stamina,Coin,Gem", ShownSlots(), Where("Lobby phải hiện 3 ô, không Vật liệu"));
             Assert.AreEqual(0f, bar.anchorMin.x, Where("Lobby: thanh neo trái, cạnh avatar"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("Lobby phải bật LobbyHud"));
             Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Gem)}",FindAny("ResGem_PH_175x76").GetComponentInChildren<Text>().text, Where("ô Gem phải ghi số trong ví"));
@@ -1079,12 +1095,16 @@ namespace BunDauPeo.PlayModeTests
             _step = "B5 Quán → Nâng cấp chỉ Material, Nhân viên không hiện";
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return null;
-            Assert.AreEqual("Stamina,Coin,Material,Gem", ShownSlots(), Where("về Quán phải hiện lại đủ 4 ô"));
+            Assert.AreEqual("Stamina,Coin,Gem", ShownSlots(), Where("về Quán phải hiện lại 3 ô"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("về Quán phải bật lại LobbyHud"));
-            yield return EnterBuildMode();
-            yield return ClickWhenReady("UpgradeButton");
+            yield return OpenMenuItem("UpgradeButton");
             yield return null;
             Assert.AreEqual("Material", ShownSlots(), Where("trang Nâng cấp chỉ hiện Material"));
+            var materialText = FindAny("ResMaterial_PH_175x76").transform.Find("ValueText").GetComponent<Text>();
+            Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Material)}", materialText.text, Where("trang Nâng cấp ghi số Vật liệu trong ví"));
+            session.Wallet.Add(CurrencyType.Material, 7);
+            yield return null;
+            Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Material)}", materialText.text, Where("số Vật liệu cập nhật theo ví"));
             Assert.IsFalse(FindAny("LobbyHud").activeSelf, Where("mở trang của quán phải tắt LobbyHud"));
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return null;
@@ -1186,7 +1206,7 @@ namespace BunDauPeo.PlayModeTests
             var before = restaurant.Incidents.Active.Value.Elapsed;
 
             _step = "P2 vào Xây dựng, chờ quá hạn";
-            yield return ClickWhenReady("BuildButton");
+            yield return OpenMenuItem("BuildButton");
             yield return new WaitForSecondsRealtime(restaurant.Config.IncidentLateSeconds + 2f);
             Assert.IsTrue(restaurant.Incidents.Active.HasValue, Where("sự cố không được bị bỏ lỡ lúc đang Xây dựng"));
             Assert.Less(restaurant.Incidents.Active.Value.Elapsed - before, 1f, Where("đồng hồ phải đứng yên lúc Xây dựng"));
@@ -1205,26 +1225,45 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             foreach (var gone in new[] { "RestaurantBar_PH_180x320", "RestaurantBarToggle_PH_60x160", "ManageButton_PH_130x130", "ManageMenu_PH_430x290" })
                 Assert.IsNull(GameObject.Find(gone), Where(gone + " phải không còn"));
-            foreach (var name in new[] { "BuildButton", "HudToggleButton_PH_90x90" })
+            foreach (var name in new[] { "MenuButton", "HudToggleButton_PH_90x90" })
                 Assert.IsTrue(FindAny(name).activeInHierarchy, Where(name + " phải hiện ở Lobby"));
             Assert.IsNotNull(FindAny("AfkButton"), Where("nút Thu AFK (hiện khi có Coin chờ) phải còn trong Lobby"));
-            Assert.IsFalse(FindAny("BuildRow_PH_1100x110").activeSelf, Where("hàng nút Xây dựng ẩn ở Lobby"));
+            Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("hàng nút Xây dựng ẩn ở Lobby"));
             Assert.IsFalse(FindAny("BuildGrid_PH_10x10").activeSelf, Where("lưới ẩn ở Lobby"));
 
-            _step = "K2 Xây dựng → HUD + thanh dưới ẩn, lưới + hàng dưới hiện";
-            yield return ClickWhenReady("BuildButton");
+            _step = "K1b Menu: nút mở/đóng, bấm ngoài chỉ đóng";
+            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("danh sách Menu đóng lúc đầu"));
+            yield return ClickWhenReady("MenuButton");
+            Assert.IsTrue(FindAny("MenuList_PH_300x312").activeSelf, Where("bấm Menu phải mở danh sách"));
+            yield return ClickWhenReady("MenuButton");
+            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("bấm Menu lần nữa phải đóng"));
+            yield return ClickWhenReady("MenuButton");
+            var centerBefore = Object.FindFirstObjectByType<RestaurantCamera>().Center;
+            // Chạm giữa màn: raycast thật phải rơi vào MenuBlocker (không vào lớp kéo camera), rồi gửi cú bấm vào đúng nó.
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = new Vector2(Screen.width * 0.4f, Screen.height * 0.5f) }, hits);
+            Assert.IsNotEmpty(hits, Where("không raycast trúng gì"));
+            Assert.AreEqual("MenuBlocker", hits[0].gameObject.name, Where("lớp trên cùng giữa màn phải là MenuBlocker"));
+            ExecuteEvents.Execute(hits[0].gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
             yield return null;
-            Assert.IsTrue(FindAny("BuildRow_PH_1100x110").activeSelf, Where("hàng nút dưới phải hiện"));
+            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("bấm ngoài phải đóng"));
+            Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("bấm ngoài không vào Build"));
+            Assert.AreEqual(centerBefore, Object.FindFirstObjectByType<RestaurantCamera>().Center, Where("bấm ngoài không dời camera"));
+
+            _step = "K2 Xây dựng → HUD + thanh dưới ẩn, lưới + hàng dưới hiện";
+            yield return OpenMenuItem("BuildButton");
+            yield return null;
+            Assert.IsTrue(FindAny("BuildRow_PH_660x110").activeSelf, Where("hàng nút dưới phải hiện"));
             Assert.IsTrue(FindAny("BuildGrid_PH_10x10").activeSelf, Where("lưới ô phải hiện"));
             Assert.AreEqual(0f, FindAny("LobbyHud").GetComponent<CanvasGroup>().alpha, Where("HUD Lobby phải ẩn"));
             Assert.AreEqual(0f, FindAny("NavBar_PH_1920x120").GetComponent<CanvasGroup>().alpha, Where("thanh dưới phải ẩn"));
-            foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
+            foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "PlaceDoneButton" })
                 Assert.IsTrue(FindAny(name).activeInHierarchy, Where(name + " phải hiện trong hàng dưới"));
 
             _step = "K3 Xong → trả HUD và thanh dưới";
             yield return ClickWhenReady("PlaceDoneButton");
             yield return null;
-            Assert.IsFalse(FindAny("BuildRow_PH_1100x110").activeSelf, Where("thoát: hàng dưới ẩn"));
+            Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("thoát: hàng dưới ẩn"));
             Assert.IsFalse(FindAny("BuildGrid_PH_10x10").activeSelf, Where("thoát: lưới ẩn"));
             Assert.AreEqual(1f, FindAny("LobbyHud").GetComponent<CanvasGroup>().alpha, Where("thoát: HUD về"));
             Assert.AreEqual(1f, FindAny("NavBar_PH_1920x120").GetComponent<CanvasGroup>().alpha, Where("thoát: thanh dưới về"));
@@ -1236,8 +1275,8 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("ResetYesBtn_PH_340x110");
             yield return WaitForNewHub(oldHub);
             yield return null;
-            Assert.IsFalse(FindAny("BuildRow_PH_1100x110").activeSelf, Where("sau Reset hàng dưới ẩn"));
-            Assert.IsTrue(FindAny("BuildButton").activeInHierarchy, Where("sau Reset nút Xây dựng vẫn ở Lobby"));
+            Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("sau Reset hàng dưới ẩn"));
+            Assert.IsTrue(FindAny("MenuButton").activeInHierarchy, Where("sau Reset nút Menu vẫn ở Lobby"));
         }
 
         // Nội thất (spec Nội thất mục 6): Xây dựng → Cửa hàng → Mua và đặt → Xong; điểm Trang trí làm chất lượng đổi. Coin cộng qua Wallet của session
@@ -1254,7 +1293,7 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "F2 Xây dựng → Cửa hàng";
             yield return EnterBuildMode();
-            Assert.IsTrue(FindAny("BuildRow_PH_1100x110").activeSelf, Where("bấm Xây dựng phải hiện hàng nút dưới"));
+            Assert.IsTrue(FindAny("BuildRow_PH_660x110").activeSelf, Where("bấm Xây dựng phải hiện hàng nút dưới"));
             yield return ClickWhenReady("FurnitureShopButton");
             Assert.IsTrue(FindAny("FurnitureShopRoot").activeSelf, Where("Cửa hàng phải mở"));
 
@@ -1263,7 +1302,7 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             Assert.IsFalse(FindAny("FurnitureShopRoot").activeSelf, Where("Mua và đặt phải đóng Cửa hàng"));
             Assert.IsTrue(FindAny("PlaceControls_PH").activeSelf, Where("phải vào chế độ đặt, hiện ba nút nổi"));
-            Assert.IsTrue(FindAny("BuildRow_PH_1100x110").activeSelf, Where("chế độ đặt hiện hàng nút dưới"));
+            Assert.IsTrue(FindAny("BuildRow_PH_660x110").activeSelf, Where("chế độ đặt hiện hàng nút dưới"));
             Assert.IsFalse(FindAny("IncidentBubble").activeSelf, Where("dấu '!' ẩn khi đang đặt"));
             Assert.IsTrue(FindAny("PlaceInfoPanel_PH_380x240").activeSelf, Where("thanh Trang trí thay InfoBar"));
             Assert.IsFalse(FindAny("InfoBar").activeSelf, Where("InfoBar ẩn khi đặt"));
@@ -1272,7 +1311,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("PlaceDoneButton");
             yield return null;
             Assert.IsFalse(FindAny("PlaceControls_PH").activeSelf, Where("Xong phải thoát chế độ đặt"));
-            Assert.IsFalse(FindAny("BuildRow_PH_1100x110").activeSelf, Where("thoát chế độ đặt: hàng nút dưới ẩn"));
+            Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("thoát chế độ đặt: hàng nút dưới ẩn"));
             Assert.IsTrue(FindAny("InfoBar").activeSelf);
             Assert.Greater(service.Quality.Decor, 0.0, Where("món trang trí đã đặt phải cộng điểm Trang trí"));
             Assert.AreEqual(1, service.Furniture.Layout().FindAll(p => !p.Def.IsFunctional).Count, Where("một món trang trí trên sàn"));
@@ -1568,7 +1607,7 @@ namespace BunDauPeo.PlayModeTests
             yield return Shot("lobby-dragged", suffix);
             worldCamera.FocusOn(RestaurantCamera.Home);
 
-            yield return ClickWhenReady("BuildButton");
+            yield return OpenMenuItem("BuildButton");
             yield return Shot("build-mode", suffix);
             yield return ClickWhenReady("PlaceDoneButton");
             yield return ClickWhenReady("NavTabCharacters_PH_320x120");
@@ -1604,11 +1643,10 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "S Quán" + suffix;
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
-            yield return EnterBuildMode();
-            yield return ClickWhenReady("CastButton");
+            yield return OpenMenuItem("CastButton");
             yield return Shot("cast", suffix);
             yield return ClickWhenReady("CastCancelButton");
-            yield return ClickWhenReady("UpgradeButton");
+            yield return OpenMenuItem("UpgradeButton");
             yield return Shot("upgrade", suffix);
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
 
@@ -1938,21 +1976,21 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Restaurant");
             yield return null;
             yield return WaitForScene("Restaurant");
-            yield return WaitForButtonStep("BuildButton");
-            Assert.AreEqual(UiText.Get("furniture.build"), GameObject.Find("BuildButton").GetComponentInChildren<Text>().text, Where("nhãn trước khi đổi"));
+            yield return WaitForButtonStep("MenuButton");
+            Assert.AreEqual(UiText.Get("restaurant.menu"), GameObject.Find("MenuButton").GetComponentInChildren<Text>().text, Where("nhãn trước khi đổi"));
 
             _step = "L2 bấm LanguageButton";
             yield return OpenDevPanel();
             yield return ClickWhenReady("LanguageButton");
 
             _step = "L3 chờ scene nạp lại";
-            var expected = UiText.Get("furniture.build");
+            var expected = UiText.Get("restaurant.menu");
             var deadline = Time.realtimeSinceStartup + SceneTimeout;
             string label = null;
             while (label != expected)
             {
-                label = GameObject.Find("BuildButton")?.GetComponentInChildren<Text>()?.text;
-                if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where($"nút Xây dựng đang là '{label}', cần '{expected}'"));
+                label = GameObject.Find("MenuButton")?.GetComponentInChildren<Text>()?.text;
+                if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where($"nút Menu đang là '{label}', cần '{expected}'"));
                 yield return null;
             }
 

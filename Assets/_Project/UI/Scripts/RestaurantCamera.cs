@@ -14,7 +14,6 @@ namespace BunDauPeo.UI
         public interface IWorldPointer
         {
             void Tap(Vector2 world);
-            void LongPress(Vector2 world);
             bool BeginDrag(Vector2 world);
             void Drag(Vector2 world);
             void EndDrag(Vector2 world);
@@ -24,13 +23,7 @@ namespace BunDauPeo.UI
         public const float ZoomInFactor = 0.5f;
         public const float ZoomOutFactor = 1.2f;
 
-        public const float LongPressSeconds = 0.5f;
-
         private bool _draggingPiece;
-        private bool _pressing;
-        private bool _longFired;
-        private Vector2 _downPosition;
-        private float _downTime;
         private float _baseSize;
         private float _lastPinch;
         private int _piecePointer;
@@ -107,16 +100,11 @@ namespace BunDauPeo.UI
         public void OnPointerDown(PointerEventData eventData)
         {
             if (IsTouch(eventData)) WorldTouches++;
-            _pressing = true;
-            _longFired = false;
-            _downPosition = eventData.position;
-            _downTime = Time.unscaledTime;
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
             if (IsTouch(eventData) && WorldTouches > 0) WorldTouches--;
-            _pressing = false;
         }
 
         private void OnDisable() => WorldTouches = 0;
@@ -130,17 +118,8 @@ namespace BunDauPeo.UI
             if (ticks != 0f) ZoomBy(Mathf.Pow(WheelZoomPerTick, ticks));
         }
 
-        // Giữ yên quá LongPressSeconds (kéo thì huỷ ở OnBeginDrag): báo con trỏ đúng một lần.
-        public void TickLongPress(float now)
-        {
-            if (!_pressing || _longFired || now - _downTime < LongPressSeconds) return;
-            _longFired = true;
-            Pointer?.LongPress(ScreenToWorld(_downPosition));
-        }
-
         public void OnBeginDrag(PointerEventData eventData)
         {
-            _pressing = false;
             if (_draggingPiece) return; // ngón thứ hai không giành cú kéo món đang dở
             _draggingPiece = Pointer != null && Pointer.BeginDrag(ScreenToWorld(eventData.pressPosition));
             _piecePointer = eventData.pointerId;
@@ -164,7 +143,6 @@ namespace BunDauPeo.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (_longFired) return; // đã xử lý giữ tay: không tính thêm một cú chạm
             if (!eventData.dragging) Pointer?.Tap(ScreenToWorld(eventData.position));
         }
 
@@ -187,7 +165,6 @@ namespace BunDauPeo.UI
                 MoveTo(Center);
             }
 
-            TickLongPress(Time.unscaledTime);
             var touch = Touchscreen.current;
             if (WorldTouches >= 2 && touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)
             {

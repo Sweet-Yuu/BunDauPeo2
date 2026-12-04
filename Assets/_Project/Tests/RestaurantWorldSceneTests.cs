@@ -77,49 +77,55 @@ namespace BunDauPeo.Tests
             }
         }
 
-        // Lưới ô của chế độ Xây dựng: Tilemap thứ hai cùng Grid, đủ 100 ô trùng ô sàn, lưu sẵn trong scene và tắt lúc đầu.
+        // Lưới ô của chế độ Xây dựng: Tilemap trong Grid, đủ 100 ô, tâm ô đúng GridMath, lưu sẵn trong scene và tắt lúc đầu.
         [Test]
-        public void RestaurantScene_BuildGridLayer_100CellsSameAsFloor_StartsOff() =>
+        public void RestaurantScene_BuildGridLayer_100CellsOnGridMath_StartsOff() =>
             WithScene(scene =>
             {
                 var layer = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
                 Assert.IsFalse(layer.gameObject.activeSelf);
                 var tilemap = layer.GetComponent<Tilemap>();
-                var floor = RestaurantSceneTests.All<Tilemap>(scene).Single(t => t.name == "Floor");
-                Assert.AreSame(floor.transform.parent, layer.parent, "same Grid as the floor");
+                Assert.AreSame(RestaurantSceneTests.All<Grid>(scene).Single().transform, layer.parent, "inside the Grid");
                 var used = 0;
                 foreach (var position in tilemap.cellBounds.allPositionsWithin)
-                {
-                    if (tilemap.GetTile(position) == null) continue;
-                    used++;
-                    Assert.IsNotNull(floor.GetTile(position), $"grid cell {position} has no floor under it");
-                }
-
+                    if (tilemap.GetTile(position) != null) used++;
                 Assert.AreEqual(FurnitureLayout.Size * FurnitureLayout.Size, used);
+                // Mỗi ô nằm đúng tâm ô GridMath (c đi xuống-phải, r đi xuống-trái): lưới logic không đổi dù sàn đổi hình.
+                for (var c = 0; c < FurnitureLayout.Size; c++)
+                for (var r = 0; r < FurnitureLayout.Size; r++)
+                {
+                    var cell = RestaurantSceneBuilder_CellOf(c, r);
+                    Assert.IsNotNull(tilemap.GetTile(cell), $"tile at ({c},{r})");
+                    Assert.AreEqual(GridMath.CellToWorld(c + 0.5f, r + 0.5f).x, tilemap.GetCellCenterWorld(cell).x, 0.001f, $"x of ({c},{r})");
+                    Assert.AreEqual(GridMath.CellToWorld(c + 0.5f, r + 0.5f).y, tilemap.GetCellCenterWorld(cell).y, 0.001f, $"y of ({c},{r})");
+                }
             });
 
         [Test]
-        public void RestaurantScene_HasGridIsometric_WithFloorTilemap100Cells() =>
+        public void RestaurantScene_HasGridIsometric_WithOneSolidFloorSurface() =>
             WithScene(scene =>
             {
                 var grid = RestaurantSceneTests.All<Grid>(scene).Single();
                 Assert.AreEqual(GridLayout.CellLayout.Isometric, grid.cellLayout);
                 Assert.AreEqual(new Vector3(1f, 0.5f, 1f), grid.cellSize);
-                var floor = grid.GetComponentInChildren<Tilemap>();
-                Assert.AreEqual("Floor", floor.name);
-                var used = 0;
-                foreach (var position in floor.cellBounds.allPositionsWithin)
-                    if (floor.GetTile(position) != null) used++;
-                Assert.AreEqual(100, used);
-                // Mỗi ô của sàn nằm đúng tâm ô GridMath (c đi xuống-phải, r đi xuống-trái).
-                for (var c = 0; c < FurnitureLayout.Size; c++)
-                for (var r = 0; r < FurnitureLayout.Size; r++)
-                {
-                    var cell = RestaurantSceneBuilder_CellOf(c, r);
-                    Assert.IsNotNull(floor.GetTile(cell), $"tile at ({c},{r})");
-                    Assert.AreEqual(GridMath.CellToWorld(c + 0.5f, r + 0.5f).x, floor.GetCellCenterWorld(cell).x, 0.001f, $"x of ({c},{r})");
-                    Assert.AreEqual(GridMath.CellToWorld(c + 0.5f, r + 0.5f).y, floor.GetCellCenterWorld(cell).y, 0.001f, $"y of ({c},{r})");
-                }
+                var names = RestaurantSceneTests.All<Transform>(scene).Select(t => t.name).ToArray();
+                CollectionAssert.DoesNotContain(names, "Floor", "the 100-cell floor tilemap is gone");
+                Assert.IsFalse(names.Any(n => n.StartsWith("Tile_Floor")));
+                var surface = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name == "FloorSurface_PH_1280x640");
+                var renderer = surface.GetComponentInChildren<SpriteRenderer>();
+                Assert.IsNotNull(renderer, "an Inspector-swappable SpriteRenderer");
+                Assert.AreEqual(-1000, renderer.sortingOrder);
+                // Bốn góc của mặt sàn trùng góc khối 10×10 của GridMath.
+                var n = FurnitureLayout.Size;
+                var bounds = renderer.bounds;
+                Assert.AreEqual(GridMath.CellToWorld(0, n).x, bounds.min.x, 0.02f, "left corner");
+                Assert.AreEqual(GridMath.CellToWorld(n, 0).x, bounds.max.x, 0.02f, "right corner");
+                Assert.AreEqual(GridMath.CellToWorld(0, 0).y, bounds.max.y, 0.02f, "top corner");
+                Assert.AreEqual(GridMath.CellToWorld(n, n).y, bounds.min.y, 0.02f, "bottom corner");
+                Assert.AreEqual(n * GridMath.CellWidth, bounds.size.x, 0.02f, "1280 px wide at 128 px/unit");
+                Assert.AreEqual(n * GridMath.CellHeight, bounds.size.y, 0.02f, "640 px tall");
+                foreach (var edge in new[] { "FloorEdgeLeft_PH", "FloorEdgeRight_PH" })
+                    Assert.IsNotNull(RestaurantSceneTests.All<Transform>(scene).SingleOrDefault(t => t.name == edge), edge);
             });
 
         // CellOf của builder là internal: test cùng assembly Editor? Không, nên lặp công thức ở đây (đổi một nơi thì test này báo đỏ).
@@ -363,7 +369,7 @@ namespace BunDauPeo.Tests
         public void Scene_ActorsAndFurnitureSortByGroup_FloorUnderEverything() =>
             WithScene(scene =>
             {
-                var floor = RestaurantSceneTests.All<TilemapRenderer>(scene).Single(t => t.name == "Floor");
+                var floor = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name == "FloorSurface_PH_1280x640").GetComponentInChildren<SpriteRenderer>();
                 var gridLayer = RestaurantSceneTests.All<TilemapRenderer>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
                 Assert.Greater(gridLayer.sortingOrder, floor.sortingOrder, "the build grid draws over the floor");
                 Assert.Less(gridLayer.sortingOrder, -500, "and still under every piece");

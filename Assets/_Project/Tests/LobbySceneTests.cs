@@ -304,7 +304,7 @@ namespace BunDauPeo.Tests
                 foreach (var button in RestaurantSceneTests.All<Button>(scene))
                 {
                     if (button.transform.IsChildOf(bar)) continue;
-                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "BuildRow_PH_1100x110")) continue; // thanh dưới ẩn lúc xây dựng, hàng này thế chỗ
+                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "BuildRow_PH_660x110")) continue; // thanh dưới ẩn lúc xây dựng, hàng này thế chỗ
                     if (button.GetComponentsInParent<Canvas>(true).Any(c => c.overrideSorting)) continue;
                     if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "RevealRoot" || t.name == "TotalRoot")) continue;
                     // Mail, Nhiệm vụ phủ cả thanh dưới (IHubFullScreen) nên nút của chúng nằm trong dải 0–120.
@@ -372,7 +372,9 @@ namespace BunDauPeo.Tests
         public void IncidentBubbles_ClearOfHudButtons_AtEveryAspect() =>
             WithLobby(scene =>
             {
-                var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true)).ToArray();
+                // Danh sách Menu chỉ hiện tạm khi người chơi mở và đóng bằng một chạm ngoài (MenuBlocker), nên "!" bị che lúc đó không mất: loại các mục của nó.
+                var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true))
+                    .Where(b => b.transform.parent.name != "MenuList_PH_300x312").ToArray();
                 foreach (var (aspectName, aspect) in Aspects)
                 {
                     var shift = 1920f - 1080f * aspect;
@@ -399,7 +401,7 @@ namespace BunDauPeo.Tests
                 {
                     var width = 1080f * aspect;
                     var left = new[] { "WeatherBadge_PH_380x68", "InfoBar", "AfkMessage" }.Select(n => (n, RectAtWidth(Named(scene, n), width))).ToArray();
-                    foreach (var button in new[] { "BuildButton", "AfkButton" })
+                    foreach (var button in new[] { "MenuButton", "AfkButton" })
                     {
                         var rect = RectAtWidth(Named(scene, button), width);
                         foreach (var (name, other) in left)
@@ -422,7 +424,7 @@ namespace BunDauPeo.Tests
         public void RightColumn_SixButtons_NeverOverlap_InsideScreen_AboveBar_At4Aspects() =>
             WithLobby(scene =>
             {
-                var names = new[] { NotifyButton, "BuildButton", "AfkButton", "HubRoundBtnMissions_PH_110x110", "HubRoundBtnMail_PH_110x110", "HubRoundBtnShop_PH_110x110" };
+                var names = new[] { NotifyButton, "MenuButton", "AfkButton", "HubRoundBtnMissions_PH_110x110", "HubRoundBtnMail_PH_110x110", "HubRoundBtnShop_PH_110x110" };
                 foreach (var (aspectName, aspect) in FourAspects)
                 {
                     var height = HudScale.ReferenceHeight(aspect);
@@ -448,7 +450,7 @@ namespace BunDauPeo.Tests
         public void Hud_Groups_NeverOverlap_EyeTopRightBesideAlerts_At6Aspects() =>
             WithLobby(scene =>
             {
-                var names = new[] { "Avatar_PH_140x140", "PlayerLevelBar_PH_260x76", ResourceBar, "InfoBar", "HudToggleButton_PH_90x90", NotifyButton, "BuildButton", "AfkButton" };
+                var names = new[] { "Avatar_PH_140x140", "PlayerLevelBar_PH_260x76", ResourceBar, "InfoBar", "HudToggleButton_PH_90x90", NotifyButton, "MenuButton", "AfkButton" };
                 foreach (var (aspectName, aspect) in HudAspects)
                 {
                     var height = HudScale.ReferenceHeight(aspect);
@@ -569,9 +571,9 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(140f, shop.yMin, 0.01f, "140 above the bottom edge");
                 Assert.IsTrue(Named(scene, "ShopLock_PH_40x48").IsChildOf(Named(scene, "HubRoundBtnShop_PH_110x110")));
 
-                // Cột phải: Xây dựng, Thu AFK (110×110, sát mép phải, từ trên xuống, không đè nhau).
+                // Cột phải: Menu, Thu AFK (110×110, sát mép phải, từ trên xuống, không đè nhau).
                 var previous = default(Rect);
-                foreach (var name in new[] { "BuildButton", "AfkButton" })
+                foreach (var name in new[] { "MenuButton", "AfkButton" })
                 {
                     Assert.IsTrue(Named(scene, name).IsChildOf(hud), name + " belongs to LobbyHud");
                     var rect = RestaurantSceneTests.InReferenceCanvas(Named(scene, name));
@@ -945,16 +947,63 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(bars[0].transform.IsChildOf(Named(scene, "LobbyHud")), "the only bar belongs to the Lobby HUD");
             });
 
-        // Bố cục Xây dựng: nút Nâng cấp mở đúng trang; Cửa hàng, Kho, Xếp nhân vật, Nâng cấp, Xong nằm ở hàng nút dưới màn lúc xây dựng.
+        // Bố cục Menu quán: nút Nâng cấp mở đúng trang; hàng Build chỉ còn Cửa hàng, Kho, Xong (đúng thứ tự trái → phải); Xây dựng, Xếp nhân vật, Nâng cấp nằm trong danh sách Menu.
         [Test]
-        public void UpgradeButton_WiredToItsPanel_AndRowHoldsFiveButtons() =>
+        public void MenuList_HoldsThreeItems_AndBuildRowHoldsThree() =>
             WithLobby(scene =>
             {
                 Assert.AreSame(Named(scene, "UpgradeButton").GetComponent<Button>(),
                     new SerializedObject(RestaurantSceneTests.All<UpgradeTestPanel>(scene).Single()).FindProperty("_openButton").objectReferenceValue);
-                var row = Named(scene, "BuildRow_PH_1100x110");
-                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "CastButton", "UpgradeButton", "PlaceDoneButton" })
-                    Assert.AreSame(row, Named(scene, name).parent, name + " lives in the build row");
+                var row = Named(scene, "BuildRow_PH_660x110");
+                var rowNames = new[] { "FurnitureShopButton", "FurnitureStorageButton", "PlaceDoneButton" };
+                foreach (var name in rowNames) Assert.AreSame(row, Named(scene, name).parent, name + " lives in the build row");
+                Assert.AreEqual(3, row.GetComponentsInChildren<Button>(true).Length, "the build row holds only Shop, Storage, Done");
+                var xs = rowNames.Select(n => RestaurantSceneTests.InReferenceCanvas(Named(scene, n)).center.x).ToArray();
+                Assert.Less(xs[0], xs[1]);
+                Assert.Less(xs[1], xs[2]);
+
+                var list = Named(scene, "MenuList_PH_300x312");
+                Assert.IsFalse(list.gameObject.activeSelf, "the menu list starts closed");
+                var itemNames = new[] { "BuildButton", "CastButton", "UpgradeButton" };
+                foreach (var name in itemNames) Assert.AreSame(list, Named(scene, name).parent, name + " lives in the menu list");
+                Assert.AreEqual(3, list.GetComponentsInChildren<Button>(true).Length);
+                var ys = itemNames.Select(n => RestaurantSceneTests.InReferenceCanvas(Named(scene, n)).center.y).ToArray();
+                Assert.Greater(ys[0], ys[1], "Build is the first item");
+                Assert.Greater(ys[1], ys[2]);
+                Assert.AreEqual(new[] { UiText.Get("furniture.build"), UiText.Get("cast.button"), UiText.Get("restaurant.upgrade") },
+                    itemNames.Select(n => Named(scene, n).GetComponentInChildren<Text>(true).text).ToArray());
+                Assert.AreEqual("Xếp nhân vật", UiText.Get("cast.button"), "the second item is 'Xếp nhân vật' (user decision 2026-12-05)");
+                var menu = new SerializedObject(RestaurantSceneTests.All<RestaurantMenu>(scene).Single());
+                Assert.AreSame(Named(scene, "MenuButton").GetComponent<Button>(), menu.FindProperty("_menuButton").objectReferenceValue);
+                Assert.AreSame(Named(scene, "BuildButton").GetComponent<Button>(),
+                    new SerializedObject(RestaurantSceneTests.All<PlaceController>(scene).Single()).FindProperty("_buildButton").objectReferenceValue, "the Build item enters Build");
+            });
+
+        // Danh sách Menu mở ra không đè nút mắt, Alerts, Thu AFK, thẻ mưa, InfoBar, AfkMessage, thanh tài nguyên, nằm trong màn và trên thanh dưới, ở 4 tỉ lệ (+2 máy thật); mục ≥ 90 cao.
+        [Test]
+        public void MenuList_ClearOfHud_InsideScreen_At6Aspects() =>
+            WithLobby(scene =>
+            {
+                var names = new[] { "HudToggleButton_PH_90x90", NotifyButton, "AfkButton", "WeatherBadge_PH_380x68", "InfoBar", "AfkMessage", ResourceBar, "PlayerLevelBar_PH_260x76", "Avatar_PH_140x140" };
+                foreach (var (aspectName, aspect) in HudAspects)
+                {
+                    var height = HudScale.ReferenceHeight(aspect);
+                    var screen = new Rect(0, 0, height * aspect, height);
+                    var list = RectAtAspect(Named(scene, "MenuList_PH_300x312"), aspect);
+                    Assert.IsTrue(screen.Contains(list.min) && screen.Contains(list.max - Vector2.one), $"{aspectName}: menu list {list} leaves the screen {screen}");
+                    Assert.GreaterOrEqual(list.yMin, HubNav.BarHeight, $"{aspectName}: menu list reaches the bar strip");
+                    foreach (var name in names)
+                    {
+                        var other = RectAtAspect(Named(scene, name), aspect);
+                        Assert.IsFalse(list.Overlaps(other), $"{aspectName}: menu list {list} overlaps {name} {other}");
+                    }
+
+                    var menuButton = RectAtAspect(Named(scene, "MenuButton"), aspect);
+                    Assert.IsFalse(list.Overlaps(menuButton), $"{aspectName}: the list sits left of the Menu button");
+                    Assert.AreEqual(menuButton.yMax, list.yMax, 0.5f, $"{aspectName}: list top is level with the Menu button top");
+                    foreach (var item in new[] { "BuildButton", "CastButton", "UpgradeButton" })
+                        Assert.GreaterOrEqual(RectAtAspect(Named(scene, item), aspect).height, 90f, $"{aspectName}: {item} touch height");
+                }
             });
 
         // Spec Nội thất 5.2: lớp WorldDrag nhận kéo dời camera (kẹp trong hộp quanh sàn), "!" là con của nó; chữ bay nằm ở FloatLayer.

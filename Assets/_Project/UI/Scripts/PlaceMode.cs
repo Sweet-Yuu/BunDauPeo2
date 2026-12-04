@@ -83,21 +83,6 @@ namespace BunDauPeo.UI
         // Cất kho chỉ cho món trang trí.
         public bool CanStore => TryGetSelected(out var piece, out _) && !piece.Def.IsFunctional;
 
-        // Giữ tay lên một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn món đó: sắp xếp lại bàn/bếp/thu ngân hay cất đồ không cần mua gì.
-        // Chạm thường ngoài chế độ đặt không làm gì (tránh vô tình vào).
-        public void LongPress(Vector2 world)
-        {
-            var layout = _service.Layout();
-            var cell = CellAt(world);
-            for (var i = layout.Count - 1; i >= 0; i--)
-            {
-                if (!Contains(layout[i], cell)) continue;
-                Active = true;
-                Select(layout[i]);
-                return;
-            }
-        }
-
         // Trong chế độ đặt: chạm món thì chọn nó; đang chọn một món mà chạm ô trống trong sàn thì món đi theo vào ô đó (đỏ và không đặt nếu chồng món khác).
         // Chạm ngoài sàn không có tác động gì (không mất lựa chọn).
         public void Tap(Vector2 world)

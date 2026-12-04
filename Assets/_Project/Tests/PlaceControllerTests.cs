@@ -174,7 +174,7 @@ namespace BunDauPeo.Tests
 
         // "!" của sự cố nằm trong WorldDrag, không thuộc root nào bị ẩn nên vẫn bấm được khi HUD ẩn (scene test kiểm cha của nó).
         // Spec §2: chạm một món khi chưa ở chế độ đặt thì vào chế độ đặt và chọn nó.
-        // Chạm thường ngoài chế độ đặt không làm gì; phải giữ tay mới vào.
+        // Chạm thường hay giữ tay ngoài chế độ đặt không làm gì; muốn dời món phải vào Build.
         [Test]
         public void Tap_WhenNotActive_DoesNothing()
         {
@@ -185,24 +185,6 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void LongPress_OnPiece_EntersPlaceMode_AndSelectsIt()
-        {
-            _rig.Furniture.Buy("plant", place: true);
-            _mode.LongPress(FurnitureUiRig.CenterOf(_rig.Find("plant")));
-            Assert.IsTrue(_mode.Active);
-            Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
-            Assert.AreEqual("plant", selected.Def.Id);
-        }
-
-        [Test]
-        public void LongPress_OnEmptyFloor_StaysOut()
-        {
-            var free = _rig.FreeCell();
-            _mode.LongPress(FurnitureUiRig.CenterOfCell(free.x, free.y));
-            Assert.IsFalse(_mode.Active);
-        }
-
-        [Test]
         public void Tap_OutsideFloor_KeepsSelection()
         {
             PlacePlant();
@@ -210,38 +192,13 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(_mode.HasSelection, "outside the floor does nothing");
         }
 
+        // Giữ nội thất đã bỏ (spec Menu quán 2.3): con trỏ thế giới chỉ còn chạm và kéo; dời/xoay/cất chỉ trong Build.
         [Test]
-        public void Camera_LongPress_FiresOnce_AfterHoldingStill_AndSuppressesTap()
+        public void WorldPointer_HasNoLongPress()
         {
-            _rig.MakePlace();
-            var camera = _rig.WorldCamera;
-            var pointer = new FakePointer();
-            camera.Pointer = pointer;
-            var down = new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(100, 100) };
-
-            camera.OnPointerDown(down);
-            camera.TickLongPress(Time.unscaledTime + RestaurantCamera.LongPressSeconds * 0.5f);
-            Assert.AreEqual(0, pointer.LongPresses, "too early");
-            camera.TickLongPress(Time.unscaledTime + RestaurantCamera.LongPressSeconds + 0.1f);
-            camera.TickLongPress(Time.unscaledTime + RestaurantCamera.LongPressSeconds + 0.2f);
-            Assert.AreEqual(1, pointer.LongPresses, "exactly once");
+            Assert.IsNull(typeof(RestaurantCamera.IWorldPointer).GetMethod("LongPress"));
+            Assert.IsNull(typeof(RestaurantCamera).GetField("LongPressSeconds"));
         }
-
-        [Test]
-        public void Camera_LongPress_CancelledByDrag()
-        {
-            _rig.MakePlace();
-            var camera = _rig.WorldCamera;
-            var pointer = new FakePointer();
-            camera.Pointer = pointer;
-            var e = new UnityEngine.EventSystems.PointerEventData(null) { position = new Vector2(100, 100) };
-
-            camera.OnPointerDown(e);
-            camera.OnBeginDrag(e);
-            camera.TickLongPress(Time.unscaledTime + 5f);
-            Assert.AreEqual(0, pointer.LongPresses);
-        }
-
         [Test]
         public void HudScale_ReferenceHeight_ZoomsOnTallPhones_AndNeverCutsTheDesignWidth()
         {
@@ -266,9 +223,10 @@ namespace BunDauPeo.Tests
             _rig.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, _rig.Wallet.Get(CurrencyType.Coin)));
             var kitchen = _rig.Find("kitchen");
 
-            _mode.LongPress(FurnitureUiRig.CenterOf(kitchen));
+            _mode.Enter();
+            _mode.Tap(FurnitureUiRig.CenterOf(kitchen));
 
-            Assert.IsTrue(_mode.Active, "holding the kitchen enters place mode with nothing bought");
+            Assert.IsTrue(_mode.Active, "Build is entered with nothing bought");
             Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
             Assert.AreEqual("kitchen", selected.Def.Id);
             Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(kitchen)), "and it can be dragged");
@@ -335,9 +293,7 @@ namespace BunDauPeo.Tests
         {
             public int Drags;
             public int Ends;
-            public int LongPresses;
             public void Tap(Vector2 world) { }
-            public void LongPress(Vector2 world) => LongPresses++;
             public bool BeginDrag(Vector2 world) => true;
             public void Drag(Vector2 world) => Drags++;
             public void EndDrag(Vector2 world) => Ends++;
