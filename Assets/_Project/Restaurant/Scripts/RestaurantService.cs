@@ -140,18 +140,6 @@ namespace BunDauPeo.Restaurant
             RuntimeReset.SafeInvoke();
         }
 
-        private void TryPersist()
-        {
-            try
-            {
-                if (!_persist()) Debug.LogWarning($"{nameof(RestaurantService)}: save after trimming staff did not complete.");
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"{nameof(RestaurantService)}: save after trimming staff failed: {e.Message}");
-            }
-        }
-
         private void OnRosterChanged()
         {
             RebuildProfile();

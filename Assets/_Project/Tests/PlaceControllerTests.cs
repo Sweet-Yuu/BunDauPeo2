@@ -165,7 +165,10 @@ namespace BunDauPeo.Tests
             toggle.onClick.Invoke();
             FurnitureUiRig.Call(controller, "OnDisable");
             Assert.IsTrue(groups.All(g => g.alpha == 1f), "scene change shows the HUD again");
+            Assert.IsFalse(toggle.gameObject.activeSelf, "no dead eye floating over full-screen pages");
             FurnitureUiRig.Call(controller, "OnEnable");
+            Assert.IsTrue(toggle.gameObject.activeSelf, "eye returns with the lobby");
+            Assert.AreEqual(UnityEngine.UI.Selectable.Transition.None, toggle.transition, "press tint must not override the 60% dim");
             Assert.IsTrue(groups.All(g => g.alpha == 1f), "and it is not remembered");
         }
 

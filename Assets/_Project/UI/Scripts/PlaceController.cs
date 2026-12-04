@@ -81,7 +81,13 @@ namespace BunDauPeo.UI
             _storeButton.onClick.AddListener(OnStore);
             _doneButton.onClick.AddListener(Exit);
             if (_buildButton != null) _buildButton.onClick.AddListener(OnBuild);
-            if (_hudToggle != null) _hudToggle.onClick.AddListener(OnHudToggle);
+            if (_hudToggle != null)
+            {
+                _hudToggle.onClick.AddListener(OnHudToggle);
+                // Tint của Button sẽ ghi đè alpha 60% khi bấm thật.
+                _hudToggle.transition = Selectable.Transition.None;
+            }
+
             Refresh();
         }
 
@@ -101,7 +107,13 @@ namespace BunDauPeo.UI
             _storeButton.onClick.RemoveListener(OnStore);
             _doneButton.onClick.RemoveListener(Exit);
             if (_buildButton != null) _buildButton.onClick.RemoveListener(OnBuild);
-            if (_hudToggle != null) _hudToggle.onClick.RemoveListener(OnHudToggle);
+            if (_hudToggle != null)
+            {
+                _hudToggle.onClick.RemoveListener(OnHudToggle);
+                // Nút nằm ngoài LobbyHud: trang kín màn mở thì không để nút chết nổi đè lên.
+                _hudToggle.gameObject.SetActive(false);
+            }
+
             ClearGhost();
             _mode = null;
             _service = null;
