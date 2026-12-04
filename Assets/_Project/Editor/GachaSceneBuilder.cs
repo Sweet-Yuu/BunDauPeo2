@@ -424,6 +424,16 @@ namespace BunDauPeo.EditorTools
             rect.sizeDelta = size;
         }
 
+        // Cột cao theo cha: neo ngang tại anchorX, kéo giãn dọc, chừa `top` ở trên và `bottom` ở dưới (pivot trên, nên x/top là vị trí mép trên).
+        internal static void PlaceTall(RectTransform rect, float anchorX, float x, float width, float top, float bottom)
+        {
+            rect.anchorMin = new Vector2(anchorX, 0);
+            rect.anchorMax = new Vector2(anchorX, 1);
+            rect.pivot = new Vector2(anchorX, 1);
+            rect.anchoredPosition = new Vector2(x, -top);
+            rect.sizeDelta = new Vector2(width, -(top + bottom));
+        }
+
         internal static void Stretch(RectTransform rect, float inset = 0)
         {
             rect.anchorMin = Vector2.zero;

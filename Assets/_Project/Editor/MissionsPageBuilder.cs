@@ -78,6 +78,7 @@ namespace BunDauPeo.EditorTools
             box.anchoredPosition = Vector2.zero;
             box.sizeDelta = new Vector2(1920, 1080);
             outer.gameObject.AddComponent<FitWidthScale>().Content = box;
+            outer.GetComponent<FitWidthScale>().FillHeight = true;
             var title = NewLabel("TitleText", box, font, "missions.title", 52, TextAnchor.MiddleLeft, Color.white);
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, TopLeft, TopLeft, new Vector2(250, -25), new Vector2(340, 70));
@@ -103,7 +104,7 @@ namespace BunDauPeo.EditorTools
 
             // Danh sách cuộn 1500×700, hàng 1500×170.
             var scrollRoot = NewRect("ScrollView", box);
-            Place(scrollRoot, TopCenter, TopCenter, new Vector2(0, -215), new Vector2(1500, 615));
+            PlaceTall(scrollRoot, 0.5f, 0, 1500, 215, 250); // 16:9: cao 615; màn cao hơn thì giãn tới trên chân trang
             var viewport = NewRect("Viewport", scrollRoot);
             Stretch(viewport);
             viewport.gameObject.AddComponent<RectMask2D>();

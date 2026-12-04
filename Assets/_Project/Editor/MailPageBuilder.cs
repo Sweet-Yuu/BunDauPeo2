@@ -11,6 +11,7 @@ namespace BunDauPeo.EditorTools
     {
         private static readonly Vector2 TopLeft = new(0, 1);
         private static readonly Vector2 TopRight = new(1, 1);
+        private static readonly Vector2 BottomLeft = new(0, 0);
         private static readonly Vector2 BottomRight = new(1, 0);
         private static readonly Vector2 TopCenter = new(0.5f, 1);
         private static readonly Vector2 Center = new(0.5f, 0.5f);
@@ -31,6 +32,7 @@ namespace BunDauPeo.EditorTools
             box.anchoredPosition = Vector2.zero;
             box.sizeDelta = new Vector2(1920, 1080);
             outer.gameObject.AddComponent<FitWidthScale>().Content = box;
+            outer.GetComponent<FitWidthScale>().FillHeight = true;
             var title = NewLabel("TitleText", box, font, "mail.title", 52, TextAnchor.MiddleLeft, Color.white);
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, TopLeft, TopLeft, new Vector2(250, -25), new Vector2(500, 70));
@@ -38,10 +40,10 @@ namespace BunDauPeo.EditorTools
 
             // Danh sách trái: khung cuộn + đếm + hai nút (xếp trong khung 620×720).
             var list = NewRect("MailList_PH_620x720", box);
-            Place(list, TopLeft, TopLeft, new Vector2(60, -130), new Vector2(620, 720));
+            PlaceTall(list, 0, 60, 620, 130, 230); // 16:9: cao 720; màn cao hơn thì giãn, đếm + nút neo đáy
             AddImage(list, sprite, BoxColor, raycast: false);
             var scrollRoot = NewRect("ScrollView", list);
-            Place(scrollRoot, TopLeft, TopLeft, new Vector2(10, -10), new Vector2(600, 560));
+            PlaceTall(scrollRoot, 0, 10, 600, 10, 150);
             var viewport = NewRect("Viewport", scrollRoot);
             Stretch(viewport);
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -68,9 +70,9 @@ namespace BunDauPeo.EditorTools
             var itemTemplate = BuildItem(box, font, sprite, knob);
 
             var count = NewText("CountText", list, font, "", 30, TextAnchor.MiddleLeft, Soft);
-            Place(count.rectTransform, TopLeft, TopLeft, new Vector2(20, -580), new Vector2(580, 50));
-            var claimAll = RestaurantSceneBuilder.LabelButton("MailClaimAll_PH_280x80", list, sprite, font, "mail.claim_all", Green, TopLeft, new Vector2(20, -635), new Vector2(280, 80));
-            var deleteRead = RestaurantSceneBuilder.LabelButton("MailDeleteRead_PH_280x80", list, sprite, font, "mail.delete_read", Grey, TopLeft, new Vector2(320, -635), new Vector2(280, 80));
+            Place(count.rectTransform, BottomLeft, BottomLeft, new Vector2(20, 90), new Vector2(580, 50));
+            var claimAll = RestaurantSceneBuilder.LabelButton("MailClaimAll_PH_280x80", list, sprite, font, "mail.claim_all", Green, BottomLeft, new Vector2(20, 5), new Vector2(280, 80));
+            var deleteRead = RestaurantSceneBuilder.LabelButton("MailDeleteRead_PH_280x80", list, sprite, font, "mail.delete_read", Grey, BottomLeft, new Vector2(320, 5), new Vector2(280, 80));
             foreach (var button in new[] { claimAll, deleteRead })
             {
                 var text = button.GetComponentInChildren<Text>();
@@ -81,7 +83,7 @@ namespace BunDauPeo.EditorTools
 
             // Nội dung phải.
             var detail = NewRect("MailDetail_PH_1100x720", box);
-            Place(detail, TopLeft, TopLeft, new Vector2(720, -130), new Vector2(1100, 720));
+            PlaceTall(detail, 0, 720, 1100, 130, 230);
             AddImage(detail, sprite, BoxColor, raycast: false);
             var detailTitle = NewText("DetailTitle", detail, font, "", 44, TextAnchor.MiddleLeft, Gold);
             detailTitle.fontStyle = FontStyle.Bold;
