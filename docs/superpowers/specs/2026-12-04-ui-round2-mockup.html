@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng UI đợt 2 (2026-12-04): HUD quán, Kho, zoom, danh sách, chấm đỏ, Gacha</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.fw{font-size:12px;color:#9ab}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;font-size:10px;color:#fff;margin-top:2px}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap}
+.bar{background:#f2f2f0;color:#333;justify-content:flex-start;padding:0 6px}
+.circ{border-radius:50%}
+.nav{background:#2b3248}
+.dot{width:12px;height:12px;border-radius:50%;background:#e33;position:absolute}
+.gone{outline:2px dashed #e33;background:#8883;color:#e88}
+.ok{color:#6c6;font-size:12px}
+.card{background:#8a8f9c;border:3px solid #58f;color:#fff}
+.card.sr{border-color:#a5d}.card.ssr{border-color:#fb3}
+.lbl{background:#0008;width:100%;height:24%;align-self:flex-end}
+</style></head><body>
+<h1>Ảnh mô phỏng: 7 ý kiến user 2026-12-04 sau khi thử APK (chờ user duyệt)</h1>
+<p class="n">Khung thu nhỏ 0,3 của canvas 1080 cao (rộng đổi theo tỉ lệ). Chữ trong ô là nhãn tạm; hình tạm là hình vuông/tròn có sẵn của Unity, tên object ghi dưới mỗi ảnh. Con số vẽ trong HTML đúng với spec; ảnh chụp thật ở 4 tỉ lệ vẫn là bước nghiệm thu của 🔨.</p>
+
+<h2>A. HUD quán (ý 1 + ý 5): level cạnh avatar, tài nguyên icon + số, sao chất lượng dưới thanh level, nút mắt cạnh Alerts</h2>
+<p class="n">Hàng 1: Avatar, thanh Lv (<code>PlayerLevelBar_PH_300x76</code>, dùng lại <code>PlayerLevelBarView</code>), 4 tài nguyên icon + số (ô 160 rộng). Hàng 2 ngay dưới thanh Lv: <b>chỉ 5 sao + cảnh báo + thu nhập</b> (đã xoá "Phục vụ / Bỏ về / Chất lượng X/100"). Góc trên-phải: nút mắt (<code>HudToggleButton_PH_90x90</code>) nằm bên trái Alerts; cột Build / Thu AFK bên dưới như cũ. Bốn ảnh dưới là 4 tỉ lệ; dòng xanh là kiểm số: khoảng hở giữa ô tài nguyên cuối và nút mắt.</p>
+<div class="wrap" id="hud"></div>
+
+<h2>B. Zoom quán (ý 3): trước (3,9) và sau (đề xuất)</h2>
+<p class="n">Sàn 10×10 là hình thoi 10 rộng × 5 cao. <b>Đề xuất:</b> cỡ camera mặc định = <code>max(3,3 ; 5,2 ÷ tỉ lệ)</code> (4:3 vẫn 3,9 vì sàn đã kín bề ngang; các màn rộng hơn 3,3 ⇒ vật to hơn 18%), tâm mặc định (0; −2,5) (giữa sàn) để đỉnh dưới của sàn không chui sau thanh nav; kéo ngón vẫn tới tường nhờ giới hạn pan 3. Zoom-in tối đa = mặc định × 0,5 như cũ; <b>zoom-out cho phép tới mặc định × 1,2</b> (≈ cỡ cũ 3,9) để vẫn xem được cả quán. Hàng trên: cỡ cũ; hàng dưới: cỡ mới. Khung đỏ nhạt = vùng HUD; chữ tiếng Việt dưới mỗi khung ghi % sàn che bởi HUD/nav.</p>
+<div class="wrap" id="zoom"></div>
+
+<h2>C. Kho của chế độ Xây dựng (ý 2): chỉ món đã sở hữu</h2>
+<p class="n">Hiện tại Kho liệt kê cả món chưa mua (số 0, nút Đặt xám). Sau khi sửa: chỉ hiện món <code>OwnedCount &gt; 0</code> (kể cả món đã đặt hết, số kho ×0, nút Đặt xám). Chưa sở hữu món nào thì hiện dòng "Kho trống, mua ở Cửa hàng". Cửa hàng vẫn liệt kê mọi món.</p>
+<div class="wrap">
+ <div><div class="fw">Trước (sai ý)</div><div class="f" style="width:420px;height:200px;background:#2b3248">
+  <div class="a card" style="left:10px;top:30px;width:90px;height:120px">Chậu cây ×2</div>
+  <div class="a card" style="left:110px;top:30px;width:90px;height:120px">Kệ ×0 (đã đặt)</div>
+  <div class="a card gone" style="left:210px;top:30px;width:90px;height:120px">Bàn (chưa có) ×0</div>
+  <div class="a card gone" style="left:310px;top:30px;width:90px;height:120px">Đèn (chưa có) ×0</div></div></div>
+ <div><div class="fw">Sau</div><div class="f" style="width:420px;height:200px;background:#2b3248">
+  <div class="a card" style="left:10px;top:30px;width:90px;height:120px">Chậu cây ×2<br>[Đặt]</div>
+  <div class="a card" style="left:110px;top:30px;width:90px;height:120px;opacity:.6">Kệ ×0<br>[Đặt xám]</div></div></div>
+ <div><div class="fw">Kho chưa có món nào</div><div class="f" style="width:420px;height:200px;background:#2b3248"><div class="a" style="inset:0;font-size:14px">Kho trống, mua ở Cửa hàng</div></div></div>
+</div>
+
+<h2>D. Danh sách nhân vật (ý 4): mỗi hàng đúng 4 icon, icon kéo rộng ngang</h2>
+<p class="n">Lưới 4 cột × 3 hàng (vẫn 12 ô như hôm nay); rộng mỗi thẻ = (rộng vùng chứa − 3 khoảng) ÷ 4 nên luôn lấp hết hàng ở mọi tỉ lệ; cao thẻ cố định 230, khoảng 24 ngang / 14 dọc. Bấm vào thẻ hiện chi tiết như cũ. Dưới: hàng icon ở 16:9 (rộng 1840) và 4:3 (rộng 1360).</p>
+<div class="wrap" id="list"></div>
+
+<h2>E. Chấm đỏ nâng sao (ý 6)</h2>
+<p class="n">Chấm đỏ <b>chỉ khi đủ mảnh nâng sao</b>; đủ thuốc nâng level không còn chấm. Chấm hiện ở góc thẻ nhân vật và <b>cả tab Nhân vật</b> của thanh nav (user chốt 2026-12-04). Bộ lọc/sắp xếp "Nâng cấp được" đổi tên thành <b>"Nâng sao được"</b> và theo cùng điều kiện với chấm.</p>
+<div class="wrap">
+ <div class="f" style="width:560px;height:150px;background:#2b3248">
+  <div class="a card" style="left:10px;top:10px;width:120px;height:80px"><div class="lbl">Aoi</div><div class="dot" style="right:-4px;top:-4px"></div></div>
+  <div class="a card sr" style="left:140px;top:10px;width:120px;height:80px"><div class="lbl">Rin (đủ thuốc lv, không chấm)</div></div>
+  <div class="a card ssr" style="left:270px;top:10px;width:120px;height:80px"><div class="lbl">Mio</div></div>
+  <div class="a nav" style="left:0;right:0;bottom:0;height:40px;justify-content:space-around;color:#fff"><span>Quán</span><span style="position:relative">Nhân vật<div class="dot" style="right:-14px;top:-4px"></div></span><span>Gacha</span><span>Chiến đấu</span></div>
+ </div>
+</div>
+
+<h2>F. Gacha Total (ý 7): Huỷ bên TRÁI, Quay tiếp bên PHẢI</h2>
+<p class="n">Khớp luật user chốt 2026-12-03 ghi ở game-design: "Cancel (trái) / Pull again (phải)"; bản APK đang để ngược (Pull again trái, Cancel phải) do toạ độ ±250 đặt nhầm dấu. Test mới kiểm vị trí từng nút.</p>
+<div class="wrap"><div class="f" style="width:576px;height:324px;background:#2b3248">
+ <div class="a" style="left:60px;top:20px;width:456px;height:200px;background:#445">khung kết quả 5×2</div>
+ <div class="a" style="left:60px;top:226px;width:456px;height:18px;color:#fc6;font-size:10px">Không đủ Gem (dòng cảnh báo, chỉ khi thiếu)</div>
+ <div class="a" style="left:90px;top:250px;width:180px;height:34px;background:#777;font-size:12px">Huỷ (Cancel)</div>
+ <div class="a" style="left:306px;top:250px;width:180px;height:34px;background:#3a6fd8;font-size:12px">Quay tiếp (Pull again) 💎</div>
+ <div class="a nav" style="left:0;right:0;bottom:0;height:36px;color:#fff">thanh nav</div>
+</div></div>
+
+<script>
+const S=0.3, RES_X=500, RES_W=160;
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;${st||''}`;d.textContent=txt||'';p.appendChild(d);return d}
+// A. HUD
+[['4:3',1440],['16:10',1728],['16:9',1920],['20:9',2160]].forEach(([n,W])=>{
+ const box=document.createElement('div');const lab=document.createElement('div');lab.className='fw';
+ const eyeX=W-20-110-20-90, resEnd=RES_X+4*RES_W, gap=eyeX-resEnd;
+ lab.innerHTML=n+` (${W}×1080) <span class="ok">khoảng hở tài nguyên↔nút mắt = ${gap}px ${gap>=20?'OK':'ĐÈ!'}</span>`;
+ const f=document.createElement('div');f.className='f';f.style.cssText=`width:${W*S}px;height:${1080*S}px`;
+ el(f,'circ','',20,20,150,150,'Avatar','background:#778');
+ el(f,'bar',180,20,300,76,'Lv 7 ▮▮▮▯ 120/300');
+ [['Thể lực','#4c4','Mid'],['Coin','#fc3',''],['Vật liệu','#a86',''],['Gem','#4bd','']].forEach(([t,c],i)=>{
+  el(f,'bar',RES_X+i*RES_W,20,RES_W-8,76,'●  1.500');f.lastChild.firstChild.nodeValue='● 1.500';f.lastChild.style.borderLeft='5px solid '+c;});
+ el(f,'bar',180,108,460,68,'★★★☆☆  ⚠  ≈ 1,6 Coin/s');
+ el(f,'circ',eyeX,20,90,90,'👁','background:#3a6fd8');
+ el(f,'',W-130,20,110,100,'Alerts','background:#3a6fd8');
+ el(f,'circ',W-130,140,110,110,'Build','background:#3a6fd8');
+ el(f,'circ',W-130,270,110,110,'Thu AFK','background:#3a9a4a');
+ el(f,'nav',0,960,W,120,'thanh nav');
+ box.append(lab,f);document.getElementById('hud').appendChild(box)});
+// B. zoom
+function drawZoom(W,s,cy){const f=document.createElement('div');f.className='f';f.style.cssText=`width:${W*S}px;height:${1080*S}px;background:#bfe3a6`;
+ const ppu=1080/(2*s), pt=(x,y)=>[(W/2+x*ppu)*S,(540-(y-cy)*ppu)*S];
+ const poly=[[0,0],[5,-2.5],[0,-5],[-5,-2.5]].map(p=>pt(...p).join(',')).join(' ');
+ f.innerHTML=`<svg width="${W*S}" height="${1080*S}" style="position:absolute;left:0;top:0"><polygon points="${poly}" fill="#e8d3a8" stroke="#a83"/></svg>`;
+ el(f,'',0,0,W,176,'HUD','background:#e336;color:#fff;justify-content:flex-start');el(f,'nav',0,960,W,120,'nav');
+ const tip=pt(0,-5)[1]/S, top=pt(0,0)[1]/S;
+ const w=(W/ppu).toFixed(1), h=(1080/ppu).toFixed(1);
+ return [f,`cỡ ${s.toFixed(2)}: thấy ${w}×${h} đơn vị; sàn rộng ${(10*ppu).toFixed(0)}px; đỉnh dưới ở y=${tip.toFixed(0)} ${tip<=960?'(trên nav)':'(CHUI SAU NAV)'}; đỉnh trên ở y=${top.toFixed(0)} ${top>=96?'(dưới hàng tài nguyên)':'(CHUI SAU HUD)'}`]}
+[['4:3',1440],['16:10',1728],['16:9',1920],['20:9',2160]].forEach(([n,W])=>{
+ const a=W/1080, sNew=Math.max(3.3,5.2/a);
+ [[3.9,-2.1,'Cũ'],[sNew,-2.5,'Mới']].forEach(([s,cy,t])=>{const [f,txt]=drawZoom(W,s,cy);const b=document.createElement('div');b.innerHTML=`<div class="fw">${n} · ${t} · ${txt}</div>`;b.appendChild(f);document.getElementById('zoom').appendChild(b)})});
+// D. list
+[['16:9',1840],['4:3',1360]].forEach(([n,W])=>{const cw=(W-3*24)/4;const b=document.createElement('div');b.innerHTML=`<div class="fw">${n}: vùng ${W}px, mỗi thẻ ${cw.toFixed(0)}×230</div>`;
+ const f=document.createElement('div');f.className='f';f.style.cssText=`width:${W*S}px;height:${(3*230+2*14)*S+8}px;background:#2b3248`;
+ const rar=['','sr','ssr'];for(let i=0;i<12;i++){const x=(i%4)*(cw+24),y=Math.floor(i/4)*(230+14);const c=el(f,'card '+rar[i%3],x,y,cw,230,'');c.style.alignItems='flex-end';c.innerHTML='<div class="lbl" style="height:26%;display:flex;align-items:center;justify-content:center">Tên '+(i+1)+'</div>'}
+ b.appendChild(f);document.getElementById('list').appendChild(b)});
+</script></body></html>

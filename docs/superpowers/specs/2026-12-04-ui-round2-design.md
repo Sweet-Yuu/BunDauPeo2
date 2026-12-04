@@ -1,0 +1,106 @@
+# Spec: sửa UI đợt 2 (HUD quán, Kho, zoom, danh sách nhân vật, chấm đỏ, Gacha Total)
+
+> **Đọc khi:** làm 7 ý kiến user nêu sau khi thử APK có đợt sửa [staff-removal-alerts-list-gacha](2026-12-04-staff-removal-alerts-list-gacha-design.md) (2026-12-04). **Cập nhật khi:** user duyệt mô phỏng hoặc đổi luật.
+> Mô phỏng (chờ user duyệt trước khi 🔨 dựng): [2026-12-04-ui-round2-mockup.html](2026-12-04-ui-round2-mockup.html). Kế hoạch: [plans/2026-12-04-ui-round2.md](../plans/2026-12-04-ui-round2.md).
+> Đã chốt bằng lời user (2026-12-04): 7 ý kiến bên dưới, cộng 3 câu trả lời: Gacha Total **Huỷ trái / Quay tiếp phải**; thanh chất lượng xoá cả dòng chữ, chỉ còn sao và **nằm dưới thanh Lv**; chấm đỏ nâng sao ở **thẻ và tab nav**. Các số đề xuất (zoom 3,3, kích thước ô) chờ user duyệt qua ảnh mô phỏng.
+
+Không đổi hướng so với [vision](../../vision/vision.md). Đợt này chỉ đổi giao diện và một cỡ camera; không đổi luật chơi, save, server.
+
+## Ý kiến của user (nguyên văn tóm tắt)
+
+1. Nút mắt ẩn HUD đặt phía **trên-phải**, cạnh nút Alerts (hôm nay ở góc dưới-trái).
+2. Kho của chế độ Xây dựng: **không** hiện vật phẩm chưa có.
+3. Quán vẫn trông nhỏ: tăng scale chung.
+4. Danh sách nhân vật: mỗi hàng đúng 4 icon, icon kéo rộng ngang cho lấp hàng.
+5. HUD quán: thanh level người chơi cạnh avatar; Coin, Gem… hiện **icon + số lượng**; thanh chất lượng nhà hàng ở dưới hiện bằng **sao**, bỏ phần phục vụ và bỏ về.
+6. Chấm đỏ chỉ khi có nhân vật **cần nâng sao**; nâng level không hiện đỏ.
+7. Gacha Total: đổi vị trí hai nút Pull again / Cancel.
+
+## Việc 1. HUD quán (ý 1 + ý 5)
+
+Hiện tại: avatar (trái trên), `ResourceBar_PH_1120x76` 4 ô chữ ở (180,−20), `InfoBar` 800×68 ở (180,−108) chứa 5 sao, cảnh báo, thu nhập, và bộ đếm "Phục vụ N · Bỏ về M · Chất lượng X/100"; nút mắt `HudToggleButton_PH_90x90` ở dưới-trái; Alerts `NotifyBtn_PH_110x100` ở trên-phải (cạnh phải 20 px).
+
+### 1a. Bố cục mới (canvas tham chiếu 1920×1080, neo như hiện có)
+| Phần | Vị trí / kích thước | Ghi chú |
+|---|---|---|
+| Avatar | giữ nguyên | |
+| Thanh Lv | `PlayerLevelBar_PH_300x76` ở (180,−20) | dùng lại `PlayerLevelBarView` (đã có ở màn Nhân vật: chữ `Lv N`, chữ `EXP a/b`, nền fill). Chữ co theo ô (`FitText`) |
+| Tài nguyên | 4 ô **icon + số**, mỗi ô 160 rộng × 76 cao, bắt đầu x=500 (ra x=1140) | Thể lực, Coin, Vật liệu, Gem. Ô = icon tròn/vuông tạm 44×44 + số; Thể lực giữ dòng nhỏ "+1 sau m:ss" dưới số. Mất nhãn chữ "Coin", "Gem"… ; thay bằng icon |
+| Thanh chất lượng | `InfoBar` **460×68 ở (180,−108)** (ngay dưới thanh Lv) | còn **5 sao + cảnh báo + chữ thu nhập**; **xoá `CounterText`** (không còn Phục vụ / Bỏ về / Chất lượng X/100). Bấm thanh vẫn mở `QualityPopup` (popup vẫn giữ các số đó) |
+| Nút mắt | `HudToggleButton_PH_90x90` neo **trên-phải**, x = −(ColumnEdge + Alerts.x + ColumnGap) = **−150**, y = −20, ngay **trái Alerts** | vẫn ngoài `roots` bị ẩn; mờ 60% khi HUD ẩn; tắt khi Xây dựng/popup (luật 1e cũ giữ) |
+| Cột phải | Alerts, Build, Thu AFK như cũ | không đổi |
+| Thông báo AFK, thẻ mưa | giữ y như hôm nay (−186, −252) | thanh chất lượng không đổi chiều cao nên không dịch |
+
+Quyết định nhỏ (🔨 làm theo, user không phản đối khi duyệt mô phỏng thì thành luật):
+- **Icon tạm** (hình có sẵn của Unity, thay được qua Inspector, đặt tên có `_PH`): Thể lực `ResIcon_Stamina_PH_44x44` (tròn, xanh lá), Coin `ResIcon_Coin_PH_44x44` (tròn, vàng), Vật liệu `ResIcon_Material_PH_44x44` (vuông, nâu), Gem `ResIcon_Gem_PH_44x44` (vuông xoay 45° hoặc tam giác, xanh dương).
+- **Nút "+"** của ô tài nguyên: ô hẹp nên **bỏ nút `+` riêng, chạm cả ô** làm đúng việc của nút `+` cũ (`ResPlus_PH_56x56`): code nối vào `Button` của ô thay `_plusButtons`. Đổi ý thì nói với 🧭.
+- Thanh tài nguyên là component dùng chung cho các tab hub (bố cục Lobby neo trái cạnh avatar; `ResourceBarView` đổi bố cục theo tab): icon + số áp **cho mọi bố cục** để nhất quán; vị trí các tab khác giữ nguyên, chỉ ô co lại. 🔨 chụp lại các tab Nhân vật, Gacha, Chiến đấu để chắc không vỡ.
+- Số lớn (≥ 1.000.000) co chữ (`FitText`); không tràn ô ở 4 tỉ lệ.
+
+### 1b. Tiêu chí nghiệm thu
+1. Test `RectTransform` ở 4 tỉ lệ (16:10, 16:9, 20:9, 4:3): các nhóm **Avatar, Lv, Tài nguyên, Thanh chất lượng, Mắt, Alerts, Build, AFK** đôi một không chồng; nút mắt nằm trong vùng an toàn; **khoảng hở giữa ô tài nguyên cuối và nút mắt ≥ 20 px ở 4:3** (đề xuất cho 60 px; ở 16:9 là 540 px).
+2. `CounterText` không còn trong scene; `RestaurantHud` không còn ghi "Phục vụ/Bỏ về/Chất lượng X/100" lên HUD; `QualityPopup` vẫn hiện các số đó (test cũ giữ).
+3. Thanh Lv đổi đúng khi lên cấp (cùng test `PlayerLevelBarView`); sao hiện đúng số (test `RestaurantHud` sao cũ giữ).
+4. Mắt: bấm ẩn → mọi `roots` HUD tắt (nay thêm thanh Lv); bấm lại hiện đủ; các điều kiện 1e cũ (tắt khi Xây dựng, "!" vẫn bấm được, không lưu) vẫn đạt.
+5. Ô tài nguyên: icon đúng loại, số đúng, bấm ô làm việc của nút `+` cũ; chữ không tràn khi số ≥ 1.000.000.
+6. Ảnh chụp thật 4 tỉ lệ, không chồng.
+
+### 1c. Chỗ đụng
+`Editor/RestaurantSceneBuilder.cs` (`BuildHud`, `BuildHudToggle`, `roots`), `Editor/NavBarBuilder.cs` (`BuildResourceBar`), `UI/Scripts/ResourceBarView.cs`, `UI/Scripts/PlayerLevelBarView.cs` (nếu cần gắn lên quán), `UI/Scripts/RestaurantHud.cs` (bỏ ghi bộ đếm), `UI/Scripts/PlayerLevelBarView` + `Text/UiText.*` (khoá không dùng), `Tests/LobbySceneTests.cs`, `PlaceControllerTests.cs`, `RestaurantSceneTests.cs`, `ResourceBarViewTests` (nếu có), `PlayMode/SmokeLoopTests.cs`.
+
+## Việc 2. Kho: chỉ món đã có (ý 2)
+
+- **Hôm nay:** `FurniturePopupBase.Refresh` dùng chung cho Cửa hàng và Kho, nạp `FurnitureViewText.DecorItems(catalog)` = **mọi** món trang trí, nên Kho liệt kê cả món chưa mua (số 0, nút Đặt xám).
+- **Mới:** Kho (`FurnitureStoragePanel`) chỉ giữ món có `Furniture.OwnedCount(id) > 0` (kể cả món đã đặt hết: số kho ×0, nút Đặt xám). Không đổi Cửa hàng. Lọc trong hàm thuần `FurnitureViewText.StorageItems(catalog, ownedCount)` để test. Danh sách rỗng thì hiện dòng "Kho trống, mua ở Cửa hàng" (khoá `UiText` vi + en) và toàn bộ thẻ tắt.
+- **Tiêu chí:** (1) test hàm thuần: không sở hữu → rỗng; sở hữu một món → chỉ món đó; đã đặt hết → vẫn hiện; thứ tự giữ theo catalog; (2) test `RestaurantSceneTests`: mở Kho khi chưa có món → dòng trống hiện, không thẻ nào bật; (3) Cửa hàng vẫn đủ món; (4) bấm Đặt từ Kho vẫn hoạt động.
+- **Chỗ đụng:** `UI/Scripts/FurniturePopupBase.cs` (cho lớp con quyết định nguồn Items), `FurnitureStoragePanel.cs`, `FurnitureViewText.cs`, `Text/UiText.Furniture.cs`, `Editor/RestaurantSceneBuilder.cs` (dòng trống trong hộp Kho), `Tests/FurnitureViewTextTests.cs` (hoặc test hiện có), `RestaurantSceneTests.cs`.
+
+## Việc 3. Zoom quán (ý 3)
+
+- **Số liệu hiện có:** `RestaurantConfig._cameraSize = 3.9` (asset `Restaurant/Data/RestaurantConfig.asset`; builder cũng có hằng `CameraSize = 3.9`), `Home = (0, −2.1)`, `PanLimit = 3`. `RestaurantCamera.ClampZoom` kẹp trong `[mặc định × 0,5 ; mặc định]`, tức mặc định đang là mức **thu nhỏ tối đa**. Sàn 10×10 là thoi **10 rộng × 5 cao** (`GridMath`). Ở 4:3, cỡ 3,9 cho thấy 10,4 đơn vị bề ngang, vừa đúng sàn; ở 16:9 thấy 13,9 nên sàn chỉ chiếm 72% bề ngang, đây là chỗ user thấy "nhỏ".
+- **Đề xuất (chờ user duyệt qua ảnh B):**
+  - Cỡ camera mặc định = `max(3,3 ; 5,2 ÷ tỉ lệ)` tính lúc vào màn (và khi xoay/đổi tỉ lệ): 4:3 = 3,9 (không đổi, sàn đã kín bề ngang), 16:10 = 3,3, 16:9 và 20:9 = 3,3. Tức vật to hơn **18%** ở các màn rộng; sàn 16:9 từ 1385 px lên 1636 px bề ngang.
+  - `Home` = **(0, −2,5)** (giữa sàn) thay vì (0, −2,1): ở cỡ 3,3 đỉnh dưới của sàn còn nằm trên thanh nav (y = 949 < 960); với (0, −2,1) nó sẽ chui sau nav. Đổi lại tường sau bị cắt ở khung mặc định; kéo ngón (pan tới 3) vẫn thấy.
+  - Giới hạn zoom: zoom-in vẫn `mặc định × 0,5`; **zoom-out cho phép tới `mặc định × 1,2`** (≈ cỡ cũ), để người chơi vẫn xem được cả quán.
+  - Hai hằng `3,3` và `5,2` đưa vào `RestaurantConfig` (`MinCameraSize`, `FloorFitWidth`) thay vì giữ trong code, đổi bằng Inspector. `_cameraSize` cũ bỏ hoặc đổi nghĩa (🔨 chọn cách ít đụng và ghi vào báo cáo; asset đổi qua Unity).
+- **Tiêu chí:** (1) test hàm thuần `RestaurantCamera.DefaultSize(aspect, config)` cho 4 tỉ lệ ra 3,9 / 3,3 / 3,3 / 3,3; (2) `ClampZoom` test: dưới `×0,5` kẹp lên, trên `×1,2` kẹp xuống, khoảng giữa giữ; (3) ở 4 tỉ lệ khung mặc định: đỉnh dưới sàn nằm trên nav, mọi góc sàn trong màn trừ đỉnh trên (kiểm bằng toạ độ màn từ `Camera.WorldToScreenPoint`); (4) tay thật: chụm tay vẫn zoom, kéo vẫn pan, đặt nội thất vẫn đúng ô (toạ độ thế giới không đổi); (5) ảnh chụp 4 tỉ lệ trước/sau gửi user.
+- **Chỗ đụng:** `UI/Scripts/RestaurantCamera.cs`, `Restaurant/Scripts/RestaurantConfig.cs` (+ asset), `Editor/RestaurantSceneBuilder.cs` (`CameraSize`), `Tests/PlaceControllerTests.cs`, `RestaurantSceneTests.cs`, `Tests/PlayMode/SmokeLoopTests.cs` (nếu chốt cỡ camera).
+
+## Việc 4. Danh sách nhân vật: 4 icon một hàng (ý 4)
+
+- **Hôm nay:** `CharactersSceneBuilder`: 12 thẻ cố định 280×300, 6 cột, khoảng 24/20, mỗi hàng đặt toạ độ tay (không lấp hết hàng ở mọi tỉ lệ).
+- **Mới:** lưới **4 cột × 3 hàng** (vẫn 12 ô), mỗi thẻ **rộng = (rộng vùng chứa − 3 × 24) ÷ 4** (442 px ở vùng 1840, 322 px ở 4:3), **cao 230**, khoảng 24 ngang / 14 dọc, nên mọi hàng luôn kín và đúng 4 thẻ. Dùng `GridLayoutGroup` có `constraint = FixedColumnCount (4)` hoặc neo tương đối; không dựa vào số tay. Bố cục bên trong thẻ giữ: viền độ hiếm, chữ đáy trên dải `LabelBar_PH`, chấm đỏ góc.
+- **Quá 12 nhân vật?** Hôm nay catalog có 6 nhân vật và danh sách đã giới hạn 12 ô; **không đổi giới hạn này** (không có cuộn/trang trong đợt này). Việc cuộn/trang khi catalog > 12 ghi vào [ideas](../../design/ideas.md) "Để sau".
+- **Tiêu chí:** (1) test dựng scene ở 4 tỉ lệ: ô thứ 0..3 cùng một hàng (cùng y), ô 4 xuống hàng dưới, hàng đầy: ô cuối chạm mép phải vùng chứa (sai số 1 px); (2) không thẻ nào ra ngoài `CharactersListFrame` và hàng 3 không chui sau thanh nav; (3) chữ thẻ không tràn; (4) chọn thẻ, chấm đỏ, lọc, sắp xếp vẫn chạy như cũ (test hiện có xanh); (5) ảnh chụp 4 tỉ lệ.
+- **Chỗ đụng:** `Editor/CharactersSceneBuilder.cs` (`Columns`, `cardW/H`, vị trí), `UI/Scripts/CharacterCardView.cs` (chỉ nếu chữ phụ thuộc rộng), `Tests/LobbyPagesTests.cs`/`LobbySceneTests.cs`.
+
+## Việc 5. Chấm đỏ chỉ nâng sao (ý 6)
+
+Đảo một phần Việc 2 của đợt trước: "nâng cấp được" = đủ mảnh nâng sao **hoặc** nâng level; nay chỉ **đủ mảnh nâng sao** (`CanStarUp`).
+
+- **Chấm trên thẻ:** `CharacterCardView._upgradeDot` theo `row.CanStarUp`; `CanLevelUp` vẫn tính (dùng cho nút Nâng level) nhưng **không** đưa chấm.
+- **Chấm trên tab Nhân vật (thanh nav):** hiện khi **có ít nhất một nhân vật sở hữu có `CanStarUp`** (user chốt 2026-12-04). Nút tab có chấm tạm `TabDot_PH_22x22` góc trên-phải (🔨 kiểm `HubNav` đã có cơ chế chấm cho tab chưa, như `Alerts`; chưa có thì thêm nhỏ nhất). Cập nhật khi nhận mảnh, nâng sao, hoặc đổi tab; không allocation trong `Update` (L-044).
+- **Lọc/sắp xếp:** khoá "Nâng cấp được" (`CharacterSortKey.Upgradable`, ô "Chỉ nâng cấp được") **đổi nghĩa thành "Nâng sao được"** (cùng điều kiện với chấm) và đổi nhãn vi + en; **không đổi giá trị enum** trong `CharacterListPrefs` (save cũ vẫn đọc được). `CharacterListRow.CanUpgrade` bỏ hoặc đổi thành `CanStarUp` (🔨 chọn cách ít sửa; test đổi theo).
+- **Tiêu chí:** (1) `CharacterListRowsTests`: nhân vật đủ mảnh → chấm; đủ thuốc nhưng không đủ mảnh → **không** chấm; tối đa sao → không chấm; sắp xếp/lọc "Nâng sao được" theo `CanStarUp`; (2) test `HubNav`/`LobbySceneTests`: tab Nhân vật có chấm khi có ≥1 nhân vật nâng sao được, hết thì tắt; (3) `SaveCompatibilityTests` không đổi (enum giữ); (4) nhãn `UiTextTests` vi + en khớp.
+- **Chỗ đụng:** `UI/Scripts/CharacterListRows.cs`, `CharacterCardView.cs`, `CharactersView.cs`, `CharactersViewText.cs`, `HubNav.cs`/`HubNavState.cs`, `Editor/CharactersSceneBuilder.cs` (`FilterChip`), `Editor/NavBarBuilder.cs` (chấm tab), `Text/UiText.*`, `Tests/CharacterListRowsTests.cs`, `HubNavTests.cs`, `LobbySceneTests.cs`.
+- **Cập nhật docs theo:** game-design mục "Danh sách nhân vật" (đã sửa ở đợt này, xem dưới).
+
+## Việc 6. Gacha Total: Huỷ trái, Quay tiếp phải (ý 7)
+
+- **Phát hiện:** luật user chốt 2026-12-03 ở [game-design](../../design/game-design.md) mục Quay tiếp ghi sẵn "Cancel (**trái**) và Pull again (**phải**)", nhưng `GachaSceneBuilder` đặt `TotalCancelButton` ở x = **+250** (phải) và `TotalPullAgainButton` ở x = **−250** (trái) quanh `BottomCenter`: **code ngược luật** (đã ghi lesson L-056). User xác nhận lại 2026-12-04: **Huỷ TRÁI, Quay tiếp PHẢI**.
+- **Mới:** `TotalCancelButton` x = −250, `TotalPullAgainButton` x = +250 (cùng hàng đáy, cùng cỡ 420×`TotalButtonHeight`, cách đáy `TotalButtonMargin`). Không đổi gì khác (khung co, dòng thiếu Gem, tiêu chí tràn của đợt trước giữ).
+- **Tiêu chí:** test `GachaSceneTests` (4 tỉ lệ): `Cancel.rect.center.x < PullAgain.rect.center.x` (theo toạ độ thế giới/màn), hai nút không chồng và trong vùng an toàn; bấm mỗi nút vẫn đúng việc (Cancel về trang roll, Pull again quay lại cùng số lượt kèm giá).
+- **Chỗ đụng:** `Editor/GachaSceneBuilder.cs` (dòng 150–152), `Tests/GachaSceneTests.cs`.
+
+## Chỗ tạm (_PH)
+`ResIcon_Stamina_PH_44x44`, `ResIcon_Coin_PH_44x44`, `ResIcon_Material_PH_44x44`, `ResIcon_Gem_PH_44x44` (hình tròn/vuông/tam giác có sẵn của Unity), `PlayerLevelBar_PH_300x76` (đã có tên tương tự ở màn Nhân vật, cỡ khác), `HudToggleButton_PH_90x90` (giữ, đổi chỗ), `TabDot_PH_22x22`. Không sinh hình lúc chạy; tất cả là object trong scene thay được qua Inspector.
+
+## Câu hỏi mở (mặc định đã chọn, user nói nếu muốn đổi khi duyệt mô phỏng)
+1. Con số zoom: mặc định 3,3 / sàn 5,2 / Home y −2,5 / zoom-out tối đa × 1,2 (ảnh B). Muốn **to hơn nữa** thì giảm 3,3 (hệ quả: đỉnh dưới sàn chui sau nav ở mặc định, phải kéo).
+2. Ô tài nguyên **bỏ nút `+`, chạm cả ô** (do ô hẹp). Muốn giữ nút `+` thì phải nới ô hoặc bỏ cột Vật liệu.
+3. Icon + số áp cho **thanh tài nguyên ở mọi tab**, không chỉ màn quán.
+
+## Rủi ro
+- Cả 6 việc đụng chung `Restaurant.unity`/`Characters`/`Gacha` qua builder và `UiText`; làm **tuần tự**, khoá Unity, `use_worktree: false`.
+- Việc 1 chạm component dùng chung (`ResourceBarView`): dễ vỡ các tab khác; bắt buộc ảnh chụp lại 4 tab ở 4 tỉ lệ.
+- Việc 3 đổi cỡ camera mặc định: test cũ đã dựa 3,9 (`PlaceControllerTests`, `SmokeLoopTests`) phải đổi theo, không nới sai số.

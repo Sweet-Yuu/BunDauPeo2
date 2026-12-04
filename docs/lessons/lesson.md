@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-056 — Toạ độ hai nút đặt ngược luật đã ghi trong game-design (Cancel/Pull again, 2026-12-04)  #ui #process
+- Triệu chứng: game-design (user chốt 2026-12-03) ghi "Cancel trái, Pull again phải"; `GachaSceneBuilder` đặt Cancel x=+250 (phải), Pull again x=−250 (trái); user thấy ngược và phải nhờ đổi.
+- Nguyên nhân gốc: neo `BottomCenter` có x dương = phải; code không kiểm đối chiếu luật, test chỉ kiểm không chồng/không tràn.
+- Luật từ nay: nút có vị trí trái/phải đã chốt trong game-design thì test phải assert thứ tự (`a.center.x < b.center.x`), không chỉ không-chồng.
+
 ### L-055 — `git commit` không đường dẫn cuốn theo file phiên khác đã stage trong index chung (2026-12-04)  #git #process
 - Triệu chứng: 7b45ecb (spec C/D lẫn vào commit luật hình tạm) và 98d3a6d (4 file xoá của việc bỏ nhân viên lẫn vào commit board.md, làm HEAD remote không biên dịch). Cả hai: `git add` đúng file được nhờ nhưng `git commit` lấy cả index, mà index chung còn file phiên khác stage sẵn.
 - Nguyên nhân gốc: checkout dùng chung, index là của chung; `git add` chỉ thêm vào, không loại phần người khác để lại.

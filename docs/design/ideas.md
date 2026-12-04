@@ -14,6 +14,7 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 - **Đổi giá nâng cấp quán sang chỉ Material** (user, 2026-11-11: "nâng cấp nhân vật bằng Coin, quán bằng Material"): việc cân bằng riêng, chưa làm. Phần "nâng cấp nhân vật bằng Coin" đã chuyển thành **Đã làm** (xem dòng đầu mục này): Coin là chi phí phụ của cấp nhân vật ([spec](../superpowers/specs/2026-11-21-character-level-design.md)). Giá quán hiện vẫn Coin + Material ([spec đợt B mục 11](../superpowers/specs/2026-11-11-ui-hub-b-design.md)).
 
 ## Để sau
+- **Cuộn/trang danh sách nhân vật khi catalog > 12** (🎨 Designer, 2026-12-04): lưới 4×3 giữ 12 ô cố định, hôm nay catalog có 6 nhân vật; làm khi số nhân vật sở hữu vượt 12.
 - **Trang bị** (🎨 Nhân vật, 2026-11-21): sau 31/12. Ô trang bị trên panel nhân vật (có trong `character-upgrade.png`, đợt cấp nhân vật không lấy). Dùng quy tắc chi phí chung "chi phí chính + Coin phụ" ([spec Cấp nhân vật mục 2.4](../superpowers/specs/2026-11-21-character-level-design.md)). `TODO(user)`: nguồn trang bị, số ô, có cần server giữ không.
 - **Nâng skill** (🎨 Nhân vật, 2026-11-21): sau 31/12. Chi phí chính là nguyên liệu skill, Coin là phụ (cùng quy tắc), trần có thể theo cấp nhân vật. `TODO(user)`: nguyên liệu lấy từ đâu, số bậc skill.
 - **"Nâng tối đa" nhiều cấp một lần và chỗ tiêu mảnh dư ở 5★** (🎨 Nhân vật, 2026-11-21): ngoài phạm vi đợt cấp nhân vật.

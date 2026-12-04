@@ -62,3 +62,5 @@
 | Cốt truyện | `story-dialogue-en.webp` | Hội thoại: nhân vật lớn, khung thoại, nút Skip. Cốt truyện sẽ làm sau MVP ([vision](../vision/vision.md)) |
 
 User đã gửi đủ ảnh cho các màn hiện biết (2026-11-01). Các phần khác của quán (xếp nhân vật, nâng cấp, AFK) không có ảnh: agent đề xuất phương án tối ưu trong spec Restaurant, user duyệt.
+
+HUD quán đợt 2 (thanh Lv cạnh avatar, tài nguyên icon + số, sao chất lượng, nút mắt cạnh Alerts), Kho, zoom, danh sách 4 cột, chấm đỏ và nút Gacha Total chưa có ảnh tham khảo riêng: dùng mô phỏng [2026-12-04-ui-round2-mockup.html](../superpowers/specs/2026-12-04-ui-round2-mockup.html). User thấy sai ý thì xin ảnh một lần (gợi ý tên `restaurant-hud-<nhóm>-en.jpg`), không đoán lần hai.
