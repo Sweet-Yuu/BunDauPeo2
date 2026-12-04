@@ -35,18 +35,34 @@ namespace BunDauPeo.Boot
             {
                 using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
                 using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
-                activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
-                {
-                    using var window = activity.Call<AndroidJavaObject>("getWindow");
-                    using var controller = window.Call<AndroidJavaObject>("getInsetsController");
-                    if (controller == null) return;
-                    controller.Call("setSystemBarsBehavior", BehaviorShowTransientBarsBySwipe);
-                    controller.Call("hide", TypeStatusBars | TypeNavigationBars);
-                }));
+                // Runnable chạy sau khi Apply() thoát: không dùng lại activity/player đã Dispose, lấy mới trong lambda.
+                activity.Call("runOnUiThread", new AndroidJavaRunnable(ApplyOnUiThread));
             }
             catch (System.Exception e)
             {
-                Debug.LogWarning($"{nameof(ImmersiveMode)}: {e.Message}");
+                Debug.LogError($"{nameof(ImmersiveMode)}: {e}");
+            }
+        }
+
+        private static void ApplyOnUiThread()
+        {
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var window = activity.Call<AndroidJavaObject>("getWindow");
+                using var controller = window.Call<AndroidJavaObject>("getInsetsController");
+                if (controller == null)
+                {
+                    Debug.LogError($"{nameof(ImmersiveMode)}: getInsetsController returned null.");
+                    return;
+                }
+                controller.Call("setSystemBarsBehavior", BehaviorShowTransientBarsBySwipe);
+                controller.Call("hide", TypeStatusBars | TypeNavigationBars);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogError($"{nameof(ImmersiveMode)}: {e}");
             }
         }
 #endif
