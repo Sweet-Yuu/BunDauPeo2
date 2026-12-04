@@ -93,6 +93,33 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("b", DetailNameText());
         }
 
+        private bool Dot(int card) => Find<Button>("CharacterCard" + card).transform.Find("UpgradeDot_PH_22x22").gameObject.activeSelf;
+
+        // Chấm đỏ nâng cấp (spec 2026-12-04 Việc 2): góc trên-phải thẻ, bật khi đủ mảnh nâng sao hoặc nâng cấp được.
+        [Test]
+        public void Card_UpgradeDot_TopRightOfCard_FollowsCanUpgrade()
+        {
+            var rect = (RectTransform)Find<Button>("CharacterCard0").transform.Find("UpgradeDot_PH_22x22");
+            Assert.AreEqual(new Vector2(22, 22), rect.sizeDelta);
+            Assert.AreEqual(Vector2.one, rect.anchorMin, "top-right anchor");
+            Assert.AreEqual(Vector2.one, rect.anchorMax);
+            Assert.IsFalse(rect.GetComponent<Image>().raycastTarget, "the dot never eats the card tap");
+            Assert.IsFalse(Dot(0) || Dot(1) || Dot(2), "nothing to upgrade at the start");
+
+            var roster = ServiceLocator.Get<Roster>();
+            roster.AddFragments("b", 50);
+            Assert.IsTrue(Dot(1), "enough fragments for a star");
+            Assert.IsFalse(Dot(0) || Dot(2));
+
+            var levels = ServiceLocator.Get<CharacterLevelService>();
+            _save.PlayerExp = _levelConfig.ExpToNext(1) + _levelConfig.ExpToNext(2);
+            var (potion, coin) = levels.GetNextCost("c");
+            _wallet.Add(CurrencyType.ExpPotion, potion);
+            _wallet.Add(CurrencyType.Coin, coin);
+            Assert.IsTrue(Dot(2), "potion + coin and level room");
+            Assert.IsTrue(Dot(0), "same wallet affords the first character too");
+        }
+
         [Test]
         public void Detail_BackButton_ReturnsToList()
         {

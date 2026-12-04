@@ -65,6 +65,78 @@ namespace BunDauPeo.Tests
             Object.DestroyImmediate(starConfig);
         }
 
+        // Dựng cấp cho người chơi Lv3 (tổng EXP hai bậc đầu); ví do test nạp.
+        private (CharacterLevelService Levels, Wallet Wallet, LevelConfig Config, StarConfig StarConfig) LevelRig()
+        {
+            var config = ScriptableObject.CreateInstance<LevelConfig>();
+            var catalog = TestData.Catalog(TestData.Character("a"), TestData.Character("b"));
+            _save.PlayerExp = config.ExpToNext(1) + config.ExpToNext(2);
+            var wallet = new Wallet(_save);
+            var player = new PlayerLevelService(_save, wallet, config, () => true);
+            var levels = new CharacterLevelService(_save, _roster, wallet, catalog, config, player, () => true);
+            return (levels, wallet, config, ScriptableObject.CreateInstance<StarConfig>());
+        }
+
+        private void Fund(CharacterLevelService levels, Wallet wallet, string id, bool potion = true, bool coin = true)
+        {
+            var (p, c) = levels.GetNextCost(id);
+            if (potion) wallet.Add(CurrencyType.ExpPotion, p);
+            if (coin) wallet.Add(CurrencyType.Coin, c);
+        }
+
+        [Test]
+        public void CanLevelUp_NeedsPotionCoinAndRoomUnderPlayerLevel()
+        {
+            var (levels, wallet, config, starConfig) = LevelRig();
+
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "empty wallet");
+            Fund(levels, wallet, "a", coin: false);
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "potion but no coin");
+            wallet.Add(CurrencyType.Coin, levels.GetNextCost("a").Coin);
+            var rows = CharacterListRows.Build(_roster, _stars, levels, config, starConfig);
+            Assert.IsTrue(rows[0].CanLevelUp, "potion + coin, Lv1 < player Lv3");
+            Assert.IsTrue(rows[0].CanUpgrade);
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars)[0].CanLevelUp, "no level service: no dot");
+
+            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "b", Level = 3 });
+            Fund(levels, wallet, "b");
+            Assert.AreEqual(3, levels.GetLevel("b"));
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[1].CanLevelUp, "already at player level");
+            Object.DestroyImmediate(config);
+            Object.DestroyImmediate(starConfig);
+        }
+
+        [Test]
+        public void CanUpgrade_StarOrLevel_NotNeither_NotMaxed()
+        {
+            var (levels, wallet, config, starConfig) = LevelRig();
+
+            CharacterListRow RowOf(int i) => CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[i];
+
+            Assert.IsFalse(RowOf(0).CanUpgrade, "nothing");
+            _roster.AddFragments("a", 2);
+            Assert.IsTrue(RowOf(0).CanStarUp);
+            Assert.IsFalse(RowOf(0).CanLevelUp);
+            Assert.IsTrue(RowOf(0).CanUpgrade, "fragments only");
+
+            _roster.SpendFragments("a", 2);
+            Fund(levels, wallet, "a");
+            Assert.IsFalse(RowOf(0).CanStarUp);
+            Assert.IsTrue(RowOf(0).CanUpgrade, "potion + coin only");
+
+            _roster.AddFragments("a", 2);
+            Assert.IsTrue(RowOf(0).CanStarUp && RowOf(0).CanLevelUp && RowOf(0).CanUpgrade, "both");
+
+            _save.StarUps.Add(new StarUpEntry { CharacterId = "b", Count = 9 });
+            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "b", Level = 3 });
+            _roster.AddFragments("b", 50);
+            Fund(levels, wallet, "b");
+            Assert.IsTrue(RowOf(1).IsMax);
+            Assert.IsFalse(RowOf(1).CanUpgrade, "max star and level: no dot even with fragments and potion");
+            Object.DestroyImmediate(config);
+            Object.DestroyImmediate(starConfig);
+        }
+
         [Test]
         public void Build_ShortOrMax_CannotStarUp()
         {

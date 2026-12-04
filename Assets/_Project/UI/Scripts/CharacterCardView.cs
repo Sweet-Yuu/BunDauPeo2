@@ -15,6 +15,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _name;
         [SerializeField] private Text _info;
         [SerializeField] private Text _fragments;
+        // Chấm đỏ: nâng sao hoặc nâng cấp được (CharacterListRow.CanUpgrade).
+        [SerializeField] private GameObject _upgradeDot;
 
         public Button Button => _button;
 
@@ -27,6 +29,7 @@ namespace BunDauPeo.UI
             _name.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;
             _info.text = $"{UiText.Format("level.player", row.Level)} {character.Rarity} {new string((char)9733, row.Stars)}";
             _fragments.text = CharactersViewText.CardFragments(row);
+            _upgradeDot.SetActive(row.CanUpgrade);
         }
 
         public void Hide() => gameObject.SetActive(false);

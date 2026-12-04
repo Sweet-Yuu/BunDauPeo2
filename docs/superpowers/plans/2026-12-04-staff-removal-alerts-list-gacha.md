@@ -17,8 +17,8 @@
 - [x] **4. UI quán.** Xoá `StaffPanel/StaffPanelRows` + `BuildStaffPanel`; `CastPanel/CastPanelRows` mới (popup theo ảnh B, trong thanh Xây dựng); `RestaurantView` vẽ nhân vật đi lại theo cast (đổi tên prefab `StaffWalker_PH` → `CastWalker_PH` bằng Unity); cột nút phải gộp Alerts vào cùng một cột, vị trí suy từ đáy nút trước (`ColumnGap`), test `RectTransform` không chồng ở 4 tỉ lệ; `UiText` vi + en dọn chữ nhân viên. Thêm nút Ẩn/Hiện HUD góc dưới-trái (spec 1e) dùng lại cơ chế ẩn `roots` của Xây dựng, test đủ ca. Chạy EditMode + PlayMode.
 
 ## Phiên 2: Việc 2, Alerts + chấm đỏ (Task 5–6)
-- [ ] **5. Alerts.** Test đỏ trước (`NotifyRuleTests`): chỉ `MissionReward`/`GiftReward`; thứ tự; chấm đỏ nút. Rút gọn `NotifyKind/NotifySnapshot`, `NotifyView.Capture/Go`, `NotifyPopup`, `UiText` (bỏ khoá không dùng, `UiTextTests`). Kiểm nguồn thư có quà đính kèm vào `GiftReward` chưa.
-- [ ] **6. Chấm đỏ nâng cấp.** `CharacterListRows` thêm `CanLevelUp`, `CanUpgrade` (test đủ ca); `CharacterCardView` + `CharactersSceneBuilder` thêm `UpgradeDot_PH_22x22`; `HubNavTests`/`LobbySceneTests` cập nhật.
+- [x] **5. Alerts.** Test đỏ trước (`NotifyRuleTests`): chỉ `MissionReward`/`GiftReward`; thứ tự; chấm đỏ nút. Rút gọn `NotifyKind/NotifySnapshot`, `NotifyView.Capture/Go`, `NotifyPopup`, `UiText` (bỏ khoá không dùng, `UiTextTests`). Kiểm nguồn thư có quà đính kèm vào `GiftReward` chưa.
+- [x] **6. Chấm đỏ nâng cấp.** `CharacterListRows` thêm `CanLevelUp`, `CanUpgrade` (test đủ ca); `CharacterCardView` + `CharactersSceneBuilder` thêm `UpgradeDot_PH_22x22`; `HubNavTests`/`LobbySceneTests` cập nhật.
 
 ## Phiên 3: Việc 3, lọc/sắp xếp danh sách nhân vật (Task 7–8)
 - [ ] **7. Luật thuần + lưu.** Test đỏ: `CharacterListRows.Sort/Filter` (5 tiêu chí × 2 chiều, ổn định, lọc rarity, chỉ nâng cấp được, lọc rỗng); `PlayerSave.CharacterListPrefs` + `SaveCompatibilityTests` + Reset.

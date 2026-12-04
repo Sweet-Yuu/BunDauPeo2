@@ -637,7 +637,7 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // Hộp thả xuống (spec 5.3): dim bấm được kín màn, hộp 640×660 dưới nút, 5 dòng 600×100.
+        // Hộp thả xuống (spec 5.3): dim bấm được kín màn, hộp 640×340 dưới nút, 2 dòng 600×100.
         [Test]
         public void OverlayBoxes_NotifyAndProfile() =>
             WithLobby(scene =>
@@ -659,13 +659,13 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(dim.GetComponent<Image>().raycastTarget);
                 Assert.AreEqual(0.45f, dim.GetComponent<Image>().color.a, 0.01f);
 
-                var box = Named(scene, "NotifyBox_PH_640x880");
+                var box = Named(scene, "NotifyBox_PH_640x340");
                 Assert.IsTrue(box.IsChildOf(root));
-                AssertRect(1260, 180, 640, 880, FromTop(scene, "NotifyBox_PH_640x880"), "NotifyBox");
+                AssertRect(1260, 180, 640, 340, FromTop(scene, "NotifyBox_PH_640x340"), "NotifyBox");
                 Assert.AreEqual(Vector2.one, box.anchorMin, "top-right anchor");
-                var boxTop = FromTop(scene, "NotifyBox_PH_640x880");
+                var boxTop = FromTop(scene, "NotifyBox_PH_640x340");
                 var rows = box.GetComponentsInChildren<Button>(true).Where(b => b.name == "NotifyRow_PH_600x100").ToArray();
-                Assert.AreEqual(6, rows.Length);
+                Assert.AreEqual(2, rows.Length, "only MissionReward and GiftReward rows");
                 for (var i = 0; i < rows.Length; i++)
                 {
                     var row = FromTop(RestaurantSceneTests.InReferenceCanvas((RectTransform)rows[i].transform));

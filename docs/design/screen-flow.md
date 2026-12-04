@@ -120,7 +120,7 @@ Dựng ở UI hub đợt B, nút Thông báo ở đợt C. Khung 1920×1080, kí
 | Thanh chất lượng | `InfoBar` (tên cũ, 800×68, một hàng) | sao chất lượng, Coin/giây, bộ đếm. Chỉ ở Lobby; bấm mở Chất lượng |
 | Thẻ thời tiết | `WeatherBadge_PH_380x68` | một hàng riêng dưới thông báo AFK, thẳng cột `InfoBar` (x 180, y 252; cột nút phải chiếm mép phải nên ở 4:3 không còn chỗ cùng hàng `InfoBar`); "Mưa · còn m:ss". Chỉ hiện khi mưa, không bấm được |
 | Lớp phủ mưa | `WeatherTint_PH` | xanh lam alpha 0,28 kín khung quán, dưới mọi HUD, không chặn chạm. Chỉ hiện khi mưa |
-| Nút Thông báo trên-phải | `NotifyBtn_PH_110x100` | chấm đỏ khi có việc |
+| Nút Thông báo trên-phải | `NotifyBtn_PH_110x100` | chấm đỏ khi còn thưởng chưa nhận (nhiệm vụ, quà); hộp tối đa 2 dòng |
 | Banner trái | `BannerGacha_PH_360x200` | "Gacha / Quay ngay", bấm mở ô Gacha, đặt ở `(20, 340)`. Chấm trang làm khi có nhiều banner |
 | Cột nút phải | `NotifyBtn_PH_110x100` (Alerts), `BuildButton`, `AfkButton` (110×110, sát mép phải, từ trên xuống, mỗi nút cách đáy nút trước `ColumnGap` = 20, neo trên-phải) | **Alerts**, **Xây dựng**, **Thu AFK** (chỉ hiện khi có Coin chờ). Không còn `RestaurantBar`, nút Quản lý, menu Quản lý và cờ `RestaurantBarOpen` (save cũ còn khoá thừa vẫn nạp được). Xa nút Nhiệm vụ/Thư (≤ y 490) và nút Thông báo (≥ y 960) |
 | Hàng nút Xây dựng | `BuildRow_PH_880x110` (gốc `Canvas`, ngoài `LobbyHud`, dưới giữa, tắt lúc đầu) | `FurnitureShopButton`, `FurnitureStorageButton`, `UpgradeButton`, `PlaceDoneButton` (Xong): bốn ô 200×90 cách 220. Chỉ hiện lúc ở chế độ Xây dựng cùng lưới ô `BuildGrid_PH_10x10` |

@@ -7,7 +7,7 @@ namespace BunDauPeo.UI
     public readonly struct CharacterListRow
     {
         public CharacterListRow(CharacterDefinition character, int stars, long fragments, int nextCost, bool isMax, bool canStarUp, CombatStats now, CombatStats next,
-            int level = 1)
+            int level = 1, bool canLevelUp = false)
         {
             Character = character;
             Stars = stars;
@@ -18,6 +18,7 @@ namespace BunDauPeo.UI
             Now = now;
             Next = next;
             Level = level;
+            CanLevelUp = canLevelUp;
         }
 
         public CharacterDefinition Character { get; }
@@ -32,6 +33,10 @@ namespace BunDauPeo.UI
         public CombatStats Next { get; }
         // Cấp hiệu lực (min cấp đã lưu, cấp người chơi).
         public int Level { get; }
+        // Đủ thuốc EXP + Coin và cấp hiệu lực < cấp người chơi (CharacterLevelService.CanLevelUp); false khi không truyền dịch vụ cấp.
+        public bool CanLevelUp { get; }
+        // Chấm đỏ nâng cấp trên thẻ.
+        public bool CanUpgrade => CanStarUp || CanLevelUp;
     }
 
     // Hàm thuần của màn Nhân vật: view chỉ vẽ kết quả.
@@ -54,7 +59,7 @@ namespace BunDauPeo.UI
             var cost = stars.GetNextCost(id);
             var fragments = roster.GetFragments(id);
             var next = isMax ? now : StatsAt(starUps + 1);
-            return new CharacterListRow(character, stars.GetStars(id), fragments, cost, isMax, !isMax && cost > 0 && fragments >= cost, now, next, level);
+            return new CharacterListRow(character, stars.GetStars(id), fragments, cost, isMax, !isMax && cost > 0 && fragments >= cost, now, next, level, levels?.CanLevelUp(id) ?? false);
         }
     }
 }

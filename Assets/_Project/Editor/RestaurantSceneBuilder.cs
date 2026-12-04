@@ -260,8 +260,7 @@ namespace BunDauPeo.EditorTools
             viewSo.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
             MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, afkPopup, profilePopup);
-            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, worldCamera, (RectTransform)bubble.transform, afkPopup,
-                charactersPanel.GetComponentInChildren<CharactersView>(true), missionsPage, mailPage);
+            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, missionsPage, mailPage);
 
             WireBuildHud(canvas, lobbyHud, placeController);
 

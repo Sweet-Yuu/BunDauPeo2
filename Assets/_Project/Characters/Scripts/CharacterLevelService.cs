@@ -49,6 +49,15 @@ namespace BunDauPeo.Characters
             return (_config.PotionPerTargetLevel * target, _config.CoinPerTargetLevel * target);
         }
 
+        // Cùng điều kiện với TryLevelUp (chấm đỏ nâng cấp ở danh sách nhân vật): bấm được là nâng được.
+        public bool CanLevelUp(string id)
+        {
+            if (!IsConfigValid || id == null || !_catalog.TryGet(id, out _) || !_roster.IsOwned(id) || GetLevel(id) >= _player.Level) return false;
+
+            var (potion, coin) = GetNextCost(id);
+            return _wallet.Get(CurrencyType.ExpPotion) >= potion && _wallet.Get(CurrencyType.Coin) >= coin;
+        }
+
         public LevelUpResult TryLevelUp(string id)
         {
             if (!IsConfigValid) return Rejected(LevelUpStatus.InvalidConfig, id);

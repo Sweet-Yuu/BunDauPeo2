@@ -1,36 +1,22 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using BunDauPeo.Core;
 using BunDauPeo.Missions;
 
 namespace BunDauPeo.UI
 {
-    // Thứ tự hiện trong hộp Thông báo = thứ tự enum.
-    public enum NotifyKind { Incident, AfkCoins, StaminaFull, StarUp, MissionReward, GiftReward }
+    // Alerts chỉ còn thưởng chưa nhận (spec 2026-12-04 Việc 2). Thứ tự hiện trong hộp = thứ tự enum.
+    public enum NotifyKind { MissionReward, GiftReward }
 
     public readonly struct NotifySnapshot
     {
-        public NotifySnapshot(bool hasIncident, long afkCoins, int stamina, int staminaMax, IReadOnlyList<string> starUpReadyIds,
-            bool dailyMissionReward = false, bool newbieMissionReward = false, bool hasGiftReward = false)
+        public NotifySnapshot(bool dailyMissionReward, bool newbieMissionReward, bool hasGiftReward)
         {
-            HasIncident = hasIncident;
-            AfkCoins = afkCoins;
-            Stamina = stamina;
-            StaminaMax = staminaMax;
-            StarUpReadyIds = starUpReadyIds;
             DailyMissionReward = dailyMissionReward;
             NewbieMissionReward = newbieMissionReward;
             HasGiftReward = hasGiftReward;
         }
 
-        public bool HasIncident { get; }
-        public long AfkCoins { get; }
-        public int Stamina { get; }
-        public int StaminaMax { get; }
-        // Đúng thứ tự màn Nhân vật; null = rỗng.
-        public IReadOnlyList<string> StarUpReadyIds { get; }
-        // Thưởng nhiệm vụ nhận được ở từng tab; quà chưa nhận trong hạn (đợt 4).
+        // Thưởng nhiệm vụ nhận được ở từng tab; quà (gồm thư quà đính kèm) chưa nhận trong hạn.
         public bool DailyMissionReward { get; }
         public bool NewbieMissionReward { get; }
         public bool HasGiftReward { get; }
@@ -42,10 +28,6 @@ namespace BunDauPeo.UI
         public static IReadOnlyList<NotifyKind> Rows(NotifySnapshot s)
         {
             var rows = new List<NotifyKind>();
-            if (s.HasIncident) rows.Add(NotifyKind.Incident);
-            if (s.AfkCoins > 0) rows.Add(NotifyKind.AfkCoins);
-            if (s.StaminaMax > 0 && s.Stamina >= s.StaminaMax) rows.Add(NotifyKind.StaminaFull);
-            if (s.StarUpReadyIds != null && s.StarUpReadyIds.Count > 0) rows.Add(NotifyKind.StarUp);
             if (s.HasMissionReward) rows.Add(NotifyKind.MissionReward);
             if (s.HasGiftReward) rows.Add(NotifyKind.GiftReward);
             return rows;
@@ -58,17 +40,9 @@ namespace BunDauPeo.UI
 
         public static string Text(NotifyKind kind, NotifySnapshot s) => kind switch
         {
-            NotifyKind.Incident => UiText.Get("notify.incident"),
-            NotifyKind.AfkCoins => UiText.Format("notify.afk", s.AfkCoins),
-            NotifyKind.StaminaFull => UiText.Get("notify.stamina_full"),
-            NotifyKind.StarUp => UiText.Format("notify.star_up", s.StarUpReadyIds?.Count ?? 0),
             NotifyKind.MissionReward => UiText.Get("notify.mission_reward"),
             NotifyKind.GiftReward => UiText.Get("notify.gift_reward"),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
-
-        // Giữ id có cost > 0 (chưa tối đa sao) và đủ mảnh, theo thứ tự đưa vào.
-        public static IReadOnlyList<string> StarUpReady(IEnumerable<string> orderedIds, Func<string, int> nextCost, Func<string, int> fragments) =>
-            orderedIds.Where(id => nextCost(id) > 0 && fragments(id) >= nextCost(id)).ToList();
     }
 }

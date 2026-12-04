@@ -214,7 +214,7 @@ namespace BunDauPeo.EditorTools
             return view;
         }
 
-        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×880 dưới nút, 7 dòng 600×100. Vẽ trên thanh qua OverBar; lúc đầu tắt.
+        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×340 dưới nút, 2 dòng 600×100 (thưởng nhiệm vụ, quà). Vẽ trên thanh qua OverBar; lúc đầu tắt.
         public static NotifyPopup BuildNotifyPopup(RectTransform canvas, Font font, Sprite sprite)
         {
             var root = NewRect("NotifyPopup", canvas);
@@ -228,8 +228,8 @@ namespace BunDauPeo.EditorTools
             dim.targetGraphic = dimImage;
             dim.transition = Selectable.Transition.None;
 
-            var box = NewRect("NotifyBox_PH_640x880", root);
-            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 880));
+            var box = NewRect("NotifyBox_PH_640x340", root);
+            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 340));
             AddImage(box, sprite, NotifyBoxColor, raycast: true);
             var outline = box.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.75f, 0.78f, 0.88f, 0.9f);
@@ -274,17 +274,12 @@ namespace BunDauPeo.EditorTools
             return popup;
         }
 
-        // Nối nút Thông báo với HubNav, hộp và các đích (dựng sau cả thanh lẫn hộp AFK).
-        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, RestaurantCamera worldCamera, RectTransform incidentBubble,
-            AfkPopup afkPopup, CharactersView characters, MissionsPage missionsPage, MailPage mailPage)
+        // Nối nút Thông báo với HubNav, hộp và các trang nhận thưởng.
+        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, MissionsPage missionsPage, MailPage mailPage)
         {
             var so = new SerializedObject(view);
             so.FindProperty("_hub").objectReferenceValue = hub;
             so.FindProperty("_popup").objectReferenceValue = popup;
-            so.FindProperty("_worldCamera").objectReferenceValue = worldCamera;
-            so.FindProperty("_incidentBubble").objectReferenceValue = incidentBubble;
-            so.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
-            so.FindProperty("_characters").objectReferenceValue = characters;
             so.FindProperty("_missionsPage").objectReferenceValue = missionsPage;
             so.FindProperty("_mailPage").objectReferenceValue = mailPage;
             so.ApplyModifiedPropertiesWithoutUndo();

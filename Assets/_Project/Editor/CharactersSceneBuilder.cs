@@ -251,6 +251,12 @@ namespace BunDauPeo.EditorTools
             var fragments = GachaSceneBuilder.NewText("FragmentsText", root, font, "", 34, TextAnchor.MiddleLeft, Color.white);
             GachaSceneBuilder.Place(fragments.rectTransform, TopLeft, TopLeft, new Vector2(24, -124), new Vector2(textWidth, 46));
 
+            // Chấm đỏ nâng cấp (spec 2026-12-04 Việc 2): góc trên-phải, lúc đầu tắt, không chặn bấm thẻ.
+            var dot = GachaSceneBuilder.NewRect("UpgradeDot_PH_22x22", root);
+            GachaSceneBuilder.Place(dot, Vector2.one, Vector2.one, new Vector2(-10, -10), new Vector2(22, 22));
+            GachaSceneBuilder.AddImage(dot, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"), new Color(0.92f, 0.20f, 0.20f), raycast: false);
+            dot.gameObject.SetActive(false);
+
             var view = root.gameObject.AddComponent<CharacterCardView>();
             var so = new SerializedObject(view);
             Set(so, "_button", button);
@@ -259,6 +265,7 @@ namespace BunDauPeo.EditorTools
             Set(so, "_name", name);
             Set(so, "_info", info);
             Set(so, "_fragments", fragments);
+            Set(so, "_upgradeDot", dot.gameObject);
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }
