@@ -428,7 +428,6 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "R3 Gacha → Menu → Reset → Huỷ";
             yield return ClickWhenReady("NavTabGacha_PH_320x120");
-            yield return ClickWhenReady("GachaBackButton");
             yield return ClickWhenReady("NavTabMenu_PH_320x120");
             yield return ClickWhenReady("MenuResetBtn_PH_700x100");
             Assert.AreEqual(played, session.Wallet.Get(CurrencyType.Gem), Where("mới bấm Reset dữ liệu mà đã reset: bỏ qua bước xác nhận (D-005)"));
@@ -699,7 +698,7 @@ namespace BunDauPeo.PlayModeTests
             _step = "N7 Gacha quay: nút ẩn cùng thanh";
             ServerGem(session, 5000);
             yield return ClickWhenReady("NavTabGacha_PH_320x120");
-            Assert.IsFalse(FindAny(notify).activeInHierarchy, Where("Shop che thanh dưới nên nút Thông báo ẩn cùng"));
+            Assert.IsTrue(FindAny(notify).activeInHierarchy, Where("trang roll phải có nút Thông báo"));
             yield return ClickWhenReady("TenButton");
             yield return null;
             Assert.IsFalse(FindAny(notify).activeInHierarchy, Where("đang lộ nhân vật mà nút Thông báo còn hiện"));
@@ -717,7 +716,7 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             Assert.IsFalse(FindAny("TotalRoot").activeInHierarchy, Where("Cancel phải ẩn Total"));
             Assert.AreEqual(gemAfterAgain, session.Wallet.Get(CurrencyType.Gem), Where("Cancel không được trừ Gem"));
-            Assert.IsTrue(UiDriver.FindButtons("GachaBackButton").Single().interactable, Where("Cancel phải về trang roll (Shop che thanh nên không còn nút Thông báo làm dấu)"));
+            Assert.IsTrue(FindAny(notify).activeInHierarchy, Where("Cancel phải về trang roll"));
 
             _step = "N9 thiếu Gem tại Total: cảnh báo hiện, Quay tiếp xám và không trừ Gem";
             ServerGem(session, 900 - session.Wallet.Get(CurrencyType.Gem));
@@ -938,9 +937,9 @@ namespace BunDauPeo.PlayModeTests
                 Assert.IsTrue(restaurant.IsPresent, Where($"mở {panel} mà quán rời đi: sự cố và chuyên cần sẽ dừng"));
             }
 
-            _step = "T2b Shop che thanh dưới, nút Quay lại về Quán";
-            Assert.IsFalse(FindAny("NavBar_PH_1920x120").activeSelf, Where("Shop phải che thanh dưới"));
-            yield return ClickWhenReady("GachaBackButton");
+            _step = "T2b Shop vẫn hiện thanh dưới, ô Quán về Quán";
+            Assert.IsTrue(FindAny("NavBar_PH_1920x120").activeSelf, Where("Shop phải hiện thanh dưới"));
+            yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             Assert.AreEqual(HubTab.Restaurant, hub.State.Current, Where("Quay lại của Shop về ô Quán"));
             AssertOnlyPanelOpen(null);
             yield return ClickWhenReady("NavTabStages_PH_320x120");
@@ -1078,8 +1077,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual("Gem", ShownSlots(), Where("về trang roll thanh tài nguyên phải hiện lại"));
 
             _step = "B5 Quán → Nâng cấp chỉ Material, Nhân viên không hiện";
-            // Dismiss gọi bằng reflection ở trên để RevealRoot còn che nút: kích thẳng onClick của nút Quay lại (đường bấm thật có ở Hub_TabLoop).
-            UiDriver.FindButtons("GachaBackButton").Single().onClick.Invoke();
+            yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return null;
             Assert.AreEqual("Stamina,Coin,Material,Gem", ShownSlots(), Where("về Quán phải hiện lại đủ 4 ô"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("về Quán phải bật lại LobbyHud"));
@@ -1456,7 +1454,7 @@ namespace BunDauPeo.PlayModeTests
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             ServerGem(session, 5000);
             yield return ClickWhenReady("NavTabGacha_PH_320x120");
-            Assert.IsFalse(FindAny("NavBar_PH_1920x120").activeSelf, Where("Shop che thanh dưới ở trang roll"));
+            Assert.IsTrue(FindAny("NavBar_PH_1920x120").activeSelf, Where("Shop hiện thanh dưới ở trang roll"));
 
             _step = "H2 Quay 10 → thanh ẩn";
             yield return ClickWhenReady("TenButton");
@@ -1467,8 +1465,7 @@ namespace BunDauPeo.PlayModeTests
             // Đường tới đây (cutscene, chạm từng thẻ, trang tổng) cần chuột thật; gọi thẳng hàm Thôi của GachaView, nơi trả lượt quay.
             typeof(GachaView).GetMethod("Dismiss", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(Object.FindFirstObjectByType<GachaView>(), null);
             yield return null;
-            Assert.IsFalse(FindAny("NavBar_PH_1920x120").activeSelf, Where("về trang roll: Shop vẫn che thanh dưới"));
-            Assert.IsTrue(UiDriver.FindButtons("GachaBackButton").Single().interactable, Where("về trang roll: nút Quay lại phải bấm được"));
+            Assert.IsTrue(FindAny("NavBar_PH_1920x120").activeSelf, Where("về trang roll: thanh dưới phải hiện lại"));
         }
 
         // Reset lỗi trong Menu (ResetFailed): file save bị khoá nên xoá thất bại. Hộp đóng, dòng trạng thái báo lỗi và không hứa
@@ -1602,11 +1599,11 @@ namespace BunDauPeo.PlayModeTests
             yield return Shot("gacha", suffix);
             yield return ClickWhenReady("HistoryButton");
             yield return Shot("gacha-history", suffix);
-            // Lịch sử quay là hộp vẽ trên thanh: đóng bằng nút Đóng của hộp rồi mới bấm được nút Quay lại của Shop.
+            // Lịch sử quay là hộp vẽ trên thanh: đóng bằng nút Đóng của hộp rồi mới bấm được thanh.
             yield return ClickWhenReady("CloseButton");
 
             _step = "S Quán" + suffix;
-            yield return ClickWhenReady("GachaBackButton");
+            yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return EnterBuildMode();
             yield return ClickWhenReady("CastButton");
             yield return Shot("cast", suffix);

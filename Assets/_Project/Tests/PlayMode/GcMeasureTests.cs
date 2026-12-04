@@ -136,8 +136,8 @@ namespace BunDauPeo.PlayModeTests
             yield return Sample("Mail page idle (20 gifts)", 300);
             yield return Click("CloseButton");
             yield return Click("NavTabGacha_PH_320x120");
-            yield return Sample("Gacha roll idle (Shop, bar covered)", 300);
-            yield return Click("GachaBackButton");
+            yield return Sample("Gacha roll idle (Shop)", 300);
+            yield return Click("NavTabRestaurant_PH_320x120");
             yield return Bisect("Restaurant");
 
             // Cấp nhân vật: danh sách và panel chi tiết (tab Cấp) đứng yên.

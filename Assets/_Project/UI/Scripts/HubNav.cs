@@ -64,9 +64,6 @@ namespace BunDauPeo.UI
 
         public static bool CoversBar(IEnumerable<IHubPage> pages) => pages.Any(p => p.IsOpen && p is IHubFullScreen);
 
-        // Thanh dưới bị che hẳn: tab Gacha (Shop) và trang IHubFullScreen đang mở. Khác BarHidden: thanh tài nguyên vẫn hiện.
-        public static bool NavBarCovered(HubTab tab, bool menuOpen, bool fullPageOpen) => fullPageOpen || (tab == HubTab.Gacha && !menuOpen);
-
         private bool FullPageOpen
         {
             get
@@ -83,7 +80,7 @@ namespace BunDauPeo.UI
         {
             // Rời scene thì _bar có thể đã bị huỷ trước OnDisable của người gọi.
             if (_bar == null) return;
-            var show = _barHiders.Count == 0 && !NavBarCovered(State.Current, State.MenuOpen, FullPageOpen);
+            var show = _barHiders.Count == 0 && !FullPageOpen;
             if (_bar.activeSelf != show) _bar.SetActive(show);
             if (_notifyButton != null && _notifyButton.activeSelf != show) _notifyButton.SetActive(show);
         }

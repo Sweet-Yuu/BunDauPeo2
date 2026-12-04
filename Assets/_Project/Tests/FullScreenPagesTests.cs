@@ -27,14 +27,6 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(HubNav.CoversBar(new IHubPage[] { plain, full }));
         }
 
-        [TestCase(HubTab.Gacha, false, false, true)]
-        [TestCase(HubTab.Gacha, true, false, false)]
-        [TestCase(HubTab.Restaurant, false, false, false)]
-        [TestCase(HubTab.Characters, false, false, false)]
-        [TestCase(HubTab.Restaurant, false, true, true)]
-        public void NavBarCovered_GachaTabOrFullScreenPage(HubTab tab, bool menuOpen, bool fullPageOpen, bool expected) =>
-            Assert.AreEqual(expected, HubNav.NavBarCovered(tab, menuOpen, fullPageOpen));
-
         [TestCase("MissionsPageRoot")]
         [TestCase("MailPageRoot")]
         public void Page_BoxCoversWholeScreen_AndPageIsFullScreen(string rootName) =>
@@ -85,8 +77,10 @@ namespace BunDauPeo.Tests
                 var claim = LocalIn(root, (RectTransform)root.Find("Box/Frame/MissionClaimAll_PH_380x100"));
                 Assert.AreEqual(0f, frame.yMin, 0.5f, "frame reaches the screen bottom");
                 var gap = scroll.yMin - Mathf.Max(footer.yMax, claim.yMax);
-                Assert.AreEqual(140f * s, gap, 0.5f, "same design gap above the footer, scroll fills the rest");
-                if (w == 1920 && h == 1080) Assert.AreEqual(615f, scroll.height, 0.5f, "16:9 unchanged");
+                // Đáy list cách nút/chữ gần nhất: không sát (>= 10) mà cũng không trống (<= 30), mọi tỉ lệ.
+                Assert.GreaterOrEqual(gap, 10f * s - 0.5f, "scroll bottom keeps a safe margin above the footer/button");
+                Assert.LessOrEqual(gap, 30f * s + 0.5f, "scroll bottom is not left floating above the footer/button");
+                if (w == 1920 && h == 1080) Assert.AreEqual(735f, scroll.height, 0.5f, "16:9 height after filling the bottom");
             });
 
         [TestCase(1920, 1080)]
@@ -103,7 +97,8 @@ namespace BunDauPeo.Tests
                 var detail = LocalIn(root, (RectTransform)root.Find("Box/Frame/MailDetail_PH_1100x720"));
                 var scroll = LocalIn(root, (RectTransform)root.Find("Box/Frame/MailList_PH_620x720/ScrollView"));
                 var count = LocalIn(root, (RectTransform)root.Find("Box/Frame/MailList_PH_620x720/CountText"));
-                Assert.AreEqual(230f * s, list.yMin, 0.5f, "list ends one design margin above the bottom");
+                Assert.GreaterOrEqual(list.yMin, 30f * s - 0.5f, "list keeps a safe margin above the screen bottom");
+                Assert.LessOrEqual(list.yMin, 60f * s + 0.5f, "list is not left floating above the screen bottom");
                 Assert.AreEqual(list.yMin, detail.yMin, 0.5f, "detail matches list");
                 Assert.GreaterOrEqual(scroll.yMin, count.yMax - 0.5f, "scroll does not overlap the count");
                 foreach (var name in new[] { "MailClaimAll_PH_280x80", "MailDeleteRead_PH_280x80" })
@@ -112,17 +107,12 @@ namespace BunDauPeo.Tests
                     Assert.GreaterOrEqual(button.yMin, list.yMin - 0.5f, name);
                     Assert.LessOrEqual(button.yMax, count.yMin + 0.5f, $"{name} below the count");
                 }
-                if (w == 1920 && h == 1080) Assert.AreEqual(720f, list.height, 0.5f, "16:9 unchanged");
+                if (w == 1920 && h == 1080) Assert.AreEqual(910f, list.height, 0.5f, "16:9 height after filling the bottom");
             });
 
         [Test]
-        public void GachaPanel_HasBackButton_ClearOfScreenEdge() =>
+        public void GachaPanel_HasNoBackButton_NavBarIsTheWayOut() =>
             LobbySceneTests.WithLobby(scene =>
-            {
-                var back = LobbySceneTests.In<Button>(scene, "GachaPanel_PH_1920x1080").Single(b => b.name == "GachaBackButton");
-                var rect = RestaurantSceneTests.InReferenceCanvas((RectTransform)back.transform);
-                Assert.GreaterOrEqual(rect.xMin, 0f);
-                Assert.GreaterOrEqual(rect.yMin, 0f);
-            });
+                Assert.IsEmpty(LobbySceneTests.In<Button>(scene, "GachaPanel_PH_1920x1080").Where(b => b.name == "GachaBackButton")));
     }
 }

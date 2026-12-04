@@ -104,7 +104,7 @@ namespace BunDauPeo.EditorTools
 
             // Danh sách cuộn 1500×700, hàng 1500×170.
             var scrollRoot = NewRect("ScrollView", box);
-            PlaceTall(scrollRoot, 0.5f, 0, 1500, 215, 250); // 16:9: cao 615; màn cao hơn thì giãn tới trên chân trang
+            PlaceTall(scrollRoot, 0.5f, 0, 1500, 215, 130); // 16:9: cao 735, cách chân trang 20; màn cao hơn thì giãn tới trên chân trang
             var viewport = NewRect("Viewport", scrollRoot);
             Stretch(viewport);
             viewport.gameObject.AddComponent<RectMask2D>();

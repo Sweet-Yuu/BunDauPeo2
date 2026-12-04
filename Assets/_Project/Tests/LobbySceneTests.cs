@@ -307,8 +307,8 @@ namespace BunDauPeo.Tests
                     if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "BuildRow_PH_1100x110")) continue; // thanh dưới ẩn lúc xây dựng, hàng này thế chỗ
                     if (button.GetComponentsInParent<Canvas>(true).Any(c => c.overrideSorting)) continue;
                     if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "RevealRoot" || t.name == "TotalRoot")) continue;
-                    // Mail, Nhiệm vụ phủ cả thanh; Shop ẩn thanh dưới (HubNav.NavBarCovered) nên nút Quay lại của nó nằm trong dải 0–120.
-                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name is "MissionsPageRoot" or "MailPageRoot" or "GachaBackButton")) continue;
+                    // Mail, Nhiệm vụ phủ cả thanh dưới (IHubFullScreen) nên nút của chúng nằm trong dải 0–120.
+                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name is "MissionsPageRoot" or "MailPageRoot")) continue;
 
                     var rect = RestaurantSceneTests.InReferenceCanvas((RectTransform)button.transform);
                     Assert.GreaterOrEqual(rect.yMin, HubNav.BarHeight, $"{Path(button.transform)} {rect} reaches the bar strip");
@@ -883,6 +883,57 @@ namespace BunDauPeo.Tests
                 }
             });
 
+        // Khung bao thật của icon sau xoay + co quanh pivot (InReferenceCanvas bỏ qua xoay và co nên test tâm dọc cũ không thấy Gem trôi lên).
+        private static Rect VisualBounds(RectTransform rt)
+        {
+            var r = RestaurantSceneTests.InReferenceCanvas(rt);
+            var pivotAt = r.min + Vector2.Scale(rt.pivot, r.size);
+            var rot = Quaternion.Euler(0, 0, rt.localEulerAngles.z);
+            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+            foreach (var corner in new[] { r.min, new Vector2(r.xMax, r.yMin), r.max, new Vector2(r.xMin, r.yMax) })
+            {
+                var v = rot * Vector3.Scale(corner - pivotAt, rt.localScale);
+                minX = Mathf.Min(minX, pivotAt.x + v.x); maxX = Mathf.Max(maxX, pivotAt.x + v.x);
+                minY = Mathf.Min(minY, pivotAt.y + v.y); maxY = Mathf.Max(maxY, pivotAt.y + v.y);
+            }
+            return Rect.MinMaxRect(minX, minY, maxX, maxY);
+        }
+
+        // Ảnh phone: icon Gem lệch (xoay quanh góc trên-trái nên trôi lên, chạm mép thanh). Icon nhìn thấy: cùng cỡ ở mọi ô, tâm dọc trùng tâm khối số, nằm trước số (trái) và trong thanh;
+        // số dài 5 chữ số vẫn lọt ô số (co chữ tới cỡ nhỏ nhất) và không chạm nút +.
+        [Test]
+        public void ResourceBar_VisibleIcon_SameSizeCenteredOnValue_InsideBar_LongNumbersFit() =>
+            WithLobby(scene =>
+            {
+                var bar = Named(scene, ResourceBar);
+                var barRect = RestaurantSceneTests.InReferenceCanvas(bar);
+                Vector2? iconSize = null;
+                foreach (var slotName in new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" })
+                {
+                    var slot = (RectTransform)bar.Find(slotName);
+                    var icon = slot.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("ResIcon_"));
+                    var valueText = slot.Find("ValueText").GetComponent<Text>();
+                    var iconRect = VisualBounds(icon);
+                    var valueRect = RestaurantSceneTests.InReferenceCanvas((RectTransform)valueText.transform);
+                    iconSize ??= iconRect.size;
+                    Assert.AreEqual(iconSize.Value.x, iconRect.width, 0.5f, $"{slotName} icon visible width");
+                    Assert.AreEqual(iconSize.Value.y, iconRect.height, 0.5f, $"{slotName} icon visible height");
+                    Assert.AreEqual(valueRect.center.y, iconRect.center.y, 0.5f, $"{slotName} icon center vs value block (vertical)");
+                    Assert.LessOrEqual(iconRect.xMax, valueRect.xMin + 0.5f, $"{slotName} icon sits before the number");
+                    Assert.LessOrEqual(valueRect.xMin - iconRect.xMax, 12f, $"{slotName} icon hugs the number (horizontal)");
+                    Assert.GreaterOrEqual(iconRect.yMin, barRect.yMin, $"{slotName} icon below the bar bottom");
+                    Assert.LessOrEqual(iconRect.yMax, barRect.yMax, $"{slotName} icon above the bar top");
+                    var plus = slot.Find("ResPlus_PH_44x44");
+                    if (plus != null) Assert.LessOrEqual(valueRect.xMax, RestaurantSceneTests.InReferenceCanvas((RectTransform)plus).xMin + 0.5f, $"{slotName} number box reaches the + button");
+
+                    var generator = new TextGenerator();
+                    var settings = valueText.GetGenerationSettings(Vector2.zero);
+                    settings.resizeTextForBestFit = false;
+                    settings.fontSize = valueText.resizeTextMinSize;
+                    foreach (var digits in new[] { "99999", "100500" })
+                        Assert.LessOrEqual(generator.GetPreferredWidth(digits, settings) / valueText.pixelsPerUnit, valueRect.width, $"{slotName} {digits} fits at the smallest size");
+                }
+            });
         // Thanh Lv người chơi chỉ ở màn Quán (Lobby): Nhân vật (danh sách và chi tiết) không còn thanh.
         [Test]
         public void PlayerLevelBar_OnlyInRestaurantLobby() =>

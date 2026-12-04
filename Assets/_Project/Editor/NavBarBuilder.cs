@@ -137,7 +137,14 @@ namespace BunDauPeo.EditorTools
                 var icon = NewRect(iconNames[i], slot);
                 Place(icon, TopLeft, TopLeft, new Vector2(10, -(ResourceRowCenter - 18)), new Vector2(36, 36));
                 AddImage(icon, i < 2 ? knob : sprite, iconColors[i], raycast: false).type = Image.Type.Simple;
-                if (i == 3) icon.localRotation = Quaternion.Euler(0, 0, 45);
+                if (i == 3)
+                {
+                    // Xoay quanh tâm (pivot mặc định ở góc trên-trái làm kim cương trôi lên trên thanh) và co 1/√2 để khung bao 36×36 bằng các icon khác.
+                    icon.pivot = new Vector2(0.5f, 0.5f);
+                    icon.anchoredPosition += new Vector2(18, -18);
+                    icon.localRotation = Quaternion.Euler(0, 0, 45);
+                    icon.localScale = new Vector3(0.7071f, 0.7071f, 1f);
+                }
                 var value = NewText("ValueText", slot, font, "", 32, TextAnchor.MiddleLeft, ResourceTextColor);
                 var valueWidth = hasPlus ? 69f : 115f;
                 if (i == 0)

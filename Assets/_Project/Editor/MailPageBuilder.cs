@@ -40,7 +40,7 @@ namespace BunDauPeo.EditorTools
 
             // Danh sách trái: khung cuộn + đếm + hai nút (xếp trong khung 620×720).
             var list = NewRect("MailList_PH_620x720", box);
-            PlaceTall(list, 0, 60, 620, 130, 230); // 16:9: cao 720; màn cao hơn thì giãn, đếm + nút neo đáy
+            PlaceTall(list, 0, 60, 620, 130, 40); // 16:9: cao 910, đáy cách mép màn 40; màn cao hơn thì giãn, đếm + nút neo đáy
             AddImage(list, sprite, BoxColor, raycast: false);
             var scrollRoot = NewRect("ScrollView", list);
             PlaceTall(scrollRoot, 0, 10, 600, 10, 150);
@@ -83,7 +83,7 @@ namespace BunDauPeo.EditorTools
 
             // Nội dung phải.
             var detail = NewRect("MailDetail_PH_1100x720", box);
-            PlaceTall(detail, 0, 720, 1100, 130, 230);
+            PlaceTall(detail, 0, 720, 1100, 130, 40);
             AddImage(detail, sprite, BoxColor, raycast: false);
             var detailTitle = NewText("DetailTitle", detail, font, "", 44, TextAnchor.MiddleLeft, Gold);
             detailTitle.fontStyle = FontStyle.Bold;
