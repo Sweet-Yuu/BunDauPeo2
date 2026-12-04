@@ -33,29 +33,51 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Tap_SelectsPieceUnderPointer_EmptyFloorMovesIt_OutsideDoesNothing()
+        public void Tap_SelectsPieceUnderPointer_WhenNothingSelected_ThenTapMovesOnlyTheDraft()
         {
+            _mode.Enter();
             var plant = PlacePlant();
-            _mode.Tap(FurnitureUiRig.CenterOf(_rig.Find("kitchen")));
-            Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
-            Assert.AreEqual("kitchen", selected.Def.Id, "tapping another piece selects it");
-
+            _mode.Cancel();
+            Assert.IsFalse(_mode.HasSelection);
             _mode.Tap(FurnitureUiRig.CenterOf(plant));
-            Assert.IsTrue(_mode.TryGetSelected(out selected, out _));
+            Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
             Assert.AreEqual("plant", selected.Def.Id);
 
-            // Chạm ô trống trong sàn: món đang chọn đi theo vào ô đó, vẫn được chọn.
+            // Chạm ô trống trong sàn: NHÁP bay tới đó, món chưa dời, chưa lưu.
+            var persists = _rig.Persists;
             var free = _rig.FreeCell();
             _mode.Tap(FurnitureUiRig.CenterOfCell(free.x, free.y));
-            var moved = _rig.Find("plant");
-            Assert.AreEqual(free, new Vector2Int(moved.Col, moved.Row), "the selected plant follows the tap");
-            Assert.IsTrue(_mode.TryGetSelected(out selected, out _));
-            Assert.AreEqual("plant", selected.Def.Id);
+            Assert.AreEqual(free, _mode.DraftCell);
+            Assert.IsTrue(_mode.DraftValid);
+            var still = _rig.Find("plant");
+            Assert.AreEqual(new Vector2Int(plant.Col, plant.Row), new Vector2Int(still.Col, still.Row), "saved place unchanged until Done");
+            Assert.AreEqual(persists, _rig.Persists);
 
-            // Chạm ngoài sàn: không tác động gì (giữ lựa chọn).
+            // Chạm ngoài sàn hoặc chính món đang chọn: không tác động.
             _mode.Tap(FurnitureUiRig.CenterOfCell(-4, -4));
-            Assert.IsTrue(_mode.HasSelection, "outside the floor does nothing");
-            Assert.IsTrue(_mode.Active, "still in place mode");
+            Assert.AreEqual(free, _mode.DraftCell);
+            _mode.Tap(FurnitureUiRig.CenterOfCell(free.x, free.y));
+            Assert.AreEqual(free, _mode.DraftCell);
+            Assert.IsTrue(_mode.HasSelection);
+            Assert.IsTrue(_mode.Active);
+        }
+
+        // Phương án B: chạm món khác khi đang chọn thì món chọn bay tới đó (không đổi chọn), nháp đỏ, bố cục không đổi.
+        [Test]
+        public void Tap_OtherPieceWhileSelected_KeepsSelection_DraftRed_LayoutUnchanged()
+        {
+            var plant = PlacePlant();
+            var kitchen = _rig.Find("kitchen");
+            var persists = _rig.Persists;
+
+            _mode.Tap(FurnitureUiRig.CenterOf(kitchen));
+
+            Assert.IsTrue(_mode.TryGetSelected(out var selected, out _));
+            Assert.AreEqual("plant", selected.Def.Id, "selection does not switch");
+            Assert.IsFalse(_mode.DraftValid);
+            Assert.AreEqual(persists, _rig.Persists);
+            var after = _rig.Find("plant");
+            Assert.AreEqual(new Vector2Int(plant.Col, plant.Row), new Vector2Int(after.Col, after.Row));
         }
 
         [Test]
@@ -68,9 +90,65 @@ namespace BunDauPeo.Tests
 
             var after = _rig.Find("plant");
             Assert.AreEqual(new Vector2Int(plant.Col, plant.Row), new Vector2Int(after.Col, after.Row), "the plant stays");
-            Assert.IsFalse(_mode.PreviewValid, "red");
-            Assert.AreEqual(door, _mode.PreviewCell, "the red cell is the tapped one");
+            Assert.IsFalse(_mode.DraftValid, "red");
+            Assert.AreEqual(door, _mode.DraftCell, "the red cell is the tapped one");
             Assert.IsTrue(_mode.HasSelection);
+        }
+
+        // Xong ở món lưu một lần rồi bỏ chọn; nháp đỏ thì không lưu; Huỷ trả món về chỗ cũ.
+        [Test]
+        public void Confirm_SavesOnce_AndDeselects_RedDraftDoesNotSave_CancelRestores()
+        {
+            var plant = PlacePlant();
+            var free = _rig.FreeCell(skip: 2);
+            var occupied = _rig.OccupiedCell();
+            var persists = _rig.Persists;
+
+            _mode.Tap(FurnitureUiRig.CenterOfCell(occupied.x, occupied.y));
+            Assert.IsNull(_mode.Confirm(), "red draft: nothing to confirm");
+            Assert.IsTrue(_mode.HasSelection);
+            _mode.Cancel();
+            Assert.IsFalse(_mode.HasSelection);
+            Assert.AreEqual(persists, _rig.Persists);
+
+            _mode.Tap(FurnitureUiRig.CenterOf(plant));
+            _mode.Tap(FurnitureUiRig.CenterOfCell(free.x, free.y));
+            var result = _mode.Confirm();
+            Assert.AreEqual(FurnitureStatus.Success, result.Status);
+            var moved = _rig.Find("plant");
+            Assert.AreEqual(free, new Vector2Int(moved.Col, moved.Row));
+            Assert.AreEqual(persists + 1, _rig.Persists, "saved once");
+            Assert.IsFalse(_mode.HasSelection);
+            Assert.IsTrue(_mode.Active);
+        }
+
+        // Xong ở thanh Build: nháp hợp lệ thì lưu + thoát; nháp đỏ thì chặn tới khi Huỷ.
+        [Test]
+        public void Exit_WithValidDraft_SavesAndLeaves_WithRedDraft_BlocksUntilCancel()
+        {
+            var plant = PlacePlant();
+            var free = _rig.FreeCell(skip: 2);
+            var occupied = _rig.OccupiedCell();
+
+            _mode.Tap(FurnitureUiRig.CenterOfCell(occupied.x, occupied.y));
+            Assert.IsFalse(_mode.Exit(), "red draft blocks Done");
+            Assert.IsTrue(_mode.Active);
+            _mode.Cancel();
+
+            _mode.Tap(FurnitureUiRig.CenterOf(plant));
+            _mode.Tap(FurnitureUiRig.CenterOfCell(free.x, free.y));
+            Assert.IsTrue(_mode.Exit());
+            Assert.IsFalse(_mode.Active);
+            var moved = _rig.Find("plant");
+            Assert.AreEqual(free, new Vector2Int(moved.Col, moved.Row));
+        }
+
+        [Test]
+        public void FlipBelow_OnlyWhenNoRoomAbove_AndRoomBelow()
+        {
+            Assert.IsFalse(PlaceController.FlipBelow(400f, 400f));
+            Assert.IsTrue(PlaceController.FlipBelow(100f, 400f));
+            Assert.IsFalse(PlaceController.FlipBelow(100f, 100f), "no room below the piece either: stay above");
         }
 
         // Không kéo món ra khỏi sàn: ô xem trước bị kẹp trong 0..Size-1.
@@ -81,10 +159,10 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(plant)));
 
             _mode.Drag(FurnitureUiRig.CenterOfCell(40, 40));
-            Assert.AreEqual(new Vector2Int(FurnitureLayout.Size - 1, FurnitureLayout.Size - 1), _mode.PreviewCell);
+            Assert.AreEqual(new Vector2Int(FurnitureLayout.Size - 1, FurnitureLayout.Size - 1), _mode.DraftCell);
 
             _mode.Drag(FurnitureUiRig.CenterOfCell(-40, -40));
-            Assert.AreEqual(Vector2Int.zero, _mode.PreviewCell);
+            Assert.AreEqual(Vector2Int.zero, _mode.DraftCell);
         }
 
         [Test]
@@ -274,11 +352,10 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Move(IndexOf(shelf), 0, FurnitureLayout.Size - 1).Status);
             _mode.EnterSelectingNewest("shelf");
 
-            var result = _mode.Rotate();
+            _mode.Rotate();
 
-            Assert.AreEqual(FurnitureStatus.InvalidPlacement, result.Status);
-            Assert.AreEqual(0, _rig.Find("shelf").Rotation);
-            Assert.IsFalse(_mode.PreviewValid);
+            Assert.AreEqual(0, _rig.Find("shelf").Rotation, "saved piece untouched");
+            Assert.IsFalse(_mode.DraftValid);
         }
 
         private int IndexOf(PlacedFurniture piece)
@@ -349,48 +426,47 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(plant)));
             // Lệch trong ô vẫn bám đúng ô.
             _mode.Drag(FurnitureUiRig.CenterOfCell(free.x, free.y) + new Vector2(0.1f, 0.02f));
-            Assert.AreEqual(free, _mode.PreviewCell);
-            Assert.IsTrue(_mode.PreviewValid);
+            Assert.AreEqual(free, _mode.DraftCell);
+            Assert.IsTrue(_mode.DraftValid);
 
             _mode.Drag(FurnitureUiRig.CenterOfCell(occupied.x, occupied.y));
-            Assert.AreEqual(occupied, _mode.PreviewCell);
-            Assert.IsFalse(_mode.PreviewValid, "cell under the kitchen is red");
+            Assert.AreEqual(occupied, _mode.DraftCell);
+            Assert.IsFalse(_mode.DraftValid, "cell under the kitchen is red");
         }
 
         [Test]
-        public void Drop_OnValidCell_SavesMove()
+        public void Drop_OnValidCell_OnlyMovesDraft_ConfirmSaves()
         {
             var plant = PlacePlant();
             var free = _rig.FreeCell(skip: 5);
             var persists = _rig.Persists;
 
             _mode.BeginDrag(FurnitureUiRig.CenterOf(plant));
-            var result = _mode.EndDrag(FurnitureUiRig.CenterOfCell(free.x, free.y));
+            _mode.EndDrag(FurnitureUiRig.CenterOfCell(free.x, free.y));
 
-            Assert.AreEqual(FurnitureStatus.Success, result.Status);
-            var moved = _rig.Find("plant");
-            Assert.AreEqual(free, new Vector2Int(moved.Col, moved.Row));
-            Assert.AreEqual(persists + 1, _rig.Persists, "saved at once");
+            Assert.AreEqual(free, _mode.DraftCell);
+            Assert.AreEqual(persists, _rig.Persists, "nothing saved by the drop");
             Assert.IsFalse(_mode.Dragging);
             Assert.IsTrue(_mode.HasSelection);
+            Assert.AreEqual(FurnitureStatus.Success, _mode.Confirm().Status);
+            Assert.AreEqual(persists + 1, _rig.Persists);
         }
 
         [Test]
-        public void Drop_OnInvalidCell_GoesBackToOldCell_AndSavesNothing()
+        public void Drop_OnInvalidCell_StaysRed_SavesNothing_CancelGoesBack()
         {
             var plant = PlacePlant();
             var occupied = _rig.OccupiedCell();
             var persists = _rig.Persists;
 
             _mode.BeginDrag(FurnitureUiRig.CenterOf(plant));
-            var result = _mode.EndDrag(FurnitureUiRig.CenterOfCell(occupied.x, occupied.y));
+            _mode.EndDrag(FurnitureUiRig.CenterOfCell(occupied.x, occupied.y));
 
-            Assert.IsNull(result, "nothing was written");
+            Assert.IsFalse(_mode.DraftValid);
+            Assert.AreEqual(persists, _rig.Persists);
+            _mode.Cancel();
             var after = _rig.Find("plant");
             Assert.AreEqual(new Vector2Int(plant.Col, plant.Row), new Vector2Int(after.Col, after.Row));
-            Assert.AreEqual(persists, _rig.Persists);
-            Assert.AreEqual(new Vector2Int(plant.Col, plant.Row), _mode.PreviewCell, "preview snaps back");
-            Assert.IsTrue(_mode.PreviewValid);
         }
 
         [Test]
@@ -400,8 +476,7 @@ namespace BunDauPeo.Tests
             _mode.BeginDrag(FurnitureUiRig.CenterOf(plant));
             _mode.EndDrag(FurnitureUiRig.CenterOfCell(-3, 20));
 
-            var after = _rig.Find("plant");
-            Assert.AreEqual(new Vector2Int(0, FurnitureLayout.Size - 1), new Vector2Int(after.Col, after.Row), "clamped to the nearest floor corner cell");
+            Assert.AreEqual(new Vector2Int(0, FurnitureLayout.Size - 1), _mode.DraftCell, "clamped to the nearest floor corner cell");
         }
 
         [Test]
@@ -421,16 +496,21 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Rotate_TogglesRotation_AndSaves()
+        public void Rotate_TogglesDraftRotation_ConfirmSaves()
         {
             PlacePlant();
             var persists = _rig.Persists;
 
-            Assert.AreEqual(FurnitureStatus.Success, _mode.Rotate().Status);
+            _mode.Rotate();
+            Assert.AreEqual(1, _mode.DraftRotation);
+            Assert.AreEqual(0, _rig.Find("plant").Rotation, "not saved yet");
+            Assert.AreEqual(persists, _rig.Persists);
+            _mode.Rotate();
+            Assert.AreEqual(0, _mode.DraftRotation);
+            _mode.Rotate();
+            _mode.Confirm();
             Assert.AreEqual(1, _rig.Find("plant").Rotation);
             Assert.AreEqual(persists + 1, _rig.Persists);
-            _mode.Rotate();
-            Assert.AreEqual(0, _rig.Find("plant").Rotation);
         }
 
         [Test]
@@ -450,6 +530,7 @@ namespace BunDauPeo.Tests
         public void Store_IsHiddenForFunctionalPieces_AndDoesNothing()
         {
             PlacePlant();
+            _mode.Cancel();
             _mode.Tap(FurnitureUiRig.CenterOf(_rig.Find("kitchen")));
 
             Assert.IsFalse(_mode.CanStore);
@@ -461,11 +542,12 @@ namespace BunDauPeo.Tests
         public void FunctionalPieces_CanBeMoved_ButNotOntoOtherPieces()
         {
             PlacePlant();
+            _mode.Cancel();
             var kitchen = _rig.Find("kitchen");
             _mode.Tap(FurnitureUiRig.CenterOf(kitchen));
             Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(kitchen)));
             _mode.Drag(FurnitureUiRig.CenterOf(_rig.Find("plant")));
-            Assert.IsFalse(_mode.PreviewValid);
+            Assert.IsFalse(_mode.DraftValid);
         }
 
         [Test]
@@ -562,6 +644,7 @@ namespace BunDauPeo.Tests
             var store = (UnityEngine.UI.Button)new UnityEditor.SerializedObject(controller).FindProperty("_storeButton").objectReferenceValue;
             Assert.IsTrue(store.gameObject.activeSelf);
 
+            controller.Mode.Cancel();
             controller.Tap(FurnitureUiRig.CenterOf(_rig.Find("kitchen")));
 
             Assert.IsFalse(store.gameObject.activeSelf, "Cất kho is hidden for functional pieces");

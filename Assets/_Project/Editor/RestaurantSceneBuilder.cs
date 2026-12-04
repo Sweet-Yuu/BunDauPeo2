@@ -219,7 +219,7 @@ namespace BunDauPeo.EditorTools
             Place(buildRow, BottomCenter, BottomCenter, new Vector2(0, 20), new Vector2(660, 110));
             buildRow.gameObject.SetActive(false);
             // Menu quán (spec Menu quán 2.1): Xếp nhân vật và Nâng cấp mở từ đây, không còn ở hàng Build.
-            var menu = BuildMenu(lobbyHud, font, sprite, knob);
+            var menu = BuildMenu(lobbyHud, drag, font, sprite, knob);
             var castPanel = BuildCastPanel(canvas, menu.Cast, font, sprite, knob);
             var upgradePanel = BuildUpgradePanel(canvas, menu.Upgrade, font, sprite, knob);
             var (missionsButton, mailButton) = MissionsPageBuilder.BuildLobbyButtons(lobbyHud, font, knob);
@@ -897,11 +897,15 @@ namespace BunDauPeo.EditorTools
 
             // Ngoài LobbyHud: ba nút ở giữa màn lúc đặt, còn các test bố cục quét mọi nút của LobbyHud (kể cả nút tắt) để tránh dấu "!" và nút Thông báo.
             var controls = NewRect("PlaceControls_PH", canvas);
-            Place(controls, Center, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(520, 80));
-            var rotate = LabelButton("PlaceRotateButton", controls, sprite, font, "furniture.rotate", ButtonColor, Center, new Vector2(-90, 40), new Vector2(160, 80));
-            var store = LabelButton("PlaceStoreButton", controls, sprite, font, "furniture.store", GreyButton, Center, new Vector2(90, 40), new Vector2(160, 80));
+            // Thanh nổi bốn nút 120×90 cách 12 (rộng 516): Xoay · Cất kho · Huỷ · Xong. Xong nổi chỉ lưu nháp, Xong hàng dưới (PlaceDoneButton) mới thoát Build.
+            Place(controls, Center, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(516, 90));
+            var floatSize = new Vector2(120, 90);
+            var rotate = LabelButton("PlaceRotateButton", controls, sprite, font, "furniture.rotate", ButtonColor, Center, new Vector2(-198, 45), floatSize);
+            var store = LabelButton("PlaceStoreButton", controls, sprite, font, "furniture.store", GreyButton, Center, new Vector2(-66, 45), floatSize);
+            var cancel = LabelButton("PlaceCancelButton_PH_120x90", controls, sprite, font, "common.cancel", GreyButton, Center, new Vector2(66, 45), floatSize);
+            var floatDone = LabelButton("PlaceFloatDoneButton_PH_120x90", controls, sprite, font, "furniture.done", AfkGreen, Center, new Vector2(198, 45), floatSize);
             var done = RowButton("PlaceDoneButton", buildRow, sprite, font, "furniture.done", AfkGreen, 2);
-            foreach (var button in new[] { rotate, store })
+            foreach (var button in new[] { rotate, store, cancel, floatDone })
             {
                 var text = button.GetComponentInChildren<Text>();
                 text.fontSize = 30;
@@ -927,37 +931,47 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_rotateButton").objectReferenceValue = rotate;
             so.FindProperty("_storeButton").objectReferenceValue = store;
             so.FindProperty("_doneButton").objectReferenceValue = done;
+            so.FindProperty("_cancelButton").objectReferenceValue = cancel;
+            so.FindProperty("_floatDoneButton").objectReferenceValue = floatDone;
             so.FindProperty("_ghostRoot").objectReferenceValue = ghost;
             so.FindProperty("_sprite").objectReferenceValue = sprite;
             so.ApplyModifiedPropertiesWithoutUndo();
             return controller;
         }
 
-        // Menu quán (spec Menu quán 2.1): nút Menu tròn ở ô 0 của cột phải, danh sách dọc 3 mục ngay bên trái cột (đỉnh ngang đỉnh nút, dưới nút mắt),
-        // lớp chặn chạm ngoài (trong suốt, chỉ bật khi mở). Cả cụm nằm trong LobbyHud nên Build/HubNav ẩn nó theo HUD. Danh sách ẩn sẵn.
+        // Menu quán (spec Menu quán 2.1): nút Menu tròn ở ô 0 của cột phải (icon ba vạch, user chốt 2026-12-05), danh sách dọc 3 mục ngay bên trái cột (đỉnh ngang đỉnh nút, dưới nút mắt),
+        // lớp chặn chạm ngoài (trong suốt, chỉ bật khi mở). Nút nằm trong LobbyHud (Build/HubNav ẩn theo HUD); danh sách và lớp chặn nằm trong WorldDrag, dưới dấu "!" (con sau của nó)
+        // nên "!" luôn nổi trên danh sách và bấm được. Danh sách ẩn sẵn.
         private static readonly Vector2 MenuItemSize = new(300, 96);
         private const float MenuItemGap = 12f;
 
-        private static (RectTransform Root, Button Build, Button Cast, Button Upgrade) BuildMenu(RectTransform lobbyHud, Font font, Sprite sprite, Sprite knob)
+        private static (RectTransform Root, Button Build, Button Cast, Button Upgrade) BuildMenu(RectTransform lobbyHud, RectTransform world, Font font, Sprite sprite, Sprite knob)
         {
             var root = NewRect("RestaurantMenu", lobbyHud);
             Stretch(root);
-            var blocker = NewRect("MenuBlocker", root);
+            var blocker = NewRect("MenuBlocker", world);
             Stretch(blocker);
+            blocker.SetSiblingIndex(0);
             AddImage(blocker, null, new Color(0f, 0f, 0f, 0f), raycast: true);
             var blockerView = blocker.gameObject.AddComponent<MenuBlocker>();
             blocker.gameObject.SetActive(false);
 
             var menuButton = LabelButton("MenuButton", root, knob, font, "restaurant.menu", ButtonColor, TopRightAnchor, ColumnPos(0), ColumnSize);
             ((Image)menuButton.targetGraphic).type = Image.Type.Simple;
-            var menuText = menuButton.GetComponentInChildren<Text>();
-            menuText.fontSize = 24;
-            FitText(menuText, 14, 24);
-            menuText.rectTransform.offsetMin = new Vector2(12, 0);
-            menuText.rectTransform.offsetMax = new Vector2(-12, 0);
+            // Nhãn giữ cho test/truy cập nhưng không vẽ; icon ba vạch dựng từ hình vuông có sẵn (thay được qua Inspector).
+            menuButton.GetComponentInChildren<Text>().enabled = false;
+            var icon = NewRect("MenuIcon_PH_44x36", menuButton.transform);
+            Place(icon, Center, Center, Vector2.zero, new Vector2(44, 36));
+            for (var i = 0; i < 3; i++)
+            {
+                var bar = NewRect("MenuIconBar_PH_44x6", icon);
+                Place(bar, Center, Center, new Vector2(0, 15 - i * 15), new Vector2(44, 6));
+                AddImage(bar, sprite, Color.white, raycast: false).type = Image.Type.Simple;
+            }
 
             var listHeight = MenuItemSize.y * 3 + MenuItemGap * 2;
-            var list = NewRect("MenuList_PH_300x312", root);
+            var list = NewRect("MenuList_PH_300x312", world);
+            list.SetSiblingIndex(1);
             Place(list, TopRightAnchor, TopRightAnchor, new Vector2(-(ColumnEdge + ColumnSize.x + ColumnGap), -(ColumnEdge + AlertsSize.y + ColumnGap)), new Vector2(MenuItemSize.x, listHeight));
             var items = new Button[3];
             var specs = new[] { ("BuildButton", "furniture.build"), ("CastButton", "cast.button"), ("UpgradeButton", "restaurant.upgrade") };

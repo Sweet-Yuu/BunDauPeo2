@@ -30,9 +30,11 @@ namespace BunDauPeo.UI
         public bool HasSelection => _selectedId != null;
         public bool Dragging => _dragging;
 
-        // Ô neo đang xem trước khi kéo; ngoài lúc kéo là ô thật của món.
-        public Vector2Int PreviewCell { get; private set; }
-        public bool PreviewValid { get; private set; } = true;
+        // Nháp của món đang chọn (spec Xong ở món, phương án B): kéo, chạm chỗ khác, Xoay chỉ đổi nháp, không lưu. Chỉ Confirm (nháp hợp lệ) mới lưu một lần; Cancel vứt nháp.
+        // Ngoài lúc chọn món, nháp là chỗ thật của món.
+        public Vector2Int DraftCell { get; private set; }
+        public int DraftRotation { get; private set; }
+        public bool DraftValid { get; private set; } = true;
 
         public void Enter()
         {
@@ -41,10 +43,43 @@ namespace BunDauPeo.UI
             Changed.SafeInvoke();
         }
 
-        public void Exit()
+        // Xong ở thanh Build: nháp hợp lệ thì lưu rồi thoát; nháp đang chèn/sai thì CHẶN, không thoát (trả false). Chưa chọn món thì thoát.
+        public bool Exit()
+        {
+            if (!Active) return true;
+            if (HasSelection)
+            {
+                if (!DraftValid) return false;
+                Confirm();
+            }
+
+            Abandon();
+            return true;
+        }
+
+        // Thoát bắt buộc, bỏ nháp (Reset save, HUD tắt vì trang khác mở): dữ liệu là bản đã lưu lần Xong trước.
+        public void Abandon()
         {
             if (!Active) return;
             Active = false;
+            Deselect();
+        }
+
+        // Xong ở món: nháp hợp lệ thì lưu vị trí + hướng một lần rồi bỏ chọn (ở lại chế độ đặt). Nháp sai thì không làm gì.
+        public FurnitureResult Confirm()
+        {
+            if (!Active || !TryGetSelected(out var piece, out var index) || !DraftValid) return null;
+            FurnitureResult result = null;
+            if (DraftCell.x != piece.Col || DraftCell.y != piece.Row || DraftRotation != piece.Rotation)
+                result = _service.Reposition(index, DraftCell.x, DraftCell.y, DraftRotation);
+            Deselect();
+            return result;
+        }
+
+        // Huỷ ở món: vứt nháp, món về chỗ và hướng đã lưu, bỏ chọn (ở lại chế độ đặt).
+        public void Cancel()
+        {
+            if (!Active || !HasSelection) return;
             Deselect();
         }
 
@@ -83,90 +118,72 @@ namespace BunDauPeo.UI
         // Cất kho chỉ cho món trang trí.
         public bool CanStore => TryGetSelected(out var piece, out _) && !piece.Def.IsFunctional;
 
-        // Trong chế độ đặt: chạm món thì chọn nó; đang chọn một món mà chạm ô trống trong sàn thì món đi theo vào ô đó (đỏ và không đặt nếu chồng món khác).
-        // Chạm ngoài sàn không có tác động gì (không mất lựa chọn).
+        // Chưa chọn món: chạm món thì chọn nó (nháp = chỗ hiện tại). Đang chọn một món: chạm ô nào trong sàn (kể cả ô của món khác) thì NHÁP bay tới đó, không đổi chọn
+        // (đỏ nếu chèn); chạm chính món đang chọn hoặc ngoài sàn không làm gì.
         public void Tap(Vector2 world)
         {
             if (!Active) return;
             var layout = _service.Layout();
             var cell = CellAt(world);
-            for (var i = layout.Count - 1; i >= 0; i--)
+            if (!TryGetSelected(out var piece, out _))
             {
-                if (!Contains(layout[i], cell)) continue;
-                if (layout[i].Def.Id == _selectedId && layout[i].Index == _selectedIndex) return;
-                Select(layout[i]);
+                for (var i = layout.Count - 1; i >= 0; i--)
+                {
+                    if (!Contains(layout[i], cell)) continue;
+                    Select(layout[i]);
+                    return;
+                }
+
                 return;
             }
 
-            if (!InsideFloor(cell) || !TryGetSelected(out var piece, out var index)) return;
-
-            var size = piece.Size;
-            var anchor = ClampAnchor(cell - new Vector2Int(size.x / 2, size.y / 2), size);
-            if (FurnitureLayout.CanPlace(layout, _config, piece.Def, anchor.x, anchor.y, piece.Rotation, index))
-            {
-                _service.Move(index, anchor.x, anchor.y);
-                ResetPreview();
-            }
-            else
-            {
-                PreviewCell = anchor;
-                PreviewValid = false;
-            }
-
+            if (!InsideFloor(cell) || DraftContains(cell)) return;
+            var size = FurnitureLayout.Footprint(piece.Def, DraftRotation);
+            DraftCell = ClampAnchor(cell - new Vector2Int(size.x / 2, size.y / 2), size);
+            Validate();
             Changed.SafeInvoke();
         }
 
-        // true: cú kéo này dời món đang chọn (camera đứng yên). Kéo ngoài món thì false.
+        // true: cú kéo này dời nháp của món đang chọn (camera đứng yên). Kéo ngoài món thì false.
         public bool BeginDrag(Vector2 world)
         {
-            if (!Active || !TryGetSelected(out var piece, out _)) return false;
+            if (!Active || !HasSelection) return false;
             var cell = CellAt(world);
-            if (!Contains(piece, cell)) return false;
+            if (!DraftContains(cell)) return false;
 
-            _grab = cell - new Vector2Int(piece.Col, piece.Row);
+            _grab = cell - DraftCell;
             _dragging = true;
-            PreviewCell = new Vector2Int(piece.Col, piece.Row);
-            PreviewValid = true;
             Changed.SafeInvoke();
             return true;
         }
 
         public void Drag(Vector2 world)
         {
-            if (!_dragging || !TryGetSelected(out var piece, out var index)) return;
-            var anchor = ClampAnchor(CellAt(world) - _grab, piece.Size); // không kéo ra khỏi sàn
-            PreviewCell = anchor;
-            PreviewValid = FurnitureLayout.CanPlace(_service.Layout(), _config, piece.Def, anchor.x, anchor.y, piece.Rotation, index);
+            if (!_dragging || !TryGetSelected(out var piece, out _)) return;
+            DraftCell = ClampAnchor(CellAt(world) - _grab, FurnitureLayout.Footprint(piece.Def, DraftRotation)); // không kéo ra khỏi sàn
+            Validate();
             Changed.SafeInvoke();
         }
 
-        // Thả ở ô xanh thì lưu ngay; ở ô đỏ thì món ở nguyên ô cũ, không bao giờ lưu trạng thái không hợp lệ.
-        public FurnitureResult EndDrag(Vector2 world)
+        // Thả không lưu: chỉ nháp đổi (xanh hoặc đỏ); Xong mới lưu.
+        public void EndDrag(Vector2 world)
         {
-            if (!_dragging) return null;
+            if (!_dragging) return;
             Drag(world);
             _dragging = false;
-            FurnitureResult result = null;
-            if (PreviewValid && TryGetSelected(out var piece, out var index) && (PreviewCell.x != piece.Col || PreviewCell.y != piece.Row))
-                result = _service.Move(index, PreviewCell.x, PreviewCell.y);
-            ResetPreview();
             Changed.SafeInvoke();
-            return result;
         }
 
-        // Xoay không hợp lệ: món giữ nguyên, ô xem trước đỏ cho tới thao tác kế (spec §3).
-        public FurnitureResult Rotate()
+        // Xoay nháp quanh neo hiện tại; không vừa sàn hoặc chèn thì đỏ (không lưu).
+        public void Rotate()
         {
-            if (!TryGetSelected(out _, out var index)) return null;
-            var result = Keep(_service.Rotate(index));
-            if (result.Status != FurnitureStatus.InvalidPlacement) return result;
-
-            PreviewValid = false;
+            if (!HasSelection) return;
+            DraftRotation = 1 - DraftRotation;
+            Validate();
             Changed.SafeInvoke();
-            return result;
         }
 
-        // Cất kho: món về kho, thoát chọn (vẫn trong chế độ đặt).
+        // Cất kho: lưu ngay, món về kho, bỏ nháp, bỏ chọn (vẫn trong chế độ đặt).
         public FurnitureResult Store()
         {
             if (!TryGetSelected(out _, out var index)) return null;
@@ -175,11 +192,17 @@ namespace BunDauPeo.UI
             return result;
         }
 
-        private FurnitureResult Keep(FurnitureResult result)
+        private void Validate()
         {
-            ResetPreview();
-            Changed.SafeInvoke();
-            return result;
+            if (!TryGetSelected(out var piece, out var index)) return;
+            DraftValid = FurnitureLayout.CanPlace(_service.Layout(), _config, piece.Def, DraftCell.x, DraftCell.y, DraftRotation, index);
+        }
+
+        private bool DraftContains(Vector2Int cell)
+        {
+            if (!TryGetSelected(out var piece, out _)) return false;
+            var size = FurnitureLayout.Footprint(piece.Def, DraftRotation);
+            return cell.x >= DraftCell.x && cell.x < DraftCell.x + size.x && cell.y >= DraftCell.y && cell.y < DraftCell.y + size.y;
         }
 
         private void Select(in PlacedFurniture piece)
@@ -187,7 +210,7 @@ namespace BunDauPeo.UI
             _selectedId = piece.Def.Id;
             _selectedIndex = piece.Index;
             _dragging = false;
-            ResetPreview();
+            ResetDraft();
             Changed.SafeInvoke();
         }
 
@@ -195,14 +218,19 @@ namespace BunDauPeo.UI
         {
             _selectedId = null;
             _dragging = false;
-            ResetPreview();
+            ResetDraft();
             Changed.SafeInvoke();
         }
 
-        private void ResetPreview()
+        private void ResetDraft()
         {
-            if (TryGetSelected(out var piece, out _)) PreviewCell = new Vector2Int(piece.Col, piece.Row);
-            PreviewValid = true;
+            if (TryGetSelected(out var piece, out _))
+            {
+                DraftCell = new Vector2Int(piece.Col, piece.Row);
+                DraftRotation = piece.Rotation;
+            }
+
+            DraftValid = true;
         }
 
         private static bool InsideFloor(Vector2Int cell) => cell.x >= 0 && cell.y >= 0 && cell.x < FurnitureLayout.Size && cell.y < FurnitureLayout.Size;

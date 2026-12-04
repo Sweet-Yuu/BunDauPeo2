@@ -10,14 +10,14 @@
 - Một phiên 🔨, 3 task tuần tự (cùng chạm `PlaceController`/`PlaceMode`).
 
 ## Task 1. Nháp trong PlaceMode (code + test, chưa đụng scene)
-- [ ] Test đỏ theo spec §4: chạm món khác khi đang chọn không đổi chọn, nháp chèn, `Confirm` khoá khi sai, `Confirm` lưu một lần, `Cancel` hoàn nguyên, Xoay/Cất kho/kéo/chạm chính món/chạm ngoài sàn, `Exit` với nháp hợp lệ (lưu rồi thoát) và nháp đỏ (chặn, vẫn `Active`).
-- [ ] `PlaceMode`: thêm nháp (`DraftCell/DraftRotation/DraftValid`), `Confirm`, `Cancel`; `Tap`, `EndDrag`, `Rotate` chỉ đổi nháp; `Exit` xử lý nháp; `Store` giữ nguyên (lưu ngay). Sửa test cũ ở `PlaceControllerTests.cs` (Store/Done, chạm món khác).
+- [x] Test đỏ theo spec §4: chạm món khác khi đang chọn không đổi chọn, nháp chèn, `Confirm` khoá khi sai, `Confirm` lưu một lần, `Cancel` hoàn nguyên, Xoay/Cất kho/kéo/chạm chính món/chạm ngoài sàn, `Exit` với nháp hợp lệ (lưu rồi thoát) và nháp đỏ (chặn, vẫn `Active`).
+- [x] `PlaceMode`: thêm nháp (`DraftCell/DraftRotation/DraftValid`), `Confirm`, `Cancel`; `Tap`, `EndDrag`, `Rotate` chỉ đổi nháp; `Exit` xử lý nháp; `Store` giữ nguyên (lưu ngay). Sửa test cũ ở `PlaceControllerTests.cs` (Store/Done, chạm món khác).
 
 ## Task 2. PlaceController: nút, bay, lật thanh
-- [ ] `PlaceController`: nút nổi Huỷ/Xong → `Cancel/Confirm`, Xong `interactable` theo `DraftValid`; nút hàng dưới → `Exit`, xám khoá khi nháp đỏ; `FurnitureUiRig` thêm hai nút mới.
-- [ ] `SyncWorld`: vẽ món ở ô nháp và trượt ~0,15 giây (transform có sẵn, không sinh hình); Huỷ trượt về; thanh nổi bám ô nháp, lật khi chạm HUD/hàng dưới.
+- [x] `PlaceController`: nút nổi Huỷ/Xong → `Cancel/Confirm`, Xong `interactable` theo `DraftValid`; nút hàng dưới → `Exit`, xám khoá khi nháp đỏ; `FurnitureUiRig` thêm hai nút mới.
+- [x] `SyncWorld`: vẽ món ở ô nháp và trượt ~0,15 giây (transform có sẵn, không sinh hình); Huỷ trượt về; thanh nổi bám ô nháp, lật khi chạm HUD/hàng dưới.
 
 ## Task 3. Scene + ảnh chụp + docs
-- [ ] `RestaurantSceneBuilder`: `PlaceCancelButton_PH_120x90`, `PlaceFloatDoneButton_PH_120x90` trong `PlaceControls_PH`; dựng lại scene.
-- [ ] Chụp 4 tỉ lệ (chọn món, nháp hợp lệ, nháp chèn Xong xám, chưa chọn) so với ảnh mô phỏng; báo chỗ lệch.
-- [ ] Sửa `docs/design/screen-flow.md` (Hàng nút Xây dựng, Chế độ đặt nội thất) và `game-design.md` (mục Nội thất) cho khớp; thêm lesson nếu sai.
+- [x] `RestaurantSceneBuilder`: `PlaceCancelButton_PH_120x90`, `PlaceFloatDoneButton_PH_120x90` trong `PlaceControls_PH`; dựng lại scene.
+- [x] Chụp 4 tỉ lệ (chọn món, nháp hợp lệ, nháp chèn Xong xám, chưa chọn) so với ảnh mô phỏng; báo chỗ lệch.
+- [x] Sửa `docs/design/screen-flow.md` (Hàng nút Xây dựng, Chế độ đặt nội thất) và `game-design.md` (mục Nội thất) cho khớp; thêm lesson nếu sai.

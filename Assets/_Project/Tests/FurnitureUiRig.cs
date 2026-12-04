@@ -112,6 +112,8 @@ namespace BunDauPeo.Tests
             Set(Place, "_rotateButton", NewButton("Rotate", controls));
             Set(Place, "_storeButton", NewButton("Store", controls));
             Set(Place, "_doneButton", NewButton("Done", controls));
+            Set(Place, "_cancelButton", NewButton("Cancel", controls));
+            Set(Place, "_floatDoneButton", NewButton("FloatDone", controls));
             Set(Place, "_ghostRoot", Child("Ghost").transform);
             Set(Place, "_sprite", sprite);
             BuildButton = NewButton("Build");

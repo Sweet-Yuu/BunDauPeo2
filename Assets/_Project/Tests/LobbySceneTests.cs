@@ -372,9 +372,7 @@ namespace BunDauPeo.Tests
         public void IncidentBubbles_ClearOfHudButtons_AtEveryAspect() =>
             WithLobby(scene =>
             {
-                // Danh sách Menu chỉ hiện tạm khi người chơi mở và đóng bằng một chạm ngoài (MenuBlocker), nên "!" bị che lúc đó không mất: loại các mục của nó.
-                var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true))
-                    .Where(b => b.transform.parent.name != "MenuList_PH_300x312").ToArray();
+                var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true)).ToArray();
                 foreach (var (aspectName, aspect) in Aspects)
                 {
                     var shift = 1920f - 1080f * aspect;
@@ -977,6 +975,39 @@ namespace BunDauPeo.Tests
                 Assert.AreSame(Named(scene, "MenuButton").GetComponent<Button>(), menu.FindProperty("_menuButton").objectReferenceValue);
                 Assert.AreSame(Named(scene, "BuildButton").GetComponent<Button>(),
                     new SerializedObject(RestaurantSceneTests.All<PlaceController>(scene).Single()).FindProperty("_buildButton").objectReferenceValue, "the Build item enters Build");
+
+                // Nút Menu là biểu tượng 3 gạch (hình có sẵn, thay được qua Inspector), chữ vẫn còn cho test/accessibility.
+                var icon = Named(scene, "MenuIcon_PH_44x36");
+                Assert.AreSame(Named(scene, "MenuButton"), icon.parent);
+                Assert.AreEqual(3, icon.childCount, "three bars");
+                Assert.IsFalse(Named(scene, "MenuButton").GetComponent<Text>() != null && Named(scene, "MenuButton").GetComponent<Text>().enabled, "label text hidden behind the icon");
+                Assert.AreEqual(UiText.Get("restaurant.menu"), Named(scene, "MenuButton").GetComponentInChildren<Text>(true).text);
+
+                // "!" nổi trên danh sách Menu và lớp chặn: nó là con sau của WorldDrag.
+                var bubble = Named(scene, "IncidentBubble");
+                Assert.AreSame(bubble.parent, list.parent, "list and '!' share the WorldDrag layer");
+                Assert.Greater(bubble.GetSiblingIndex(), list.GetSiblingIndex(), "'!' draws above the menu list");
+                Assert.Greater(bubble.GetSiblingIndex(), Named(scene, "MenuBlocker").GetSiblingIndex(), "'!' draws above the blocker");
+            });
+
+        // Thanh nổi của món đang chọn (Xong ở món): Xoay | Cất kho | Huỷ | Xong, mỗi ô 120×90 chạm được, nằm gọn trong thanh.
+        [Test]
+        public void PlaceControls_HoldFourButtons_InOrder_TouchSized() =>
+            WithLobby(scene =>
+            {
+                var controls = Named(scene, "PlaceControls_PH");
+                var names = new[] { "PlaceRotateButton", "PlaceStoreButton", "PlaceCancelButton_PH_120x90", "PlaceFloatDoneButton_PH_120x90" };
+                var rects = names.Select(n => Named(scene, n)).ToArray();
+                foreach (var r in rects)
+                {
+                    Assert.AreSame(controls, r.parent, r.name);
+                    Assert.AreEqual(new Vector2(120, 90), r.rect.size, r.name);
+                }
+
+                for (var i = 1; i < rects.Length; i++) Assert.Less(rects[i - 1].anchoredPosition.x, rects[i].anchoredPosition.x, "left-to-right order");
+                var place = new SerializedObject(RestaurantSceneTests.All<PlaceController>(scene).Single());
+                Assert.AreSame(rects[2].GetComponent<Button>(), place.FindProperty("_cancelButton").objectReferenceValue);
+                Assert.AreSame(rects[3].GetComponent<Button>(), place.FindProperty("_floatDoneButton").objectReferenceValue);
             });
 
         // Danh sách Menu mở ra không đè nút mắt, Alerts, Thu AFK, thẻ mưa, InfoBar, AfkMessage, thanh tài nguyên, nằm trong màn và trên thanh dưới, ở 4 tỉ lệ (+2 máy thật); mục ≥ 90 cao.
@@ -1032,9 +1063,11 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(origin.IsChildOf(layer), "_floatOrigin");
                 Assert.IsNotNull(origin.GetComponent<WorldAnchor>(), "_floatOrigin follows the counter");
 
-                // Chỉ "!" nhận bấm trong WorldDrag; trang trí thế giới là SpriteRenderer nên không chặn gì.
+                // Trong WorldDrag chỉ "!", lớp chặn Menu và danh sách Menu nhận bấm; trang trí thế giới là SpriteRenderer nên không chặn gì.
+                var menuList = Named(scene, "MenuList_PH_300x312");
                 foreach (var graphic in root.GetComponentsInChildren<Graphic>(true).Where(g => g.raycastTarget && g.gameObject != root.gameObject))
-                    Assert.IsTrue(graphic.GetComponentInParent<Button>(true)?.name == "IncidentBubble", $"{Path(graphic.transform)} raycasts");
+                    Assert.IsTrue(graphic.GetComponentInParent<Button>(true)?.name == "IncidentBubble" || graphic.gameObject.name == "MenuBlocker" || graphic.transform.IsChildOf(menuList),
+                        $"{Path(graphic.transform)} raycasts");
             });
 
         // --- Thời tiết (spec Thời tiết 5): thẻ và lớp phủ chỉ hiện khi mưa.

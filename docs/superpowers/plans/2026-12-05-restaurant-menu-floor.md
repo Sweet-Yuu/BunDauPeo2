@@ -23,9 +23,9 @@
 - [ ] Chụp 4 tỉ lệ, kiểm danh sách không đè Alerts, mắt, Thu AFK, Banner, thanh tài nguyên.
 
 ## Task 4. Nháp + Xong/Huỷ (phương án B, user chốt 2026-12-05)
-- [ ] Làm Task 1–3 của [plans/2026-12-04-build-done.md](2026-12-04-build-done.md) **sau** Task 1–3 ở trên, trên hàng Build 3 ô (Cửa hàng · Kho · Xong).
+- [x] Làm Task 1–3 của [plans/2026-12-04-build-done.md](2026-12-04-build-done.md) **sau** Task 1–3 ở trên, trên hàng Build 3 ô (Cửa hàng · Kho · Xong).
 
 ## Cuối
 - [ ] Sửa `docs/design/screen-flow.md`, `game-design.md` cho khớp; ghi lesson nếu sai; báo cáo cuối kênh liệt kê chỗ tạm mới (mục 5 của spec).
 
-> Trạng thái 2026-12-05 (🔨): code, builder, test EditMode/PlayMode đã sửa; **chưa dựng lại scene** (`RebuildRestaurantScene` bị classifier chặn, chờ user duyệt) nên các checkbox "dựng lại scene", chụp 4 tỉ lệ và chạy test đủ còn trống. Task 4 (nút Xong ở món) không làm, chờ user chọn A/B.
+> Trạng thái 2026-12-05 (🔨): Task 1–4 xong, scene đã dựng lại, EditMode 1691/1691; PlayMode và ảnh 4 tỉ lệ xem báo cáo cuối kênh. Menu là biểu tượng 3 gạch, dấu "!" nổi trên danh sách Menu (user 2026-12-05).

@@ -134,6 +134,19 @@ namespace BunDauPeo.Restaurant
             return Done(FurnitureStatus.Success);
         }
 
+        // Lưu một lần vị trí + hướng của nháp (Xong ở món): hợp lệ cả hai cùng lúc, nên không tách thành Move rồi Rotate.
+        public FurnitureResult Reposition(int index, int col, int row, int rotation)
+        {
+            var layout = Layout();
+            if (index < 0 || index >= layout.Count) return Failure(FurnitureStatus.UnknownFurniture);
+            var p = layout[index];
+            if (!FurnitureLayout.CanPlace(layout, _config, p.Def, col, row, rotation & 1, index)) return Failure(FurnitureStatus.InvalidPlacement);
+
+            layout[index] = p.At(col, row, rotation);
+            Commit(layout);
+            return Done(FurnitureStatus.Success);
+        }
+
         public FurnitureResult Rotate(int index)
         {
             var layout = Layout();
