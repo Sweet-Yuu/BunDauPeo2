@@ -4,6 +4,8 @@
 > Ảnh mô phỏng: [2026-12-04-build-done-mockup.html](2026-12-04-build-done-mockup.html) (4 tỉ lệ; **chưa duyệt**). Kế hoạch: [plans/2026-12-04-build-done.md](../plans/2026-12-04-build-done.md).
 > Luật cũ chưa đổi trong `game-design.md`/`screen-flow.md` cho tới khi user duyệt; chỉ có dòng trỏ về spec này.
 
+> **Cập nhật 2026-12-05:** hàng dưới sẽ chỉ còn Cửa hàng · Kho · Xong (Xếp nhân vật và Nâng cấp chuyển vào nút Menu quán), xem [spec Menu quán](2026-12-05-restaurant-menu-floor-design.md). Các bảng dưới giữ "Cửa hàng · Kho · Nâng cấp · Xong" là hiện trạng; làm theo kế hoạch 2026-12-05 (Task 4).
+
 Lời user (2026-12-04): "phần xong ở trong build thì hãy để cả ở đồ vật nội thất nữa, xong của build sẽ là chốt cuối để thoát build".
 
 ## 1. Hiện trạng (đúng như code)

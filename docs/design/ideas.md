@@ -9,6 +9,7 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 
 ## Đang bàn
 
+- **Menu quán, Build gọn, sàn liền** (user, 2026-12-05; 🎨 viết [spec nháp](../superpowers/specs/2026-12-05-restaurant-menu-floor-design.md)). Một nút Menu quán mở Xây dựng / Nhân viên (Xếp nhân vật) / Nâng cấp; Build chỉ Cửa hàng + Kho; bỏ "giữ nội thất"; sàn một mặt liền, lưới chỉ ở Build. `TODO(user)`: nhãn "Nhân viên" hay "Xếp nhân vật"?
 - **Xong ở món và Xong ở thanh Build** (user, 2026-12-04; 🎨 viết [spec nháp](../superpowers/specs/2026-12-04-build-done-design.md)). Xong nổi cạnh món = xong món này (bỏ chọn, ở lại Xây dựng); Xong hàng dưới = chốt cuối, thoát. Hiện cả hai cùng thoát. `TODO(user)`: Xong ở món chỉ bỏ chọn (A, đề xuất) hay có nháp + Huỷ (B)?
 - **Mua thể lực trong Shop** (user, 2026-11-09). Ngược luật hiện tại ([D-008](../decisions/decisions.md), [Thể lực](game-design.md#thể-lực)). `TODO(user)`: mua bằng Gem hay tiền thật, giá, giới hạn mỗi ngày.
 - **Mua Coin trong Shop** (user, 2026-11-09): nút + ở Coin. `TODO(user)`: giá, có làm lệch vòng lặp "quán kiếm Coin" không.
