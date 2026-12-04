@@ -261,6 +261,7 @@ namespace BunDauPeo.Boot
             if (pruned) session.Persist();
             ServiceLocator.Register(session.Wallet);
             ServiceLocator.Register(session.Roster);
+            ServiceLocator.Register(new CharacterListSettings(session.Save, session.Persist));
             session.ApplyLanguage();
             ServiceLocator.Register(new LanguageSwitcher(session.SetLanguage));
             ServiceLocator.Register(new PlayerProfile(() => session.Save.PlayerName, () => session.Save.AvatarCharacterId,

@@ -1,13 +1,19 @@
 using System;
 using BunDauPeo.Characters;
+using BunDauPeo.Core;
 
 namespace BunDauPeo.UI
 {
     // Mọi chọn chữ của màn Nhân vật nằm ở đây để test được mà không cần dựng scene.
     public static class CharactersViewText
     {
-        public static string CardFragments(CharacterListRow row) =>
-            row.IsMax ? UiText.Get("characters.max") : $"{row.Fragments}/{row.NextCost}";
+        // Chữ duy nhất trên thẻ danh sách, theo tuỳ chọn "Hiển thị trên icon".
+        public static string CardInfo(CharacterListRow row, CharacterIconInfo info) => info switch
+        {
+            CharacterIconInfo.Level => UiText.Format("level.player", row.Level),
+            CharacterIconInfo.Stars => new string('★', Math.Max(0, row.Stars)),
+            _ => CharacterListRows.NameOf(row),
+        };
 
         public static string StarsLine(int stars)
         {

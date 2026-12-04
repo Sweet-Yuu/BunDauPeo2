@@ -9,9 +9,9 @@ namespace BunDauPeo.EditorTools
     // Danh sách thẻ phủ cả panel; bấm thẻ mở DetailRoot (phủ lên danh sách) có tab Cấp / Sao, mũi tên ‹ ›, nút Quay lại (spec cấp nhân vật mục 8).
     internal static class CharactersSceneBuilder
     {
-        // shortcut: 12 thẻ cố định (4 cột × 3 hàng), đủ cho 6 nhân vật hiện có; nhiều hơn thì thêm cuộn.
+        // shortcut: 12 thẻ cố định (6 cột × 2 hàng), đủ cho 6 nhân vật hiện có; nhiều hơn thì thêm cuộn.
         private const int CardCount = 12;
-        private const int Columns = 4;
+        private const int Columns = 6;
         // Nội dung dựng tới y = 900 (dòng Tốc độ ở chi tiết), nên khung cao 900 là vừa; màn dài (cao tham chiếu 900) trừ thanh dưới còn 780 thì co 0,87.
         private const float FrameHeight = 900;
 
@@ -53,17 +53,29 @@ namespace BunDauPeo.EditorTools
 
             var list = FitFrame(root, "CharactersListFrame", FrameHeight);
             var title = GachaSceneBuilder.NewLabel("TitleText", list, font, "characters.title", 56, TextAnchor.MiddleLeft, Color.white);
-            GachaSceneBuilder.Place(title.rectTransform, TopLeft, TopLeft, new Vector2(40, -30), new Vector2(800, 80));
-            NewLevelBar("PlayerLevelBar_PH_420x80", list, sprite, font, 480);
+            GachaSceneBuilder.Place(title.rectTransform, TopLeft, TopLeft, new Vector2(40, -30), new Vector2(340, 80));
+            NewLevelBar("PlayerLevelBar_PH_420x80", list, sprite, font, 570);
 
             // Lưới thẻ.
             var cards = new CharacterCardView[CardCount];
-            const float cardW = 430, cardH = 190, gap = 30;
+            const float cardW = 280, cardH = 300, gap = 24;
             for (var i = 0; i < CardCount; i++)
             {
-                var position = new Vector2(40 + (i % Columns) * (cardW + gap), -140 - (i / Columns) * (cardH + 20));
+                var position = new Vector2(40 + (i % Columns) * (cardW + gap), -165 - (i / Columns) * (cardH + 20));
                 cards[i] = NewCard(i, list, sprite, font, position, new Vector2(cardW, cardH));
             }
+
+            // Nút Lọc cạnh thanh Lv, dòng "không có nhân vật khớp" (kèm Đặt lại) và hộp lọc phủ lên danh sách.
+            var filter = Labeled(GachaSceneBuilder.NewButton("FilterButton_PH_160x60", list, sprite, font, "", ButtonColor, TopLeft, new Vector2(390, -40), new Vector2(160, 60)),
+                "characters.filter_btn");
+            var emptyRoot = GachaSceneBuilder.NewRect("EmptyRoot", list);
+            GachaSceneBuilder.Place(emptyRoot, TopLeft, TopLeft, new Vector2(40, -300), new Vector2(1840, 260));
+            var emptyText = GachaSceneBuilder.NewLabel("EmptyText", emptyRoot, font, "characters.filter_empty", 44, TextAnchor.MiddleCenter, Color.white);
+            GachaSceneBuilder.Place(emptyText.rectTransform, TopLeft, TopLeft, Vector2.zero, new Vector2(1840, 100));
+            var emptyReset = Labeled(GachaSceneBuilder.NewButton("EmptyResetBtn_PH_320x90", emptyRoot, sprite, font, "", ButtonColor, TopLeft, new Vector2(760, -140), new Vector2(320, 90)),
+                "characters.filter_reset");
+            emptyRoot.gameObject.SetActive(false);
+            var popup = BuildFilterPopup(root, sprite, font);
 
             // Panel chi tiết phủ lên danh sách.
             var detail = GachaSceneBuilder.NewRect("DetailRoot_PH_1920x1080", root);
@@ -154,6 +166,10 @@ namespace BunDauPeo.EditorTools
             Set(so, "_starUpButton", starUp);
             Set(so, "_starUpLabel", starUpLabel);
             Set(so, "_statusText", status);
+            Set(so, "_filterButton", filter);
+            Set(so, "_filterPopup", popup);
+            Set(so, "_emptyRoot", emptyRoot.gameObject);
+            Set(so, "_emptyResetButton", emptyReset);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             detail.gameObject.SetActive(false);
@@ -187,6 +203,108 @@ namespace BunDauPeo.EditorTools
             Set(so, "_okButton", ok);
             so.ApplyModifiedPropertiesWithoutUndo();
             return popup;
+        }
+
+        // Hộp Lọc / Sắp xếp (ảnh C): nền mờ bấm để đóng, hộp 900×640 giữa khung co theo màn; lúc đầu tắt.
+        private static CharacterListFilterPopup BuildFilterPopup(RectTransform panelRoot, Sprite sprite, Font font)
+        {
+            var root = GachaSceneBuilder.NewRect("FilterPopupRoot", panelRoot);
+            GachaSceneBuilder.Stretch(root);
+            // Nền mờ là anh em của khung (không phải cha của hộp): chạm trong hộp không nổi bọt lên nền nên không đóng hộp.
+            var backdropRect = GachaSceneBuilder.NewRect("Backdrop", root);
+            GachaSceneBuilder.Stretch(backdropRect);
+            var backdrop = GachaSceneBuilder.AddImage(backdropRect, null, Dim, raycast: true);
+            var frame = FitFrame(root, "FilterFrame", FrameHeight);
+            var box = GachaSceneBuilder.NewRect("FilterBox_PH_900x640", frame);
+            GachaSceneBuilder.Place(box, Center, Center, Vector2.zero, new Vector2(900, 640));
+            GachaSceneBuilder.AddImage(box, sprite, Panel, raycast: true); // nền hộp nuốt chạm, không đóng hộp
+
+            var title = GachaSceneBuilder.NewLabel("TitleText", box, font, "characters.filter_title", 52, TextAnchor.MiddleCenter, Gold);
+            GachaSceneBuilder.Place(title.rectTransform, TopLeft, TopLeft, new Vector2(40, -16), new Vector2(820, 70));
+            var close = GachaSceneBuilder.NewButton("FilterCloseBtn_PH_70x70", box, sprite, font, "X", TabColor, TopRight, new Vector2(-16, -16), new Vector2(70, 70));
+            var tabSort = Labeled(GachaSceneBuilder.NewButton("FilterTabSortBtn_PH_400x70", box, sprite, font, "", ButtonColor, TopLeft, new Vector2(40, -100), new Vector2(400, 70)), "characters.filter_tab_sort");
+            var tabIcon = Labeled(GachaSceneBuilder.NewButton("FilterTabIconBtn_PH_400x70", box, sprite, font, "", TabColor, TopLeft, new Vector2(460, -100), new Vector2(400, 70)), "characters.filter_tab_icon");
+
+            // Tab 1.
+            var sortGroup = GachaSceneBuilder.NewRect("SortGroup", box);
+            GachaSceneBuilder.Place(sortGroup, TopLeft, TopLeft, new Vector2(0, -190), new Vector2(900, 330));
+            GroupLabel("SortByText", sortGroup, font, "characters.filter_sort_by", 0);
+            var sortKeys = new[] { "characters.sort_acquired", "characters.sort_rarity", "characters.sort_name", "characters.sort_level", "characters.sort_upgradable" };
+            var sortButtons = new Button[sortKeys.Length];
+            for (var i = 0; i < sortKeys.Length; i++)
+                sortButtons[i] = Chip("SortChip" + i + "_PH_160x56", sortGroup, sprite, font, sortKeys[i], 40 + i * 170, -50, 160);
+            var desc = Chip("OrderDescChip_PH_200x56", sortGroup, sprite, font, "characters.order_desc", 40, -125, 200);
+            var asc = Chip("OrderAscChip_PH_200x56", sortGroup, sprite, font, "characters.order_asc", 260, -125, 200);
+            GroupLabel("RarityFilterText", sortGroup, font, "characters.filter_rarity", -190);
+            var rarityButtons = new Button[3];
+            for (var i = 0; i < 3; i++)
+            {
+                rarityButtons[i] = Chip("RarityChip" + i + "_PH_160x56", sortGroup, sprite, font, "", 40 + i * 170, -240, 160);
+                var rarityName = ((BunDauPeo.Characters.Rarity)i).ToString();
+                rarityButtons[i].GetComponentInChildren<Text>().text = rarityName;
+            }
+
+            var upgradable = Chip("UpgradableChip_PH_300x56", sortGroup, sprite, font, "characters.filter_upgradable", 560, -240, 300);
+
+            // Tab 2.
+            var iconGroup = GachaSceneBuilder.NewRect("IconGroup", box);
+            GachaSceneBuilder.Place(iconGroup, TopLeft, TopLeft, new Vector2(0, -190), new Vector2(900, 330));
+            GroupLabel("IconInfoText", iconGroup, font, "characters.icon_info", 0);
+            var iconKeys = new[] { "characters.icon_name", "characters.icon_level", "characters.icon_stars" };
+            var iconButtons = new Button[3];
+            for (var i = 0; i < 3; i++)
+                iconButtons[i] = Chip("IconChip" + i + "_PH_160x56", iconGroup, sprite, font, iconKeys[i], 40 + i * 170, -50, 160);
+            var reset = Labeled(GachaSceneBuilder.NewButton("FilterResetBtn_PH_260x80", box, sprite, font, "", TabColor, new Vector2(0, 0), new Vector2(40, 30), new Vector2(260, 80)), "characters.filter_reset");
+            reset.GetComponent<RectTransform>().pivot = Vector2.zero;
+            var done = Labeled(GachaSceneBuilder.NewButton("FilterDoneBtn_PH_260x80", box, sprite, font, "", ButtonColor, new Vector2(1, 0), new Vector2(-40, 30), new Vector2(260, 80)), "characters.filter_done");
+            done.GetComponent<RectTransform>().pivot = new Vector2(1, 0);
+
+            var popup = GachaSceneBuilder.NewRect("CharacterListFilterPopup", panelRoot).gameObject.AddComponent<CharacterListFilterPopup>();
+            var so = new SerializedObject(popup);
+            Set(so, "_root", root.gameObject);
+            Set(so, "_backdrop", backdrop);
+            Set(so, "_doneButton", done);
+            Set(so, "_closeButton", close);
+            Set(so, "_resetButton", reset);
+            Set(so, "_tabSortButton", tabSort);
+            Set(so, "_tabIconButton", tabIcon);
+            Set(so, "_sortGroup", sortGroup.gameObject);
+            Set(so, "_iconGroup", iconGroup.gameObject);
+            SetArray(so, "_sortKeyButtons", sortButtons);
+            Set(so, "_descButton", desc);
+            Set(so, "_ascButton", asc);
+            SetArray(so, "_rarityButtons", rarityButtons);
+            Set(so, "_upgradableButton", upgradable);
+            SetArray(so, "_iconButtons", iconButtons);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            root.gameObject.SetActive(false);
+            return popup;
+        }
+
+        private static void GroupLabel(string name, RectTransform parent, Font font, string key, float y)
+        {
+            var text = GachaSceneBuilder.NewLabel(name, parent, font, key, 36, TextAnchor.MiddleLeft, Gold);
+            GachaSceneBuilder.Place(text.rectTransform, TopLeft, TopLeft, new Vector2(40, y), new Vector2(820, 44));
+        }
+
+        // Ô chọn nhỏ: chữ co theo ô; màu do popup tô theo trạng thái chọn.
+        private static Button Chip(string name, RectTransform parent, Sprite sprite, Font font, string key, float x, float y, float width)
+        {
+            var chip = GachaSceneBuilder.NewButton(name, parent, sprite, font, "", TabColor, TopLeft, new Vector2(x, y), new Vector2(width, 56));
+            var label = chip.GetComponentInChildren<Text>();
+            label.fontSize = 28;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 16;
+            label.resizeTextMaxSize = 28;
+            if (key != "") Labeled(chip, key); // key rỗng: chữ rarity là tên riêng, không dịch
+            return chip;
+        }
+
+        private static void SetArray<T>(SerializedObject so, string field, T[] items) where T : Object
+        {
+            var prop = so.FindProperty(field);
+            prop.arraySize = items.Length;
+            for (var i = 0; i < items.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
         }
 
         private static void Set(SerializedObject so, string field, Object value) => so.FindProperty(field).objectReferenceValue = value;
@@ -244,12 +362,12 @@ namespace BunDauPeo.EditorTools
             var portrait = GachaSceneBuilder.AddImage(portraitRect, sprite, Color.white, raycast: false);
 
             var textWidth = size.x - 48;
-            var name = GachaSceneBuilder.NewText("NameText", root, font, "", 36, TextAnchor.MiddleLeft, Color.white);
-            GachaSceneBuilder.Place(name.rectTransform, TopLeft, TopLeft, new Vector2(24, -16), new Vector2(textWidth, 50));
-            var info = GachaSceneBuilder.NewText("InfoText", root, font, "", 34, TextAnchor.MiddleLeft, Color.white);
-            GachaSceneBuilder.Place(info.rectTransform, TopLeft, TopLeft, new Vector2(24, -72), new Vector2(textWidth, 46));
-            var fragments = GachaSceneBuilder.NewText("FragmentsText", root, font, "", 34, TextAnchor.MiddleLeft, Color.white);
-            GachaSceneBuilder.Place(fragments.rectTransform, TopLeft, TopLeft, new Vector2(24, -124), new Vector2(textWidth, 46));
+            // Thẻ là ảnh nhân vật (hình tạm xám khi chưa có chân dung); một dòng chữ (Tên / Lv / sao theo tuỳ chọn) ở đáy thẻ trên dải tối.
+            var bar = GachaSceneBuilder.NewRect("LabelBar_PH", root);
+            GachaSceneBuilder.Place(bar, BottomCenter, BottomCenter, new Vector2(0, 8), new Vector2(size.x - 16, 64));
+            GachaSceneBuilder.AddImage(bar, sprite, new Color(0f, 0f, 0f, 0.6f), raycast: false);
+            var name = GachaSceneBuilder.NewText("NameText", root, font, "", 34, TextAnchor.MiddleCenter, Color.white);
+            GachaSceneBuilder.Place(name.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 8), new Vector2(textWidth, 64));
 
             // Chấm đỏ nâng cấp (spec 2026-12-04 Việc 2): góc trên-phải, lúc đầu tắt, không chặn bấm thẻ.
             var dot = GachaSceneBuilder.NewRect("UpgradeDot_PH_22x22", root);
@@ -263,8 +381,6 @@ namespace BunDauPeo.EditorTools
             Set(so, "_frame", frame);
             Set(so, "_portrait", portrait);
             Set(so, "_name", name);
-            Set(so, "_info", info);
-            Set(so, "_fragments", fragments);
             Set(so, "_upgradeDot", dot.gameObject);
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;

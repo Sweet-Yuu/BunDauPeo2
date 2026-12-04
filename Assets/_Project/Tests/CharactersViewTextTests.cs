@@ -21,8 +21,6 @@ namespace BunDauPeo.Tests
         [Test]
         public void CardAndLines_Vietnamese()
         {
-            Assert.AreEqual("3/4", CharactersViewText.CardFragments(Row(3, 3, 4, false)));
-            Assert.AreEqual("Tối đa", CharactersViewText.CardFragments(Row(5, 9, 0, true)));
             Assert.AreEqual("★★★☆☆", CharactersViewText.StarsLine(3));
             StringAssert.Contains("1000 → 1100", CharactersViewText.StatLine("hp", 1000, 1100, false));
             StringAssert.DoesNotContain("→", CharactersViewText.StatLine("hp", 1000, 1100, true));

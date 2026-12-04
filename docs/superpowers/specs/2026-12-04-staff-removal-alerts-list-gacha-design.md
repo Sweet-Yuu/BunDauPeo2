@@ -81,7 +81,7 @@ Chức năng trong quán: **chỉ** xử lý sự cố. Giữ nguyên luật hi�
 
 ## Việc 3. Danh sách nhân vật: icon chỉ tên, nút lọc hai tab
 
-- **Mặc định icon chỉ hiện tên** (bỏ chữ phụ cũ trên thẻ; sao/level chỉ hiện khi user chọn ở tab 2).
+- **Mặc định icon chỉ hiện tên** (bỏ chữ phụ cũ trên thẻ; sao/level chỉ hiện khi user chọn ở tab 2). **User bổ sung 2026-12-04 (khi test):** icon là ảnh nhân vật (chưa có chân dung thì ô xám tạm), viền màu độ hiếm (vàng khi chọn), dòng chữ nằm ở đáy icon trên dải tối `LabelBar_PH` như ảnh mô phỏng; lưới 6 cột × 2 hàng, thẻ 280×300.
 - **Nút "Lọc / Sắp xếp"** (góc trên-phải màn Nhân vật) mở hộp (ảnh C):
   - **Tab 1 "Sắp xếp / Lọc":** *Sắp xếp theo* (chọn 1): **Rarity**, **Ngày nhận**, **Tên**, **Level**, **Nâng cấp được**; *Thứ tự*: Giảm dần / Tăng dần. *Lọc*: rarity R / SR / SSR (nhiều lựa chọn, mặc định cả ba), ô **Chỉ nâng cấp được**. Nút Đặt lại, Xong. Mặc định mới: sắp theo Ngày nhận, tăng dần (= thứ tự sở hữu như hôm nay).
   - **Tab 2 "Hiển thị trên icon":** chọn 1 trong **Tên** (mặc định), **Level**, **Sao**; có hàng xem trước 3 icon.

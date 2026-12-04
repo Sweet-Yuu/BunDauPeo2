@@ -21,8 +21,8 @@
 - [x] **6. Chấm đỏ nâng cấp.** `CharacterListRows` thêm `CanLevelUp`, `CanUpgrade` (test đủ ca); `CharacterCardView` + `CharactersSceneBuilder` thêm `UpgradeDot_PH_22x22`; `HubNavTests`/`LobbySceneTests` cập nhật.
 
 ## Phiên 3: Việc 3, lọc/sắp xếp danh sách nhân vật (Task 7–8)
-- [ ] **7. Luật thuần + lưu.** Test đỏ: `CharacterListRows.Sort/Filter` (5 tiêu chí × 2 chiều, ổn định, lọc rarity, chỉ nâng cấp được, lọc rỗng); `PlayerSave.CharacterListPrefs` + `SaveCompatibilityTests` + Reset.
-- [ ] **8. UI.** `CharacterListFilterPopup` hai tab (ảnh C), nút Lọc, thẻ hiện Tên / `Lv N` / sao theo `IconInfo`, mặc định chỉ tên (`CharacterCardView`, `CharactersView`, `CharactersSceneBuilder`, `UiText`); ảnh chụp 4 tỉ lệ; hộp trong vùng an toàn.
+- [x] **7. Luật thuần + lưu.** Test đỏ: `CharacterListRows.Sort/Filter` (5 tiêu chí × 2 chiều, ổn định, lọc rarity, chỉ nâng cấp được, lọc rỗng); `PlayerSave.CharacterListPrefs` + `SaveCompatibilityTests` + Reset.
+- [x] **8. UI.** `CharacterListFilterPopup` hai tab (ảnh C), nút Lọc, thẻ hiện Tên / `Lv N` / sao theo `IconInfo`, mặc định chỉ tên (`CharacterCardView`, `CharactersView`, `CharactersSceneBuilder`, `UiText`); ảnh chụp 4 tỉ lệ; hộp trong vùng an toàn.
 
 ## Phiên 4: Việc 4, Gacha Total + lịch sử (Task 9–11)
 - [ ] **9. Kiểm server trước.** Đọc `Rules/ServerHandlers.Gacha.cs`, `LocalGameServer`: code Rules có chạy trên server thật không. Có thì dừng, hỏi Leader/user.

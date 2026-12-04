@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using BunDauPeo.Characters;
+using BunDauPeo.Core;
 
 namespace BunDauPeo.UI
 {
@@ -45,6 +47,26 @@ namespace BunDauPeo.UI
         // Theo thứ tự sở hữu. Không truyền levels/config thì mọi nhân vật Lv1 và chỉ số chỉ theo sao (như trước khi có cấp).
         public static IReadOnlyList<CharacterListRow> Build(Roster roster, StarService stars, CharacterLevelService levels = null, LevelConfig config = null, StarConfig starConfig = null) =>
             roster.GetOwned().Select(c => RowOf(c, roster, stars, levels, config, starConfig)).ToList();
+
+        // Lọc rarity + "chỉ nâng cấp được" rồi sắp xếp; rows đã theo thứ tự nhận nên LINQ ổn định giữ thứ tự đó khi bằng nhau.
+        public static List<CharacterListRow> Arrange(IReadOnlyList<CharacterListRow> rows, CharacterListPrefs prefs, CultureInfo culture)
+        {
+            prefs = (prefs ?? new CharacterListPrefs()).Normalized();
+            var kept = rows.Where(r => (prefs.RarityMask >> (int)r.Character.Rarity & 1) != 0 && (!prefs.UpgradableOnly || r.CanUpgrade));
+            if (prefs.SortKey == CharacterSortKey.Acquired) return (prefs.Descending ? kept.Reverse() : kept).ToList();
+
+            var compare = Comparer<CharacterListRow>.Create((a, b) => prefs.SortKey switch
+            {
+                CharacterSortKey.Rarity => ((int)a.Character.Rarity).CompareTo((int)b.Character.Rarity),
+                CharacterSortKey.Name => culture.CompareInfo.Compare(NameOf(a), NameOf(b), CompareOptions.IgnoreCase),
+                CharacterSortKey.Level => a.Level.CompareTo(b.Level),
+                _ => a.CanUpgrade.CompareTo(b.CanUpgrade),
+            });
+            return (prefs.Descending ? kept.OrderByDescending(r => r, compare) : kept.OrderBy(r => r, compare)).ToList();
+        }
+
+        public static string NameOf(CharacterListRow row) =>
+            string.IsNullOrEmpty(row.Character.DisplayName) ? row.Character.Id : row.Character.DisplayName;
 
         private static CharacterListRow RowOf(CharacterDefinition character, Roster roster, StarService stars, CharacterLevelService levels, LevelConfig config, StarConfig starConfig)
         {

@@ -116,9 +116,13 @@ namespace BunDauPeo.Tests
             session.Save.GachaHistory.Add(new GachaHistoryEntry { BannerId = "b", Count = 1, CharacterIds = new[] { "a" } });
             session.Save.Language = "en";
             session.Save.StarUps.Add(new StarUpEntry { CharacterId = "a", Count = 3 });
+            session.Save.CharacterListPrefs = new CharacterListPrefs { SortKey = CharacterSortKey.Name, Descending = true, RarityMask = 4, UpgradableOnly = true, IconInfo = CharacterIconInfo.Stars };
 
             Assert.IsTrue(session.ResetToDefaults());
 
+            var prefs = session.Save.CharacterListPrefs;
+            Assert.AreEqual((CharacterSortKey.Acquired, false, CharacterListPrefs.AllRarities, false, CharacterIconInfo.Name),
+                (prefs.SortKey, prefs.Descending, prefs.RarityMask, prefs.UpgradableOnly, prefs.IconInfo), "list prefs reset (D-005)");
             Assert.AreEqual(0, session.Save.StarUps.Count);
             Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Gem));
             Assert.IsFalse(session.Roster.IsOwned("ghost"));

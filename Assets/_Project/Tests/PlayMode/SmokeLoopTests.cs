@@ -203,7 +203,9 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "C5 Reset";
             var card = GameObject.Find("CharacterCard0");
-            var info = card.transform.Find("InfoText").GetComponent<Text>();
+            var settings = ServiceLocator.Get<CharacterListSettings>();
+            settings.Set(new CharacterListPrefs { IconInfo = CharacterIconInfo.Stars });
+            var info = card.transform.Find("NameText").GetComponent<Text>();
             StringAssert.Contains(new string('★', startStars + 1), info.text, Where("thẻ phải hiện sao mới trước khi Reset"));
             Assert.AreEqual(OnlineStatus.Ok, Done(ServiceLocator.Get<GameResetter>().ResetAsync()), Where("Reset thất bại"));
             Assert.AreEqual(startStars, stars.GetStars(starter), Where("sao sau Reset"));

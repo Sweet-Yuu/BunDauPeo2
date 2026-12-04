@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
@@ -45,6 +46,11 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _starUpButton;
         [SerializeField] private Text _starUpLabel;
         [SerializeField] private Text _statusText;
+        // Nút Lọc, hộp lọc và dòng "không có nhân vật khớp" (kèm nút Đặt lại) của danh sách.
+        [SerializeField] private Button _filterButton;
+        [SerializeField] private CharacterListFilterPopup _filterPopup;
+        [SerializeField] private GameObject _emptyRoot;
+        [SerializeField] private Button _emptyResetButton;
 
         private Roster _roster;
         private Wallet _wallet;
@@ -53,6 +59,7 @@ namespace BunDauPeo.UI
         private LevelConfig _levelConfig;
         private CharacterLevelService _levels;
         private PlayerLevelService _player;
+        private CharacterListSettings _settings;
         // null = đang ở danh sách; khác null = panel chi tiết của nhân vật đó.
         private string _selectedId;
         private bool _starTab;
@@ -62,7 +69,7 @@ namespace BunDauPeo.UI
 
         private void OnEnable()
         {
-            if (_cards == null || _cards.Length == 0 || _starUpButton == null || _levelUpButton == null || _detailRoot == null) return;
+            if (_cards == null || _cards.Length == 0 || _starUpButton == null || _levelUpButton == null || _detailRoot == null || _filterButton == null) return;
 
             try
             {
@@ -73,6 +80,7 @@ namespace BunDauPeo.UI
                 _levelConfig = ServiceLocator.Get<LevelConfig>();
                 _levels = ServiceLocator.Get<CharacterLevelService>();
                 _player = ServiceLocator.Get<PlayerLevelService>();
+                _settings = TryGetSettings();
             }
             catch (InvalidOperationException e)
             {
@@ -84,6 +92,9 @@ namespace BunDauPeo.UI
             _wallet.Changed += Redraw;
             _levels.Changed += Redraw;
             _player.Changed += Redraw;
+            _settings.Changed += Redraw;
+            _filterButton.onClick.AddListener(OpenFilter);
+            _emptyResetButton.onClick.AddListener(ResetFilter);
             _starUpButton.onClick.AddListener(StarUp);
             _levelUpButton.onClick.AddListener(LevelUp);
             _backButton.onClick.AddListener(Back);
@@ -112,6 +123,10 @@ namespace BunDauPeo.UI
             _wallet.Changed -= Redraw;
             _levels.Changed -= Redraw;
             _player.Changed -= Redraw;
+            _settings.Changed -= Redraw;
+            _filterButton.onClick.RemoveListener(OpenFilter);
+            _emptyResetButton.onClick.RemoveListener(ResetFilter);
+            if (_filterPopup.IsOpen) _filterPopup.Close();
             _starUpButton.onClick.RemoveListener(StarUp);
             _levelUpButton.onClick.RemoveListener(LevelUp);
             _backButton.onClick.RemoveListener(Back);
@@ -134,15 +149,31 @@ namespace BunDauPeo.UI
         {
             if (!_subscribed || id == null) return;
 
-            if (!Rows().Any(r => r.Character.Id == id)) return;
+            if (!AllRows().Any(r => r.Character.Id == id)) return;
             _selectedId = id;
             _starTab = true;
             _message = "";
             Redraw();
         }
 
-        private System.Collections.Generic.IReadOnlyList<CharacterListRow> Rows() =>
+        // Tất cả nhân vật sở hữu, theo thứ tự nhận: panel chi tiết tra ở đây để nhân vật không biến mất khỏi chi tiết khi lọc đổi (vd. vừa nâng xong).
+        private System.Collections.Generic.IReadOnlyList<CharacterListRow> AllRows() =>
             CharacterListRows.Build(_roster, _stars, _levels, _levelConfig, _starConfig);
+
+        // Danh sách thẻ và mũi tên ‹ ›: đã lọc và sắp xếp theo tuỳ chọn.
+        private System.Collections.Generic.IReadOnlyList<CharacterListRow> Rows() =>
+            CharacterListRows.Arrange(AllRows(), _settings.Prefs, CultureInfo.GetCultureInfo(GameLanguage.Code(GameLanguage.Current)));
+
+        // shortcut: thiếu CharacterListSettings (rig test cũ) thì dùng bản trong bộ nhớ, không lưu; Boot luôn đăng ký bản thật.
+        private static CharacterListSettings TryGetSettings()
+        {
+            try { return ServiceLocator.Get<CharacterListSettings>(); }
+            catch (InvalidOperationException) { return new CharacterListSettings(new PlayerSave(), () => true); }
+        }
+
+        private void OpenFilter() => _filterPopup.Open(_settings);
+
+        private void ResetFilter() => _settings.Set(new CharacterListPrefs());
 
         private void Select(int index)
         {
@@ -207,18 +238,22 @@ namespace BunDauPeo.UI
         // shortcut: lưới cố định, không phân trang; thừa thẻ so với số nhân vật đã sở hữu thì ẩn. Hết chỗ thì thêm cuộn.
         private void Redraw()
         {
-            var rows = Rows();
+            var all = AllRows();
             var selected = -1;
-            for (var i = 0; i < rows.Count; i++)
-                if (rows[i].Character.Id == _selectedId) selected = i;
+            for (var i = 0; i < all.Count; i++)
+                if (all[i].Character.Id == _selectedId) selected = i;
             // Nhân vật đang xem không còn (Reset): về danh sách.
             if (selected < 0) _selectedId = null;
 
+            var rows = Rows();
+            var prefs = _settings.Prefs;
             for (var i = 0; i < _cards.Length; i++)
             {
-                if (i < rows.Count) _cards[i].Bind(rows[i], i == selected);
+                if (i < rows.Count) _cards[i].Bind(rows[i], rows[i].Character.Id == _selectedId, prefs.IconInfo);
                 else _cards[i].Hide();
             }
+
+            _emptyRoot.SetActive(rows.Count == 0 && all.Count > 0 && selected < 0);
 
             _detailRoot.SetActive(selected >= 0);
             if (selected < 0)
@@ -232,7 +267,7 @@ namespace BunDauPeo.UI
             _starTabButton.targetGraphic.color = _starTab ? TabActive : TabIdle;
             _levelGroup.SetActive(!_starTab);
             _starGroup.SetActive(_starTab);
-            var row = rows[selected];
+            var row = all[selected];
             var character = row.Character;
             var cap = _levels.MaxLevel;
             _nameText.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;

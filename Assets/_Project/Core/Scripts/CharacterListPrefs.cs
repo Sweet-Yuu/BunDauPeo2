@@ -1,0 +1,60 @@
+using System;
+
+namespace BunDauPeo.Core
+{
+    // Giá trị số được lưu trong save: chỉ thêm ở cuối.
+    public enum CharacterSortKey { Acquired = 0, Rarity = 1, Name = 2, Level = 3, Upgradable = 4 }
+
+    public enum CharacterIconInfo { Name = 0, Level = 1, Stars = 2 }
+
+    // Tuỳ chọn sắp xếp/lọc danh sách nhân vật (spec 2026-12-04 Việc 3). Do máy giữ trong PlayerSave; save cũ thiếu field = mặc định này.
+    [Serializable]
+    public class CharacterListPrefs
+    {
+        // Bit i = Rarity thứ i (R, SR, SSR).
+        public const int AllRarities = 7;
+
+        public CharacterSortKey SortKey = CharacterSortKey.Acquired;
+        // Giảm dần: Rarity SSR trước, Level cao trước, Nâng cấp được trước, Tên Z→A, Ngày nhận mới trước.
+        public bool Descending = false;
+        public int RarityMask = AllRarities;
+        public bool UpgradableOnly = false;
+        public CharacterIconInfo IconInfo = CharacterIconInfo.Name;
+
+        // Giá trị lạ (enum ngoài khoảng, mask không bit nào) về mặc định; luôn trả bản sao.
+        public CharacterListPrefs Normalized() => new()
+        {
+            SortKey = Enum.IsDefined(typeof(CharacterSortKey), SortKey) ? SortKey : CharacterSortKey.Acquired,
+            Descending = Descending,
+            RarityMask = (RarityMask & AllRarities) == 0 ? AllRarities : RarityMask & AllRarities,
+            UpgradableOnly = UpgradableOnly,
+            IconInfo = Enum.IsDefined(typeof(CharacterIconInfo), IconInfo) ? IconInfo : CharacterIconInfo.Name,
+        };
+    }
+
+    // View đọc/ghi tuỳ chọn qua đây; Reset ghi đè cả PlayerSave tại chỗ nên đọc luôn lấy bản đang sống.
+    public sealed class CharacterListSettings
+    {
+        private readonly PlayerSave _save;
+        private readonly Func<bool> _persist;
+
+        public CharacterListSettings(PlayerSave save, Func<bool> persist)
+        {
+            _save = save ?? throw new ArgumentNullException(nameof(save));
+            _persist = persist ?? throw new ArgumentNullException(nameof(persist));
+        }
+
+        // Phát sau mỗi lần Set, kể cả khi lưu lỗi (tuỳ chọn giao diện vẫn giữ trong bộ nhớ, như ngôn ngữ).
+        public event Action Changed;
+
+        public CharacterListPrefs Prefs => (_save.CharacterListPrefs ?? new CharacterListPrefs()).Normalized();
+
+        public bool Set(CharacterListPrefs prefs)
+        {
+            _save.CharacterListPrefs = (prefs ?? new CharacterListPrefs()).Normalized();
+            var ok = _persist();
+            Changed.SafeInvoke();
+            return ok;
+        }
+    }
+}

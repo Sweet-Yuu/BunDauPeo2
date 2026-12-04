@@ -70,5 +70,7 @@ namespace BunDauPeo.Core
         public WeatherState Weather = new();
         // Nội thất đã mua và vị trí (spec Nội thất 7.2); do máy giữ. Save cũ thiếu field = bố cục mặc định, kho trống.
         public FurnitureState Furniture = new();
+        // Sắp xếp/lọc/thông tin hiện trên icon ở danh sách nhân vật (spec 2026-12-04 Việc 3); do máy giữ. Save cũ thiếu field = mặc định.
+        public CharacterListPrefs CharacterListPrefs = new();
     }
 }
