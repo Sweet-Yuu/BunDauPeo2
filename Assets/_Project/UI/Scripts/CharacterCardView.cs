@@ -15,7 +15,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _frame;
         [SerializeField] private Image _portrait;
         [SerializeField] private Text _name;
-        // Chấm đỏ: nâng sao hoặc nâng cấp được (CharacterListRow.CanUpgrade).
+        // Chấm đỏ: chỉ khi đủ mảnh nâng sao (CharacterListRow.CanStarUp).
         [SerializeField] private GameObject _upgradeDot;
 
         public Button Button => _button;
@@ -29,7 +29,7 @@ namespace BunDauPeo.UI
             _portrait.sprite = character.Portrait;
             _portrait.color = character.Portrait != null ? Color.white : NoPortrait;
             _name.text = CharactersViewText.CardInfo(row, info);
-            _upgradeDot.SetActive(row.CanUpgrade);
+            _upgradeDot.SetActive(row.CanStarUp);
         }
 
         public void Hide() => gameObject.SetActive(false);

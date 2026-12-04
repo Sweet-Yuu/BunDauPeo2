@@ -9,9 +9,9 @@ namespace BunDauPeo.EditorTools
     // Danh sách thẻ phủ cả panel; bấm thẻ mở DetailRoot (phủ lên danh sách) có tab Cấp / Sao, mũi tên ‹ ›, nút Quay lại (spec cấp nhân vật mục 8).
     internal static class CharactersSceneBuilder
     {
-        // shortcut: 12 thẻ cố định (6 cột × 2 hàng), đủ cho 6 nhân vật hiện có; nhiều hơn thì thêm cuộn.
+        // shortcut: 12 thẻ cố định (4 cột × 3 hàng), đủ cho 6 nhân vật hiện có; nhiều hơn thì thêm cuộn.
         private const int CardCount = 12;
-        private const int Columns = 6;
+        private const int Columns = 4;
         // Nội dung dựng tới y = 900 (dòng Tốc độ ở chi tiết), nên khung cao 900 là vừa; màn dài (cao tham chiếu 900) trừ thanh dưới còn 780 thì co 0,87.
         private const float FrameHeight = 900;
 
@@ -58,10 +58,11 @@ namespace BunDauPeo.EditorTools
 
             // Lưới thẻ.
             var cards = new CharacterCardView[CardCount];
-            const float cardW = 280, cardH = 300, gap = 24;
+            // Vùng chứa 1840 (x 40..1880): thẻ rộng = (1840 − 3 × 24) ÷ 4 nên hàng nào cũng kín tới mép phải.
+            const float gap = 24, cardH = 230, rowGap = 14, cardW = (1840 - (Columns - 1) * gap) / Columns;
             for (var i = 0; i < CardCount; i++)
             {
-                var position = new Vector2(40 + (i % Columns) * (cardW + gap), -165 - (i / Columns) * (cardH + 20));
+                var position = new Vector2(40 + (i % Columns) * (cardW + gap), -165 - (i / Columns) * (cardH + rowGap));
                 cards[i] = NewCard(i, list, sprite, font, position, new Vector2(cardW, cardH));
             }
 

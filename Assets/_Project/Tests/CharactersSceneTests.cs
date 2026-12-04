@@ -5,6 +5,7 @@ using BunDauPeo.Core;
 using BunDauPeo.EditorTools;
 using BunDauPeo.UI;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -98,9 +99,9 @@ namespace BunDauPeo.Tests
 
         private bool Dot(int card) => Find<Button>("CharacterCard" + card).transform.Find("UpgradeDot_PH_22x22").gameObject.activeSelf;
 
-        // Chấm đỏ nâng cấp (spec 2026-12-04 Việc 2): góc trên-phải thẻ, bật khi đủ mảnh nâng sao hoặc nâng cấp được.
+        // Chấm đỏ nâng cấp (spec 2026-12-04 Việc 2): góc trên-phải thẻ, chỉ bật khi đủ mảnh nâng sao (spec 2026-12-04 đợt 2 Việc 5: bỏ chấm nâng level).
         [Test]
-        public void Card_UpgradeDot_TopRightOfCard_FollowsCanUpgrade()
+        public void Card_UpgradeDot_TopRightOfCard_FollowsCanStarUp()
         {
             var rect = (RectTransform)Find<Button>("CharacterCard0").transform.Find("UpgradeDot_PH_22x22");
             Assert.AreEqual(new Vector2(22, 22), rect.sizeDelta);
@@ -119,8 +120,39 @@ namespace BunDauPeo.Tests
             var (potion, coin) = levels.GetNextCost("c");
             _wallet.Add(CurrencyType.ExpPotion, potion);
             _wallet.Add(CurrencyType.Coin, coin);
-            Assert.IsTrue(Dot(2), "potion + coin and level room");
-            Assert.IsTrue(Dot(0), "same wallet affords the first character too");
+            Assert.IsFalse(Dot(2), "potion + coin and level room but no fragments: no dot");
+            Assert.IsFalse(Dot(0), "same wallet affords the first character too: still no dot");
+            Assert.IsTrue(Dot(1), "the star-up dot stays");
+        }
+
+        // Chấm tab Nhân vật trên thanh nav: bật theo Roster.Changed khi có ít nhất một nhân vật đủ mảnh nâng sao.
+        [Test]
+        public void TabDot_FollowsAnyCanStarUp_OnRosterChanged()
+        {
+            var host = new GameObject("TabDotHost", typeof(RectTransform), typeof(CharactersTabDot));
+            var dot = new GameObject("TabDot_PH_22x22");
+            dot.transform.SetParent(host.transform);
+            var so = new SerializedObject(host.GetComponent<CharactersTabDot>());
+            so.FindProperty("_dot").objectReferenceValue = dot;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var onEnable = typeof(CharactersTabDot).GetMethod("OnEnable", Any);
+            var onDisable = typeof(CharactersTabDot).GetMethod("OnDisable", Any);
+            try
+            {
+                onEnable.Invoke(host.GetComponent<CharactersTabDot>(), null);
+                Assert.IsFalse(dot.activeSelf, "nothing to star up at the start");
+                var roster = ServiceLocator.Get<Roster>();
+                roster.AddFragments("b", 50);
+                Assert.IsTrue(dot.activeSelf, "enough fragments for a star");
+                roster.SpendFragments("b", 50);
+                Assert.IsFalse(dot.activeSelf, "no fragments left");
+            }
+            finally
+            {
+                onDisable.Invoke(host.GetComponent<CharactersTabDot>(), null);
+                Object.DestroyImmediate(host);
+                Object.DestroyImmediate(dot);
+            }
         }
 
         private string CardText(int i) => Find<Button>("CharacterCard" + i).transform.Find("NameText").GetComponent<Text>().text;

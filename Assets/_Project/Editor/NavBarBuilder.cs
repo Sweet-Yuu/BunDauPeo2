@@ -671,6 +671,17 @@ namespace BunDauPeo.EditorTools
             label.resizeTextMaxSize = 36;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             if (locked) BuildLock(tab, "Lock_PH_40x48", new Vector2(125, 0));
+            if (index == (int)HubTab.Characters)
+            {
+                // Chấm đỏ nâng sao (spec UI đợt 2 Việc 5): góc trên-phải ô, lúc đầu tắt, CharactersTabDot bật theo Roster.
+                var dot = NewRect("TabDot_PH_22x22", tab);
+                Place(dot, TopRight, TopRight, new Vector2(-10, -10), new Vector2(22, 22));
+                AddImage(dot, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"), NotifyDotColor, raycast: false);
+                dot.gameObject.SetActive(false);
+                var so = new SerializedObject(tab.gameObject.AddComponent<CharactersTabDot>());
+                so.FindProperty("_dot").objectReferenceValue = dot.gameObject;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             return button;
         }
 

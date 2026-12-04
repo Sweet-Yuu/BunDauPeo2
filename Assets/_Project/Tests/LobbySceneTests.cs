@@ -41,6 +41,26 @@ namespace BunDauPeo.Tests
         // Trong một panel: tên như GemCard, MessageText, CloseButton có ở nhiều chỗ của Restaurant.unity.
         internal static T[] In<T>(Scene scene, string panel) where T : Component => Named(scene, panel).GetComponentsInChildren<T>(true);
 
+        // Chấm đỏ nâng sao ở tab Nhân vật (spec UI đợt 2 Việc 5): góc trên-phải ô, lúc đầu tắt, không chặn bấm, nối CharactersTabDot; tab khác không có chấm.
+        [Test]
+        public void NavTabCharacters_HasStarUpDot_OthersDoNot() =>
+            WithLobby(scene =>
+            {
+                var bar = Named(scene, Bar);
+                var tab = (RectTransform)bar.Find(TabNames[1]);
+                var dot = (RectTransform)tab.Find("TabDot_PH_22x22");
+                Assert.IsNotNull(dot);
+                Assert.AreEqual(new Vector2(22, 22), dot.sizeDelta);
+                Assert.AreEqual(Vector2.one, dot.anchorMin, "top-right anchor");
+                Assert.IsFalse(dot.gameObject.activeSelf, "the dot starts off");
+                Assert.IsFalse(dot.GetComponent<UnityEngine.UI.Image>().raycastTarget);
+                var view = tab.GetComponent<CharactersTabDot>();
+                Assert.IsNotNull(view);
+                Assert.AreSame(dot.gameObject, new SerializedObject(view).FindProperty("_dot").objectReferenceValue);
+                for (var i = 0; i < TabNames.Length; i++)
+                    if (i != 1) Assert.IsNull(bar.Find(TabNames[i]).Find("TabDot_PH_22x22"), TabNames[i]);
+            });
+
         [Test]
         public void NavBar_SixTabs_BottomAnchored_EqualWidths() =>
             WithLobby(scene =>

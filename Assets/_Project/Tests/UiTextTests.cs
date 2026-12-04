@@ -53,6 +53,18 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2, table.Count);
         }
 
+        // Spec UI đợt 2 Việc 5: khoá lọc/sắp xếp chỉ còn nghĩa "nâng sao" (enum Upgradable giữ nguyên).
+        [Test]
+        public void CharacterUpgradableLabels_MeanStarUp_BothLanguages()
+        {
+            GameLanguage.Current = Language.Vi;
+            Assert.AreEqual("Nâng sao được", UiText.Get("characters.sort_upgradable"));
+            Assert.AreEqual("Chỉ nâng sao được", UiText.Get("characters.filter_upgradable"));
+            GameLanguage.Current = Language.En;
+            Assert.AreEqual("Star-up ready", UiText.Get("characters.sort_upgradable"));
+            Assert.AreEqual("Star-up ready only", UiText.Get("characters.filter_upgradable"));
+        }
+
         [Test]
         public void Get_FollowsCurrentLanguage_AndUnknownKeyShowsHash()
         {

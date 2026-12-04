@@ -230,7 +230,7 @@ namespace BunDauPeo.Tests
                     Assert.LessOrEqual(button.xMax, 1920f);
                 }
                 Assert.IsFalse(Overlap(cancel, pullAgain), "Cancel and Pull again must not overlap");
-                Assert.Less(pullAgain.center.x, cancel.center.x, "Pull again on the left, Cancel on the right (user 2026-12-04)");
+                Assert.Less(cancel.center.x, pullAgain.center.x, "Cancel on the left, Pull again on the right (game-design, L-056)");
                 Assert.IsFalse(Overlap(warning, total), "warning line must not cover TotalPanel");
                 Assert.AreEqual("Kết quả quay", All<Text>(scene).Single(t => t.name == "TitleText" && t.GetComponentInParent<GachaTotalView>(true) != null).text);
             });
@@ -249,8 +249,11 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(GachaSceneBuilder.TotalFrameHeight, fit.DesignHeight);
                 var frameRect = RestaurantSceneTests.InReferenceCanvas(frame);
                 var parts = new[] { "TotalPanel", "TotalWarningText", "TotalCancelButton", "TotalPullAgainButton" }.Select(n => (n, r: Box(scene, n))).ToArray();
+                var cancelBox = Box(scene, "TotalCancelButton");
+                var pullBox = Box(scene, "TotalPullAgainButton");
                 foreach (var (aspectName, aspect) in FourAspects)
                 {
+                    Assert.LessOrEqual(cancelBox.xMax, pullBox.xMin, $"{aspectName}: Cancel must sit left of Pull again, no overlap");
                     var height = HudScale.ReferenceHeight(aspect);
                     var width = height * aspect;
                     var available = height - HubNav.BarHeight;

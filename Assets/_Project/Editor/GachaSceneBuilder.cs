@@ -147,9 +147,9 @@ namespace BunDauPeo.EditorTools
             // Cảnh báo thiếu Gem ngay trên hàng nút; hai nút neo đáy khung, cách đáy TotalButtonMargin (Quay tiếp trái, Huỷ phải: user chốt 2026-12-04).
             var totalWarning = NewText("TotalWarningText", totalFrame, font, "", 34, TextAnchor.MiddleCenter, Warning);
             Place(totalWarning.rectTransform, BottomCenter, BottomCenter, new Vector2(0, TotalButtonMargin + TotalButtonHeight + 14), new Vector2(900, 50));
-            var cancel = NewButton("TotalCancelButton", totalFrame, sprite, font, UiText.Get("common.cancel"), GreyButton, BottomCenter, new Vector2(250, TotalButtonMargin), new Vector2(420, TotalButtonHeight));
+            var cancel = NewButton("TotalCancelButton", totalFrame, sprite, font, UiText.Get("common.cancel"), GreyButton, BottomCenter, new Vector2(-250, TotalButtonMargin), new Vector2(420, TotalButtonHeight));
             Localize(cancel.GetComponentInChildren<Text>(), "common.cancel");
-            var pullAgain = NewButton("TotalPullAgainButton", totalFrame, sprite, font, UiText.Get("gacha.roll_again"), ButtonColor, BottomCenter, new Vector2(-250, TotalButtonMargin), new Vector2(420, TotalButtonHeight));
+            var pullAgain = NewButton("TotalPullAgainButton", totalFrame, sprite, font, UiText.Get("gacha.roll_again"), ButtonColor, BottomCenter, new Vector2(250, TotalButtonMargin), new Vector2(420, TotalButtonHeight));
             var totalView = totalRoot.gameObject.AddComponent<GachaTotalView>();
             var totalSo = new SerializedObject(totalView);
             totalSo.FindProperty("_root").objectReferenceValue = totalRoot.gameObject;

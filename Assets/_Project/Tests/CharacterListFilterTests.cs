@@ -13,7 +13,7 @@ namespace BunDauPeo.Tests
     {
         private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en");
 
-        // Thứ tự nhận: ant(R, Lv5), Bee(SSR, Lv1, nâng cấp được), cat(SR, Lv5), Dog(R, Lv9, nâng cấp được), eel(SSR, Lv1).
+        // Thứ tự nhận: ant(R, Lv5), Bee(SSR, Lv1, nâng sao được), cat(SR, Lv5), Dog(R, Lv9, nâng sao được), eel(SSR, Lv1).
         private static CharacterListRow[] Rows() => new[]
         {
             Row("ant", Rarity.R, 5, false),
@@ -23,8 +23,8 @@ namespace BunDauPeo.Tests
             Row("eel", Rarity.SSR, 1, false),
         };
 
-        private static CharacterListRow Row(string id, Rarity rarity, int level, bool canLevelUp, int stars = 1) =>
-            new(TestData.Character(id, rarity), stars, 0, 2, false, false, default, default, level, canLevelUp);
+        private static CharacterListRow Row(string id, Rarity rarity, int level, bool canStarUp, int stars = 1) =>
+            new(TestData.Character(id, rarity), stars, 0, 2, false, canStarUp, default, default, level, false);
 
         private static string Ids(System.Collections.Generic.IEnumerable<CharacterListRow> rows) =>
             string.Join(",", rows.Select(r => r.Character.Id));
@@ -109,8 +109,8 @@ namespace BunDauPeo.Tests
         public void Arrange_KeepsEachRowsData_SoRedDotSurvives()
         {
             var rows = CharacterListRows.Arrange(Rows(), Prefs(CharacterSortKey.Name, desc: true), En);
-            Assert.IsTrue(rows.Single(r => r.Character.Id == "Bee").CanUpgrade);
-            Assert.IsFalse(rows.Single(r => r.Character.Id == "ant").CanUpgrade);
+            Assert.IsTrue(rows.Single(r => r.Character.Id == "Bee").CanStarUp);
+            Assert.IsFalse(rows.Single(r => r.Character.Id == "ant").CanStarUp);
         }
 
         [Test]

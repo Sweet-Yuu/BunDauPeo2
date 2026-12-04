@@ -37,8 +37,6 @@ namespace BunDauPeo.UI
         public int Level { get; }
         // Đủ thuốc EXP + Coin và cấp hiệu lực < cấp người chơi (CharacterLevelService.CanLevelUp); false khi không truyền dịch vụ cấp.
         public bool CanLevelUp { get; }
-        // Chấm đỏ nâng cấp trên thẻ.
-        public bool CanUpgrade => CanStarUp || CanLevelUp;
     }
 
     // Hàm thuần của màn Nhân vật: view chỉ vẽ kết quả.
@@ -48,11 +46,11 @@ namespace BunDauPeo.UI
         public static IReadOnlyList<CharacterListRow> Build(Roster roster, StarService stars, CharacterLevelService levels = null, LevelConfig config = null, StarConfig starConfig = null) =>
             roster.GetOwned().Select(c => RowOf(c, roster, stars, levels, config, starConfig)).ToList();
 
-        // Lọc rarity + "chỉ nâng cấp được" rồi sắp xếp; rows đã theo thứ tự nhận nên LINQ ổn định giữ thứ tự đó khi bằng nhau.
+        // Lọc rarity + "chỉ nâng sao được" rồi sắp xếp; rows đã theo thứ tự nhận nên LINQ ổn định giữ thứ tự đó khi bằng nhau.
         public static List<CharacterListRow> Arrange(IReadOnlyList<CharacterListRow> rows, CharacterListPrefs prefs, CultureInfo culture)
         {
             prefs = (prefs ?? new CharacterListPrefs()).Normalized();
-            var kept = rows.Where(r => (prefs.RarityMask >> (int)r.Character.Rarity & 1) != 0 && (!prefs.UpgradableOnly || r.CanUpgrade));
+            var kept = rows.Where(r => (prefs.RarityMask >> (int)r.Character.Rarity & 1) != 0 && (!prefs.UpgradableOnly || r.CanStarUp));
             if (prefs.SortKey == CharacterSortKey.Acquired) return (prefs.Descending ? kept.Reverse() : kept).ToList();
 
             var compare = Comparer<CharacterListRow>.Create((a, b) => prefs.SortKey switch
@@ -60,9 +58,23 @@ namespace BunDauPeo.UI
                 CharacterSortKey.Rarity => ((int)a.Character.Rarity).CompareTo((int)b.Character.Rarity),
                 CharacterSortKey.Name => culture.CompareInfo.Compare(NameOf(a), NameOf(b), CompareOptions.IgnoreCase),
                 CharacterSortKey.Level => a.Level.CompareTo(b.Level),
-                _ => a.CanUpgrade.CompareTo(b.CanUpgrade),
+                _ => a.CanStarUp.CompareTo(b.CanStarUp),
             });
             return (prefs.Descending ? kept.OrderByDescending(r => r, compare) : kept.OrderBy(r => r, compare)).ToList();
+        }
+
+        // Chấm tab Nhân vật: có nhân vật sở hữu nào đủ mảnh nâng sao. Gọi theo sự kiện, không gọi trong Update.
+        public static bool AnyCanStarUp(Roster roster, StarService stars)
+        {
+            foreach (var c in roster.GetOwned())
+                if (CanStarUp(c.Id, roster, stars)) return true;
+            return false;
+        }
+
+        private static bool CanStarUp(string id, Roster roster, StarService stars)
+        {
+            var cost = stars.GetNextCost(id);
+            return stars.GetStars(id) < StarConfig.MaxStars && cost > 0 && roster.GetFragments(id) >= cost;
         }
 
         public static string NameOf(CharacterListRow row) =>
@@ -81,7 +93,7 @@ namespace BunDauPeo.UI
             var cost = stars.GetNextCost(id);
             var fragments = roster.GetFragments(id);
             var next = isMax ? now : StatsAt(starUps + 1);
-            return new CharacterListRow(character, stars.GetStars(id), fragments, cost, isMax, !isMax && cost > 0 && fragments >= cost, now, next, level, levels?.CanLevelUp(id) ?? false);
+            return new CharacterListRow(character, stars.GetStars(id), fragments, cost, isMax, CanStarUp(id, roster, stars), now, next, level, levels?.CanLevelUp(id) ?? false);
         }
     }
 }
