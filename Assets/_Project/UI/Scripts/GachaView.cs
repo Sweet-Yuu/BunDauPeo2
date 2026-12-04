@@ -182,7 +182,7 @@ namespace BunDauPeo.UI
             Redraw();
         }
 
-        private void OpenHistory() => _historyPopup.Open(_gacha.History, NameOf);
+        private void OpenHistory() => _historyPopup.Open(_gacha.History, NameOf, RarityOf);
 
         private void CloseHistory() => _historyPopup.Close();
 
@@ -196,8 +196,11 @@ namespace BunDauPeo.UI
             return total;
         }
 
+        // null = id không còn trong catalog: dòng lịch sử hiện "?" và rarity "-".
         private string NameOf(string id) =>
-            _characters.TryGet(id, out var character) && !string.IsNullOrEmpty(character.DisplayName) ? character.DisplayName : id;
+            _characters.TryGet(id, out var character) && !string.IsNullOrEmpty(character.DisplayName) ? character.DisplayName : null;
+
+        private Rarity? RarityOf(string id) => _characters.TryGet(id, out var character) ? character.Rarity : null;
 
         private void Redraw()
         {

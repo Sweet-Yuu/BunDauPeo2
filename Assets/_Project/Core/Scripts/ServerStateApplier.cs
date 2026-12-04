@@ -17,6 +17,7 @@ namespace BunDauPeo.Core
             save.StarUps = new List<StarUpEntry>(state.StarUps);
             save.GachaPity = new List<PityEntry>(state.GachaPity);
             save.GachaHistory = new List<GachaHistoryEntry>(state.Clone().GachaHistory);
+            ServerHandlers.TrimHistory(save.GachaHistory);
             save.Stamina = new StaminaState { Current = state.Stamina.Current, AnchorUtcTicks = state.Stamina.AnchorUtcTicks };
             save.ClearedStages = new List<string>(state.ClearedStages);
             save.Missions = (state.Missions ?? new MissionState()).Clone();
@@ -40,6 +41,7 @@ namespace BunDauPeo.Core
                 ClearedStages = new List<string>(save.ClearedStages),
                 Missions = (save.Missions ?? new MissionState()).Clone(),
             };
+            ServerHandlers.TrimHistory(state.GachaHistory);
             return state.Clone();
         }
 

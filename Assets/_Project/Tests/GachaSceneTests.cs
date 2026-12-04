@@ -67,7 +67,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(All<Transform>(scene).Any(t => t.name == "RollAgainPopup"), "the roll-again popup is gone");
 
                 var history = new SerializedObject(All<GachaHistoryPopup>(scene).Single());
-                foreach (var field in new[] { "_root", "_listText", "_closeButton" })
+                foreach (var field in new[] { "_root", "_emptyText", "_pageText", "_prevButton", "_nextButton", "_closeButton" })
                     Assert.IsNotNull(history.FindProperty(field).objectReferenceValue, "history " + field);
             });
 
@@ -120,6 +120,9 @@ namespace BunDauPeo.Tests
         // MessageText... trùng tên với màn quán và bản đồ nên chỉ tìm trong panel Gacha.
         private static RectTransform In(Scene scene, string name) =>
             LobbySceneTests.In<RectTransform>(scene, LobbySceneTests.GachaPanel).Single(r => r.name == name);
+
+        private static Rect InHistory(Scene scene, string name) => RestaurantSceneTests.InReferenceCanvas(
+            All<RectTransform>(scene).Single(r => r.name == name && r.GetComponentInParent<GachaHistoryPopup>(true) != null));
 
         private static Rect Box(Scene scene, string name) => RestaurantSceneTests.InReferenceCanvas(In(scene, name));
 
@@ -206,7 +209,7 @@ namespace BunDauPeo.Tests
                 }
 
                 var total = Box(scene, "TotalPanel");
-                Assert.AreEqual(new Vector2(1300, 640), total.size);
+                Assert.AreEqual(new Vector2(1300, 660), total.size);
                 var grid = All<GridLayoutGroup>(scene).Single(g => g.GetComponentsInParent<Transform>(true).All(t => t.name != "CastPanelRoot"));
                 var gridRect = RestaurantSceneTests.InReferenceCanvas((RectTransform)grid.transform);
                 Assert.IsTrue(total.Contains(gridRect.min) && total.Contains(gridRect.max - Vector2.one), "Grid leaves TotalPanel");
@@ -221,15 +224,68 @@ namespace BunDauPeo.Tests
                 {
                     Assert.IsFalse(Overlap(button, total), "Total buttons must sit below TotalPanel");
                     Assert.Less(button.yMax, total.yMin + 1f);
-                    Assert.GreaterOrEqual(button.yMin, 0f);
+                    Assert.GreaterOrEqual(button.yMin, HubNav.BarHeight + GachaSceneBuilder.TotalButtonMargin - 1f, "buttons sit TotalButtonMargin above the bar");
                     Assert.LessOrEqual(button.yMax, warning.yMin + 1f, "warning line sits above the button row");
                     Assert.GreaterOrEqual(button.xMin, 0f);
                     Assert.LessOrEqual(button.xMax, 1920f);
                 }
                 Assert.IsFalse(Overlap(cancel, pullAgain), "Cancel and Pull again must not overlap");
-                Assert.Less(cancel.center.x, pullAgain.center.x, "Cancel on the left, Pull again on the right");
+                Assert.Less(pullAgain.center.x, cancel.center.x, "Pull again on the left, Cancel on the right (user 2026-12-04)");
                 Assert.IsFalse(Overlap(warning, total), "warning line must not cover TotalPanel");
                 Assert.AreEqual("Kết quả quay", All<Text>(scene).Single(t => t.name == "TitleText" && t.GetComponentInParent<GachaTotalView>(true) != null).text);
+            });
+
+        private static readonly (string Name, float Aspect)[] FourAspects = { ("16:10", 1.6f), ("16:9", 16f / 9f), ("20:9", 20f / 9f), ("4:3", 4f / 3f) };
+
+        // Gacha Total hết tràn: ở 4 tỉ lệ (kể cả màn dài đã hạ chiều cao tham chiếu) khung kết quả, cảnh báo và hai nút nằm trọn trên thanh dưới.
+        [Test]
+        public void GachaTotal_FitsAboveBar_AtFourAspects() =>
+            WithScene(ProjectSetup.RestaurantScenePath, scene =>
+            {
+                var frame = All<RectTransform>(scene).Single(r => r.name == "TotalFrame");
+                var fit = frame.parent.GetComponent<FitWidthScale>();
+                Assert.IsNotNull(fit, "FitWidthScale on the frame's parent");
+                Assert.AreSame(frame, fit.Content);
+                Assert.AreEqual(GachaSceneBuilder.TotalFrameHeight, fit.DesignHeight);
+                var frameRect = RestaurantSceneTests.InReferenceCanvas(frame);
+                var parts = new[] { "TotalPanel", "TotalWarningText", "TotalCancelButton", "TotalPullAgainButton" }.Select(n => (n, r: Box(scene, n))).ToArray();
+                foreach (var (aspectName, aspect) in FourAspects)
+                {
+                    var height = HudScale.ReferenceHeight(aspect);
+                    var width = height * aspect;
+                    var available = height - HubNav.BarHeight;
+                    var scale = FitWidthScale.ScaleFor(width, available, fit.DesignHeight);
+                    var offset = FitWidthScale.OffsetFor(width, scale);
+                    foreach (var (name, r) in parts)
+                    {
+                        Assert.GreaterOrEqual(offset + scale * (r.xMin - frameRect.xMin), -0.5f, $"{aspectName}: {name} runs off the left");
+                        Assert.LessOrEqual(offset + scale * (r.xMax - frameRect.xMin), width + 0.5f, $"{aspectName}: {name} runs off the right");
+                        Assert.LessOrEqual(scale * (frameRect.yMax - r.yMin), available + 0.5f, $"{aspectName}: {name} runs under the bar");
+                        Assert.GreaterOrEqual(scale * (frameRect.yMax - r.yMax), -0.5f, $"{aspectName}: {name} runs over the top");
+                    }
+                }
+            });
+
+        // Hộp lịch sử: 10 dòng, trang và Đóng nằm trọn trong hộp, không chồng nhau, nút trang và Đóng không bị dòng che.
+        [Test]
+        public void GachaHistory_RowsAndButtons_InsideBox_NoOverlap() =>
+            WithScene(ProjectSetup.RestaurantScenePath, scene =>
+            {
+                var box = Box(scene, "GachaHistoryBox_PH_1200x800");
+                var rows = All<RectTransform>(scene).Where(r => r.name == "HistoryRow_PH_1100x48").Select(RestaurantSceneTests.InReferenceCanvas).ToArray();
+                Assert.AreEqual(GachaHistoryPages.PageSize, rows.Length);
+                var buttons = new[] { "HistoryPrevButton_PH_90x60", "HistoryNextButton_PH_90x60", "CloseButton" }
+                    .Select(n => InHistory(scene, n)).ToArray();
+                var pageText = InHistory(scene, "PageText");
+                foreach (var r in rows.Concat(buttons).Append(pageText))
+                    Assert.IsTrue(box.Contains(r.min) && box.Contains(r.max - Vector2.one), "inside GachaHistoryBox");
+                foreach (var r in buttons.Append(pageText))
+                    foreach (var row in rows)
+                        Assert.IsFalse(Overlap(r, row), "pager/close buttons are not covered by rows");
+                Assert.IsFalse(Overlap(buttons[0], buttons[1]) || Overlap(buttons[0], buttons[2]) || Overlap(buttons[1], buttons[2]));
+                Assert.IsFalse(Overlap(buttons[0], pageText) || Overlap(buttons[1], pageText));
+                var texts = All<Text>(scene).Where(t => t.GetComponentInParent<GachaHistoryPopup>(true) != null && t.name == "NameText").ToArray();
+                Assert.AreEqual(GachaHistoryPages.PageSize, texts.Length);
             });
 
         [Test]

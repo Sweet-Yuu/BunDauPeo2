@@ -707,6 +707,29 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(FindAny("TotalRoot").activeInHierarchy, Where("Cancel phải ẩn Total"));
             Assert.AreEqual(gemAfterAgain, session.Wallet.Get(CurrencyType.Gem), Where("Cancel không được trừ Gem"));
             Assert.IsTrue(FindAny(notify).activeInHierarchy, Where("Cancel phải về trang roll"));
+
+            _step = "N9 thiếu Gem tại Total: cảnh báo hiện, Quay tiếp xám và không trừ Gem";
+            ServerGem(session, 900 - session.Wallet.Get(CurrencyType.Gem));
+            yield return ClickWhenReady("TenButton");
+            yield return WaitForGachaTotal();
+            Assert.IsTrue(FindAny("TotalWarningText").GetComponent<UnityEngine.UI.Text>().text.Contains("900"), Where("hết Gem thì cảnh báo phải ghi số Gem cần"));
+            Assert.IsFalse(FindAny("TotalPullAgainButton").GetComponent<UnityEngine.UI.Button>().interactable, Where("hết Gem thì Quay tiếp phải xám"));
+            Assert.AreEqual(0L, session.Wallet.Get(CurrencyType.Gem), Where("lượt quay tiếp bị chặn không được trừ Gem"));
+            yield return ClickWhenReady("TotalCancelButton");
+
+            _step = "N10 lịch sử quay: 10 dòng/trang, trang 2 mở được, Đóng về trang roll";
+            yield return ClickWhenReady("HistoryButton");
+            var historyBox = FindAny("HistoryPopup").transform.Find("GachaHistoryBox_PH_1200x800");
+            var pageText = historyBox.Find("PageText").GetComponent<UnityEngine.UI.Text>();
+            StringAssert.Contains(" 1/", pageText.text, Where("mở lịch sử thì ở trang 1"));
+            Assert.IsFalse(historyBox.Find("HistoryPrevButton_PH_90x60").GetComponent<UnityEngine.UI.Button>().interactable, Where("trang 1 thì nút lùi xám"));
+            var firstRow = historyBox.Find("HistoryRow_PH_1100x48");
+            Assert.IsTrue(firstRow.gameObject.activeSelf, Where("có lượt quay thì dòng đầu hiện"));
+            Assert.IsNotEmpty(firstRow.Find("NameText").GetComponent<UnityEngine.UI.Text>().text, Where("dòng đầu có tên"));
+            yield return ClickWhenReady("HistoryNextButton_PH_90x60");
+            StringAssert.Contains(" 2/", pageText.text, Where("bấm ▶ sang trang 2"));
+            yield return ClickWhenReady("CloseButton");
+            Assert.IsFalse(FindAny("HistoryPopup").activeInHierarchy, Where("Đóng phải tắt hộp lịch sử"));
         }
 
         // Đợt C, Hồ sơ (spec 5.4): tên và avatar giữ qua nạp lại save. Reset (đường DEV) lúc hộp mở và ô tên đang gõ dở: hộp đóng, chữ dở không vào save mới
@@ -2913,6 +2936,16 @@ namespace BunDauPeo.PlayModeTests
             var ms = (Time.realtimeSinceStartup - start) * 1000f / frames;
             Array.Sort(samples);
             Debug.Log($"[PERF] GachaTotal: {ms:F2} ms/khung (gồm chờ vsync), GC mean {samples.Average():F0} B, median {samples[frames / 2]} B, worst {samples[frames - 1]} B");
+
+            _step = "G2 chụp hộp lịch sử (trang 1) ở 4 tỉ lệ";
+            yield return ClickWhenReady("TotalCancelButton");
+            yield return ClickWhenReady("HistoryButton");
+            yield return new WaitForSecondsRealtime(0.5f);
+            foreach (var (name, w, h) in sizes)
+            {
+                var path = ScreenCapture1080.Capture($"gacha-history-{name}.png", dir, w, h);
+                Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
+            }
         }
     }
 }

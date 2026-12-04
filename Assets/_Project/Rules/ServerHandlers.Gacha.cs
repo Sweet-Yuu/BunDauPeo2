@@ -29,7 +29,7 @@ namespace BunDauPeo.Rules
     // từ chối thì trả Reject(code) và người gọi bỏ bản sao. Từ chối luôn đứng trước bước đổi đầu tiên.
     public static partial class ServerHandlers
     {
-        public const int MaxHistoryEntries = 50;
+        public const int MaxHistoryPulls = 100;
         public const long MaxDevGem = 100000;
 
         // Không qua CommandRunner (chưa có phiên): luôn cấp phiên mới và tăng Revision tại đây.
@@ -167,8 +167,35 @@ namespace BunDauPeo.Rules
                 Count = drawn.Count,
                 CharacterIds = drawn.ToArray(),
             });
-            if (s.GachaHistory.Count > MaxHistoryEntries)
-                s.GachaHistory.RemoveRange(0, s.GachaHistory.Count - MaxHistoryEntries);
+            TrimHistory(s.GachaHistory);
+        }
+
+        // Giữ tối đa MaxHistoryPulls lượt mới nhất: cắt id cũ nhất, mục hết id thì bỏ. Dưới giới hạn thì không đổi gì (kể cả mục cũ không có id).
+        // Dùng chung cho server (AppendHistory) và máy khi nạp state/save cũ 50 mục.
+        public static void TrimHistory(List<GachaHistoryEntry> history)
+        {
+            var total = 0;
+            foreach (var e in history) total += e.CharacterIds?.Length ?? 0;
+            var excess = total - MaxHistoryPulls;
+            if (excess <= 0) return;
+
+            var drop = 0;
+            while (drop < history.Count)
+            {
+                var ids = history[drop].CharacterIds ?? Array.Empty<string>();
+                if (excess < ids.Length) break;
+                excess -= ids.Length;
+                drop++;
+            }
+
+            history.RemoveRange(0, drop);
+            if (excess == 0 || history.Count == 0) return;
+            var first = history[0];
+            var kept = new string[first.CharacterIds.Length - excess];
+            Array.Copy(first.CharacterIds, excess, kept, 0, kept.Length);
+            first.CharacterIds = kept;
+            first.Count = kept.Length;
+            history[0] = first;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
@@ -63,6 +64,68 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(when.Ticks, history[0].Utc, "seconds converted");
             Assert.AreEqual(when.Ticks, history[1].Utc, "ticks untouched");
+        }
+
+        // Ticks thật (lớn hơn ngưỡng giây Unix của FromSave).
+        const long Base = 637_000_000_000_000_000L;
+
+        static System.Collections.Generic.List<GachaHistoryEntry> Tens(int entries)
+        {
+            var list = new System.Collections.Generic.List<GachaHistoryEntry>();
+            for (var i = 0; i < entries; i++)
+            {
+                var ids = new string[10];
+                for (var k = 0; k < 10; k++) ids[k] = $"e{i}-{k}";
+                list.Add(new GachaHistoryEntry { Utc = Base + i, BannerId = "b", Count = 10, CharacterIds = ids });
+            }
+            return list;
+        }
+
+        static int PullsIn(System.Collections.Generic.List<GachaHistoryEntry> history) => history.Sum(e => e.CharacterIds.Length);
+
+        // Server cũ chưa deploy còn giữ 50 mục (tới 500 lượt): máy vẫn chỉ giữ 100 lượt mới nhất.
+        [Test]
+        public void Apply_OldServerSends50Tens_SaveKeepsNewest100()
+        {
+            var save = new PlayerSave();
+            ServerStateApplier.Apply(save, new ServerState { GachaHistory = Tens(50) });
+
+            Assert.AreEqual(100, PullsIn(save.GachaHistory));
+            Assert.AreEqual(Base + 40, save.GachaHistory[0].Utc);
+            Assert.AreEqual(Base + 49, save.GachaHistory[save.GachaHistory.Count - 1].Utc);
+        }
+
+        [Test]
+        public void Apply_MoreThan100Pulls_Trimmed_ExactlyAt100_Kept_EmptyStaysEmpty()
+        {
+            var save = new PlayerSave();
+            ServerStateApplier.Apply(save, new ServerState { GachaHistory = Tens(11) });
+            Assert.AreEqual(100, PullsIn(save.GachaHistory));
+            Assert.AreEqual(10, save.GachaHistory.Count, "the oldest ten went whole");
+
+            ServerStateApplier.Apply(save, new ServerState { GachaHistory = Tens(10) });
+            Assert.AreEqual(10, save.GachaHistory.Count);
+            Assert.AreEqual(Base, save.GachaHistory[0].Utc);
+
+            ServerStateApplier.Apply(save, new ServerState());
+            Assert.IsEmpty(save.GachaHistory);
+        }
+
+        // Save đã nằm trên đĩa với 50 mục: nạp vào LocalGameServer cũng cắt, và không mất gì khác.
+        [Test]
+        public void FromSave_Legacy50Tens_Keeps100Newest_OtherFieldsUntouched()
+        {
+            var save = new PlayerSave { GachaHistory = Tens(50) };
+            save.OwnedCharacterIds.Add("a");
+            save.GachaPity.Add(new PityEntry { BannerId = "b", Pulls = 7 });
+
+            var state = ServerStateApplier.FromSave(save);
+
+            Assert.AreEqual(100, PullsIn(state.GachaHistory));
+            Assert.AreEqual(Base + 49, state.GachaHistory[state.GachaHistory.Count - 1].Utc);
+            CollectionAssert.AreEqual(new[] { "a" }, state.OwnedCharacterIds);
+            Assert.AreEqual(7, state.GachaPity[0].Pulls);
+            Assert.AreEqual(50, save.GachaHistory.Count, "the save passed in is not edited");
         }
 
         [Test]

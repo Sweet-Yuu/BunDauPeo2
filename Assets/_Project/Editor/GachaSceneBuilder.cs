@@ -28,6 +28,10 @@ namespace BunDauPeo.EditorTools
         private static readonly Color BannerColor = new(0.28f, 0.31f, 0.43f);
 
         internal static readonly Vector2 HistoryBoxSize = new(1200, 800);
+        internal const float TotalFrameHeight = 960f;
+        internal const float TotalButtonMargin = 24f;
+        internal const float TotalButtonHeight = 90f;
+        internal const float HistoryRowHeight = 48f;
 
         private static readonly Vector2 TopLeft = new(0, 1);
         private static readonly Vector2 TopRight = new(1, 1);
@@ -112,11 +116,14 @@ namespace BunDauPeo.EditorTools
             revealRoot.gameObject.SetActive(false);
 
             // Trang tổng: lưới 5 cột (10 icon thành 5 trên + 5 dưới), icon mẫu ẩn để GachaTotalView nhân bản.
+            // Mọi thứ nằm trong khung 1920×TotalFrameHeight trên thanh dưới (FitWidthScale co khung theo cả bề ngang lẫn chiều cao): khung kết quả neo trên,
+            // cảnh báo và hai nút neo đáy khung, nên không chồng nhau và không tràn xuống thanh ở mọi tỉ lệ.
             var totalRoot = NewRect("TotalRoot", panel);
             Stretch(totalRoot);
             AddImage(totalRoot, sprite, Background, raycast: true);
-            var totalPanel = NewRect("TotalPanel", totalRoot);
-            Place(totalPanel, Center, Center, Vector2.zero, new Vector2(1300, 640));
+            var totalFrame = CharactersSceneBuilder.FitFrame(totalRoot, "TotalFrame", TotalFrameHeight);
+            var totalPanel = NewRect("TotalPanel", totalFrame);
+            Place(totalPanel, TopCenter, TopCenter, new Vector2(0, -40), new Vector2(1300, 660));
             AddImage(totalPanel, sprite, Panel, raycast: false);
             var totalTitle = NewLabel("TitleText", totalPanel, font, "gacha.total_title", 48, TextAnchor.MiddleLeft, Color.white);
             Place(totalTitle.rectTransform, TopLeft, TopLeft, new Vector2(60, -25), new Vector2(800, 70));
@@ -137,12 +144,12 @@ namespace BunDauPeo.EditorTools
             Place(iconLabel, BottomCenter, BottomCenter, new Vector2(0, 8), new Vector2(190, 56));
             AddText(iconLabel, font, "", 24, TextAnchor.MiddleCenter, Color.white);
             icon.gameObject.SetActive(false);
-            // Dòng cảnh báo thiếu Gem nằm giữa panel và hàng nút; Cancel trái, Pull again phải.
-            var totalWarning = NewText("TotalWarningText", totalRoot, font, "", 34, TextAnchor.MiddleCenter, Warning);
-            Place(totalWarning.rectTransform, Center, Center, new Vector2(0, -345), new Vector2(900, 50));
-            var cancel = NewButton("TotalCancelButton", totalRoot, sprite, font, UiText.Get("common.cancel"), GreyButton, Center, new Vector2(-250, -430), new Vector2(420, 90));
+            // Cảnh báo thiếu Gem ngay trên hàng nút; hai nút neo đáy khung, cách đáy TotalButtonMargin (Quay tiếp trái, Huỷ phải: user chốt 2026-12-04).
+            var totalWarning = NewText("TotalWarningText", totalFrame, font, "", 34, TextAnchor.MiddleCenter, Warning);
+            Place(totalWarning.rectTransform, BottomCenter, BottomCenter, new Vector2(0, TotalButtonMargin + TotalButtonHeight + 14), new Vector2(900, 50));
+            var cancel = NewButton("TotalCancelButton", totalFrame, sprite, font, UiText.Get("common.cancel"), GreyButton, BottomCenter, new Vector2(250, TotalButtonMargin), new Vector2(420, TotalButtonHeight));
             Localize(cancel.GetComponentInChildren<Text>(), "common.cancel");
-            var pullAgain = NewButton("TotalPullAgainButton", totalRoot, sprite, font, UiText.Get("gacha.roll_again"), ButtonColor, Center, new Vector2(250, -430), new Vector2(420, 90));
+            var pullAgain = NewButton("TotalPullAgainButton", totalFrame, sprite, font, UiText.Get("gacha.roll_again"), ButtonColor, BottomCenter, new Vector2(-250, TotalButtonMargin), new Vector2(420, TotalButtonHeight));
             var totalView = totalRoot.gameObject.AddComponent<GachaTotalView>();
             var totalSo = new SerializedObject(totalView);
             totalSo.FindProperty("_root").objectReferenceValue = totalRoot.gameObject;
@@ -161,7 +168,7 @@ namespace BunDauPeo.EditorTools
             Localize(skip.GetComponentInChildren<Text>(), "gacha.skip");
             skip.gameObject.SetActive(false);
 
-            // Hộp lịch sử (spec UI hub B 5.7): nền mờ kín màn vẽ trên thanh, hộp giữa màn; danh sách nằm trong ScrollRect để 50 mục vẫn cuộn được.
+            // Hộp lịch sử (spec UI hub B 5.7): nền mờ kín màn vẽ trên thanh, hộp giữa màn; 10 dòng/trang, nút trang ◀ ▶.
             var historyRoot = NewRect("HistoryPopup", panel);
             Stretch(historyRoot);
             AddImage(historyRoot, sprite, new Color(0f, 0f, 0f, 0.55f), raycast: true);
@@ -175,32 +182,47 @@ namespace BunDauPeo.EditorTools
             historyBorder.effectDistance = new Vector2(4f, -4f);
             var historyTitle = NewLabel("TitleText", historyBox, font, "gacha.history_title", 48, TextAnchor.MiddleCenter, Color.white);
             Place(historyTitle.rectTransform, TopCenter, TopCenter, new Vector2(0, -25), new Vector2(1000, 70));
-            var scrollRect = NewRect("ScrollView", historyBox);
-            Place(scrollRect, Center, Center, new Vector2(0, -10), new Vector2(1100, 520));
-            var viewport = NewRect("Viewport", scrollRect);
-            Stretch(viewport);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var content = NewRect("Content", viewport);
-            content.anchorMin = new Vector2(0, 1);
-            content.anchorMax = new Vector2(1, 1);
-            content.pivot = new Vector2(0.5f, 1);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = Vector2.zero;
-            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var listText = AddText(content, font, "", 28, TextAnchor.UpperLeft, Color.white);
-            var scroll = scrollRect.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = content;
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            ConfigureScroll(scroll);
+            // Mười dòng cố định (HistoryRow_PH_1100x48): giờ | rarity (màu rarity) | tên; GachaHistoryPopup đổ trang vào.
+            var rowViews = new (GameObject Root, Text Time, Text Rarity, Text Name)[GachaHistoryPages.PageSize];
+            for (var i = 0; i < rowViews.Length; i++)
+            {
+                var row = NewRect("HistoryRow_PH_1100x48", historyBox);
+                Place(row, TopCenter, TopCenter, new Vector2(0, -100 - i * HistoryRowHeight), new Vector2(1100, HistoryRowHeight));
+                AddImage(row, sprite, i % 2 == 0 ? new Color(1f, 1f, 1f, 0.06f) : new Color(1f, 1f, 1f, 0f), raycast: false);
+                var time = NewText("TimeText", row, font, "", 28, TextAnchor.MiddleLeft, Color.white);
+                Place(time.rectTransform, TopLeft, TopLeft, new Vector2(30, 0), new Vector2(380, HistoryRowHeight));
+                var rarity = NewText("RarityText", row, font, "", 28, TextAnchor.MiddleCenter, Color.white);
+                Place(rarity.rectTransform, TopLeft, TopLeft, new Vector2(430, 0), new Vector2(120, HistoryRowHeight));
+                var name = NewText("NameText", row, font, "", 28, TextAnchor.MiddleLeft, Color.white);
+                Place(name.rectTransform, TopLeft, TopLeft, new Vector2(580, 0), new Vector2(500, HistoryRowHeight));
+                rowViews[i] = (row.gameObject, time, rarity, name);
+            }
+
+            var historyEmpty = NewText("EmptyText", historyBox, font, "", 32, TextAnchor.MiddleCenter, Color.white);
+            Place(historyEmpty.rectTransform, TopCenter, TopCenter, new Vector2(0, -300), new Vector2(1000, 80));
+            var prev = NewButton("HistoryPrevButton_PH_90x60", historyBox, sprite, font, "<", GreyButton, BottomCenter, new Vector2(-200, 140), new Vector2(90, 60));
+            var next = NewButton("HistoryNextButton_PH_90x60", historyBox, sprite, font, ">", GreyButton, BottomCenter, new Vector2(200, 140), new Vector2(90, 60));
+            var pageText = NewText("PageText", historyBox, font, "", 32, TextAnchor.MiddleCenter, Color.white);
+            Place(pageText.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 140), new Vector2(260, 60));
             var close = BattleSceneBuilder.LabelButton("CloseButton", historyBox, sprite, font, "common.close", GreyButton, BottomCenter, new Vector2(0, 25), new Vector2(300, 100));
             var historyPopup = historyRoot.gameObject.AddComponent<GachaHistoryPopup>();
             var historySo = new SerializedObject(historyPopup);
             historySo.FindProperty("_root").objectReferenceValue = historyRoot.gameObject;
-            historySo.FindProperty("_listText").objectReferenceValue = listText;
+            var rowsProp = historySo.FindProperty("_rows");
+            rowsProp.arraySize = rowViews.Length;
+            for (var i = 0; i < rowViews.Length; i++)
+            {
+                var element = rowsProp.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("Root").objectReferenceValue = rowViews[i].Root;
+                element.FindPropertyRelative("Time").objectReferenceValue = rowViews[i].Time;
+                element.FindPropertyRelative("Rarity").objectReferenceValue = rowViews[i].Rarity;
+                element.FindPropertyRelative("Name").objectReferenceValue = rowViews[i].Name;
+            }
+
+            historySo.FindProperty("_emptyText").objectReferenceValue = historyEmpty;
+            historySo.FindProperty("_pageText").objectReferenceValue = pageText;
+            historySo.FindProperty("_prevButton").objectReferenceValue = prev;
+            historySo.FindProperty("_nextButton").objectReferenceValue = next;
             historySo.FindProperty("_closeButton").objectReferenceValue = close;
             historySo.ApplyModifiedPropertiesWithoutUndo();
             historyRoot.gameObject.SetActive(false);
