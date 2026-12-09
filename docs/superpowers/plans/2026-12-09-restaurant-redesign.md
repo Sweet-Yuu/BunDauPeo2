@@ -69,6 +69,9 @@ Phiên 2b **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở r�
 - [x] Khu ngoài trời `_PH` (nền, cây, hàng rào, luống vườn; không bo góc; tên `<Tên>_PH_<w>x<h>`); HUD và cột nút giữ vị trí (không đè Alerts, Menu).
 - [ ] Dựng lại scene; chụp 4 tỉ lệ Lobby và Build so mockup 3 và 9; user xem trước khi sang Phiên 3. (đã dựng + chụp; chờ user xem)
 
+## HOLD (user 2026-12-09, chờ hồi usage): đổi sàn sang hình chữ nhật nghiêng
+User muốn sàn **hình chữ nhật nghiêng** như `ReferenceImages/restaurant-layout-catmart-shell-en.webp`, thay sàn bình hành của Phiên 2b (D-017). Hướng: cổng vào phía trên, khu nấu ăn bên trái, dưới và phải là sân sau. Chưa làm; khi tiếp tục: 🎨 chốt `GridMath` mới + ảnh mô phỏng, user duyệt, rồi 🔨 vẽ lại sàn/tường. User chốt phải xong hết phần quán (kể cả Phiên 3–5) mới build APK.
+
 ## Phiên 3. Giao diện chất lượng
 > Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 (bản 2) và Phiên 2b đã xong.
 ### Task 5. Màn Chất lượng, Cửa hàng lọc, popup AFK
