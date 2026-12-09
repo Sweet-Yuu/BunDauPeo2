@@ -10,8 +10,8 @@ namespace BunDauPeo.Restaurant
     {
         // Khách xuất hiện ngay ngoài cổng (tường sau, giữa hai ô sảnh cột 3-4) rồi đi vào; hàng chờ dồn lên phía trên cổng (spec Thiết kế lại quán 5.6.1).
         public static readonly Vector2 DoorCell = new(4f, -0.8f);
-        // Điểm giữa cửa phòng bếp (tường ngăn c = KitchenCols, hàng r ∈ [KitchenDoorRow, KitchenDoorRow + 2)): người đi giữa bếp và sảnh phải qua đây.
-        public static readonly Vector2 KitchenDoorCell = new(FurnitureLayout.KitchenCols, FurnitureLayout.KitchenDoorRow + 1f);
+        // Điểm giữa cửa phòng bếp (tường trái sàn chính c = 0, hàng r ∈ [KitchenDoorRow, KitchenDoorRow + 2)): người đi giữa bếp và sảnh phải qua đây.
+        public static readonly Vector2 KitchenDoorCell = new(0f, FurnitureLayout.KitchenDoorRow + 1f);
 
         private Vector2[] _cook = Array.Empty<Vector2>();
         private Vector2[] _serve = Array.Empty<Vector2>();
@@ -39,14 +39,16 @@ namespace BunDauPeo.Restaurant
             var serve = new List<Vector2>();
             var cashier = new List<Vector2>();
             var tables = new List<(int Index, Vector2 Spot)>();
-            var taken = new bool[FurnitureLayout.Size, FurnitureLayout.Size];
+            var extent = FurnitureLayout.Size + FurnitureLayout.YardDepth;
+            var left = -FurnitureLayout.KitchenCols;
+            var taken = new bool[extent - left, extent];
             for (var i = 0; i < layout.Count; i++)
             {
                 var placed = layout[i];
                 var footprint = placed.Size;
                 for (var c = placed.Col; c < placed.Col + footprint.x; c++)
                     for (var r = placed.Row; r < placed.Row + footprint.y; r++)
-                        if (c >= 0 && r >= 0 && c < FurnitureLayout.Size && r < FurnitureLayout.Size) taken[c, r] = true;
+                        if (c >= left && r >= 0 && c < extent && r < extent) taken[c - left, r] = true;
                 switch (placed.Def.Kind)
                 {
                     case FurnitureKind.Kitchen:
@@ -64,9 +66,14 @@ namespace BunDauPeo.Restaurant
             }
 
             var wander = new List<Vector2>();
-            for (var c = 0; c < FurnitureLayout.Size; c++)
-                for (var r = 0; r < FurnitureLayout.Size; r++)
-                    if (!taken[c, r] && !FurnitureLayout.InKitchen(c, r)) wander.Add(GridMath.CellToWorld(c + 0.5f, r + 0.5f));
+            // Đi loanh quanh ở sàn chính, lối vào và sân; không vào phòng bếp (không cắt tường ngăn).
+            for (var c = left; c < extent; c++)
+                for (var r = 0; r < extent; r++)
+                {
+                    var zone = FurnitureLayout.ZoneOf(c, r);
+                    if (zone != Zone.None && zone != Zone.Kitchen && !taken[c - left, r]) wander.Add(GridMath.CellToWorld(c + 0.5f, r + 0.5f));
+                }
+
             _wander = wander.ToArray();
             _cook = cook.ToArray();
             _serve = serve.ToArray();
@@ -99,12 +106,13 @@ namespace BunDauPeo.Restaurant
                 max = Vector2.Max(max, cells[i]);
             }
 
-            // Xoay/dời món sát mép làm điểm đứng lệch ra ngoài sàn: dời CẢ nhóm vào sàn (giữ khoảng cách để người không chồng nhau); nhóm rộng hơn sàn thì kẹp từng điểm.
-            var lo = 0.5f;
-            var hi = FurnitureLayout.Size - 0.5f;
-            var shift = new Vector2(Shift(min.x, max.x, lo, hi), Shift(min.y, max.y, lo, hi));
+            // Xoay/dời món sát mép làm điểm đứng lệch ra ngoài quán (phòng bếp + sàn + sân): dời CẢ nhóm vào trong (giữ khoảng cách để người không chồng nhau); nhóm rộng hơn sàn thì kẹp từng điểm.
+            var loC = -FurnitureLayout.KitchenCols + 0.5f;
+            var loR = 0.5f;
+            var hi = FurnitureLayout.Size + FurnitureLayout.YardDepth - 0.5f;
+            var shift = new Vector2(Shift(min.x, max.x, loC, hi), Shift(min.y, max.y, loR, hi));
             foreach (var cell in cells)
-                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x + shift.x, lo, hi), Mathf.Clamp(cell.y + shift.y, lo, hi)));
+                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x + shift.x, loC, hi), Mathf.Clamp(cell.y + shift.y, loR, hi)));
         }
 
         private static float Shift(float min, float max, float lo, float hi) => min < lo ? lo - min : max > hi ? hi - max : 0f;

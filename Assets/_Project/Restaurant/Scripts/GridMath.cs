@@ -29,11 +29,33 @@ namespace BunDauPeo.Restaurant
         // Lớn hơn = gần phía trước hơn = vẽ sau (đè lên): −y / RowDropY, hàng sau nhỏ hơn, cùng hàng cột phải lớn hơn.
         public static float DepthKey(float c, float r) => r + TiltY / RowDropY * c;
 
-        // Hộp bao của cả sàn size×size: rộng size·(W+RowShearX), cao size·(TiltY+RowDropY).
+        // Hộp bao của sàn chính size×size: rộng size·(W+RowShearX), cao size·(TiltY+RowDropY).
         public static Rect FloorBoundsFor(int size) =>
             new(-size * RowShearX, -size * (TiltY + RowDropY), size * (CellWidth + RowShearX), size * (TiltY + RowDropY));
 
         public static Rect FloorBounds => FloorBoundsFor(FurnitureLayout.Size);
+
+        // Hộp bao của cả quán (spec Thiết kế lại quán 5.6.1): hợp sàn chính N×N, phòng bếp (cột −3..−1, hàng 0..5) và sân chữ L sâu D (tạo thành hình vuông (N+D)²).
+        // Hợp các hình lồi nên hộp bao là hộp bao của mọi đỉnh.
+        public static Rect RestaurantBoundsFor(int n, int d)
+        {
+            var corners = new[]
+            {
+                CellToWorld(-FurnitureLayout.KitchenCols, 0f), CellToWorld(-FurnitureLayout.KitchenCols, FurnitureLayout.KitchenRows), CellToWorld(0f, FurnitureLayout.KitchenRows),
+                CellToWorld(0f, 0f), CellToWorld(n + d, 0f), CellToWorld(0f, n + d), CellToWorld(n + d, n + d),
+            };
+            var min = corners[0];
+            var max = corners[0];
+            foreach (var corner in corners)
+            {
+                min = Vector2.Min(min, corner);
+                max = Vector2.Max(max, corner);
+            }
+
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        public static Rect RestaurantBounds => RestaurantBoundsFor(FurnitureLayout.Size, FurnitureLayout.YardDepth);
 
         // Hộp bao của dấu chân fw×fh ô có góc trên-trái ở ô (c, r) (ảnh nội thất rộng/cao đúng bằng hộp này, thêm chiều cao món ở phía trên).
         public static Rect FootprintBounds(int c, int r, int fw, int fh)

@@ -79,5 +79,31 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2f + 0.26f, box.width, 1e-4f);
             Assert.AreEqual(2 * 0.153f + 0.585f, box.height, 1e-4f);
         }
+
+        // Hộp bao cả quán 8×8 D=2: bếp nhô trái 3 cột, sân thêm 2 ô dưới và phải (spec 5.6.1).
+        [Test]
+        public void RestaurantBoundsFor_UnionsKitchenFloorAndYard()
+        {
+            var b = GridMath.RestaurantBoundsFor(8, 2);
+            Assert.AreEqual(GridMath.CellToWorld(-3, 6).x, b.xMin, 1e-4f, "góc trái-dưới của phòng bếp");
+            Assert.AreEqual(GridMath.CellToWorld(10, 0).x, b.xMax, 1e-4f, "góc phải-trên của sân phải");
+            Assert.AreEqual(GridMath.CellToWorld(10, 10).y, b.yMin, 1e-4f, "góc phải-dưới của sân");
+            Assert.AreEqual(GridMath.CellToWorld(-3, 0).y, b.yMax, 1e-4f, "đỉnh là góc trên-trái của phòng bếp");
+            Assert.AreEqual(14.56f, b.width, 0.01f);
+            var big = GridMath.RestaurantBoundsFor(16, 6);
+            Assert.Greater(big.width, b.width);
+            Assert.Greater(big.height, b.height);
+        }
+
+        [Test]
+        public void CellRoundTrip_NegativeColumns()
+        {
+            foreach (var (c, r) in new[] { (-3f, 0f), (-2.5f, 4.5f), (-0.5f, 5.5f) })
+            {
+                var cell = GridMath.WorldToCell(GridMath.CellToWorld(c, r));
+                Assert.AreEqual(c, cell.x, 1e-4f);
+                Assert.AreEqual(r, cell.y, 1e-4f);
+            }
+        }
     }
 }

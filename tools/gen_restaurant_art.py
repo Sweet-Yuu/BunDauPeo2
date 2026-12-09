@@ -109,10 +109,11 @@ LOW_H = 0.47       # tường ngăn phòng bếp ≈ 45% tường ngoài
 WALL_T = 0.12      # dày tường (đơn vị ô); builder đọc cùng số này (RestaurantSceneBuilder.WallThickness)
 EDGE_E = 0.10      # dày mép sàn (builder: RestaurantSceneBuilder.FloorEdge phải bằng số này)
 GATE = (3, 5)      # cổng ở tường sau: c ∈ [3, 5)
-KITCHEN = (3, 6)   # phòng bếp: c ∈ [0, 3), r ∈ [0, 6)
-KDOOR = (2, 4)     # cửa bếp ở tường ngăn phải: r ∈ [2, 4)
+KITCHEN = (3, 6)   # phòng bếp NGOÀI sàn, nhô ra trái: c ∈ [−3, 0), r ∈ [0, 6) (cột âm)
+YARD_D = 2         # sân chữ L sâu D (= FurnitureLayout.YardDepth)
+KDOOR = (2, 4)     # cửa bếp ở tường trái sàn chính (c = 0): r ∈ [2, 4)
 SIDE_DOOR = (6, 8)  # cửa hông cảnh ở tường trái: r ∈ [6, 8)
-LOBBY = ((3, 0), (4, 0), (3, 1), (4, 1), (3, 2), (3, 3))   # = RestaurantConfig.DoorLobby mặc định (chỉ để tô lưới Build)
+LOBBY = ((3, 0), (4, 0), (3, 1), (4, 1), (0, 2), (0, 3))   # = RestaurantConfig.DoorLobby mặc định (chỉ để tô lưới Build)
 FLOOR_CREAM = (224, 227, 197)
 FLOOR_TILE_LINE = (205, 209, 176)
 KITCHEN_FLOOR = (205, 226, 222)
@@ -179,42 +180,48 @@ def floor_surface(n=FLOOR_N):
     return a.save("FloorSurface")
 
 
+def zone_of(c, r, n=FLOOR_N, d=YARD_D):
+    """Khớp FurnitureLayout.ZoneOf."""
+    if (c, r) in LOBBY:
+        return "entrance"
+    if -KITCHEN[0] <= c < 0 and 0 <= r < KITCHEN[1]:
+        return "kitchen"
+    if 0 <= c < n and 0 <= r < n:
+        return "main"
+    if n <= r < n + d and 0 <= c < n + d:
+        return "yard"
+    if n <= c < n + d and 0 <= r < n:
+        return "yard"
+    return None
+
+
 def kitchen_floor():
-    return region_floor("KitchenFloor", 0, 0, KITCHEN[0], KITCHEN[1], KITCHEN_FLOOR, KITCHEN_LINE, OUT_WALL)
+    return region_floor("KitchenFloor", -KITCHEN[0], 0, 0, KITCHEN[1], KITCHEN_FLOOR, KITCHEN_LINE, OUT_WALL)
 
 
-def backyard(n=FLOOR_N):
-    """Sân sau: dải cỏ r ∈ [6, n) (không tường)."""
-    return region_floor("Backyard", 0, KITCHEN[1], n, n, GRASS, GRASS_LINE)
+def yard(n=FLOOR_N, d=YARD_D):
+    """Sân chữ L ngoài sàn: dải dưới và dải phải, hai ảnh cỏ."""
+    return [region_floor("YardBottom", 0, n, n + d, n + d, GRASS, GRASS_LINE),
+            region_floor("YardRight", n, 0, n + d, n, GRASS, GRASS_LINE)]
 
 
-def floor_edge_front(n=FLOOR_N, e=EDGE_E):
-    d, c = P(0, n), P(n, n)
-    a = Art((d[0], c[1] - e, c[0], d[1]))
-    a.poly([d, c, (c[0], c[1] - e), (d[0], d[1] - e)], rgba((212, 200, 168)), rgba(OUT_WALL), 2.2)
-    return a.save("FloorEdgeFront")
+def restaurant_bounds(n=FLOOR_N, d=YARD_D):
+    pts = [P(-KITCHEN[0], 0), P(-KITCHEN[0], KITCHEN[1]), P(0, KITCHEN[1]), P(0, 0), P(n + d, 0), P(0, n + d), P(n + d, n + d)]
+    return bounds(pts)
 
 
-def floor_edge_right(n=FLOOR_N, e=EDGE_E):
-    b, c = P(n, 0), P(n, n)
-    a = Art((c[0], c[1] - e, b[0], b[1]))
-    a.poly([b, c, (c[0], c[1] - e), (b[0], b[1] - e)], rgba((196, 184, 154)), rgba(OUT_WALL), 2.2)
-    return a.save("FloorEdgeRight")
-
-
-def build_grid(n=FLOOR_N):
-    """Lưới ô của chế độ Xây dựng; ô phòng bếp tô xanh (chỉ nhận bếp), ô lối vào và trước cửa bếp tô đỏ nhạt."""
-    a = Art((-n * SHEAR_X, -n * (TILT + DROP), n * CELL_W, 0))
+def build_grid(n=FLOOR_N, d=YARD_D):
+    """Lưới ô của chế độ Xây dựng theo vùng: bếp cam nhạt, sân xanh lục nhạt, lối vào đỏ nhạt, sàn chính trắng. Hộp bao = GridMath.RestaurantBoundsFor."""
+    a = Art(restaurant_bounds(n, d))
     inset = 0.03
-    for c in range(n):
-        for r in range(n):
-            fill = (255, 255, 255, 70)
-            if c < KITCHEN[0] and r < KITCHEN[1]:
-                fill = (120, 200, 255, 110)
-            if (c, r) in LOBBY:
-                fill = (255, 110, 110, 120)
+    tint = {"main": (255, 255, 255, 70), "kitchen": (255, 190, 110, 120), "yard": (150, 230, 130, 90), "entrance": (255, 110, 110, 120)}
+    for c in range(-KITCHEN[0], n + d):
+        for r in range(0, n + d):
+            z = zone_of(c, r, n, d)
+            if z is None:
+                continue
             q = [P(c + inset, r + inset), P(c + 1 - inset, r + inset), P(c + 1 - inset, r + 1 - inset), P(c + inset, r + 1 - inset)]
-            a.poly(q, fill, (96, 64, 28, 150), 1.6)
+            a.poly(q, tint[z], (96, 64, 28, 150), 1.6)
     return a.save("BuildGrid")
 
 
@@ -252,23 +259,25 @@ def wall(name, p0, p1, back, hgt, t, base, gate_cap=True):
 
 
 def wall_back_pieces(n=FLOOR_N):
-    """Tường sau chia hai đoạn quanh cổng: c ∈ [0, 3) và [5, n)."""
+    """Tường sau kéo qua phòng bếp, chia hai đoạn quanh cổng: c ∈ [−3, 3) và [5, n)."""
     back = (SHEAR_X, DROP)    # phía sau = −RAxis
-    return [wall("WallBackLeft", P(0, 0), P(GATE[0], 0), back, WALL_H, WALL_T, PLANK),
+    return [wall("WallBackLeft", P(-KITCHEN[0], 0), P(GATE[0], 0), back, WALL_H, WALL_T, PLANK),
             wall("WallBackRight", P(GATE[1], 0), P(n, 0), back, WALL_H, WALL_T, PLANK)]
 
 
 def wall_left(n=FLOOR_N):
-    return wall("WallLeft", P(0, 0), P(0, n), (-CELL_W, TILT), WALL_H, WALL_T, shade(PLANK, 0.97))
+    """Tường trái sàn chính cao ở đoạn dưới phòng bếp: c = 0, r ∈ [6, n) (có cửa hông cảnh)."""
+    return wall("WallLeft", P(0, KITCHEN[1]), P(0, n), (-CELL_W, TILT), WALL_H, WALL_T, shade(PLANK, 0.97))
 
 
 def kitchen_wall_pieces():
-    """Tường ngăn thấp: bên phải (c = 3, hở cửa r ∈ [2, 4)) và phía dưới (r = 6)."""
+    """Tường phòng bếp: trái cao (c = −3), dưới thấp (r = 6), và tường trái sàn chính thấp c = 0, r ∈ [0, 6) hở cửa r ∈ [2, 4)."""
     kc, kr = KITCHEN
     base = (214, 205, 184)
-    return [wall("WallKitchenRightTop", P(kc, 0), P(kc, KDOOR[0]), (-CELL_W, TILT), LOW_H, 0.1, base),
-            wall("WallKitchenRightBottom", P(kc, KDOOR[1]), P(kc, kr), (-CELL_W, TILT), LOW_H, 0.1, base),
-            wall("WallKitchenBottom", P(0, kr), P(kc, kr), (SHEAR_X, DROP), LOW_H, 0.1, base)]
+    return [wall("WallKitchenLeft", P(-kc, 0), P(-kc, kr), (-CELL_W, TILT), WALL_H, WALL_T, shade(PLANK, 0.97)),
+            wall("WallKitchenRightTop", P(0, 0), P(0, KDOOR[0]), (-CELL_W, TILT), LOW_H, 0.1, base),
+            wall("WallKitchenRightBottom", P(0, KDOOR[1]), P(0, kr), (-CELL_W, TILT), LOW_H, 0.1, base),
+            wall("WallKitchenBottom", P(-kc, kr), P(0, kr), (SHEAR_X, DROP), LOW_H, 0.1, base)]
 
 
 def post(a, c, r, w, h0, h1, color):
@@ -295,7 +304,7 @@ def gate():
 
 def kitchen_door():
     """Khung cửa bếp: hai trụ thấp ở hai đầu khoảng hở r ∈ [2, 4) của tường ngăn phải."""
-    kc = KITCHEN[0]
+    kc = 0
     box = bounds([P(kc, KDOOR[0]), P(kc, KDOOR[1]), P(kc, KDOOR[0], LOW_H + 0.15), P(kc, KDOOR[1], LOW_H + 0.15)])
     a = Art((box[0] - 0.1, box[1], box[2] + 0.1, box[3]))
     for r in KDOOR:
@@ -601,7 +610,7 @@ def main():
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
         if f.endswith('.png') and '_PH_' in f and not f.startswith('Cat_'):   # Cat_* do tools/gen_cats.py sinh
             os.remove(os.path.join(OUT, f))
-    made = [floor_surface(), kitchen_floor(), backyard(), floor_edge_front(), floor_edge_right(), build_grid(), wall_left(), gate(), kitchen_door(), side_door()]
+    made = [floor_surface(), kitchen_floor(), build_grid(), wall_left(), gate(), kitchen_door(), side_door()] + yard()
     made += wall_back_pieces() + kitchen_wall_pieces()
     for rot in (0, 1):
         made += [furniture_table(rot), furniture_kitchen(rot), furniture_cashier(rot), furniture_plant(rot), furniture_shelf(rot)]
@@ -610,8 +619,8 @@ def main():
     for nm, col in (("Pink", PINK), ("Violet", VIOLET), ("Blue", BLUE)):
         made += [blossom_bush("Flower" + nm, col, 0.62, False), blossom_bush("Bush" + nm, col, 0.95, True)]
     made += [garden_bed(), sand_path("DoorPath", 1.6, 0.7),
-             fence("FenceFront", (-0.4, FLOOR_N + 0.5), (FLOOR_N + 0.4, FLOOR_N + 0.5), 12),
-             fence("FenceRight", (FLOOR_N + 0.5, -0.4), (FLOOR_N + 0.5, FLOOR_N + 0.5), 8)]
+             fence("FenceFront", (-0.4, FLOOR_N + YARD_D + 0.5), (FLOOR_N + YARD_D + 0.5, FLOOR_N + YARD_D + 0.5), 14),
+             fence("FenceRight", (FLOOR_N + YARD_D + 0.5, -0.4), (FLOOR_N + YARD_D + 0.5, FLOOR_N + YARD_D + 0.5), 10)]
     total = 0
     for f in made:
         s = os.path.getsize(os.path.join(OUT, f))

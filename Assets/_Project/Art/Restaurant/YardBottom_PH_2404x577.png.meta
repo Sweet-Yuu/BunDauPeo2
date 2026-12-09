@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 7d15b1e9a4c7d494f8d66bcb97c4d8df
+guid: a4053bf8c744ed7419d3fd141c3a846b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -947319183859586336
-    second: Path_PH_250x346_0
+      213: 4870903935557995825
+    second: YardBottom_PH_2404x577_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Path_PH_250x346_0
+      name: YardBottom_PH_2404x577_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 250
-        height: 346
+        width: 2404
+        height: 577
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0eae22da8327ad2f0800000000000000
-      internalID: -947319183859586336
+      spriteID: 13d8cfd725de89340800000000000000
+      internalID: 4870903935557995825
       vertices: []
       indices: 
       edges: []

@@ -127,7 +127,7 @@ namespace BunDauPeo.Tests
                 // Hàng nút dưới màn và lưới ô: PlaceController bật khi xây dựng, tắt khi thoát.
                 var placeSo = new SerializedObject(place);
                 Assert.AreSame(Named(scene, "BuildRow_PH_660x110").gameObject, placeSo.FindProperty("_buildRow").objectReferenceValue);
-                var gridLayer = All<Transform>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
+                var gridLayer = All<Transform>(scene).Single(t => t.name.StartsWith("BuildGrid_PH_"));
                 Assert.AreSame(gridLayer.gameObject, placeSo.FindProperty("_grid").objectReferenceValue);
                 Assert.IsFalse(Named(scene, "BuildRow_PH_660x110").gameObject.activeSelf, "the build row starts hidden");
                 Assert.IsFalse(gridLayer.gameObject.activeSelf, "the grid starts hidden");

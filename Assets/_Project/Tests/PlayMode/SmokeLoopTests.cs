@@ -914,7 +914,7 @@ namespace BunDauPeo.PlayModeTests
 
         // GameObject.Find bỏ qua object đang tắt, mà ở đây cần đọc cả trạng thái tắt.
         private static GameObject FindAny(string name) =>
-            Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single(t => t.name == name).gameObject;
+            Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single(t => name.EndsWith("*") ? t.name.StartsWith(name.TrimEnd('*')) : t.name == name).gameObject; // "Tên*" = theo tiền tố (tên ảnh có kích thước)
 
         private void AssertOnlyPanelOpen(string open)
         {
@@ -1229,7 +1229,7 @@ namespace BunDauPeo.PlayModeTests
                 Assert.IsTrue(FindAny(name).activeInHierarchy, Where(name + " phải hiện ở Lobby"));
             Assert.IsNotNull(FindAny("AfkButton"), Where("nút Thu AFK (hiện khi có Coin chờ) phải còn trong Lobby"));
             Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("hàng nút Xây dựng ẩn ở Lobby"));
-            Assert.IsFalse(FindAny("BuildGrid_PH_10x10").activeSelf, Where("lưới ẩn ở Lobby"));
+            Assert.IsFalse(FindAny("BuildGrid_PH_*").activeSelf, Where("lưới ẩn ở Lobby"));
 
             _step = "K1b Menu: nút mở/đóng, bấm ngoài chỉ đóng";
             Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("danh sách Menu đóng lúc đầu"));
@@ -1254,7 +1254,7 @@ namespace BunDauPeo.PlayModeTests
             yield return OpenMenuItem("BuildButton");
             yield return null;
             Assert.IsTrue(FindAny("BuildRow_PH_660x110").activeSelf, Where("hàng nút dưới phải hiện"));
-            Assert.IsTrue(FindAny("BuildGrid_PH_10x10").activeSelf, Where("lưới ô phải hiện"));
+            Assert.IsTrue(FindAny("BuildGrid_PH_*").activeSelf, Where("lưới ô phải hiện"));
             Assert.AreEqual(0f, FindAny("LobbyHud").GetComponent<CanvasGroup>().alpha, Where("HUD Lobby phải ẩn"));
             Assert.AreEqual(0f, FindAny("NavBar_PH_1920x120").GetComponent<CanvasGroup>().alpha, Where("thanh dưới phải ẩn"));
             foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "PlaceDoneButton" })
@@ -1264,7 +1264,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("PlaceDoneButton");
             yield return null;
             Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("thoát: hàng dưới ẩn"));
-            Assert.IsFalse(FindAny("BuildGrid_PH_10x10").activeSelf, Where("thoát: lưới ẩn"));
+            Assert.IsFalse(FindAny("BuildGrid_PH_*").activeSelf, Where("thoát: lưới ẩn"));
             Assert.AreEqual(1f, FindAny("LobbyHud").GetComponent<CanvasGroup>().alpha, Where("thoát: HUD về"));
             Assert.AreEqual(1f, FindAny("NavBar_PH_1920x120").GetComponent<CanvasGroup>().alpha, Where("thoát: thanh dưới về"));
 

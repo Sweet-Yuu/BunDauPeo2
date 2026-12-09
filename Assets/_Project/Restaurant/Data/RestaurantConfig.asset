@@ -45,7 +45,7 @@ MonoBehaviour:
   _floorFitWidth: 6.5
   _panLimit: 3
   _kitchenDefault:
-    Col: 0
+    Col: -3
     Row: 1
     Rotation: 1
   _cashierDefault:
@@ -82,8 +82,8 @@ MonoBehaviour:
   - {x: 4, y: 0}
   - {x: 3, y: 1}
   - {x: 4, y: 1}
-  - {x: 3, y: 2}
-  - {x: 3, y: 3}
+  - {x: 0, y: 2}
+  - {x: 0, y: 3}
   _incidentSpawnMin: 60
   _incidentSpawnMax: 120
   _incidentFastSeconds: 8

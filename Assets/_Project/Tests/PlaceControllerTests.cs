@@ -159,10 +159,10 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(_mode.BeginDrag(FurnitureUiRig.CenterOf(plant)));
 
             _mode.Drag(FurnitureUiRig.CenterOfCell(40, 40));
-            Assert.AreEqual(new Vector2Int(FurnitureLayout.Size - 1, FurnitureLayout.Size - 1), _mode.DraftCell);
+            Assert.AreEqual(new Vector2Int(FurnitureLayout.Size + FurnitureLayout.YardDepth - 1, FurnitureLayout.Size + FurnitureLayout.YardDepth - 1), _mode.DraftCell);
 
             _mode.Drag(FurnitureUiRig.CenterOfCell(-40, -40));
-            Assert.AreEqual(Vector2Int.zero, _mode.DraftCell);
+            Assert.AreEqual(new Vector2Int(-FurnitureLayout.KitchenCols, 0), _mode.DraftCell);
         }
 
         [Test]
@@ -349,7 +349,7 @@ namespace BunDauPeo.Tests
         {
             Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Buy("shelf", place: true).Status);
             var shelf = _rig.Find("shelf");
-            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Move(IndexOf(shelf), 0, FurnitureLayout.Size - 1).Status);
+            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Move(IndexOf(shelf), 0, FurnitureLayout.Size + FurnitureLayout.YardDepth - 1).Status);
             _mode.EnterSelectingNewest("shelf");
 
             _mode.Rotate();
@@ -476,7 +476,7 @@ namespace BunDauPeo.Tests
             _mode.BeginDrag(FurnitureUiRig.CenterOf(plant));
             _mode.EndDrag(FurnitureUiRig.CenterOfCell(-3, 20));
 
-            Assert.AreEqual(new Vector2Int(0, FurnitureLayout.Size - 1), _mode.DraftCell, "clamped to the nearest floor corner cell");
+            Assert.AreEqual(new Vector2Int(-FurnitureLayout.KitchenCols, FurnitureLayout.Size + FurnitureLayout.YardDepth - 1), _mode.DraftCell, "clamped to the nearest floor corner cell");
         }
 
         [Test]

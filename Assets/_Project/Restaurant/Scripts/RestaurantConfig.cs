@@ -45,7 +45,7 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _minCameraSize = 3.3f;
         [SerializeField] private float _floorFitWidth = 6.5f;
         [SerializeField] private float _panLimit = 3f;
-        [SerializeField] private FurnitureSlot _kitchenDefault = new(0, 1, 1);
+        [SerializeField] private FurnitureSlot _kitchenDefault = new(-3, 1, 1);
         [SerializeField] private FurnitureSlot _cashierDefault = new(5, 0, 0);
         // Bàn n (n = 1…8) lấy ô thứ n; số bàn tối đa của quán = độ dài danh sách.
         [SerializeField] private FurnitureSlot[] _tableDefaults =
@@ -53,7 +53,7 @@ namespace BunDauPeo.Restaurant
             new(4, 3), new(6, 3), new(4, 5), new(6, 5), new(3, 6), new(6, 6), new(3, 7), new(6, 7),
         };
         // Lối vào (dưới cổng tường sau) và ô trước cửa bếp: không món nào đặt được lên các ô này (spec Thiết kế lại quán 5.6).
-        [SerializeField] private Vector2Int[] _doorLobby = { new(3, 0), new(4, 0), new(3, 1), new(4, 1), new(3, 2), new(3, 3) };
+        [SerializeField] private Vector2Int[] _doorLobby = { new(3, 0), new(4, 0), new(3, 1), new(4, 1), new(0, 2), new(0, 3) };
 
         [Header("Sự cố")]
         [SerializeField] private float _incidentSpawnMin = 60f;

@@ -37,9 +37,9 @@ namespace BunDauPeo.UI
         private const float UsableCentreLiftPerSize = 0.095f;
 
         // Tâm mặc định: giữa nội dung (sàn + tường + hàng chờ), dời xuống nửa phần lệch của vùng dùng được; ngang là giữa hộp bao sàn (hình nghiêng nên lệch gốc).
-        public static Vector2 HomeFor(int floorSize)
+        public static Vector2 HomeFor(int floorSize, int yardDepth = FurnitureLayout.YardDepth)
         {
-            var floor = GridMath.FloorBoundsFor(floorSize);
+            var floor = GridMath.RestaurantBoundsFor(floorSize, yardDepth);
             var middle = (floor.yMin - ContentBelowFloor + floor.yMax + ContentAboveFloor) * 0.5f;
             return new Vector2(floor.center.x, middle - UsableCentreLiftPerSize * FitHeight(floor));
         }
@@ -53,10 +53,10 @@ namespace BunDauPeo.UI
 
         // Cỡ camera mặc định theo tỉ lệ màn: đủ rộng để thấy cả bề ngang sàn (FloorFitWidth = nửa bề ngang cần thấy của sàn mặc định, tỉ lệ theo hộp bao khi sàn khác cỡ)
         // và đủ cao để thấy tường, sàn và hàng chờ trên thanh nav; không nhỏ hơn MinCameraSize.
-        public static float DefaultSize(float aspect, RestaurantConfig config, int floorSize = FurnitureLayout.Size)
+        public static float DefaultSize(float aspect, RestaurantConfig config, int floorSize = FurnitureLayout.Size, int yardDepth = FurnitureLayout.YardDepth)
         {
-            var floor = GridMath.FloorBoundsFor(floorSize);
-            var fitWidth = config.FloorFitWidth * floor.width / GridMath.FloorBounds.width / Mathf.Max(aspect, 0.01f);
+            var floor = GridMath.RestaurantBoundsFor(floorSize, yardDepth);
+            var fitWidth = config.FloorFitWidth * floor.width / GridMath.RestaurantBounds.width / Mathf.Max(aspect, 0.01f);
             return Mathf.Max(config.MinCameraSize, fitWidth, FitHeight(floor));
         }
 

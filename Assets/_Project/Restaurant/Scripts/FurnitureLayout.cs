@@ -27,20 +27,52 @@ namespace BunDauPeo.Restaurant
         public PlacedFurniture At(int col, int row, int rotation) => new(Def, Index, col, row, rotation);
     }
 
-    // Luật lưới 10×10 (spec Nội thất 3; 8→10 theo spec Xây dựng, mở về phía người xem nên ô cũ giữ nguyên): thuần, không giữ trạng thái, không ghi save.
+    // Các vùng của một hệ toạ độ ô chung (spec Thiết kế lại quán 5.6.1): gốc (0,0) là góc trên-trái sàn chính, phòng bếp dùng cột âm.
+    public enum Zone { None, Main, Kitchen, YardBottom, YardRight, Entrance }
+
+    // Luật lưới (spec Nội thất 3 + Thiết kế lại quán 5.6.1): thuần, không giữ trạng thái, không ghi save.
+    // Sàn chính Size×Size (10 hiện hành; N tăng theo cấp là việc Task 6), phòng bếp 3×6 nhô ra trái (cột âm), sân chữ L sâu YardDepth ngoài sàn.
+    // N và D chỉ tăng nên hợp Main ∪ Yard chỉ lớn lên: đồ đã đặt không thành sai vùng khi lên cấp.
     public static class FurnitureLayout
     {
         public const int Size = 10;
-        // Phòng bếp riêng nằm trong sàn, góc trên-trái, cố định (spec Thiết kế lại quán 5.6.1, user chốt Q-X).
+        public const int YardDepth = 2;
+        // Phòng bếp riêng ngoài sàn, c ∈ [−KitchenCols, 0), r ∈ [0, KitchenRows), cố định (user chốt Q-X).
         public const int KitchenCols = 3;
         public const int KitchenRows = 6;
-        // Cửa thông phòng bếp: tường ngăn bên phải (c = KitchenCols), hàng r ∈ [KitchenDoorRow, KitchenDoorRow + 2).
+        // Cửa thông phòng bếp ở tường trái sàn chính (c = 0), hàng r ∈ [KitchenDoorRow, KitchenDoorRow + 2).
         public const int KitchenDoorRow = 2;
 
-        public static bool InKitchen(int col, int row) => col >= 0 && row >= 0 && col < KitchenCols && row < KitchenRows;
+        // Sàn chính: 8 + ⌊Lv/5⌋ (Lv5 9×9, Lv10 10×10), tối đa 16; sân sâu 2 + ⌊Lv/10⌋ (tối đa 6 ở Lv40) (user chốt Q-Y).
+        public static int MainSizeForLevel(int level) => Math.Min(16, 8 + Math.Max(0, level) / 5);
+        public static int YardDepthForLevel(int level) => 2 + Math.Min(40, Math.Max(0, level)) / 10;
 
-        // Phòng bếp chỉ nhận bếp (và nội thất nấu về sau, user chốt Q-W); bếp chỉ nằm trong phòng bếp.
-        public static bool AllowedInKitchen(FurnitureDefinition def) => def.Kind == FurnitureKind.Kitchen;
+        public static bool InKitchen(int col, int row) => col >= -KitchenCols && col < 0 && row >= 0 && row < KitchenRows;
+
+        // Lối vào cấm đặt: hai ô sau cổng + hai ô kế + hai ô trước cửa bếp (khớp RestaurantConfig.DoorLobby mặc định; CanPlace dùng cấu hình).
+        public static bool InEntrance(int col, int row) =>
+            (col >= 3 && col < 5 && row >= 0 && row < 2) || (col == 0 && row >= KitchenDoorRow && row < KitchenDoorRow + 2);
+
+        public static Zone ZoneOf(int col, int row, int n, int d)
+        {
+            if (InEntrance(col, row)) return Zone.Entrance;
+            if (InKitchen(col, row)) return Zone.Kitchen;
+            if (col >= 0 && row >= 0 && col < n && row < n) return Zone.Main;
+            if (row >= n && row < n + d && col >= 0 && col < n + d) return Zone.YardBottom;
+            if (col >= n && col < n + d && row >= 0 && row < n) return Zone.YardRight;
+            return Zone.None;
+        }
+
+        public static Zone ZoneOf(int col, int row) => ZoneOf(col, row, Size, YardDepth);
+
+        // Món chỉ nhận ô thuộc vùng cho phép; bếp chỉ trong phòng bếp, phòng bếp chỉ nhận bếp (và nội thất nấu về sau, user chốt Q-W).
+        // shortcut: theo loại món thay vì dữ liệu từng món, chuyển sang trường dữ liệu khi có nội thất chất lượng cần vùng riêng.
+        public static bool AllowedIn(FurnitureDefinition def, Zone zone) => def.Kind switch
+        {
+            FurnitureKind.Kitchen => zone == Zone.Kitchen,
+            FurnitureKind.Cashier => zone == Zone.Main,
+            _ => zone == Zone.Main || zone == Zone.YardBottom || zone == Zone.YardRight,
+        };
 
         public static Vector2Int Footprint(FurnitureDefinition def, int rotation) =>
             (rotation & 1) == 0 ? new Vector2Int(def.Width, def.Height) : new Vector2Int(def.Height, def.Width);
@@ -61,11 +93,11 @@ namespace BunDauPeo.Restaurant
             int col, int row, int rotation, int ignore = -1)
         {
             var size = Footprint(def, rotation);
-            if (col < 0 || row < 0 || col > Size - size.x || row > Size - size.y) return false;
+            for (var c = col; c < col + size.x; c++)
+                for (var r = row; r < row + size.y; r++)
+                    if (!AllowedIn(def, ZoneOf(c, r))) return false;
             foreach (var cell in config.DoorLobby)
                 if (cell.x >= col && cell.x < col + size.x && cell.y >= row && cell.y < row + size.y) return false;
-            var inRoom = Math.Max(0, Math.Min(col + size.x, KitchenCols) - col) * Math.Max(0, Math.Min(row + size.y, KitchenRows) - row);
-            if (AllowedInKitchen(def) ? inRoom != size.x * size.y : inRoom > 0) return false;
 
             for (var i = 0; i < layout.Count; i++)
             {
@@ -97,9 +129,9 @@ namespace BunDauPeo.Restaurant
             var found = false;
             var best = float.MaxValue;
             const float centre = Size * 0.5f;
-            for (var row = 0; row < Size; row++)
+            for (var row = 0; row < Size + YardDepth; row++)
             {
-                for (var col = 0; col < Size; col++)
+                for (var col = -KitchenCols; col < Size + YardDepth; col++)
                 {
                     if (!CanPlace(layout, config, def, col, row, rotation)) continue;
                     var dx = col + size.x * 0.5f - centre;
@@ -119,9 +151,9 @@ namespace BunDauPeo.Restaurant
         public static bool TryFirstFree(IReadOnlyList<PlacedFurniture> layout, RestaurantConfig config, FurnitureDefinition def,
             int rotation, out Vector2Int cell)
         {
-            for (var row = 0; row < Size; row++)
+            for (var row = 0; row < Size + YardDepth; row++)
             {
-                for (var col = 0; col < Size; col++)
+                for (var col = -KitchenCols; col < Size + YardDepth; col++)
                 {
                     if (!CanPlace(layout, config, def, col, row, rotation)) continue;
                     cell = new Vector2Int(col, row);

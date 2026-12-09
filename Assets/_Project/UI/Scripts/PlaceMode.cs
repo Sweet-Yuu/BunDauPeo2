@@ -233,10 +233,11 @@ namespace BunDauPeo.UI
             DraftValid = true;
         }
 
-        private static bool InsideFloor(Vector2Int cell) => cell.x >= 0 && cell.y >= 0 && cell.x < FurnitureLayout.Size && cell.y < FurnitureLayout.Size;
+        // Chạm ngoài mọi vùng (cột âm dưới phòng bếp, góc ngoài sân, ngoài quán) thì bỏ qua.
+        private static bool InsideFloor(Vector2Int cell) => FurnitureLayout.ZoneOf(cell.x, cell.y) != Zone.None;
 
         private static Vector2Int ClampAnchor(Vector2Int anchor, Vector2Int size) =>
-            new(Mathf.Clamp(anchor.x, 0, FurnitureLayout.Size - size.x), Mathf.Clamp(anchor.y, 0, FurnitureLayout.Size - size.y));
+            new(Mathf.Clamp(anchor.x, -FurnitureLayout.KitchenCols, FurnitureLayout.Size + FurnitureLayout.YardDepth - size.x), Mathf.Clamp(anchor.y, 0, FurnitureLayout.Size + FurnitureLayout.YardDepth - size.y));
 
         private static Vector2Int CellAt(Vector2 world)
         {

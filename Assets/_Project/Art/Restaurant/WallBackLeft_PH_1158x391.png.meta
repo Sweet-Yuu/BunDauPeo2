@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 0c7a482817fd4644fb35666987eb7970
+guid: 3f3f99722cedaab42b8d91f2c9087e84
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 754256041148523263
-    second: WallLeft_PH_522x1328_0
+      213: 7698682308665586469
+    second: WallBackLeft_PH_1158x391_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WallLeft_PH_522x1328_0
+      name: WallBackLeft_PH_1158x391_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 522
-        height: 1328
+        width: 1158
+        height: 391
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ff2a95a8fd7a77a00800000000000000
-      internalID: 754256041148523263
+      spriteID: 523b89635c637da60800000000000000
+      internalID: 7698682308665586469
       vertices: []
       indices: 
       edges: []
