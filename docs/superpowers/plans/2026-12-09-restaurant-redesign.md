@@ -8,7 +8,8 @@
 - Xin 👑 CEO khoá Unity (`use_worktree: false`, đường dẫn tuyệt đối). Không commit; báo 📋 và 🧭 khi xong.
 - Lesson: `Grep "#ui" docs/lessons/lesson.md -A 4`, `#scene-prefab`, `#save` (nếu có), `#physics` khi đụng sàn. Luật code: [code-style.md](../../guides/code-style.md). Tên file thật tra bằng `Grep`, tên trong kế hoạch là tên theo spec.
 - Dựng lại scene bằng `RestaurantSceneBuilder` trước khi chạy test; mọi task đụng `Restaurant.unity` làm **tuần tự**.
-- **Chạy sau** các việc đang mở: spec UI nháp 2026-12-05 (nhóm A–D). **Nhóm E (ẩn chất lượng) của spec đó KHÔNG làm** nếu user duyệt spec này (Q-B); nếu đã làm rồi thì Phiên 3 bật lại.
+- **Chạy sau** các việc đang mở: spec UI nháp 2026-12-05 (nhóm A–D). **Nhóm E (ẩn chất lượng) của spec đó KHÔNG làm** (user chốt Q-B 2026-12-09).
+- **Số liệu cân bằng** (độ bẩn, thân thiết, tần suất, sự cố, điểm/giá nội thất, giá món): lấy số trong spec làm khởi điểm trong config; sau khi 🔨 mô phỏng, báo **một bảng số** cho user duyệt (user chốt 2026-12-09), không tự chốt.
 - Model: Phiên 1, 2 đụng tiền/save/AFK → Opus 5.5 high; Phiên 3–5 Sonnet 5.5 high ([agent-routing.md](../../studio/agent-routing.md)). Task độc lập chạy subagent song song được (đánh dấu ⫴).
 - TDD: mỗi task bắt đầu bằng test đỏ. Số cân bằng đọc từ `RestaurantConfig`/ScriptableObject, **không viết cứng trong code**.
 
@@ -17,10 +18,11 @@
 |---|---|---|---|
 | 1 | 1–2 | Nền móng chất lượng + bỏ "!" + AFK mới | EditMode xanh, mô phỏng đạt, chưa đụng scene |
 | 2 | 3–4 | Nâng cấp mới, mở khoá theo cấp, độ bẩn, nội thất ≈14 món, sàn mở rộng (logic + dữ liệu) | EditMode xanh |
+| 2b | 4b–4d | **Đổi sàn sang hình bình hành** (GridMath, sàn/tường, lưới Build, nội thất, camera, khu ngoài trời) | EditMode xanh, ảnh 4 tỉ lệ khớp mockup 3, 9 |
 | 3 | 5–6 | UI: màn Chất lượng + nút Mua, Cửa hàng lọc, popup AFK, bỏ nút Thu AFK, sàn mở rộng (view), dựng scene | ảnh 4 tỉ lệ khớp mockup, test scene xanh |
 | 4 | 7–8 | Khung iconic + thân thiết + khách sự kiện (logic + view) + mini game Lật hình | EditMode + PlayMode đường chính xanh; user thử trên máy |
 | 5 | 9–10 | Nối cặp + Wordle + 3 khách + hồ sơ khách + dọn dẹp + báo cáo | tất cả test xanh, đo performance |
-Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước khi dựng mini game).
+Phiên 2b **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở rộng dựng trên sàn mới). Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước khi dựng mini game).
 
 ## Phiên 1. Nền móng
 ### Task 1. Mô hình chất lượng 9 mục (logic thuần, không scene)
@@ -51,15 +53,31 @@ Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước
 - [ ] `FurnitureLayout.Size` const → hàm theo cấp; `PlayerLevelService` phát sự kiện đổi cấp để mở sàn; kiểm bộ test cũ `FurnitureServiceTests`.
 - [ ] Dừng: EditMode xanh; chưa đụng scene (Task 6 dựng).
 
+## Phiên 2b. Đổi sàn sang hình bình hành (user chốt 2026-12-09)
+> Chỉ bắt đầu khi user duyệt ảnh mô phỏng bản 2 (Q-R) và chốt Q-N, Q-O, Q-P (hoặc chấp nhận đề xuất `Shear` 0,25, tường kiểu garden, ngoài trời garden). Spec mục 5.5. Cần khoá Unity; chạm `Restaurant.unity` qua `RestaurantSceneBuilder`, tuần tự. Lesson: `#scene-prefab`, `#physics`, `#ui`.
+### Task 4b. `GridMath` bình hành (logic)
+- [ ] Viết lại `GridMathTests` đỏ trước: `CellToWorld(c,r) = (c·W − r·Shear, −r·H)`; `WorldToCell` là nghịch đảo (round-trip nhiều ô, ô lẻ); `DepthKey` tăng theo `r` rồi `c`; `FloorBounds` đúng `Size·(W+Shear) × Size·H` với Size 8..16; `Shear` đọc từ một hằng/config duy nhất.
+- [ ] Sửa `GridMath` (thêm `Shear`), `RestaurantSpots` (spot, đường đi), `FurnitureLayout` phần dùng toạ độ thế giới nếu có; bộ test `RestaurantSpotsWanderTests`, `FurnitureUiRig`.
+- [ ] Chạy `RestaurantSimulation`: kết quả không đổi (logic không phụ thuộc hình học).
+### Task 4c. Vẽ sàn, tường, lưới Build, nội thất
+- [ ] Test đỏ `RestaurantWorldSceneTests` (17 chỗ dùng `GridMath`): `FloorSurface_PH` là bình hành phủ đúng `Size×Size`; hai mép trước; tường sau dọc cạnh trên, tường trái dọc cạnh trái; cửa trên tường trái; không còn Tilemap isometric.
+- [ ] `RestaurantSceneBuilder.BuildFloor/BuildWalls`: dùng `IsoShapes.Face` với trục `(W,0)` và `(−Shear,−H)`; bỏ `Grid` Isometric + Tilemap `BuildGrid_PH_10x10`; lưới Build = các ô `IsoShapes.Face` (đặt tên `BuildCell_PH`, tối đa 16×16) hiện/ẩn theo Build; đo performance, nếu >ngưỡng thì gom một mesh.
+- [ ] `FurnitureWorldView`: hộp tạm = mặt trên + mặt trước chữ nhật + mặt bên trái; sắp thứ tự theo `DepthKey`; xoay 90° đổi dấu chân (mỗi món chừa chỗ gắn hai hình 3/4 ngang/dọc, bản tạm vẫn là hộp). `PlaceController` chọn ô bằng `WorldToCell` mới; test con trỏ giả kéo, xoay, nhấc cất.
+- [ ] Cất hình/prefab cũ của sàn thoi vào `_Old/` bằng Unity (luật designer 2026-11-21).
+### Task 4d. Camera, khu ngoài trời, ảnh
+- [ ] Test `RestaurantCameraSizeTests` 4 tỉ lệ: `_floorFitWidth`/cỡ camera theo `FloorBounds` mới (rộng ≈2,5× cao); sàn 8×8, 12×12, 16×16 đều vừa khung; zoom/kéo giữ.
+- [ ] Khu ngoài trời `_PH` (nền, cây, hàng rào, luống vườn; không bo góc; tên `<Tên>_PH_<w>x<h>`); HUD và cột nút giữ vị trí (không đè Alerts, Menu).
+- [ ] Dựng lại scene; chụp 4 tỉ lệ Lobby và Build so mockup 3 và 9; user xem trước khi sang Phiên 3.
+
 ## Phiên 3. Giao diện chất lượng
-> Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 của file mockup.
+> Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 (bản 2) và Phiên 2b đã xong.
 ### Task 5. Màn Chất lượng, Cửa hàng lọc, popup AFK
 - [ ] Test đỏ: bấm thẻ sao mở màn 9 hàng (đúng tên, điểm, thanh); hàng Thời tiết xấu mờ khi nắng; nút Mua mở Build + Cửa hàng đã lọc theo mục (chip "Mục: …", bỏ chip thì thấy hết); món chưa đủ cấp mờ + "Cần Lv X"; hàng Phục vụ nhanh có nút → Nâng cấp; hàng Chuyên cần không có nút.
 - [ ] Test đỏ: mở game sau vắng ≥5 phút hiện popup báo cáo đúng số, đã cộng ví, bấm OK đóng; nút "Thu AFK" không còn; vắng <5 phút không hiện.
 - [ ] `RestaurantSceneBuilder`/`RestaurantHud`/`UiText.Restaurant`: dựng màn Chất lượng (hình tạm không bo góc, `_PH`), chip lọc ở `ShopPanel`, popup báo cáo AFK, bỏ `AfkCollect`; khoá chữ mới vi/en.
 - [ ] Dựng lại scene; chụp 4 tỉ lệ so mockup 1, 2, 8.
-### Task 6. Sàn mở rộng (view) + vệt bẩn + robot cảnh
-- [ ] Test `RestaurantWorldSceneTests`: sàn dựng theo kích thước cấp; ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.
+### Task 6. Sàn mở rộng (view) + vệt bẩn + robot cảnh (dựng trên sàn bình hành của Phiên 2b)
+- [ ] Test `RestaurantWorldSceneTests`: sàn bình hành dựng theo kích thước cấp (thêm hàng phía trước, cột bên phải); ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.
 - [ ] `RestaurantSceneBuilder.BuildFloor`: sàn co giãn/ghép theo kích thước (ghi cách chọn trong báo cáo), `FloorExpand_PH` mờ; vệt bẩn `Dirt_PH_64x32` ×3 hiện theo D (>40/60/80); robot hút bụi đi lại (object `_PH`, không tương tác).
 - [ ] Đo performance theo [performance.md](../../studio/performance.md) (sàn 16×16 giả lập).
 - [ ] Dừng playtest user trên APK trước khi sang Phiên 4.
@@ -73,7 +91,7 @@ Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước
 - [ ] `CustomerDefinition` thêm loại Iconic (`IconicCustomerDefinition`: tên, mini game id, 4 đoạn cốt truyện vi/en, thưởng, quà mức); `EventDefinition`; `IconicDirector`, `EventDirector`, `AffinityService`; `PlayerSave.Affinity`; D-005.
 - [ ] View: huy hiệu `IconicBadge_PH_48x48`, vòng đếm, bong bóng "Giúp", dòng Alerts "Khách quen đang đợi", popup sự kiện; Menu quán thêm "Khách quen" (hồ sơ).
 ### Task 8. Mini game khung + Lật hình
-- [ ] Test đỏ `MemoryGameTests` (logic thuần): 6 cặp 4×3; ghép đúng giữ, sai úp lại; thắng khi đủ cặp trong lượt; thua khi hết lượt/hết giờ; lượt/giờ cộng theo mức thân thiết; xáo theo seed.
+- [ ] Test đỏ `MemoryGameTests` (logic thuần, thẻ là id hình món, không chữ): 6 cặp 4×3; ghép đúng giữ, sai úp lại; thắng khi đủ cặp trong lượt; thua khi hết lượt/hết giờ; lượt/giờ cộng theo mức thân thiết; xáo theo seed.
 - [ ] `IMiniGame` (trạng thái `Running/Win/Lose`, `Tick`, `Tap`), `MiniGameSession` (thời gian, thoát = thua, ra nền = tạm dừng), `MiniGameResult` → thưởng/thân thiết; popup giới thiệu/kết quả (mockup 4); màn Lật hình (`Card_PH_96x96`).
 - [ ] Dựng scene, PlayMode đường chính: khách iconic Cô Mai → giúp → thắng → quà + thân thiết; thua → khách đi.
 - [ ] Dừng: user thử trên máy.
@@ -82,8 +100,8 @@ Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước
 ### Task 9. Nối cặp + Wordle
 - [ ] ⫴ Test đỏ `ConnectGameTests`: nối hợp lệ ≤3 đoạn gấp khúc (đường qua ô trống ngoài rìa); thắng khi xoá hết; không còn nước đi thì xáo (tối đa 2 lần) rồi thua; giờ cộng theo mức.
 - [ ] ⫴ Test đỏ `WordleTests`: chấm màu đúng (xanh/vàng/xám, chữ lặp xử lý đúng); 6 lượt; chỉ chấp nhận từ trong bộ từ hợp lệ; thắng/thua; đáp án không lặp lượt gần nhất; từ điển lấy từ ScriptableObject/TextAsset.
-- [ ] Bộ từ: 30 đáp án (spec mục 9) + bộ từ hợp lệ; **nêu nguồn + giấy phép cho user duyệt trước khi thêm file** (Q-I).
-- [ ] Màn hình hai trò (mockup 5); độ khó theo thân thiết.
+- [ ] Bộ từ: 30 đáp án (spec mục 9) + bộ từ hợp lệ; **nêu nguồn + giấy phép cho user duyệt trước khi thêm file** (Q-I, user đã duyệt 30 đáp án; còn duyệt nguồn + giấy phép bộ từ hợp lệ).
+- [ ] Màn hình hai trò (mockup 5); Nối cặp và Lật hình dùng `Image` hình món `_PH` (không `Text`, user chốt 2026-12-09); độ khó theo thân thiết.
 ### Task 10. 3 khách iconic, hồ sơ khách, dọn dẹp, tài liệu
 - [ ] Dữ liệu 3 khách (Cô Mai, Chú Tư, Thầy Khoa) theo Phụ lục A sau khi user duyệt (Q-L), 3 đoạn cốt truyện mỗi khách (đoạn 4 nếu kịp); 3 sự kiện mẫu với lời thoại.
 - [ ] Màn Hồ sơ khách (mockup 6): lưới 3 khách, mức, thanh, đoạn cốt truyện khoá/mở.

@@ -18,21 +18,32 @@ h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#
 .tile{background:#f4d8a0;border:1px solid #b08a40;color:#432}
 </style></head><body>
 <h1>Ảnh mô phỏng: thiết kế lại quán — NHÁP, chưa duyệt</h1>
-<p class="n">Khung 1920×1080 thu nhỏ 0,42. Hình vuông/tròn tạm, chữ là nhãn tạm, <b>không bo góc</b> (trừ khách/nút tròn là hình tròn có sẵn). Số liệu trong hình là ví dụ minh hoạ, chưa phải số chốt. Spec: <code>2026-12-09-restaurant-redesign-design.md</code>.</p>
+<p class="n">Khung 1920×1080 thu nhỏ 0,42. Hình vuông/tròn tạm, chữ là nhãn tạm, <b>không bo góc</b> (trừ khách/nút tròn là hình tròn có sẵn). Quán vẽ theo ba ảnh tham khảo <code>restaurant-layout-*-en.webp</code>: sàn <b>hình bình hành đáy ngang</b> (cạnh trái xiên xuống-trái, xiên dx/dy ≈ 0,5), tường sau + tường trái, ngoài trời có cây, hàng rào, vườn; cột nút phải, thẻ tài nguyên trên-trái. Số liệu trong hình là ví dụ minh hoạ, chưa phải số chốt. Spec: <code>2026-12-09-restaurant-redesign-design.md</code>.</p>
 <div id="root"></div>
 <script>
 const S=0.42, root=document.getElementById('root');
 function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;font-size:${(st&&st.fs||26)*S}px;`+(st&&st.css||'');d.textContent=txt||'';p.appendChild(d);return d}
 function sec(title,note){const h=document.createElement('h2');h.textContent=title;root.appendChild(h);if(note){const p=document.createElement('p');p.className='n';p.textContent=note;root.appendChild(p)}const w=document.createElement('div');w.className='wrap';root.appendChild(w);return w}
 function frame(w,cap,bg){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${1080*S}px;`+(bg?`background:${bg}`:'');c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c);return f}
-function lobby(f,n,op){ // sàn thoi n x n, cell 128x64 thu theo n
- const cw=1100/n,ch=cw/2,cx=960,top=260;
- const d=document.createElement('div');d.className='a';d.style.cssText=`left:${(cx-cw*n/2)*S}px;top:${top*S}px;width:${cw*n*S}px;height:${ch*n*S}px;background:#d9a86a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);${op?'opacity:'+op:''}`;f.appendChild(d);
- el(f,'hud',20,20,520,70,'Lv 12  ▮▮▮▯▯ EXP',{fs:28});el(f,'hud',560,20,760,70,'Thể lực 80/100   Coin 12.340   Gem 120',{fs:28});
+function lobby(f,n,op){ // sàn HÌNH BÌNH HÀNH (đáy ngang), tường sau + tường trái, ngoài trời có hàng rào/vườn. Ô: cao ch=0,5·rộng cw, xiên s=0,25·cw mỗi hàng (dx/dy=0,5)
+ const W=1300,H=520,cw=W/(1.25*n),ch=cw/2,s=cw/4,x0=960-W/2-60,top=290;
+ const P=(c,r)=>({x:x0+n*s+c*cw-r*s,y:top+r*ch});
+ const poly=(pts,col,o,cls)=>{const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const l=Math.min(...xs),tt=Math.min(...ys),w=Math.max(...xs)-l,h=Math.max(...ys)-tt;const d=document.createElement('div');d.className='a';d.style.cssText=`left:${l*S}px;top:${tt*S}px;width:${w*S}px;height:${h*S}px;background:${col};clip-path:polygon(${pts.map(p=>((p.x-l)/w*100)+'% '+((p.y-tt)/h*100)+'%').join(',')});`+(o?'opacity:'+o:'');f.appendChild(d)};
+ // khu ngoài trời: cây phía sau, hàng rào, luống vườn phía trước
+ for(let i=0;i<9;i++)el(f,'circ',120+i*215,150+(i%2)*25,150,130,'',{css:'background:#7fb77a;border:2px solid #5f9a5a'});
+ el(f,'a',60,900,1800,18,'',{css:'background:#a9743f'});
+ for(let i=0;i<6;i++)el(f,'a',160+i*290,845,230,60,'vườn_PH',{fs:20,css:'background:#a9743f;color:#fff'});
+ const TL=P(0,0),TR=P(n,0),BL=P(0,n),BR=P(n,n);
+ poly([{x:TL.x,y:TL.y-130},{x:TR.x,y:TR.y-130},TR,TL],'#9cc9a9');                       // tường sau
+ poly([{x:TL.x-60,y:TL.y-110},TL,BL,{x:BL.x-60,y:BL.y-110}],'#86b596');                   // tường trái
+ poly([TL,TR,BR,BL],'#e9d3a6',op);                                                         // sàn
+ poly([BL,BR,{x:BR.x,y:BR.y+24},{x:BL.x,y:BL.y+24}],'#b88f55',op);                        // mép trước
+ el(f,'hud',20,20,300,60,'6,57A',{fs:28});el(f,'hud',340,20,300,60,'550 +',{fs:28});el(f,'hud',660,20,240,60,'Lv 12',{fs:28});
  el(f,'hud',20,100,360,56,'★★★☆☆  62',{fs:30,css:'background:#f2f2f0;color:#a60'});
  el(f,'nav',0,960,1920,120,'Nhân vật · Màn chơi · Quán · Gacha · Nhiệm vụ · Cửa hàng',{fs:30});
+ el(f,'a',1730,150,170,770,'',{css:'background:#fff8;border:2px solid #fff'});
  el(f,'btn',1740,170,150,110,'Alerts',{fs:28});el(f,'btn circ',1740,300,150,110,'Menu',{fs:28,css:'background:#6a4fd8'});
- return {cx,top,cw,ch}}
+ return {P,cw,ch,s,n}}
 function table(f,x,y,t){el(f,'tile',x,y,170,90,t||'Bàn',{fs:24});}
 // 1
 let w=sec('1. Màn Chất lượng (bấm thẻ sao); 9 mục thang 100, điểm chung = trung bình, nút Mua/Nâng cấp từng mục','Mục Chuyên cần không có nút; Phục vụ nhanh có nút sang Nâng cấp; Thời tiết xấu mờ khi nắng (trong hình đang NẮNG). Bảng tác dụng bên phải đọc từ điểm chung.');
@@ -53,9 +64,9 @@ el(f,'badge',760,100,330,50,'Mục: Vệ sinh  ✕',{fs:26});
 el(f,'a',240,760,1000,60,'Đã đặt 6 / chỗ kho 20',{fs:26,css:'color:#223'});el(f,'btn',1450,860,240,70,'Đóng',{fs:30});
 // 3
 w=sec('3. Khách iconic ngồi bàn (quán đang chạy)','Huy hiệu tím trên đầu khách + vòng đếm ngược 5 phút (tạm dừng khi rời quán); bong bóng "Giúp"; Alerts có dòng "Khách quen đang đợi" (không dấu "!"). Khách thường vẫn xếp hàng bên ngoài, kiên nhẫn chạy.');
-f=frame(w,'Quán có khách iconic');let L=lobby(f,8);table(f,860,500,'Bàn');table(f,1100,600,'Bàn');table(f,620,600,'Bàn');
-el(f,'cust',915,400,90,90,'');el(f,'badge circ',960,350,70,70,'4:12',{fs:22});el(f,'btn',830,300,200,70,'Giúp',{fs:30});
-el(f,'cust',140,520,70,70,'');el(f,'cust',230,540,70,70,'');el(f,'a',90,610,260,40,'Hàng chờ (kiên nhẫn chạy)',{fs:20,css:'color:#223'});
+f=frame(w,'Quán có khách iconic');let L=lobby(f,8);const tb=(c,r)=>{const q=L.P(c+1,r+0.5);el(f,'tile',q.x-85,q.y-45,170,90,'Bàn',{fs:24})};tb(3,3);tb(5,3);tb(3,5);
+{const q=L.P(4,3.5);el(f,'cust',q.x-45,q.y-135,90,90,'');el(f,'badge circ',q.x+5,q.y-190,70,70,'4:12',{fs:22});el(f,'btn',q.x-100,q.y-260,200,70,'Giúp',{fs:30});}
+el(f,'cust',70,700,70,70,'');el(f,'cust',160,720,70,70,'');el(f,'a',40,780,300,40,'Hàng chờ ngoài cửa (kiên nhẫn chạy)',{fs:20,css:'color:#223'});
 el(f,'a',1380,170,320,110,'Khách quen đang đợi: Cô Mai',{fs:22,css:'background:#6a4fd8;color:#fff;white-space:normal'});
 // 4
 w=sec('4. Giới thiệu ván (trái) và Kết quả (phải: thắng / thua)','Để sau = không phạt, đếm ngược vẫn chạy. Thoát giữa ván hiện hộp xác nhận (thoát = thua). Thanh thân thiết thể hiện mức và điểm tới mức kế.');
@@ -73,11 +84,14 @@ el(f,'a',600,340,720,200,'Cô Mai bỏ đi.\nThân thiết −8 (không tụt d�
 w=sec('5. Ba mini game bản 31/12','Lật hình (Cô Mai) · Nối cặp (Chú Tư) · Wordle tiếng Anh (Thầy Khoa). Thanh trên: tên khách, đồng hồ, lượt; nút Thoát có xác nhận. Hình tạm: ô vuông + chữ.');
 function topbar(f,t,sub){el(f,'hud',0,0,1920,110,t,{fs:36});el(f,'a',1300,10,420,90,sub,{fs:34,css:'color:#fff'});el(f,'bad',1740,20,160,70,'Thoát',{fs:28})}
 f=frame(w,'Lật hình',"#5a6a7a");topbar(f,'Cô Mai · Lật hình','⏱ 0:31   Lượt 9/16');
-const sy=['bún','đậu','chả','nem','mắm','rau'];let idx=[0,1,2,3,4,5,0,1,2,3,4,5];
-for(let i=0;i<12;i++){const c=i%4,r=(i/4)|0;const open=[0,5,9].includes(i);el(f,open?'tile':'card',520+c*230,180+r*250,200,220,open?sy[idx[i]]:'?',{fs:40,css:open?'':'background:#6a4fd8;color:#fff'})}
-f=frame(w,'Nối cặp (Pikachu)',"#5a6a7a");topbar(f,'Chú Tư · Nối cặp','⏱ 0:44   Xáo còn 2');
-for(let i=0;i<48;i++){const c=i%8,r=(i/8)|0;const g=((i*7)%6);if([5,12,13,20,27].includes(i))continue;el(f,'tile',360+c*150,150+r*130,130,110,sy[g],{fs:30})}
-el(f,'a',430,150,0,0,'');
+const IC=[['🍜','#f4e3b0'],['🟨','#f6e58d'],['🍖','#f2b8a0'],['🌿','#bfe3a6'],['🫙','#d9c0e8'],['🥬','#cfe8c0']];
+function ic(f,k,x,y,w,h,st){el(f,'a',x,y,w,h,IC[k][0],{fs:st||52,css:`background:${IC[k][1]};border:2px solid #8a7a4a`})}
+let idx=[0,1,2,3,4,5,0,1,2,3,4,5];
+for(let i=0;i<12;i++){const c=i%4,r=(i/4)|0;const open=[0,5,9].includes(i);if(open)ic(f,idx[i],520+c*230,180+r*250,200,220,72);else el(f,'card',520+c*230,180+r*250,200,220,'',{css:'background:#6a4fd8'})}
+el(f,'a',520,950,880,40,'Ô là Image (hình món _PH), không có chữ',{fs:20,css:'color:#fff'});
+f=frame(w,'Nối cặp (Pikachu): ô là hình',"#5a6a7a");topbar(f,'Chú Tư · Nối cặp','⏱ 0:44   Xáo còn 2');
+for(let i=0;i<48;i++){const c=i%8,r=(i/4+i*3|0)%6;const g=((i*7+((i/8)|0))%6);if([5,12,13,20,27].includes(i))continue;ic(f,g,360+(i%8)*150,150+((i/8)|0)*130,130,110,56)}
+el(f,'a',360,925,1200,40,'Ô là Image (icon bún, đậu, chả, rau, mắm…, mỗi loại một hình + màu), không có chữ; đường nối ≤3 đoạn gấp khúc',{fs:20,css:'color:#fff'});
 f=frame(w,'Wordle (EN, 6 lượt)',"#5a6a7a");topbar(f,'Thầy Khoa · Wordle','⏱ 1:12   Lượt 3/6');
 const guess=[['S','A','U','C','E'],['S','P','I','C','Y'],['S','P','O','O','N']];
 const col=['#3a9a4a','#d8a33a','#777'];const cc=[[0,2,2,2,2],[0,1,2,2,2],[0,1,2,2,2]];
@@ -94,7 +108,7 @@ el(f,'bar',620,380,1080,30,'');el(f,'fill',620,380,380,30,'');el(f,'a',620,415,1
 el(f,'btn',1500,900,220,70,'Đóng',{fs:30});
 // 7
 w=sec('7. Popup khách sự kiện (Đòi nợ → mục An toàn)','2–3 lựa chọn, mỗi lựa chọn nêu chi phí/kết quả; lựa chọn miễn phí chỉ bật khi mục liên quan ≥ 50 điểm (trong hình An toàn đang 35 nên "Nhờ bảo vệ" tắt kèm lý do). Đếm ngược 2 phút; hết giờ chọn mặc định (Lờ đi). Không chiếm bàn.');
-f=frame(w,'Sự kiện: Đòi nợ');lobby(f,8);el(f,'cust',150,520,80,80,'');el(f,'a',90,610,200,40,'Khách ở cửa',{fs:20,css:'color:#223'});
+f=frame(w,'Sự kiện: Đòi nợ');lobby(f,8);el(f,'cust',70,700,80,80,'');el(f,'a',30,780,240,40,'Khách ở cửa',{fs:20,css:'color:#223'});
 el(f,'dim',0,0,1920,1080);el(f,'pan',460,150,1000,780,'');el(f,'a',460,170,1000,80,'Bọn đòi nợ đến quán!   ⏱ 1:38',{fs:38,css:'color:#b83a3a;font-weight:bold'});
 el(f,'a',500,260,920,100,'"Chủ quán nợ bọn tôi từ hồi mở hàng…"  (mục An toàn: 35)',{fs:26,css:'color:#223;white-space:normal'});
 [['1. Trả tiền','Tốn 3 phút thu nhập (~540 Coin); khách đi',0],['2. Nhờ bảo vệ','Miễn phí. Cần An toàn ≥ 50 (đang 35)',1],['3. Lờ đi','Miễn phí; khách quậy: độ bẩn +10, kiên nhẫn khách ×0,8 trong 3 phút',0]].forEach((c,i)=>{el(f,'row'+(c[2]?' fade':''),500,380+i*150,920,130,'');el(f,'a',520,390+i*150,420,50,c[0],{fs:30,css:'color:#223;font-weight:bold;justify-content:flex-start'});el(f,'a',520,440+i*150,600,70,c[1],{fs:22,css:'color:#567;white-space:normal;justify-content:flex-start'});el(f,c[2]?'gray':'btn',1180,410+i*150,220,70,'Chọn',{fs:28})});
@@ -104,8 +118,14 @@ f=frame(w,'Báo cáo AFK');lobby(f,8);el(f,'dim',0,0,1920,1080);el(f,'pan',560,2
 el(f,'a',600,350,720,260,'Rời 12 giờ 0 phút (đã đạt tối đa)\nThu 8.640 Coin\n+17 thuốc EXP',{fs:36,css:'color:#223;white-space:pre'});el(f,'a',600,630,720,60,'Đã tự cộng vào ví',{fs:26,css:'color:#2a6a2a'});el(f,'ok',760,740,400,90,'OK',{fs:40});
 f=frame(w,'Cột phải sau khi bỏ Thu AFK');lobby(f,8);el(f,'a',1380,420,360,60,'← không còn nút Thu AFK',{fs:24,css:'color:#a30'});
 // 9
-w=sec('9. Sàn mở rộng theo cấp người chơi (ví dụ Lv20 = 12×12; ô sắp mở hiện mờ)','Mỗi 5 cấp thêm 1 hàng + 1 cột. Phần chưa mở là lớp mờ + nhãn "Lv X" trên mép; Build chỉ đặt được trong vùng đã mở. Hình tạm `FloorExpand_PH`, thay được qua Inspector.');
-f=frame(w,'Lv20: 12×12 (mờ = Lv25 13×13)');
-(function(){const cx=960,top=140;function dia(n,col,op,z){const cw=1500/13,ch=cw/2;const d=document.createElement('div');d.className='a';d.style.cssText=`left:${(cx-cw*n/2)*S}px;top:${(top+(13-n)*ch/2)*S}px;width:${cw*n*S}px;height:${ch*n*S}px;background:${col};clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:${op}`;f.appendChild(d)}dia(13,'#fff',.35);dia(12,'#d9a86a',1)})();
-el(f,'a',1380,430,360,60,'Lv25 → 13×13',{fs:28,css:'background:#6a4fd8;color:#fff'});el(f,'a',250,430,360,60,'Đã mở: 12×12',{fs:28,css:'background:#2d8a3a;color:#fff'});el(f,'nav',0,960,1920,120,'',{fs:30});
+w=sec('9. Sàn mở rộng theo cấp người chơi, trên sàn hình bình hành (ví dụ Lv20 = 12×12; hàng/cột sắp mở hiện mờ)','Mỗi 5 cấp thêm 1 hàng (phía trước) + 1 cột (phía phải). Phần chưa mở là lớp mờ + nhãn "Lv X"; Build chỉ đặt được trong vùng đã mở. Hình tạm `FloorExpand_PH`, thay được qua Inspector.');
+f=frame(w,'Lv20: 12×12 đã mở; phần mờ = Lv25 (13×13)');
+{const L=lobby(f,12);const n=12;/* vùng sắp mở: thêm 1 hàng + 1 cột (mờ) */
+ const cw=L.cw,ch=L.ch,s=L.s,x0=960-650-60,top=290;const Q=(c,r)=>({x:x0+n*s+c*cw-r*s,y:top+r*ch});
+ const pts=[Q(0,n),Q(n,n),Q(n,0),Q(n+1,0),Q(n+1,n+1),Q(0,n+1)];
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const l=Math.min(...xs),tt=Math.min(...ys),w2=Math.max(...xs)-l,h2=Math.max(...ys)-tt;
+ const d=document.createElement('div');d.className='a';d.style.cssText=`left:${l*S}px;top:${tt*S}px;width:${w2*S}px;height:${h2*S}px;background:#fff;opacity:.45;clip-path:polygon(${pts.map(p=>((p.x-l)/w2*100)+'% '+((p.y-tt)/h2*100)+'%').join(',')})`;f.appendChild(d);
+ const a1=Q(n+0.5,n/2);el(f,'a',a1.x-120,a1.y-30,240,60,'Lv25 → 13×13',{fs:26,css:'background:#6a4fd8;color:#fff'});
+ const a2=Q(n/2,n+0.5);el(f,'a',a2.x-120,a2.y-5,240,60,'Lv25 → 13×13',{fs:26,css:'background:#6a4fd8;color:#fff'});
+ const a3=Q(2,3);el(f,'a',a3.x-140,a3.y-30,280,60,'Đã mở: 12×12 (Lv20)',{fs:26,css:'background:#2d8a3a;color:#fff'});}
 </script></body></html>
