@@ -116,6 +116,11 @@
 - Nguyên nhân gốc: setter `PlayerSettings.Android.keystoreName` luôn chuẩn hoá đường dẫn, không giữ được chuỗi rỗng.
 - Luật từ nay: trả lại cài đặt Android mà setter chuẩn hoá bằng `SerializedObject` của `PlayerSettings`; test kiểm giá trị `SerializedObject` sau `Apply`/`Restore`, và `git diff ProjectSettings` sau build chỉ có dòng định đổi.
 
+### L-063 — Sửa hàng loạt file bằng regex cắt "đến hết" làm mất cả phần đuôi file (2026-12-09)  #process #script
+- Triệu chứng: một lệnh Python cắt khối mã trong `SmokeLoopTests.cs` bằng mẫu không có điểm dừng đóng, xoá luôn mọi thứ tới cuối file; tương tự một hàm phụ `AttendanceLine`/`DecorLine` bị cắt nhầm, chỉ lộ ra khi biên dịch.
+- Nguyên nhân gốc: cắt theo mẫu mở rộng không giới hạn điểm kết thúc, và không đếm số lần khớp trước khi ghi.
+- Luật từ nay: sửa file bằng script thì `assert` số lần khớp đúng 1, cắt giữa hai mốc rõ ràng, in số dòng trước/sau; mất đuôi file thì khôi phục từ `git show HEAD:<file>` rồi làm lại.
+
 ### L-039 — Dòng chữ dài thay đổi (ID người chơi) dựng đúng ảnh mô phỏng nhưng co chữ không đọc được (2026-11-15)  #ui #process
 - Triệu chứng: Hồ sơ đặt ID và nút Sao chép cùng hàng như ảnh mô phỏng; ô ID còn 260 px nên ID 38 ký tự co về ~14 px, chỉ thấy khi xem ảnh chụp. User chọn cho ID một dòng riêng.
 - Nguyên nhân gốc: ảnh mô phỏng vẽ ID rút gọn ("4fK2…"), không ai tính bề rộng của chuỗi dài nhất (ID UGS ~28 ký tự, ID `LocalGameServer` 38 ký tự).

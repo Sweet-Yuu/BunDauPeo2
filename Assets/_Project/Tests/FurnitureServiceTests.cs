@@ -306,7 +306,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void DecorPoints_SumsPlaced_CappedAt20()
+        public void DecorPoints_SumsPlaced_SumsAll()
         {
             var f = Make(coin: 100000);
             for (var i = 0; i < 5; i++) f.Service.Buy("plant", true);
@@ -314,7 +314,7 @@ namespace BunDauPeo.Tests
 
             for (var i = 0; i < 5; i++) f.Service.Buy("shelf", true);
 
-            Assert.AreEqual(20, f.Service.DecorPoints, "5 chậu + 5 kệ = 40 → trần 20");
+            Assert.AreEqual(40, f.Service.DecorPoints, "5 chậu + 5 kệ = 40, dưới trần 100");
         }
 
         [Test]

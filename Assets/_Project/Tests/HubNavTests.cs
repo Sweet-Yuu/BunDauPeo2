@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
             HubPending.TryTake(out _, out _);
             var save = new PlayerSave();
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
-            _service = new RestaurantService(RestaurantTestData.Config(null, RestaurantTestData.Incident(StationRole.Cook)), save, new Wallet(save),
+            _service = new RestaurantService(RestaurantTestData.Config(), save, new Wallet(save),
                 new Roster(save, catalog), new ScriptedRandom(0.0), new FakeClock(), ScriptableObject.CreateInstance<LevelConfig>(), () => true);
             ServiceLocator.Register(_service);
 
@@ -161,38 +161,6 @@ namespace BunDauPeo.Tests
                 Open = false;
                 Closed++;
             }
-        }
-
-        [Test]
-        public void ClockPaused_FollowsTabAndMenu_AndReleasedOnDisable()
-        {
-            var incidents = _service.Incidents;
-            incidents.SetPresent(true);
-            incidents.Update(60f);
-            Assert.IsTrue(incidents.Active.HasValue, "setup: an incident is running");
-            incidents.Update(3f);
-            Assert.AreEqual(3f, incidents.Active.Value.Elapsed, 1e-4f);
-
-            _hub.Select(HubTab.Gacha);
-            incidents.Update(10f);
-            Assert.AreEqual(3f, incidents.Active.Value.Elapsed, 1e-4f, "a panel is open");
-
-            _hub.Select(HubTab.Restaurant);
-            incidents.Update(1f);
-            Assert.AreEqual(4f, incidents.Active.Value.Elapsed, 1e-4f, "the restaurant is showing");
-
-            _hub.Select(HubTab.Menu);
-            incidents.Update(5f);
-            Assert.AreEqual(4f, incidents.Active.Value.Elapsed, 1e-4f, "the Menu covers the restaurant");
-
-            _hub.CloseMenu();
-            incidents.Update(1f);
-            Assert.AreEqual(5f, incidents.Active.Value.Elapsed, 1e-4f, "the Menu closed");
-
-            _hub.Select(HubTab.Characters);
-            Call("OnDisable");
-            incidents.Update(1f);
-            Assert.AreEqual(6f, incidents.Active.Value.Elapsed, 1e-4f, "leaving the scene gives the clock back");
         }
 
         [Test]

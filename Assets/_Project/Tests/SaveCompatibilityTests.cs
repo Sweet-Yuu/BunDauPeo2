@@ -4,6 +4,8 @@ using BunDauPeo.Core;
 using NUnit.Framework;
 using UnityEngine;
 
+// IncidentScores đã [Obsolete] nhưng save cũ vẫn phải đọc được.
+#pragma warning disable CS0618
 namespace BunDauPeo.Tests
 {
     // JsonUtility lưu enum dưới dạng số, nên chèn một giá trị vào giữa sẽ làm save cũ lệch sang giá trị khác.
@@ -178,6 +180,8 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(loaded.Upgrades);
             Assert.IsNotNull(loaded.DailyPresence);
             Assert.IsNotNull(loaded.IncidentScores);
+            Assert.IsNotNull(loaded.RecentServe);
+            Assert.IsEmpty(loaded.RecentServe);
             Assert.IsEmpty(loaded.Upgrades);
             Assert.IsEmpty(loaded.DailyPresence);
             Assert.IsEmpty(loaded.IncidentScores);
@@ -198,11 +202,11 @@ namespace BunDauPeo.Tests
                 save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_tables", Level = 2 });
                 save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = 7300, Seconds = 120.5 });
                 save.IncidentScores.AddRange(new[] { 2, 0, 1 });
+                save.RecentServe.AddRange(new[] { 0.25f, 1f });
                 save.Afk = new AfkState
                 {
                     LastActiveUtcTicks = 123456789012345L,
                     RatePerSecond = 1.56,
-                    AccumulatedSeconds = 3600.25,
                     PendingTheoretical = 5614.5,
                 };
                 Assert.IsTrue(service.Save(save));
@@ -214,9 +218,9 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(7300, loaded.DailyPresence[0].DayIndex);
                 Assert.AreEqual(120.5, loaded.DailyPresence[0].Seconds);
                 CollectionAssert.AreEqual(new[] { 2, 0, 1 }, loaded.IncidentScores);
+                CollectionAssert.AreEqual(new[] { 0.25f, 1f }, loaded.RecentServe);
                 Assert.AreEqual(123456789012345L, loaded.Afk.LastActiveUtcTicks);
                 Assert.AreEqual(1.56, loaded.Afk.RatePerSecond);
-                Assert.AreEqual(3600.25, loaded.Afk.AccumulatedSeconds);
                 Assert.AreEqual(5614.5, loaded.Afk.PendingTheoretical);
             }
             finally

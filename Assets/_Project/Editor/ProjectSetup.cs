@@ -85,13 +85,6 @@ namespace BunDauPeo.EditorTools
             ("Customer_Hurry", "Khách vội", 1f, 20f, 1.2f),
         };
 
-        private static readonly (string File, string Name, StationRole Role)[] IncidentTable =
-        {
-            ("Incident_GasBlocked", "Bếp tắc ga", StationRole.Cook),
-            ("Incident_SpilledFood", "Khách làm đổ đồ", StationRole.Server),
-            ("Incident_RegisterFrozen", "Máy tính tiền treo", StationRole.Cashier),
-        };
-
         private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials)[] UpgradeTable =
         {
             ("up_tables", "Bàn", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
@@ -349,13 +342,6 @@ namespace BunDauPeo.EditorTools
                 so.FindProperty("_payMultiplier").floatValue = row.Pay;
             }))).ToArray();
 
-            var incidents = IncidentTable.Select(row => GetOrCreateAsset<IncidentDefinition>($"{RestaurantData}/{row.File}.asset", asset => Apply(asset, so =>
-            {
-                so.FindProperty("_displayName").stringValue = row.Name;
-                so.FindProperty("_role").enumValueIndex = (int)row.Role;
-                so.FindProperty("_weight").floatValue = 1f;
-            }))).ToArray();
-
             var upgrades = UpgradeTable.Select(row => GetOrCreateAsset<UpgradeDefinition>($"{RestaurantData}/Upgrade_{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
@@ -400,14 +386,12 @@ namespace BunDauPeo.EditorTools
             {
                 SetObjects(so.FindProperty("_dishes"), dishes);
                 SetObjects(so.FindProperty("_customers"), customers);
-                SetObjects(so.FindProperty("_incidents"), incidents);
                 so.FindProperty("_upgrades").objectReferenceValue = catalog;
             }));
             EnsureFurnitureConfig(config, furnitureCatalog, furniture);
         }
 
         // L-047: GetOrCreateAsset không áp init lên asset đã có, nên RestaurantConfig cũ cần bước vá riêng, idempotent.
-        // L-016: asset còn 50/50 cùng DecorMax 20 (tổng 120) làm Validate lỗi và tắt cả quán, nên bước này chạy trong cùng lần Run.
         internal static void EnsureFurnitureConfig(RestaurantConfig config, FurnitureCatalog catalog, FurnitureDefinition[] definitions)
         {
             EnsureObjects(catalog, "_items", definitions);
@@ -419,21 +403,6 @@ namespace BunDauPeo.EditorTools
             {
                 furniture.objectReferenceValue = catalog;
                 changed = true;
-            }
-
-            var attendance = so.FindProperty("_attendanceMax");
-            var incident = so.FindProperty("_incidentMax");
-            // Chỉ vá 50/50 khi tổng ≠ 100 (asset cũ, decor 20); 50/50/0 là số user đã chỉnh, giữ nguyên.
-            var sumOff = Mathf.Abs(attendance.floatValue + incident.floatValue + so.FindProperty("_decorMax").floatValue - 100f) > 0.0001f;
-            if (attendance.floatValue == 50f && incident.floatValue == 50f && sumOff)
-            {
-                attendance.floatValue = 40f;
-                incident.floatValue = 40f;
-                changed = true;
-            }
-            else if (sumOff)
-            {
-                Debug.LogWarning($"ProjectSetup: {config.name} quality parts do not add up to 100; left as the user set them.");
             }
 
             // Lưới 8→10: cỡ camera mặc định cũ 3,4 lên 3,9; số user đã chỉnh khác 3,4 giữ nguyên.
@@ -632,7 +601,7 @@ namespace BunDauPeo.EditorTools
         private static readonly Type[] NamedTypes =
         {
             typeof(CharacterDefinition), typeof(SkillDefinition), typeof(GachaBannerDefinition), typeof(DishDefinition),
-            typeof(CustomerDefinition), typeof(IncidentDefinition), typeof(UpgradeDefinition), typeof(EnemyDefinition), typeof(StageDefinition),
+            typeof(CustomerDefinition), typeof(UpgradeDefinition), typeof(EnemyDefinition), typeof(StageDefinition),
         };
 
         // Ba nâng cấp "Ô ..." nay là số TRẠM (nhân viên tự xếp, không còn ô theo vai; user 2026-12-03). Asset đã sinh không bị Setup ghi đè nên đổi riêng,

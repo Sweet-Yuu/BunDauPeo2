@@ -64,7 +64,6 @@ namespace BunDauPeo.UI
         {
             if (Service == null) return;
 
-            Service.Incidents.SetSpawnBlocked(this, false);
             _openButton.onClick.RemoveListener(Open);
             _closeButton.onClick.RemoveListener(Close);
             _wallet.Changed -= Refresh;
@@ -104,7 +103,6 @@ namespace BunDauPeo.UI
         {
             if (Service == null) return;
 
-            Service.Incidents.SetSpawnBlocked(this, true);
             Say("");
             _root.SetActive(true);
             Refresh();
@@ -114,7 +112,6 @@ namespace BunDauPeo.UI
         {
             if (Service == null) return;
 
-            Service.Incidents.SetSpawnBlocked(this, false);
             _root.SetActive(false);
         }
 
@@ -143,7 +140,7 @@ namespace BunDauPeo.UI
             }
 
             var furniture = Service.Furniture;
-            _footerText.text = FurnitureViewText.Footer(FurnitureViewText.PlacedDecor(furniture), furniture.DecorPoints, Mathf.RoundToInt(Service.Config.DecorMax));
+            _footerText.text = FurnitureViewText.Footer(FurnitureViewText.PlacedDecor(furniture), furniture.DecorPoints, (int)QualityScore.Max);
             _coinText.text = UiText.Format("furniture.coin", _wallet.Get(CurrencyType.Coin));
         }
     }

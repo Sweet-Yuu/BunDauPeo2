@@ -1,35 +1,39 @@
 using System;
 using System.Collections.Generic;
 using BunDauPeo.Core;
-using UnityEngine;
 
 namespace BunDauPeo.Restaurant
 {
-    // Giá trị số được lưu trong PlayerSave.IncidentScores: chỉ thêm ở cuối.
-    public enum IncidentOutcome { Missed = 0, Late = 1, Fast = 2 }
-
-    // Chuyên cần + Xử lý sự cố (spec 4.4) + Trang trí (spec Nội thất 4). Chỉ đọc và ghi PlayerSave; không giữ trạng thái riêng.
+    // Chất lượng quán theo 9 mục (spec redesign 4). Chỉ đọc và ghi PlayerSave; không giữ trạng thái riêng.
     public sealed class RestaurantQuality
     {
+        // Độ bẩn khởi đầu (spec 4.4) cho tới khi Phiên 2 thêm mô hình độ bẩn thật.
+        public const double DefaultDirt = 20;
+
         private const int WindowDays = 7;
         private const int MaxRows = 8;
-        private const int MaxIncidents = 10;
         private static readonly DateTime Epoch = new DateTime(2000, 1, 1);
 
         private readonly PlayerSave _save;
         private readonly RestaurantConfig _config;
         private readonly IClock _clock;
-        private readonly Func<double> _decor;
+        private readonly Func<QualityCategory, double> _placedPoints;
+        private readonly Func<bool> _isRaining;
+        private readonly Func<double> _dirt;
 
-        // `decor` cho điểm trang trí hiện tại (FurnitureService); không truyền = 0.
-        public RestaurantQuality(PlayerSave save, RestaurantConfig config, IClock clock, Func<double> decor = null)
+        // placedPoints: điểm nội thất đang đặt theo mục (FurnitureService); isRaining: WeatherService; dirt: độ bẩn D (Phiên 2). Không truyền = 0 / nắng / DefaultDirt.
+        public RestaurantQuality(PlayerSave save, RestaurantConfig config, IClock clock, Func<QualityCategory, double> placedPoints = null,
+            Func<bool> isRaining = null, Func<double> dirt = null)
         {
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
-            _decor = decor;
+            _placedPoints = placedPoints;
+            _isRaining = isRaining;
+            _dirt = dirt;
         }
 
+        // 100 × trung bình 7 ngày trọn vẹn gần nhất của min(1, giây ở màn quán / mục tiêu); hôm nay không tính.
         public double Attendance
         {
             get
@@ -37,27 +41,70 @@ namespace BunDauPeo.Restaurant
                 var sum = 0.0;
                 var today = DayIndex(_clock.LocalNow);
                 for (var i = 0; i < WindowDays; i++) sum += CreditOf(today, i); // không tạo mảng: đọc mỗi khung
-                return _config.AttendanceMax * sum / WindowDays;
+                return 100.0 * sum / WindowDays;
             }
         }
 
-        public double IncidentPoints
+        // 100 × tỉ lệ khách (trong N gần nhất) chờ món < ngưỡng kiên nhẫn gốc; chưa có khách = 100.
+        public double FastService
         {
             get
             {
-                var sum = 0.0;
-                var first = Math.Max(0, _save.IncidentScores.Count - MaxIncidents);
-                for (var i = first; i < _save.IncidentScores.Count; i++)
-                    sum += Math.Clamp(_save.IncidentScores[i], 0, 2) / 2.0;
-                return _config.IncidentMax * sum / MaxIncidents;
+                var list = _save.RecentServe;
+                var first = Math.Max(0, list.Count - _config.FastServeWindow);
+                var total = list.Count - first;
+                if (total <= 0) return 100.0;
+                var fast = 0;
+                for (var i = first; i < list.Count; i++)
+                    if (list[i] < _config.FastServeRatio) fast++;
+                return 100.0 * fast / total;
             }
         }
 
-        public double Decor => _decor == null ? 0.0 : Math.Clamp(_decor(), 0.0, Math.Max(0.0, _config.DecorMax));
+        public double Hygiene => Math.Clamp(100.0 - (_dirt?.Invoke() ?? DefaultDirt), 0.0, 100.0);
 
-        public double Total => Attendance + IncidentPoints + Decor;
-        public double Stars => Total / 20.0;
-        public double AfkFactor => Mathf.Lerp(_config.AfkFactorMin, _config.AfkFactorMax, (float)(Total / 100.0));
+        public bool IsRaining => _isRaining?.Invoke() ?? false;
+
+        public double Score(QualityCategory category) => category switch
+        {
+            QualityCategory.Attendance => Attendance,
+            QualityCategory.FastService => FastService,
+            QualityCategory.Hygiene => Hygiene,
+            _ => _placedPoints == null ? 0.0 : Math.Clamp(_placedPoints(category), 0.0, 100.0),
+        };
+
+        public bool Applies(QualityCategory category) => category != QualityCategory.BadWeather || IsRaining;
+
+        public QualityScore Snapshot()
+        {
+            var scores = new double[QualityScore.CategoryCount];
+            for (var i = 0; i < scores.Length; i++) scores[i] = Score((QualityCategory)i);
+            return new QualityScore(scores, IsRaining);
+        }
+
+        // Không cấp phát: HUD và mô phỏng hỏi mỗi khung. Phải khớp QualityScore.Total.
+        public double Total
+        {
+            get
+            {
+                double sum = 0;
+                var count = 0;
+                for (var i = 0; i < QualityScore.CategoryCount; i++)
+                {
+                    var category = (QualityCategory)i;
+                    if (!Applies(category)) continue;
+                    sum += Score(category);
+                    count++;
+                }
+
+                return sum / count;
+            }
+        }
+
+        public int Stars => (int)Math.Floor(Total / 20.0);
+
+        // Tác dụng lên chơi thật theo điểm chung hiện tại (spec 4.3).
+        public QualityEffect Effect => QualityEffect.At(_config.QualityTiers, Total);
 
         // [0] = hôm qua … [6] = 7 ngày trước. Hôm nay không bao giờ nằm trong cửa sổ.
         public IReadOnlyList<float> DayCredits
@@ -75,9 +122,6 @@ namespace BunDauPeo.Restaurant
         private float CreditOf(int today, int daysAgo) => (float)Math.Min(1.0, SecondsOf(today - 1 - daysAgo) / _config.DailyGoalSeconds);
 
         public double TodaySeconds => SecondsOf(DayIndex(_clock.LocalNow));
-
-        // Cũ → mới, tối đa 10 mục; để popup đếm Kịp/Trễ/Bỏ lỡ.
-        public IReadOnlyList<int> IncidentScores => _save.IncidentScores;
 
         public void RecordPresence(double seconds)
         {
@@ -106,10 +150,12 @@ namespace BunDauPeo.Restaurant
             }
         }
 
-        public void RecordIncident(IncidentOutcome outcome)
+        // ratio = chờ món / kiên nhẫn gốc của một khách (bỏ đi giữa chừng = 1). Giữ N số gần nhất.
+        public void RecordServe(double ratio)
         {
-            _save.IncidentScores.Add((int)outcome);
-            while (_save.IncidentScores.Count > MaxIncidents) _save.IncidentScores.RemoveAt(0);
+            _save.RecentServe.Add((float)Math.Max(0.0, ratio));
+            var extra = _save.RecentServe.Count - Math.Max(1, _config.FastServeWindow);
+            if (extra > 0) _save.RecentServe.RemoveRange(0, extra);
         }
 
         private double SecondsOf(int dayIndex)

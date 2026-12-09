@@ -619,15 +619,13 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("NotifyDim");
             Assert.IsFalse(FindAny(popup).activeSelf, Where("bấm nền mờ phải đóng hộp"));
 
-            // Sự cố, AFK, thể lực đầy, đủ mảnh không còn làm chấm đỏ hay thêm dòng.
-            _step = "N2 việc cũ không còn lên Alerts";
-            yield return ForceIncident(restaurant);
+            // AFK (nay tự cộng ví), thể lực đầy, đủ mảnh không còn làm chấm đỏ hay thêm dòng.
+            _step = "N2 AFK, thể lực đầy không còn lên Alerts";
             session.Save.Afk.PendingTheoretical = 1000;
-            session.Save.Afk.AccumulatedSeconds = 3600;
             ServerStamina(session, ServiceLocator.Get<CombatService>().Stamina.Max);
             yield return new WaitForSecondsRealtime(0.7f);
             yield return ClickWhenReady(notify);
-            Assert.AreEqual(rows.Count, UiDriver.FindButtons(row).Count, Where("sự cố/AFK/thể lực không được thêm dòng"));
+            Assert.AreEqual(rows.Count, UiDriver.FindButtons(row).Count, Where("AFK/thể lực không được thêm dòng"));
             yield return ClickWhenReady("NotifyDim");
 
             // Mỗi lần đứng ở ô Màn chơi rồi mới bấm (Shop ẩn thanh dưới và nút Thông báo): đích phải tự kéo về ô của nó.
@@ -968,40 +966,13 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(HubTab.Restaurant, hub.State.Current);
             Assert.IsTrue(restaurant.IsPresent);
 
-            // Review Focus 1: trang của quán đang mở mà bấm ô khác thì trang phải đóng qua IHubPage.Close() và trả SetSpawnBlocked,
-            // nếu không sự cố không bao giờ sinh lại.
-            _step = "T5 Xếp nhân vật → Cancel trả SetSpawnBlocked";
+            // Review Focus 1: trang của quán đang mở mà bấm ô khác thì trang phải đóng qua IHubPage.Close().
+            _step = "T5 Xếp nhân vật → Cancel";
             yield return OpenMenuItem("CastButton");
             Assert.IsTrue(FindAny("CastPanelRoot").activeSelf, Where("CastButton không mở popup Xếp nhân vật"));
             yield return ClickWhenReady("CastCancelButton");
             Assert.IsFalse(FindAny("CastPanelRoot").activeSelf, Where("Cancel phải đóng popup"));
 
-            // Giờ thật như các ca chờ khác, nhưng rút bộ đếm sinh xuống 1–2 giây (mặc định 60–120) rồi trả lại; Reset xoá bộ đếm đã đặt.
-            _step = "T6 sự cố vẫn sinh sau khi đóng trang";
-            var config = restaurant.Config;
-            var min = typeof(RestaurantConfig).GetField("_incidentSpawnMin", BindingFlags.NonPublic | BindingFlags.Instance);
-            var max = typeof(RestaurantConfig).GetField("_incidentSpawnMax", BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.IsNotNull(min, Where("RestaurantConfig đổi tên _incidentSpawnMin"));
-            Assert.IsNotNull(max, Where("RestaurantConfig đổi tên _incidentSpawnMax"));
-            var oldMin = min.GetValue(config);
-            var oldMax = max.GetValue(config);
-            min.SetValue(config, 1f);
-            max.SetValue(config, 2f);
-            try
-            {
-                restaurant.Incidents.Reset();
-                var deadline = Time.realtimeSinceStartup + 20f;
-                while (restaurant.Incidents.Active == null)
-                {
-                    if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where("20s sau khi đóng trang mà không có sự cố nào sinh: SetSpawnBlocked còn kẹt"));
-                    yield return null;
-                }
-            }
-            finally
-            {
-                min.SetValue(config, oldMin);
-                max.SetValue(config, oldMax);
-            }
         }
 
         private static readonly string[] ResourceSlotNames = { "Stamina", "Coin", "Material", "Gem" };
@@ -1195,28 +1166,6 @@ namespace BunDauPeo.PlayModeTests
             finally { module.scrollDeltaPerTick = saved; }
         }
 
-        // Xây dựng ẩn "!" nên đồng hồ sự cố phải đứng yên (không nhân viên): chờ quá hạn không được ghi Missed oan; thoát thì đồng hồ chạy tiếp.
-        [UnityTest, Timeout(180000)]
-        public IEnumerator BuildMode_PausesIncidentClock_NoMissedWhileHidden()
-        {
-            _step = "P1 có sự cố, không nhân viên";
-            yield return BootToLobby();
-            var restaurant = ServiceLocator.Get<RestaurantService>();
-            yield return ForceIncident(restaurant);
-            var before = restaurant.Incidents.Active.Value.Elapsed;
-
-            _step = "P2 vào Xây dựng, chờ quá hạn";
-            yield return OpenMenuItem("BuildButton");
-            yield return new WaitForSecondsRealtime(restaurant.Config.IncidentLateSeconds + 2f);
-            Assert.IsTrue(restaurant.Incidents.Active.HasValue, Where("sự cố không được bị bỏ lỡ lúc đang Xây dựng"));
-            Assert.Less(restaurant.Incidents.Active.Value.Elapsed - before, 1f, Where("đồng hồ phải đứng yên lúc Xây dựng"));
-
-            _step = "P3 thoát, đồng hồ chạy tiếp";
-            yield return ClickWhenReady("PlaceDoneButton");
-            yield return new WaitForSecondsRealtime(1.5f);
-            Assert.IsTrue(restaurant.Incidents.Active.HasValue && restaurant.Incidents.Active.Value.Elapsed - before > 1f, Where("thoát Xây dựng thì đồng hồ tiếp"));
-        }
-
         // Bố cục Xây dựng: Lobby không còn thanh quán/menu Quản lý; Xây dựng ẩn HUD và thanh dưới, hiện lưới + hàng nút dưới; Xong trả lại; Reset không để lại gì.
         [UnityTest, Timeout(180000)]
         public IEnumerator Hub_BuildMode_HidesHudAndNav_ShowsRowAndGrid_ExitRestores()
@@ -1289,7 +1238,7 @@ namespace BunDauPeo.PlayModeTests
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var service = ServiceLocator.Get<RestaurantService>();
             ServiceLocator.Get<Wallet>().Add(CurrencyType.Coin, 100000);
-            Assert.AreEqual(0.0, service.Quality.Decor, 0.001, Where("chưa đặt món nào thì điểm Trang trí là 0"));
+            Assert.AreEqual(0.0, service.Quality.Score(QualityCategory.Decor), 0.001, Where("chưa đặt món nào thì điểm Trang trí là 0"));
 
             _step = "F2 Xây dựng → Cửa hàng";
             yield return EnterBuildMode();
@@ -1303,7 +1252,6 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(FindAny("FurnitureShopRoot").activeSelf, Where("Mua và đặt phải đóng Cửa hàng"));
             Assert.IsTrue(FindAny("PlaceControls_PH").activeSelf, Where("phải vào chế độ đặt, hiện ba nút nổi"));
             Assert.IsTrue(FindAny("BuildRow_PH_660x110").activeSelf, Where("chế độ đặt hiện hàng nút dưới"));
-            Assert.IsFalse(FindAny("IncidentBubble").activeSelf, Where("dấu '!' ẩn khi đang đặt"));
             Assert.IsTrue(FindAny("PlaceInfoPanel_PH_380x240").activeSelf, Where("thanh Trang trí thay InfoBar"));
             Assert.IsFalse(FindAny("InfoBar").activeSelf, Where("InfoBar ẩn khi đặt"));
 
@@ -1313,7 +1261,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(FindAny("PlaceControls_PH").activeSelf, Where("Xong phải thoát chế độ đặt"));
             Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("thoát chế độ đặt: hàng nút dưới ẩn"));
             Assert.IsTrue(FindAny("InfoBar").activeSelf);
-            Assert.Greater(service.Quality.Decor, 0.0, Where("món trang trí đã đặt phải cộng điểm Trang trí"));
+            Assert.Greater(service.Quality.Score(QualityCategory.Decor), 0.0, Where("món trang trí đã đặt phải cộng điểm Trang trí"));
             Assert.AreEqual(1, service.Furniture.Layout().FindAll(p => !p.Def.IsFunctional).Count, Where("một món trang trí trên sàn"));
         }
 
@@ -1404,9 +1352,9 @@ namespace BunDauPeo.PlayModeTests
             ExecuteEvents.Execute(e.pointerDrag, e, ExecuteEvents.endDragHandler);
         }
 
-        // Spec UI hub B 5.2, Review Focus 1: vuốt dời quán và kẹp ở mép; kéo bắt đầu ngay trên "!" vẫn dời quán mà không xử lý sự cố; bấm không kéo thì xử lý.
+        // Spec UI hub B 5.2, Review Focus 1: vuốt dời quán và kẹp ở mép.
         [UnityTest, Timeout(180000)]
-        public IEnumerator Hub_WorldDrag_PansAndClamps_IncidentStillClicks()
+        public IEnumerator Hub_WorldDrag_PansAndClamps()
         {
             _step = "D1 Boot, Lobby, kéo 300 px sang trái";
             yield return BootToLobby();
@@ -1431,62 +1379,6 @@ namespace BunDauPeo.PlayModeTests
             worldCamera.FocusOn(RestaurantCamera.Home);
             yield return null;
 
-            _step = "D3 ép một sự cố, có người xử lý";
-            var config = restaurant.Config;
-            var min = typeof(RestaurantConfig).GetField("_incidentSpawnMin", BindingFlags.NonPublic | BindingFlags.Instance);
-            var max = typeof(RestaurantConfig).GetField("_incidentSpawnMax", BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.IsNotNull(min, Where("RestaurantConfig đổi tên _incidentSpawnMin"));
-            Assert.IsNotNull(max, Where("RestaurantConfig đổi tên _incidentSpawnMax"));
-            var oldMin = min.GetValue(config);
-            var oldMax = max.GetValue(config);
-            min.SetValue(config, 1f);
-            max.SetValue(config, 2f);
-            ClearStaff(restaurant);
-            try
-            {
-                // Vai Thu ngân: "!" của nó đứng gần HUD trái nhất, chỗ banner từng che (N1). Sinh lại tới khi trúng vai này (1/3 mỗi lần).
-                for (var attempt = 0; attempt < 30 && !(restaurant.Incidents.Active.HasValue && restaurant.Incidents.Active.Value.Role == StationRole.Cashier); attempt++)
-                {
-                    restaurant.Incidents.Reset();
-                    var deadline = Time.realtimeSinceStartup + 20f;
-                    while (restaurant.Incidents.Active == null)
-                    {
-                        if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where("20s mà không có sự cố nào sinh"));
-                        yield return null;
-                    }
-                }
-
-                Assert.IsTrue(restaurant.Incidents.Active.HasValue && restaurant.Incidents.Active.Value.Role == StationRole.Cashier, Where("30 lần sinh mà không có sự cố Thu ngân"));
-                yield return null;
-                yield return null;
-                var bubble = FindAny("IncidentBubble");
-                Assert.IsTrue(bubble.activeInHierarchy, Where("sự cố có mà bong bóng không hiện"));
-
-                _step = "D4 kéo bắt đầu trên '!': quán dời, sự cố còn";
-                // Sàn bình hành đặt quầy thu ngân giữa-trái: ở 4:3 "!" của nó nằm dưới BannerGacha_PH; dời camera sang trái 1,5 để "!" ra khỏi banner (UI Phiên 3 xử lý HUD trái).
-                worldCamera.FocusOn(RestaurantCamera.Home + new Vector2(-1.5f, 0f));
-                yield return null;
-                yield return null;
-                var onBubble = RectTransformUtility.WorldToScreenPoint(null, bubble.transform.position);
-                var before = worldCamera.Center.x;
-                yield return Swipe(onBubble, new Vector2(-300f, 0f), bubble.transform);
-                yield return null;
-                Assert.Greater(worldCamera.Center.x, before + 0.01f, Where("kéo từ '!' mà camera không dời"));
-                Assert.IsTrue(restaurant.Incidents.Active.HasValue, Where("kéo từ '!' đã xử lý sự cố (đáng lẽ chỉ dời quán)"));
-
-                _step = "D5 bấm '!' không kéo: sự cố được xử lý";
-                worldCamera.FocusOn(RestaurantCamera.Home + new Vector2(-1.5f, 0f));
-                yield return null;
-                yield return null;
-                // Qua raycast tại tâm nút (màn test 640×480): HUD phủ "!" thì UiDriver báo Blocked và test đỏ (L-036).
-                yield return ClickWhenReady("IncidentBubble");
-                Assert.IsFalse(restaurant.Incidents.Active.HasValue, Where("bấm '!' mà sự cố không được xử lý"));
-            }
-            finally
-            {
-                min.SetValue(config, oldMin);
-                max.SetValue(config, oldMax);
-            }
         }
 
         [UnityTest, Timeout(180000)]
@@ -1760,42 +1652,6 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady(notify);
             yield return Shot("notify-empty", suffix, "hubc");
             yield return ClickWhenReady("NotifyDim");
-        }
-
-        // Có nhân vật trong quán thì sự cố tự xử lý sau vài giây (user 2026-12-03): test cần sự cố nằm yên thì cho quán không nhân viên.
-        private static void ClearStaff(RestaurantService restaurant) // restaurant giữ cho chữ ký cũ của các chỗ gọi
-        {
-            ServiceLocator.Get<Roster>().SetCast(new string[0]);
-        }
-
-        // Ép sự cố sinh trong 1–2 giây (đặt lại khoảng sinh rồi trả về), chờ tới khi có sự cố.
-        private IEnumerator ForceIncident(RestaurantService restaurant)
-        {
-            ClearStaff(restaurant);
-            var config = restaurant.Config;
-            var min = typeof(RestaurantConfig).GetField("_incidentSpawnMin", BindingFlags.NonPublic | BindingFlags.Instance);
-            var max = typeof(RestaurantConfig).GetField("_incidentSpawnMax", BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.IsNotNull(min, Where("RestaurantConfig đổi tên _incidentSpawnMin"));
-            Assert.IsNotNull(max, Where("RestaurantConfig đổi tên _incidentSpawnMax"));
-            var oldMin = min.GetValue(config);
-            var oldMax = max.GetValue(config);
-            min.SetValue(config, 1f);
-            max.SetValue(config, 2f);
-            try
-            {
-                restaurant.Incidents.Reset();
-                var deadline = Time.realtimeSinceStartup + 20f;
-                while (restaurant.Incidents.Active == null)
-                {
-                    if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where("20s mà không có sự cố nào sinh"));
-                    yield return null;
-                }
-            }
-            finally
-            {
-                min.SetValue(config, oldMin);
-                max.SetValue(config, oldMax);
-            }
         }
 
         // Game mới chưa có nhân viên nên Lobby trống người: thêm người từ catalog, xếp đủ ba vai, rồi chờ (tối đa 45 giây) tới khi có khách đang ăn

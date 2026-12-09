@@ -10,7 +10,6 @@ namespace BunDauPeo.Restaurant
     {
         [SerializeField] private DishDefinition[] _dishes = Array.Empty<DishDefinition>();
         [SerializeField] private CustomerDefinition[] _customers = Array.Empty<CustomerDefinition>();
-        [SerializeField] private IncidentDefinition[] _incidents = Array.Empty<IncidentDefinition>();
         [SerializeField] private UpgradeCatalog _upgrades;
         [SerializeField] private FurnitureCatalog _furniture;
 
@@ -32,12 +31,19 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _cashierSeconds = 3f;
 
         [Header("Chất lượng")]
-        [SerializeField] private float _attendanceMax = 40f;
-        [SerializeField] private float _incidentMax = 40f;
         [SerializeField] private float _dailyGoalSeconds = 300f;
+        // Phục vụ nhanh (spec redesign 4.5): cửa sổ N khách gần nhất; khách có chờ món < tỉ lệ này × kiên nhẫn gốc thì tính là nhanh.
+        [SerializeField] private int _fastServeWindow = 20;
+        [SerializeField] private float _fastServeRatio = 0.5f;
+        // Bảng tác dụng của điểm chung (spec 4.3), nội suy từng đoạn. CHỜ USER DUYỆT số liệu.
+        [SerializeField] private QualityTier[] _qualityTiers =
+        {
+            new() { Score = 0f, ArrivalIntervalMultiplier = 1.4f, PatienceMultiplier = 0.7f, CoinBonus = 0f, PotionChanceMultiplier = 1f },
+            new() { Score = 50f, ArrivalIntervalMultiplier = 1f, PatienceMultiplier = 1f, CoinBonus = 0.10f, PotionChanceMultiplier = 1.1f },
+            new() { Score = 100f, ArrivalIntervalMultiplier = 0.7f, PatienceMultiplier = 1.3f, CoinBonus = 0.25f, PotionChanceMultiplier = 1.25f },
+        };
 
         [Header("Nội thất")]
-        [SerializeField] private float _decorMax = 20f;
         // Nửa chiều cao khung nhìn (đơn vị thế giới) và hộp kéo camera quanh sàn; Task 3 chỉnh khi nhìn.
         // _cameraSize: cũ, camera quán không đọc nữa (nay dùng MinCameraSize + FloorFitWidth); giữ vì ProjectSetup còn vá nó.
         [SerializeField] private float _cameraSize = 3.9f;
@@ -55,18 +61,10 @@ namespace BunDauPeo.Restaurant
         // Lối vào (dưới cổng tường sau) và ô trước cửa bếp: không món nào đặt được lên các ô này (spec Thiết kế lại quán 5.6).
         [SerializeField] private Vector2Int[] _doorLobby = { new(3, 0), new(4, 0), new(3, 1), new(4, 1), new(0, 2), new(0, 3) };
 
-        [Header("Sự cố")]
-        [SerializeField] private float _incidentSpawnMin = 60f;
-        [SerializeField] private float _incidentSpawnMax = 120f;
-        [SerializeField] private float _incidentFastSeconds = 8f;
-        [SerializeField] private float _incidentLateSeconds = 20f;
-        // Có nhân viên thì sự cố tự xử lý sau (số này ÷ số nhân viên) giây; phải < IncidentFastSeconds để tính là kịp.
-        [SerializeField] private float _incidentAutoSeconds = 6f;
-
         [Header("AFK")]
         [SerializeField] private float _afkMaxHours = 12f;
-        [SerializeField] private float _afkFactorMin = 0.1f;
-        [SerializeField] private float _afkFactorMax = 0.5f;
+        // Thu AFK = thu nhập lý thuyết × hệ số này (spec redesign 7). CHỜ USER DUYỆT (đề xuất 0,3).
+        [SerializeField] private float _afkFixedFactor = 0.3f;
         [SerializeField] private float _afkPopupMinSeconds = 300f;
 
         [Header("Thời tiết")]
@@ -89,10 +87,11 @@ namespace BunDauPeo.Restaurant
 
         public IReadOnlyList<DishDefinition> Dishes => _dishes;
         public IReadOnlyList<CustomerDefinition> Customers => _customers;
-        public IReadOnlyList<IncidentDefinition> Incidents => _incidents;
         public UpgradeCatalog Upgrades => _upgrades;
         public FurnitureCatalog Furniture => _furniture;
-        public float DecorMax => _decorMax;
+        public int FastServeWindow => _fastServeWindow;
+        public float FastServeRatio => _fastServeRatio;
+        public IReadOnlyList<QualityTier> QualityTiers => _qualityTiers;
         public float CameraSize => _cameraSize;
         public float MinCameraSize => _minCameraSize;
         public float FloorFitWidth => _floorFitWidth;
@@ -111,17 +110,9 @@ namespace BunDauPeo.Restaurant
         public float ServeSeconds => _serveSeconds;
         public float EatSeconds => _eatSeconds;
         public float CashierSeconds => _cashierSeconds;
-        public float AttendanceMax => _attendanceMax;
-        public float IncidentMax => _incidentMax;
         public float DailyGoalSeconds => _dailyGoalSeconds;
-        public float IncidentSpawnMin => _incidentSpawnMin;
-        public float IncidentSpawnMax => _incidentSpawnMax;
-        public float IncidentFastSeconds => _incidentFastSeconds;
-        public float IncidentLateSeconds => _incidentLateSeconds;
-        public float IncidentAutoSeconds => _incidentAutoSeconds;
         public float AfkMaxHours => _afkMaxHours;
-        public float AfkFactorMin => _afkFactorMin;
-        public float AfkFactorMax => _afkFactorMax;
+        public float AfkFixedFactor => _afkFixedFactor;
         public float AfkPopupMinSeconds => _afkPopupMinSeconds;
         public float AutosaveSeconds => _autosaveSeconds;
         public float RainMinutes => _rainMinutes;
@@ -152,7 +143,6 @@ namespace BunDauPeo.Restaurant
                 if (!(customer.PatienceSeconds > 0f)) errors.Add($"{prefix}.PatienceSeconds: must be > 0");
                 if (!(customer.PayMultiplier > 0f)) errors.Add($"{prefix}.PayMultiplier: must be > 0");
             });
-            CheckList(errors, "Incidents", _incidents, null);
 
             Positive(errors, "BaseTables", _baseTables);
             Positive(errors, "BaseCookSlots", _baseCookSlots);
@@ -164,19 +154,11 @@ namespace BunDauPeo.Restaurant
             Positive(errors, "EatSeconds", _eatSeconds);
             Positive(errors, "CashierSeconds", _cashierSeconds);
 
-            if (_attendanceMax < 0f || _incidentMax < 0f || _decorMax < 0f) errors.Add("AttendanceMax, IncidentMax, DecorMax: must be >= 0");
-            if (Mathf.Abs(_attendanceMax + _incidentMax + _decorMax - 100f) > 0.0001f)
-                errors.Add("AttendanceMax + IncidentMax + DecorMax: must add up to 100");
-
-            if (_afkFactorMin < 0f) errors.Add("AfkFactorMin: must be >= 0");
-            else if (_afkFactorMin > _afkFactorMax) errors.Add("AfkFactorMin: must be <= AfkFactorMax");
-            if (_afkFactorMax >= 1f) errors.Add("AfkFactorMax: must be < 1");
+            if (!(_afkFixedFactor >= 0f && _afkFixedFactor < 1f)) errors.Add("AfkFixedFactor: must be in [0, 1)");
+            if (_fastServeWindow < 1) errors.Add("FastServeWindow: must be >= 1");
+            if (!(_fastServeRatio > 0f && _fastServeRatio <= 1f)) errors.Add("FastServeRatio: must be in (0, 1]");
+            CheckQualityTiers(errors);
             Positive(errors, "AfkMaxHours", _afkMaxHours);
-
-            if (_incidentSpawnMin > _incidentSpawnMax) errors.Add("IncidentSpawnMin: must be <= IncidentSpawnMax");
-            if (_incidentFastSeconds >= _incidentLateSeconds) errors.Add("IncidentFastSeconds: must be < IncidentLateSeconds");
-            if (!(_incidentAutoSeconds > 0f) || _incidentAutoSeconds >= _incidentFastSeconds)
-                errors.Add("IncidentAutoSeconds: must be > 0 and < IncidentFastSeconds");
 
             Positive(errors, "AutosaveSeconds", _autosaveSeconds);
             // 0 ở ba field này lọt qua mà làm chất lượng NaN, mọi khách bỏ về, hoặc popup mất số giây vắng.
@@ -188,6 +170,27 @@ namespace BunDauPeo.Restaurant
             CheckUpgrades(errors);
             CheckFurniture(errors);
             return errors;
+        }
+
+        private void CheckQualityTiers(List<string> errors)
+        {
+            if (_qualityTiers == null || _qualityTiers.Length < 2)
+            {
+                errors.Add("QualityTiers: needs at least 2 tiers");
+                return;
+            }
+
+            if (_qualityTiers[0].Score != 0f || _qualityTiers[_qualityTiers.Length - 1].Score != 100f)
+                errors.Add("QualityTiers: first tier must be at score 0 and last at 100");
+            for (var i = 0; i < _qualityTiers.Length; i++)
+            {
+                var tier = _qualityTiers[i];
+                if (i > 0 && !(tier.Score > _qualityTiers[i - 1].Score)) errors.Add($"QualityTiers[{i}].Score: must be greater than the previous tier");
+                if (!(tier.ArrivalIntervalMultiplier > 0f)) errors.Add($"QualityTiers[{i}].ArrivalIntervalMultiplier: must be > 0");
+                if (!(tier.PatienceMultiplier > 0f)) errors.Add($"QualityTiers[{i}].PatienceMultiplier: must be > 0");
+                if (!(tier.CoinBonus >= 0f)) errors.Add($"QualityTiers[{i}].CoinBonus: must be >= 0");
+                if (!(tier.PotionChanceMultiplier >= 0f)) errors.Add($"QualityTiers[{i}].PotionChanceMultiplier: must be >= 0");
+            }
         }
 
         private void CheckWeather(List<string> errors)

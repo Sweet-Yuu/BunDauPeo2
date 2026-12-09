@@ -52,7 +52,6 @@ namespace BunDauPeo.UI
             try
             {
                 _service = ServiceLocator.Get<RestaurantService>();
-                _service.Incidents.SetSpawnBlocked(this, true);
             }
             catch (InvalidOperationException e)
             {
@@ -63,7 +62,6 @@ namespace BunDauPeo.UI
 
         private void OnDisable()
         {
-            _service?.Incidents.SetSpawnBlocked(this, false);
             _service = null;
         }
 

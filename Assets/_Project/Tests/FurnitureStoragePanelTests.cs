@@ -88,7 +88,7 @@ namespace BunDauPeo.Tests
             _panel.Open();
 
             var footer = (Text)new UnityEditor.SerializedObject(_panel).FindProperty("_footerText").objectReferenceValue;
-            Assert.AreEqual(FurnitureViewText.Footer(1, 5f, 20), footer.text);
+            Assert.AreEqual(FurnitureViewText.Footer(1, 5f, 100), footer.text);
         }
 
         [Test]

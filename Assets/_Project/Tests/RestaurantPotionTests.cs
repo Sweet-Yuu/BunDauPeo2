@@ -45,7 +45,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void CustomerPaid_ChanceHit_AddsOnePotion()
         {
-            var (service, wallet) = Make(roll: 2);   // 2 < 3%
+            var (service, wallet) = Make(roll: 2);   // 2 < 3% (scale 10000)
             Assert.AreEqual(1, service.Simulation.Served);
             Assert.AreEqual(1, wallet.Get(CurrencyType.ExpPotion));
         }
@@ -53,7 +53,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void CustomerPaid_ChanceMiss_AddsNone()
         {
-            var (_, wallet) = Make(roll: 3);
+            var (_, wallet) = Make(roll: 9999);
             Assert.AreEqual(0, wallet.Get(CurrencyType.ExpPotion));
             Assert.AreEqual(20, wallet.Get(CurrencyType.Coin));
         }

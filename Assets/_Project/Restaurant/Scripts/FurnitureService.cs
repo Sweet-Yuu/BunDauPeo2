@@ -53,7 +53,8 @@ namespace BunDauPeo.Restaurant
         // Cấp phát danh sách mới mỗi lần; view giữ bản chụp và gọi lại sau Changed.
         public List<PlacedFurniture> Layout() => FurnitureLayout.Resolve(_save, _config, Catalog, _tableCount());
 
-        public float DecorPoints => FurnitureLayout.DecorPoints(_save, _config);
+        public float DecorPoints => PlacedPoints(QualityCategory.Decor);
+        public float PlacedPoints(QualityCategory category) => FurnitureLayout.PlacedPoints(_save, _config, category);
 
         public int OwnedCount(string id) => FurnitureLayout.OwnedCount(_save, id);
 

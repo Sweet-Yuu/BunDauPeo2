@@ -428,20 +428,21 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void DecorPoints_SumsOwnedPlacedDecor_CappedAtDecorMax()
+        public void PlacedPoints_SumsOwnedPlacedDecor_OnlyForTheAskedCategory()
         {
             var save = new PlayerSave();
             Own(save, "plant", 5);
             Own(save, "shelf", 5);
-            Assert.AreEqual(0, FurnitureLayout.DecorPoints(save, _config));
+            Assert.AreEqual(0, FurnitureLayout.PlacedPoints(save, _config, QualityCategory.Decor));
 
             for (var i = 0; i < 3; i++) Place(save, "plant", i, 5, i);
-            Assert.AreEqual(9, FurnitureLayout.DecorPoints(save, _config));
+            Assert.AreEqual(9, FurnitureLayout.PlacedPoints(save, _config, QualityCategory.Decor));
+            Assert.AreEqual(0, FurnitureLayout.PlacedPoints(save, _config, QualityCategory.Safety), "decor does not count for Safety");
 
             Place(save, "shelf", 0, 4, 6);
             Place(save, "shelf", 1, 4, 7);
             Place(save, "shelf", 2, 6, 6);
-            Assert.AreEqual(20, FurnitureLayout.DecorPoints(save, _config), "9 + 15 = 24 → trần 20");
+            Assert.AreEqual(24, FurnitureLayout.PlacedPoints(save, _config, QualityCategory.Decor), "9 + 15 = 24, dưới trần 100");
         }
     }
 }

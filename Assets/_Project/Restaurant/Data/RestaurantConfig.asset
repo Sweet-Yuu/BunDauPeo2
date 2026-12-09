@@ -20,10 +20,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 78d80b6f79eb2d8468dc2fa8ea397531, type: 2}
   - {fileID: 11400000, guid: ba49c07c6111b5349a1eb0836b37b18b, type: 2}
   - {fileID: 11400000, guid: 16e7314fe700646428fc05fd783969e8, type: 2}
-  _incidents:
-  - {fileID: 11400000, guid: 6a98ba118543b1c4494459cb24be6267, type: 2}
-  - {fileID: 11400000, guid: 5094646042cadc140b41af531caea4f9, type: 2}
-  - {fileID: 11400000, guid: b5e74a5626773f144a270d53f3bf6e46, type: 2}
   _upgrades: {fileID: 11400000, guid: b5f067b3cfeed2d4781cf102d2f260bf, type: 2}
   _furniture: {fileID: 11400000, guid: 1662359cce1f06842ab7b5fccd8f6130, type: 2}
   _baseTables: 3
@@ -36,10 +32,25 @@ MonoBehaviour:
   _serveSeconds: 4
   _eatSeconds: 8
   _cashierSeconds: 3
-  _attendanceMax: 40
-  _incidentMax: 40
   _dailyGoalSeconds: 300
-  _decorMax: 20
+  _fastServeWindow: 20
+  _fastServeRatio: 0.5
+  _qualityTiers:
+  - Score: 0
+    ArrivalIntervalMultiplier: 1.4
+    PatienceMultiplier: 0.7
+    CoinBonus: 0
+    PotionChanceMultiplier: 1
+  - Score: 50
+    ArrivalIntervalMultiplier: 1
+    PatienceMultiplier: 1
+    CoinBonus: 0.1
+    PotionChanceMultiplier: 1.1
+  - Score: 100
+    ArrivalIntervalMultiplier: 0.7
+    PatienceMultiplier: 1.3
+    CoinBonus: 0.25
+    PotionChanceMultiplier: 1.25
   _cameraSize: 3.9
   _minCameraSize: 3.3
   _floorFitWidth: 6.5
@@ -84,14 +95,8 @@ MonoBehaviour:
   - {x: 4, y: 1}
   - {x: 0, y: 2}
   - {x: 0, y: 3}
-  _incidentSpawnMin: 60
-  _incidentSpawnMax: 120
-  _incidentFastSeconds: 8
-  _incidentLateSeconds: 20
-  _incidentAutoSeconds: 6
   _afkMaxHours: 12
-  _afkFactorMin: 0.1
-  _afkFactorMax: 0.5
+  _afkFixedFactor: 0.3
   _afkPopupMinSeconds: 300
   _rainMinutes: 10
   _awayResetMinutes: 10

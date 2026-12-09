@@ -35,6 +35,9 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private int _width = 1;
         [SerializeField] private int _height = 1;
         [SerializeField] private int _decorPoints;
+        // Mục chất lượng món này góp điểm (spec redesign 4.2). Decor (mặc định) góp DecorPoints; mục khác góp QualityPoints.
+        [SerializeField] private QualityCategory _category = QualityCategory.Decor;
+        [SerializeField] private int _qualityPoints;
         [SerializeField] private long _coinCost;
         [SerializeField] private int _maxOwned = 5;
         [SerializeField] private Color _tint = Color.white;
@@ -51,6 +54,10 @@ namespace BunDauPeo.Restaurant
         public int Width => _width;
         public int Height => _height;
         public int DecorPoints => _decorPoints;
+        public QualityCategory Category => _category;
+        public int QualityPoints => _qualityPoints;
+        // Điểm góp vào mục Category của nó.
+        public int PointsForCategory => _category == QualityCategory.Decor ? _decorPoints : _qualityPoints;
         public long CoinCost => _coinCost;
         public int MaxOwned => _maxOwned;
         public Color Tint => _tint;
@@ -66,6 +73,8 @@ namespace BunDauPeo.Restaurant
             if (_width < 1 || _width > FurnitureLayout.Size) errors.Add($"Width: must be in [1, {FurnitureLayout.Size}]");
             if (_height < 1 || _height > FurnitureLayout.Size) errors.Add($"Height: must be in [1, {FurnitureLayout.Size}]");
             if (_decorPoints < 0) errors.Add("DecorPoints: must be >= 0");
+            if (_qualityPoints < 0) errors.Add("QualityPoints: must be >= 0");
+            if (_category == QualityCategory.Attendance || _category == QualityCategory.FastService) errors.Add("Category: Attendance and FastService cannot be bought");
             if (_coinCost < 0) errors.Add("CoinCost: must be >= 0");
             if (_maxOwned < 0) errors.Add("MaxOwned: must be >= 0");
             if (_kind == FurnitureKind.Decor && _maxOwned > 0 && _coinCost < 1) errors.Add("CoinCost: a decor item for sale must cost >= 1");

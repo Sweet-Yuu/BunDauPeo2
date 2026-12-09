@@ -28,18 +28,18 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 
 ## Phiên 1. Nền móng
 ### Task 1. Mô hình chất lượng 9 mục (logic thuần, không scene)
-- [ ] Test đỏ `RestaurantQualityTests`: điểm chung = trung bình các mục áp dụng; Thời tiết xấu bị bỏ khỏi mẫu số khi nắng và vào lại khi mưa; sao = `floor(điểm/20)`; mục tĩnh = Σ điểm món đã đặt (trần 100); Chuyên cần ×100 theo luật 7 ngày; Phục vụ nhanh cửa sổ 20 khách (chưa có khách = 100); điểm tối thiểu 0, tối đa 100.
-- [ ] Test đỏ `QualityEffectTests`: nội suy từng đoạn tại 0/50/100 đúng bảng spec 4.3 cho khách đến, kiên nhẫn, bonus Coin, tỉ lệ thuốc EXP; điểm ngoài khoảng thì kẹp.
-- [ ] `RestaurantQuality` viết lại: `QualityCategory` (Attendance, FastService, Hygiene, Safety, Waiting, Drinks, Entertainment, BadWeather, Decor), `QualityScore`, `QualityEffect`; `FurnitureDefinition` thêm `Category` + `QualityPoints` (giữ `DecorPoints` cho Trang trí); `RestaurantConfig` thêm bảng tác dụng (3 mốc) và các hệ số; `Validate()` kiểm.
-- [ ] `RestaurantSimulation`/`RestaurantRunner`: hệ số khách đến và kiên nhẫn khách thường theo điểm chung; bonus Coin + thuốc EXP chơi thật. Test: quán điểm 0/50/100 → số khách tới trong 240 phút khớp ×1,4/×1,0/×0,7 (±dung sai).
-- [ ] `IncomeCalculator`: thêm hệ số khách đến theo điểm lúc thoát; test "AFK < chơi thật" vẫn đúng ở 0/50/100.
-- [ ] `PlayerSave`: `RecentServe` (20 số); test round-trip + Reset xoá. D-005 giữ.
+- [x] Test đỏ `RestaurantQualityTests`: điểm chung = trung bình các mục áp dụng; Thời tiết xấu bị bỏ khỏi mẫu số khi nắng và vào lại khi mưa; sao = `floor(điểm/20)`; mục tĩnh = Σ điểm món đã đặt (trần 100); Chuyên cần ×100 theo luật 7 ngày; Phục vụ nhanh cửa sổ 20 khách (chưa có khách = 100); điểm tối thiểu 0, tối đa 100.
+- [x] Test đỏ `QualityEffectTests`: nội suy từng đoạn tại 0/50/100 đúng bảng spec 4.3 cho khách đến, kiên nhẫn, bonus Coin, tỉ lệ thuốc EXP; điểm ngoài khoảng thì kẹp.
+- [x] `RestaurantQuality` viết lại: `QualityCategory` (Attendance, FastService, Hygiene, Safety, Waiting, Drinks, Entertainment, BadWeather, Decor), `QualityScore`, `QualityEffect`; `FurnitureDefinition` thêm `Category` + `QualityPoints` (giữ `DecorPoints` cho Trang trí); `RestaurantConfig` thêm bảng tác dụng (3 mốc) và các hệ số; `Validate()` kiểm.
+- [x] `RestaurantSimulation`/`RestaurantRunner`: hệ số khách đến và kiên nhẫn khách thường theo điểm chung; bonus Coin + thuốc EXP chơi thật. Test: quán điểm 0/50/100 → số khách tới trong 240 phút khớp ×1,4/×1,0/×0,7 (±dung sai).
+- [x] `IncomeCalculator`: thêm hệ số khách đến theo điểm lúc thoát; test "AFK < chơi thật" vẫn đúng ở 0/50/100.
+- [x] `PlayerSave`: `RecentServe` (20 số); test round-trip + Reset xoá. D-005 giữ.
 ### Task 2. Bỏ "!" và AFK mới
-- [ ] Test đỏ: không còn sinh sự cố, không còn UI/Alerts "!"; mọi test sự cố cũ xoá hoặc đổi thành "không có sự cố".
-- [ ] Gỡ `IncidentDirector`, `IncidentDefinition`, 3 `Incident_*.asset` (cất `_Old/` bằng Unity nếu đã có tham chiếu), chấm "!" trên trạm, phần tự xử lý của nhân vật trong quán, trường điểm 10 sự cố (giữ trong `PlayerSave` đánh `[Obsolete]`). Kiểm lại `RestaurantSceneTests`, `LobbyPagesTests`, `RestaurantViewTextTests`, `SmokeLoopTests`.
-- [ ] Test đỏ `AfkServiceTests`: thu = `lý thuyết × _afkFixedFactor`; không còn hệ số theo chất lượng; điểm chất lượng lúc thoát đã nằm trong lý thuyết; trần 12 giờ; vắng ≥5 phút trả "báo cáo" (giây, Coin, thuốc); **tự cộng ví**; lưu lỗi vẫn cộng và trả cờ "chưa lưu được"; thời gian âm = 0; giờ server.
-- [ ] `AfkService`/`RestaurantService`: bỏ bước "Thu" (không còn `Collect` do người bấm), thay `ApplyOfflineReport()` gọi lúc mở game; `RestaurantConfig` thêm `_afkFixedFactor` (khởi điểm 0,3 chờ user), bỏ `_afkFactorMin/_afkFactorMax`.
-- [ ] Khi xong: EditMode xanh, mô phỏng 240 phút × 4 seed ở ba mức chất lượng, ghi kết quả vào báo cáo.
+- [x] Test đỏ: không còn sinh sự cố, không còn UI/Alerts "!"; mọi test sự cố cũ xoá hoặc đổi thành "không có sự cố".
+- [x] Gỡ `IncidentDirector`, `IncidentDefinition`, 3 `Incident_*.asset` (cất `_Old/` bằng Unity nếu đã có tham chiếu), chấm "!" trên trạm, phần tự xử lý của nhân vật trong quán, trường điểm 10 sự cố (giữ trong `PlayerSave` đánh `[Obsolete]`). Kiểm lại `RestaurantSceneTests`, `LobbyPagesTests`, `RestaurantViewTextTests`, `SmokeLoopTests`.
+- [x] Test đỏ `AfkServiceTests`: thu = `lý thuyết × _afkFixedFactor`; không còn hệ số theo chất lượng; điểm chất lượng lúc thoát đã nằm trong lý thuyết; trần 12 giờ; vắng ≥5 phút trả "báo cáo" (giây, Coin, thuốc); **tự cộng ví**; lưu lỗi vẫn cộng và trả cờ "chưa lưu được"; thời gian âm = 0; giờ server.
+- [x] `AfkService`/`RestaurantService`: bỏ bước "Thu" (không còn `Collect` do người bấm), thay `ApplyOfflineReport()` gọi lúc mở game; `RestaurantConfig` thêm `_afkFixedFactor` (khởi điểm 0,3 chờ user), bỏ `_afkFactorMin/_afkFactorMax`.
+- [x] Khi xong: EditMode xanh, mô phỏng 240 phút × 4 seed ở ba mức chất lượng, ghi kết quả vào báo cáo.
 
 ## Phiên 2. Nâng cấp, mở khoá, độ bẩn, nội thất, sàn mở rộng (logic + dữ liệu)
 ### Task 3. Nâng cấp mới và mở khoá theo cấp

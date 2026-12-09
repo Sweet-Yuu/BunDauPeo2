@@ -34,8 +34,11 @@ namespace BunDauPeo.Core
         public List<UpgradeLevel> Upgrades = new();
         // Tối đa 8 mục: 7 ngày trọn vẹn và hôm nay.
         public List<DailyPresenceEntry> DailyPresence = new();
-        // Tối đa 10 mục, giá trị 0 bỏ lỡ, 1 trễ, 2 kịp.
+        // Sự cố "!" đã bỏ (spec redesign 3): chỉ giữ để save cũ đọc được, không dùng; xoá ở đợt dọn dẹp sau.
+        [Obsolete("Sự cố đã bỏ; không còn dùng.")]
         public List<int> IncidentScores = new();
+        // Phục vụ nhanh (spec redesign 4.5): tối đa 20 số gần nhất, mỗi số = chờ món / kiên nhẫn gốc của một khách (cũ → mới). Reset ghi đè rỗng.
+        public List<float> RecentServe = new();
         public AfkState Afk = new();
         // Id các màn đã thắng lần đầu; id lạ (màn đã bị xoá khỏi catalog) được giữ nguyên.
         public List<string> ClearedStages = new();

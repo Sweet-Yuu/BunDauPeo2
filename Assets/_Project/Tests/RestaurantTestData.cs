@@ -52,18 +52,6 @@ namespace BunDauPeo.Tests
             return customer;
         }
 
-        public static IncidentDefinition Incident(StationRole role, float weight = 1, string name = null)
-        {
-            var incident = ScriptableObject.CreateInstance<IncidentDefinition>();
-            TestData.Edit(incident, so =>
-            {
-                so.FindProperty("_role").enumValueIndex = (int)role;
-                so.FindProperty("_weight").floatValue = weight;
-                if (name != null) so.FindProperty("_displayName").stringValue = name;
-            });
-            return incident;
-        }
-
         public static UpgradeLevelDef Level(float value, long coin, long material) => new UpgradeLevelDef
         {
             Value = value,
@@ -109,7 +97,7 @@ namespace BunDauPeo.Tests
         }
 
         public static FurnitureDefinition Furniture(string id, FurnitureKind kind, int w, int h, int points = 0, long cost = 0, int max = 0,
-            Vector2[] spots = null, Vector2[] serveSpots = null)
+            Vector2[] spots = null, Vector2[] serveSpots = null, QualityCategory category = QualityCategory.Decor, int qualityPoints = 0)
         {
             var def = ScriptableObject.CreateInstance<FurnitureDefinition>();
             TestData.Edit(def, so =>
@@ -119,6 +107,8 @@ namespace BunDauPeo.Tests
                 so.FindProperty("_width").intValue = w;
                 so.FindProperty("_height").intValue = h;
                 so.FindProperty("_decorPoints").intValue = points;
+                so.FindProperty("_category").enumValueIndex = (int)category;
+                so.FindProperty("_qualityPoints").intValue = qualityPoints;
                 so.FindProperty("_coinCost").longValue = cost;
                 so.FindProperty("_maxOwned").intValue = max;
                 SetVectors(so.FindProperty("_spots"), spots ?? new Vector2[0]);
@@ -147,19 +137,53 @@ namespace BunDauPeo.Tests
             return catalog;
         }
 
-        // Một món 20 Coin nấu 5 giây, một khách ×1, ba sự cố mỗi vai một cái, catalog nâng cấp rỗng nếu không truyền; còn lại là số của spec.
-        public static RestaurantConfig Config(UpgradeCatalog upgrades = null, params IncidentDefinition[] incidents)
+        // Một món 20 Coin nấu 5 giây, một khách ×1, catalog nâng cấp rỗng nếu không truyền, bảng chất lượng trung tính; còn lại là số của spec.
+        public static RestaurantConfig Config(UpgradeCatalog upgrades = null)
         {
             var config = ScriptableObject.CreateInstance<RestaurantConfig>();
             SetList(config, "_dishes", Dish());
             SetList(config, "_customers", Customer());
-            if (incidents == null || incidents.Length == 0)
-                incidents = new[] { Incident(StationRole.Cook), Incident(StationRole.Server), Incident(StationRole.Cashier) };
-            SetList(config, "_incidents", incidents);
             TestData.SetRef(config, "_upgrades", upgrades != null ? upgrades : UpgradeCatalog());
             TestData.SetRef(config, "_furniture", FurnitureCatalog());
+            SetTiers(config, NeutralTiers());
             return config;
         }
+
+        // Bảng tác dụng trung tính: mọi điểm cho hệ số ×1, +0%. Config() dùng bảng này để các test cũ giữ nguyên thời điểm khách đến.
+        public static QualityTier[] NeutralTiers() => new[] { Tier(0), Tier(50), Tier(100) };
+
+        // Bảng của spec redesign 4.3 (chờ user duyệt).
+        public static QualityTier[] SpecTiers() => new[]
+        {
+            Tier(0, 1.4f, 0.7f, 0f, 1f),
+            Tier(50, 1f, 1f, 0.10f, 1.1f),
+            Tier(100, 0.7f, 1.3f, 0.25f, 1.25f),
+        };
+
+        public static QualityTier Tier(float score, float arrival = 1f, float patience = 1f, float bonus = 0f, float potion = 1f) => new QualityTier
+        {
+            Score = score,
+            ArrivalIntervalMultiplier = arrival,
+            PatienceMultiplier = patience,
+            CoinBonus = bonus,
+            PotionChanceMultiplier = potion,
+        };
+
+        public static void SetTiers(RestaurantConfig config, params QualityTier[] tiers) =>
+            TestData.Edit(config, so =>
+            {
+                var array = so.FindProperty("_qualityTiers");
+                array.arraySize = tiers.Length;
+                for (var i = 0; i < tiers.Length; i++)
+                {
+                    var element = array.GetArrayElementAtIndex(i);
+                    element.FindPropertyRelative("Score").floatValue = tiers[i].Score;
+                    element.FindPropertyRelative("ArrivalIntervalMultiplier").floatValue = tiers[i].ArrivalIntervalMultiplier;
+                    element.FindPropertyRelative("PatienceMultiplier").floatValue = tiers[i].PatienceMultiplier;
+                    element.FindPropertyRelative("CoinBonus").floatValue = tiers[i].CoinBonus;
+                    element.FindPropertyRelative("PotionChanceMultiplier").floatValue = tiers[i].PotionChanceMultiplier;
+                }
+            });
 
         public static CharacterDefinition Worker(string id, int cook, int serve, int cashier)
         {

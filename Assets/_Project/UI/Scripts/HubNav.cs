@@ -160,7 +160,6 @@ namespace BunDauPeo.UI
             if (_bannerButton != null) _bannerButton.onClick.RemoveListener(OpenGacha);
             if (_profileButton != null) _profileButton.onClick.RemoveListener(OpenProfile);
             // Rời scene (vào trận) thì trả chủ dừng, để sự cố của lần sau không kẹt.
-            _service?.Incidents.SetClockPaused(this, false);
             _service = null;
         }
 
@@ -265,7 +264,6 @@ namespace BunDauPeo.UI
         {
             for (var i = 0; i < _tabButtons.Length; i++)
                 _tabButtons[i].targetGraphic.color = (HubTab)i == State.Highlighted ? TabHighlight : TabColor;
-            _service?.Incidents.SetClockPaused(this, State.Current != HubTab.Restaurant || State.MenuOpen);
         }
     }
 }

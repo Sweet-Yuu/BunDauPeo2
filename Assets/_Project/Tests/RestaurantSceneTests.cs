@@ -275,20 +275,6 @@ namespace BunDauPeo.Tests
                 Assert.IsNotNull(Find("CastWalker_PH_69x119").Find("NameText"), "the worker keeps a name label");
             });
 
-        // Chỗ tạm của nhân viên tự động (spec staff-auto, mục _PH): object trong scene thay được qua Inspector, không sinh lúc chạy.
-        [Test]
-        public void IncidentAutoPlaceholders_AreSceneObjects() =>
-            WithScene(ProjectSetup.RestaurantScenePath, scene =>
-            {
-                var mark = All<RectTransform>(scene).First(t => t.name == "IncidentAutoBubble_PH_48x48");
-                Assert.AreEqual(new Vector2(48, 48), mark.sizeDelta);
-                Assert.IsNotNull(mark.GetComponent<UnityEngine.UI.Image>());
-                Assert.IsFalse(mark.gameObject.activeSelf, "hidden until staff handle an incident");
-
-                var effect = All<Transform>(scene).First(t => t.name == "IncidentAutoResolve_PH");
-                Assert.IsNotNull(effect.GetComponent<ParticleSystem>());
-            });
-
         [Test]
         public void RestaurantScene_IsThirdInBuildSettings_AfterBootAndTitle()
         {

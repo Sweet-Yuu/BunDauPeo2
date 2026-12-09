@@ -162,6 +162,31 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(before * 2, after, Delta);
         }
 
+        // Hệ số khách đến theo điểm chất lượng (spec redesign 4.3): khoảng cách ×1,4 thì thu nhập chia 1,4; ×0,7 thì nhân 1/0,7 khi khách đến là nút cổ chai.
+        [TestCase(0, 1.4)]
+        [TestCase(50, 1.0)]
+        [TestCase(100, 0.7)]
+        public void QualityEffect_ScalesArrival_AtZeroFiftyAndHundred(double score, double interval)
+        {
+            var config = Config(tables: 100);
+            RestaurantTestData.SetTiers(config, RestaurantTestData.SpecTiers());
+            var profile = Staffed(config, new[] { 100 }, new[] { 100 }, new[] { 100 });
+            var effect = QualityEffect.At(config.QualityTiers, score);
+
+            var income = IncomeCalculator.Estimate(config, profile, effect).CoinsPerSecond;
+
+            Assert.AreEqual(20.0 / 15.0 / interval, income, Delta);
+        }
+
+        [Test]
+        public void NoEffect_IsNeutral()
+        {
+            var config = Config();
+            var profile = Staffed(config, new[] { 0 }, new[] { 0 }, new[] { 0 });
+
+            Assert.AreEqual(Income(config, profile), IncomeCalculator.Estimate(config, profile, QualityEffect.Neutral).CoinsPerSecond, 1e-12);
+        }
+
         [Test]
         public void CookTime_IsAverageOfDishes()
         {

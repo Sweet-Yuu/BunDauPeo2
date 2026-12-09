@@ -12,17 +12,13 @@ namespace BunDauPeo.UI
     {
         private const float FloatSeconds = 1f;
         private const float FloatRise = 90f;
-        private const float MessageSeconds = 6f;
 
         [SerializeField] private Text _incomeText;
         [SerializeField] private Image _warningIcon;
         [SerializeField] private Image[] _stars;
-        // Nút Thu AFK ở ô thứ ba của cột phải; chỉ hiện khi có Coin AFK đang chờ.
+        // Nút Thu AFK và thanh báo cũ: AFK nay tự cộng ví (spec redesign 7); chỉ còn trong scene dựng trước đó, HUD tắt đi. Phiên 3 gỡ khỏi scene.
         [SerializeField] private Button _afkButton;
-        [SerializeField] private Text _afkText;
-        // Thanh báo dưới thanh thông tin: nút Thu AFK biến mất ngay sau khi thu, nên lỗi lưu phải có chỗ riêng để hiện.
         [SerializeField] private GameObject _afkMessageRoot;
-        [SerializeField] private Text _afkMessageText;
         [SerializeField] private RectTransform _floatOrigin;
         // Bể 8 đối tượng, dùng vòng tròn: chữ cũ nhất bị ghi đè khi có quá nhiều khoản thu cùng lúc.
         [SerializeField] private Text[] _floatTexts;
@@ -32,8 +28,6 @@ namespace BunDauPeo.UI
         private Vector3[] _floatStart;
         private int _nextFloat;
         private double _shownTotal = -1;
-        private long _shownAfkCoins = -1;
-        private float _messageLeft;
 
         private void OnEnable()
         {
@@ -60,18 +54,16 @@ namespace BunDauPeo.UI
 
             _service.ProfileChanged += RedrawIncome;
             _service.Simulation.CustomerPaid += OnCustomerPaid;
-            _afkButton.onClick.AddListener(CollectAfk);
-            _shownAfkCoins = -1;
             _shownTotal = -1;
-            _messageLeft = 0f;
-            _afkMessageRoot.SetActive(false);
+            if (_afkButton != null) _afkButton.gameObject.SetActive(false);
+            if (_afkMessageRoot != null) _afkMessageRoot.SetActive(false);
             RedrawIncome();
             RedrawStars();
         }
 
         private void RedrawStars()
         {
-            var stars = _service.Quality.Stars;
+            double stars = _service.Quality.Stars;
             for (var i = 0; i < _stars.Length; i++) _stars[i].fillAmount = RestaurantViewText.StarFill(stars, i);
         }
 
@@ -80,7 +72,6 @@ namespace BunDauPeo.UI
             if (_service == null) return;
             _service.ProfileChanged -= RedrawIncome;
             _service.Simulation.CustomerPaid -= OnCustomerPaid;
-            _afkButton.onClick.RemoveListener(CollectAfk);
             _service = null;
         }
 
@@ -89,53 +80,20 @@ namespace BunDauPeo.UI
             if (_service == null) return;
 
             var total = _service.Quality.Total;
-            // Chất lượng đổi khi qua nửa đêm hoặc sau mỗi sự cố, không có event, nên so mỗi khung (rẻ).
+            // Chất lượng đổi khi qua nửa đêm, đặt nội thất hay đổi thời tiết, không có event, nên so mỗi khung (rẻ).
             if (total != _shownTotal)
             {
                 _shownTotal = total;
                 RedrawStars();
             }
 
-            RefreshAfkButton();
             AnimateFloats(Time.unscaledDeltaTime);
-            if (_messageLeft > 0f)
-            {
-                _messageLeft -= Time.unscaledDeltaTime;
-                if (_messageLeft <= 0f) _afkMessageRoot.SetActive(false);
-            }
-        }
-
-        // Hệ số chất lượng đổi theo ngày và sự cố nên số Coin xem trước cũng đổi; so mỗi khung (rẻ).
-        private void RefreshAfkButton()
-        {
-            var afk = _service.Afk;
-            var show = afk.PendingTheoretical > 0;
-            if (_afkButton.gameObject.activeSelf != show) _afkButton.gameObject.SetActive(show);
-            if (!show) return;
-
-            var coins = afk.PreviewCollect();
-            if (coins == _shownAfkCoins) return;
-            _shownAfkCoins = coins;
-            _afkText.text = RestaurantViewText.AfkButton(coins);
-        }
-
-        private void CollectAfk()
-        {
-            var result = _service.Afk.Collect();
-            if (result.Saved) return;
-
-            // Coin đã vào ví; lần lưu định kỳ kế tiếp thử lại. Người chơi phải biết là chưa lưu.
-            Debug.LogWarning($"{nameof(RestaurantHud)}: AFK collect was not saved; it will be retried on the next save.", this);
-            _afkMessageText.text = RestaurantViewText.SaveWarning(false);
-            _afkMessageRoot.SetActive(true);
-            _messageLeft = MessageSeconds;
         }
 
         private bool HasAllReferences()
         {
             var ok = _incomeText != null
                      && _warningIcon != null && _floatOrigin != null
-                     && _afkButton != null && _afkText != null && _afkMessageRoot != null && _afkMessageText != null
                      && _stars != null && _stars.Length > 0 && _floatTexts != null && _floatTexts.Length > 0;
             if (!ok) Debug.LogError($"{nameof(RestaurantHud)}: a serialized reference is not assigned.", this);
             return ok;

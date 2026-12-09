@@ -202,7 +202,7 @@ namespace BunDauPeo.UI
                 return;
             }
 
-            var max = Mathf.RoundToInt(_service.Config.DecorMax);
+            var max = (int)QualityScore.Max;
             var selected = _mode.TryGetSelected(out var piece, out _);
             _infoText.text = selected
                 ? FurnitureViewText.PlacePiece(piece.Def, piece.Size, _service.Furniture.DecorPoints, max)
@@ -247,7 +247,6 @@ namespace BunDauPeo.UI
             // Lúc dỡ scene các object này có thể đã bị huỷ trước OnDisable của ta.
             if (_buildRow != null) _buildRow.SetActive(active);
             if (_grid != null) _grid.SetActive(active);
-            if (_view != null) _view.IncidentHidden = active;
             if (_view != null) _view.ActorsHidden = active;
             if (_hud != null)
                 foreach (var group in _hud)
@@ -266,9 +265,7 @@ namespace BunDauPeo.UI
             }
 
             // Như popup Xếp nhân vật: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
-            _service?.Incidents.SetSpawnBlocked(this, active);
             // Sự cố đang chạy cũng đứng đồng hồ (kể cả khi có nhân vật trong quán, như HubNav khi panel che quán; popup Xếp nhân vật chỉ chặn sinh mới để họ vẫn tự xử lý): "!" bị ẩn thì không thể kịp xử lý, bỏ lỡ là phạt oan.
-            _service?.Incidents.SetClockPaused(this, active);
             if (_hudInfoBar != null) _hudInfoBar.SetActive(!active);
             if (_infoRoot != null) _infoRoot.SetActive(active);
         }

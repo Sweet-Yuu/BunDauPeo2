@@ -36,7 +36,6 @@ namespace BunDauPeo.EditorTools
         private static readonly Color StarOn = new(1f, 0.74f, 0.15f);
         private static readonly Color StarOff = new(0.78f, 0.79f, 0.84f);
         private static readonly Color FloatText = new(0.92f, 0.50f, 0.05f);
-        private static readonly Color IncidentRed = new(0.90f, 0.25f, 0.25f);
         private static readonly Color IncidentHintText = new(0.75f, 0.10f, 0.10f);
         private static readonly Color TextColor = Color.white;
         private static readonly Color Gold = new(1f, 0.85f, 0.4f);
@@ -147,48 +146,6 @@ namespace BunDauPeo.EditorTools
             anchorSo.FindProperty("_furniture").objectReferenceValue = furniture;
             anchorSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // Bong bóng sự cố nằm trong WorldDrag (kéo từ "!" vẫn dời camera); RestaurantView đặt nó lên trạm của sự cố và bật/tắt.
-            var bubble = NewButton("IncidentBubble", drag, knob, font, "!", IncidentRed, Center, Vector2.zero, new Vector2(90, 90));
-            ((Image)bubble.targetGraphic).type = Image.Type.Simple;
-            var bubbleMark = bubble.GetComponentInChildren<Text>();
-            bubbleMark.fontSize = 64;
-            bubbleMark.fontStyle = FontStyle.Bold;
-            // Chữ nằm bên phải bong bóng: phía trên là thanh HUD, vẽ sau nên che chữ.
-            var incidentLabel = NewText("IncidentLabel", (RectTransform)bubble.transform, font, "", 28, TextAnchor.MiddleLeft, DarkText);
-            Place(incidentLabel.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(56, 20), new Vector2(460, 34));
-            var incidentHint = NewText("IncidentHint", (RectTransform)bubble.transform, font, "", 26, TextAnchor.MiddleLeft, IncidentHintText);
-            Place(incidentHint.rectTransform, Center, new Vector2(0f, 0.5f), new Vector2(56, -18), new Vector2(460, 34));
-            // Dấu "nhân vật đang xử lý" phía trên "!" (_PH, thay ảnh qua Inspector); RestaurantView bật khi có nhân vật trong quán.
-            var autoMark = NewRect("IncidentAutoBubble_PH_48x48", (RectTransform)bubble.transform);
-            Place(autoMark, Center, Center, new Vector2(0f, 66f), new Vector2(48f, 48f));
-            var autoImage = autoMark.gameObject.AddComponent<Image>();
-            autoImage.sprite = knob;
-            autoImage.color = AfkGreen;
-            autoImage.raycastTarget = false;
-            autoMark.gameObject.SetActive(false);
-            bubble.gameObject.SetActive(false);
-
-            // Hiệu ứng tạm khi nhân vật trong quán tự xử lý xong sự cố: ParticleSystem dựng sẵn trong scene (_PH), không sinh lúc chạy.
-            var autoEffect = new GameObject("IncidentAutoResolve_PH", typeof(ParticleSystem)).GetComponent<ParticleSystem>();
-            autoEffect.transform.SetParent(world, false);
-            var effectMain = autoEffect.main;
-            effectMain.playOnAwake = false;
-            effectMain.loop = false;
-            effectMain.duration = 0.6f;
-            effectMain.startLifetime = 0.6f;
-            effectMain.startSpeed = 1.2f;
-            effectMain.startSize = 0.15f;
-            effectMain.startColor = AfkGreen;
-            var effectEmission = autoEffect.emission;
-            effectEmission.rateOverTime = 0f;
-            effectEmission.SetBursts(new[] { new ParticleSystem.Burst(0f, 12) });
-            var effectShape = autoEffect.shape;
-            effectShape.shapeType = ParticleSystemShapeType.Circle;
-            effectShape.radius = 0.2f;
-            var effectRenderer = autoEffect.GetComponent<ParticleSystemRenderer>();
-            effectRenderer.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Particle.mat");
-            effectRenderer.sortingOrder = 50;
-
             var viewObject = NewRect("RestaurantView", canvas);
             var view = viewObject.gameObject.AddComponent<RestaurantView>();
             var viewSo = new SerializedObject(view);
@@ -201,11 +158,6 @@ namespace BunDauPeo.EditorTools
             var cats = viewSo.FindProperty("_cats");
             cats.arraySize = catNames.Length;
             for (var i = 0; i < catNames.Length; i++) cats.GetArrayElementAtIndex(i).objectReferenceValue = Art(catNames[i]);
-            viewSo.FindProperty("_incidentButton").objectReferenceValue = bubble;
-            viewSo.FindProperty("_incidentLabel").objectReferenceValue = incidentLabel;
-            viewSo.FindProperty("_incidentHint").objectReferenceValue = incidentHint;
-            viewSo.FindProperty("_autoMark").objectReferenceValue = autoMark.gameObject;
-            viewSo.FindProperty("_autoEffect").objectReferenceValue = autoEffect;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
 
             // HUD Lobby (spec UI hub B 5.1, 5.4): gom trong LobbyHud để HubNav bật/tắt cả nhóm. RestaurantView và RestaurantHud nằm ngoài nhóm nên quán vẫn chạy.
@@ -607,7 +559,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_incomeText").objectReferenceValue = income;
             so.FindProperty("_warningIcon").objectReferenceValue = warningImage;
             so.FindProperty("_afkMessageRoot").objectReferenceValue = messageRoot.gameObject;
-            so.FindProperty("_afkMessageText").objectReferenceValue = messageText;
             so.FindProperty("_floatOrigin").objectReferenceValue = counter;
             var starProperty = so.FindProperty("_stars");
             starProperty.arraySize = stars.Length;
@@ -672,7 +623,6 @@ namespace BunDauPeo.EditorTools
 
             var so = new SerializedObject(hud);
             so.FindProperty("_afkButton").objectReferenceValue = button;
-            so.FindProperty("_afkText").objectReferenceValue = text;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

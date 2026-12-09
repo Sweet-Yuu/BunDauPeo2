@@ -18,6 +18,9 @@ namespace BunDauPeo.Restaurant
         private readonly System.Random _random;
         // double: cộng 0,1f nhiều lần bằng float sẽ lệch khỏi mốc 60 giây.
         private double _autosaveTimer;
+        private IncomeEstimate _estimate;
+        private double _estimateTotal;
+        private bool _estimateStale = true;
 
         public RestaurantService(RestaurantConfig config, PlayerSave save, Wallet wallet, Roster roster, System.Random random, IClock clock,
             LevelConfig levelConfig, Func<bool> persist)
@@ -36,10 +39,10 @@ namespace BunDauPeo.Restaurant
             if (!IsRunning) Debug.LogError($"{nameof(RestaurantService)}: invalid config, restaurant not running:\n- {string.Join("\n- ", errors)}");
 
             Simulation = new RestaurantSimulation(config, random);
-            Quality = new RestaurantQuality(save, config, clock ?? throw new ArgumentNullException(nameof(clock)), () => Furniture?.DecorPoints ?? 0.0);
-            Incidents = new IncidentDirector(config, random, Simulation, Quality, () => roster.CastCount(config.MaxCast));
+            Quality = new RestaurantQuality(save, config, clock ?? throw new ArgumentNullException(nameof(clock)),
+                category => Furniture?.PlacedPoints(category) ?? 0.0, () => Weather?.IsRaining ?? false);
             Weather = new WeatherService(config, save, clock, random, persist);
-            Afk = new AfkService(save, wallet, config, clock, Quality, () => Estimate.CoinsPerSecond, levelConfig, persist);
+            Afk = new AfkService(save, wallet, config, clock, () => Estimate.CoinsPerSecond, levelConfig, persist);
             // Catalog thiếu là lỗi cấu hình (đã báo ở trên): không có dịch vụ nâng cấp, view phải kiểm null.
             if (config.Upgrades != null) Upgrades = new UpgradeService(save, wallet, config.Upgrades, persist);
             // Như Upgrades: catalog thiếu thì không có dịch vụ nội thất và điểm trang trí = 0.
@@ -47,6 +50,7 @@ namespace BunDauPeo.Restaurant
             RebuildProfile();
 
             Simulation.CustomerPaid += OnCustomerPaid;
+            Simulation.ServeRated += Quality.RecordServe;
             roster.Changed += OnRosterChanged;
             if (Upgrades != null) Upgrades.Changed += OnRosterChanged;
 
@@ -54,7 +58,7 @@ namespace BunDauPeo.Restaurant
             // Weather.CatchUp cũng chỉ chạy khi cấu hình đúng: AwayResetMinutes hỏng không được xoá bộ đếm hay ghi mốc (L-016).
             if (IsRunning)
             {
-                Afk.CatchUp();
+                Afk.ApplyOfflineReport();
                 Weather.CatchUp();
             }
         }
@@ -65,11 +69,26 @@ namespace BunDauPeo.Restaurant
         public UpgradeService Upgrades { get; }
         public FurnitureService Furniture { get; }
         public RestaurantQuality Quality { get; }
-        public IncidentDirector Incidents { get; }
         public AfkService Afk { get; }
         public WeatherService Weather { get; }
         public RestaurantProfile Profile { get; private set; }
-        public IncomeEstimate Estimate { get; private set; }
+        // Thu nhập lý thuyết theo hồ sơ và điểm chất lượng hiện tại; tính lại khi một trong hai đổi.
+        public IncomeEstimate Estimate
+        {
+            get
+            {
+                if (!IsRunning) return default;
+                var total = Quality.Total;
+                if (_estimateStale || total != _estimateTotal)
+                {
+                    _estimateTotal = total;
+                    _estimateStale = false;
+                    _estimate = IncomeCalculator.Estimate(_config, Profile, Quality.Effect);
+                }
+
+                return _estimate;
+            }
+        }
         public bool IsPresent { get; private set; }
 
         public event Action ProfileChanged;
@@ -77,11 +96,7 @@ namespace BunDauPeo.Restaurant
         // Sau khi ResetRuntime xoá trạng thái chạy: popup đang mở giữ số cũ (vd. "Đã nhận X Coin") phải tự đóng.
         public event Action RuntimeReset;
 
-        public void SetPresent(bool present)
-        {
-            IsPresent = present;
-            Incidents.SetPresent(present);
-        }
+        public void SetPresent(bool present) => IsPresent = present;
 
         public void Update(float unscaledDt)
         {
@@ -89,8 +104,11 @@ namespace BunDauPeo.Restaurant
 
             Weather.Update(unscaledDt);
             Simulation.ArrivalSlowdown = Weather.ArrivalSlowdown;
+            var effect = Quality.Effect;
+            Simulation.ArrivalQuality = effect.ArrivalInterval;
+            Simulation.PatienceQuality = effect.Patience;
+            Simulation.CoinBonus = effect.CoinBonus;
             Simulation.Tick(unscaledDt);
-            Incidents.Update(unscaledDt);
             if (IsPresent) Quality.RecordPresence(unscaledDt);
             _autosaveTimer += unscaledDt;
             if (_autosaveTimer < _config.AutosaveSeconds) return;
@@ -113,7 +131,6 @@ namespace BunDauPeo.Restaurant
         // GameBootstrap gọi OnAppPause TRƯỚC Persist để file mang mốc Heartbeat mới.
         public void OnAppPause()
         {
-            Incidents.Cancel();
             if (!IsRunning) return;
             Afk.Heartbeat();
             Weather.Heartbeat();
@@ -122,7 +139,7 @@ namespace BunDauPeo.Restaurant
         public void OnAppResume()
         {
             if (!IsRunning) return;
-            Afk.CatchUp();
+            Afk.ApplyOfflineReport();
             Weather.CatchUp();
         }
 
@@ -130,10 +147,12 @@ namespace BunDauPeo.Restaurant
         public void ResetRuntime()
         {
             Simulation.Reset();
-            Incidents.Reset();
             Simulation.ArrivalSlowdown = 1;
+            Simulation.ArrivalQuality = 1;
+            Simulation.PatienceQuality = 1;
+            Simulation.CoinBonus = 0;
             Weather.ResetRuntime();
-            Afk.TakePendingAbsence();
+            Afk.TakePendingReport();
             _autosaveTimer = 0;
             // Save đã bị ghi đè: bố cục về mặc định, view vẽ lại trước khi chế độ đặt thoát (RuntimeReset).
             Furniture?.Refresh();
@@ -153,15 +172,15 @@ namespace BunDauPeo.Restaurant
             Profile = RestaurantProfile.Build(_config, _save, _roster);
             // Cấu hình lỗi (vd. số bàn âm) làm SetProfile ném lỗi ngay trong Awake của Boot; mô phỏng không chạy nên không cần hồ sơ.
             if (IsRunning) Simulation.SetProfile(Profile);
-            // Cấu hình lỗi có thể làm công thức chia cho 0 hoặc duyệt danh sách rỗng.
-            Estimate = IsRunning ? IncomeCalculator.Estimate(_config, Profile) : default;
+            _estimateStale = true;
         }
 
-        // Khách trả tiền có xác suất rơi 1 thuốc EXP; dùng nguồn ngẫu nhiên của service để test được.
+        // Khách trả tiền có xác suất rơi 1 thuốc EXP (nhân theo điểm chất lượng); dùng nguồn ngẫu nhiên của service để test được.
         private void OnCustomerPaid(int customerId, long coins)
         {
             _wallet.Add(CurrencyType.Coin, coins);
-            if (_levelConfigValid && _random.Next(100) < _levelConfig.RestaurantPotionChancePercent)
+            // Phần trăm × 100 để giữ độ phân giải 0,01% (3,3%, 3,75%) mà vẫn dùng một lần Next.
+            if (_levelConfigValid && _random.Next(10000) < _levelConfig.RestaurantPotionChancePercent * 100.0 * Quality.Effect.PotionChance)
                 _wallet.Add(CurrencyType.ExpPotion, 1);
         }
     }

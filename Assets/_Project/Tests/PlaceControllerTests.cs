@@ -312,38 +312,6 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(_mode.Dragging);
         }
 
-        // Review B1: chế độ đặt chặn sinh sự cố như trang Nhân viên (dấu "!" ẩn thì không được phạt Missed).
-        [Test]
-        public void PlaceMode_BlocksIncidentSpawn_UntilExit()
-        {
-            var controller = _rig.MakePlace();
-            _rig.Service.Incidents.SetPresent(true);
-            _rig.Furniture.Buy("plant", place: true);
-            controller.BeginPlace("plant");
-
-            _rig.Service.Incidents.Update(200f);
-            Assert.IsFalse(_rig.Service.Incidents.Active.HasValue, "no incident while placing");
-
-            controller.Exit();
-            _rig.Service.Incidents.Update(0.1f);
-            Assert.IsTrue(_rig.Service.Incidents.Active.HasValue, "spawning resumes after Done");
-        }
-
-        [Test]
-        public void PlaceMode_DisabledWhilePlacing_ReleasesIncidentSpawn()
-        {
-            var controller = _rig.MakePlace();
-            _rig.Service.Incidents.SetPresent(true);
-            _rig.Furniture.Buy("plant", place: true);
-            controller.BeginPlace("plant");
-            FurnitureUiRig.Call(controller, "OnDisable");
-
-            _rig.Service.Incidents.Update(200f);
-            _rig.Service.Incidents.Update(0.1f);
-            Assert.IsTrue(_rig.Service.Incidents.Active.HasValue);
-        }
-
-        // Spec §3: xoay không hợp lệ giữ món nguyên và hiện ô đỏ.
         [Test]
         public void Rotate_Invalid_LeavesPiece_AndMarksPreviewRed()
         {
@@ -580,7 +548,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Controller_BeginPlace_ShowsBuildRowAndGrid_HidesIncidentBang_ThenExitRestores()
+        public void Controller_BeginPlace_ShowsBuildRowAndGrid_ThenExitRestores()
         {
             var controller = _rig.MakePlace();
             _rig.Furniture.Buy("plant", place: true);
@@ -592,7 +560,6 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(controller.Active);
             Assert.IsTrue(_rig.BuildRow.activeSelf, "the bottom row shows");
             Assert.IsTrue(_rig.Grid.activeSelf, "the grid shows");
-            Assert.IsTrue(_rig.View.IncidentHidden, "the '!' is hidden");
             Assert.IsFalse(_rig.HudInfoBar.activeSelf, "InfoBar is replaced");
             Assert.IsTrue(_rig.PlaceInfo.activeSelf, "the decor bar shows");
 
@@ -601,7 +568,6 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(controller.Active);
             Assert.IsFalse(_rig.BuildRow.activeSelf);
             Assert.IsFalse(_rig.Grid.activeSelf);
-            Assert.IsFalse(_rig.View.IncidentHidden);
             Assert.IsTrue(_rig.HudInfoBar.activeSelf);
             Assert.IsFalse(_rig.PlaceInfo.activeSelf);
         }
@@ -616,7 +582,6 @@ namespace BunDauPeo.Tests
             FurnitureUiRig.Call(controller, "OnDisable");
 
             Assert.IsFalse(_rig.BuildRow.activeSelf, "another page opening ends place mode and restores the HUD");
-            Assert.IsFalse(_rig.View.IncidentHidden);
         }
 
         [Test]

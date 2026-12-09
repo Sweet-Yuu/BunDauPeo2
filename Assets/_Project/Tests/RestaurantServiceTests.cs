@@ -70,29 +70,15 @@ namespace BunDauPeo.Tests
             for (var i = 0; i < steps; i++) service.Update(dt);
         }
 
-        // Sự cố sinh đúng lúc 66 giây (bếp rảnh: khách ở t = 60 nấu xong lúc 65, khách kế đến lúc 67,5); chọn Cook vì RNG luôn trả 0.
-        private static Fixture MakeWithIncidentAt66(Func<bool> persist = null)
-        {
-            var config = RestaurantTestData.Config(null, RestaurantTestData.Incident(StationRole.Cook));
-            TestData.Edit(config, so =>
-            {
-                so.FindProperty("_incidentSpawnMin").floatValue = 66f;
-                so.FindProperty("_incidentSpawnMax").floatValue = 66f;
-            });
-            // Không nhân viên: sự cố không tự xử lý, các test dưới đây tự điều khiển.
-            return Make(new ScriptedRandom(0.0), config, staffed: false, persist: persist);
-        }
-
         [Test]
         public void OnAppPause_HeartbeatsBeforeAnyPersist()
         {
             var ticksAtPersist = new System.Collections.Generic.List<long>();
             Fixture f = null;
-            f = MakeWithIncidentAt66(() => { ticksAtPersist.Add(f.Save.Afk.LastActiveUtcTicks); return true; });
+            f = Make(persist: () => { ticksAtPersist.Add(f.Save.Afk.LastActiveUtcTicks); return true; });
             f.Service.SetPresent(true);
-            Run(f.Service, 70f);
-            Assert.IsTrue(f.Service.Incidents.Active.HasValue);
-            // Lần lưu định kỳ lúc 60 giây đã chạy; chỉ xét lần persist sau OnAppPause.
+            Run(f.Service, 30f);
+            // Lần lưu định kỳ chưa chạy (60 giây); chỉ xét lần persist sau OnAppPause.
             ticksAtPersist.Clear();
             var before = f.Save.Afk.LastActiveUtcTicks;
             f.Clock.Advance(TimeSpan.FromMinutes(10));
@@ -101,8 +87,6 @@ namespace BunDauPeo.Tests
             f.Service.OnAppPause();
             f.Persist();
 
-            Assert.IsFalse(f.Service.Incidents.Active.HasValue, "vào nền huỷ sự cố");
-            Assert.AreEqual(0, f.Save.IncidentScores.Count);
             Assert.AreEqual(1, ticksAtPersist.Count);
             Assert.AreEqual(f.Clock.UtcNow.Ticks, ticksAtPersist[0]);
             Assert.AreNotEqual(before, ticksAtPersist[0]);
@@ -110,24 +94,30 @@ namespace BunDauPeo.Tests
             Assert.Greater(f.Save.Afk.RatePerSecond, 0);
         }
 
+        // AFK mới (spec redesign 7): vắng đủ lâu thì tự cộng ví = lý thuyết × hệ số cố định, không còn bước Thu.
         [Test]
-        public void OnAppResume_CatchesUp()
+        public void OnAppResume_PaysAfkIntoWalletAutomatically()
         {
             var f = Make();
             f.Service.OnAppPause();
+            var rate = f.Service.Estimate.CoinsPerSecond;
             f.Clock.Advance(TimeSpan.FromHours(1));
 
             f.Service.OnAppResume();
 
-            Assert.AreEqual(f.Service.Estimate.CoinsPerSecond * 3600, f.Service.Afk.PendingTheoretical, 1e-6);
-            Assert.AreEqual(3600, f.Service.Afk.AccumulatedSeconds, 1e-6);
+            var expected = (long)System.Math.Floor(rate * 3600 * f.Service.Config.AfkFixedFactor);
+            Assert.AreEqual(expected, f.Wallet.Get(CurrencyType.Coin));
+            var report = f.Service.Afk.TakePendingReport();
+            Assert.IsTrue(report.HasValue);
+            Assert.AreEqual(expected, report.Value.Coins);
             // Hai lần mở liên tiếp không cộng đôi.
             f.Service.OnAppResume();
-            Assert.AreEqual(3600, f.Service.Afk.AccumulatedSeconds, 1e-6);
+            Assert.AreEqual(expected, f.Wallet.Get(CurrencyType.Coin));
+            Assert.IsNull(f.Service.Afk.TakePendingReport());
         }
 
         [Test]
-        public void ResetRuntime_ClearsPendingAbsence()
+        public void ResetRuntime_ClearsPendingReport()
         {
             var f = Make();
             f.Service.OnAppPause();
@@ -136,7 +126,7 @@ namespace BunDauPeo.Tests
 
             f.Service.ResetRuntime();
 
-            Assert.AreEqual(0, f.Service.Afk.TakePendingAbsence());
+            Assert.IsNull(f.Service.Afk.TakePendingReport());
         }
 
         [Test]
@@ -155,7 +145,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void InvalidConfig_AfkDoesNotAccumulate_AndKeepsExistingPending()
+        public void InvalidConfig_AfkPaysNothing_AndKeepsExistingPending()
         {
             var config = RestaurantTestData.Config();
             RestaurantTestData.SetList(config, "_dishes");
@@ -165,7 +155,6 @@ namespace BunDauPeo.Tests
             {
                 LastActiveUtcTicks = clock.UtcNow.Ticks - TimeSpan.FromHours(1).Ticks,
                 RatePerSecond = 2,
-                AccumulatedSeconds = 3600,
                 PendingTheoretical = 7200,
             });
             var anchor = f.Save.Afk.LastActiveUtcTicks;
@@ -175,45 +164,11 @@ namespace BunDauPeo.Tests
             f.Service.OnAppResume();
             Run(f.Service, 120f);
 
-            Assert.AreEqual(7200, f.Service.Afk.PendingTheoretical);
-            Assert.AreEqual(3600, f.Service.Afk.AccumulatedSeconds);
+            Assert.AreEqual(7200, f.Save.Afk.PendingTheoretical);
+            Assert.AreEqual(0, f.Wallet.Get(CurrencyType.Coin), "cấu hình hỏng thì không tự cộng");
             Assert.AreEqual(2, f.Save.Afk.RatePerSecond);
             Assert.AreEqual(anchor, f.Save.Afk.LastActiveUtcTicks);
-            Assert.AreEqual(0, f.Service.Afk.TakePendingAbsence());
-        }
-
-        [Test]
-        public void Presence_SpawnsIncidentAndBlocksStation_ThroughService()
-        {
-            var f = MakeWithIncidentAt66();
-            f.Service.SetPresent(true);
-
-            Run(f.Service, 65f);
-            Assert.IsFalse(f.Service.Incidents.Active.HasValue, "chưa tới 66 giây");
-            Run(f.Service, 5f);
-
-            Assert.AreEqual(StationRole.Cook, f.Service.Incidents.Active.Value.Role);
-            var customers = f.Service.Simulation.Customers;
-            Assert.IsTrue(customers.Any(c => c.State == CustomerState.WaitingForCook), "khách đến sau 66 giây không được nấu");
-            Assert.IsFalse(customers.Any(c => c.State == CustomerState.Cooking));
-        }
-
-        [Test]
-        public void ResetRuntime_CancelsIncidentAndUnblocks()
-        {
-            var f = MakeWithIncidentAt66();
-            f.Service.SetPresent(true);
-            Run(f.Service, 70f);
-            Assert.IsTrue(f.Service.Incidents.Active.HasValue);
-
-            f.Service.ResetRuntime();
-
-            Assert.IsFalse(f.Service.Incidents.Active.HasValue);
-            Assert.AreEqual(0, f.Save.IncidentScores.Count, "huỷ không tính điểm");
-            // Khách đầu sau Reset đến lúc 7,5 giây và nấu xong lúc 12,5: tới 14 giây phải đã qua bước nấu.
-            Run(f.Service, 14f);
-            Assert.IsTrue(f.Service.Simulation.Customers.Any(c => c.State != CustomerState.WaitingForCook && c.State != CustomerState.WaitingForTable),
-                "bếp phải mở lại sau Reset");
+            Assert.IsNull(f.Service.Afk.TakePendingReport());
         }
 
         [Test]
@@ -335,29 +290,6 @@ namespace BunDauPeo.Tests
 
             Assert.Greater(f.Service.Simulation.Served, 0);
             Assert.Greater(f.Wallet.Get(CurrencyType.Coin), 0);
-        }
-
-        [Test]
-        public void IncidentWithStaff_ResolvesItselfAndCountsAsOnTime()
-        {
-            var config = RestaurantTestData.Config(null, RestaurantTestData.Incident(StationRole.Cook));
-            TestData.Edit(config, so =>
-            {
-                so.FindProperty("_incidentSpawnMin").floatValue = 66f;
-                so.FindProperty("_incidentSpawnMax").floatValue = 66f;
-            });
-            var f = Make(new ScriptedRandom(0.0), config, staffed: true);
-            f.Service.SetPresent(true);
-
-            Run(f.Service, 66.5f);
-            Assert.IsTrue(f.Service.Incidents.Active.HasValue, "vừa sinh");
-            Assert.AreEqual(3, f.Roster.CastCount(f.Service.Config.MaxCast));
-
-            // Ba người: 6 ÷ 3 = 2 giây.
-            Run(f.Service, 2.5f);
-
-            Assert.IsFalse(f.Service.Incidents.Active.HasValue);
-            CollectionAssert.AreEqual(new[] { 2 }, f.Save.IncidentScores);
         }
 
         [Test]
@@ -525,16 +457,71 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void RestaurantService_Quality_UsesDecorFromFurniture()
+        public void RestaurantService_Quality_UsesPlacedPointsFromFurniture()
         {
             var f = Make();
             f.Wallet.Add(CurrencyType.Coin, 1000);
-            Assert.AreEqual(0, f.Service.Quality.Decor, 1e-9);
+            var before = f.Service.Quality.Total;
+            Assert.AreEqual(0, f.Service.Quality.Score(QualityCategory.Decor), 1e-9);
 
             f.Service.Furniture.Buy("shelf", place: true);
 
-            Assert.AreEqual(5, f.Service.Quality.Decor, 1e-9);
-            Assert.AreEqual(5, f.Service.Quality.Total, 1e-9);
+            Assert.AreEqual(5, f.Service.Quality.Score(QualityCategory.Decor), 1e-9);
+            Assert.AreEqual(before + 5.0 / 8, f.Service.Quality.Total, 1e-9, "Decor góp 5 vào trung bình 8 mục (nắng)");
+        }
+
+        [Test]
+        public void Update_AppliesQualityEffectToSimulation()
+        {
+            var config = RestaurantTestData.Config();
+            RestaurantTestData.SetTiers(config, RestaurantTestData.SpecTiers());
+            var f = Make(config: config);
+
+            f.Service.Update(0.1f);
+
+            var effect = f.Service.Quality.Effect;
+            Assert.AreEqual(effect.ArrivalInterval, f.Service.Simulation.ArrivalQuality, 1e-9);
+            Assert.AreEqual(effect.Patience, f.Service.Simulation.PatienceQuality, 1e-9);
+            Assert.AreEqual(effect.CoinBonus, f.Service.Simulation.CoinBonus, 1e-9);
+            Assert.Greater(effect.ArrivalInterval, 1.0, "quán mới điểm thấp thì khách thưa");
+        }
+
+        [Test]
+        public void Estimate_UsesQualityArrivalFactor()
+        {
+            var config = RestaurantTestData.Config();
+            RestaurantTestData.SetTiers(config, RestaurantTestData.SpecTiers());
+            var f = Make(config: config);
+
+            var expected = IncomeCalculator.Estimate(config, f.Service.Profile, f.Service.Quality.Effect).CoinsPerSecond;
+
+            Assert.AreEqual(expected, f.Service.Estimate.CoinsPerSecond, 1e-12);
+            Assert.Less(expected, IncomeCalculator.Estimate(config, f.Service.Profile).CoinsPerSecond, "khách thưa hơn thì thu nhập lý thuyết thấp hơn");
+        }
+
+        [Test]
+        public void CoinBonus_IsPaidToWallet()
+        {
+            var config = RestaurantTestData.Config();
+            RestaurantTestData.SetTiers(config, RestaurantTestData.Tier(0, bonus: 0.5f), RestaurantTestData.Tier(100, bonus: 0.5f));
+            var f = Make(config: config);
+
+            Run(f.Service, 30f);
+
+            Assert.AreEqual(1, f.Service.Simulation.Served);
+            Assert.AreEqual(30, f.Wallet.Get(CurrencyType.Coin), "20 × 1,5");
+        }
+
+        [Test]
+        public void ServedCustomer_IsRecordedForFastService()
+        {
+            var f = Make();
+
+            Run(f.Service, 30f);
+
+            Assert.AreEqual(1, f.Save.RecentServe.Count);
+            Assert.Less(f.Save.RecentServe[0], 0.5f);
+            Assert.AreEqual(100, f.Service.Quality.FastService, 1e-9);
         }
 
         [Test]
@@ -564,10 +551,11 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, changes);
         }
 
+        // Bảng chất lượng trung tính: mưa tự nó không đổi thu nhập lý thuyết hay số Coin AFK (mưa chỉ đổi điểm chung qua mục Thời tiết xấu).
         [Test]
-        public void Rain_DoesNotChangeAfkOrIncomeEstimate()
+        public void Rain_WithNeutralTiers_DoesNotChangeAfkOrIncomeEstimate()
         {
-            double Afk(bool rain)
+            long Afk(bool rain)
             {
                 var f = Make();
                 var before = f.Service.Estimate.CoinsPerSecond;
@@ -576,10 +564,10 @@ namespace BunDauPeo.Tests
                 f.Service.OnAppPause();
                 f.Clock.Advance(TimeSpan.FromHours(1));
                 f.Service.OnAppResume();
-                return f.Service.Afk.PendingTheoretical;
+                return f.Wallet.Get(CurrencyType.Coin);
             }
 
-            Assert.AreEqual(Afk(false), Afk(true), 1e-9);
+            Assert.AreEqual(Afk(false), Afk(true));
         }
 
         [Test]

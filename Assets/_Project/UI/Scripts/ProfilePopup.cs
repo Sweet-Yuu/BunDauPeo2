@@ -113,7 +113,6 @@ namespace BunDauPeo.UI
                 _roster = ServiceLocator.Get<Roster>();
                 _server = ServiceLocator.Get<IGameServer>();
                 _service = ServiceLocator.Get<RestaurantService>();
-                _service.Incidents.SetSpawnBlocked(this, true);
             }
             catch (InvalidOperationException e)
             {
@@ -136,7 +135,6 @@ namespace BunDauPeo.UI
         private void OnDisable()
         {
             _open = false;
-            _service?.Incidents.SetSpawnBlocked(this, false);
             if (_account != null) _account.Changed -= RefreshAccount;
             _account = null;
             _service = null;

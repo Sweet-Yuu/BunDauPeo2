@@ -35,7 +35,6 @@ namespace BunDauPeo.Tests
         [TestCase("_dishes", false, "Dishes: must not be empty")]
         [TestCase("_dishes", true, "Dishes[0]: missing reference")]
         [TestCase("_customers", false, "Customers: must not be empty")]
-        [TestCase("_incidents", false, "Incidents: must not be empty")]
         public void Validate_EmptyOrNullList_Reported(string field, bool nullElement, string expected)
         {
             var config = RestaurantTestData.Config();
@@ -96,23 +95,31 @@ namespace BunDauPeo.Tests
         public void Config_Defaults_AreValid()
         {
             var config = RestaurantTestData.Config();
-            Assert.AreEqual((40f, 40f, 20f), (config.AttendanceMax, config.IncidentMax, config.DecorMax));
-            Assert.AreEqual(100f, config.AttendanceMax + config.IncidentMax + config.DecorMax);
+            Assert.AreEqual(3, config.QualityTiers.Count);
+            Assert.AreEqual(0.3f, config.AfkFixedFactor, 1e-6f, "đề xuất spec 7, chờ user duyệt");
             CollectionAssert.IsEmpty(config.Validate());
         }
 
+        // Bảng tác dụng (spec 4.3): mốc đầu 0, mốc cuối 100, điểm tăng dần, hệ số dương.
+        [TestCase("Score", 0, 5f, "first tier must be at score 0")]
+        [TestCase("Score", 2, 90f, "first tier must be at score 0 and last at 100")]
+        [TestCase("Score", 1, 0f, "QualityTiers[1].Score: must be greater than the previous tier")]
+        [TestCase("ArrivalIntervalMultiplier", 1, 0f, "ArrivalIntervalMultiplier: must be > 0")]
+        [TestCase("PatienceMultiplier", 1, -1f, "PatienceMultiplier: must be > 0")]
+        [TestCase("CoinBonus", 1, -0.1f, "CoinBonus: must be >= 0")]
+        [TestCase("PotionChanceMultiplier", 1, -1f, "PotionChanceMultiplier: must be >= 0")]
+        public void Validate_QualityTiers_Reported(string field, int index, float value, string expected) =>
+            AssertReports(Edited(so => so.FindProperty("_qualityTiers").GetArrayElementAtIndex(index).FindPropertyRelative(field).floatValue = value).Validate(), expected);
+
         [Test]
-        public void Config_Validate_RejectsQualityNotSummingTo100()
-        {
-            AssertReports(Edited(so => SetNumber(so, "_incidentMax", 30)).Validate(), "AttendanceMax + IncidentMax + DecorMax");
-            AssertReports(Edited(so => SetNumber(so, "_decorMax", 0)).Validate(), "AttendanceMax + IncidentMax + DecorMax");
-            // Cấu hình cũ 50/50 cùng DecorMax 20 (tổng 120) là lỗi: L-016 tắt cả quán.
-            AssertReports(Edited(so =>
-            {
-                SetNumber(so, "_attendanceMax", 50);
-                SetNumber(so, "_incidentMax", 50);
-            }).Validate(), "must add up to 100");
-        }
+        public void Validate_QualityTiers_NeedsAtLeastTwo() =>
+            AssertReports(Edited(so => so.FindProperty("_qualityTiers").arraySize = 1).Validate(), "QualityTiers: needs at least 2 tiers");
+
+        [TestCase("_fastServeWindow", 0, "FastServeWindow")]
+        [TestCase("_fastServeRatio", 0, "FastServeRatio")]
+        [TestCase("_fastServeRatio", 1.5, "FastServeRatio")]
+        public void Validate_FastServe_Reported(string field, double value, string expected) =>
+            AssertReports(Edited(so => SetNumber(so, field, value)).Validate(), expected);
 
         [Test]
         public void Validate_FurnitureCatalogMissingOrIncomplete_Reported()
@@ -135,51 +142,32 @@ namespace BunDauPeo.Tests
             AssertReports(config.Validate(), "Width");
         }
 
-        // Asset thật (L-047): GetOrCreateAsset không vá asset đã có, nên ProjectSetup.Run phải chuyển 50/50 và gán catalog.
+        // Asset thật (L-047): GetOrCreateAsset không vá asset đã có, nên ProjectSetup.Run phải gán catalog; bảng tác dụng lấy mặc định của code.
         [Test]
-        public void RestaurantConfigAsset_QualityPartsSumTo100_AndCatalogAssigned()
+        public void RestaurantConfigAsset_HasQualityTiers_AndCatalogAssigned()
         {
             var config = UnityEditor.AssetDatabase.LoadAssetAtPath<RestaurantConfig>(BunDauPeo.EditorTools.ProjectSetup.RestaurantConfigPath);
             Assert.IsNotNull(config);
-            Assert.AreEqual(100f, config.AttendanceMax + config.IncidentMax + config.DecorMax, 1e-4f);
+            Assert.GreaterOrEqual(config.QualityTiers.Count, 2);
             Assert.IsNotNull(config.Furniture, "FurnitureCatalog is assigned");
             CollectionAssert.IsEmpty(config.Validate());
         }
 
-        [TestCase(-0.1, 0.5, "AfkFactorMin: must be >= 0")]
-        [TestCase(0.6, 0.5, "AfkFactorMin: must be <= AfkFactorMax")]
-        [TestCase(0.1, 1.0, "AfkFactorMax: must be < 1")]
-        public void Validate_AfkFactor_Reported(double min, double max, string expected) =>
-            AssertReports(Edited(so =>
-            {
-                SetNumber(so, "_afkFactorMin", min);
-                SetNumber(so, "_afkFactorMax", max);
-            }).Validate(), expected);
+        [TestCase(-0.1, "AfkFixedFactor: must be in [0, 1)")]
+        [TestCase(1.0, "AfkFixedFactor: must be in [0, 1)")]
+        public void Validate_AfkFixedFactor_Reported(double value, string expected) =>
+            AssertReports(Edited(so => SetNumber(so, "_afkFixedFactor", value)).Validate(), expected);
 
         [Test]
         public void Validate_AfkMaxHoursNonPositive_Reported() =>
             AssertReports(Edited(so => SetNumber(so, "_afkMaxHours", 0)).Validate(), "AfkMaxHours");
 
-        [TestCase("_incidentSpawnMin", 130, "IncidentSpawnMin: must be <= IncidentSpawnMax")]
-        [TestCase("_incidentFastSeconds", 20, "IncidentFastSeconds: must be < IncidentLateSeconds")]
-        public void Validate_IncidentTimes_Reported(string field, double value, string expected) =>
-            AssertReports(Edited(so => SetNumber(so, field, value)).Validate(), expected);
-
-        // Tự xử lý sự cố phải nhanh hơn ngưỡng "kịp" (8 giây) thì mới tính là kịp; MaxCast phải dương.
-        [TestCase("_incidentAutoSeconds", 8, "IncidentAutoSeconds")]
-        [TestCase("_incidentAutoSeconds", 0, "IncidentAutoSeconds")]
-        [TestCase("_maxCast", 0, "MaxCast")]
-        public void Validate_CastAutoRules_Reported(string field, double value, string expected) =>
-            AssertReports(Edited(so => SetNumber(so, field, value)).Validate(), expected);
+        [Test]
+        public void Validate_MaxCastNonPositive_Reported() =>
+            AssertReports(Edited(so => SetNumber(so, "_maxCast", 0)).Validate(), "MaxCast");
 
         [Test]
-        public void Defaults_CastAutoRules_AreValid()
-        {
-            var config = RestaurantTestData.Config();
-            Assert.AreEqual(5, config.MaxCast);
-            Assert.Less(config.IncidentAutoSeconds, config.IncidentFastSeconds);
-            CollectionAssert.IsEmpty(config.Validate());
-        }
+        public void Defaults_MaxCast_IsFive() => Assert.AreEqual(5, RestaurantTestData.Config().MaxCast);
 
         [Test]
         public void Validate_AutosaveNonPositive_Reported() =>

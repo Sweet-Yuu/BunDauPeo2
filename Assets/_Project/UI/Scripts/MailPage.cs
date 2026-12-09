@@ -91,7 +91,6 @@ namespace BunDauPeo.UI
         {
             if (_service == null) return;
             _service.Changed -= Refresh;
-            _restaurant?.Incidents.SetSpawnBlocked(this, false);
             _openButton.onClick.RemoveListener(Open);
             _closeButton.onClick.RemoveListener(Close);
             _actionButton.onClick.RemoveListener(OnAction);
@@ -127,7 +126,6 @@ namespace BunDauPeo.UI
         public void Open(bool firstGift)
         {
             if (_service == null) return;
-            _restaurant.Incidents.SetSpawnBlocked(this, true);
             _root.SetActive(true);
             _items = _service.Items();
             // Mở trang = mở thư đầu (thư ghim lên đầu): đã đọc, chấm đỏ tắt.
@@ -149,7 +147,6 @@ namespace BunDauPeo.UI
         public void Close()
         {
             if (!IsOpen) return;
-            _restaurant?.Incidents.SetSpawnBlocked(this, false);
             _root.SetActive(false);
         }
 

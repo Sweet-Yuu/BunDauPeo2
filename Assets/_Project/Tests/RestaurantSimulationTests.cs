@@ -244,7 +244,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2, sim.Served);
         }
 
-        // ---- Task 6: kiên nhẫn, thiếu người, trạm bị chặn, đổi hồ sơ, Reset ----
+        // ---- Task 6: kiên nhẫn, thiếu người, đổi hồ sơ, Reset ----
 
         private static RestaurantConfig Cfg(float patience = 40f, float cook = 5f, float serve = 4f, float cashier = 3f, float arrival = 15f, int tables = 3, int line = 4)
         {
@@ -266,17 +266,14 @@ namespace BunDauPeo.Tests
             RestaurantTestData.Profile(config, cook ?? One, serve ?? One, cashier ?? One);
 
         // Khách 1 đến lúc 7,5 và hết kiên nhẫn lúc 17,5 (patience 10); khách 2 đến lúc 18,0, sau khi khách 1 đã đi.
-        [TestCase(CustomerState.WaitingForTable, 5f, 4f, -1, 0)]
-        [TestCase(CustomerState.WaitingForCook, 5f, 4f, (int)StationRole.Cook, 1)]
-        [TestCase(CustomerState.Cooking, 100f, 4f, -1, 1)]
-        [TestCase(CustomerState.WaitingForServer, 5f, 4f, (int)StationRole.Server, 1)]
-        [TestCase(CustomerState.Serving, 5f, 100f, -1, 1)]
-        public void Patience1_ExpiresInEachState_NoPayment_FreesResources(CustomerState state, float cook, float serve, int blockedRole, int tablesAtStart)
+        [TestCase(CustomerState.WaitingForTable, 5f, 4f, 0)]
+        [TestCase(CustomerState.Cooking, 100f, 4f, 1)]
+        [TestCase(CustomerState.Serving, 5f, 100f, 1)]
+        public void Patience1_ExpiresInEachState_NoPayment_FreesResources(CustomerState state, float cook, float serve, int tablesAtStart)
         {
             var config = Cfg(patience: 10f, cook: cook, serve: serve, tables: tablesAtStart);
             var oneTable = ProfileOf(Cfg(patience: 10f, cook: cook, serve: serve, tables: 1));
             var sim = Make(config, new ScriptedRandom(0.99, 0.0, 0.0, 0.0, 0.2), ProfileOf(config));
-            if (blockedRole >= 0) sim.SetStationBlocked((StationRole)blockedRole, true);
             var paid = 0;
             sim.CustomerPaid += (_, _) => paid++;
 
@@ -296,27 +293,6 @@ namespace BunDauPeo.Tests
             var second = sim.Customers.Single();
             Assert.AreEqual(0, second.TableIndex);
             Assert.AreNotEqual(CustomerState.WaitingForTable, second.State);
-        }
-
-        // Khoảng đến 40 giây: khách 1 đến lúc 20, nấu xong 25, bưng xong 29 (bắt đầu ăn), ăn xong 37, rồi còn 10 giây kiên nhẫn tới 47.
-        [Test]
-        public void Patience2_ExpiresWhileWaitingForCashier_NoPayment()
-        {
-            var config = Cfg(patience: 10f, arrival: 40f);
-            var sim = Make(config, new ScriptedRandom(0.99, 0.0, 0.0, 0.0), ProfileOf(config));
-            sim.SetStationBlocked(StationRole.Cashier, true);
-            var paid = 0;
-            sim.CustomerPaid += (_, _) => paid++;
-
-            sim.Tick(46.8f);
-            Assert.AreEqual(CustomerState.WaitingForCashier, sim.Customers.Single().State);
-
-            sim.Tick(0.4f);
-
-            Assert.AreEqual(0, sim.Customers.Count);
-            Assert.AreEqual(1, sim.Abandoned);
-            Assert.AreEqual(0, sim.Served);
-            Assert.AreEqual(0, paid);
         }
 
         [Test]
@@ -392,42 +368,6 @@ namespace BunDauPeo.Tests
 
             Assert.IsNull(sim.Workers.Single(w => w.Role == StationRole.Cook).CharacterId);
             Assert.AreEqual("serve0", sim.Workers.Single(w => w.Role == StationRole.Server).CharacterId);
-        }
-
-        [Test]
-        public void StationBlocked_FreezesProgress_ThenResumes()
-        {
-            // Nấu 5 giây từ 7,5; chặn lúc 10 (còn 2,5 giây), mở lúc 20: xong lúc 22,5. Làm lại từ đầu thì xong 25,0; không đóng băng thì xong 12,5.
-            var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());
-            sim.Tick(10f);
-            var id = sim.Customers.Single().Id;
-            sim.SetStationBlocked(StationRole.Cook, true);
-
-            sim.Tick(10f);
-            Assert.AreEqual(CustomerState.Cooking, sim.Customers.Single(c => c.Id == id).State);
-            sim.SetStationBlocked(StationRole.Cook, false);
-
-            sim.Tick(2.2f);
-            Assert.AreEqual(CustomerState.Cooking, sim.Customers.Single(c => c.Id == id).State);
-            sim.Tick(0.6f);
-            Assert.AreNotEqual(CustomerState.Cooking, sim.Customers.Single(c => c.Id == id).State);
-        }
-
-        [Test]
-        public void StationBlocked_NoNewJobsStarted()
-        {
-            var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());
-            sim.SetStationBlocked(StationRole.Server, true);
-
-            // Khách thứ hai của OneCustomerOnly đến lúc 29,85, nên dừng ở 29.
-            sim.Tick(29f);
-            Assert.AreEqual(CustomerState.WaitingForServer, sim.Customers.Single().State);
-            Assert.AreEqual(-1, sim.Workers.Single(w => w.Role == StationRole.Server).CustomerId);
-
-            sim.SetStationBlocked(StationRole.Server, false);
-            sim.Tick(0.2f);
-
-            Assert.AreEqual(CustomerState.Serving, sim.Customers.Single().State);
         }
 
         [Test]
@@ -560,6 +500,88 @@ namespace BunDauPeo.Tests
 
             sim.Tick(0.1f);
             Assert.AreEqual(1, Arrivals(sim), "t = 21,05: khách đến lúc 21");
+        }
+
+        // ---- Chất lượng (spec redesign 4.3): hệ số khách đến, kiên nhẫn, bonus Coin, chấm Phục vụ nhanh ----
+
+        [Test]
+        public void ArrivalQuality_ScalesIntervalAndAppliesImmediately()
+        {
+            var config = WithEdit(so => so.FindProperty("_maxWaitingLine").intValue = 1000);
+            var normal = Make(config, new ScriptedRandom());
+            var sparse = Make(config, new ScriptedRandom());
+            sparse.ArrivalQuality = 2;
+
+            Run(normal, 1200);
+            Run(sparse, 1200);
+
+            Assert.AreEqual(Arrivals(normal) / 2.0, Arrivals(sparse), 1.0);
+        }
+
+        [Test]
+        public void PatienceQuality_ScalesNewCustomersPatience()
+        {
+            // Kiên nhẫn 10 giây × 0,5 = 5: khách đến lúc 7,5, nấu 100 giây nên hết kiên nhẫn lúc 12,5, không phải 17,5.
+            var config = Cfg(patience: 10f, cook: 100f);
+            var sim = Make(config, new ScriptedRandom(0.99, 0.0, 0.0, 0.0), ProfileOf(config));
+            sim.PatienceQuality = 0.5;
+
+            sim.Tick(12.3f);
+            Assert.AreEqual(1, sim.Customers.Count);
+            sim.Tick(0.4f);
+            Assert.AreEqual(0, sim.Customers.Count);
+            Assert.AreEqual(1, sim.Abandoned);
+        }
+
+        [Test]
+        public void CoinBonus_RaisesPayment_RoundedHalfAwayFromZero()
+        {
+            var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());
+            sim.CoinBonus = 0.25;
+            long paid = 0;
+            sim.CustomerPaid += (_, coins) => paid = coins;
+
+            sim.Tick(27.6f);
+
+            Assert.AreEqual(25, paid, "20 × 1,25");
+        }
+
+        [Test]
+        public void ServeRated_ReportsWaitOverBasePatience_WhenEatingStarts()
+        {
+            // Chờ tới lúc bắt đầu ăn = 5 (nấu) + 4 (bưng) = 9 giây trên kiên nhẫn gốc 40.
+            var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());
+            var ratios = new List<double>();
+            sim.ServeRated += ratios.Add;
+
+            sim.Tick(27.6f);
+
+            Assert.AreEqual(1, ratios.Count);
+            Assert.AreEqual(9.0 / 40.0, ratios[0], 0.01);
+        }
+
+        [Test]
+        public void ServeRated_AbandonedCustomer_ReportsAtLeastOne_AndEatersAreNotRatedTwice()
+        {
+            var config = Cfg(patience: 10f, cook: 100f);
+            var sim = Make(config, new ScriptedRandom(0.99, 0.0, 0.0, 0.0), ProfileOf(config));
+            var ratios = new List<double>();
+            sim.ServeRated += ratios.Add;
+
+            sim.Tick(17.8f);
+
+            Assert.AreEqual(1, ratios.Count);
+            Assert.GreaterOrEqual(ratios[0], 1.0);
+
+            // Bỏ đi lúc đang chờ thu ngân (sau khi đã ăn) không chấm thêm lần nữa.
+            var slow = Cfg(patience: 10f, cashier: 100f, arrival: 40f);
+            var sim2 = Make(slow, new ScriptedRandom(0.99, 0.0, 0.0, 0.0), ProfileOf(slow));
+            var ratios2 = new List<double>();
+            sim2.ServeRated += ratios2.Add;
+            sim2.Tick(47.5f);
+
+            Assert.AreEqual(1, sim2.Abandoned);
+            Assert.AreEqual(1, ratios2.Count, "rated once at the start of eating only");
         }
     }
 }

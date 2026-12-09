@@ -343,53 +343,8 @@ namespace BunDauPeo.Tests
                 Assert.Less(Index(ResourceBar), Index("ComingSoonToast"), "the toast draws over the resource bar");
             });
 
-        // Vị trí "!" của ba vai trên màn (toạ độ Canvas thật: cao 1080, rộng 1080 × tỉ lệ, gốc dưới-trái), tính từ camera trong scene và bố cục mặc định.
-        // RestaurantView đặt nút ở trạm đầu tiên cộng 0,9 đơn vị lên (kích thước 90).
-        private static Vector2[] StationBubbleCenters(Scene scene, float aspect)
-        {
-            var camera = RestaurantSceneTests.All<Camera>(scene).Single();
-            var spots = new BunDauPeo.Restaurant.RestaurantSpots();
-            spots.Rebuild(RestaurantWorldSceneTests.DefaultLayout());
-            var pixelsPerUnit = 540f / BunDauPeo.UI.RestaurantCamera.DefaultSize(aspect, RestaurantWorldSceneTests.Config()); // cỡ mặc định theo tỉ lệ, không phải cỡ lúc dựng scene
-            Vector2 ToCanvas(Vector2 world) => new(1080f * aspect / 2f + (world.x - camera.transform.position.x) * pixelsPerUnit,
-                540f + (world.y + 0.9f - camera.transform.position.y) * pixelsPerUnit);
-            return new[] { ToCanvas(spots.Cook(0)), ToCanvas(spots.Server(0)), ToCanvas(spots.Cashier(0)) };
-        }
-
-        [Test]
-        public void Stations_AboveBar() =>
-            WithLobby(scene =>
-            {
-                foreach (var centre in StationBubbleCenters(scene, 16f / 9f))
-                    Assert.Greater(centre.y - 45f, HubNav.BarHeight, $"bubble bottom {centre.y - 45f} reaches the bar strip");
-            });
-
         // Tỉ lệ màn thật. Canvas khớp chiều cao nên rộng = 1080 × tỉ lệ; World ở giữa nên lệch (1920 − rộng) / 2 so với màn, HUD neo trái đứng yên, HUD neo phải lệch cả (1920 − rộng).
         private static readonly (string Name, float Aspect)[] Aspects = { ("16:9", 16f / 9f), ("18:9", 2f), ("20:9", 20f / 9f), ("16:10", 1.6f), ("4:3", 4f / 3f) };
-
-        // N1 (review cuối đợt B): "!" của mỗi vai (điểm đầu + 120 px lên, nút 90) không nằm dưới nút nào của HUD Lobby hay thanh tài nguyên, kể cả nút đang tắt (L-025).
-        [Test]
-        public void IncidentBubbles_ClearOfHudButtons_AtEveryAspect() =>
-            WithLobby(scene =>
-            {
-                var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true)).ToArray();
-                // 4:3 bỏ qua: sàn bình hành đặt bếp ở giữa-trái nên "!" của bếp chạm BannerGacha_PH (x 20..380); sàn kín bề ngang nên không dời được. Người chơi kéo camera được; UI Phiên 3 xử lý HUD trái.
-                foreach (var (aspectName, aspect) in Aspects.Where(a => a.Aspect > 1.4f))
-                {
-                    var shift = 1920f - 1080f * aspect;
-                    foreach (var centre in StationBubbleCenters(scene, aspect))
-                    {
-                        var bubble = new Rect(centre.x - 45f, centre.y - 45f, 90f, 90f);
-                        foreach (var button in buttons)
-                        {
-                            var rect = RestaurantSceneTests.InReferenceCanvas((RectTransform)button.transform);
-                            // Nút nằm nửa phải của canvas tham chiếu thì neo phải.
-                            if (rect.center.x > 960f) rect.x -= shift;
-                            Assert.IsFalse(bubble.Overlaps(rect), $"{aspectName}: '!' {bubble} is under {button.name} {rect}");
-                        }
-                    }
-                }
-            });
 
         // Cột nút phải không đè thẻ mưa, InfoBar và AfkMessage ở mọi tỉ lệ (4:3 là chỗ chật nhất).
         [Test]
@@ -487,7 +442,6 @@ namespace BunDauPeo.Tests
                 var rootNames = Enumerable.Range(0, roots.arraySize).Select(i => ((CanvasGroup)roots.GetArrayElementAtIndex(i).objectReferenceValue).name).ToArray();
                 CollectionAssert.AreEquivalent(new[] { "LobbyHud", ResourceBar, Bar, NotifyButton }, rootNames, "every HUD root is in the hide list");
                 foreach (var root in rootNames) Assert.IsFalse(toggle.IsChildOf(Named(scene, root)), $"the eye must not sit under {root}");
-                Assert.IsTrue(Named(scene, "IncidentBubble").IsChildOf(Named(scene, "WorldDrag")), "'!' lives outside the hidden roots");
 
                 var others = rootNames.SelectMany(r => Named(scene, r).GetComponentsInChildren<Button>(true)).Select(b => (RectTransform)b.transform).Where(r => r != toggle).ToArray();
                 foreach (var (aspectName, aspect) in FourAspects)
@@ -984,12 +938,6 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(3, icon.childCount, "three bars");
                 Assert.IsFalse(Named(scene, "MenuButton").GetComponent<Text>() != null && Named(scene, "MenuButton").GetComponent<Text>().enabled, "label text hidden behind the icon");
                 Assert.AreEqual(UiText.Get("restaurant.menu"), Named(scene, "MenuButton").GetComponentInChildren<Text>(true).text);
-
-                // "!" nổi trên danh sách Menu và lớp chặn: nó là con sau của WorldDrag.
-                var bubble = Named(scene, "IncidentBubble");
-                Assert.AreSame(bubble.parent, list.parent, "list and '!' share the WorldDrag layer");
-                Assert.Greater(bubble.GetSiblingIndex(), list.GetSiblingIndex(), "'!' draws above the menu list");
-                Assert.Greater(bubble.GetSiblingIndex(), Named(scene, "MenuBlocker").GetSiblingIndex(), "'!' draws above the blocker");
             });
 
         // Thanh nổi của món đang chọn (Xong ở món): Xoay | Cất kho | Huỷ | Xong, mỗi ô 120×90 chạm được, nằm gọn trong thanh.
@@ -1039,9 +987,9 @@ namespace BunDauPeo.Tests
                 }
             });
 
-        // Spec Nội thất 5.2: lớp WorldDrag nhận kéo dời camera (kẹp trong hộp quanh sàn), "!" là con của nó; chữ bay nằm ở FloatLayer.
+        // Spec Nội thất 5.2: lớp WorldDrag nhận kéo dời camera (kẹp trong hộp quanh sàn); chữ bay nằm ở FloatLayer.
         [Test]
-        public void WorldDrag_PansCamera_AndHoldsIncidentBubble() =>
+        public void WorldDrag_PansCamera() =>
             WithLobby(scene =>
             {
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
@@ -1055,7 +1003,6 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(root.GetComponent<CanvasRenderer>().cullTransparentMesh, "a culled transparent mesh gets no raycast, so no drag");
                 Assert.IsNotNull(root.GetComponent<RestaurantCamera>());
                 Assert.IsNull(RestaurantSceneTests.All<ScrollRect>(scene).FirstOrDefault(s => s.name == "WorldScroll"), "the old ScrollRect is gone");
-                Assert.IsTrue(Named(scene, "IncidentBubble").IsChildOf(root), "a drag that starts on '!' reaches WorldDrag");
 
                 var layer = Named(scene, "FloatLayer");
                 var floats = RestaurantSceneTests.All<RectTransform>(scene).Where(r => r.name.StartsWith("FloatText")).ToArray();

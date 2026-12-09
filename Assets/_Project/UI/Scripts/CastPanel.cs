@@ -59,7 +59,6 @@ namespace BunDauPeo.UI
         private void OnDisable()
         {
             if (_service == null) return;
-            _service.Incidents.SetSpawnBlocked(this, false);
             _openButton.onClick.RemoveListener(Open);
             _cancelButton.onClick.RemoveListener(Close);
             _doneButton.onClick.RemoveListener(Done);
@@ -83,7 +82,6 @@ namespace BunDauPeo.UI
             }
 
             // Popup che "!" nên không sinh sự cố mới; sự cố đang chạy vẫn đếm để nhân vật trong quán tự xử lý.
-            _service.Incidents.SetSpawnBlocked(this, true);
             _draft.Clear();
             foreach (var character in _roster.GetCast(_service.Config.MaxCast)) _draft.Add(character.Id);
             _titleText.text = UiText.Get("cast.title");
@@ -96,7 +94,6 @@ namespace BunDauPeo.UI
         // Đóng không lưu (Cancel, Quay lại, hoặc HubNav đóng trang).
         public void Close()
         {
-            if (_service != null) _service.Incidents.SetSpawnBlocked(this, false);
             _root.SetActive(false);
         }
 

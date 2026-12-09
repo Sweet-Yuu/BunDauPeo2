@@ -451,7 +451,6 @@ namespace BunDauPeo.Tests
             CollectionAssert.IsEmpty(config.Validate());
             Assert.AreEqual(3, config.Dishes.Count);
             Assert.AreEqual(3, config.Customers.Count);
-            Assert.AreEqual(3, config.Incidents.Count);
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(ProjectSetup.UpgradeCatalogPath), config.Upgrades);
         }
 

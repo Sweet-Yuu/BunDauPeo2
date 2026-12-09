@@ -220,22 +220,22 @@ namespace BunDauPeo.Restaurant
             return count;
         }
 
-        // Σ điểm của món trang trí đang đặt (mỗi loại tối đa số đã mua), trần DecorMax. Không cấp phát: chất lượng được hỏi mỗi khung.
+        // Σ điểm của món nội thất đang đặt thuộc một mục chất lượng (mỗi loại tối đa số đã mua), trần 100. Không cấp phát: chất lượng được hỏi mỗi khung.
         // shortcut: không kiểm vị trí hợp lệ như Resolve (chỉ khác khi file save bị sửa tay), nâng lên Resolve nếu cần chính xác tuyệt đối.
-        public static float DecorPoints(PlayerSave save, RestaurantConfig config)
+        public static float PlacedPoints(PlayerSave save, RestaurantConfig config, QualityCategory category)
         {
             var placed = save.Furniture.Placed;
             var sum = 0;
             for (var i = 0; i < placed.Count; i++)
             {
-                if (!config.Furniture.TryGet(placed[i].DefId, out var def) || def.IsFunctional) continue;
+                if (!config.Furniture.TryGet(placed[i].DefId, out var def) || def.IsFunctional || def.Category != category) continue;
                 var earlier = 0;
                 for (var j = 0; j < i; j++)
                     if (placed[j].DefId == placed[i].DefId) earlier++;
-                if (earlier < OwnedCount(save, def.Id)) sum += def.DecorPoints;
+                if (earlier < OwnedCount(save, def.Id)) sum += def.PointsForCategory;
             }
 
-            return Math.Min(config.DecorMax, sum);
+            return Math.Min(100, sum);
         }
 
         private static PlacedFurniture PlaceFunctional(List<PlacedFurniture> result, RestaurantConfig config, FurnitureDefinition def, int index)

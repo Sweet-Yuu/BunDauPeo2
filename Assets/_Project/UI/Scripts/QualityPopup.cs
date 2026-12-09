@@ -53,7 +53,6 @@ namespace BunDauPeo.UI
         private void OnDisable()
         {
             if (_service == null) return;
-            _service.Incidents.SetSpawnBlocked(this, false);
             _openButton.onClick.RemoveListener(Open);
             _closeButton.onClick.RemoveListener(Close);
             _service = null;
@@ -77,14 +76,12 @@ namespace BunDauPeo.UI
 
         private void Open()
         {
-            _service.Incidents.SetSpawnBlocked(this, true);
             _root.SetActive(true);
             Refresh();
         }
 
         public void Close()
         {
-            _service.Incidents.SetSpawnBlocked(this, false);
             _root.SetActive(false);
         }
 
@@ -98,17 +95,18 @@ namespace BunDauPeo.UI
             var quality = _service.Quality;
             var config = _service.Config;
             _headlineText.text = RestaurantViewText.QualityLine(quality.Total);
-            _attendanceText.text = RestaurantViewText.AttendanceLine(quality.Attendance, config.AttendanceMax);
+            _attendanceText.text = RestaurantViewText.AttendanceLine(quality.Attendance);
 
             // DayCredits[0] = hôm qua; ô cuối bên phải là hôm qua.
             var credits = quality.DayCredits;
             for (var i = 0; i < Days; i++) _dayFills[i].fillAmount = RestaurantViewText.DayCellFill(credits[Days - 1 - i]);
 
             _todayText.text = RestaurantViewText.TodayLine(quality.TodaySeconds, config.DailyGoalSeconds);
-            _incidentText.text = RestaurantViewText.IncidentPointsLine(quality.IncidentPoints, config.IncidentMax);
-            _breakdownText.text = RestaurantViewText.IncidentBreakdown(quality.IncidentScores);
-            _decorText.text = RestaurantViewText.DecorLine(quality.Decor, config.DecorMax);
-            _factorText.text = RestaurantViewText.FactorLine(quality.AfkFactor);
+            // Các Text cũ (incident/breakdown/decor/factor) dùng lại cho mục mới tới khi Phiên 3 dựng màn Chất lượng 9 hàng.
+            _incidentText.text = RestaurantViewText.FastServiceLine(quality.FastService);
+            _breakdownText.text = RestaurantViewText.OtherCategoriesLine(quality);
+            _decorText.text = RestaurantViewText.DecorLine(quality.Score(QualityCategory.Decor));
+            _factorText.text = RestaurantViewText.EffectLine(quality.Effect);
         }
     }
 }

@@ -23,14 +23,9 @@ namespace BunDauPeo.UI
         [SerializeField] private Transform _workerTemplate;
         // Hình mèo tạm (Cat_*_PH): mỗi người một con, chọn theo id (khách) hoặc id nhân vật (cast).
         [SerializeField] private Sprite[] _cats;
-        // Bong bóng "!" của sự cố: nút bấm có hai chữ con (tên sự cố, gợi ý xếp người); đặt trên trạm của sự cố.
+        // Bong bóng "!" cũ (sự cố đã bỏ): chỉ còn trong scene dựng trước đó; view tắt nó đi. Builder không dựng nữa, xoá field khi scene dựng lại.
         [SerializeField] private Button _incidentButton;
-        [SerializeField] private Text _incidentLabel;
-        [SerializeField] private Text _incidentHint;
-        // Chỗ tạm: dấu và hiệu ứng khi nhân vật trong quán tự xử lý sự cố (có thể để trống).
-        [SerializeField] private GameObject _autoMark;
-        [SerializeField] private ParticleSystem _autoEffect;
-        // Hiện khi vừa vắng đủ lâu; view là nơi duy nhất lấy số giây vắng (TakePendingAbsence) vì chỉ nó biết màn quán đang mở.
+        // Hiện khi vừa vắng đủ lâu; view là nơi duy nhất lấy báo cáo AFK (TakePendingReport) vì chỉ nó biết màn quán đang mở.
         [SerializeField] private AfkPopup _afkPopup;
 
         private sealed class Actor
@@ -96,10 +91,8 @@ namespace BunDauPeo.UI
 
             _service.SetPresent(true);
             _service.ProfileChanged += RefreshCast;
-            _service.Incidents.AutoResolved += OnAutoResolved;
             RefreshCast();
-            _incidentButton.onClick.AddListener(OnIncidentClicked);
-            _incidentButton.gameObject.SetActive(false);
+            if (_incidentButton != null) _incidentButton.gameObject.SetActive(false);
             _settle = true;
         }
 
@@ -108,9 +101,6 @@ namespace BunDauPeo.UI
             if (_service == null) return;
             _service.SetPresent(false);
             _service.ProfileChanged -= RefreshCast;
-            _service.Incidents.AutoResolved -= OnAutoResolved;
-            _incidentButton.onClick.RemoveListener(OnIncidentClicked);
-            _incidentButton.gameObject.SetActive(false);
             _service = null;
             for (var i = 0; i < FurnitureWorldView.MaxTables; i++)
             {
@@ -139,7 +129,6 @@ namespace BunDauPeo.UI
             Move(dt);
             SortByDepth();
             ShowDishes(simulation);
-            ShowIncident();
             ShowPendingAbsence();
             _settle = false;
         }
@@ -147,13 +136,9 @@ namespace BunDauPeo.UI
         // Lấy ở Update (không ở OnEnable) vì thứ tự OnEnable giữa view và popup không được đảm bảo; khung đầu tiên đã sau mọi OnEnable.
         private void ShowPendingAbsence()
         {
-            var afk = _service.Afk;
-            var seconds = afk.TakePendingAbsence();
-            if (seconds > 0 && afk.PreviewCollect() > 0) _afkPopup.Show(seconds);
+            var report = _service.Afk.TakePendingReport();
+            if (report.HasValue) _afkPopup.Show(report.Value);
         }
-
-        // Chế độ đặt nội thất ẩn dấu "!" (spec Nội thất mục 6); sự cố vẫn chạy.
-        public bool IncidentHidden { get; set; }
 
         // Chế độ đặt/xây dựng ẩn nhân vật và khách để dễ trang trí; mô phỏng vẫn chạy.
         public bool ActorsHidden
@@ -164,58 +149,10 @@ namespace BunDauPeo.UI
 
         public FurnitureWorldView World => _furniture;
 
-        private void OnIncidentClicked() => _service.Incidents.Resolve();
-
-        private IncidentDefinition _shownDefinition;
-        private StationRole _shownRole;
-        private int _shownCast = -1;
-
-        private Vector3 _lastIncidentStation;
-
-        private void OnAutoResolved()
-        {
-            // "!" đang ẩn (Xây dựng) thì cả hiệu ứng cũng không phát.
-            if (_autoEffect == null || IncidentHidden) return;
-            _autoEffect.transform.position = _lastIncidentStation;
-            _autoEffect.Play();
-        }
-
-        private void ShowIncident()
-        {
-            var active = _service.Incidents.Active;
-            var show = active.HasValue && !IncidentHidden;
-            _incidentButton.gameObject.SetActive(show);
-            if (!show) return;
-
-            var incident = active.Value;
-            var spots = _furniture.Spots;
-            var station = incident.Role switch
-            {
-                StationRole.Cook => spots.Cook(0),
-                StationRole.Server => spots.Server(0),
-                _ => spots.Cashier(0),
-            };
-            // "!" nằm ở tầng Canvas, neo vào trạm bằng toạ độ màn hình của camera quán.
-            var screen = _camera.WorldToScreenPoint(new Vector3(station.x, station.y + 0.9f, 0f));
-            _incidentButton.transform.position = new Vector3(screen.x, screen.y, 0f);
-            // Chữ chỉ dựng lại khi sự cố hoặc số nhân viên đổi (chuỗi mới mỗi khung là GC).
-            _lastIncidentStation = new Vector3(station.x, station.y, 0f);
-            var cast = _roster.CastCount(_service.Config.MaxCast);
-            if (_autoMark != null) _autoMark.SetActive(cast > 0);
-            if (!ReferenceEquals(incident.Definition, _shownDefinition) || incident.Role != _shownRole || cast != _shownCast)
-            {
-                _shownDefinition = incident.Definition;
-                _shownRole = incident.Role;
-                _shownCast = cast;
-                _incidentLabel.text = RestaurantViewText.IncidentLabel(incident);
-                _incidentHint.text = RestaurantViewText.IncidentHint(cast);
-            }
-        }
-
         private bool HasAllReferences()
         {
             var ok = _actors != null && _furniture != null && _camera != null && _customerTemplate != null && _workerTemplate != null
-                     && _incidentButton != null && _incidentLabel != null && _incidentHint != null && _afkPopup != null;
+                     && _afkPopup != null;
             if (!ok) Debug.LogError($"{nameof(RestaurantView)}: a serialized reference is not assigned.", this);
             return ok;
         }

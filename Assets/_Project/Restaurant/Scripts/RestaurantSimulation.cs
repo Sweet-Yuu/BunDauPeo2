@@ -71,6 +71,9 @@ namespace BunDauPeo.Restaurant
             public double EatRemaining;
             // Đồng hồ kiên nhẫn đang chạy; khi bắt đầu ăn nó đặt lại đầy và đứng yên, nên đây cũng là đồng hồ 2.
             public double Patience;
+            // Giây đã chờ từ lúc đến tới lúc bắt đầu ăn (không tính lúc ăn); để chấm Phục vụ nhanh.
+            public double Waited;
+            public bool Rated;
         }
 
         private sealed class Worker
@@ -102,7 +105,9 @@ namespace BunDauPeo.Restaurant
         // Khoảng đến đầu tiên bốc ở constructor, khi chưa có hồ sơ nên chưa biết hệ số; tính ở SetProfile đầu tiên.
         private double? _firstArrivalFraction;
         private int _nextCustomerId;
-        private readonly bool[] _blocked = new bool[3];
+        private double _arrivalQuality = 1;
+        private double _patienceQuality = 1;
+        private double _coinBonus;
 
         public RestaurantSimulation(RestaurantConfig config, Random random)
         {
@@ -123,7 +128,30 @@ namespace BunDauPeo.Restaurant
             set => _arrivalSlowdown = Math.Max(1, value);
         }
 
+        // Hệ số theo điểm chất lượng (QualityEffect): nhân khoảng cách khách đến và kiên nhẫn của khách MỚI đến. Áp ngay cho khách đến kế tiếp.
+        public double ArrivalQuality
+        {
+            get => _arrivalQuality;
+            set => _arrivalQuality = value > 0 ? value : 1;
+        }
+
+        public double PatienceQuality
+        {
+            get => _patienceQuality;
+            set => _patienceQuality = value > 0 ? value : 1;
+        }
+
+        // Bonus Coin mỗi khách theo chất lượng (0,10 = +10%); CustomerPaid báo số đã gồm bonus.
+        public double CoinBonus
+        {
+            get => _coinBonus;
+            set => _coinBonus = value > 0 ? value : 0;
+        }
+
         public event Action<int, long> CustomerPaid;
+
+        // Chờ món / kiên nhẫn gốc, báo khi khách bắt đầu ăn hoặc bỏ đi vì hết kiên nhẫn (=1 trở lên).
+        public event Action<double> ServeRated;
 
         public void SetProfile(RestaurantProfile profile)
         {
@@ -187,8 +215,6 @@ namespace BunDauPeo.Restaurant
         }
 
         // Sự cố: người của vai ngừng nhận việc mới và việc đang làm đóng băng tiến độ.
-        public void SetStationBlocked(StationRole role, bool blocked) => _blocked[(int)role] = blocked;
-
         public void Reset()
         {
             _customers.Clear();
@@ -246,6 +272,7 @@ namespace BunDauPeo.Restaurant
             {
                 if (customer.State == CustomerState.Eating) continue;
                 customer.Patience -= Step;
+                customer.Waited += Step;
                 if (customer.Patience <= Epsilon) (expired ??= new List<Customer>()).Add(customer);
             }
 
@@ -264,13 +291,14 @@ namespace BunDauPeo.Restaurant
                 if (worker.Current == customer) worker.Current = null;
             Remove(customer);
             Abandoned++;
+            if (!customer.Rated) ServeRated.SafeInvoke(Math.Max(1.0, customer.Waited / customer.Definition.PatienceSeconds));
         }
 
         private void AdvanceWorkers()
         {
             foreach (var worker in _workers)
             {
-                if (worker.Current == null || _blocked[(int)worker.Role]) continue;
+                if (worker.Current == null) continue;
                 worker.Remaining -= Step;
                 if (worker.Remaining > Epsilon) continue;
 
@@ -285,7 +313,9 @@ namespace BunDauPeo.Restaurant
                     case StationRole.Server:
                         customer.State = CustomerState.Eating;
                         customer.EatRemaining = _config.EatSeconds;
-                        customer.Patience = customer.Definition.PatienceSeconds;
+                        customer.Patience = customer.Definition.PatienceSeconds * _patienceQuality;
+                        customer.Rated = true;
+                        ServeRated.SafeInvoke(customer.Waited / customer.Definition.PatienceSeconds);
                         break;
                     default:
                         Pay(customer);
@@ -308,7 +338,7 @@ namespace BunDauPeo.Restaurant
 
         private void Pay(Customer customer)
         {
-            var price = Math.Round(customer.Dish.BasePrice * (double)customer.Definition.PayMultiplier * _profile.PriceMultiplier,
+            var price = Math.Round(customer.Dish.BasePrice * (double)customer.Definition.PayMultiplier * _profile.PriceMultiplier * (1 + _coinBonus),
                 MidpointRounding.AwayFromZero);
             var coins = Math.Max(1L, (long)price);
             Remove(customer);
@@ -324,7 +354,7 @@ namespace BunDauPeo.Restaurant
 
         private void AdvanceArrivals()
         {
-            _arrivalTimer -= Step / _arrivalSlowdown;
+            _arrivalTimer -= Step / (_arrivalSlowdown * _arrivalQuality);
             while (_arrivalTimer <= Epsilon)
             {
                 if (_tableQueue.Count >= _config.MaxWaitingLine) Abandoned++;
@@ -341,7 +371,7 @@ namespace BunDauPeo.Restaurant
                 Definition = PickCustomer(),
                 State = CustomerState.WaitingForTable,
             };
-            customer.Patience = customer.Definition.PatienceSeconds;
+            customer.Patience = customer.Definition.PatienceSeconds * _patienceQuality;
             var dishes = _config.Dishes;
             customer.Dish = dishes[Math.Min((int)(_random.NextDouble() * dishes.Count), dishes.Count - 1)];
             _customers.Add(customer);
@@ -386,7 +416,7 @@ namespace BunDauPeo.Restaurant
         {
             foreach (var worker in _workers)
             {
-                if (worker.Current != null || _blocked[(int)worker.Role]) continue;
+                if (worker.Current != null) continue;
                 var queue = QueueOf(worker.Role);
                 if (queue.Count == 0) continue;
 

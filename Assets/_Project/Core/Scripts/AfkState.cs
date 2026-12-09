@@ -7,11 +7,9 @@ namespace BunDauPeo.Core
     {
         // 0 = chưa có mốc.
         public long LastActiveUtcTicks;
-        // Coin lý thuyết/giây tại lần Heartbeat gần nhất.
+        // Coin lý thuyết/giây tại lần Heartbeat gần nhất (đã gồm điểm chất lượng lúc đó).
         public double RatePerSecond;
-        // Đã tích, tối đa bằng trần.
-        public double AccumulatedSeconds;
-        // Coin lý thuyết đang chờ, chưa nhân hệ số chất lượng.
+        // Chỉ còn cho save cũ: Coin lý thuyết chưa thu từ bản có nút Thu AFK; gộp vào báo cáo đầu tiên rồi về 0.
         public double PendingTheoretical;
     }
 }

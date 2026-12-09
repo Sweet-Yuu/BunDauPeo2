@@ -77,7 +77,6 @@ namespace BunDauPeo.UI
         {
             if (_service == null) return;
             _service.Changed -= Refresh;
-            _restaurant?.Incidents.SetSpawnBlocked(this, false);
             _openButton.onClick.RemoveListener(Open);
             _closeButton.onClick.RemoveListener(Close);
             _claimAllButton.onClick.RemoveListener(ClaimAll);
@@ -103,7 +102,6 @@ namespace BunDauPeo.UI
         {
             if (_service == null) return;
             _tab = tab;
-            _restaurant.Incidents.SetSpawnBlocked(this, true);
             _root.SetActive(true);
             Refresh();
         }
@@ -112,7 +110,6 @@ namespace BunDauPeo.UI
         {
             if (!IsOpen) return;
             _confirm.Cancel();
-            _restaurant?.Incidents.SetSpawnBlocked(this, false);
             _root.SetActive(false);
         }
 
@@ -200,8 +197,6 @@ namespace BunDauPeo.UI
                 case HubGoto.Characters: _hub.Select(HubTab.Characters); break;
                 case HubGoto.Afk:
                     _hub.Select(HubTab.Restaurant);
-                    // Không còn Coin chờ thì chỉ về Lobby.
-                    if (_restaurant != null && _restaurant.Afk.PreviewCollect() > 0) _afkPopup.Show(_restaurant.Afk.AccumulatedSeconds);
                     break;
                 case HubGoto.Upgrade: _hub.Select(HubTab.Restaurant); _upgradePanel.Open(); break;
                 case HubGoto.Profile: _hub.Select(HubTab.Restaurant); _profilePopup.Open(); break;

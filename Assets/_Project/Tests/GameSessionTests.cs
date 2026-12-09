@@ -142,21 +142,19 @@ namespace BunDauPeo.Tests
             var session = new GameSession(_service, _catalog, _config);
             session.Save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_tables", Level = 2 });
             session.Save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = 7300, Seconds = 120.5 });
-            session.Save.IncidentScores.Add(2);
+            session.Save.RecentServe.Add(0.2f);
             session.Save.Afk.LastActiveUtcTicks = 99;
             session.Save.Afk.RatePerSecond = 1.5;
-            session.Save.Afk.AccumulatedSeconds = 60;
             session.Save.Afk.PendingTheoretical = 90;
 
             Assert.IsTrue(session.ResetToDefaults());
 
             Assert.AreEqual(0, session.Save.Upgrades.Count);
             Assert.AreEqual(0, session.Save.DailyPresence.Count);
-            Assert.AreEqual(0, session.Save.IncidentScores.Count);
+            Assert.AreEqual(0, session.Save.RecentServe.Count);
             Assert.IsNotNull(session.Save.Afk);
             Assert.AreEqual(0, session.Save.Afk.LastActiveUtcTicks);
             Assert.AreEqual(0, session.Save.Afk.RatePerSecond);
-            Assert.AreEqual(0, session.Save.Afk.AccumulatedSeconds);
             Assert.AreEqual(0, session.Save.Afk.PendingTheoretical);
         }
 

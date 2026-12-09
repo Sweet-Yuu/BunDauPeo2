@@ -4,34 +4,42 @@ using BunDauPeo.Core;
 
 namespace BunDauPeo.Restaurant
 {
-    public readonly struct AfkCollectResult
+    // Kết quả một lần vắng đủ dài: Coin và thuốc EXP đã được cộng vào ví. Saved = false khi lưu lỗi (lần lưu sau thử lại).
+    public readonly struct AfkReport
     {
-        public AfkCollectResult(long coins, bool saved)
+        public AfkReport(double absenceSeconds, long coins, long potions, bool capped, bool saved)
         {
+            AbsenceSeconds = absenceSeconds;
             Coins = coins;
+            Potions = potions;
+            Capped = capped;
             Saved = saved;
         }
 
+        public double AbsenceSeconds { get; }
         public long Coins { get; }
+        public long Potions { get; }
+        // Vắng lâu hơn trần: phần dư mất.
+        public bool Capped { get; }
         public bool Saved { get; }
     }
 
-    // Heartbeat / CatchUp theo spec 4.6. Mọi trạng thái cần lưu nằm trong PlayerSave.Afk; đọc `_save.Afk` mỗi lần
-    // vì Reset ghi đè save tại chỗ. Chỉ số giây vắng đang chờ không lưu (view lấy một lần).
+    // AFK theo spec redesign 7: thoát/ra nền thì chốt thu nhập lý thuyết/giây (đã gồm điểm chất lượng lúc thoát); mở lại sau
+    // đủ lâu thì thu = lý thuyết × hệ số cố định, TỰ CỘNG ví. Trạng thái cần lưu nằm trong PlayerSave.Afk; đọc `_save.Afk`
+    // mỗi lần vì Reset ghi đè save tại chỗ. Báo cáo đang chờ hiện không lưu (view lấy một lần).
     public sealed class AfkService
     {
         private readonly PlayerSave _save;
         private readonly Wallet _wallet;
         private readonly RestaurantConfig _config;
         private readonly IClock _clock;
-        private readonly RestaurantQuality _quality;
         private readonly Func<double> _currentIncomePerSecond;
         private readonly LevelConfig _levelConfig;
         private readonly bool _levelConfigValid;
         private readonly Func<bool> _persist;
-        private double _pendingAbsence;
+        private AfkReport? _pending;
 
-        public AfkService(PlayerSave save, Wallet wallet, RestaurantConfig config, IClock clock, RestaurantQuality quality,
+        public AfkService(PlayerSave save, Wallet wallet, RestaurantConfig config, IClock clock,
             Func<double> currentIncomePerSecond, LevelConfig levelConfig, Func<bool> persist)
         {
             _levelConfig = levelConfig ?? throw new ArgumentNullException(nameof(levelConfig));
@@ -40,18 +48,13 @@ namespace BunDauPeo.Restaurant
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
-            _quality = quality ?? throw new ArgumentNullException(nameof(quality));
             _currentIncomePerSecond = currentIncomePerSecond ?? throw new ArgumentNullException(nameof(currentIncomePerSecond));
             _persist = persist ?? throw new ArgumentNullException(nameof(persist));
         }
 
-        public double PendingTheoretical => _save.Afk.PendingTheoretical;
-        public double AccumulatedSeconds => _save.Afk.AccumulatedSeconds;
-        public bool IsFull => _save.Afk.AccumulatedSeconds >= MaxSeconds - 1e-6;
-
         private double MaxSeconds => _config.AfkMaxHours * 3600.0;
 
-        // Rate chốt ở đây (không đọc lại lúc CatchUp), để không gian lận bằng cách xếp người giỏi sát lúc thu.
+        // Rate chốt ở đây (không đọc lại lúc mở game), để không gian lận bằng cách xếp người giỏi sát lúc quay lại.
         public void Heartbeat()
         {
             var rate = _currentIncomePerSecond();
@@ -59,71 +62,65 @@ namespace BunDauPeo.Restaurant
             _save.Afk.RatePerSecond = rate > 0 ? rate : 0;
         }
 
-        public void CatchUp()
+        // Gọi lúc mở game và lúc quay lại từ nền. Tiêu thụ khoảng vắng đúng một lần: gọi lại liền sau trả null.
+        // Vắng dưới AfkPopupMinSeconds thì không có thưởng (chỉ dời mốc).
+        public AfkReport? ApplyOfflineReport()
         {
             var afk = _save.Afk;
             var now = _clock.UtcNow.Ticks;
             if (afk.LastActiveUtcTicks == 0)
             {
                 afk.LastActiveUtcTicks = now;
-                return;
+                return null;
             }
 
             var elapsed = Math.Max(0.0, (now - afk.LastActiveUtcTicks) / (double)TimeSpan.TicksPerSecond);
-            // Quán không kiếm tiền thì khoảng vắng không ăn vào trần, nếu không đầy trần mà không có gì để thu.
-            if (afk.RatePerSecond > 0)
-            {
-                var add = Math.Max(0.0, Math.Min(elapsed, MaxSeconds - afk.AccumulatedSeconds));
-                afk.PendingTheoretical += afk.RatePerSecond * add;
-                afk.AccumulatedSeconds += add;
-            }
-
-            // Tiêu thụ khoảng thời gian đúng một lần: gọi lại liền sau cộng 0.
             afk.LastActiveUtcTicks = now;
-            if (elapsed >= _config.AfkPopupMinSeconds) _pendingAbsence = elapsed;
+            if (elapsed < _config.AfkPopupMinSeconds) return null;
+
+            var counted = Math.Min(elapsed, MaxSeconds);
+            // Save cũ còn "Coin lý thuyết đang chờ" (chưa thu): gộp vào lần này một lần rồi về 0.
+            var theoretical = afk.RatePerSecond * counted + afk.PendingTheoretical;
+            afk.PendingTheoretical = 0;
+            var coins = ToCoins(theoretical * _config.AfkFixedFactor);
+            // Quán không kiếm tiền (rate 0) thì không có gì để báo.
+            if (coins <= 0) return null;
+            _wallet.Add(CurrencyType.Coin, coins);
+            var potions = ConvertCoinsToPotions(coins);
+            _save.AfkCollected = true;
+            // Lưu lỗi thì giữ nguyên bộ nhớ (đã cộng Coin); lần lưu sau thử lại.
+            var report = new AfkReport(elapsed, coins, potions, elapsed > MaxSeconds, _persist());
+            _pending = report;
+            return report;
         }
 
-        // Hệ số tính lúc bấm, không phải lúc thoát.
-        public long PreviewCollect()
+        public AfkReport? TakePendingReport()
         {
-            var coins = Math.Floor(_save.Afk.PendingTheoretical * _quality.AfkFactor);
+            var report = _pending;
+            _pending = null;
+            return report;
+        }
+
+        private static long ToCoins(double value)
+        {
+            var coins = Math.Floor(value);
             return coins >= long.MaxValue ? long.MaxValue : coins > 0 ? (long)coins : 0;
         }
 
-        public AfkCollectResult Collect()
+        // Coin quy ra thuốc EXP; phần chưa đủ 1 thuốc nằm lại ở AfkPotionRemainderCoin. Config lỗi: bỏ phần thuốc, giữ dư cũ.
+        private long ConvertCoinsToPotions(long coins)
         {
-            if (_save.Afk.PendingTheoretical <= 0) return new AfkCollectResult(0, true);
-
-            var coins = PreviewCollect();
-            _wallet.Add(CurrencyType.Coin, coins);
-            ConvertCoinsToPotions(coins);
-            _save.Afk.PendingTheoretical = 0;
-            _save.Afk.AccumulatedSeconds = 0;
-            _save.AfkCollected = true;
-            // Lưu lỗi thì giữ nguyên bộ nhớ (đã cộng Coin, đã về 0); lần lưu sau thử lại.
-            return new AfkCollectResult(coins, _persist());
-        }
-
-        // Coin thu được quy ra thuốc EXP; phần chưa đủ 1 thuốc nằm lại ở AfkPotionRemainderCoin. Config lỗi: bỏ phần thuốc, giữ dư cũ.
-        private void ConvertCoinsToPotions(long coins)
-        {
-            if (!_levelConfigValid) return;
+            if (!_levelConfigValid) return 0;
             var perPotion = (long)_levelConfig.AfkCoinPerPotion;
             var remainder = Math.Max(_save.AfkPotionRemainderCoin, 0);
             // Chia trước khi cộng để Coin cực lớn không tràn long.
             var potions = coins / perPotion + (coins % perPotion + remainder) / perPotion;
             _save.AfkPotionRemainderCoin = (coins % perPotion + remainder) % perPotion;
             _wallet.Add(CurrencyType.ExpPotion, potions);
+            return potions;
         }
 
-        public double TakePendingAbsence()
-        {
-            var seconds = _pendingAbsence;
-            _pendingAbsence = 0;
-            return seconds;
-        }
-
-        // Chỉ DevOverlay dùng: lùi mốc để thử tích AFK mà không phải chờ.
+        // Chỉ DevOverlay dùng: lùi mốc để thử AFK mà không phải chờ.
         public void Rewind(TimeSpan by)
         {
             if (_save.Afk.LastActiveUtcTicks == 0) _save.Afk.LastActiveUtcTicks = _clock.UtcNow.Ticks;

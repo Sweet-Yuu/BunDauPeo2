@@ -16,7 +16,8 @@ namespace BunDauPeo.Restaurant
     // Cận trên của mô phỏng (spec 4.2): người nhanh nhất mỗi vai, không tính khách hết kiên nhẫn hay ngẫu nhiên.
     public static class IncomeCalculator
     {
-        public static IncomeEstimate Estimate(RestaurantConfig config, RestaurantProfile profile)
+        // effect: hệ số khách đến theo điểm chất lượng (null = trung tính). Bonus Coin và kiên nhẫn không tính: AFK là cận dưới của chơi thật.
+        public static IncomeEstimate Estimate(RestaurantConfig config, RestaurantProfile profile, QualityEffect? effect = null)
         {
             var roles = new[] { StationRole.Cook, StationRole.Server, StationRole.Cashier };
             // Trạm trống đã có "người" tốc độ gốc trong profile.Workers, nên không còn nhánh dừng.
@@ -30,7 +31,7 @@ namespace BunDauPeo.Restaurant
 
             var baseTimes = new[] { totalCook / config.Dishes.Count, config.ServeSeconds, config.CashierSeconds };
 
-            var throughput = 1.0 / (config.BaseArrivalInterval * profile.ArrivalIntervalMultiplier);
+            var throughput = 1.0 / (config.BaseArrivalInterval * profile.ArrivalIntervalMultiplier * (effect ?? QualityEffect.Neutral).ArrivalInterval);
             var tableCycle = (double)config.EatSeconds;
             for (var i = 0; i < roles.Length; i++)
             {
