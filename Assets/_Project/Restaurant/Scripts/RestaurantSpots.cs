@@ -33,13 +33,17 @@ namespace BunDauPeo.Restaurant
         // Ô sàn không có món nào: nơi nhân viên đi loanh quanh (chỉ phần nhìn).
         public int WanderCount => _wander.Length;
 
-        public void Rebuild(IReadOnlyList<PlacedFurniture> layout)
+        private int _n = FurnitureLayout.Size;
+
+        // n, d: sàn chính và sân theo cấp người chơi (mặc định = cỡ cũ): điểm đi loanh quanh và điểm đứng không vào ô chưa mở.
+        public void Rebuild(IReadOnlyList<PlacedFurniture> layout, int n = FurnitureLayout.Size, int d = FurnitureLayout.YardDepth)
         {
+            _n = n;
             var cook = new List<Vector2>();
             var serve = new List<Vector2>();
             var cashier = new List<Vector2>();
             var tables = new List<(int Index, Vector2 Spot)>();
-            var extent = FurnitureLayout.Size + FurnitureLayout.YardDepth;
+            var extent = n + d;
             var left = -FurnitureLayout.KitchenCols;
             var taken = new bool[extent - left, extent];
             for (var i = 0; i < layout.Count; i++)
@@ -52,11 +56,11 @@ namespace BunDauPeo.Restaurant
                 switch (placed.Def.Kind)
                 {
                     case FurnitureKind.Kitchen:
-                        AddSpots(cook, placed, placed.Def.Spots);
-                        AddSpots(serve, placed, placed.Def.ServeSpots);
+                        AddSpots(cook, placed, placed.Def.Spots, extent);
+                        AddSpots(serve, placed, placed.Def.ServeSpots, extent);
                         break;
                     case FurnitureKind.Cashier:
-                        AddSpots(cashier, placed, placed.Def.Spots);
+                        AddSpots(cashier, placed, placed.Def.Spots, extent);
                         break;
                     case FurnitureKind.Table:
                         var size = placed.Size;
@@ -70,7 +74,7 @@ namespace BunDauPeo.Restaurant
             for (var c = left; c < extent; c++)
                 for (var r = 0; r < extent; r++)
                 {
-                    var zone = FurnitureLayout.ZoneOf(c, r);
+                    var zone = FurnitureLayout.ZoneOf(c, r, n, d);
                     if (zone != Zone.None && zone != Zone.Kitchen && !taken[c - left, r]) wander.Add(GridMath.CellToWorld(c + 0.5f, r + 0.5f));
                 }
 
@@ -91,10 +95,10 @@ namespace BunDauPeo.Restaurant
         // Không còn ô trống thì giữa sàn như các điểm khác.
         public Vector2 Wander(int index) => Pick(_wander, index);
 
-        private static Vector2 Pick(Vector2[] spots, int index) =>
-            spots.Length == 0 ? GridMath.CellToWorld(FurnitureLayout.Size / 2f, FurnitureLayout.Size / 2f) : spots[Mathf.Clamp(index, 0, spots.Length - 1)];
+        private Vector2 Pick(Vector2[] spots, int index) =>
+            spots.Length == 0 ? GridMath.CellToWorld(_n / 2f, _n / 2f) : spots[Mathf.Clamp(index, 0, spots.Length - 1)];
 
-        private static void AddSpots(List<Vector2> into, in PlacedFurniture placed, IReadOnlyList<Vector2> locals)
+        private static void AddSpots(List<Vector2> into, in PlacedFurniture placed, IReadOnlyList<Vector2> locals, int extent)
         {
             if (locals.Count == 0) return;
             var cells = new Vector2[locals.Count];
@@ -109,7 +113,7 @@ namespace BunDauPeo.Restaurant
             // Xoay/dời món sát mép làm điểm đứng lệch ra ngoài quán (phòng bếp + sàn + sân): dời CẢ nhóm vào trong (giữ khoảng cách để người không chồng nhau); nhóm rộng hơn sàn thì kẹp từng điểm.
             var loC = -FurnitureLayout.KitchenCols + 0.5f;
             var loR = 0.5f;
-            var hi = FurnitureLayout.Size + FurnitureLayout.YardDepth - 0.5f;
+            var hi = extent - 0.5f;
             var shift = new Vector2(Shift(min.x, max.x, loC, hi), Shift(min.y, max.y, loR, hi));
             foreach (var cell in cells)
                 into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x + shift.x, loC, hi), Mathf.Clamp(cell.y + shift.y, loR, hi)));

@@ -109,11 +109,11 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 - [x] Test đỏ: bấm thẻ sao mở màn 9 hàng (đúng tên, điểm, thanh); hàng Thời tiết xấu mờ khi nắng; nút Mua mở Build + Cửa hàng đã lọc theo mục (chip "Mục: …", bỏ chip thì thấy hết); món chưa đủ cấp mờ + "Cần Lv X"; hàng Phục vụ nhanh có nút → Nâng cấp; hàng Chuyên cần không có nút.
 - [x] Test đỏ: mở game sau vắng ≥5 phút hiện popup báo cáo đúng số, đã cộng ví, bấm OK đóng; nút "Thu AFK" không còn; vắng <5 phút không hiện.
 - [x] `RestaurantSceneBuilder`/`RestaurantHud`/`UiText.Restaurant`: dựng màn Chất lượng (hình tạm không bo góc, `_PH`), chip lọc ở `ShopPanel`, popup báo cáo AFK, bỏ `AfkCollect`; khoá chữ mới vi/en.
-- [ ] Dựng lại scene; chụp 4 tỉ lệ so mockup 1, 2, 8.
+- [x] Dựng lại scene; chụp 4 tỉ lệ so mockup 1, 2, 8. _(Phiên 3: chụp 16:9 trong shots/redesign-*.png; các tỉ lệ khác chưa chụp.)_
 ### Task 6. Sàn mở rộng (view) + vệt bẩn + robot cảnh (dựng trên sàn chữ nhật nghiêng của Phiên 2c)
-- [ ] Test `RestaurantWorldSceneTests`: sàn chữ nhật nghiêng dựng theo kích thước cấp (thêm hàng phía dưới, cột bên phải = sân sau mở rộng); ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.
-- [ ] `RestaurantSceneBuilder.BuildFloor`: sàn co giãn/ghép theo kích thước (ghi cách chọn trong báo cáo), `FloorExpand_PH` mờ; vệt bẩn `Dirt_PH_64x32` ×3 hiện theo D (>40/60/80); robot hút bụi đi lại (object `_PH`, không tương tác).
-- [ ] Đo performance theo [performance.md](../../studio/performance.md) (sàn 16×16 giả lập).
+- [x] Test `RestaurantWorldSceneTests`: sàn chữ nhật nghiêng dựng theo kích thước cấp (thêm hàng phía dưới, cột bên phải = sân sau mở rộng); ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.
+- [x] `RestaurantSceneBuilder.BuildFloor`: sàn co giãn/ghép theo kích thước (ghi cách chọn trong báo cáo), `FloorExpand_PH` mờ; vệt bẩn `Dirt_PH_64x32` ×3 hiện theo D (>40/60/80); robot hút bụi đi lại (object `_PH`, không tương tác).
+- [x] Đo performance theo [performance.md](../../studio/performance.md) (sàn 16×16 giả lập).
 - [ ] Dừng playtest user trên APK trước khi sang Phiên 4.
 
 ## Phiên 4. Iconic, thân thiết, sự kiện, mini game đầu

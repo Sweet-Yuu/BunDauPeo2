@@ -103,7 +103,8 @@ namespace BunDauPeo.UI
             _slide = null;
             System.Array.Clear(_dishes, 0, _dishes.Length);
             for (var i = 0; i < layout.Count; i++) Build(layout[i]);
-            _spots.Rebuild(layout);
+            if (_service != null) _spots.Rebuild(layout, _service.MainSize, _service.YardDepth);
+            else _spots.Rebuild(layout);
         }
 
         private void Build(PlacedFurniture placed)

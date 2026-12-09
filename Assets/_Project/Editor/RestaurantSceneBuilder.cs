@@ -1156,15 +1156,15 @@ namespace BunDauPeo.EditorTools
             Place(footer.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 30), new Vector2(400, 60));
             FitText(footer, 16, 30);
             var coin = NewText("CoinText", box, font, "", 34, TextAnchor.MiddleCenter, DarkText);
-            Place(coin.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(700, 30), new Vector2(230, 60));
+            Place(coin.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(765, 30), new Vector2(180, 60));
             FitText(coin, 16, 34);
             var close = LabelButton("CloseButton", box, sprite, font, "furniture.close", GreyButton, new Vector2(1, 0), new Vector2(-40, 30), new Vector2(220, 70));
             // Chia trang (4 thẻ/trang) và chip lọc theo mục chất lượng (ẩn khi không lọc).
             var prev = NewButton("PrevButton", box, sprite, font, "<", ButtonColor, new Vector2(0, 0), new Vector2(450, 30), new Vector2(70, 60));
-            var next = NewButton("NextButton", box, sprite, font, ">", ButtonColor, new Vector2(0, 0), new Vector2(620, 30), new Vector2(70, 60));
+            var next = NewButton("NextButton", box, sprite, font, ">", ButtonColor, new Vector2(0, 0), new Vector2(685, 30), new Vector2(70, 60));
             var page = NewText("PageText", box, font, "", 32, TextAnchor.MiddleCenter, DarkText);
-            Place(page.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(525, 30), new Vector2(90, 60));
-            var chip = NewButton("FilterChip", box, sprite, font, "", new Color(0.45f, 0.30f, 0.80f), TopRight, new Vector2(-40, -36), new Vector2(380, 56));
+            Place(page.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(525, 30), new Vector2(150, 60));
+            var chip = NewButton("FilterChip", box, sprite, font, "", new Color(0.45f, 0.30f, 0.80f), TopLeft, new Vector2(40, -36), new Vector2(340, 56));
             var chipText = chip.GetComponentInChildren<Text>();
             chipText.fontSize = 28;
             FitText(chipText, 14, 28);

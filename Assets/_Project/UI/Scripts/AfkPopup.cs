@@ -64,7 +64,8 @@ namespace BunDauPeo.UI
 
             _tipText.text = RestaurantViewText.TipLine(_service.Config.DailyGoalSeconds);
             _summaryText.text = RestaurantViewText.AfkSummary(report);
-            _fullText.text = RestaurantViewText.FullCapLine(report.Capped, _service.Config.AfkMaxHours);
+            // Trần giờ vắng nếu chạm; không thì báo Coin đã cộng ví (spec redesign 7).
+            _fullText.text = report.Capped ? RestaurantViewText.FullCapLine(true, _service.Config.AfkMaxHours) : UiText.Get("restaurant.afk_credited");
             // "Chưa lưu được" chỉ hiện khi lưu lỗi; Coin vẫn đã vào ví.
             _messageText.text = RestaurantViewText.SaveWarning(report.Saved);
             _laterLabel.text = UiText.Get("common.close");

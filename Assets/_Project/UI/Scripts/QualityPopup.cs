@@ -151,7 +151,7 @@ namespace BunDauPeo.UI
 
         private string HintFor(QualityCategory category, RestaurantQuality quality) => category switch
         {
-            QualityCategory.Attendance => UiText.Format("quality.hint_0", RestaurantViewText.TodayLine(quality.TodaySeconds, _service.Config.DailyGoalSeconds)),
+            QualityCategory.Attendance => RestaurantViewText.TodayLine(quality.TodaySeconds, _service.Config.DailyGoalSeconds),
             QualityCategory.FastService => UiText.Get("quality.hint_1"),
             QualityCategory.Hygiene => UiText.Format("quality.hint_2", UiText.Decimal(_service.Hygiene.Dirt, "0")),
             QualityCategory.BadWeather => UiText.Get("quality.hint_7"),

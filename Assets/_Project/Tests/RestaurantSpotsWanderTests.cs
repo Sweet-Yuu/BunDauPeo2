@@ -104,5 +104,23 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(RestaurantSpots.Route(inside, GridMath.CellToWorld(-2.5f, 5.5f), out _));
             Assert.IsFalse(RestaurantSpots.Route(hall, GridMath.CellToWorld(5.5f, 11.5f), out _), "ra sân không qua cửa bếp");
         }
+
+        // Sàn theo cấp: n×n + sân d; không điểm nào ở ô chưa mở (cỡ 8×8 + sân 2 = 64 + 32 + 16 ô, 10 và 11 là cỏ ngoài).
+        [Test]
+        public void WanderSpots_FollowFloorSizeAndYardDepth()
+        {
+            var spots = new RestaurantSpots();
+            spots.Rebuild(new List<PlacedFurniture>(), 8, 2);
+            Assert.AreEqual(8 * 8 + 2 * 10 + 8 * 2, spots.WanderCount, "main + bottom strip (10 wide) + right strip (8 tall)");
+            for (var i = 0; i < spots.WanderCount; i++)
+            {
+                var cell = GridMath.WorldToCell(spots.Wander(i));
+                Assert.Less(cell.x, 10f, $"{spots.Wander(i)} column opened");
+                Assert.Less(cell.y, 10f, $"{spots.Wander(i)} row opened");
+            }
+
+            spots.Rebuild(new List<PlacedFurniture>(), 16, 6);
+            Assert.AreEqual(16 * 16 + 6 * 22 + 16 * 6, spots.WanderCount);
+        }
     }
 }

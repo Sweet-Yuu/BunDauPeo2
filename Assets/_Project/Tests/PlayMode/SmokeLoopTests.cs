@@ -857,6 +857,84 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(ScreenCapture1080.Capture("profile-rename.png").StartsWith("ERROR"), Where("chụp hộp đổi tên"));
         }
 
+        // Ảnh thiết kế lại quán (Phiên 3) ở 16:9 ra D:/bdp_BunDauPeo/shots/redesign-*.png: Lobby ở Lv1/10/20/40, màn Chất lượng, Cửa hàng lọc (Cần Lv X), popup AFK, và đo khung/batches ở Lv40 (sàn 16×16 + sân 6).
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Restaurant_Redesign_Screenshots_And_Perf()
+        {
+            _step = "D1 Boot";
+            yield return BootToLobby();
+            var level = ServiceLocator.Get<PlayerLevelService>();
+            foreach (var target in new[] { 1, 10, 20, 40 })
+            {
+                _step = "D2 Lobby Lv" + target;
+                var guard = 0;
+                while (level.Level < target && guard++ < 100) level.AddExp(Math.Max(1, level.ExpToNext), persist: false);
+                for (var i = 0; i < 4; i++) yield return null;
+                yield return DismissLevelUp();
+                Assert.IsFalse(ScreenCapture1080.Capture($"redesign-lobby-lv{target}.png").StartsWith("ERROR"), Where("chụp Lobby Lv" + target));
+                if (target == 1) yield return QualityAndShopShots();
+                if (target == 40)
+                {
+                    Object.FindFirstObjectByType<RestaurantFloorView>(FindObjectsInactive.Include).Apply(16, 6); // đo cỡ tối đa dù cấp tối đa của config thấp hơn
+                    for (var i = 0; i < 4; i++) yield return null;
+                    Assert.IsFalse(ScreenCapture1080.Capture("redesign-lobby-16x16.png").StartsWith("ERROR"), Where("chụp 16x16"));
+#if UNITY_EDITOR
+                    var times = new List<float>();
+                    for (var i = 0; i < 120; i++)
+                    {
+                        yield return null;
+                        times.Add(Time.unscaledDeltaTime * 1000f);
+                    }
+
+                    times.Sort();
+                    var path = Path.Combine(Path.GetDirectoryName(ScreenCapture1080.Capture("redesign-perf-probe.png")) ?? ".", "redesign-perf.txt");
+                    File.WriteAllText(path, $"Lv40 16x16+yard6: frame ms (editor, no vsync) median {times[times.Count / 2]:F2}, p95 {times[(int)(times.Count * 0.95)]:F2}, max {times[times.Count - 1]:F2}; batches {UnityEditor.UnityStats.batches}, setPass {UnityEditor.UnityStats.setPassCalls}, tris {UnityEditor.UnityStats.triangles}, active SpriteRenderers {Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Length}\n");
+#endif
+                }
+            }
+
+            _step = "D4 popup AFK";
+            Object.FindFirstObjectByType<AfkPopup>(FindObjectsInactive.Include).Show(new AfkReport(5400, 1234, 3, false, true));
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.IsFalse(ScreenCapture1080.Capture("redesign-afk.png").StartsWith("ERROR"), Where("chụp AFK"));
+        }
+
+        private IEnumerator QualityAndShopShots()
+        {
+            _step = "D3 màn Chất lượng";
+            var quality = Object.FindFirstObjectByType<QualityPopup>(FindObjectsInactive.Include);
+            quality.Open();
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.IsFalse(ScreenCapture1080.Capture("redesign-quality.png").StartsWith("ERROR"), Where("chụp Chất lượng"));
+            quality.Buy(QualityCategory.Hygiene);
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.IsFalse(ScreenCapture1080.Capture("redesign-shop-hygiene.png").StartsWith("ERROR"), Where("chụp Shop lọc"));
+            Object.FindFirstObjectByType<FurnitureShopPanel>(FindObjectsInactive.Include).ClearFilter();
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.IsFalse(ScreenCapture1080.Capture("redesign-shop-all.png").StartsWith("ERROR"), Where("chụp Shop tất cả"));
+            Object.FindFirstObjectByType<FurnitureShopPanel>(FindObjectsInactive.Include).Close();
+            Object.FindFirstObjectByType<PlaceController>(FindObjectsInactive.Include).Exit();
+            yield return null;
+        }
+
+        // Popup lên cấp (có thể xếp hàng nhiều cái) che màn: bấm OK tới khi hết.
+        private IEnumerator DismissLevelUp()
+        {
+            for (var guard = 0; guard < 60; guard++)
+            {
+                var ok = GameObject.Find("LevelUpOkBtn_PH_320x100");
+                if (ok == null)
+                {
+                    yield return null;
+                    if (GameObject.Find("LevelUpOkBtn_PH_320x100") == null) yield break;
+                    continue;
+                }
+
+                ok.GetComponent<Button>().onClick.Invoke();
+                yield return null;
+            }
+        }
+
         // Ảnh quán ở 4 tỉ lệ (cột nút phải không chồng), HUD ẩn bằng nút mắt, popup Xếp nhân vật: D:/bdp_BunDauPeo/shots/restaurant-*.png.
         [UnityTest, Timeout(300000)]
         public IEnumerator Restaurant_Screenshots_Aspects_HudToggle_Cast()
