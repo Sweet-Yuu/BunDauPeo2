@@ -21,6 +21,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Camera _camera;
         [SerializeField] private Transform _customerTemplate;
         [SerializeField] private Transform _workerTemplate;
+        // Hình mèo tạm (Cat_*_PH): mỗi người một con, chọn theo id (khách) hoặc id nhân vật (cast).
+        [SerializeField] private Sprite[] _cats;
         // Bong bóng "!" của sự cố: nút bấm có hai chữ con (tên sự cố, gợi ý xếp người); đặt trên trạm của sự cố.
         [SerializeField] private Button _incidentButton;
         [SerializeField] private Text _incidentLabel;
@@ -45,6 +47,9 @@ namespace BunDauPeo.UI
             public Vector3 Target;
             public float Elapsed;
             public bool Seen;
+            // Hướng nhìn (+1 phải, −1 trái; đổi theo hướng đi), pha nhịp thở và cờ đang làm việc (ăn, nấu, bưng): chỉ để diễn hoạt hình.
+            public float Face = 1f, Phase;
+            public bool Busy;
             // Không có trạm: giây còn lại trước khi đi tiếp tới ô khác.
             public float WanderWait;
         }
@@ -223,14 +228,14 @@ namespace BunDauPeo.UI
                 var target = CustomerTarget(customer, ref queued);
                 if (!_customers.TryGetValue(customer.Id, out var actor))
                 {
-                    actor = Create(_customerTemplate);
+                    actor = Create(_customerTemplate, customer.Id);
                     _customers.Add(customer.Id, actor);
                     Place(actor, _settle ? target : RestaurantSpots.DoorSpot, target);
                 }
 
                 actor.Seen = true;
                 Retarget(actor, target);
-                actor.Body.color = StateColor(customer.State);
+                actor.Busy = customer.State == CustomerState.Eating;
                 ShowBubble(actor, CustomerBubble.For(customer.State));
             }
         }
@@ -255,8 +260,7 @@ namespace BunDauPeo.UI
                 var target = WorkerTarget(worker, index, simulation);
                 if (!_workers.TryGetValue(worker.CharacterId, out var actor))
                 {
-                    actor = Create(_workerTemplate);
-                    actor.Body.color = RoleColor(worker.Role);
+                    actor = Create(_workerTemplate, CatKey(worker.CharacterId));
                     actor.Label.text = NameOf(worker.CharacterId);
                     _workers.Add(worker.CharacterId, actor);
                     Place(actor, target, target);
@@ -265,6 +269,7 @@ namespace BunDauPeo.UI
                 // Một người phụ nhiều trạm chỉ đi theo trạm đầu tiên (một hình, một đích).
                 if (actor.Seen) continue;
                 actor.Seen = true;
+                actor.Busy = worker.Role == StationRole.Cook || worker.CustomerId >= 0;
                 Retarget(actor, target);
             }
 
@@ -275,7 +280,7 @@ namespace BunDauPeo.UI
                 var id = _castIds[i];
                 if (!_workers.TryGetValue(id, out var actor))
                 {
-                    actor = Create(_workerTemplate);
+                    actor = Create(_workerTemplate, CatKey(id));
                     actor.Label.text = NameOf(id);
                     _workers.Add(id, actor);
                     var start = spots.Wander(_wanderRandom.Next(Mathf.Max(1, spots.WanderCount)));
@@ -330,7 +335,15 @@ namespace BunDauPeo.UI
             }
         }
 
-        private Actor Create(Transform template)
+        // Khoá ổn định theo chữ của id (không dùng GetHashCode: đổi giữa các lần chạy) để một nhân vật luôn là một con mèo.
+        private static int CatKey(string id)
+        {
+            var key = 0;
+            for (var i = 0; i < id.Length; i++) key = key * 31 + id[i];
+            return key & 0x7fffffff;
+        }
+
+        private Actor Create(Transform template, int catKey)
         {
             var go = Instantiate(template.gameObject, _actors, false);
             go.SetActive(true);
@@ -348,6 +361,8 @@ namespace BunDauPeo.UI
                 FoodDots = bubble != null ? bubble.Find("FoodDots").gameObject : null,
                 PayCoin = bubble != null ? bubble.Find("PayCoin").gameObject : null,
             };
+            if (_cats != null && _cats.Length > 0) actor.Body.sprite = _cats[catKey % _cats.Length];
+            actor.Phase = catKey % 17 * 0.37f;
             _all.Add(actor);
             return actor;
         }
@@ -417,11 +432,33 @@ namespace BunDauPeo.UI
             {
                 actor.Elapsed += dt;
                 actor.Rect.position = Vector3.Lerp(actor.Origin, actor.Target, Mathf.Clamp01(actor.Elapsed / WalkSeconds));
-                // Đang đi thì Figure nhún và đung đưa; đứng yên (tới đích, hay đích trùng chỗ) thì về tư thế đứng. Bóng không đổi.
+                // Đang đi thì Figure nhún, đung đưa, co giãn và quay mặt theo hướng đi; đứng yên thì thở nhẹ, đang làm việc (ăn, nấu, bưng) thì nhấp nhô nhanh hơn. Bóng không đổi.
                 var walking = actor.Elapsed < WalkSeconds && (actor.Target - actor.Origin).sqrMagnitude > 1e-4f;
                 var pose = walking ? WalkPose.At(actor.Elapsed) : WalkPose.Idle;
-                actor.Figure.localPosition = new Vector3(0f, pose.Lift * PixelToWorld, 0f);
+                var lift = pose.Lift;
+                var squash = WalkPose.Squash(pose.Lift);
+                if (walking)
+                {
+                    var dx = actor.Target.x - actor.Origin.x;
+                    if (Mathf.Abs(dx) > 0.01f) actor.Face = dx > 0f ? 1f : -1f;
+                }
+                else
+                {
+                    var t = Time.time + actor.Phase;
+                    if (actor.Busy)
+                    {
+                        lift = WalkPose.Bounce(t);
+                        squash = WalkPose.Squash(lift / WalkPose.BounceLiftPx * WalkPose.LiftPx);
+                    }
+                    else
+                    {
+                        squash = WalkPose.Breathe(t);
+                    }
+                }
+
+                actor.Figure.localPosition = new Vector3(0f, lift * PixelToWorld, 0f);
                 actor.Figure.localRotation = Quaternion.Euler(0f, 0f, pose.Angle);
+                actor.Figure.localScale = new Vector3(actor.Face * squash.X, squash.Y, 1f);
             }
         }
 
@@ -441,21 +478,5 @@ namespace BunDauPeo.UI
                 if (character.Id == characterId) return character.DisplayName;
             return characterId;
         }
-
-        private static Color StateColor(CustomerState state) => state switch
-        {
-            CustomerState.Cooking => new Color(0.95f, 0.60f, 0.30f),
-            CustomerState.Serving => new Color(0.60f, 0.80f, 0.95f),
-            CustomerState.Eating => new Color(0.50f, 0.85f, 0.50f),
-            CustomerState.Paying => new Color(0.75f, 0.60f, 0.95f),
-            _ => new Color(0.95f, 0.85f, 0.45f),
-        };
-
-        private static Color RoleColor(StationRole role) => role switch
-        {
-            StationRole.Cook => new Color(0.95f, 0.60f, 0.20f),
-            StationRole.Server => new Color(0.30f, 0.60f, 0.95f),
-            _ => new Color(0.65f, 0.40f, 0.85f),
-        };
     }
 }

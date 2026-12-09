@@ -251,7 +251,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(message.Overlaps(column));
             });
 
-        // Spec 5.6: người = bóng + thân + đầu, chân là gốc; chỉ khách có bóng trạng thái với hai biểu tượng.
+        // Spec 5.6: người = bóng + hình mèo (Figure/Body), chân là gốc; chỉ khách có bóng trạng thái với hai biểu tượng.
         [Test]
         public void ActorTemplates_HaveShadowFigureBubble() =>
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
@@ -261,7 +261,7 @@ namespace BunDauPeo.Tests
                 {
                     var template = Find(name);
                     Assert.IsNotNull(template.GetComponent<UnityEngine.Rendering.SortingGroup>(), name + " sorts as one group");
-                    foreach (var path in new[] { "Shadow", "Figure/Body", "Figure/Head" })
+                    foreach (var path in new[] { "Shadow", "Figure/Body" })
                         Assert.IsNotNull(template.Find(path)?.GetComponent<SpriteRenderer>(), $"{name}/{path}");
                     Assert.AreEqual(Vector3.zero, template.Find("Figure").localPosition, name + "/Figure sways around the feet");
                 }

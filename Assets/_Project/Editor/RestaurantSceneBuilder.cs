@@ -197,6 +197,10 @@ namespace BunDauPeo.EditorTools
             viewSo.FindProperty("_camera").objectReferenceValue = camera;
             viewSo.FindProperty("_customerTemplate").objectReferenceValue = customerTemplate;
             viewSo.FindProperty("_workerTemplate").objectReferenceValue = workerTemplate;
+            var catNames = new[] { "Cat_Mush", "Cat_Bunny", "Cat_Cow", "Cat_Siamese" };
+            var cats = viewSo.FindProperty("_cats");
+            cats.arraySize = catNames.Length;
+            for (var i = 0; i < catNames.Length; i++) cats.GetArrayElementAtIndex(i).objectReferenceValue = Art(catNames[i]);
             viewSo.FindProperty("_incidentButton").objectReferenceValue = bubble;
             viewSo.FindProperty("_incidentLabel").objectReferenceValue = incidentLabel;
             viewSo.FindProperty("_incidentHint").objectReferenceValue = incidentHint;
@@ -277,7 +281,8 @@ namespace BunDauPeo.EditorTools
 
         // Hình thế giới của quán là ảnh tạm trong Assets/_Project/Art/Restaurant (tools/gen_restaurant_art.py vẽ, 192 px/đơn vị): mỗi hình là một SpriteRenderer
         // tên `<Tên>_PH_<w>x<h>` (px thật của ảnh), thay Sprite ở Inspector bằng ảnh thật được. Ảnh vẽ thẳng đúng hình bình hành của GridMath nên không bóp méo sprite vuông (mờ, bo góc) nữa.
-        private const float FloorEdge = 0.17f;
+        private const float FloorEdge = 0.10f;   // = EDGE_E của tools/gen_restaurant_art.py
+        private const float WallThickness = 0.12f; // = WALL_T của tools/gen_restaurant_art.py: nắp tường trái lùi ra ngoài sàn
         private const float PxPerUnit = RestaurantArtImporter.PixelsPerUnit;
 
         // Hình vuông trắng cho mặt phẳng tạm (bóng ô đặt nội thất, món chưa có hình riêng).
@@ -344,17 +349,14 @@ namespace BunDauPeo.EditorTools
                     AssetDatabase.MoveAsset($"{TilesFolder}/{name}.asset", $"{TilesFolder}/_Old/{name}.asset");
         }
 
-        // Tường sau (chữ nhật dọc cạnh trên, có cửa kính), tường trái thấp (bình hành dọc cạnh trái) và cửa trên tường trái; vẽ sau sàn, trước món.
+        // Tường sau và tường trái cùng cao (ván đứng, nắp dày, đầu tường), vẽ sau sàn, trước món; cửa trên tường trái. Ảnh tường trái rộng thêm phần dày của nắp về bên trái.
         private static void BuildWalls(Transform world)
         {
             var walls = new GameObject("Walls").transform;
             walls.SetParent(world, false);
             var size = FurnitureLayout.Size;
             PlaceFromBottomLeft(walls, "WallBack", Art("WallBack"), GridMath.CellToWorld(0f, 0f), -5);
-            PlaceFromBottomLeft(walls, "WallLeft", Art("WallLeft"), GridMath.CellToWorld(0f, size), -5);
-            // Cửa kính trên tường sau: ô cửa rộng 3,5 cao 0,8, nâng 0,18 khỏi chân tường.
-            var glass = Art("WallGlass");
-            PlaceFromBottomLeft(walls, SizedName("WallGlass", glass), glass, GridMath.CellToWorld(3.5f, 0f) + new Vector2(0f, 0.18f), -4);
+            PlaceFromBottomLeft(walls, "WallLeft", Art("WallLeft"), GridMath.CellToWorld(0f, size) + new Vector2(-WallThickness, 0f), -5);
             // Cửa nằm trên tường trái, r từ 5 đến 6,5; thảm trước cửa trên sàn.
             PlaceFromBottomLeft(walls, "Door", Art("Door"), GridMath.CellToWorld(0f, 6.5f), -4);
             PlaceFromBottomLeft(walls, "DoorMat", Art("DoorMat"), GridMath.CellToWorld(0f, 6.5f), -900);
@@ -419,7 +421,8 @@ namespace BunDauPeo.EditorTools
             return mesh;
         }
 
-        // Người (spec 5.6): gốc ở chân; Shadow cố định, Figure (thân + đầu) nhún và nghiêng quanh chân khi đi. `size` = bề rộng (đơn vị thế giới); ảnh vẽ cho size 0,5.
+        // Người (spec 5.6): gốc ở chân; Shadow cố định, Figure (hình mèo `Cat_*_PH`) nhún, co giãn và quay mặt khi đi. `size` = bề rộng danh định (đơn vị thế giới); ảnh mèo cao ~0,78.
+        // Hình mèo thật của từng người do RestaurantView gán lúc chạy từ `_cats`; hình trong template chỉ là mặc định.
         private static Transform BuildPerson(string name, Transform parent, float size)
         {
             var k = size / 0.5f;
@@ -428,10 +431,8 @@ namespace BunDauPeo.EditorTools
             PlaceArt(root, "Shadow", Art("Shadow"), new Vector2(0f, 0.02f * k), 0, k);
             var figure = new GameObject("Figure").transform;
             figure.SetParent(root, false);
-            var body = Art("PersonBody");
-            var head = Art("PersonHead");
+            var body = Art("Cat_Mush");
             PlaceArt(figure, "Body", body, new Vector2(0f, (0.03f + body.bounds.extents.y) * k), 1, k);
-            PlaceArt(figure, "Head", head, new Vector2(0f, (0.5f + head.bounds.extents.y) * k), 2, k);
             return root;
         }
 

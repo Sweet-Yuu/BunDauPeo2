@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 3dca367b2a07ec7448f8fedc0ec80f59
+guid: 375cc9d3bcb34334190b8e2de44b40bc
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4786150466188490522
-    second: WallGlass_PH_672x154_0
+      213: 1412006501398815521
+    second: WallBack_PH_1926x213_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WallGlass_PH_672x154_0
+      name: WallBack_PH_1926x213_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 672
-        height: 154
+        width: 1926
+        height: 213
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6e8c345528d249db0800000000000000
-      internalID: -4786150466188490522
+      spriteID: 1232b609e64789310800000000000000
+      internalID: 1412006501398815521
       vertices: []
       indices: 
       edges: []

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 2dbf6a8a153f3944cb96d271b99888ab
+guid: b0fea0d315db41748b20b68104a02505
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8501368145731686443
-    second: FloorEdgeLeft_PH_480x993_0
+      213: 4975180788686230025
+    second: Cat_Bunny_PH_109x152_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: FloorEdgeLeft_PH_480x993_0
+      name: Cat_Bunny_PH_109x152_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 480
-        height: 993
+        width: 109
+        height: 152
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b20982f494deaf570800000000000000
-      internalID: 8501368145731686443
+      spriteID: 9029df251946b0540800000000000000
+      internalID: 4975180788686230025
       vertices: []
       indices: 
       edges: []

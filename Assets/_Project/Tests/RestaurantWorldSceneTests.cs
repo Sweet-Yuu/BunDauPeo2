@@ -144,22 +144,22 @@ namespace BunDauPeo.Tests
             });
 
         [Test]
-        public void RestaurantScene_HasBackWallWithGlass_LowLeftWall_AndDoorOnLeftWall() =>
+        public void RestaurantScene_HasBackWall_LeftWallOfSameHeight_AndDoorOnLeftWall() =>
             WithScene(scene =>
             {
                 var all = RestaurantSceneTests.All<Transform>(scene);
                 var names = all.Select(t => t.name).ToArray();
                 foreach (var name in new[] { "WallBack", "WallLeft", "Door" }) CollectionAssert.Contains(names, name);
-                Assert.IsTrue(names.Any(n => n.StartsWith("WallGlass_PH_")), "glass door on the back wall");
+                Assert.IsFalse(names.Any(n => n.StartsWith("WallGlass_PH_")), "plain planks like the reference, no window");
                 CollectionAssert.DoesNotContain(names, "WallBackRight");
                 var back = all.Single(t => t.name == "WallBack").GetComponentInChildren<SpriteRenderer>().bounds;
                 var left = all.Single(t => t.name == "WallLeft").GetComponentInChildren<SpriteRenderer>().bounds;
                 var door = all.Single(t => t.name == "Door").GetComponentInChildren<SpriteRenderer>().bounds;
                 Assert.AreEqual(0f, back.min.x, 0.02f, "back wall starts at the top-left corner");
-                Assert.AreEqual(GridMath.CellToWorld(FurnitureLayout.Size, 0).x, back.max.x, 0.02f, "and runs along the whole top edge");
+                Assert.GreaterOrEqual(back.max.x, GridMath.CellToWorld(FurnitureLayout.Size, 0).x, "and runs along the whole top edge (plus the end face)");
                 Assert.AreEqual(0f, back.min.y, 0.02f, "standing on the top edge");
-                Assert.Less(left.max.y, back.max.y, "left wall is lower than the back wall");
-                Assert.AreEqual(GridMath.CellToWorld(0, FurnitureLayout.Size).x, left.min.x, 0.02f, "left wall runs along the whole left edge");
+                Assert.AreEqual(back.max.y, left.max.y, 0.02f, "both walls are the same height");
+                Assert.LessOrEqual(left.min.x, GridMath.CellToWorld(0, FurnitureLayout.Size).x, "left wall runs along the whole left edge (plus the cap)");
                 var doorCell = GridMath.WorldToCell(new Vector2(door.min.x, door.min.y));
                 Assert.AreEqual(0f, doorCell.x, 0.05f, "door foot is on the left edge (c = 0)");
                 Assert.That(doorCell.y, Is.InRange(RestaurantSpots.DoorCell.y - 1.5f, RestaurantSpots.DoorCell.y + 1.5f), "near the door spot");

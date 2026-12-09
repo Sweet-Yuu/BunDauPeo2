@@ -103,35 +103,63 @@ def P(c, r, h=0.0):
     return (c * CELL_W - r * SHEAR, -r * CELL_H + h)
 
 
-# ---------- sàn, mép, lưới, tường ----------
+# ---------- sàn, mép, lưới, tường (vẽ lại theo Catmart, 2026-12-09) ----------
+WALL_H = 1.05      # cao tường (cả sau lẫn trái)
+WALL_T = 0.12      # dày tường (đơn vị ô); nắp tường nhìn thấy theo phép chiếu của lưới
+EDGE_E = 0.10      # dày mép sàn (builder: RestaurantSceneBuilder.FloorEdge phải bằng số này)
+FLOOR_CREAM = (224, 227, 197)
+FLOOR_TILE_LINE = (205, 209, 176)
+PLANK = (203, 184, 152)
+PLANK_SEAM = (160, 141, 112)
+CAP = (206, 196, 190)
+OUT_WALL = (112, 88, 68)
+
+
+def _shadow_band(a, p0, p1, along, depth, alpha, color=(70, 60, 40), steps=24):
+    """Dải bóng mờ dần từ cạnh p0→p1 lùi theo `along` (độ dài depth). ImageDraw không trộn alpha trên ảnh RGBA nên vẽ mặt nạ L rồi alpha_composite."""
+    mask = Image.new("L", a.img.size, 0)
+    d = ImageDraw.Draw(mask)
+    for i in range(steps):                     # đa giác lồng nhau, lớn trước nhỏ sau: giá trị tăng dần về phía tường
+        k = depth * (steps - i) / steps
+        q = [p0, p1, (p1[0] + along[0] * k, p1[1] + along[1] * k), (p0[0] + along[0] * k, p0[1] + along[1] * k)]
+        d.polygon([a.px(*pt) for pt in q], fill=int(alpha * (i + 1) / steps))
+    layer = Image.new("RGBA", a.img.size, color + (0,))
+    layer.putalpha(mask)
+    a.img.alpha_composite(layer)
+
+
 def floor_surface(n=FLOOR_N):
     # bbox rộng n·(W+Shear): x từ −n·Shear đến n·W
     a = Art((-n * SHEAR, -n * CELL_H, n * CELL_W, 0))
-    a.poly([P(0, 0), P(n, 0), P(n, n), P(0, n)], rgba(FLOOR_A))
+    a.poly([P(0, 0), P(n, 0), P(n, n), P(0, n)], rgba(FLOOR_CREAM))
     for c in range(n):
         for r in range(n):
-            if (c + r) % 2:
-                a.poly([P(c, r), P(c + 1, r), P(c + 1, r + 1), P(c, r + 1)], rgba(FLOOR_B))
+            # mỗi ô sáng/tối rất nhẹ, lệch theo vị trí để không thành bàn cờ
+            k = ((c * 7 + r * 13) % 5) - 2
+            tone = tuple(max(0, min(255, v + k + (2 if (c + r) % 2 else 0))) for v in FLOOR_CREAM)
+            a.poly([P(c, r), P(c + 1, r), P(c + 1, r + 1), P(c, r + 1)], rgba(tone))
     for i in range(n + 1):
-        a.line([P(i, 0), P(i, n)], rgba(FLOOR_LINE), 1.2)
-        a.line([P(0, i), P(n, i)], rgba(FLOOR_LINE), 1.2)
-    a.poly([P(0, 0), P(n, 0), P(n, n), P(0, n)], None, rgba(FLOOR_RIM), 2.6)
+        a.line([P(i, 0), P(i, n)], rgba(FLOOR_TILE_LINE), 1.5)
+        a.line([P(0, i), P(n, i)], rgba(FLOOR_TILE_LINE), 1.5)
+    # bóng đổ của hai tường xuống sàn
+    _shadow_band(a, P(0, 0), P(n, 0), (-0.25, -0.5), 0.9, 80)          # tường sau: dải theo +r
+    _shadow_band(a, P(0, 0), P(0, n), (1.0, 0.0), 0.6, 70)             # tường trái: dải theo +c
+    a.poly([P(0, 0), P(n, 0), P(n, n), P(0, n)], None, rgba(OUT_WALL), 2.4)
     return a.save("FloorSurface")
 
 
-def floor_edge_front(n=FLOOR_N, e=0.17):
+def floor_edge_front(n=FLOOR_N, e=EDGE_E):
+    col = (212, 200, 168)
     a = Art((-n * SHEAR, -n * CELL_H - e, -n * SHEAR + n * CELL_W, -n * CELL_H))
     a.poly([(-n * SHEAR, -n * CELL_H), (-n * SHEAR + n * CELL_W, -n * CELL_H),
-            (-n * SHEAR + n * CELL_W, -n * CELL_H - e), (-n * SHEAR, -n * CELL_H - e)], rgba(EDGE_FRONT), rgba(shade(EDGE_FRONT, 0.7)), 2.2)
-    for i in range(1, n):
-        x = -n * SHEAR + i
-        a.line([(x, -n * CELL_H - 0.01), (x, -n * CELL_H - e + 0.01)], rgba(shade(EDGE_FRONT, 0.84)), 1.2)
+            (-n * SHEAR + n * CELL_W, -n * CELL_H - e), (-n * SHEAR, -n * CELL_H - e)], rgba(col), rgba(OUT_WALL), 2.2)
     return a.save("FloorEdgeFront")
 
 
-def floor_edge_left(n=FLOOR_N, e=0.17):
+def floor_edge_left(n=FLOOR_N, e=EDGE_E):
+    col = (196, 184, 154)
     a = Art((-n * SHEAR, -n * CELL_H - e, 0, 0))
-    a.poly([(0, 0), (-n * SHEAR, -n * CELL_H), (-n * SHEAR, -n * CELL_H - e), (0, -e)], rgba(EDGE_LEFT), rgba(shade(EDGE_LEFT, 0.7)), 2.2)
+    a.poly([(0, 0), (-n * SHEAR, -n * CELL_H), (-n * SHEAR, -n * CELL_H - e), (0, -e)], rgba(col), rgba(OUT_WALL), 2.2)
     return a.save("FloorEdgeLeft")
 
 
@@ -145,39 +173,50 @@ def build_grid(n=FLOOR_N):
     return a.save("BuildGrid")
 
 
-def wall_back(n=FLOOR_N, hgt=1.1):
-    a = Art((0, 0, n * CELL_W, hgt))
-    a.poly([(0, 0), (n, 0), (n, hgt), (0, hgt)], rgba(WALL))
-    a.poly([(0, 0), (n, 0), (n, 0.14), (0, 0.14)], rgba(shade(WALL, 0.88)))           # chân tường
-    a.poly([(0, hgt - 0.1), (n, hgt - 0.1), (n, hgt), (0, hgt)], rgba(WALL_TRIM))      # gờ trên
-    a.line([(0, hgt - 0.1), (n, hgt - 0.1)], rgba(shade(WALL, 0.7)), 1.6)
-    a.line([(0, 0.14), (n, 0.14)], rgba(shade(WALL, 0.7)), 1.6)
-    for i in range(1, 40):
-        a.line([(i * 0.25, 0.14), (i * 0.25, hgt - 0.1)], rgba(shade(WALL, 0.9)), 1.2)
-    a.poly([(0, 0), (n, 0), (n, hgt), (0, hgt)], None, rgba(shade(WALL, 0.6)), 2.4)
+def wall_back(n=FLOOR_N, hgt=WALL_H, t=WALL_T):
+    """Tường sau: mặt trong ván đứng, nắp xám tím có độ dày (nhìn thấy mặt trên), đầu tường bên phải. bbox x 0..n+ox, y 0..hgt+oy."""
+    ox, oy = t * SHEAR, t * CELL_H
+    a = Art((0, 0, n + ox, hgt + oy))
+    a.poly([(0, 0), (n, 0), (n, hgt), (0, hgt)], rgba(PLANK))
+    pw = 0.5
+    for i in range(int(n / pw)):                      # ván xen màu
+        if i % 2:
+            a.poly([(i * pw, 0), ((i + 1) * pw, 0), ((i + 1) * pw, hgt), (i * pw, hgt)], rgba(shade(PLANK, 0.965)))
+    for i in range(1, int(n / pw)):
+        a.line([(i * pw, 0.1), (i * pw, hgt)], rgba(PLANK_SEAM), 1.6)
+    a.poly([(0, hgt - 0.1), (n, hgt - 0.1), (n, hgt), (0, hgt)], rgba(shade(PLANK, 0.93)))             # bóng dưới nắp
+    a.poly([(0, 0), (n, 0), (n, 0.1), (0, 0.1)], rgba(shade(PLANK, 0.84)))                      # chân tường
+    a.line([(0, 0.1), (n, 0.1)], rgba(PLANK_SEAM), 1.8)
+    a.poly([(n, 0), (n + ox, oy), (n + ox, oy + hgt), (n, hgt)], rgba(shade(CAP, 0.9)), rgba(OUT_WALL), 2.0)   # đầu tường
+    a.poly([(0, hgt), (n, hgt), (n + ox, hgt + oy), (ox, hgt + oy)], rgba(CAP), rgba(OUT_WALL), 2.0)             # nắp
+    a.line([(0, hgt), (n, hgt)], rgba(OUT_WALL), 2.2)
+    a.line([(0, 0), (n, 0)], rgba(OUT_WALL), 2.2)
     return a.save("WallBack")
 
 
-def wall_glass(x=3.5, w=3.5, y=0.18, h=0.8):
-    a = Art((0, 0, w, h))
-    a.poly([(0, 0), (w, 0), (w, h), (0, h)], rgba(GLASS))
-    for gx in (w * 0.18, w * 0.36):     # vệt phản chiếu
-        a.poly([(gx, 0.04), (gx + 0.22, 0.04), (gx + 0.5, h - 0.04), (gx + 0.28, h - 0.04)], (255, 255, 255, 120))
-    for i in range(1, 4):
-        a.line([(w * i / 4, 0), (w * i / 4, h)], rgba(WALL_TRIM), 3.2)
-    a.line([(0, h / 2), (w, h / 2)], rgba(WALL_TRIM), 3.2)
-    a.poly([(0, 0), (w, 0), (w, h), (0, h)], None, rgba(WALL_TRIM), 5.0)
-    a.poly([(0, 0), (w, 0), (w, h), (0, h)], None, rgba(shade(WALL, 0.55)), 1.6)
-    return a.save("WallGlass")
-
-
-def wall_left(n=FLOOR_N, hgt=0.8):
-    a = Art((-n * SHEAR, -n * CELL_H, 0, hgt))
-    c = shade(WALL, 0.8)
-    a.poly([(0, 0), (-n * SHEAR, -n * CELL_H), (-n * SHEAR, -n * CELL_H + hgt), (0, hgt)], rgba(c))
-    a.poly([(0, hgt - 0.1), (-n * SHEAR, -n * CELL_H + hgt - 0.1), (-n * SHEAR, -n * CELL_H + hgt), (0, hgt)], rgba(mix(c, WALL_TRIM, 0.55)))
-    a.poly([(0, 0), (-n * SHEAR, -n * CELL_H), (-n * SHEAR, -n * CELL_H + 0.12), (0, 0.12)], rgba(shade(c, 0.88)))
-    a.poly([(0, 0), (-n * SHEAR, -n * CELL_H), (-n * SHEAR, -n * CELL_H + hgt), (0, hgt)], None, rgba(shade(c, 0.6)), 2.4)
+def wall_left(n=FLOOR_N, hgt=WALL_H, t=WALL_T):
+    """Tường trái: mặt trong (bình hành dọc cạnh trái), nắp, đầu tường phía trước và góc nối với tường sau.
+    bbox x −n·Shear−t .. ox, y −n·CellH .. hgt+oy."""
+    ox, oy = t * SHEAR, t * CELL_H
+    a = Art((-n * SHEAR - t, -n * CELL_H, ox, hgt + oy))
+    base = shade(PLANK, 0.97)
+    a.poly([P(0, 0), P(0, n), P(0, n, hgt), P(0, 0, hgt)], rgba(base))
+    pw = 0.5
+    for i in range(int(n / pw)):
+        if i % 2:
+            r0, r1 = i * pw, (i + 1) * pw
+            a.poly([P(0, r0), P(0, r1), P(0, r1, hgt), P(0, r0, hgt)], rgba(shade(base, 0.965)))
+    for i in range(1, int(n / pw)):
+        a.line([P(0, i * pw, 0.1), P(0, i * pw, hgt)], rgba(PLANK_SEAM), 1.6)
+    a.poly([P(0, 0, hgt - 0.1), P(0, n, hgt - 0.1), P(0, n, hgt), P(0, 0, hgt)], rgba(shade(base, 0.93)))
+    a.poly([P(0, 0), P(0, n), P(0, n, 0.1), P(0, 0, 0.1)], rgba(shade(base, 0.84)))
+    a.line([P(0, 0, 0.1), P(0, n, 0.1)], rgba(PLANK_SEAM), 1.8)
+    # đầu tường phía trước (r = n, hướng +r) và nắp trên (lùi t theo −c)
+    a.poly([P(0, n), P(-t, n), P(-t, n, hgt), P(0, n, hgt)], rgba(shade(CAP, 0.9)), rgba(OUT_WALL), 2.0)
+    a.poly([P(0, 0, hgt), P(-t, 0, hgt), P(-t, n, hgt), P(0, n, hgt)], rgba(shade(CAP, 0.97)), rgba(OUT_WALL), 2.0)
+    a.line([P(0, 0), P(0, n)], rgba(OUT_WALL), 2.2)
+    # góc nối: nắp tường sau kéo qua phần dày của tường trái
+    a.poly([(-t, hgt), (0, hgt), (ox, hgt + oy), (-t + ox, hgt + oy)], rgba(CAP), rgba(OUT_WALL), 2.0)
     return a.save("WallLeft")
 
 
@@ -362,31 +401,6 @@ def furniture_shelf(rot):
 
 
 # ---------- người, bóng, đĩa, xu, bóng thoại ----------
-def person_body():
-    w, h = 0.40, 0.50
-    a = Art((-w / 2, 0, w / 2, h))
-    leg = (64, 66, 92)
-    a.rrect(-0.15, 0.0, -0.02, 0.2, 0.03, rgba(leg), rgba(shade(leg, 0.6)), 1.6)
-    a.rrect(0.02, 0.0, 0.15, 0.2, 0.03, rgba(leg), rgba(shade(leg, 0.6)), 1.6)
-    shirt = (246, 246, 250)
-    a.rrect(-w / 2 + 0.02, 0.14, w / 2 - 0.02, h - 0.02, 0.07, rgba(shirt), rgba(shade(shirt, 0.6)), 2.0)
-    a.rrect(-w / 2 + 0.05, 0.16, w / 2 - 0.05, 0.24, 0.04, rgba(shade(shirt, 0.88)))     # vạt dưới (đổ bóng nhẹ)
-    return a.save("PersonBody")
-
-
-def person_head():
-    d = 0.375
-    a = Art((-d / 2, 0, d / 2, d))
-    hair = (96, 66, 52)
-    a.ellipse(0, d / 2, d / 2 - 0.01, d / 2 - 0.01, rgba(SKIN), rgba(shade(SKIN, 0.6)), 2.0)
-    a.d.pieslice([a.px(-d / 2 + 0.01, d - 0.01)[0], a.px(0, d - 0.01)[1], a.px(d / 2 - 0.01, d - 0.01)[0], a.px(0, d - 0.01)[1] + (d - 0.02) * PPU * SS * 0.5 * 2],
-                 180, 360, fill=rgba(hair), outline=rgba(shade(hair, 0.6)), width=int(2 * SS))
-    for ex in (-0.07, 0.07):
-        a.ellipse(ex, d * 0.42, 0.018, 0.022, rgba((50, 40, 44)))
-        a.ellipse(ex * 1.6, d * 0.3, 0.03, 0.018, (255, 150, 150, 120))
-    return a.save("PersonHead")
-
-
 def soft_shadow(w=0.5, h=0.17):
     a = Art((-w / 2, -h / 2, w / 2, h / 2))
     a.ellipse(0, 0, w / 2 - 0.005, h / 2 - 0.005, (40, 30, 20, 70))
@@ -506,12 +520,12 @@ def square():
 def main():
     # xoá ảnh cũ (tên có kích thước nên đổi cỡ sẽ đẻ file mới); .meta của file xoá do Unity dọn khi nhập
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
-        if f.endswith('.png') and '_PH_' in f:
+        if f.endswith('.png') and '_PH_' in f and not f.startswith('Cat_'):   # Cat_* do tools/gen_cats.py sinh
             os.remove(os.path.join(OUT, f))
-    made = [floor_surface(), floor_edge_front(), floor_edge_left(), build_grid(), wall_back(), wall_glass(), wall_left(), door(), door_mat()]
+    made = [floor_surface(), floor_edge_front(), floor_edge_left(), build_grid(), wall_back(), wall_left(), door(), door_mat()]
     for rot in (0, 1):
         made += [furniture_table(rot), furniture_kitchen(rot), furniture_cashier(rot), furniture_plant(rot), furniture_shelf(rot)]
-    made += [square(), person_body(), person_head(), soft_shadow(), dish(), coin(), bubble()]
+    made += [square(), soft_shadow(), dish(), coin(), bubble()]
     made += [tree("Dark", (136, 176, 84)), tree("Light", (186, 204, 104))]
     for nm, col in (("Pink", PINK), ("Violet", VIOLET), ("Blue", BLUE)):
         made += [blossom_bush("Flower" + nm, col, 0.62, False), blossom_bush("Bush" + nm, col, 0.95, True)]
