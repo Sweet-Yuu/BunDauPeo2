@@ -16,6 +16,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 486a434ec7aa58943994daa87229ba63, type: 2}
   - {fileID: 11400000, guid: 3aa170d88bfe24c41a4274c45613aab7, type: 2}
   - {fileID: 11400000, guid: df33c733f135e844392190809ec9e725, type: 2}
+  - {fileID: 11400000, guid: d551d78b432792949b14512feb6e6314, type: 2}
+  - {fileID: 11400000, guid: 0245eba1a8266f54799907ca5cdae043, type: 2}
+  - {fileID: 11400000, guid: 3e281a7aa59a10e4b9e2aba37bd02bd6, type: 2}
   _customers:
   - {fileID: 11400000, guid: 78d80b6f79eb2d8468dc2fa8ea397531, type: 2}
   - {fileID: 11400000, guid: ba49c07c6111b5349a1eb0836b37b18b, type: 2}
@@ -29,6 +32,7 @@ MonoBehaviour:
   _maxCast: 5
   _baseArrivalInterval: 15
   _maxWaitingLine: 4
+  _baseMenuDishes: 3
   _serveSeconds: 4
   _eatSeconds: 8
   _cashierSeconds: 3
@@ -95,6 +99,9 @@ MonoBehaviour:
   - {x: 4, y: 1}
   - {x: 0, y: 2}
   - {x: 0, y: 3}
+  _dirtPerCustomer: 1.5
+  _dirtPerRainyCustomer: 1
+  _rainShieldScore: 50
   _afkMaxHours: 12
   _afkFixedFactor: 0.3
   _afkPopupMinSeconds: 300

@@ -19,6 +19,7 @@ namespace BunDauPeo.UI
             ("restaurant.upgrade_invalid", "Nâng cấp bị lỗi cấu hình nên không mua được.", "This upgrade has a config error and cannot be bought."),
             ("restaurant.upgrade_max_level", "Đã đạt cấp tối đa.", "Already at max level."),
             ("restaurant.upgrade_not_enough", "Không đủ Coin hoặc Material.", "Not enough Coin or Material."),
+        ("restaurant.upgrade_level_too_low", "Chưa đủ cấp người chơi.", "Player level too low."),
             ("restaurant.absence_hours", "{0} giờ {1} phút", "{0} h {1} min"),
             ("restaurant.absence_minutes", "{0} phút", "{0} min"),
             ("restaurant.full_cap", "Đã đạt tối đa {0} giờ", "Reached the {0}-hour maximum"),

@@ -38,6 +38,10 @@ namespace BunDauPeo.Restaurant
         // Mục chất lượng món này góp điểm (spec redesign 4.2). Decor (mặc định) góp DecorPoints; mục khác góp QualityPoints.
         [SerializeField] private QualityCategory _category = QualityCategory.Decor;
         [SerializeField] private int _qualityPoints;
+        // Cấp người chơi tối thiểu để mua (spec redesign 4.2 "Mở ở cấp"); 0 = không đòi.
+        [SerializeField] private int _requiredPlayerLevel;
+        // Độ bẩn giảm mỗi giây khi món này đang đặt (spec 4.4): chổi 0,05, robot 0,15, máy rửa bát 0,10.
+        [SerializeField] private float _cleaningPerSecond;
         [SerializeField] private long _coinCost;
         [SerializeField] private int _maxOwned = 5;
         [SerializeField] private Color _tint = Color.white;
@@ -58,6 +62,8 @@ namespace BunDauPeo.Restaurant
         public int QualityPoints => _qualityPoints;
         // Điểm góp vào mục Category của nó.
         public int PointsForCategory => _category == QualityCategory.Decor ? _decorPoints : _qualityPoints;
+        public int RequiredPlayerLevel => _requiredPlayerLevel;
+        public float CleaningPerSecond => _cleaningPerSecond;
         public long CoinCost => _coinCost;
         public int MaxOwned => _maxOwned;
         public Color Tint => _tint;
@@ -75,6 +81,8 @@ namespace BunDauPeo.Restaurant
             if (_decorPoints < 0) errors.Add("DecorPoints: must be >= 0");
             if (_qualityPoints < 0) errors.Add("QualityPoints: must be >= 0");
             if (_category == QualityCategory.Attendance || _category == QualityCategory.FastService) errors.Add("Category: Attendance and FastService cannot be bought");
+            if (_requiredPlayerLevel < 0) errors.Add("RequiredPlayerLevel: must be >= 0");
+            if (_cleaningPerSecond < 0f) errors.Add("CleaningPerSecond: must be >= 0");
             if (_coinCost < 0) errors.Add("CoinCost: must be >= 0");
             if (_maxOwned < 0) errors.Add("MaxOwned: must be >= 0");
             if (_kind == FurnitureKind.Decor && _maxOwned > 0 && _coinCost < 1) errors.Add("CoinCost: a decor item for sale must cost >= 1");

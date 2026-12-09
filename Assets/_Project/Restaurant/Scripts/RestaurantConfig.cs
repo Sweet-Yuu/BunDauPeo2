@@ -24,6 +24,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _baseArrivalInterval = 15f;
         // Hàng chờ bàn tối đa; khách đến khi hàng đầy thì không vào và tính là bỏ về.
         [SerializeField] private int _maxWaitingLine = 4;
+        // Số món trong thực đơn lúc chưa mua Thực đơn mở món: lấy từ đầu danh sách Dishes.
+        [SerializeField] private int _baseMenuDishes = 3;
 
         [Header("Thời gian gốc")]
         [SerializeField] private float _serveSeconds = 4f;
@@ -60,6 +62,12 @@ namespace BunDauPeo.Restaurant
         };
         // Lối vào (dưới cổng tường sau) và ô trước cửa bếp: không món nào đặt được lên các ô này (spec Thiết kế lại quán 5.6).
         [SerializeField] private Vector2Int[] _doorLobby = { new(3, 0), new(4, 0), new(3, 1), new(4, 1), new(0, 2), new(0, 3) };
+
+        [Header("Độ bẩn (spec redesign 4.4, CHỜ USER DUYỆT)")]
+        [SerializeField] private float _dirtPerCustomer = 1.5f;
+        // Cộng thêm cho mỗi khách khi mưa, trừ khi mục Thời tiết xấu đạt ngưỡng dưới.
+        [SerializeField] private float _dirtPerRainyCustomer = 1f;
+        [SerializeField] private float _rainShieldScore = 50f;
 
         [Header("AFK")]
         [SerializeField] private float _afkMaxHours = 12f;
@@ -107,6 +115,10 @@ namespace BunDauPeo.Restaurant
         public int MaxCast => _maxCast;
         public float BaseArrivalInterval => _baseArrivalInterval;
         public int MaxWaitingLine => _maxWaitingLine;
+        public int BaseMenuDishes => _baseMenuDishes;
+        public float DirtPerCustomer => _dirtPerCustomer;
+        public float DirtPerRainyCustomer => _dirtPerRainyCustomer;
+        public float RainShieldScore => _rainShieldScore;
         public float ServeSeconds => _serveSeconds;
         public float EatSeconds => _eatSeconds;
         public float CashierSeconds => _cashierSeconds;
@@ -165,6 +177,10 @@ namespace BunDauPeo.Restaurant
             Positive(errors, "DailyGoalSeconds", _dailyGoalSeconds);
             Positive(errors, "AfkPopupMinSeconds", _afkPopupMinSeconds);
             if (_maxWaitingLine < 1) errors.Add("MaxWaitingLine: must be >= 1");
+            if (_baseMenuDishes < 1) errors.Add("BaseMenuDishes: must be >= 1");
+            if (_dirtPerCustomer < 0f) errors.Add("DirtPerCustomer: must be >= 0");
+            if (_dirtPerRainyCustomer < 0f) errors.Add("DirtPerRainyCustomer: must be >= 0");
+            if (_rainShieldScore < 0f || _rainShieldScore > 100f) errors.Add("RainShieldScore: must be in [0, 100]");
 
             CheckWeather(errors);
             CheckUpgrades(errors);

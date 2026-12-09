@@ -46,6 +46,7 @@ namespace BunDauPeo.UI
             UpgradeBuyStatus.InvalidUpgrade => UiText.Get("restaurant.upgrade_invalid"),
             UpgradeBuyStatus.MaxLevel => UiText.Get("restaurant.upgrade_max_level"),
             UpgradeBuyStatus.NotEnoughCurrency => UiText.Get("restaurant.upgrade_not_enough"),
+            UpgradeBuyStatus.LevelTooLow => UiText.Get("restaurant.upgrade_level_too_low"),
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
         };
 

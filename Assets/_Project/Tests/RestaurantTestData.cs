@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
@@ -52,9 +53,10 @@ namespace BunDauPeo.Tests
             return customer;
         }
 
-        public static UpgradeLevelDef Level(float value, long coin, long material) => new UpgradeLevelDef
+        public static UpgradeLevelDef Level(float value, long coin, long material, int requiredPlayerLevel = 0) => new UpgradeLevelDef
         {
             Value = value,
+            RequiredPlayerLevel = requiredPlayerLevel,
             Cost = new[]
             {
                 new CurrencyAmount(CurrencyType.Coin, coin),
@@ -75,6 +77,7 @@ namespace BunDauPeo.Tests
                 {
                     var element = array.GetArrayElementAtIndex(i);
                     element.FindPropertyRelative("Value").floatValue = levels[i].Value;
+                    element.FindPropertyRelative("RequiredPlayerLevel").intValue = levels[i].RequiredPlayerLevel;
                     var cost = element.FindPropertyRelative("Cost");
                     var lines = levels[i].Cost ?? new CurrencyAmount[0];
                     cost.arraySize = lines.Length;
@@ -97,7 +100,8 @@ namespace BunDauPeo.Tests
         }
 
         public static FurnitureDefinition Furniture(string id, FurnitureKind kind, int w, int h, int points = 0, long cost = 0, int max = 0,
-            Vector2[] spots = null, Vector2[] serveSpots = null, QualityCategory category = QualityCategory.Decor, int qualityPoints = 0)
+            Vector2[] spots = null, Vector2[] serveSpots = null, QualityCategory category = QualityCategory.Decor, int qualityPoints = 0,
+            int requiredLevel = 0, float cleaning = 0f)
         {
             var def = ScriptableObject.CreateInstance<FurnitureDefinition>();
             TestData.Edit(def, so =>
@@ -109,6 +113,8 @@ namespace BunDauPeo.Tests
                 so.FindProperty("_decorPoints").intValue = points;
                 so.FindProperty("_category").enumValueIndex = (int)category;
                 so.FindProperty("_qualityPoints").intValue = qualityPoints;
+                so.FindProperty("_requiredPlayerLevel").intValue = requiredLevel;
+                so.FindProperty("_cleaningPerSecond").floatValue = cleaning;
                 so.FindProperty("_coinCost").longValue = cost;
                 so.FindProperty("_maxOwned").intValue = max;
                 SetVectors(so.FindProperty("_spots"), spots ?? new Vector2[0]);
@@ -124,16 +130,20 @@ namespace BunDauPeo.Tests
         }
 
         // Bàn 2×1, bếp 3×1, thu ngân 2×1 (điểm đứng theo spec Nội thất 3), chậu 1×1 (3 điểm, 200 Coin), kệ 2×1 (5 điểm, 450 Coin), mỗi món mua tối đa 5.
-        public static FurnitureCatalog FurnitureCatalog()
+        public static FurnitureCatalog FurnitureCatalog(params FurnitureDefinition[] extra)
         {
             var catalog = ScriptableObject.CreateInstance<FurnitureCatalog>();
-            SetList(catalog, "_items",
+            var items = new List<FurnitureDefinition>
+            {
                 Furniture("table", FurnitureKind.Table, 2, 1),
                 Furniture("kitchen", FurnitureKind.Kitchen, 3, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(2.5f, 1.5f) },
                     serveSpots: new[] { new Vector2(1.5f, 2.5f), new Vector2(2.5f, 2.5f), new Vector2(0.5f, 2.5f) }),
                 Furniture("cashier", FurnitureKind.Cashier, 2, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }),
                 Furniture("plant", FurnitureKind.Decor, 1, 1, 3, 200, 5),
-                Furniture("shelf", FurnitureKind.Decor, 2, 1, 5, 450, 5));
+                Furniture("shelf", FurnitureKind.Decor, 2, 1, 5, 450, 5),
+            };
+            items.AddRange(extra);
+            SetList(catalog, "_items", items.ToArray());
             return catalog;
         }
 

@@ -26,9 +26,12 @@ namespace BunDauPeo.Restaurant
 
         // Chỉ số theo StationRole; null khi là default(RestaurantProfile).
         private readonly IReadOnlyList<WorkerInfo>[] _workers;
+        // Hệ số nhân thời gian gốc theo StationRole (Tốc độ nấu/bưng/thu); null = ×1.
+        private readonly float[] _timeMultipliers;
 
         private RestaurantProfile(int tables, int cookSlots, int serveSlots, int cashierSlots,
-            float arrivalIntervalMultiplier, float priceMultiplier, IReadOnlyList<WorkerInfo>[] workers)
+            float arrivalIntervalMultiplier, float priceMultiplier, float[] timeMultipliers, int maxWaitingLine, int menuDishes,
+            IReadOnlyList<WorkerInfo>[] workers)
         {
             Tables = tables;
             CookSlots = cookSlots;
@@ -36,6 +39,9 @@ namespace BunDauPeo.Restaurant
             CashierSlots = cashierSlots;
             ArrivalIntervalMultiplier = arrivalIntervalMultiplier;
             PriceMultiplier = priceMultiplier;
+            _timeMultipliers = timeMultipliers;
+            MaxWaitingLine = maxWaitingLine;
+            MenuDishes = menuDishes;
             _workers = workers;
         }
 
@@ -45,6 +51,11 @@ namespace BunDauPeo.Restaurant
         public int CashierSlots { get; }
         public float ArrivalIntervalMultiplier { get; }
         public float PriceMultiplier { get; }
+        public int MaxWaitingLine { get; }
+        // Số món đang mở: lấy từ đầu RestaurantConfig.Dishes (người dùng nên kẹp theo số món thực có).
+        public int MenuDishes { get; }
+
+        public float TimeMultiplier(StationRole role) => _timeMultipliers?[(int)role] ?? 1f;
 
         public IReadOnlyList<WorkerInfo> Workers(StationRole role)
         {
@@ -69,6 +80,14 @@ namespace BunDauPeo.Restaurant
                 (int)ValueOf(config, save, UpgradeEffect.CashierSlots, config.BaseCashierSlots),
                 ValueOf(config, save, UpgradeEffect.ArrivalInterval, 1f),
                 ValueOf(config, save, UpgradeEffect.DishPrice, 1f),
+                new[]
+                {
+                    ValueOf(config, save, UpgradeEffect.CookSpeed, 1f),
+                    ValueOf(config, save, UpgradeEffect.ServeSpeed, 1f),
+                    ValueOf(config, save, UpgradeEffect.CashierSpeed, 1f),
+                },
+                (int)ValueOf(config, save, UpgradeEffect.WaitingLine, config.MaxWaitingLine),
+                (int)ValueOf(config, save, UpgradeEffect.MenuDishes, config.BaseMenuDishes),
                 null);
 
             var workers = new IReadOnlyList<WorkerInfo>[3];
@@ -101,7 +120,8 @@ namespace BunDauPeo.Restaurant
         }
 
         private RestaurantProfile WithWorkersArray(IReadOnlyList<WorkerInfo>[] workers) =>
-            new RestaurantProfile(Tables, CookSlots, ServeSlots, CashierSlots, ArrivalIntervalMultiplier, PriceMultiplier, workers);
+            new RestaurantProfile(Tables, CookSlots, ServeSlots, CashierSlots, ArrivalIntervalMultiplier, PriceMultiplier,
+                _timeMultipliers, MaxWaitingLine, MenuDishes, workers);
 
         public static int StatOf(CharacterDefinition character, StationRole role) => role switch
         {

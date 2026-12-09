@@ -42,6 +42,7 @@ namespace BunDauPeo.UI
                 FurnitureStatus.NoRoom => UiText.Get("furniture.msg_no_room"),
                 FurnitureStatus.NoneInStorage => UiText.Get("furniture.msg_none_storage"),
                 FurnitureStatus.InvalidPlacement => UiText.Get("furniture.msg_invalid"),
+                FurnitureStatus.LevelTooLow => UiText.Get("furniture.msg_level_too_low"),
                 _ => "",
             };
             var failed = status != FurnitureStatus.Success && status != FurnitureStatus.NoRoom;

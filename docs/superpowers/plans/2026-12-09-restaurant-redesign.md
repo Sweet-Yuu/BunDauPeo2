@@ -43,17 +43,17 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 
 ## Phiên 2. Nâng cấp, mở khoá, độ bẩn, nội thất, sàn mở rộng (logic + dữ liệu)
 ### Task 3. Nâng cấp mới và mở khoá theo cấp
-- [ ] Test đỏ `UpgradeServiceTests`: nâng cấp 5 cấp có `RequiredPlayerLevel` Lv 2/6/10/14/18; ô trạm Lv 6/14; chưa đủ cấp thì `UpgradeBuyStatus.LevelTooLow`; chi phí Coin ≈ 300×2^(n−1) và Material ≈ 5n; mua đủ điều kiện trừ đúng.
-- [ ] `UpgradeEffect` thêm **cuối enum**: `CookSpeed`, `ServeSpeed`, `CashierSpeed`, `WaitingLine`, `MenuDishes` (giá trị số ghim); `UpgradeLevelDef` thêm `RequiredPlayerLevel`; `UpgradeCatalog` thêm 3 Tốc độ, Khu chờ, nới Thực đơn mở 3 món; `RestaurantProfile` áp: thời gian gốc × hệ số, `_maxWaitingLine`, danh sách món theo cấp.
-- [ ] 3 `DishDefinition` mới (Dồi sụn, Thịt chân giò luộc, Lòng luộc), giá/giây nấu ở config, tên bản địa hoá; hình `_PH`.
-- [ ] ⫴ Test mô phỏng: Tốc độ nấu cấp 5 giảm thời gian nấu theo hệ số và tăng điểm Phục vụ nhanh; Khu chờ cấp 5 làm khách bỏ về giảm.
+- [x] Test đỏ `UpgradeServiceTests`: nâng cấp 5 cấp có `RequiredPlayerLevel` Lv 2/6/10/14/18; ô trạm Lv 6/14; chưa đủ cấp thì `UpgradeBuyStatus.LevelTooLow`; chi phí Coin ≈ 300×2^(n−1) và Material ≈ 5n; mua đủ điều kiện trừ đúng.
+- [x] `UpgradeEffect` thêm **cuối enum**: `CookSpeed`, `ServeSpeed`, `CashierSpeed`, `WaitingLine`, `MenuDishes` (giá trị số ghim); `UpgradeLevelDef` thêm `RequiredPlayerLevel`; `UpgradeCatalog` thêm 3 Tốc độ, Khu chờ, nới Thực đơn mở 3 món; `RestaurantProfile` áp: thời gian gốc × hệ số, `_maxWaitingLine`, danh sách món theo cấp.
+- [x] 3 `DishDefinition` mới (Dồi sụn, Thịt chân giò luộc, Lòng luộc), giá/giây nấu ở config, tên bản địa hoá; hình `_PH`.
+- [x] ⫴ Test mô phỏng: Tốc độ nấu cấp 5 giảm thời gian nấu theo hệ số và tăng điểm Phục vụ nhanh; Khu chờ cấp 5 làm khách bỏ về giảm.
 ### Task 4. Độ bẩn, nội thất ≈14 món, sàn mở rộng
-- [ ] Test đỏ `HygieneTests`: D khởi đầu 20; +1,5 mỗi khách rời bàn; +1 khi mưa nếu mục Thời tiết xấu < 50; giảm theo `Σ dọn/giây` (0,05/0,15/0,10); kẹp 0..100; điểm Vệ sinh = 100 − D; offline đứng yên; Reset xoá.
-- [ ] `HygieneModel` (logic thuần) + `PlayerSave.RestaurantDirt`; hook vào `RestaurantSimulation` (khách rời bàn) và đồng hồ tick.
-- [ ] `FurnitureCatalog`: ≈14 món theo bảng spec 4.2 (mỗi mục 2 món rẻ nhất; Trang trí giữ chậu cây + kệ), `RequiredPlayerLevel`, `Category`, `QualityPoints` 40/60, giá Coin ở config (user duyệt); mỗi món có `FurnitureDefinition` + prefab `_PH` (kích thước theo spec 6.2 của spec nội thất; xoay 0°/90°).
-- [ ] Test đỏ `FloorSizeTests`: `FurnitureLayout.SizeFor(level) = 8 + level/5` (Lv1–4 8, Lv5 9, Lv10 10, Lv20 12, Lv40 16); `CanPlace`/`Resolve` theo kích thước; nội thất ngoài vùng mới đưa về kho, không mất; bố cục mặc định 3 bàn nằm trong 8×8; bàn thứ 4+ chỉ đặt được khi sàn đủ.
-- [ ] `FurnitureLayout.Size` const → hàm theo cấp; `PlayerLevelService` phát sự kiện đổi cấp để mở sàn; kiểm bộ test cũ `FurnitureServiceTests`.
-- [ ] Dừng: EditMode xanh; chưa đụng scene (Task 6 dựng).
+- [x] Test đỏ `HygieneTests`: D khởi đầu 20; +1,5 mỗi khách rời bàn; +1 khi mưa nếu mục Thời tiết xấu < 50; giảm theo `Σ dọn/giây` (0,05/0,15/0,10); kẹp 0..100; điểm Vệ sinh = 100 − D; offline đứng yên; Reset xoá.
+- [x] `HygieneModel` (logic thuần) + `PlayerSave.RestaurantDirt`; hook vào `RestaurantSimulation` (khách rời bàn) và đồng hồ tick.
+- [x] `FurnitureCatalog`: ≈14 món theo bảng spec 4.2 (mỗi mục 2 món rẻ nhất; Trang trí giữ chậu cây + kệ), `RequiredPlayerLevel`, `Category`, `QualityPoints` 40/60, giá Coin ở config (user duyệt); mỗi món có `FurnitureDefinition` + prefab `_PH` (kích thước theo spec 6.2 của spec nội thất; xoay 0°/90°).
+- [x] Test đỏ `FloorSizeTests`: `FurnitureLayout.SizeFor(level) = 8 + level/5` (Lv1–4 8, Lv5 9, Lv10 10, Lv20 12, Lv40 16); `CanPlace`/`Resolve` theo kích thước; nội thất ngoài vùng mới đưa về kho, không mất; bố cục mặc định 3 bàn nằm trong 8×8; bàn thứ 4+ chỉ đặt được khi sàn đủ.
+- [x] `FurnitureLayout.Size` const → hàm theo cấp; `PlayerLevelService` phát sự kiện đổi cấp để mở sàn; kiểm bộ test cũ `FurnitureServiceTests`.
+- [x] Dừng: EditMode xanh; chưa đụng scene (Task 6 dựng).
 
 ## Phiên 2b. Đổi sàn sang hình bình hành (user chốt 2026-12-09)
 > Chỉ bắt đầu khi user duyệt ảnh mô phỏng bản 2 (Q-R) và chốt Q-N, Q-O, Q-P (hoặc chấp nhận đề xuất `Shear` 0,25, tường kiểu garden, ngoài trời garden). Spec mục 5.5. Cần khoá Unity; chạm `Restaurant.unity` qua `RestaurantSceneBuilder`, tuần tự. Lesson: `#scene-prefab`, `#physics`, `#ui`.

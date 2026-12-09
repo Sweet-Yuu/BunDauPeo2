@@ -76,6 +76,10 @@ namespace BunDauPeo.EditorTools
             ("Dish_BunDauMamTom", "Bún đậu mắm tôm", 20, 6f),
             ("Dish_ChaCom", "Chả cốm", 15, 4f),
             ("Dish_NemChuaRan", "Nem chua rán", 25, 5f),
+            // Ba món mở bằng nâng cấp Thực đơn mở món ở Lv6/12/18 (spec redesign 5.1; giá và giây nấu CHỜ USER DUYỆT).
+            ("Dish_DoiSun", "Dồi sụn", 30, 7f),
+            ("Dish_ThitChanGioLuoc", "Thịt chân giò luộc", 40, 8f),
+            ("Dish_LongLuoc", "Lòng luộc", 35, 6f),
         };
 
         private static readonly (string File, string Name, float Weight, float Patience, float Pay)[] CustomerTable =
@@ -85,14 +89,21 @@ namespace BunDauPeo.EditorTools
             ("Customer_Hurry", "Khách vội", 1f, 20f, 1.2f),
         };
 
-        private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials)[] UpgradeTable =
+        private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials, int[] Gates)[] UpgradeTable =
         {
-            ("up_tables", "Bàn", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
-            ("up_cook_slots", "Số trạm bếp", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_serve_slots", "Số trạm phục vụ", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_cashier_slots", "Số trạm thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_arrivals", "Biển hiệu", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
-            ("up_prices", "Thực đơn", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }),
+            ("up_tables", "Bàn", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_slots", "Số trạm bếp", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_serve_slots", "Số trạm phục vụ", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_cashier_slots", "Số trạm thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_arrivals", "Biển hiệu", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_prices", "Thực đơn", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            // Spec redesign 5.1: chi phí Coin ≈ 300 × 2^(n−1), Material ≈ 5n; cổng cấp người chơi Lv 2/6/10/14/18.
+            ("up_cook_speed", "Tốc độ nấu", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_serve_speed", "Tốc độ bưng", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cashier_speed", "Tốc độ thu tiền", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_waiting_line", "Khu chờ", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            // Thực đơn mở món: món 4, 5, 6 ở Lv6/12/18; chi phí CHỜ USER DUYỆT.
+            ("up_menu_dishes", "Thực đơn mở món", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 10L, 20, 30 }, new[] { 6, 12, 18 }),
         };
 
         // Số khởi điểm nội thất (spec Nội thất 2, 3): mua tối đa 5 lần, chậu 3 điểm 200 Coin, kệ 5 điểm 450 Coin; món chức năng không bán.
@@ -106,6 +117,24 @@ namespace BunDauPeo.EditorTools
                 new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }, new Vector2[0]),
             ("plant", "Chậu cây", "Plant", FurnitureKind.Decor, 1, 1, 3, 200L, 5, new Color(0.3f, 0.7f, 0.35f), new Vector2[0], new Vector2[0]),
             ("shelf", "Kệ", "Shelf", FurnitureKind.Decor, 2, 1, 5, 450L, 5, new Color(0.6f, 0.4f, 0.3f), new Vector2[0], new Vector2[0]),
+        };
+
+        // Nội thất chất lượng (spec redesign 4.2): mỗi mục 2 món rẻ nhất, điểm 40/60 (Thời tiết xấu 50/50). Giá Coin CHỜ USER DUYỆT.
+        // Cleaning: độ bẩn giảm mỗi giây (spec 4.4). Mua tối đa 1 mỗi món; hình tạm là khối màu (_PH sau).
+        private static readonly (string Id, string Name, string NameEn, QualityCategory Category, int Points, long Cost, int Level, float Cleaning, int W, int H, Color Tint)[] QualityFurnitureTable =
+        {
+            ("broom", "Chổi và thùng rác", "Broom and bin", QualityCategory.Hygiene, 40, 200L, 2, 0.05f, 1, 1, new Color(0.55f, 0.75f, 0.85f)),
+            ("robot_vacuum", "Robot hút bụi", "Robot vacuum", QualityCategory.Hygiene, 60, 3000L, 10, 0.15f, 1, 1, new Color(0.7f, 0.85f, 0.95f)),
+            ("alarm_bell", "Chuông báo động", "Alarm bell", QualityCategory.Safety, 40, 400L, 4, 0f, 1, 1, new Color(0.85f, 0.35f, 0.3f)),
+            ("camera", "Camera an ninh", "Security camera", QualityCategory.Safety, 60, 900L, 5, 0f, 1, 1, new Color(0.45f, 0.45f, 0.5f)),
+            ("waiting_chairs", "Ghế chờ", "Waiting chairs", QualityCategory.Waiting, 40, 500L, 5, 0f, 2, 1, new Color(0.75f, 0.55f, 0.35f)),
+            ("toilet", "Nhà vệ sinh", "Restroom", QualityCategory.Waiting, 60, 2000L, 10, 0f, 2, 1, new Color(0.85f, 0.85f, 0.9f)),
+            ("water_cooler", "Tủ nước", "Water cooler", QualityCategory.Drinks, 40, 300L, 2, 0f, 1, 1, new Color(0.4f, 0.65f, 0.9f)),
+            ("cold_bar", "Quầy nước lạnh", "Cold drinks bar", QualityCategory.Drinks, 60, 3500L, 14, 0f, 2, 1, new Color(0.3f, 0.55f, 0.8f)),
+            ("tv_speaker", "Loa và TV", "Speaker and TV", QualityCategory.Entertainment, 40, 1000L, 7, 0f, 1, 1, new Color(0.25f, 0.25f, 0.3f)),
+            ("karaoke", "Karaoke", "Karaoke", QualityCategory.Entertainment, 60, 4000L, 12, 0f, 2, 1, new Color(0.7f, 0.35f, 0.7f)),
+            ("umbrella_stand", "Chỗ để ô", "Umbrella stand", QualityCategory.BadWeather, 50, 250L, 3, 0f, 1, 1, new Color(0.35f, 0.5f, 0.75f)),
+            ("towel_tray", "Khay lau khăn", "Towel tray", QualityCategory.BadWeather, 50, 350L, 4, 0f, 1, 1, new Color(0.9f, 0.9f, 0.8f)),
         };
 
         private const string CombatData = "Assets/_Project/Combat/Data";
@@ -207,6 +236,13 @@ namespace BunDauPeo.EditorTools
         }
 
         // Run giữ scene Restaurant đã có; lệnh này dựng lại từ builder (ghi đè cùng đường dẫn nên GUID và Build Settings không đổi).
+        // Chỉ tạo/vá dữ liệu quán (không đụng scene): `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.ApplyRestaurantData`.
+        public static void ApplyRestaurantData()
+        {
+            CreateRestaurantData();
+            FillEnglishNames();
+        }
+
         [MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]
         public static void RebuildRestaurantScene() => RestaurantSceneBuilder.Create(RestaurantScenePath);
 
@@ -354,6 +390,7 @@ namespace BunDauPeo.EditorTools
                 {
                     var level = levels.GetArrayElementAtIndex(i);
                     level.FindPropertyRelative("Value").floatValue = row.Values[i];
+                    level.FindPropertyRelative("RequiredPlayerLevel").intValue = row.Gates[i];
                     var cost = level.FindPropertyRelative("Cost");
                     cost.arraySize = 2;
                     SetCost(cost.GetArrayElementAtIndex(0), CurrencyType.Coin, row.Coins[i]);
@@ -379,6 +416,23 @@ namespace BunDauPeo.EditorTools
                 SetVectors(so.FindProperty("_spots"), row.Spots);
                 SetVectors(so.FindProperty("_serveSpots"), row.ServeSpots);
             }))).ToArray();
+            var qualityFurniture = QualityFurnitureTable.Select(row => GetOrCreateAsset<FurnitureDefinition>($"{RestaurantData}/Furniture_{row.Id}.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = row.Id;
+                so.FindProperty("_displayName").stringValue = row.Name;
+                so.FindProperty("_displayNameEn").stringValue = row.NameEn;
+                so.FindProperty("_kind").enumValueIndex = (int)FurnitureKind.Decor;
+                so.FindProperty("_width").intValue = row.W;
+                so.FindProperty("_height").intValue = row.H;
+                so.FindProperty("_category").enumValueIndex = (int)row.Category;
+                so.FindProperty("_qualityPoints").intValue = row.Points;
+                so.FindProperty("_requiredPlayerLevel").intValue = row.Level;
+                so.FindProperty("_cleaningPerSecond").floatValue = row.Cleaning;
+                so.FindProperty("_coinCost").longValue = row.Cost;
+                so.FindProperty("_maxOwned").intValue = 1;
+                so.FindProperty("_tint").colorValue = row.Tint;
+            }))).ToArray();
+            furniture = furniture.Concat(qualityFurniture).ToArray();
             var furnitureCatalog = GetOrCreateAsset<FurnitureCatalog>(FurnitureCatalogPath, asset =>
                 Apply(asset, so => SetObjects(so.FindProperty("_items"), furniture)));
 
@@ -389,6 +443,30 @@ namespace BunDauPeo.EditorTools
                 so.FindProperty("_upgrades").objectReferenceValue = catalog;
             }));
             EnsureFurnitureConfig(config, furnitureCatalog, furniture);
+            EnsureRedesignData(config, catalog, dishes, upgrades);
+        }
+
+        // Asset đã có thì GetOrCreateAsset không đổi (L-047): thêm món/nâng cấp mới vào danh sách và đặt cổng cấp cho nâng cấp cũ, idempotent.
+        internal static void EnsureRedesignData(RestaurantConfig config, UpgradeCatalog catalog, DishDefinition[] dishes, UpgradeDefinition[] upgrades)
+        {
+            EnsureObjects(config, "_dishes", dishes);
+            EnsureObjects(catalog, "_items", upgrades);
+            for (var u = 0; u < upgrades.Length; u++)
+            {
+                var gates = UpgradeTable[u].Gates;
+                var so = new SerializedObject(upgrades[u]);
+                var levels = so.FindProperty("_levels");
+                var anySet = false;
+                for (var i = 0; i < levels.arraySize; i++)
+                    anySet |= levels.GetArrayElementAtIndex(i).FindPropertyRelative("RequiredPlayerLevel").intValue != 0;
+                if (anySet || levels.arraySize != gates.Length) continue;
+                for (var i = 0; i < gates.Length; i++)
+                    levels.GetArrayElementAtIndex(i).FindPropertyRelative("RequiredPlayerLevel").intValue = gates[i];
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(upgrades[u]);
+            }
+
+            AssetDatabase.SaveAssets();
         }
 
         // L-047: GetOrCreateAsset không áp init lên asset đã có, nên RestaurantConfig cũ cần bước vá riêng, idempotent.
@@ -588,12 +666,14 @@ namespace BunDauPeo.EditorTools
         {
             ["Nem Chua"] = "Nem Chua", ["Chả Cốm"] = "Cha Com", ["Đậu Phụ"] = "Dau Phu", ["Mắm Tôm"] = "Mam Tom",
             ["Lòng Dồi"] = "Long Doi", ["Bún Lá"] = "Bun La",
-            ["Bún đậu mắm tôm"] = "Bun Dau Mam Tom", ["Chả cốm"] = "Cha Com", ["Nem chua rán"] = "Nem Chua Ran",
+            ["Bún đậu mắm tôm"] = "Bun Dau Mam Tom", ["Chả cốm"] = "Cha Com", ["Nem chua rán"] = "Nem Chua Ran", ["Dồi sụn"] = "Doi Sun", ["Thịt chân giò luộc"] = "Boiled Pork Knuckle", ["Lòng luộc"] = "Boiled Offal",
             ["Cào mạnh"] = "Savage Claw", ["Gầm"] = "Roar",
             ["Khách thường"] = "Regular Customer", ["Khách sành ăn"] = "Gourmet Customer", ["Khách vội"] = "Hurried Customer",
             ["Bếp tắc ga"] = "Blocked Stove", ["Khách làm đổ đồ"] = "Spilled Food", ["Máy tính tiền treo"] = "Frozen Register",
             ["Bàn"] = "Tables", ["Số trạm bếp"] = "Cook Stations", ["Số trạm phục vụ"] = "Server Stations", ["Số trạm thu ngân"] = "Cashier Stations",
             ["Biển hiệu"] = "Signboard", ["Thực đơn"] = "Menu",
+            ["Tốc độ nấu"] = "Cook Speed", ["Tốc độ bưng"] = "Serve Speed", ["Tốc độ thu tiền"] = "Cashier Speed",
+            ["Khu chờ"] = "Waiting Area", ["Thực đơn mở món"] = "Menu Unlock",
             ["Ruồi Bàn"] = "Table Fly", ["Chuột Bếp"] = "Kitchen Rat", ["Gián Kho"] = "Storeroom Roach", ["Chuột Chúa"] = "Rat King",
             ["Cốt truyện 1"] = "Story 1", ["Cốt truyện 2"] = "Story 2", ["Banner Thường"] = "Standard Banner",
         };

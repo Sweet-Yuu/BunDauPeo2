@@ -280,8 +280,9 @@ namespace BunDauPeo.Boot
             _mail = new MailService(session.Save, session.Persist,
                 new IMailSource[] { new LinkAccountMailSource(_account), new GiftMailSource(gifts, session.Save) }, _account, gifts);
             ServiceLocator.Register(_mail);
+            var playerLevel = new PlayerLevelService(session.Save, session.Wallet, _levelConfig, session.Persist);
             var restaurant = new RestaurantService(_restaurantConfig, session.Save, session.Wallet, session.Roster,
-                new System.Random(), new ServerClock(_time), _levelConfig, session.Persist);
+                new System.Random(), new ServerClock(_time), _levelConfig, session.Persist, playerLevel);
             _runner = _host.AddComponent<RestaurantRunner>();
             _runner.Init(restaurant);
             ServiceLocator.Register(restaurant);
@@ -291,7 +292,6 @@ namespace BunDauPeo.Boot
                 _server, _gate, session.ApplyServerState);
             ServiceLocator.Register(stars);
 
-            var playerLevel = new PlayerLevelService(session.Save, session.Wallet, _levelConfig, session.Persist);
             var characterLevels = new CharacterLevelService(session.Save, session.Roster, session.Wallet, _catalog, _levelConfig,
                 playerLevel, session.Persist);
             ServiceLocator.Register(_starConfig);

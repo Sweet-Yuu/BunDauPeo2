@@ -39,6 +39,8 @@ namespace BunDauPeo.Core
         public List<int> IncidentScores = new();
         // Phục vụ nhanh (spec redesign 4.5): tối đa 20 số gần nhất, mỗi số = chờ món / kiên nhẫn gốc của một khách (cũ → mới). Reset ghi đè rỗng.
         public List<float> RecentServe = new();
+        // Độ bẩn D ∈ [0, 100] (spec redesign 4.4); 0 là sạch. Khởi đầu 20; Reset về 20.
+        public float RestaurantDirt = 20f;
         public AfkState Afk = new();
         // Id các màn đã thắng lần đầu; id lạ (màn đã bị xoá khỏi catalog) được giữ nguyên.
         public List<string> ClearedStages = new();

@@ -449,21 +449,81 @@ namespace BunDauPeo.Tests
             var config = AssetDatabase.LoadAssetAtPath<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
             Assert.IsNotNull(config);
             CollectionAssert.IsEmpty(config.Validate());
-            Assert.AreEqual(3, config.Dishes.Count);
+            Assert.AreEqual(6, config.Dishes.Count, "3 món gốc + 3 món mở bằng Thực đơn mở món");
+            Assert.AreEqual(3, config.BaseMenuDishes);
             Assert.AreEqual(3, config.Customers.Count);
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<UpgradeCatalog>(ProjectSetup.UpgradeCatalogPath), config.Upgrades);
         }
 
         // Bảng viết thẳng từ spec 3.4, không dùng lại dữ liệu của ProjectSetup nên sửa nhầm một con số sẽ bị bắt.
-        private static readonly (string Id, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials)[] SpecUpgrades =
+        private static readonly (string Id, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials, int[] Gates)[] SpecUpgrades =
         {
-            ("up_tables", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
-            ("up_cook_slots", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_serve_slots", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_cashier_slots", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_arrivals", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
-            ("up_prices", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }),
+            ("up_tables", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_slots", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_serve_slots", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_cashier_slots", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_arrivals", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_prices", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_speed", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_serve_speed", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cashier_speed", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_waiting_line", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_menu_dishes", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 10L, 20, 30 }, new[] { 6, 12, 18 }),
         };
+
+        // Bảng nội thất chất lượng viết thẳng từ spec 4.2 (2 món mỗi mục, điểm 40/60, Thời tiết xấu 50/50): id → mục, điểm, cấp mở.
+        private static readonly (string Id, QualityCategory Category, int Points, int Level)[] SpecQualityFurniture =
+        {
+            ("broom", QualityCategory.Hygiene, 40, 2), ("robot_vacuum", QualityCategory.Hygiene, 60, 10),
+            ("alarm_bell", QualityCategory.Safety, 40, 4), ("camera", QualityCategory.Safety, 60, 5),
+            ("waiting_chairs", QualityCategory.Waiting, 40, 5), ("toilet", QualityCategory.Waiting, 60, 10),
+            ("water_cooler", QualityCategory.Drinks, 40, 2), ("cold_bar", QualityCategory.Drinks, 60, 14),
+            ("tv_speaker", QualityCategory.Entertainment, 40, 7), ("karaoke", QualityCategory.Entertainment, 60, 12),
+            ("umbrella_stand", QualityCategory.BadWeather, 50, 3), ("towel_tray", QualityCategory.BadWeather, 50, 4),
+        };
+
+        [Test]
+        public void SampleFurniture_QualityItemsMatchSpecTable_AndEachCategoryReaches100()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
+            var totals = new System.Collections.Generic.Dictionary<QualityCategory, int>();
+            foreach (var row in SpecQualityFurniture)
+            {
+                Assert.IsTrue(config.Furniture.TryGet(row.Id, out var def), row.Id);
+                Assert.AreEqual(row.Category, def.Category, row.Id);
+                Assert.AreEqual(row.Points, def.QualityPoints, row.Id);
+                Assert.AreEqual(row.Level, def.RequiredPlayerLevel, row.Id);
+                Assert.AreEqual(1, def.MaxOwned, row.Id);
+                CollectionAssert.IsEmpty(def.Validate(), row.Id);
+                totals.TryGetValue(row.Category, out var sum);
+                totals[row.Category] = sum + row.Points;
+            }
+
+            foreach (var pair in totals) Assert.AreEqual(100, pair.Value, $"{pair.Key}: mua đủ 2 món phải đạt 100");
+            Assert.AreEqual(6, totals.Count);
+        }
+
+        [Test]
+        public void SampleFurniture_CleaningRatesMatchSpec()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
+            config.Furniture.TryGet("broom", out var broom);
+            config.Furniture.TryGet("robot_vacuum", out var robot);
+
+            Assert.AreEqual(0.05f, broom.CleaningPerSecond, 1e-6f);
+            Assert.AreEqual(0.15f, robot.CleaningPerSecond, 1e-6f);
+        }
+
+        [Test]
+        public void SampleDishes_NewThreeAreAfterTheBaseThree()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
+
+            Assert.AreEqual("Bún đậu mắm tôm", config.Dishes[0].DisplayName);
+            Assert.AreEqual("Dồi sụn", config.Dishes[3].DisplayName);
+            Assert.AreEqual("Thịt chân giò luộc", config.Dishes[4].DisplayName);
+            Assert.AreEqual("Lòng luộc", config.Dishes[5].DisplayName);
+        }
 
         [Test]
         public void SampleUpgrades_MatchSpecTable()
@@ -478,6 +538,7 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(row.Values.Length, upgrade.MaxLevel, row.Id);
                 for (var i = 0; i < row.Values.Length; i++)
                 {
+                    Assert.AreEqual(row.Gates[i], upgrade.Levels[i].RequiredPlayerLevel, $"{row.Id} level {i + 1} required player level");
                     Assert.AreEqual(row.Values[i], upgrade.Levels[i].Value, 1e-6f, $"{row.Id} level {i + 1} value");
                     CollectionAssert.AreEqual(
                         new[] { new CurrencyAmount(CurrencyType.Coin, row.Coins[i]), new CurrencyAmount(CurrencyType.Material, row.Materials[i]) },

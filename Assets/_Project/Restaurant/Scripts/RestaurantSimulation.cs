@@ -120,6 +120,8 @@ namespace BunDauPeo.Restaurant
         public IReadOnlyList<WorkerSnapshot> Workers => _workerSnapshots;
         public int Served { get; private set; }
         public int Abandoned { get; private set; }
+        // Khách bị từ chối ở cửa vì hàng chờ bàn đầy (đã tính trong Abandoned).
+        public int TurnedAway { get; private set; }
 
         // Thời tiết: khoảng cách giữa hai khách nhân lên ngần này (>= 1), có hiệu lực ngay giữa một khoảng chờ.
         public double ArrivalSlowdown
@@ -226,6 +228,7 @@ namespace BunDauPeo.Restaurant
             foreach (var worker in _workers) worker.Current = null;
             Served = 0;
             Abandoned = 0;
+            TurnedAway = 0;
             _accumulated = 0;
             _arrivalSlowdown = 1;
             DrawFirstArrival();
@@ -357,7 +360,11 @@ namespace BunDauPeo.Restaurant
             _arrivalTimer -= Step / (_arrivalSlowdown * _arrivalQuality);
             while (_arrivalTimer <= Epsilon)
             {
-                if (_tableQueue.Count >= _config.MaxWaitingLine) Abandoned++;
+                if (_tableQueue.Count >= _profile.MaxWaitingLine)
+                {
+                    Abandoned++;
+                    TurnedAway++;
+                }
                 else Spawn();
                 _arrivalTimer += ArrivalInterval(0.5 + _random.NextDouble());
             }
@@ -373,7 +380,8 @@ namespace BunDauPeo.Restaurant
             };
             customer.Patience = customer.Definition.PatienceSeconds * _patienceQuality;
             var dishes = _config.Dishes;
-            customer.Dish = dishes[Math.Min((int)(_random.NextDouble() * dishes.Count), dishes.Count - 1)];
+            var menu = Math.Clamp(_profile.MenuDishes, 1, dishes.Count);
+            customer.Dish = dishes[Math.Min((int)(_random.NextDouble() * menu), menu - 1)];
             _customers.Add(customer);
             _tableQueue.Add(customer);
         }
@@ -445,7 +453,7 @@ namespace BunDauPeo.Restaurant
             StationRole.Cook => customer.Dish.CookSeconds,
             StationRole.Server => _config.ServeSeconds,
             _ => _config.CashierSeconds,
-        };
+        } * _profile.TimeMultiplier(role);
 
         private void RefreshSnapshots()
         {

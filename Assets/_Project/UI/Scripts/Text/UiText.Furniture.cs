@@ -30,6 +30,7 @@ namespace BunDauPeo.UI
             ("furniture.msg_no_room", "Sàn hết chỗ, món nằm trong kho.", "No room on the floor, the item is in storage."),
             ("furniture.msg_none_storage", "Kho không còn món này.", "None left in storage."),
             ("furniture.msg_invalid", "Không đặt được ở đây.", "Cannot be placed here."),
+        ("furniture.msg_level_too_low", "Chưa đủ cấp người chơi.", "Player level too low."),
             ("furniture.msg_unknown", "Không tìm thấy món này.", "Item not found."),
             ("furniture.msg_functional", "Bàn, bếp, thu ngân không bán và không cất.", "Tables, kitchen and cashier cannot be bought or stored."),
             ("furniture.msg_unsaved", "Cảnh báo: chưa lưu được, game sẽ thử lưu lại sau.", "Warning: could not save, the game will try again later."),
