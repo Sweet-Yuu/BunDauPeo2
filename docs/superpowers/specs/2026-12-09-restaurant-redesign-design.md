@@ -27,7 +27,7 @@ Phạm vi bản 31/12 và phần để sau: mục 11.
 12. Quán mở rộng: sàn khởi điểm **8×8**, **mỗi 5 cấp thêm 1 hàng + 1 cột**; Lv20 = 12×12 (mốc 31/12), Lv40 = 16×16. Ô/tường chưa mở hiện **mờ** để người chơi thấy mục tiêu.
 13. Cổng cấp 21–40: nguyên liệu **loại mới** rơi ở chapter cao; **làm sau 31/12**; 31/12 chỉ bật mốc ≤20; trần cấp nhân vật giữ 20.
 14. **Vệ sinh có độ bẩn động** (tăng theo khách, giảm nhờ robot/dọn dẹp); công thức mục 4.4 là đề xuất để user chốt.
-15. **Hình ảnh quán (user chốt 2026-12-09, sửa lại sau khi xem ảnh mô phỏng bản 1)**: quán giống ba ảnh `restaurant-layout-garden-en.webp`, `restaurant-layout-farm-en.webp`, `restaurant-layout-sea-en.webp`: sàn là **hình bình hành xiên nhẹ, đáy nằm ngang** (không phải hình thoi 45° / isometric 2:1), có **tường sau và tường trái**, quán nằm trong **khu ngoài trời** (hàng rào, vườn, cây; hoặc biển) bao quanh; nội thất vẽ góc nhìn 3/4 từ trên xuống; HUD và cột nút như ba ảnh. Việc này **thay quyết định 2026-11-21 (sàn hình thoi)**: cần 👑 CEO ghi vào `decisions.md` khi user duyệt bản này. Chi tiết và tác động: mục 5.5. Hình tạm theo luật dự án (mục 10).
+15. **Hình ảnh quán (user chốt 2026-12-09, sửa lại sau khi xem ảnh mô phỏng bản 1)**: quán giống ảnh `restaurant-layout-catmart-en.webp` (user gửi 2026-12-09, thay ba ảnh garden/farm/sea đã xoá): sàn là **hình bình hành xiên nhẹ, đáy nằm ngang** (không phải hình thoi 45° / isometric 2:1), có **tường sau và tường trái**, quán nằm trong **khu ngoài trời** (hàng rào, vườn, cây; hoặc biển) bao quanh; nội thất vẽ góc nhìn 3/4 từ trên xuống; HUD và cột nút như ảnh đó. Việc này **thay quyết định 2026-11-21 (sàn hình thoi)**: cần 👑 CEO ghi vào `decisions.md` khi user duyệt bản này. Chi tiết và tác động: mục 5.5. Hình tạm theo luật dự án (mục 10).
 16. **Mini game Nối cặp (Pikachu)**: ô là **hình** (icon bún, đậu, chả, rau, mắm…, mỗi loại một hình và màu), không phải chữ **[user chốt 2026-12-09]**; áp dụng luôn cho Lật hình (thẻ là hình món, không chữ) **[đề xuất]**.
 
 ## 3. Rà hiện trạng: hệ mới xung đột với luật nào
@@ -246,7 +246,7 @@ Mọi trò: màn kín, thanh trên có tên khách + đồng hồ/lượt, nút 
 - Wordle 90 s **[user chốt chấp nhận]**.
 
 ## 10. Hình ảnh quán (isometric) và hình tạm
-- **Phong cách** **[user chốt 2026-12-09]**: theo ba ảnh `restaurant-layout-garden/farm/sea-en.webp`: sàn bình hành đáy ngang, tường sau + tường trái, khu ngoài trời bao quanh, nội thất vẽ 3/4 từ trên xuống (mục 5.5). `restaurant-room-isometric-en.jpg` không còn là mẫu sàn. Bản 31/12 vẫn dùng hình tạm; **art thật để sau** (mục 11).
+- **Phong cách** **[user chốt 2026-12-09]**: theo ảnh `restaurant-layout-catmart-en.webp` (thay ba ảnh garden/farm/sea, user 2026-12-09): sàn bình hành đáy ngang, tường sau + tường trái, khu ngoài trời bao quanh, nội thất vẽ 3/4 từ trên xuống (mục 5.5). `restaurant-room-isometric-en.jpg` không còn là mẫu sàn. Bản 31/12 vẫn dùng hình tạm; **art thật để sau** (mục 11).
 - **Luật hình tạm**: chỉ hình có sẵn của Unity, `Image` component; **không bo góc** (UISprite bo góc bị user chê, dùng `Image` không sprite cho khối chữ nhật); không sinh hình lúc chạy; mọi hình/âm/hiệu ứng tạm là object/asset đặt tên `<Tên>_PH_<rộng>x<cao>`, thay được qua Inspector. Ví dụ mới: `IconicBadge_PH_48x48`, `Dirt_PH_64x32`, `Card_PH_96x96`, `FloorExpand_PH_*` (mờ), mỗi nội thất mới `Furn_<Tên>_PH_*`.
 - **Sàn mở rộng**: mục 5.3–5.5 (dựng trên sàn bình hành, sau Phiên 2b).
 - Mọi hình cũ bị thay (nếu có, vd sự cố `!`) cất `_Old/` theo luật designer 2026-11-21; scene/prefab đang dùng không trỏ `_Old/`.
