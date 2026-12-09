@@ -4,6 +4,7 @@
 > **Cập nhật khi:** hoàn thành / bắt đầu / thêm / bỏ một task. Giữ ngắn.
 
 ## Đang làm
+- 🔨 Vẽ lại quán Phiên 5 (Task 9–10: Nối cặp, Wordle tiếng Anh, 3 khách iconic Cô Mai / Chú Tư / Thầy Khoa, Hồ sơ khách mockup 6, dọn `IncidentScores`) xong code, test và ảnh 16:9 trên `feature/restaurant-tilemap` (chưa commit): EditMode **1858/1858**, PlayMode 94 (86 qua, 8 bỏ qua cũ, 0 đỏ) gồm đường chính Chú Tư thắng và Thầy Khoa thắng; scene dựng lại. Chờ: user duyệt nguồn + giấy phép bộ từ Wordle hợp lệ (đang chỉ có 30 đáp án), câu chữ cốt truyện nháp (Phụ lục A), số cân bằng; ảnh `D:/bdp_BunDauPeo/shots/p5-*.png`. Chưa build APK.
 - 🔨 Vẽ lại quán Phiên 4 (Task 7–8: khách iconic Cô Mai, thân thiết 5 mức, sự kiện khách, mini game Lật hình + khung `IMiniGame`) xong code, test và ảnh 16:9 trên `feature/restaurant-tilemap` (chưa commit): EditMode **1820/1820** (+61 mới), PlayMode đường chính Cô Mai Giúp → thắng → thưởng + thân thiết, thua → khách đi **xanh**; scene dựng lại 1 lần. Số cân bằng là đề xuất spec, **chờ user duyệt**; ảnh ở `D:/bdp_BunDauPeo/shots/iconic-*.png`. Chờ: user thử trên máy.
 
 - 🔨 UI đợt 2 phiên 1 (Task 1–3, HUD quán) xong code, test (EditMode 1659/1659, PlayMode 80 qua, 6 bỏ qua cũ) và ảnh 4 tỉ lệ trên `feature/restaurant-tilemap` (chưa commit); còn phiên 2–4 ([kế hoạch](superpowers/plans/2026-12-04-ui-round2.md)).

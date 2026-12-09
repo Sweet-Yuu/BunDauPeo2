@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cddbaabb41138224f8185d0812996a21, type: 3}
+  m_Name: Iconic_ThayKhoa
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.IconicCustomerDefinition
+  _id: thay_khoa
+  _displayName: "Th\u1EA7y Khoa"
+  _displayNameEn: Teacher Khoa
+  _miniGameId: wordle
+  _sprite: {fileID: 0}
+  _storyVi:
+  - "M\u1ED7i l\u1EA7n \u0103n b\xFAn \u0111\u1EADu, th\u1EA7y \u0111\u1ED1 m\u1ED9t
+    ch\u1EEF. Tr\u1EA3 l\u1EDDi \u0111\u01B0\u1EE3c th\xEC th\u1EA7y khao th\xEAm
+    mi\u1EBFng ch\u1EA3."
+  - "H\u1ECDc tr\xF2 c\u0169 c\u1EE7a th\u1EA7y gi\u1EDD \u0111i kh\u1EAFp n\u01A1i,
+    ch\u1EB3ng ai gh\xE9 th\u0103m. Th\u1EA7y ti\u1EBFc, nh\u01B0ng th\u1EA7y kh\xF4ng
+    tr\xE1ch."
+  - "Th\u1EA7y gi\u1EEF m\u1ED9t cu\u1ED1n s\u1ED5 t\u1EEB v\u1EF1ng t\u1EEB h\u1ED3i
+    tr\u1EBB. Trang n\xE0o c\u0169ng c\xF3 ch\u1EEF th\u1EA7y ch\u01B0a d\xE1m \u0111\u1ED1
+    ai."
+  - "Th\u1EA7y t\u1EB7ng qu\xE1n t\u1EA5m b\u1EA3ng nh\u1ECF n\xE0y. H\xF4m n\xE0o
+    qu\xE1n \u0111\xF4ng, c\u1EE9 vi\u1EBFt m\xF3n \u0103n l\xEAn \u0111\xF3 cho
+    th\u1EA7y xem."
+  _storyEn:
+  - Every time I eat bun dau, I set a word puzzle. Answer it and I'll treat you to
+    an extra cha slice.
+  - My old students travel everywhere now and none visit. I miss them, but I don't
+    blame them.
+  - I've kept a vocabulary notebook since I was young. Every page has a word I never
+    dared to ask anyone.
+  - I give the shop this little board. When it's busy, write the dishes on it for
+    me to see.
+  _rewardCoin: 100
+  _rewardPotion: 1
+  _payCoin: 60
+  _levelGifts:
+  - Type: 0
+    Amount: 100
+  - Type: 2
+    Amount: 5
+  - Type: 3
+    Amount: 3
+  - Type: 0
+    Amount: 0

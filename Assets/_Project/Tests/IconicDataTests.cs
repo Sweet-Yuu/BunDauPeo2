@@ -1,0 +1,61 @@
+using System.Linq;
+using BunDauPeo.Restaurant;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace BunDauPeo.Tests
+{
+    // Dữ liệu thật của khách quen (Phiên 5, Phụ lục A): 3 khách đủ cốt truyện song ngữ, mỗi khách một trò, bộ từ Wordle 30 đáp án.
+    public class IconicDataTests
+    {
+        private static readonly string[] SpecAnswers =
+        {
+            "SAUCE", "SPICE", "CHILI", "LEMON", "MANGO", "PEACH", "GRAPE", "BREAD", "TABLE", "PLATE", "SPOON", "KNIFE", "CHAIR", "STOVE", "BASIL",
+            "PASTE", "FRIED", "SALTY", "SWEET", "TASTY", "SPICY", "CRISP", "FRESH", "BROTH", "SNACK", "DRINK", "WATER", "TOAST", "STEAK", "BACON",
+        };
+
+        private static IconicConfig Config()
+        {
+            var guid = AssetDatabase.FindAssets("t:IconicConfig", new[] { "Assets/_Project" }).Single();
+            return AssetDatabase.LoadAssetAtPath<IconicConfig>(AssetDatabase.GUIDToAssetPath(guid));
+        }
+
+        [Test]
+        public void Config_Validates()
+        {
+            CollectionAssert.IsEmpty(Config().Validate());
+        }
+
+        [Test]
+        public void Three_Customers_One_Mini_Game_Each()
+        {
+            var customers = Config().Customers.ToArray();
+            CollectionAssert.AreEquivalent(new[] { "co_mai", "chu_tu", "thay_khoa" }, customers.Select(c => c.Id));
+            CollectionAssert.AreEquivalent(new[] { "memory", "connect", "wordle" }, customers.Select(c => c.MiniGameId));
+        }
+
+        [Test]
+        public void Every_Customer_Has_Four_Stories_In_Both_Languages()
+        {
+            foreach (var customer in Config().Customers)
+            {
+                var so = new SerializedObject(customer);
+                foreach (var field in new[] { "_storyVi", "_storyEn" })
+                {
+                    var array = so.FindProperty(field);
+                    Assert.AreEqual(IconicCustomerDefinition.StoryCount, array.arraySize, $"{customer.Id}.{field}");
+                    for (var i = 0; i < array.arraySize; i++)
+                        Assert.IsFalse(string.IsNullOrWhiteSpace(array.GetArrayElementAtIndex(i).stringValue), $"{customer.Id}.{field}[{i}]");
+                }
+            }
+        }
+
+        [Test]
+        public void Wordle_Answers_Are_The_Thirty_Approved_Words()
+        {
+            var asset = Config().WordleAnswers;
+            Assert.IsNotNull(asset);
+            CollectionAssert.AreEquivalent(SpecAnswers, WordleWords.Parse(asset.text));
+        }
+    }
+}

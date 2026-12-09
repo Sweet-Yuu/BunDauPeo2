@@ -20,7 +20,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _rewardText;
         [SerializeField] private Button _playButton;
         [SerializeField] private Button _laterButton;
-        [SerializeField] private MemoryGameScreen _game;
+        [SerializeField] private MiniGameLauncher _game;
 
         private static readonly Color PipOn = new(0.91f, 0.62f, 0.10f);
         private static readonly Color PipOff = new(0.80f, 0.80f, 0.82f);
@@ -87,7 +87,7 @@ namespace BunDauPeo.UI
             _pointsText.text = IconicText.PointsLine(affinity, definition.Id);
             for (var i = 0; i < _pips.Length; i++) _pips[i].color = i < level ? PipOn : PipOff;
             var config = _service.Config.Iconic;
-            _ruleText.text = UiText.Format("iconic.rule_memory", config.MemoryBaseTurns + config.MemoryTurnsPerLevel * level);
+            _ruleText.text = IconicText.Rule(config, definition.MiniGameId, level);
             _rewardText.text = IconicText.RewardLine(definition, affinity);
             _root.SetActive(true);
         }
@@ -98,7 +98,7 @@ namespace BunDauPeo.UI
             Close();
             if (guest == null || _service == null || !_service.Iconic.IsSeated(guest)) return;
             _service.Iconic.BeginGame(guest);
-            _game.Open(guest);
+            if (!_game.Open(guest)) _service.Iconic.CancelGame(guest);
         }
 
         public void Close()

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.IconicConfig
   _customers:
   - {fileID: 11400000, guid: 557c1888e2b27fd4dabc1e8d2dd7511f, type: 2}
+  - {fileID: 11400000, guid: 9bffb99ec37748641ab3022d4b47c885, type: 2}
+  - {fileID: 11400000, guid: ae1cd939ca0ba324f9d78e32a84df6b6, type: 2}
   _affinityThresholds: 000000001e00000050000000a000000018010000
   _affinityMultipliers:
   - 1
@@ -96,3 +98,12 @@ MonoBehaviour:
   _memoryTurnsPerLevel: 2
   _memoryTimeSeconds: 40
   _memoryFlipBackSeconds: 0.7
+  _connectKinds: 6
+  _connectTimeSeconds: 60
+  _connectTimePerLevel: 6
+  _connectShuffles: 2
+  _wordleGuesses: 6
+  _wordleTimeSeconds: 90
+  _wordleTimePerLevel: 10
+  _wordleAnswers: {fileID: 4900000, guid: 65e2ea9209aa89940b429af8a3f97f1f, type: 3}
+  _wordleValid: {fileID: 0}

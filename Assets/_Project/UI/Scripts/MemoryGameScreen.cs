@@ -9,7 +9,7 @@ namespace BunDauPeo.UI
     // Màn Lật hình (spec redesign 9, mockup 5): màn kín, thanh trên có tên khách, giờ, lượt, nút Thoát (có xác nhận); 12 thẻ 4×3.
     // View chỉ vẽ MemoryGame và chuyển chạm; thắng/thua do IconicDirector.Resolve xử lý (thưởng, thân thiết, khách ăn hoặc bỏ đi).
     // Thẻ là hình món (Image lấy từ _tiles, thay được qua Inspector), không chữ. App ra nền thì ván tạm dừng.
-    public class MemoryGameScreen : MonoBehaviour
+    public class MemoryGameScreen : MiniGameScreen
     {
         // Giờ tối đa mỗi khung: sau khi treo máy lâu, một khung không được ăn hết ván.
         private const float MaxDelta = 0.25f;
@@ -44,7 +44,7 @@ namespace BunDauPeo.UI
         private bool _finished;
         private bool _backgrounded;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public override bool IsOpen => _root != null && _root.activeSelf;
 
         private void OnEnable()
         {
@@ -98,7 +98,7 @@ namespace BunDauPeo.UI
         // Ra nền thì tạm dừng (spec 6.2.1); trở lại thì chạy tiếp.
         private void OnApplicationPause(bool paused) => _backgrounded = paused;
 
-        public void Open(IconicGuest guest)
+        public override void Open(IconicGuest guest)
         {
             if (_service == null || guest == null) return;
             var config = _service.Config.Iconic;

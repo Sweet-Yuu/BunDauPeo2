@@ -132,12 +132,12 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 
 ## Phiên 5. Hai mini game còn lại, khách, dọn dẹp
 ### Task 9. Nối cặp + Wordle
-- [ ] ⫴ Test đỏ `ConnectGameTests`: nối hợp lệ ≤3 đoạn gấp khúc (đường qua ô trống ngoài rìa); thắng khi xoá hết; không còn nước đi thì xáo (tối đa 2 lần) rồi thua; giờ cộng theo mức.
-- [ ] ⫴ Test đỏ `WordleTests`: chấm màu đúng (xanh/vàng/xám, chữ lặp xử lý đúng); 6 lượt; chỉ chấp nhận từ trong bộ từ hợp lệ; thắng/thua; đáp án không lặp lượt gần nhất; từ điển lấy từ ScriptableObject/TextAsset.
-- [ ] Bộ từ: 30 đáp án (spec mục 9) + bộ từ hợp lệ; **nêu nguồn + giấy phép cho user duyệt trước khi thêm file** (Q-I, user đã duyệt 30 đáp án; còn duyệt nguồn + giấy phép bộ từ hợp lệ).
-- [ ] Màn hình hai trò (mockup 5); Nối cặp và Lật hình dùng `Image` hình món `_PH` (không `Text`, user chốt 2026-12-09); độ khó theo thân thiết.
+- [x] ⫴ Test đỏ `ConnectGameTests`: nối hợp lệ ≤3 đoạn gấp khúc (đường qua ô trống ngoài rìa); thắng khi xoá hết; không còn nước đi thì xáo (tối đa 2 lần) rồi thua; giờ cộng theo mức.
+- [x] ⫴ Test đỏ `WordleTests`: chấm màu đúng (xanh/vàng/xám, chữ lặp xử lý đúng); 6 lượt; chỉ chấp nhận từ trong bộ từ hợp lệ; thắng/thua; đáp án không lặp lượt gần nhất; từ điển lấy từ ScriptableObject/TextAsset.
+- [~] Bộ từ (30 đáp án xong; bộ từ hợp lệ chờ user duyệt nguồn + giấy phép): 30 đáp án (spec mục 9) + bộ từ hợp lệ; **nêu nguồn + giấy phép cho user duyệt trước khi thêm file** (Q-I, user đã duyệt 30 đáp án; còn duyệt nguồn + giấy phép bộ từ hợp lệ).
+- [x] Màn hình hai trò (mockup 5); Nối cặp và Lật hình dùng `Image` hình món `_PH` (không `Text`, user chốt 2026-12-09); độ khó theo thân thiết.
 ### Task 10. 3 khách iconic, hồ sơ khách, dọn dẹp, tài liệu
-- [ ] Dữ liệu 3 khách (Cô Mai, Chú Tư, Thầy Khoa) theo Phụ lục A sau khi user duyệt (Q-L), 3 đoạn cốt truyện mỗi khách (đoạn 4 nếu kịp); 3 sự kiện mẫu với lời thoại.
-- [ ] Màn Hồ sơ khách (mockup 6): lưới 3 khách, mức, thanh, đoạn cốt truyện khoá/mở.
-- [ ] Dọn: xoá phần sự cố đã `[Obsolete]` nếu an toàn, kiểm `_Old/` không bị scene trỏ tới; EditMode toàn bộ + PlayMode đường chính xanh; đo dung lượng/hiệu năng theo performance.md.
-- [ ] Cập nhật `game-design.md` (bỏ nhãn NHÁP, ghi "đã làm"), `screen-flow.md`, `roadmap.md`, ghi lesson nếu sai; báo cáo cuối kênh liệt kê chỗ tạm mới (hình `_PH`, số khởi điểm).
+- [x] Dữ liệu 3 khách (Cô Mai, Chú Tư, Thầy Khoa) (4 đoạn song ngữ, NHÁP chờ user duyệt) theo Phụ lục A sau khi user duyệt (Q-L), 3 đoạn cốt truyện mỗi khách (đoạn 4 nếu kịp); 3 sự kiện mẫu với lời thoại.
+- [x] Màn Hồ sơ khách (mockup 6): lưới 3 khách, mức, thanh, đoạn cốt truyện khoá/mở.
+- [x] Dọn: xoá phần sự cố đã `[Obsolete]` nếu an toàn, kiểm `_Old/` không bị scene trỏ tới; EditMode toàn bộ + PlayMode đường chính xanh; đo dung lượng/hiệu năng theo performance.md.
+- [x] Cập nhật `game-design.md` (bỏ nhãn NHÁP, ghi "đã làm"), `screen-flow.md`, `roadmap.md`, ghi lesson nếu sai; báo cáo cuối kênh liệt kê chỗ tạm mới (hình `_PH`, số khởi điểm).

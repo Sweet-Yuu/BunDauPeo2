@@ -5,6 +5,14 @@ namespace BunDauPeo.UI
     // Chữ hiển thị của khách quen (spec redesign 8): tên mức, dòng điểm, dòng thưởng. Tách khỏi view để test.
     public static class IconicText
     {
+        // Luật một dòng của trò (mockup 4), kèm số lượt/giây theo mức thân thiết (spec 6.3).
+        public static string Rule(IconicConfig config, string miniGameId, int level) => miniGameId switch
+        {
+            "connect" => UiText.Format("iconic.rule_connect", config.ConnectTimeSeconds + config.ConnectTimePerLevel * level),
+            "wordle" => UiText.Format("iconic.rule_wordle", config.WordleGuesses, config.WordleTimeSeconds + config.WordleTimePerLevel * level),
+            _ => UiText.Format("iconic.rule_memory", config.MemoryBaseTurns + config.MemoryTurnsPerLevel * level),
+        };
+
         public static string LevelName(int level) => UiText.Get($"iconic.level_{level}");
 
         public static string LevelLine(int level) => UiText.Format("iconic.level_line", LevelName(level));

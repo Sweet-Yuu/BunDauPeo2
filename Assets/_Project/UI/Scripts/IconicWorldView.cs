@@ -23,7 +23,7 @@ namespace BunDauPeo.UI
         [SerializeField] private RectTransform _chipLayer;
         [SerializeField] private IconicChip _chipTemplate;
         [SerializeField] private IconicIntroPopup _intro;
-        [SerializeField] private MemoryGameScreen _game;
+        [SerializeField] private MiniGameLauncher _game;
         [SerializeField] private Color _guestTint = new(1f, 0.82f, 0.35f);
         [SerializeField] private Color _eventTint = new(0.80f, 0.45f, 0.45f);
 

@@ -105,6 +105,20 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _memoryTimeSeconds = 40f;
         [SerializeField] private float _memoryFlipBackSeconds = 0.7f;
 
+        [Header("Nối cặp (spec 9)")]
+        [SerializeField] private int _connectKinds = 6;
+        [SerializeField] private float _connectTimeSeconds = 60f;
+        [SerializeField] private float _connectTimePerLevel = 6f;
+        [SerializeField] private int _connectShuffles = 2;
+
+        [Header("Wordle (spec 9)")]
+        [SerializeField] private int _wordleGuesses = 6;
+        [SerializeField] private float _wordleTimeSeconds = 90f;
+        [SerializeField] private float _wordleTimePerLevel = 10f;
+        // Mỗi dòng một từ 5 chữ: đáp án (30 từ chủ đề quán, user duyệt) và từ hợp lệ khi đoán.
+        [SerializeField] private TextAsset _wordleAnswers;
+        [SerializeField] private TextAsset _wordleValid;
+
         public IReadOnlyList<IconicCustomerDefinition> Customers => _customers;
         public IReadOnlyList<int> AffinityThresholds => _affinityThresholds;
         public IReadOnlyList<float> AffinityMultipliers => _affinityMultipliers;
@@ -129,6 +143,15 @@ namespace BunDauPeo.Restaurant
         public int MemoryTurnsPerLevel => _memoryTurnsPerLevel;
         public float MemoryTimeSeconds => _memoryTimeSeconds;
         public float MemoryFlipBackSeconds => _memoryFlipBackSeconds;
+        public int ConnectKinds => _connectKinds;
+        public float ConnectTimeSeconds => _connectTimeSeconds;
+        public float ConnectTimePerLevel => _connectTimePerLevel;
+        public int ConnectShuffles => _connectShuffles;
+        public int WordleGuesses => _wordleGuesses;
+        public float WordleTimeSeconds => _wordleTimeSeconds;
+        public float WordleTimePerLevel => _wordleTimePerLevel;
+        public TextAsset WordleAnswers => _wordleAnswers;
+        public TextAsset WordleValid => _wordleValid;
         public int MaxLevel => _affinityThresholds.Length - 1;
 
         public IconicCustomerDefinition Find(string id)
@@ -178,6 +201,13 @@ namespace BunDauPeo.Restaurant
             if (_memoryTurnsPerLevel < 0) errors.Add("MemoryTurnsPerLevel: must be >= 0");
             Positive(errors, "MemoryTimeSeconds", _memoryTimeSeconds);
             if (_memoryFlipBackSeconds < 0f) errors.Add("MemoryFlipBackSeconds: must be >= 0");
+            if (_connectKinds < 1 || _connectKinds > 12) errors.Add("ConnectKinds: must be in [1, 12]");
+            Positive(errors, "ConnectTimeSeconds", _connectTimeSeconds);
+            if (_connectTimePerLevel < 0f) errors.Add("ConnectTimePerLevel: must be >= 0");
+            if (_connectShuffles < 0) errors.Add("ConnectShuffles: must be >= 0");
+            if (_wordleGuesses < 1) errors.Add("WordleGuesses: must be >= 1");
+            Positive(errors, "WordleTimeSeconds", _wordleTimeSeconds);
+            if (_wordleTimePerLevel < 0f) errors.Add("WordleTimePerLevel: must be >= 0");
             var seen = new HashSet<string>();
             for (var i = 0; i < _customers.Length; i++)
             {

@@ -113,7 +113,7 @@ namespace BunDauPeo.Restaurant
             while (_checkTimer >= _config.SpawnCheckSeconds - Epsilon)
             {
                 _checkTimer -= _config.SpawnCheckSeconds;
-                if (_random.NextDouble() < _config.SpawnChance) TrySpawn();
+                if (_forcedNext == null && _random.NextDouble() < _config.SpawnChance) TrySpawn();
             }
 
             if (_guests.Count == 0 && _sinceLast >= _config.MinSpawnSeconds - Epsilon) TrySpawn();
@@ -184,6 +184,11 @@ namespace BunDauPeo.Restaurant
             return change;
         }
 
+        // Khách iconic kế tiếp là khách `id` (một lần, và tới khi đó không sinh khách ngẫu nhiên); dùng cho test PlayMode và chụp ảnh, không phải luật chơi.
+        public void ForceNext(string id) => _forcedNext = id;
+
+        private string _forcedNext;
+
         private void TrySpawn()
         {
             // Chống kẹt quán (user chốt): sau khi ngồi phải còn ≥ 1 bàn cho khách thường.
@@ -200,6 +205,12 @@ namespace BunDauPeo.Restaurant
         // Chưa đang ngồi; thân thiết thấp được ưu tiên nhẹ (trọng số 1 + 0,25 mỗi mức còn thiếu).
         private IconicCustomerDefinition Pick()
         {
+            if (_forcedNext != null)
+            {
+                var forced = _config.Find(_forcedNext);
+                _forcedNext = null;
+                if (forced != null && !Sitting(forced)) return forced;
+            }
             var candidates = new List<(IconicCustomerDefinition Def, double Weight)>();
             var total = 0.0;
             foreach (var definition in _config.Customers)

@@ -26,6 +26,16 @@
 
 ## Đang hiệu lực
 
+### L-059 — Image kiểu Filled không có sprite thì thanh luôn đầy; tên object `Tile_*` bị test sàn cấm (2026-12-09)  #ui #scene-prefab
+- Triệu chứng: thanh thân thiết ở Hồ sơ khách luôn đầy dù điểm thấp; EditMode đỏ `FloorIsTilesCoveringTheLargestFloor` sau khi thêm mẫu hình `Tile_*_PH` cho Nối cặp.
+- Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.
+- Luật từ nay: thanh/vòng dùng `Filled` luôn gán sprite (UISprite/Knob); object hình món của mini game đặt tên `ConnectTile_*_PH_96x96`, không dùng tiền tố `Tile_`.
+
+### L-060 — Test PlayMode gọi Tick lớn sinh nhiều khách iconic ngẫu nhiên (2026-12-09)  #process #script
+- Triệu chứng: sau khi có 3 khách quen, test "Cô Mai" lúc xanh lúc đỏ (hai khách ngồi, nút Giúp đầu tiên là của khách khác).
+- Nguyên nhân gốc: `Tick(301)` chạy 20 lần kiểm xác suất; trước đây chỉ có một khách nên `Sitting` chặn trùng.
+- Luật từ nay: test cần đúng một khách gọi `Iconic.ForceNext(id)` trước khi `Tick` (khi đó không sinh khách ngẫu nhiên tới khi khách ép xuất hiện).
+
 ### L-058 — View popup giữ `_root` riêng nên `GetComponentInParent` không tìm được nút; chụp ảnh xong cần 1–2 frame mới bấm được (2026-12-09)  #ui #process
 - Triệu chứng: test PlayMode `FindButtons("PlayButton").First(b => b.GetComponentInParent<IconicIntroPopup>() != null)` ném "no matching element"; sau `ScreenCapture1080.Capture` nút trả `Blocked`.
 - Nguyên nhân gốc: script popup nằm trên object anh em của `_root`, không phải cha của nút; `Capture` đổi thứ tự Canvas tạm nên raycast chưa khôi phục trong frame đó.

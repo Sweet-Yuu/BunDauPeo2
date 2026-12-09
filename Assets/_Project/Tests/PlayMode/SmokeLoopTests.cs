@@ -2105,6 +2105,7 @@ namespace BunDauPeo.PlayModeTests
             var cards = (Button[])typeof(MemoryGameScreen).GetField("_cards", flags).GetValue(screen);
 
             _step = "I2 khách tới";
+            service.Iconic.ForceNext("co_mai");
             service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
             yield return null;
             yield return null;
@@ -2139,6 +2140,7 @@ namespace BunDauPeo.PlayModeTests
             _step = "I4 thua";
             for (var i = 0; i < 40 && service.Iconic.Guests.Count > 0; i++) service.Iconic.Tick(1f, true);
             Assert.AreEqual(0, service.Iconic.Guests.Count, Where("khách ăn xong rồi đi"));
+            service.Iconic.ForceNext("co_mai");
             service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
             yield return null;
             yield return null;
@@ -2169,6 +2171,7 @@ namespace BunDauPeo.PlayModeTests
             var screen = Object.FindFirstObjectByType<MemoryGameScreen>(FindObjectsInactive.Include);
             var intro = Object.FindFirstObjectByType<IconicIntroPopup>(FindObjectsInactive.Include);
             var cards = (Button[])typeof(MemoryGameScreen).GetField("_cards", flags).GetValue(screen);
+            service.Iconic.ForceNext("co_mai");
             service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
             yield return null;
             yield return null;
@@ -2208,6 +2211,165 @@ namespace BunDauPeo.PlayModeTests
             yield return OpenMenuItem("RegularsButton");
             yield return null;
             Shot("iconic-7-regulars-profile"); yield return null; yield return null;
+        }
+
+        // Phiên 5: Chú Tư (Nối cặp) qua UI thật: giúp → chơi → nối hết cặp → thắng.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Iconic_ChuTu_Connect_Win()
+        {
+            _step = "C1 nạp quán";
+            yield return BootToLobby();
+            var service = ServiceLocator.Get<RestaurantService>();
+            var intro = Object.FindFirstObjectByType<IconicIntroPopup>(FindObjectsInactive.Include);
+            var screen = Object.FindFirstObjectByType<ConnectGameScreen>(FindObjectsInactive.Include);
+            yield return OpenMiniGame(service, intro, "chu_tu");
+            Assert.IsTrue(screen.IsOpen, Where("màn Nối cặp mở"));
+            var guest = service.Iconic.Guests[0];
+            var game = (ConnectGame)typeof(ConnectGameScreen).GetField("_game", Flags).GetValue(screen);
+            var cells = (Button[])typeof(ConnectGameScreen).GetField("_cells", Flags).GetValue(screen);
+
+            _step = "C2 nối hết";
+            for (var guard = 0; guard < 200 && game.State == MiniGameState.Running; guard++)
+            {
+                (int A, int B)? move = null;
+                for (var a = 0; a < game.CellCount && move == null; a++)
+                    for (var b = a + 1; b < game.CellCount && move == null; b++)
+                        if (game.CellId(a) >= 0 && game.CellId(a) == game.CellId(b) && game.CanConnect(a, b)) move = (a, b);
+                Assert.IsTrue(move.HasValue, Where("còn nước đi"));
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(cells[move.Value.A]).Status, Where("bấm ô"));
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(cells[move.Value.B]).Status, Where("bấm ô"));
+                yield return null;
+            }
+            Assert.AreEqual(MiniGameState.Win, game.State, Where("thắng"));
+            Assert.AreEqual(IconicGuestState.Eating, guest.State, Where("thắng → khách ăn"));
+            Assert.AreEqual(service.Config.Iconic.WinPoints, service.Affinity.Points("chu_tu"), Where("điểm thân thiết"));
+        }
+
+        // Phiên 5: Thầy Khoa (Wordle) qua UI thật: gõ đáp án bằng bàn phím trên màn → thắng; một từ ngoài bộ từ bị từ chối.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Iconic_ThayKhoa_Wordle_Win()
+        {
+            _step = "W1 nạp quán";
+            yield return BootToLobby();
+            var service = ServiceLocator.Get<RestaurantService>();
+            var intro = Object.FindFirstObjectByType<IconicIntroPopup>(FindObjectsInactive.Include);
+            var screen = Object.FindFirstObjectByType<WordleGameScreen>(FindObjectsInactive.Include);
+            yield return OpenMiniGame(service, intro, "thay_khoa");
+            Assert.IsTrue(screen.IsOpen, Where("màn Wordle mở") + " guest=" + service.Iconic.Guests.FirstOrDefault()?.State + " frame=" + FrameOf(screen).IsOpen + " intro=" + intro.IsOpen);
+            var guest = service.Iconic.Guests[0];
+            var game = (WordleGame)typeof(WordleGameScreen).GetField("_game", Flags).GetValue(screen);
+            var keys = (Button[])typeof(WordleGameScreen).GetField("_letterKeys", Flags).GetValue(screen);
+            var enter = (Button)typeof(WordleGameScreen).GetField("_enterKey", Flags).GetValue(screen);
+
+            _step = "W2 từ lạ";
+            foreach (var c in "QQQQQ") UiDriver.Click(keys[c - 'A']);
+            UiDriver.Click(enter);
+            yield return null;
+            Assert.AreEqual(0, game.GuessCount, Where("từ ngoài bộ từ không tính lượt"));
+
+            _step = "W3 đáp án";
+            for (var i = 0; i < 5; i++) UiDriver.Click(UiDriver.FindButtons("Key_Back").First());
+            foreach (var c in game.Answer) Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(keys[c - 'A']).Status, Where("phím " + c));
+            UiDriver.Click(enter);
+            yield return null;
+            Assert.AreEqual(MiniGameState.Win, game.State, Where("thắng"));
+            Assert.AreEqual(IconicGuestState.Eating, guest.State, Where("thắng → khách ăn"));
+        }
+
+        // Ảnh 16:9 Phiên 5 (D:/bdp_BunDauPeo/shots/p5-*.png): Nối cặp, Wordle, hồ sơ 3 khách, đoạn cốt truyện.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Iconic_Phase5_Screenshots_16x9()
+        {
+            _step = "P1 nạp quán";
+            yield return BootToLobby();
+            var service = ServiceLocator.Get<RestaurantService>();
+            var intro = Object.FindFirstObjectByType<IconicIntroPopup>(FindObjectsInactive.Include);
+
+            var connect = Object.FindFirstObjectByType<ConnectGameScreen>(FindObjectsInactive.Include);
+            yield return OpenMiniGame(service, intro, "chu_tu", () => Shot("p5-1-connect-intro"));
+            var cGame = (ConnectGame)typeof(ConnectGameScreen).GetField("_game", Flags).GetValue(connect);
+            var cells = (Button[])typeof(ConnectGameScreen).GetField("_cells", Flags).GetValue(connect);
+            Shot("p5-2-connect-start"); yield return null; yield return null;
+            for (var n = 0; n < 6; n++)
+            {
+                (int A, int B)? move = null;
+                for (var a = 0; a < cGame.CellCount && move == null; a++)
+                    for (var b = a + 1; b < cGame.CellCount && move == null; b++)
+                        if (cGame.CellId(a) >= 0 && cGame.CellId(a) == cGame.CellId(b) && cGame.CanConnect(a, b)) move = (a, b);
+                UiDriver.Click(cells[move.Value.A]);
+                if (n < 5) UiDriver.Click(cells[move.Value.B]);
+                yield return null;
+            }
+            Shot("p5-3-connect-selected"); yield return null; yield return null;
+            UiDriver.Click(IconicButton(FrameOf(connect), "QuitButton"));
+            yield return null;
+            UiDriver.Click(IconicButton(FrameOf(connect), "YesButton"));
+            yield return null;
+            UiDriver.Click(IconicButton(FrameOf(connect), "CloseButton"));
+            yield return null;
+            for (var i = 0; i < 40 && service.Iconic.Guests.Count > 0; i++) service.Iconic.Tick(1f, true);
+
+            var wordle = Object.FindFirstObjectByType<WordleGameScreen>(FindObjectsInactive.Include);
+            yield return OpenMiniGame(service, intro, "thay_khoa");
+            var wGame = (WordleGame)typeof(WordleGameScreen).GetField("_game", Flags).GetValue(wordle);
+            var keys = (Button[])typeof(WordleGameScreen).GetField("_letterKeys", Flags).GetValue(wordle);
+            var enter = (Button)typeof(WordleGameScreen).GetField("_enterKey", Flags).GetValue(wordle);
+            foreach (var word in new[] { "SAUCE", "SPICE" })
+            {
+                if (word == wGame.Answer) continue;
+                foreach (var c in word) UiDriver.Click(keys[c - 'A']);
+                UiDriver.Click(enter);
+                yield return null;
+            }
+            foreach (var c in "TAS") UiDriver.Click(keys[c - 'A']);
+            yield return null;
+            Shot("p5-4-wordle"); yield return null; yield return null;
+
+            _step = "P2 hồ sơ";
+            UiDriver.Click(IconicButton(FrameOf(wordle), "QuitButton"));
+            yield return null;
+            UiDriver.Click(IconicButton(FrameOf(wordle), "YesButton"));
+            yield return null;
+            UiDriver.Click(IconicButton(FrameOf(wordle), "CloseButton"));
+            yield return null;
+            var customers = service.Config.Iconic.Customers;
+            for (var i = 0; i < 9; i++) service.Affinity.Win(customers.First(c => c.Id == "co_mai"));
+            for (var i = 0; i < 4; i++) service.Affinity.Win(customers.First(c => c.Id == "chu_tu"));
+            yield return OpenMenuItem("RegularsButton");
+            yield return null;
+            var rows = Object.FindObjectsByType<GuestProfileRow>(FindObjectsSortMode.None).Where(r => r.gameObject.activeInHierarchy).OrderByDescending(r => ((RectTransform)r.transform).anchoredPosition.y).ToArray();
+            Assert.AreEqual(3, rows.Length, Where("3 thẻ khách"));
+            for (var i = 0; i < rows.Length; i++)
+            {
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(rows[i].Button).Status, Where("chọn khách " + i));
+                yield return null;
+                Shot("p5-" + (5 + i) + "-profile-guest" + (i + 1)); yield return null; yield return null;
+            }
+        }
+
+        private static readonly BindingFlags Flags = BindingFlags.NonPublic | BindingFlags.Instance;
+
+        private static MiniGameFrame FrameOf(MonoBehaviour screen) => (MiniGameFrame)screen.GetType().GetField("_frame", Flags).GetValue(screen);
+
+        // Khách `id` tới → bấm Giúp → bấm Chơi. `beforePlay` chạy khi popup giới thiệu đang mở (để chụp).
+        private IEnumerator OpenMiniGame(RestaurantService service, IconicIntroPopup intro, string id, System.Action beforePlay = null)
+        {
+            service.Iconic.ForceNext(id);
+            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(id, service.Iconic.Guests[0].Definition.Id, Where("khách tới"));
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(UiDriver.FindButtons("HelpButton_PH_140x56").First()).Status, Where("bấm Giúp"));
+            yield return null;
+            Assert.IsTrue(intro.IsOpen, Where("popup giới thiệu mở"));
+            if (beforePlay != null)
+            {
+                yield return null;
+                beforePlay();
+                yield return null;
+            }
+            UiDriver.Click(IconicButton(intro, "PlayButton"));
+            yield return null;
         }
 
         private static void Shot(string name) =>

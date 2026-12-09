@@ -447,7 +447,7 @@ namespace BunDauPeo.EditorTools
             EnsureIconicData(config);
         }
 
-        // Khách quen Phiên 4 (spec redesign 6, Phụ lục A): chỉ Cô Mai; Chú Tư và Thầy Khoa thêm ở Phiên 5. Câu chữ cốt truyện là NHÁP chờ user duyệt.
+        // Khách quen (spec redesign 6, Phụ lục A): Cô Mai (Lật hình), Chú Tư (Nối cặp), Thầy Khoa (Wordle). Câu chữ cốt truyện là NHÁP 🎨/🔨 chờ user duyệt (Phụ lục A còn "nháp").
         // Idempotent (L-047): asset có sẵn không bị ghi đè, chỉ nối vào danh sách và vào RestaurantConfig còn trống.
         internal static void EnsureIconicData(RestaurantConfig config)
         {
@@ -472,8 +472,60 @@ namespace BunDauPeo.EditorTools
                     "I have a little flower pot for the shop. Thank you for always remembering for me.",
                 });
             }));
+            var tu = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ChuTu.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = "chu_tu";
+                so.FindProperty("_displayName").stringValue = "Chú Tư";
+                so.FindProperty("_displayNameEn").stringValue = "Chu Tu";
+                so.FindProperty("_miniGameId").stringValue = "connect";
+                SetStrings(so.FindProperty("_storyVi"), new[]
+                {
+                    "Quán có mẹt nào to nhất không? Chú thách ăn hết, ăn không hết chú trả gấp đôi!",
+                    "Chạy xe ôm ban đêm thấy đủ chuyện, nhưng chú chỉ kể cho ai nghe tới khuya thôi nhé.",
+                    "Hồi mới tới thành phố, chú chở một đứa nhỏ lạc đường về tận nhà. Nó cứ nhìn quanh như chưa từng thấy phố.",
+                    "Cái mũ bảo hiểm này chú đội mười năm rồi. Tặng quán, coi như chú gửi lại chỗ ngồi quen.",
+                });
+                SetStrings(so.FindProperty("_storyEn"), new[]
+                {
+                    "What's the biggest platter you have? I dare myself to finish it, or I pay double!",
+                    "A night motorbike taxi sees everything, but I only tell it to someone who listens until late.",
+                    "When I was new in the city, I drove a lost kid all the way home. He kept looking around like he had never seen a street.",
+                    "I've worn this helmet for ten years. It's yours now, so I always have my usual seat.",
+                });
+            }));
+            var khoa = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ThayKhoa.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = "thay_khoa";
+                so.FindProperty("_displayName").stringValue = "Thầy Khoa";
+                so.FindProperty("_displayNameEn").stringValue = "Teacher Khoa";
+                so.FindProperty("_miniGameId").stringValue = "wordle";
+                SetStrings(so.FindProperty("_storyVi"), new[]
+                {
+                    "Mỗi lần ăn bún đậu, thầy đố một chữ. Trả lời được thì thầy khao thêm miếng chả.",
+                    "Học trò cũ của thầy giờ đi khắp nơi, chẳng ai ghé thăm. Thầy tiếc, nhưng thầy không trách.",
+                    "Thầy giữ một cuốn sổ từ vựng từ hồi trẻ. Trang nào cũng có chữ thầy chưa dám đố ai.",
+                    "Thầy tặng quán tấm bảng nhỏ này. Hôm nào quán đông, cứ viết món ăn lên đó cho thầy xem.",
+                });
+                SetStrings(so.FindProperty("_storyEn"), new[]
+                {
+                    "Every time I eat bun dau, I set a word puzzle. Answer it and I'll treat you to an extra cha slice.",
+                    "My old students travel everywhere now and none visit. I miss them, but I don't blame them.",
+                    "I've kept a vocabulary notebook since I was young. Every page has a word I never dared to ask anyone.",
+                    "I give the shop this little board. When it's busy, write the dishes on it for me to see.",
+                });
+            }));
             var iconic = GetOrCreateAsset<IconicConfig>($"{RestaurantData}/IconicConfig.asset", null);
-            EnsureObjects(iconic, "_customers", new Object[] { mai });
+            EnsureObjects(iconic, "_customers", new Object[] { mai, tu, khoa });
+            // Bộ từ Wordle: 30 đáp án đã duyệt (spec 9). Bộ từ hợp lệ (_wordleValid) chờ user duyệt nguồn + giấy phép nên chưa nối.
+            var answers = AssetDatabase.LoadAssetAtPath<TextAsset>($"{RestaurantData}/Wordle_Answers.txt");
+            var iconicSo = new SerializedObject(iconic);
+            var answersProp = iconicSo.FindProperty("_wordleAnswers");
+            if (answersProp.objectReferenceValue == null && answers != null)
+            {
+                answersProp.objectReferenceValue = answers;
+                iconicSo.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(iconic);
+            }
             var so2 = new SerializedObject(config);
             var link = so2.FindProperty("_iconic");
             if (link.objectReferenceValue == null)

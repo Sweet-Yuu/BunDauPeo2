@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
@@ -8,21 +7,37 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Hồ sơ khách quen (spec redesign 8, mockup 6), mở từ mục "Khách quen" của Menu quán: mỗi khách một hàng (tên, mức, thanh điểm,
-    // 4 đoạn cốt truyện mở theo mức, đoạn chưa mở ghi điều kiện). Bản Phiên 4; lưới 3 khách đầy đủ làm ở Phiên 5.
+    // Hồ sơ khách quen (spec redesign 8, mockup 6), mở từ mục "Khách quen" của Menu quán: cột trái là thẻ từng khách, bên phải là chi tiết khách đang chọn
+    // (5 mức, thanh điểm, hệ số thưởng, 4 đoạn cốt truyện mở theo mức, đoạn chưa mở ghi điều kiện). Khách chưa gặp (0 điểm) hiện dấu hỏi.
     public class GuestProfilePage : MonoBehaviour, IHubPage
     {
+        private static readonly Color ChipOn = new(0.91f, 0.62f, 0.10f);
+        private static readonly Color ChipOff = new(0.45f, 0.47f, 0.55f);
+        private static readonly Color StoryOpen = new(0.22f, 0.36f, 0.62f);
+        private static readonly Color StoryLocked = new(0.26f, 0.28f, 0.36f);
+        private static readonly Color FrameOn = new(1f, 0.85f, 0.4f);
+        private static readonly Color FrameOff = new(0f, 0f, 0f, 0f);
+
         [SerializeField] private Button _openButton;
         [SerializeField] private Button _closeButton;
         [SerializeField] private GameObject _root;
         [SerializeField] private Text _emptyText;
         [SerializeField] private RectTransform _listRoot;
         [SerializeField] private GuestProfileRow _rowTemplate;
-        [SerializeField] private float _rowHeight = 300f;
+        [SerializeField] private float _rowHeight = 250f;
+        [SerializeField] private GameObject _detailRoot;
+        [SerializeField] private Text _detailTitle;
+        [SerializeField] private Image[] _levelChips;
+        [SerializeField] private Text[] _levelChipTexts;
+        [SerializeField] private Image _bar;
+        [SerializeField] private Text _pointsText;
+        [SerializeField] private Image[] _storyBacks;
+        [SerializeField] private Text[] _storyTexts;
 
         private readonly List<GuestProfileRow> _rows = new();
+        private readonly List<IconicCustomerDefinition> _shown = new();
         private RestaurantService _service;
-        private readonly StringBuilder _story = new();
+        private int _selected;
 
         public bool IsOpen => _root != null && _root.activeSelf;
 
@@ -54,7 +69,11 @@ namespace BunDauPeo.UI
 
         private bool HasAllReferences()
         {
-            var ok = _openButton != null && _closeButton != null && _root != null && _emptyText != null && _listRoot != null && _rowTemplate != null;
+            var ok = _openButton != null && _closeButton != null && _root != null && _emptyText != null && _listRoot != null && _rowTemplate != null
+                     && _detailRoot != null && _detailTitle != null && _levelChips != null && _levelChipTexts != null && _bar != null && _pointsText != null
+                     && _storyBacks != null && _storyTexts != null && _levelChips.Length == _levelChipTexts.Length && _storyBacks.Length == _storyTexts.Length
+                     && Array.TrueForAll(_levelChips, c => c != null) && Array.TrueForAll(_levelChipTexts, c => c != null)
+                     && Array.TrueForAll(_storyBacks, c => c != null) && Array.TrueForAll(_storyTexts, c => c != null);
             if (!ok) Debug.LogError($"{nameof(GuestProfilePage)}: a serialized reference is not assigned.", this);
             return ok;
         }
@@ -63,21 +82,25 @@ namespace BunDauPeo.UI
         {
             foreach (var row in _rows) Destroy(row.gameObject);
             _rows.Clear();
+            _shown.Clear();
             var customers = _service.Config.Iconic != null ? _service.Config.Iconic.Customers : null;
             _emptyText.text = UiText.Get("iconic.profile_empty");
-            _emptyText.gameObject.SetActive(customers == null || customers.Count == 0 || _service.Affinity == null);
-            if (!_emptyText.gameObject.activeSelf)
+            var empty = customers == null || customers.Count == 0 || _service.Affinity == null;
+            _emptyText.gameObject.SetActive(empty);
+            _detailRoot.SetActive(!empty);
+            if (!empty)
             {
-                for (var i = 0; i < customers.Count; i++)
+                foreach (var customer in customers) if (customer != null) _shown.Add(customer);
+                for (var i = 0; i < _shown.Count; i++)
                 {
-                    if (customers[i] == null) continue;
+                    var index = i;
                     var row = Instantiate(_rowTemplate, _listRoot, false);
-                    var rect = (RectTransform)row.transform;
-                    rect.anchoredPosition = new Vector2(0f, -i * _rowHeight);
+                    ((RectTransform)row.transform).anchoredPosition = new Vector2(0f, -i * _rowHeight);
                     row.gameObject.SetActive(true);
-                    Fill(row, customers[i]);
+                    row.Button.onClick.AddListener(() => Select(index));
                     _rows.Add(row);
                 }
+                Select(Mathf.Clamp(_selected, 0, _shown.Count - 1));
             }
             _root.SetActive(true);
         }
@@ -87,30 +110,52 @@ namespace BunDauPeo.UI
             if (_root != null) _root.SetActive(false);
         }
 
-        private void Fill(GuestProfileRow row, IconicCustomerDefinition customer)
+        // Khách đã gặp khi có điểm thân thiết; mức Lạ với 0 điểm là chưa gặp.
+        private bool Met(IconicCustomerDefinition customer) => _service.Affinity.Points(customer.Id) > 0;
+
+        private void Select(int index)
+        {
+            _selected = index;
+            for (var i = 0; i < _rows.Count; i++) FillRow(_rows[i], _shown[i], i == index);
+            FillDetail(_shown[index]);
+        }
+
+        private void FillRow(GuestProfileRow row, IconicCustomerDefinition customer, bool selected)
+        {
+            var met = Met(customer);
+            row.NameText.text = met ? customer.DisplayName : "?";
+            row.LevelText.text = met ? IconicText.LevelLine(_service.Affinity.Level(customer.Id)) : "";
+            if (customer.Sprite != null) row.Portrait.sprite = customer.Sprite;
+            row.Frame.color = selected ? FrameOn : FrameOff;
+        }
+
+        private void FillDetail(IconicCustomerDefinition customer)
         {
             var affinity = _service.Affinity;
+            var met = Met(customer);
             var level = affinity.Level(customer.Id);
-            row.NameText.text = customer.DisplayName;
-            row.LevelText.text = IconicText.LevelLine(level);
-            row.PointsText.text = IconicText.PointsLine(affinity, customer.Id);
-            row.Bar.fillAmount = IconicText.Progress(affinity, customer.Id);
-            _story.Clear();
-            var unlocked = affinity.StoryUnlocked(customer.Id);
-            for (var i = 0; i < IconicCustomerDefinition.StoryCount; i++)
+            _detailTitle.text = met ? UiText.Format("iconic.profile_detail", customer.DisplayName, UiText.Get("iconic.game_" + customer.MiniGameId)) : UiText.Get("iconic.profile_unknown");
+            for (var i = 0; i < _levelChips.Length; i++)
             {
-                if (i > 0) _story.Append('\n');
+                _levelChips[i].color = i <= level && met ? ChipOn : ChipOff;
+                _levelChipTexts[i].text = IconicText.LevelName(i);
+            }
+            _bar.fillAmount = met ? IconicText.Progress(affinity, customer.Id) : 0f;
+            _pointsText.text = met ? IconicText.PointsLine(affinity, customer.Id) + " · " + UiText.Format("iconic.reward_mult", affinity.RewardMultiplier(customer.Id)) : "";
+            var unlocked = met ? affinity.StoryUnlocked(customer.Id) : 0;
+            for (var i = 0; i < _storyTexts.Length; i++)
+            {
                 if (i < unlocked)
                 {
                     var text = customer.Story(i);
-                    _story.Append(i + 1).Append(". ").Append(string.IsNullOrEmpty(text) ? UiText.Get("iconic.story_empty") : text);
+                    _storyTexts[i].text = (i + 1) + ". " + (string.IsNullOrEmpty(text) ? UiText.Get("iconic.story_empty") : text);
                 }
                 else
                 {
-                    _story.Append(i + 1).Append(". ").Append(UiText.Format("iconic.story_locked", IconicText.LevelName(i + 1)));
+                    _storyTexts[i].text = (i + 1) + ". " + UiText.Format("iconic.story_locked", IconicText.LevelName(i + 1));
                 }
+                _storyBacks[i].color = i < unlocked ? StoryOpen : StoryLocked;
             }
-            row.StoryText.text = _story.ToString();
         }
     }
 }
