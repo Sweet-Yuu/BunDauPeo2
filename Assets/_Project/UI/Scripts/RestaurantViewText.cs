@@ -80,6 +80,12 @@ namespace BunDauPeo.UI
             Points(quality.Score(QualityCategory.Entertainment)));
 
         // Tác dụng của điểm chung lên chơi thật (spec 4.3).
+        public static string CategoryName(QualityCategory category) => UiText.Get($"quality.cat_{(int)category}");
+
+        public static string EffectBody(QualityEffect effect, double potionPercent) => UiText.Format("quality.effect_body",
+            UiText.Decimal(1.0 / effect.ArrivalInterval, "0.##"), UiText.Decimal(effect.Patience, "0.##"),
+            UiText.Decimal(effect.CoinBonus * 100.0, "0.#"), UiText.Decimal(potionPercent, "0.##"));
+
         public static string EffectLine(QualityEffect effect) => UiText.Format("restaurant.quality_effect",
             UiText.Decimal(1.0 / effect.ArrivalInterval, "0.00"), UiText.Decimal(effect.Patience, "0.00"), Points(effect.CoinBonus * 100.0));
 

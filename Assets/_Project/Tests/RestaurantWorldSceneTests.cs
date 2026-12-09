@@ -78,19 +78,21 @@ namespace BunDauPeo.Tests
             }
         }
 
-        // Lưới ô của chế độ Xây dựng: một ảnh phủ đúng hộp bao sàn (khung mảnh cho từng ô, vẽ sẵn trong ảnh), lưu sẵn trong scene và tắt lúc đầu; không còn Grid/Tilemap isometric.
+        // Lưới ô của chế độ Xây dựng: gốc chứa mọi ô lưới tới cỡ tối đa (16×16 + sân 6), lưu sẵn trong scene và tắt lúc đầu; không còn Grid/Tilemap isometric.
         [Test]
-        public void RestaurantScene_BuildGridLayer_CoversTheFloor_StartsOff() =>
+        public void RestaurantScene_BuildGridLayer_CoversTheLargestFloor_StartsOff() =>
             WithScene(scene =>
             {
                 var layer = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("BuildGrid_PH_"));
                 Assert.IsFalse(layer.gameObject.activeSelf);
-                var bounds = layer.GetComponent<SpriteRenderer>().bounds;
-                var floor = GridMath.RestaurantBounds;
-                Assert.AreEqual(floor.xMin, bounds.min.x, 0.02f);
-                Assert.AreEqual(floor.xMax, bounds.max.x, 0.02f);
-                Assert.AreEqual(floor.yMin, bounds.min.y, 0.02f);
-                Assert.AreEqual(floor.yMax, bounds.max.y, 0.02f);
+                var tiles = layer.GetComponentsInChildren<SpriteRenderer>(true);
+                var bounds = tiles[0].bounds;
+                foreach (var tile in tiles) bounds.Encapsulate(tile.bounds);
+                var floor = GridMath.RestaurantBoundsFor(16, 6);
+                Assert.AreEqual(floor.xMin, bounds.min.x, 0.05f);
+                Assert.AreEqual(floor.xMax, bounds.max.x, 0.05f);
+                Assert.AreEqual(floor.yMin, bounds.min.y, 0.05f);
+                Assert.AreEqual(floor.yMax, bounds.max.y, 0.05f);
             });
 
         // Đọc ảnh gốc của sprite (không bật isReadable cho game): alpha tại điểm thế giới `world` trong sprite đặt ở `center`.
@@ -110,40 +112,25 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void RestaurantScene_NoIsometricGridOrTilemap_OneSolidTiltedRectangleFloor() =>
+        public void RestaurantScene_NoIsometricGridOrTilemap_FloorIsTilesCoveringTheLargestFloor() =>
             WithScene(scene =>
             {
                 Assert.IsEmpty(RestaurantSceneTests.All<Grid>(scene), "the Isometric Grid is gone");
                 var names = RestaurantSceneTests.All<Transform>(scene).Select(t => t.name).ToArray();
                 CollectionAssert.DoesNotContain(names, "Floor");
                 Assert.IsFalse(names.Any(n => n.StartsWith("Tile_")));
-                var n = FurnitureLayout.Size;
                 var surface = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("FloorSurface_PH_"));
-                StringAssert.EndsWith($"_{Mathf.RoundToInt(n * (GridMath.CellWidth + GridMath.RowShearX) * RestaurantArtImporter.PixelsPerUnit)}x{Mathf.RoundToInt(n * (GridMath.TiltY + GridMath.RowDropY) * RestaurantArtImporter.PixelsPerUnit)}", surface.name);
-                var renderer = surface.GetComponentInChildren<SpriteRenderer>();
-                Assert.IsNotNull(renderer, "an Inspector-swappable SpriteRenderer");
-                Assert.AreEqual(-1000, renderer.sortingOrder);
-                // Hộp bao của mặt sàn trùng FloorBounds; bốn góc của hình là bốn góc ô của GridMath (hình chữ nhật nghiêng).
-                var bounds = renderer.bounds;
-                var floor = GridMath.FloorBounds;
-                Assert.AreEqual(floor.xMin, bounds.min.x, 0.02f, "left");
-                Assert.AreEqual(floor.xMax, bounds.max.x, 0.02f, "right");
-                Assert.AreEqual(floor.yMin, bounds.min.y, 0.02f, "bottom");
-                Assert.AreEqual(floor.yMax, bounds.max.y, 0.02f, "top");
-                // Ảnh vẽ đúng hình chữ nhật nghiêng: bốn góc ô của GridMath (lùi vào 3 px) có màu, hai góc thừa của hộp bao (trái-trên, phải-dưới) trong suốt.
-                var step = 3f / renderer.sprite.pixelsPerUnit;
-                var centre = (Vector2)bounds.center;
-                foreach (var (corner, inward) in new[]
-                {
-                    (GridMath.CellToWorld(0, 0), new Vector2(step, -step)), (GridMath.CellToWorld(n, 0), new Vector2(-step, -step)),
-                    (GridMath.CellToWorld(0, n), new Vector2(step, step)), (GridMath.CellToWorld(n, n), new Vector2(-step, step)),
-                })
-                    Assert.Greater(AlphaAt(renderer.sprite, centre, corner + inward), 0.9f, $"corner {corner} is floor");
-                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMin + step, floor.yMax - step)), 0.1f, "top-left of the box is outside the tilted rectangle");
-                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMax - step, floor.yMin + step)), 0.1f, "bottom-right of the box is outside the tilted rectangle");
-                foreach (var edge in new[] { "KitchenFloor_PH_", "YardBottom_PH_", "YardRight_PH_" })
+                var tiles = surface.GetComponentsInChildren<SpriteRenderer>(true);
+                Assert.IsTrue(tiles.All(t => t.sortingOrder <= -999), "an Inspector-swappable SpriteRenderer per cell, under everything");
+                // Cỡ tối đa 16×16 + sân sâu 6 = ô (c, r) ∈ [0, 22)²; mỗi ô một tile, bật theo cấp (RestaurantFloorView), lúc đầu tắt.
+                Assert.GreaterOrEqual(tiles.Count(t => t.GetComponent<FloorPart>().Kind == FloorPartKind.Floor), 22 * 22);
+                Assert.IsNotNull(RestaurantSceneTests.All<RestaurantFloorView>(scene).Single(), "one view toggles the tiles");
+                foreach (var edge in new[] { "KitchenFloor_PH_" })
                     Assert.IsNotNull(RestaurantSceneTests.All<Transform>(scene).SingleOrDefault(t => t.name.StartsWith(edge)), edge);
                 Assert.IsFalse(RestaurantSceneTests.All<Transform>(scene).Any(t => t.name.StartsWith("FloorEdge")), "the yard opens straight onto the floor: no slab edges");
+                // Vệt bẩn và robot là object _PH tắt sẵn, không bấm được.
+                Assert.AreEqual(3, RestaurantSceneTests.All<Transform>(scene).Count(t => t.name.StartsWith("Dirt") && t.name.Contains("_PH_64x32")));
+                Assert.IsNotNull(RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("VacuumRobot_PH_")));
             });
 
         // Tường sau hở cổng c ∈ [3, 5), tường trái cao; phòng bếp có hai tường ngăn thấp (hở cửa r ∈ [2, 4)) và khung cửa; cửa hông cảnh trên tường trái; không còn cửa/thảm cũ.
@@ -464,7 +451,7 @@ namespace BunDauPeo.Tests
         public void Scene_ActorsAndFurnitureSortByGroup_FloorUnderEverything() =>
             WithScene(scene =>
             {
-                var floor = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("FloorSurface_PH_")).GetComponentInChildren<SpriteRenderer>();
+                var floor = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("FloorSurface_PH_")).GetComponentInChildren<SpriteRenderer>(true);
                 var gridLayer = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("BuildGrid_PH_")).GetComponentInChildren<SpriteRenderer>(true);
                 Assert.Greater(gridLayer.sortingOrder, floor.sortingOrder, "the build grid draws over the floor");
                 Assert.Less(gridLayer.sortingOrder, -500, "and still under every piece");

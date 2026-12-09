@@ -354,8 +354,8 @@ namespace BunDauPeo.Tests
                 foreach (var (aspectName, aspect) in Aspects)
                 {
                     var width = 1080f * aspect;
-                    var left = new[] { "WeatherBadge_PH_380x68", "InfoBar", "AfkMessage" }.Select(n => (n, RectAtWidth(Named(scene, n), width))).ToArray();
-                    foreach (var button in new[] { "MenuButton", "AfkButton" })
+                    var left = new[] { "WeatherBadge_PH_380x68", "InfoBar" }.Select(n => (n, RectAtWidth(Named(scene, n), width))).ToArray();
+                    foreach (var button in new[] { "MenuButton" })
                     {
                         var rect = RectAtWidth(Named(scene, button), width);
                         foreach (var (name, other) in left)
@@ -378,7 +378,7 @@ namespace BunDauPeo.Tests
         public void RightColumn_SixButtons_NeverOverlap_InsideScreen_AboveBar_At4Aspects() =>
             WithLobby(scene =>
             {
-                var names = new[] { NotifyButton, "MenuButton", "AfkButton", "HubRoundBtnMissions_PH_110x110", "HubRoundBtnMail_PH_110x110", "HubRoundBtnShop_PH_110x110" };
+                var names = new[] { NotifyButton, "MenuButton", "HubRoundBtnMissions_PH_110x110", "HubRoundBtnMail_PH_110x110", "HubRoundBtnShop_PH_110x110" };
                 foreach (var (aspectName, aspect) in FourAspects)
                 {
                     var height = HudScale.ReferenceHeight(aspect);
@@ -404,7 +404,7 @@ namespace BunDauPeo.Tests
         public void Hud_Groups_NeverOverlap_EyeTopRightBesideAlerts_At6Aspects() =>
             WithLobby(scene =>
             {
-                var names = new[] { "Avatar_PH_140x140", "PlayerLevelBar_PH_260x76", ResourceBar, "InfoBar", "HudToggleButton_PH_90x90", NotifyButton, "MenuButton", "AfkButton" };
+                var names = new[] { "Avatar_PH_140x140", "PlayerLevelBar_PH_260x76", ResourceBar, "InfoBar", "HudToggleButton_PH_90x90", NotifyButton, "MenuButton" };
                 foreach (var (aspectName, aspect) in HudAspects)
                 {
                     var height = HudScale.ReferenceHeight(aspect);
@@ -508,12 +508,6 @@ namespace BunDauPeo.Tests
                     Assert.IsNotNull(Named(scene, name).GetComponent<Button>(), name + " is a Button");
                 }
 
-                var message = FromTop(scene, "AfkMessage");
-                Assert.IsTrue(Named(scene, "AfkMessage").IsChildOf(hud));
-                Assert.AreEqual(180f, message.x, 0.01f);
-                Assert.AreEqual(186f, message.y, 0.01f);
-                Assert.AreEqual(460f, message.width, 0.01f);
-
                 // Hình mới có tên theo luật _PH_ (review cuối đợt B): mặt avatar 100×100.
                 Assert.IsNotNull(Named(scene, "Avatar_PH_140x140").Find("AvatarFace_PH_100x100"), "avatar face is named AvatarFace_PH_100x100");
 
@@ -527,7 +521,7 @@ namespace BunDauPeo.Tests
 
                 // Cột phải: Menu, Thu AFK (110×110, sát mép phải, từ trên xuống, không đè nhau).
                 var previous = default(Rect);
-                foreach (var name in new[] { "MenuButton", "AfkButton" })
+                foreach (var name in new[] { "MenuButton" })
                 {
                     Assert.IsTrue(Named(scene, name).IsChildOf(hud), name + " belongs to LobbyHud");
                     var rect = RestaurantSceneTests.InReferenceCanvas(Named(scene, name));
@@ -965,7 +959,7 @@ namespace BunDauPeo.Tests
         public void MenuList_ClearOfHud_InsideScreen_At6Aspects() =>
             WithLobby(scene =>
             {
-                var names = new[] { "HudToggleButton_PH_90x90", NotifyButton, "AfkButton", "WeatherBadge_PH_380x68", "InfoBar", "AfkMessage", ResourceBar, "PlayerLevelBar_PH_260x76", "Avatar_PH_140x140" };
+                var names = new[] { "HudToggleButton_PH_90x90", NotifyButton, "WeatherBadge_PH_380x68", "InfoBar", ResourceBar, "PlayerLevelBar_PH_260x76", "Avatar_PH_140x140" };
                 foreach (var (aspectName, aspect) in HudAspects)
                 {
                     var height = HudScale.ReferenceHeight(aspect);

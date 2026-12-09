@@ -51,11 +51,21 @@ namespace BunDauPeo.UI
             return text;
         }
 
-        public static string ShopCard(FurnitureDefinition def, int owned) =>
-            UiText.Format("furniture.shop_card", def.DecorPoints, owned, def.MaxOwned);
+        // Món Trang trí vẫn "+N điểm"; món của mục chất lượng khác ghi tên mục ("+40 Vệ sinh").
+        public static string ShopCard(FurnitureDefinition def, int owned) => def.Category == QualityCategory.Decor
+            ? UiText.Format("furniture.shop_card", def.DecorPoints, owned, def.MaxOwned)
+            : UiText.Format("furniture.shop_card_cat", def.QualityPoints, owned, def.MaxOwned, RestaurantViewText.CategoryName(def.Category));
 
-        public static string StorageCard(FurnitureDefinition def, int inStorage) =>
-            UiText.Format("furniture.storage_card", def.DecorPoints, inStorage);
+        public static string StorageCard(FurnitureDefinition def, int inStorage) => def.Category == QualityCategory.Decor
+            ? UiText.Format("furniture.storage_card", def.DecorPoints, inStorage)
+            : UiText.Format("furniture.storage_card_cat", def.QualityPoints, inStorage, RestaurantViewText.CategoryName(def.Category));
+
+        // Món bán/kho lọc theo mục chất lượng; null = tất cả.
+        public static System.Collections.Generic.List<FurnitureDefinition> Filter(System.Collections.Generic.List<FurnitureDefinition> items, QualityCategory? category)
+        {
+            if (category != null) items.RemoveAll(item => item.Category != category.Value);
+            return items;
+        }
 
         public static string Footer(int placed, float points, int max) =>
             UiText.Format("furniture.footer", placed, UiText.Decimal(points, "0.#"), max);

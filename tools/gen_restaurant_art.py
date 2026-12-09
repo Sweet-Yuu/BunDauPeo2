@@ -181,6 +181,55 @@ def floor_surface(n=FLOOR_N):
     return a.save("FloorSurface")
 
 
+# ---------- ô lát (sàn lớn dần theo cấp người chơi, user chốt 2026-12-09): mỗi ô một ảnh, builder đặt đủ ô tới cỡ tối đa, RestaurantFloorView bật phần đã mở ----------
+def _cell_poly(inflate):
+    return [P(-inflate, -inflate), P(1 + inflate, -inflate), P(1 + inflate, 1 + inflate), P(-inflate, 1 + inflate)]
+
+
+def floor_tile(name, base, line, shadow_back=False, shadow_left=False, k=0):
+    """Một ô sàn (hộp bao = ô phình 0,03 mỗi phía để các ô liền nhau không hở đường nối); viền lưới ở cạnh ô, bóng tường ở hàng 0 / cột 0."""
+    a = Art(bounds(_cell_poly(0.03)))
+    tone = tuple(max(0, min(255, v + k)) for v in base)
+    a.poly(_cell_poly(0.03), rgba(tone))
+    a.line([P(0, 0), P(1, 0)], rgba(line), 1.5)
+    a.line([P(0, 0), P(0, 1)], rgba(line), 1.5)
+    if shadow_back:
+        _shadow_band(a, P(0, 0), P(1, 0), (SHEAR_X * -1, -DROP), 0.9, 80)
+    if shadow_left:
+        _shadow_band(a, P(0, 0), P(0, 1), (CELL_W, -TILT), 0.6, 70)
+    return a.save(name)
+
+
+def grid_tile(name, color):
+    a = Art(bounds(_cell_poly(0)))
+    inset = 0.03
+    q = [P(inset, inset), P(1 - inset, inset), P(1 - inset, 1 - inset), P(inset, 1 - inset)]
+    a.poly(q, color, (96, 64, 28, 150), 1.6)
+    return a.save(name)
+
+
+def dirt():
+    img = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([4, 4, 60, 28], fill=(110, 84, 54, 120))
+    d.ellipse([16, 9, 46, 22], fill=(90, 66, 40, 150))
+    os.makedirs(OUT, exist_ok=True)
+    fname = "Dirt_PH_64x32.png"
+    img.save(os.path.join(OUT, fname), optimize=True)
+    return fname
+
+
+def vacuum_robot():
+    img = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([3, 3, 45, 45], fill=(205, 210, 220, 255), outline=(90, 96, 110, 255), width=3)
+    d.ellipse([15, 15, 33, 33], fill=(120, 190, 150, 255), outline=(90, 96, 110, 255), width=2)
+    os.makedirs(OUT, exist_ok=True)
+    fname = "VacuumRobot_PH_48x48.png"
+    img.save(os.path.join(OUT, fname), optimize=True)
+    return fname
+
+
 def zone_of(c, r, n=FLOOR_N, d=YARD_D):
     """Khớp FurnitureLayout.ZoneOf."""
     if (c, r) in LOBBY:
@@ -612,7 +661,7 @@ def fence(name, a_cell, b_cell, posts):
     white = (186, 140, 98)
     ol = rgba((112, 80, 58))
     for i in range(posts):
-        f = i / (posts - 1)
+        f = i / (posts - 1) if posts > 1 else 0
         x, y = p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f
         a.poly([(x - 0.05, y), (x + 0.05, y), (x + 0.05, y + 0.5), (x, y + h), (x - 0.05, y + 0.5)], rgba(white), ol, 2.0)
     return a.save(name)
@@ -633,7 +682,12 @@ def main():
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
         if f.endswith('.png') and '_PH_' in f and not f.startswith('Cat_'):   # Cat_* do tools/gen_cats.py sinh
             os.remove(os.path.join(OUT, f))
-    made = [floor_surface(), kitchen_floor(), build_grid(), gate(), kitchen_door(), side_door()] + yard() + [yard_left(), side_path()]
+    made = [kitchen_floor(), gate(), kitchen_door(), side_door(), side_path()]
+    made += [floor_tile("FloorTile", FLOOR_CREAM, FLOOR_TILE_LINE), floor_tile("FloorTileBack", FLOOR_CREAM, FLOOR_TILE_LINE, shadow_back=True),
+             floor_tile("FloorTileLeft", FLOOR_CREAM, FLOOR_TILE_LINE, shadow_left=True), floor_tile("FloorTileCorner", FLOOR_CREAM, FLOOR_TILE_LINE, True, True),
+             floor_tile("GrassTile", GRASS, GRASS_LINE),
+             grid_tile("GridMain", (255, 255, 255, 70)), grid_tile("GridKitchen", (255, 190, 110, 120)), grid_tile("GridYard", (150, 230, 130, 90)),
+             grid_tile("GridEntrance", (255, 110, 110, 120)), dirt(), vacuum_robot()]
     made += wall_left() + wall_back_pieces() + kitchen_wall_pieces()
     for rot in (0, 1):
         made += [furniture_table(rot), furniture_kitchen(rot), furniture_cashier(rot), furniture_plant(rot), furniture_shelf(rot)]
@@ -642,9 +696,7 @@ def main():
     for nm, col in (("Pink", PINK), ("Violet", VIOLET), ("Blue", BLUE)):
         made += [blossom_bush("Flower" + nm, col, 0.62, False), blossom_bush("Bush" + nm, col, 0.95, True)]
     made += [garden_bed(), sand_path("DoorPath", 1.6, 0.7),
-             fence("FenceFront", (-3.4, FLOOR_N + YARD_D + 0.5), (FLOOR_N + YARD_D + 0.5, FLOOR_N + YARD_D + 0.5), 18),
-             fence("FenceLeft", (-3.4, KITCHEN[1]), (-3.4, FLOOR_N + YARD_D + 0.5), 8),
-             fence("FenceRight", (FLOOR_N + YARD_D + 0.5, -0.4), (FLOOR_N + YARD_D + 0.5, FLOOR_N + YARD_D + 0.5), 10)]
+             fence("FencePost", (0, 0), (0, 0), 1)]
     total = 0
     for f in made:
         s = os.path.getsize(os.path.join(OUT, f))

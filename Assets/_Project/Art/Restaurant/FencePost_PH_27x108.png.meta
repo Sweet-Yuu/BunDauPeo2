@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 190b9888536ce0f4e844dce08e0a77ff
+guid: e20b4091c611b6346b670da721e58c06
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1967939363636644054
-    second: YardLeft_PH_876x762_0
+      213: -7645864915477595605
+    second: FencePost_PH_27x108_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: YardLeft_PH_876x762_0
+      name: FencePost_PH_27x108_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 876
-        height: 762
+        width: 27
+        height: 108
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6d80215bc668f4b10800000000000000
-      internalID: 1967939363636644054
+      spriteID: b2af5507e5e64e590800000000000000
+      internalID: -7645864915477595605
       vertices: []
       indices: 
       edges: []

@@ -76,13 +76,52 @@ namespace BunDauPeo.UI
                 _config = config;
                 _panLimit = config.PanLimit;
                 ApplyDefaultSize();
+                SubscribeFloor();
             }
             catch (System.InvalidOperationException)
             {
                 // Không có dịch vụ (test dựng tay): giữ giá trị trong scene.
             }
 
-            MoveTo(Home);
+            MoveTo(_home);
+        }
+
+        // Tâm mặc định của sàn theo cấp hiện tại (Home là của sàn mặc định 10×10, dùng khi chưa có dịch vụ).
+        public Vector2 HomePoint => _home;
+
+        private Vector2 _home = Home;
+        private FurnitureService _floorSource;
+        private int _floorN = -1;
+        private int _floorD = -1;
+
+        private void SubscribeFloor()
+        {
+            UnsubscribeFloor();
+            try
+            {
+                _floorSource = ServiceLocator.Get<RestaurantService>().Furniture;
+            }
+            catch (System.InvalidOperationException)
+            {
+                _floorSource = null;
+            }
+
+            if (_floorSource != null) _floorSource.Changed += OnFloorChanged;
+        }
+
+        private void UnsubscribeFloor()
+        {
+            if (_floorSource != null) _floorSource.Changed -= OnFloorChanged;
+            _floorSource = null;
+        }
+
+        // Lên cấp làm sàn/sân lớn thêm: đặt lại cỡ và tâm mặc định cho vừa sàn mới.
+        private void OnFloorChanged()
+        {
+            if (_floorSource == null || (_floorSource.MainSize == _floorN && _floorSource.YardDepth == _floorD)) return;
+
+            ApplyDefaultSize();
+            MoveTo(_home);
         }
 
         private RestaurantConfig _config;
@@ -92,8 +131,27 @@ namespace BunDauPeo.UI
         private void ApplyDefaultSize()
         {
             _appliedAspect = _camera.aspect;
-            _baseSize = DefaultSize(_appliedAspect, _config);
+            var floor = ServiceFloor();
+            _floorN = floor.x;
+            _floorD = floor.y;
+            _home = HomeFor(_floorN, _floorD);
+            _baseSize = DefaultSize(_appliedAspect, _config, _floorN, _floorD);
             _camera.orthographicSize = _baseSize;
+        }
+
+        // (N, D) của sàn theo cấp người chơi; không có dịch vụ thì sàn mặc định.
+        private static Vector2Int ServiceFloor()
+        {
+            try
+            {
+                var furniture = ServiceLocator.Get<RestaurantService>().Furniture;
+                if (furniture != null) return new Vector2Int(furniture.MainSize, furniture.YardDepth);
+            }
+            catch (System.InvalidOperationException)
+            {
+            }
+
+            return new Vector2Int(FurnitureLayout.Size, FurnitureLayout.YardDepth);
         }
 
         private IWorldPointer _pointer;
@@ -130,7 +188,11 @@ namespace BunDauPeo.UI
             if (IsTouch(eventData) && WorldTouches > 0) WorldTouches--;
         }
 
-        private void OnDisable() => WorldTouches = 0;
+        private void OnDisable()
+        {
+            WorldTouches = 0;
+            UnsubscribeFloor();
+        }
 
         // Lăn chuột: uGUI chỉ chuyển cú lăn tới đây khi lớp này là thứ trên cùng dưới con trỏ (không có trang/popup/HUD che).
         public void OnScroll(PointerEventData eventData)
@@ -223,7 +285,7 @@ namespace BunDauPeo.UI
 
         private void MoveTo(Vector2 center)
         {
-            var clamped = Clamp(center, _panLimit);
+            var clamped = new Vector2(Mathf.Clamp(center.x, _home.x - _panLimit, _home.x + _panLimit), Mathf.Clamp(center.y, _home.y - _panLimit, _home.y + _panLimit));
             _camera.transform.position = new Vector3(clamped.x, clamped.y, CameraZ);
         }
     }

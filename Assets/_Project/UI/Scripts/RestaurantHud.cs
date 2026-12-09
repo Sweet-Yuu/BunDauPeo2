@@ -16,9 +16,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _incomeText;
         [SerializeField] private Image _warningIcon;
         [SerializeField] private Image[] _stars;
-        // Nút Thu AFK và thanh báo cũ: AFK nay tự cộng ví (spec redesign 7); chỉ còn trong scene dựng trước đó, HUD tắt đi. Phiên 3 gỡ khỏi scene.
-        [SerializeField] private Button _afkButton;
-        [SerializeField] private GameObject _afkMessageRoot;
         [SerializeField] private RectTransform _floatOrigin;
         // Bể 8 đối tượng, dùng vòng tròn: chữ cũ nhất bị ghi đè khi có quá nhiều khoản thu cùng lúc.
         [SerializeField] private Text[] _floatTexts;
@@ -55,8 +52,6 @@ namespace BunDauPeo.UI
             _service.ProfileChanged += RedrawIncome;
             _service.Simulation.CustomerPaid += OnCustomerPaid;
             _shownTotal = -1;
-            if (_afkButton != null) _afkButton.gameObject.SetActive(false);
-            if (_afkMessageRoot != null) _afkMessageRoot.SetActive(false);
             RedrawIncome();
             RedrawStars();
         }

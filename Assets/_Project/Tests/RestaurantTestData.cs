@@ -148,13 +148,13 @@ namespace BunDauPeo.Tests
         }
 
         // Một món 20 Coin nấu 5 giây, một khách ×1, catalog nâng cấp rỗng nếu không truyền, bảng chất lượng trung tính; còn lại là số của spec.
-        public static RestaurantConfig Config(UpgradeCatalog upgrades = null)
+        public static RestaurantConfig Config(UpgradeCatalog upgrades = null, params FurnitureDefinition[] extraFurniture)
         {
             var config = ScriptableObject.CreateInstance<RestaurantConfig>();
             SetList(config, "_dishes", Dish());
             SetList(config, "_customers", Customer());
             TestData.SetRef(config, "_upgrades", upgrades != null ? upgrades : UpgradeCatalog());
-            TestData.SetRef(config, "_furniture", FurnitureCatalog());
+            TestData.SetRef(config, "_furniture", FurnitureCatalog(extraFurniture));
             SetTiers(config, NeutralTiers());
             return config;
         }

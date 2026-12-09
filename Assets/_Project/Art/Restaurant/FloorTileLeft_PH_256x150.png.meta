@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8613786188b2fc34fbe2ef7f4912d486
+guid: 166cdfd4a83f5a542a880f5a200f876f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 9219559250429600897
-    second: FloorSurface_PH_2419x1417_0
+      213: -5884879285523859440
+    second: FloorTileLeft_PH_256x150_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: FloorSurface_PH_2419x1417_0
+      name: FloorTileLeft_PH_256x150_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 2419
-        height: 1417
+        width: 256
+        height: 150
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 184e58b7a4472ff70800000000000000
-      internalID: 9219559250429600897
+      spriteID: 018bb402875b45ea0800000000000000
+      internalID: -5884879285523859440
       vertices: []
       indices: 
       edges: []

@@ -30,12 +30,12 @@ namespace BunDauPeo.Tests
         public PlaceController Place;
         public Button BuildButton;
 
-        public FurnitureUiRig(long coin = 10000)
+        public FurnitureUiRig(long coin = 10000, params FurnitureDefinition[] extraFurniture)
         {
             Wallet = new Wallet(Save);
             Wallet.Add(CurrencyType.Coin, coin);
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
-            Service = new RestaurantService(RestaurantTestData.Config(), Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
+            Service = new RestaurantService(RestaurantTestData.Config(null, extraFurniture), Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
                 ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return PersistOk; });
             ServiceLocator.Register(Service);
             ServiceLocator.Register(Wallet);

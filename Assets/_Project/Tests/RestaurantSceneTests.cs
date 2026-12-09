@@ -152,7 +152,8 @@ namespace BunDauPeo.Tests
                 var afk = All<AfkPopup>(scene).Single();
                 var quality = All<QualityPopup>(scene).Single();
                 AssertAllReferencesAssigned(afk);
-                AssertAllReferencesAssigned(quality);
+                AssertAllReferencesAssigned(quality, "_rows");
+                Assert.AreEqual(BunDauPeo.Restaurant.QualityScore.CategoryCount, new SerializedObject(quality).FindProperty("_rows").arraySize, "nine rows");
 
                 // Mở scene là đóng: popup chỉ hiện khi view gọi Show hoặc người chơi bấm thẻ sao.
                 foreach (var popup in new Component[] { afk, quality })
@@ -204,14 +205,14 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var canvas = new Rect(0, 0, 1920, 1080);
-                foreach (var name in new[] { "LobbyHud", "MenuButton", "MenuList_PH_300x312", "AfkButton", "BuildRow_PH_660x110" })
+                foreach (var name in new[] { "LobbyHud", "MenuButton", "MenuList_PH_300x312", "BuildRow_PH_660x110" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.IsTrue(canvas.Contains(rect.min) && canvas.Contains(rect.max - Vector2.one), $"{name} {rect} leaves the 1920x1080 canvas");
                 }
 
                 // Cột phải: Menu, Thu AFK (cỡ chạm ≥ 110); danh sách Menu: Xây dựng, Xếp nhân vật, Nâng cấp (cao ≥ 90); hàng dưới màn lúc xây dựng: Cửa hàng, Kho, Xong.
-                foreach (var name in new[] { "MenuButton", "AfkButton", "BuildButton", "CastButton", "UpgradeButton", "FurnitureShopButton", "FurnitureStorageButton", "PlaceDoneButton" })
+                foreach (var name in new[] { "MenuButton", "BuildButton", "CastButton", "UpgradeButton", "FurnitureShopButton", "FurnitureStorageButton", "PlaceDoneButton" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.GreaterOrEqual(Mathf.Min(rect.width, rect.height), 90f, name + " touch size");
@@ -233,7 +234,6 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var bar = InReferenceCanvas(Named(scene, "InfoBar"));
-                var message = InReferenceCanvas(Named(scene, "AfkMessage"));
                 var avatar = InReferenceCanvas(Named(scene, "Avatar_PH_140x140"));
                 var resources = InReferenceCanvas(Named(scene, "PlayerLevelBar_PH_260x76"));
                 var column = InReferenceCanvas(Named(scene, "MenuButton"));
@@ -241,14 +241,9 @@ namespace BunDauPeo.Tests
                 Assert.GreaterOrEqual(bar.xMin, avatar.xMax, "InfoBar is right of the avatar");
                 Assert.LessOrEqual(bar.yMax, resources.yMin, "InfoBar sits under the level bar");
                 Assert.Less(bar.xMax, column.xMin, "InfoBar stops before the right button column");
-                Assert.AreEqual(bar.xMin, message.xMin, 1f);
-                Assert.AreEqual(bar.width, message.width, 1f);
-                Assert.GreaterOrEqual(bar.yMin, message.yMax, "AfkMessage sits right under InfoBar");
-                Assert.Less(bar.yMin - message.yMax, 20f);
 
                 // Sàn nằm trong thế giới (camera), không còn trong hệ Canvas: sàn không bị thanh phủ được kiểm bằng ảnh chụp và test camera.
                 Assert.IsFalse(bar.Overlaps(column));
-                Assert.IsFalse(message.Overlaps(column));
             });
 
         // Spec 5.6: người = bóng + hình mèo (Figure/Body), chân là gốc; chỉ khách có bóng trạng thái với hai biểu tượng.

@@ -106,9 +106,9 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 ## Phiên 3. Giao diện chất lượng
 > Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 (bản 2) và Phiên 2c đã xong.
 ### Task 5. Màn Chất lượng, Cửa hàng lọc, popup AFK
-- [ ] Test đỏ: bấm thẻ sao mở màn 9 hàng (đúng tên, điểm, thanh); hàng Thời tiết xấu mờ khi nắng; nút Mua mở Build + Cửa hàng đã lọc theo mục (chip "Mục: …", bỏ chip thì thấy hết); món chưa đủ cấp mờ + "Cần Lv X"; hàng Phục vụ nhanh có nút → Nâng cấp; hàng Chuyên cần không có nút.
-- [ ] Test đỏ: mở game sau vắng ≥5 phút hiện popup báo cáo đúng số, đã cộng ví, bấm OK đóng; nút "Thu AFK" không còn; vắng <5 phút không hiện.
-- [ ] `RestaurantSceneBuilder`/`RestaurantHud`/`UiText.Restaurant`: dựng màn Chất lượng (hình tạm không bo góc, `_PH`), chip lọc ở `ShopPanel`, popup báo cáo AFK, bỏ `AfkCollect`; khoá chữ mới vi/en.
+- [x] Test đỏ: bấm thẻ sao mở màn 9 hàng (đúng tên, điểm, thanh); hàng Thời tiết xấu mờ khi nắng; nút Mua mở Build + Cửa hàng đã lọc theo mục (chip "Mục: …", bỏ chip thì thấy hết); món chưa đủ cấp mờ + "Cần Lv X"; hàng Phục vụ nhanh có nút → Nâng cấp; hàng Chuyên cần không có nút.
+- [x] Test đỏ: mở game sau vắng ≥5 phút hiện popup báo cáo đúng số, đã cộng ví, bấm OK đóng; nút "Thu AFK" không còn; vắng <5 phút không hiện.
+- [x] `RestaurantSceneBuilder`/`RestaurantHud`/`UiText.Restaurant`: dựng màn Chất lượng (hình tạm không bo góc, `_PH`), chip lọc ở `ShopPanel`, popup báo cáo AFK, bỏ `AfkCollect`; khoá chữ mới vi/en.
 - [ ] Dựng lại scene; chụp 4 tỉ lệ so mockup 1, 2, 8.
 ### Task 6. Sàn mở rộng (view) + vệt bẩn + robot cảnh (dựng trên sàn chữ nhật nghiêng của Phiên 2c)
 - [ ] Test `RestaurantWorldSceneTests`: sàn chữ nhật nghiêng dựng theo kích thước cấp (thêm hàng phía dưới, cột bên phải = sân sau mở rộng); ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.

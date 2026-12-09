@@ -1176,7 +1176,6 @@ namespace BunDauPeo.PlayModeTests
                 Assert.IsNull(GameObject.Find(gone), Where(gone + " phải không còn"));
             foreach (var name in new[] { "MenuButton", "HudToggleButton_PH_90x90" })
                 Assert.IsTrue(FindAny(name).activeInHierarchy, Where(name + " phải hiện ở Lobby"));
-            Assert.IsNotNull(FindAny("AfkButton"), Where("nút Thu AFK (hiện khi có Coin chờ) phải còn trong Lobby"));
             Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("hàng nút Xây dựng ẩn ở Lobby"));
             Assert.IsFalse(FindAny("BuildGrid_PH_*").activeSelf, Where("lưới ẩn ở Lobby"));
 
@@ -1362,21 +1361,21 @@ namespace BunDauPeo.PlayModeTests
             var drag = FindAny("WorldDrag");
             var worldCamera = drag.GetComponent<RestaurantCamera>();
             var limit = restaurant.Config.PanLimit;
-            Assert.AreEqual(RestaurantCamera.Home.x, worldCamera.Center.x, 0.01f, Where("mở Lobby camera phải ở giữa"));
+            Assert.AreEqual(worldCamera.HomePoint.x, worldCamera.Center.x, 0.01f, Where("mở Lobby camera phải ở giữa"));
             var centre = new Vector2(Screen.width / 2f, Screen.height / 2f);
             yield return Swipe(centre, new Vector2(-300f, 0f), drag.transform);
             yield return null;
-            Assert.Greater(worldCamera.Center.x, RestaurantCamera.Home.x + 0.01f, Where("vuốt sang trái mà camera không dời sang phải"));
+            Assert.Greater(worldCamera.Center.x, worldCamera.HomePoint.x + 0.01f, Where("vuốt sang trái mà camera không dời sang phải"));
 
             _step = "D2 kéo 5000 px: dừng ở mép";
             yield return Swipe(centre, new Vector2(-5000f, 0f), drag.transform);
             yield return null;
-            Assert.AreEqual(RestaurantCamera.Home.x + limit, worldCamera.Center.x, 0.01f, Where("kéo quá mép phải dừng ở mép"));
+            Assert.AreEqual(worldCamera.HomePoint.x + limit, worldCamera.Center.x, 0.01f, Where("kéo quá mép phải dừng ở mép"));
             yield return Swipe(centre, new Vector2(5000f, 5000f), drag.transform);
             yield return null;
-            Assert.AreEqual(RestaurantCamera.Home.x - limit, worldCamera.Center.x, 0.01f, Where("kéo quá mép trái"));
-            Assert.AreEqual(RestaurantCamera.Home.y - limit, worldCamera.Center.y, 0.01f, Where("vuốt lên quá mép thì dừng ở mép dưới"));
-            worldCamera.FocusOn(RestaurantCamera.Home);
+            Assert.AreEqual(worldCamera.HomePoint.x - limit, worldCamera.Center.x, 0.01f, Where("kéo quá mép trái"));
+            Assert.AreEqual(worldCamera.HomePoint.y - limit, worldCamera.Center.y, 0.01f, Where("vuốt lên quá mép thì dừng ở mép dưới"));
+            worldCamera.FocusOn(worldCamera.HomePoint);
             yield return null;
 
         }
@@ -1501,7 +1500,7 @@ namespace BunDauPeo.PlayModeTests
             var centre = new Vector2(Screen.width / 2f, Screen.height / 2f);
             yield return Swipe(centre, new Vector2(-Screen.width * 0.3f, -Screen.height * 0.2f), drag.transform);
             yield return Shot("lobby-dragged", suffix);
-            worldCamera.FocusOn(RestaurantCamera.Home);
+            worldCamera.FocusOn(worldCamera.HomePoint);
 
             yield return OpenMenuItem("BuildButton");
             yield return Shot("build-mode", suffix);
@@ -2878,7 +2877,7 @@ namespace BunDauPeo.PlayModeTests
             yield return new WaitForSecondsRealtime(4f);
             foreach (var (tag, offset) in new[] { ("home", Vector2.zero), ("left", new Vector2(-3f, 0f)), ("right", new Vector2(3f, 0f)) })
             {
-                worldCamera.FocusOn(RestaurantCamera.Home + offset);
+                worldCamera.FocusOn(worldCamera.HomePoint + offset);
                 yield return null;
                 yield return null;
                 foreach (var (name, w, h) in sizes)
@@ -2888,7 +2887,7 @@ namespace BunDauPeo.PlayModeTests
                 }
             }
 
-            worldCamera.FocusOn(RestaurantCamera.Home);
+            worldCamera.FocusOn(worldCamera.HomePoint);
             var restaurantView = Object.FindFirstObjectByType<RestaurantView>();
             foreach (var enabled in new[] { true, false })
             {

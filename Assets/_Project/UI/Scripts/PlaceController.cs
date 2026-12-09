@@ -154,6 +154,12 @@ namespace BunDauPeo.UI
 
         private void OnBuild() => _mode.Enter();
 
+        // Nút Mua ở màn Chất lượng: vào chế độ Xây dựng (nếu chưa) để mua rồi đặt ngay.
+        public void EnterBuild()
+        {
+            if (_mode != null && !_mode.Active) _mode.Enter();
+        }
+
         private void OnDone() => _mode.Exit();
 
         private void OnCancel() => _mode.Cancel();

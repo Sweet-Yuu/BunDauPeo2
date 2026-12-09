@@ -183,12 +183,12 @@ namespace BunDauPeo.EditorTools
             var (missionsButton, mailButton) = MissionsPageBuilder.BuildLobbyButtons(lobbyHud, font, knob);
             var missionsPage = MissionsPageBuilder.BuildPage(canvas, missionsButton, font, sprite, knob);
             var mailPage = MailPageBuilder.BuildPage(canvas, mailButton, mailButton.transform.Find("MailDot_PH_28x28").gameObject, font, sprite, knob);
-            BuildAfkButton(lobbyHud, font, knob, hud);
             var qualityPopup = BuildQualityPopup(canvas, font, sprite, statsButton);
             var placeController = BuildPlaceController(canvas, lobbyHud, buildRow, menu.Build, world, worldCamera, view, sprite, font, knob);
             BuildHudToggle(canvas, placeController, knob);
             var shopPanel = BuildFurnitureShop(canvas, buildRow, placeController, font, sprite, knob);
             var storagePanel = BuildFurnitureStorage(canvas, buildRow, placeController, font, sprite, knob);
+            WireQualityPopup(qualityPopup, placeController, shopPanel, menu.Upgrade);
 
             // Lớp vẽ của Lobby (spec UI hub 5.1), từ dưới lên: quán, HUD Lobby, trang của quán (ở trên), ba panel của thanh, thanh tài nguyên, Menu, thanh dưới, rồi hộp phần thưởng.
             var charactersPanel = CharactersSceneBuilder.BuildPanel(canvas, sprite, font);
@@ -275,28 +275,77 @@ namespace BunDauPeo.EditorTools
         private static SpriteRenderer PlaceFromBottomLeft(Transform parent, string name, Sprite sprite, Vector2 bottomLeft, int order) =>
             PlaceArt(parent, name, sprite, bottomLeft + (Vector2)sprite.bounds.extents, order);
 
-        // Quán (spec Thiết kế lại quán 5.6.1): sàn chính Size×Size (`FloorSurface_PH`), phòng bếp ngoài sàn ở cột âm (`KitchenFloor_PH`), sân chữ L sâu YardDepth ngoài sàn (`YardBottom_PH`, `YardRight_PH`); không mép dày.
+        // Cỡ tối đa của sàn (cấp 40: 16×16) và sân (cấp 40: sâu 6); scene có sẵn mọi ô, RestaurantFloorView bật phần đã mở theo cấp người chơi (user chốt 2026-12-09: không che mờ).
+        private const int MaxFloor = 16;
+        private const int MaxYard = 6;
+
+        // Quán (spec Thiết kế lại quán 5.6.1): ô sàn/cỏ `FloorTile_PH` từng ô tới cỡ tối đa, phòng bếp ngoài sàn ở cột âm (`KitchenFloor_PH`), mảng vườn trái bằng ô cỏ, lưới Build bằng ô; không mép dày.
         private static void BuildFloor(Transform world)
         {
-            var size = FurnitureLayout.Size;
-            var depth = FurnitureLayout.YardDepth;
-            var surface = Art("FloorSurface");
-            PlaceArt(world, SizedName("FloorSurface", surface), surface, GridMath.FloorBounds.center, -1000);
+            var edge = MaxFloor + MaxYard;
+            var floorRoot = new GameObject("FloorSurface_PH_tiles").transform;
+            floorRoot.SetParent(world, false);
+            var floorSprite = Art("FloorTile");
+            var grassSprite = Art("GrassTile");
+            var gridSprite = Art("GridMain");
+            void Tile(Transform parent, string name, Sprite sprite, int c, int r, int order, FloorPartKind kind)
+            {
+                var renderer = PlaceArt(parent, name, sprite, GridMath.FootprintBounds(c, r, 1, 1).center, order);
+                var part = renderer.gameObject.AddComponent<FloorPart>();
+                part.Kind = kind;
+                part.Col = c;
+                part.Row = r;
+                renderer.gameObject.SetActive(false);
+            }
+
+            for (var c = 0; c < edge; c++)
+                for (var r = 0; r < edge; r++) Tile(floorRoot, $"FloorTile{c}_{r}", floorSprite, c, r, -1000, FloorPartKind.Floor);
+            for (var c = -FurnitureLayout.KitchenCols; c < 0; c++)
+                for (var r = FurnitureLayout.KitchenRows; r < edge; r++) Tile(floorRoot, $"YardLeftTile{c}_{r}", grassSprite, c, r, -999, FloorPartKind.LeftYard);
             var kitchen = Art("KitchenFloor");
             PlaceArt(world, SizedName("KitchenFloor", kitchen), kitchen, GridMath.FootprintBounds(-FurnitureLayout.KitchenCols, 0, FurnitureLayout.KitchenCols, FurnitureLayout.KitchenRows).center, -999);
-            var bottom = Art("YardBottom");
-            PlaceArt(world, SizedName("YardBottom", bottom), bottom, GridMath.FootprintBounds(0, size, size + depth, depth).center, -999);
-            var left = Art("YardLeft");
-            PlaceArt(world, SizedName("YardLeft", left), left, GridMath.FootprintBounds(-FurnitureLayout.KitchenCols, FurnitureLayout.KitchenRows, FurnitureLayout.KitchenCols, size + depth - FurnitureLayout.KitchenRows).center, -999);
-            var right = Art("YardRight");
-            PlaceArt(world, SizedName("YardRight", right), right, GridMath.FootprintBounds(size, 0, depth, size).center, -999);
             // Tile_BuildGrid của lưới Tilemap cũ: cất vào _Old (luật designer 2026-11-21); scene không còn Grid/Tilemap isometric.
             ArchiveOldTiles();
 
-            // Lưới ô của chế độ Xây dựng (_PH): một ảnh phủ cả quán theo vùng (bếp cam, sân xanh, lối vào đỏ), mỗi ô một khung mảnh; lưu trong scene, PlaceController bật/tắt.
-            var gridArt = Art("BuildGrid");
-            var grid = PlaceArt(world, SizedName("BuildGrid", gridArt), gridArt, GridMath.RestaurantBounds.center, -990);
+            // Lưới ô của chế độ Xây dựng (_PH): mỗi ô một khung mảnh theo vùng (bếp cam, sân xanh, lối vào đỏ); PlaceController bật/tắt gốc, RestaurantFloorView đổi vùng theo cấp.
+            var grid = new GameObject("BuildGrid_PH_tiles").transform;
+            grid.SetParent(world, false);
+            for (var c = -FurnitureLayout.KitchenCols; c < edge; c++)
+                for (var r = 0; r < (c < 0 ? FurnitureLayout.KitchenRows : edge); r++) Tile(grid, $"GridTile{c}_{r}", gridSprite, c, r, -990, FloorPartKind.Grid);
             grid.gameObject.SetActive(false);
+
+            var view = world.gameObject.AddComponent<RestaurantFloorView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("_floor").objectReferenceValue = floorSprite;
+            so.FindProperty("_floorBack").objectReferenceValue = Art("FloorTileBack");
+            so.FindProperty("_floorLeft").objectReferenceValue = Art("FloorTileLeft");
+            so.FindProperty("_floorCorner").objectReferenceValue = Art("FloorTileCorner");
+            so.FindProperty("_grass").objectReferenceValue = Art("GrassTile");
+            so.FindProperty("_gridMain").objectReferenceValue = Art("GridMain");
+            so.FindProperty("_gridYard").objectReferenceValue = Art("GridYard");
+            so.FindProperty("_gridKitchen").objectReferenceValue = Art("GridKitchen");
+            so.FindProperty("_gridEntrance").objectReferenceValue = Art("GridEntrance");
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // Vệt bẩn (hiện khi độ bẩn > 40/60/80) và robot hút bụi (hiện khi đặt món robot): _PH, không bấm được.
+            var dirt = Art("Dirt");
+            var stains = new[] { new Vector2(2.5f, 5.5f), new Vector2(5.5f, 3.5f), new Vector2(4.5f, 6.5f) };
+            for (var i = 0; i < stains.Length; i++)
+            {
+                var stain = PlaceArt(world, SizedName($"Dirt{i}", dirt), dirt, GridMath.CellToWorld(stains[i].x, stains[i].y), -980, 3f);
+                var part = stain.gameObject.AddComponent<FloorPart>();
+                part.Kind = FloorPartKind.Dirt;
+                part.Col = i;
+                stain.gameObject.SetActive(false);
+            }
+
+            var robotSprite = Art("VacuumRobot");
+            var robot = PlaceArt(world, SizedName("VacuumRobot", robotSprite), robotSprite, GridMath.CellToWorld(1.5f, 1.5f), 0, 1.5f);
+            robot.enabled = false;
+            var robotView = robot.gameObject.AddComponent<VacuumRobotView>();
+            var robotSo = new SerializedObject(robotView);
+            robotSo.FindProperty("_renderer").objectReferenceValue = robot;
+            robotSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void ArchiveOldTiles()
@@ -365,14 +414,27 @@ namespace BunDauPeo.EditorTools
             var garden = new GameObject("Garden").transform;
             garden.SetParent(world, false);
             var edge = FurnitureLayout.Size + FurnitureLayout.YardDepth;
+            var edge0 = MaxFloor + MaxYard;
             // Ảnh cây/hoa/bụi đứng trên mặt đất: `ground` là điểm chân; scale = cỡ mong muốn / bề rộng ảnh.
-            void Stand(string name, Sprite sprite, float x, float ground, float width)
+            SpriteRenderer Stand(string name, Sprite sprite, float x, float ground, float width)
             {
                 var scale = width / sprite.bounds.size.x;
-                PlaceArt(garden, SizedName(name, sprite), sprite, new Vector2(x, ground + sprite.bounds.extents.y * scale), Mathf.RoundToInt(-ground * 40f), scale);
+                return PlaceArt(garden, SizedName(name, sprite), sprite, new Vector2(x, ground + sprite.bounds.extents.y * scale), Mathf.RoundToInt(-ground * 40f), scale);
             }
 
-            void Flat(string name, Sprite sprite, Vector2 center, int order) => PlaceArt(garden, SizedName(name, sprite), sprite, center, order);
+            SpriteRenderer Flat(string name, Sprite sprite, Vector2 center, int order) => PlaceArt(garden, SizedName(name, sprite), sprite, center, order);
+
+            // Đồ sân theo mép ngoài (sân sâu D = 2 khi dựng): mỗi ô sân thêm, đồ dời theo trục ô tương ứng (RestaurantFloorView).
+            var rowStep = GridMath.CellToWorld(0f, 1f) - GridMath.CellToWorld(0f, 0f);
+            var colStep = GridMath.CellToWorld(1f, 0f) - GridMath.CellToWorld(0f, 0f);
+            void Anchor(SpriteRenderer renderer, Vector2 step)
+            {
+                var part = renderer.gameObject.AddComponent<FloorPart>();
+                part.Kind = FloorPartKind.Decor;
+                part.BasePos = renderer.transform.localPosition;
+                part.ShiftPerEdge = step;
+                part.BaseOrder = renderer.sortingOrder;
+            }
 
             var dark = Art("TreeDark");
             var light = Art("TreeLight");
@@ -382,18 +444,22 @@ namespace BunDauPeo.EditorTools
                 (-3.4f, 2.4f, 1.5f, dark), (0.0f, 2.2f, 1.3f, light), (7.2f, 1.2f, 1.6f, dark), (10.6f, 0.9f, 1.3f, light),
                 (-6.0f, -1.0f, 1.4f, light), (-7.4f, -3.4f, 1.3f, dark), (-7.6f, -6.6f, 1.4f, light), (13.4f, -0.4f, 1.5f, dark),
             };
-            for (var i = 0; i < trees.Length; i++) Stand($"Tree{i}", trees[i].Art, trees[i].X, trees[i].Y - trees[i].Size * 0.5f, trees[i].Size);
+            for (var i = 0; i < trees.Length; i++)
+            {
+                var tree = Stand($"Tree{i}", trees[i].Art, trees[i].X, trees[i].Y - trees[i].Size * 0.5f, trees[i].Size);
+                if (i == 7) Anchor(tree, colStep); // cây ngoài sân phải đi theo mép phải
+            }
 
             // Luống đất trên sân dưới kèm hoa; bụi cẩm tú cầu ngoài hàng rào bên phải; lối nhỏ trước cổng (nơi khách xuất hiện).
             var bedLeft = GridMath.CellToWorld(2.5f, edge - 1f);
             var bedRight = GridMath.CellToWorld(8.5f, edge - 1f);
-            Flat("GardenBedLeft", Art("GardenBed"), bedLeft, -980);
-            Flat("GardenBedRight", Art("GardenBed"), bedRight, -980);
+            Anchor(Flat("GardenBedLeft", Art("GardenBed"), bedLeft, -980), rowStep);
+            Anchor(Flat("GardenBedRight", Art("GardenBed"), bedRight, -980), rowStep);
             var flowers = new (Vector2 At, string Color)[] { (bedLeft + new Vector2(-0.4f, 0f), "Pink"), (bedLeft + new Vector2(0.5f, 0f), "Violet"), (bedRight + new Vector2(-0.4f, 0f), "Blue"), (bedRight + new Vector2(0.5f, 0f), "Pink") };
-            for (var i = 0; i < flowers.Length; i++) Stand($"Flower{8 + i}", Art("Flower" + flowers[i].Color), flowers[i].At.x, flowers[i].At.y - 0.1f, 0.6f);
+            for (var i = 0; i < flowers.Length; i++) Anchor(Stand($"Flower{8 + i}", Art("Flower" + flowers[i].Color), flowers[i].At.x, flowers[i].At.y - 0.1f, 0.6f), rowStep);
             var bushColors = new[] { "Blue", "Violet", "Pink" };
             var bushes = new[] { GridMath.CellToWorld(edge + 1.2f, 1.5f), GridMath.CellToWorld(edge + 1.2f, 4.5f), GridMath.CellToWorld(edge + 1.2f, 7.5f) };
-            for (var i = 0; i < bushes.Length; i++) Stand($"Bush{i}", Art("Bush" + bushColors[i]), bushes[i].x, bushes[i].y - 0.4f, 0.95f);
+            for (var i = 0; i < bushes.Length; i++) Anchor(Stand($"Bush{i}", Art("Bush" + bushColors[i]), bushes[i].x, bushes[i].y - 0.4f, 0.95f), colStep);
             // Mảng vườn ngoài tường trái (dưới phòng bếp, cạnh cửa hông): lối từ cửa, hai luống, hoa, bụi; không thuộc lưới đặt đồ.
             var path = Art("SidePath");
             var pathCenter = (new Vector2(GridMath.CellToWorld(-2f, 9f).x, GridMath.CellToWorld(0f, 9f).y) + new Vector2(GridMath.CellToWorld(0f, 7f).x, GridMath.CellToWorld(-2f, 7f).y)) / 2f; // hộp bao 4 góc: x thấp nhất ở (−2, 9), y thấp nhất ở (0, 9)
@@ -406,19 +472,23 @@ namespace BunDauPeo.EditorTools
             Stand("BushLeft", Art("BushPink"), leftBush.x, leftBush.y - 0.4f, 0.95f);
             Flat("GatePath", Art("DoorPath"), GridMath.CellToWorld((GateStart + GateEnd) / 2f, -0.9f), -950);
 
-            // Hàng rào chỉ có trụ ngoài mép ngoài của sân (dưới và phải), đi theo đường nghiêng của lưới; thứ tự theo y giữa đoạn như người.
-            var frontA = GridMath.CellToWorld(-3.4f, edge + 0.5f);
-            var frontB = GridMath.CellToWorld(edge + 0.5f, edge + 0.5f);
-            var fenceFront = Art("FenceFront");
-            PlaceFromBottomLeft(garden, SizedName("FenceFront", fenceFront), fenceFront, new Vector2(Mathf.Min(frontA.x, frontB.x) - 0.07f, Mathf.Min(frontA.y, frontB.y)), DepthOrder((frontA + frontB) / 2f));
-            var leftA = GridMath.CellToWorld(-3.4f, FurnitureLayout.KitchenRows);
-            var leftB = GridMath.CellToWorld(-3.4f, edge + 0.5f);
-            var fenceLeft = Art("FenceLeft");
-            PlaceFromBottomLeft(garden, SizedName("FenceLeft", fenceLeft), fenceLeft, new Vector2(Mathf.Min(leftA.x, leftB.x) - 0.07f, Mathf.Min(leftA.y, leftB.y)), DepthOrder((leftA + leftB) / 2f));
-            var rightA = GridMath.CellToWorld(edge + 0.5f, -0.4f);
-            var rightB = GridMath.CellToWorld(edge + 0.5f, edge + 0.5f);
-            var fenceRight = Art("FenceRight");
-            PlaceFromBottomLeft(garden, SizedName("FenceRight", fenceRight), fenceRight, new Vector2(Mathf.Min(rightA.x, rightB.x) - 0.07f, Mathf.Min(rightA.y, rightB.y)), DepthOrder((rightA + rightB) / 2f));
+            // Hàng rào chỉ có trụ ngoài mép ngoài của sân (dưới, trái dưới bếp, phải), mỗi ô một trụ; RestaurantFloorView đặt trụ theo mép hiện tại và ẩn trụ thừa.
+            var post = Art("FencePost");
+            void Posts(string line, FloorPartKind kind, int count)
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    var renderer = PlaceArt(garden, SizedName($"FencePost{line}{i}", post), post, Vector2.zero, 0);
+                    var part = renderer.gameObject.AddComponent<FloorPart>();
+                    part.Kind = kind;
+                    part.Col = i;
+                    renderer.gameObject.SetActive(false);
+                }
+            }
+
+            Posts("Front", FloorPartKind.PostFront, edge0 + 5);
+            Posts("Left", FloorPartKind.PostLeft, edge0 - FurnitureLayout.KitchenRows + 2);
+            Posts("Right", FloorPartKind.PostRight, edge0 + 2);
         }
 
         private static TextMesh NewWorldText(string name, Transform parent, Font font, TextAnchor anchor, float characterSize, Color color, Vector3 position, int order)
@@ -537,14 +607,6 @@ namespace BunDauPeo.EditorTools
             Place(income.rectTransform, TopLeft, TopLeft, new Vector2(250, -10), new Vector2(200, 48));
             FitText(income, 16, 30);
 
-            // Thanh báo lỗi lưu khi thu AFK, ngay dưới thanh chất lượng; RestaurantHud bật 6 giây rồi tắt.
-            var messageRoot = NewRect("AfkMessage", lobbyHud);
-            Place(messageRoot, TopLeft, TopLeft, new Vector2(180, -186), new Vector2(460, 56));
-            AddImage(messageRoot, sprite, BarColor, raycast: false);
-            var messageText = NewText("AfkMessageText", messageRoot, font, "", 30, TextAnchor.MiddleCenter, IncidentHintText);
-            Stretch(messageText.rectTransform);
-            messageRoot.gameObject.SetActive(false);
-
             var floats = new Text[8];
             for (var i = 0; i < floats.Length; i++)
             {
@@ -558,7 +620,6 @@ namespace BunDauPeo.EditorTools
             var so = new SerializedObject(hud);
             so.FindProperty("_incomeText").objectReferenceValue = income;
             so.FindProperty("_warningIcon").objectReferenceValue = warningImage;
-            so.FindProperty("_afkMessageRoot").objectReferenceValue = messageRoot.gameObject;
             so.FindProperty("_floatOrigin").objectReferenceValue = counter;
             var starProperty = so.FindProperty("_stars");
             starProperty.arraySize = stars.Length;
@@ -605,26 +666,6 @@ namespace BunDauPeo.EditorTools
         private static readonly Vector2 ColumnSize = new(110, 110);
         // slot 0 = Xây dựng, 1 = Thu AFK (Alerts nằm trên slot 0).
         private static Vector2 ColumnPos(int slot) => new(-ColumnEdge, -(ColumnEdge + AlertsSize.y + ColumnGap + slot * (ColumnSize.y + ColumnGap)));
-
-        // Nút thứ hai của cột phải; RestaurantHud ẩn/hiện theo Coin AFK đang chờ.
-        private static void BuildAfkButton(RectTransform column, Font font, Sprite knob, RestaurantHud hud)
-        {
-            var button = NewButton("AfkButton", column, knob, font, "Thu AFK", AfkGreen, TopRightAnchor, ColumnPos(1), ColumnSize);
-            ((Image)button.targetGraphic).type = Image.Type.Simple;
-            var text = button.GetComponentInChildren<Text>();
-            text.fontSize = 22;
-            // Số Coin dài (5 chữ số trở lên) phải co lại cho vừa vòng tròn.
-            text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 12;
-            text.resizeTextMaxSize = 22;
-            // Chừa lề trong vòng tròn để chữ co lại thay vì tràn ra ngoài.
-            text.rectTransform.offsetMin = new Vector2(16, 0);
-            text.rectTransform.offsetMax = new Vector2(-16, 0);
-
-            var so = new SerializedObject(hud);
-            so.FindProperty("_afkButton").objectReferenceValue = button;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
 
         // Hàng nút dưới màn lúc xây dựng (660×110): ba ô 200×90 cách 220: Cửa hàng, Kho, Xong.
         private static Button RowButton(string name, RectTransform row, Sprite sprite, Font font, string key, Color color, int slot)
@@ -824,8 +865,7 @@ namespace BunDauPeo.EditorTools
             var tip = PopupLine(box, font, "TipText", "", 30, SoftText, -395, 1000, 50);
             var full = PopupLine(box, font, "FullText", "", 34, FullText, -450, 1000, 48);
             var message = PopupLine(box, font, "MessageText", "", 30, IncidentHintText, -505, 1000, 48);
-            var collect = LabelButton("CollectButton", box, sprite, font, "restaurant.collect", AfkGreen, BottomCenter, new Vector2(-200, 40), new Vector2(340, 100));
-            var later = NewButton("LaterButton", box, sprite, font, UiText.Get("restaurant.later"), GreyButton, BottomCenter, new Vector2(200, 40), new Vector2(340, 100));
+            var later = NewButton("LaterButton", box, sprite, font, UiText.Get("restaurant.later"), GreyButton, BottomCenter, new Vector2(0, 40), new Vector2(340, 100));
             NavBarBuilder.OverBar(root);
             root.gameObject.SetActive(false);
 
@@ -836,47 +876,62 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_tipText").objectReferenceValue = tip;
             so.FindProperty("_fullText").objectReferenceValue = full;
             so.FindProperty("_messageText").objectReferenceValue = message;
-            so.FindProperty("_collectButton").objectReferenceValue = collect;
             so.FindProperty("_laterButton").objectReferenceValue = later;
             so.FindProperty("_laterLabel").objectReferenceValue = later.GetComponentInChildren<Text>();
             so.ApplyModifiedPropertiesWithoutUndo();
             return popup;
         }
 
-        // Trang Chất lượng (spec 5.4), mở bằng thanh sao ở HUD: Chuyên cần với 7 ô ngày, dòng hôm nay, Xử lý sự cố, hệ số AFK. Giữ nền sáng của màn quán.
+        // Màn Chất lượng (spec redesign 4.6), mở bằng thẻ sao ở HUD: 9 hàng theo QualityCategory (tên, thanh 0-100, điểm, gợi ý, nút) và hộp "Tác dụng hiện tại" bên phải.
+        // Nút Mua mở Xây dựng + Cửa hàng lọc; nút Nâng cấp (Phục vụ nhanh) mở trang Nâng cấp. Giữ nền sáng của màn quán.
         private static QualityPopup BuildQualityPopup(RectTransform canvas, Font font, Sprite sprite, Button open)
         {
-            const int days = 7;
             var (root, box) = PageFrame(canvas, "QualityPopupRoot", "QualityPopupBox", Color.white);
             var title = PopupLabel(box, font, "TitleText", "restaurant.quality_title", 54, DarkText, -28, 800, 70);
             title.fontStyle = FontStyle.Bold;
-            var headline = PopupLine(box, font, "HeadlineText", "", 40, DarkText, -100, 1100, 56);
-            var attendance = PopupLine(box, font, "AttendanceText", "", 38, DarkText, -170, 1100, 56);
+            var headline = PopupLine(box, font, "HeadlineText", "", 38, DarkText, -100, 1500, 56);
+            var close = BackButton(box, font, sprite);
 
-            // Ô ngày: nền xám và lớp vàng Filled ngang chồng lên, như sao ở HUD.
-            var fills = new Image[days];
-            var labels = new Text[days];
-            for (var i = 0; i < days; i++)
+            var rows = new QualityRow[QualityScore.CategoryCount];
+            for (var i = 0; i < rows.Length; i++)
             {
-                var cell = NewRect($"DayCell{i}", box);
-                Place(cell, TopCenter, TopCenter, new Vector2((i - 3) * 160, -240), new Vector2(140, 44));
-                AddImage(cell, sprite, StarOff, raycast: false);
-                var fillRect = NewRect("Fill", cell);
-                Stretch(fillRect);
-                fills[i] = AddImage(fillRect, sprite, StarOn, raycast: false);
-                fills[i].type = Image.Type.Filled;
-                fills[i].fillMethod = Image.FillMethod.Horizontal;
-                fills[i].fillAmount = 0f;
-                labels[i] = NewText($"DayLabel{i}", box, font, "", 24, TextAnchor.MiddleCenter, SoftText);
-                Place(labels[i].rectTransform, TopCenter, TopCenter, new Vector2((i - 3) * 160, -290), new Vector2(150, 34));
+                var y = -175f - i * 82f;
+                var rowRoot = NewRect($"QualityRow{i}", box);
+                Place(rowRoot, TopLeft, TopLeft, new Vector2(60, y), new Vector2(1280, 72));
+                AddImage(rowRoot, sprite, new Color(0.93f, 0.95f, 0.98f), raycast: false);
+                var group = rowRoot.gameObject.AddComponent<CanvasGroup>();
+                var name = NewText("NameText", rowRoot, font, "", 34, TextAnchor.MiddleLeft, DarkText);
+                Place(name.rectTransform, TopLeft, TopLeft, new Vector2(20, -10), new Vector2(300, 52));
+                FitText(name, 18, 34);
+                var track = NewRect("BarTrack_PH_480x24", rowRoot);
+                Place(track, TopLeft, TopLeft, new Vector2(330, -24), new Vector2(480, 24));
+                AddImage(track, sprite, StarOff, raycast: false);
+                var fill = NewRect("Fill", track);
+                Stretch(fill);
+                var bar = AddImage(fill, sprite, StarOn, raycast: false);
+                bar.type = Image.Type.Filled;
+                bar.fillMethod = Image.FillMethod.Horizontal;
+                bar.fillAmount = 0f;
+                var score = NewText("ScoreText", rowRoot, font, "", 34, TextAnchor.MiddleCenter, DarkText);
+                Place(score.rectTransform, TopLeft, TopLeft, new Vector2(820, -10), new Vector2(90, 52));
+                var hint = NewText("HintText", rowRoot, font, "", 24, TextAnchor.MiddleLeft, SoftText);
+                Place(hint.rectTransform, TopLeft, TopLeft, new Vector2(920, -10), new Vector2(190, 52));
+                FitText(hint, 14, 24);
+                var button = NewButton("RowButton", rowRoot, sprite, font, "", ButtonColor, TopLeft, new Vector2(1120, -10), new Vector2(145, 52));
+                var label = button.GetComponentInChildren<Text>();
+                label.fontSize = 26;
+                FitText(label, 14, 26);
+                rows[i] = new QualityRow { Root = rowRoot.gameObject, Group = group, Name = name, Bar = bar, Score = score, Hint = hint, Button = button, ButtonLabel = label };
             }
 
-            var today = PopupLine(box, font, "TodayText", "", 30, SoftText, -335, 1100, 44);
-            var incident = PopupLine(box, font, "IncidentText", "", 38, DarkText, -405, 1100, 56);
-            var breakdown = PopupLine(box, font, "BreakdownText", "", 32, SoftText, -465, 1100, 44);
-            var decor = PopupLine(box, font, "DecorText", "", 38, DarkText, -540, 1100, 56);
-            var factor = PopupLine(box, font, "FactorText", "", 38, DarkText, -610, 1100, 56);
-            var close = BackButton(box, font, sprite);
+            var effectBox = NewRect("EffectBox", box);
+            Place(effectBox, TopLeft, TopLeft, new Vector2(1380, -175), new Vector2(480, 440));
+            AddImage(effectBox, sprite, new Color(0.93f, 0.95f, 0.98f), raycast: false);
+            var effectTitle = NewText("EffectTitleText", effectBox, font, "", 34, TextAnchor.MiddleCenter, DarkText);
+            effectTitle.fontStyle = FontStyle.Bold;
+            Place(effectTitle.rectTransform, TopCenter, TopCenter, new Vector2(0, -16), new Vector2(440, 56));
+            var effectText = NewText("EffectText", effectBox, font, "", 30, TextAnchor.UpperLeft, DarkText);
+            Place(effectText.rectTransform, TopCenter, TopCenter, new Vector2(0, -90), new Vector2(430, 320));
             root.gameObject.SetActive(false);
 
             var popup = NewRect("QualityPopup", canvas).gameObject.AddComponent<QualityPopup>();
@@ -885,16 +940,35 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_closeButton").objectReferenceValue = close;
             so.FindProperty("_root").objectReferenceValue = root.gameObject;
             so.FindProperty("_headlineText").objectReferenceValue = headline;
-            so.FindProperty("_attendanceText").objectReferenceValue = attendance;
-            SetRefs(so.FindProperty("_dayFills"), fills);
-            SetRefs(so.FindProperty("_dayLabels"), labels);
-            so.FindProperty("_todayText").objectReferenceValue = today;
-            so.FindProperty("_incidentText").objectReferenceValue = incident;
-            so.FindProperty("_decorText").objectReferenceValue = decor;
-            so.FindProperty("_breakdownText").objectReferenceValue = breakdown;
-            so.FindProperty("_factorText").objectReferenceValue = factor;
+            so.FindProperty("_effectTitleText").objectReferenceValue = effectTitle;
+            so.FindProperty("_effectText").objectReferenceValue = effectText;
+            var rowsProperty = so.FindProperty("_rows");
+            rowsProperty.arraySize = rows.Length;
+            for (var i = 0; i < rows.Length; i++)
+            {
+                var item = rowsProperty.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("Root").objectReferenceValue = rows[i].Root;
+                item.FindPropertyRelative("Group").objectReferenceValue = rows[i].Group;
+                item.FindPropertyRelative("Name").objectReferenceValue = rows[i].Name;
+                item.FindPropertyRelative("Bar").objectReferenceValue = rows[i].Bar;
+                item.FindPropertyRelative("Score").objectReferenceValue = rows[i].Score;
+                item.FindPropertyRelative("Hint").objectReferenceValue = rows[i].Hint;
+                item.FindPropertyRelative("Button").objectReferenceValue = rows[i].Button;
+                item.FindPropertyRelative("ButtonLabel").objectReferenceValue = rows[i].ButtonLabel;
+            }
+
             so.ApplyModifiedPropertiesWithoutUndo();
             return popup;
+        }
+
+        // Nối phần phụ thuộc dựng sau Quality: nút Mua cần PlaceController + Cửa hàng, nút Nâng cấp cần nút mở trang Nâng cấp.
+        private static void WireQualityPopup(QualityPopup popup, PlaceController place, FurnitureShopPanel shop, Button upgradeOpen)
+        {
+            var so = new SerializedObject(popup);
+            so.FindProperty("_place").objectReferenceValue = place;
+            so.FindProperty("_shop").objectReferenceValue = shop;
+            so.FindProperty("_upgradeOpenButton").objectReferenceValue = upgradeOpen;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // Chế độ đặt (spec Nội thất mục 6): thanh "Trang trí" cùng chỗ InfoBar, ba nút nổi neo trên món chọn, ô xanh/đỏ dựng lúc chạy dưới World.
@@ -1079,12 +1153,22 @@ namespace BunDauPeo.EditorTools
             Place(message.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 100), new Vector2(1100, 60));
             FitText(message, 16, 28);
             var footer = NewText("FooterText", box, font, "", 30, TextAnchor.MiddleLeft, DarkText);
-            Place(footer.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 30), new Vector2(520, 60));
+            Place(footer.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(40, 30), new Vector2(400, 60));
             FitText(footer, 16, 30);
             var coin = NewText("CoinText", box, font, "", 34, TextAnchor.MiddleCenter, DarkText);
-            Place(coin.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(600, 30), new Vector2(300, 60));
+            Place(coin.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(700, 30), new Vector2(230, 60));
             FitText(coin, 16, 34);
             var close = LabelButton("CloseButton", box, sprite, font, "furniture.close", GreyButton, new Vector2(1, 0), new Vector2(-40, 30), new Vector2(220, 70));
+            // Chia trang (4 thẻ/trang) và chip lọc theo mục chất lượng (ẩn khi không lọc).
+            var prev = NewButton("PrevButton", box, sprite, font, "<", ButtonColor, new Vector2(0, 0), new Vector2(450, 30), new Vector2(70, 60));
+            var next = NewButton("NextButton", box, sprite, font, ">", ButtonColor, new Vector2(0, 0), new Vector2(620, 30), new Vector2(70, 60));
+            var page = NewText("PageText", box, font, "", 32, TextAnchor.MiddleCenter, DarkText);
+            Place(page.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(525, 30), new Vector2(90, 60));
+            var chip = NewButton("FilterChip", box, sprite, font, "", new Color(0.45f, 0.30f, 0.80f), TopRight, new Vector2(-40, -36), new Vector2(380, 56));
+            var chipText = chip.GetComponentInChildren<Text>();
+            chipText.fontSize = 28;
+            FitText(chipText, 14, 28);
+            chip.gameObject.SetActive(false);
             var empty = shop ? null : PopupLabel(box, font, "EmptyText", "furniture.storage_empty", 40, DarkText, -380, 1000, 80);
             root.gameObject.SetActive(false);
 
@@ -1097,6 +1181,11 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_footerText").objectReferenceValue = footer;
             so.FindProperty("_coinText").objectReferenceValue = coin;
             so.FindProperty("_place").objectReferenceValue = place;
+            so.FindProperty("_prevButton").objectReferenceValue = prev;
+            so.FindProperty("_nextButton").objectReferenceValue = next;
+            so.FindProperty("_pageText").objectReferenceValue = page;
+            so.FindProperty("_filterChip").objectReferenceValue = chip;
+            so.FindProperty("_filterText").objectReferenceValue = chipText;
             so.FindProperty("_emptyNotice").objectReferenceValue = empty != null ? empty.gameObject : null;
             var cardsProperty = so.FindProperty("_cards");
             cardsProperty.arraySize = cards.Length;

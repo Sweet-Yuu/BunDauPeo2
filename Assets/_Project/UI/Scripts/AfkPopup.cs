@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace BunDauPeo.UI
 {
     // Báo cáo AFK (spec redesign 7): hiện khi vào màn quán sau một khoảng vắng đủ dài (RestaurantView gọi Show). Coin đã tự cộng ví
-    // từ trước; popup chỉ báo. Nút Thu (_collectButton) là phần scene cũ, ẩn đi tới khi Phiên 3 dựng lại UI.
+    // từ trước; popup chỉ báo.
     public class AfkPopup : MonoBehaviour
     {
         [SerializeField] private GameObject _root;
@@ -15,7 +15,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _tipText;
         [SerializeField] private Text _fullText;
         [SerializeField] private Text _messageText;
-        [SerializeField] private Button _collectButton;
         [SerializeField] private Button _laterButton;
         [SerializeField] private Text _laterLabel;
 
@@ -38,7 +37,6 @@ namespace BunDauPeo.UI
                 return;
             }
 
-            _collectButton.gameObject.SetActive(false);
             _service.RuntimeReset += OnRuntimeReset;
             _laterButton.onClick.AddListener(Close);
             _root.SetActive(false);
@@ -55,7 +53,7 @@ namespace BunDauPeo.UI
         private bool HasAllReferences()
         {
             var ok = _root != null && _summaryText != null && _tipText != null && _fullText != null && _messageText != null
-                     && _collectButton != null && _laterButton != null && _laterLabel != null;
+                     && _laterButton != null && _laterLabel != null;
             if (!ok) Debug.LogError($"{nameof(AfkPopup)}: a serialized reference is not assigned.", this);
             return ok;
         }

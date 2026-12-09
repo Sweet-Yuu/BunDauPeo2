@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: a4053bf8c744ed7419d3fd141c3a846b
+guid: e166e54554501c449aa4106587fa1083
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4870903935557995825
-    second: YardBottom_PH_2404x577_0
+      213: 2536772817543586743
+    second: GrassTile_PH_256x150_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: YardBottom_PH_2404x577_0
+      name: GrassTile_PH_256x150_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 2404
-        height: 577
+        width: 256
+        height: 150
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 13d8cfd725de89340800000000000000
-      internalID: 4870903935557995825
+      spriteID: 7b36d89ef6d643320800000000000000
+      internalID: 2536772817543586743
       vertices: []
       indices: 
       edges: []

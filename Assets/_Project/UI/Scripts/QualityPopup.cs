@@ -6,28 +6,42 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Bấm thẻ sao ở HUD mở popup này (spec 5.4). Chỉ đọc RestaurantQuality; số vẽ lại mỗi khung khi đang mở.
+    // Một hàng của màn Chất lượng: tên, thanh 0–100, điểm, gợi ý, nút Mua / Nâng cấp (spec redesign 4.6).
+    [Serializable]
+    public class QualityRow
+    {
+        public GameObject Root;
+        public CanvasGroup Group;
+        public Text Name;
+        public Image Bar;
+        public Text Score;
+        public Text Hint;
+        public Button Button;
+        public Text ButtonLabel;
+    }
+
+    // Bấm thẻ sao ở HUD mở màn này (spec redesign 4.6): 9 hàng theo QualityCategory, điểm chung, tác dụng hiện tại.
+    // Chỉ đọc RestaurantQuality; số vẽ lại mỗi khung khi đang mở.
     public class QualityPopup : MonoBehaviour, IHubPage
     {
-        private const int Days = 7;
-
         [SerializeField] private Button _openButton;
         [SerializeField] private Button _closeButton;
         [SerializeField] private GameObject _root;
         [SerializeField] private Text _headlineText;
-        [SerializeField] private Text _attendanceText;
-        // Ô ngày từ trái sang phải: 7 ngày trước … hôm qua.
-        [SerializeField] private Image[] _dayFills;
-        [SerializeField] private Text[] _dayLabels;
-        [SerializeField] private Text _todayText;
-        [SerializeField] private Text _incidentText;
-        [SerializeField] private Text _decorText;
-        [SerializeField] private Text _breakdownText;
-        [SerializeField] private Text _factorText;
+        [SerializeField] private Text _effectTitleText;
+        [SerializeField] private Text _effectText;
+        // Hàng i ứng với (QualityCategory)i.
+        [SerializeField] private QualityRow[] _rows;
+        // Nút Mua mở Xây dựng + Cửa hàng lọc theo mục; nút Phục vụ nhanh mở trang Nâng cấp.
+        [SerializeField] private FurnitureShopPanel _shop;
+        [SerializeField] private PlaceController _place;
+        [SerializeField] private Button _upgradeOpenButton;
 
+        private static readonly Color DimColor = new(1f, 1f, 1f, 0.35f);
         private RestaurantService _service;
 
         public bool IsOpen => _root != null && _root.activeSelf;
+        public QualityRow Row(QualityCategory category) => _rows[(int)category];
 
         private void OnEnable()
         {
@@ -44,9 +58,18 @@ namespace BunDauPeo.UI
                 return;
             }
 
-            for (var i = 0; i < Days; i++) _dayLabels[i].text = RestaurantViewText.DayCellLabel(Days - i);
+            _effectTitleText.text = UiText.Get("quality.effect_title");
             _openButton.onClick.AddListener(Open);
             _closeButton.onClick.AddListener(Close);
+            for (var i = 0; i < _rows.Length; i++)
+            {
+                var category = (QualityCategory)i;
+                _rows[i].Name.text = RestaurantViewText.CategoryName(category);
+                if (category == QualityCategory.Attendance) _rows[i].Button.gameObject.SetActive(false);
+                else if (category == QualityCategory.FastService) _rows[i].Button.onClick.AddListener(OpenUpgrades);
+                else _rows[i].Button.onClick.AddListener(() => Buy(category));
+            }
+
             _root.SetActive(false);
         }
 
@@ -55,34 +78,48 @@ namespace BunDauPeo.UI
             if (_service == null) return;
             _openButton.onClick.RemoveListener(Open);
             _closeButton.onClick.RemoveListener(Close);
+            foreach (var row in _rows) row.Button.onClick.RemoveAllListeners();
             _service = null;
         }
 
         private bool HasAllReferences()
         {
             var ok = _openButton != null && _closeButton != null && _root != null && _headlineText != null
-                     && _attendanceText != null && _todayText != null && _incidentText != null
-                     && _breakdownText != null && _decorText != null && _factorText != null
-                     && _dayFills != null && _dayFills.Length == Days && _dayLabels != null && _dayLabels.Length == Days;
+                     && _effectTitleText != null && _effectText != null && _rows != null && _rows.Length == QualityScore.CategoryCount;
             if (ok)
-            {
-                foreach (var fill in _dayFills) ok &= fill != null;
-                foreach (var label in _dayLabels) ok &= label != null;
-            }
+                foreach (var row in _rows)
+                    ok &= row != null && row.Root != null && row.Group != null && row.Name != null && row.Bar != null
+                          && row.Score != null && row.Hint != null && row.Button != null && row.ButtonLabel != null;
 
             if (!ok) Debug.LogError($"{nameof(QualityPopup)}: a serialized reference is not assigned.", this);
             return ok;
         }
 
-        private void Open()
+        public void Open()
         {
+            if (_service == null) return;
             _root.SetActive(true);
             Refresh();
         }
 
         public void Close()
         {
-            _root.SetActive(false);
+            if (_root != null) _root.SetActive(false);
+        }
+
+        // Mua: đóng màn, vào Xây dựng, mở Cửa hàng đã lọc theo mục.
+        public void Buy(QualityCategory category)
+        {
+            if (_service == null) return;
+            Close();
+            if (_place != null) _place.EnterBuild();
+            if (_shop != null) _shop.OpenFiltered(category);
+        }
+
+        private void OpenUpgrades()
+        {
+            Close();
+            if (_upgradeOpenButton != null) _upgradeOpenButton.onClick.Invoke();
         }
 
         private void Update()
@@ -93,20 +130,32 @@ namespace BunDauPeo.UI
         private void Refresh()
         {
             var quality = _service.Quality;
-            var config = _service.Config;
-            _headlineText.text = RestaurantViewText.QualityLine(quality.Total);
-            _attendanceText.text = RestaurantViewText.AttendanceLine(quality.Attendance);
+            var applied = 0;
+            for (var i = 0; i < _rows.Length; i++) if (quality.Applies((QualityCategory)i)) applied++;
+            _headlineText.text = UiText.Format("quality.headline", quality.Stars, UiText.Decimal(quality.Total, "0"), applied);
+            _effectText.text = RestaurantViewText.EffectBody(quality.Effect, _service.PotionChancePercent);
 
-            // DayCredits[0] = hôm qua; ô cuối bên phải là hôm qua.
-            var credits = quality.DayCredits;
-            for (var i = 0; i < Days; i++) _dayFills[i].fillAmount = RestaurantViewText.DayCellFill(credits[Days - 1 - i]);
-
-            _todayText.text = RestaurantViewText.TodayLine(quality.TodaySeconds, config.DailyGoalSeconds);
-            // Các Text cũ (incident/breakdown/decor/factor) dùng lại cho mục mới tới khi Phiên 3 dựng màn Chất lượng 9 hàng.
-            _incidentText.text = RestaurantViewText.FastServiceLine(quality.FastService);
-            _breakdownText.text = RestaurantViewText.OtherCategoriesLine(quality);
-            _decorText.text = RestaurantViewText.DecorLine(quality.Score(QualityCategory.Decor));
-            _factorText.text = RestaurantViewText.EffectLine(quality.Effect);
+            for (var i = 0; i < _rows.Length; i++)
+            {
+                var category = (QualityCategory)i;
+                var row = _rows[i];
+                var applies = quality.Applies(category);
+                var score = quality.Score(category);
+                row.Group.alpha = applies ? 1f : DimColor.a;
+                row.Bar.fillAmount = applies ? (float)(score / QualityScore.Max) : 0f;
+                row.Score.text = applies ? UiText.Decimal(score, "0") : UiText.Get("quality.no_score");
+                row.Hint.text = HintFor(category, quality);
+                row.ButtonLabel.text = UiText.Get(category == QualityCategory.FastService ? "quality.upgrade" : "quality.buy");
+            }
         }
+
+        private string HintFor(QualityCategory category, RestaurantQuality quality) => category switch
+        {
+            QualityCategory.Attendance => UiText.Format("quality.hint_0", RestaurantViewText.TodayLine(quality.TodaySeconds, _service.Config.DailyGoalSeconds)),
+            QualityCategory.FastService => UiText.Get("quality.hint_1"),
+            QualityCategory.Hygiene => UiText.Format("quality.hint_2", UiText.Decimal(_service.Hygiene.Dirt, "0")),
+            QualityCategory.BadWeather => UiText.Get("quality.hint_7"),
+            _ => UiText.Get("quality.hint_static"),
+        };
     }
 }

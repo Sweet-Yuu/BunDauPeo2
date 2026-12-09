@@ -8,7 +8,7 @@ namespace BunDauPeo.UI
         protected override System.Collections.Generic.List<FurnitureDefinition> SourceItems() =>
             FurnitureViewText.StorageItems(Service.Furniture.Catalog, Service.Furniture.OwnedCount);
 
-        protected override void HookCard(int index, FurnitureCard card) => card.Primary.onClick.AddListener(() => PlaceFromStorage(index));
+        protected override void HookCard(int index, FurnitureCard card) => card.Primary.onClick.AddListener(() => PlaceFromStorage(PageOffset + index));
 
         protected override void BindCard(FurnitureDefinition def, FurnitureCard card)
         {

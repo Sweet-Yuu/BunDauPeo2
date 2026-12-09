@@ -70,6 +70,8 @@ namespace BunDauPeo.Restaurant
 
         public PlayerLevelService PlayerLevel { get; }
         public HygieneModel Hygiene { get; }
+        // Xác suất rơi thuốc EXP mỗi khách trả tiền (%), đã nhân hệ số chất lượng.
+        public double PotionChancePercent => _levelConfigValid ? _levelConfig.RestaurantPotionChancePercent * Quality.Effect.PotionChance : 0.0;
         public RestaurantConfig Config => _config;
         public bool IsRunning { get; }
         public RestaurantSimulation Simulation { get; }

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 79c7cf925ceacfa45854855a7dd7f2a6
+guid: b2a1193d4e7a4b1428acfb01efdbeee5
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2304617973579979303
-    second: YardRight_PH_883x1182_0
+      213: 5066493881163537751
+    second: Dirt_PH_64x32_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: YardRight_PH_883x1182_0
+      name: Dirt_PH_64x32_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 883
-        height: 1182
+        x: 3
+        y: 2
+        width: 59
+        height: 27
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9d5e8c5d92a5400e0800000000000000
-      internalID: -2304617973579979303
+      spriteID: 75d517b675dcf4640800000000000000
+      internalID: 5066493881163537751
       vertices: []
       indices: 
       edges: []

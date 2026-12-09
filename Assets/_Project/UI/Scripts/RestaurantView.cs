@@ -24,7 +24,6 @@ namespace BunDauPeo.UI
         // Hình mèo tạm (Cat_*_PH): mỗi người một con, chọn theo id (khách) hoặc id nhân vật (cast).
         [SerializeField] private Sprite[] _cats;
         // Bong bóng "!" cũ (sự cố đã bỏ): chỉ còn trong scene dựng trước đó; view tắt nó đi. Builder không dựng nữa, xoá field khi scene dựng lại.
-        [SerializeField] private Button _incidentButton;
         // Hiện khi vừa vắng đủ lâu; view là nơi duy nhất lấy báo cáo AFK (TakePendingReport) vì chỉ nó biết màn quán đang mở.
         [SerializeField] private AfkPopup _afkPopup;
 
@@ -92,7 +91,6 @@ namespace BunDauPeo.UI
             _service.SetPresent(true);
             _service.ProfileChanged += RefreshCast;
             RefreshCast();
-            if (_incidentButton != null) _incidentButton.gameObject.SetActive(false);
             _settle = true;
         }
 
