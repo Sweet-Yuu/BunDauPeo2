@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e3a5eaae5da85534abcce26083d8a50d
+guid: 190b9888536ce0f4e844dce08e0a77ff
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8872152584776146708
-    second: WallKitchenRightTop_PH_119x318_0
+      213: 1967939363636644054
+    second: YardLeft_PH_876x762_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: WallKitchenRightTop_PH_119x318_0
+      name: YardLeft_PH_876x762_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 119
-        height: 318
+        width: 876
+        height: 762
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 41f55a8e4c7302b70800000000000000
-      internalID: 8872152584776146708
+      spriteID: 6d80215bc668f4b10800000000000000
+      internalID: 1967939363636644054
       vertices: []
       indices: 
       edges: []

@@ -112,7 +112,8 @@ GATE = (3, 5)      # cổng ở tường sau: c ∈ [3, 5)
 KITCHEN = (3, 6)   # phòng bếp NGOÀI sàn, nhô ra trái: c ∈ [−3, 0), r ∈ [0, 6) (cột âm)
 YARD_D = 2         # sân chữ L sâu D (= FurnitureLayout.YardDepth)
 KDOOR = (2, 4)     # cửa bếp ở tường trái sàn chính (c = 0): r ∈ [2, 4)
-SIDE_DOOR = (6, 8)  # cửa hông cảnh ở tường trái: r ∈ [6, 8)
+SIDE_DOOR = (7, 9)  # cửa hông cảnh ở tường trái: r ∈ [7, 9), thủng tường, cao DOOR_H
+DOOR_H = 0.8
 LOBBY = ((3, 0), (4, 0), (3, 1), (4, 1), (0, 2), (0, 3))   # = RestaurantConfig.DoorLobby mặc định (chỉ để tô lưới Build)
 FLOOR_CREAM = (224, 227, 197)
 FLOOR_TILE_LINE = (205, 209, 176)
@@ -199,6 +200,16 @@ def kitchen_floor():
     return region_floor("KitchenFloor", -KITCHEN[0], 0, 0, KITCHEN[1], KITCHEN_FLOOR, KITCHEN_LINE, OUT_WALL)
 
 
+def yard_left(n=FLOOR_N, d=YARD_D):
+    """Mảng vườn ngoài tường trái, dưới phòng bếp, cạnh cửa hông: c ∈ [−3, 0), r ∈ [6, n + d) (ngoài lưới đặt đồ)."""
+    return region_floor("YardLeft", -KITCHEN[0], KITCHEN[1], 0, n + d, GRASS, GRASS_LINE)
+
+
+def side_path():
+    """Lối cát từ cửa hông ra vườn trái, bám lưới: c ∈ [−2, 0), r ∈ [7, 9) (đúng bề rộng cửa)."""
+    return region_floor("SidePath", -2, 7, 0, 9, (236, 214, 150), (216, 192, 128))
+
+
 def yard(n=FLOOR_N, d=YARD_D):
     """Sân chữ L ngoài sàn: dải dưới và dải phải, hai ảnh cỏ."""
     return [region_floor("YardBottom", 0, n, n + d, n + d, GRASS, GRASS_LINE),
@@ -225,7 +236,7 @@ def build_grid(n=FLOOR_N, d=YARD_D):
     return a.save("BuildGrid")
 
 
-def wall(name, p0, p1, back, hgt, t, base, gate_cap=True):
+def wall(name, p0, p1, back, hgt, t, base, cap_end=True):
     """Tường đứng dọc đoạn đáy p0→p1 (thế giới); `back` = vector đơn vị phía sau tường (lùi t theo đó là độ dày). Mặt trong ván đứng, nắp, đầu tường ở p1.
     bbox = hộp bao của mọi điểm (builder: WallBottomLeft tính cùng công thức: x nhỏ nhất, y đáy thấp nhất của p0/p1)."""
     off = (back[0] * t, back[1] * t)
@@ -251,7 +262,8 @@ def wall(name, p0, p1, back, hgt, t, base, gate_cap=True):
     a.poly([p0, p1, (p1[0], p1[1] + 0.1), (p0[0], p0[1] + 0.1)], rgba(shade(base, 0.84)))
     a.line([(p0[0], p0[1] + 0.1), (p1[0], p1[1] + 0.1)], rgba(PLANK_SEAM), 1.8)
     # đầu tường ở p1 (quay về phía người xem) và nắp
-    a.poly([p1, (p1[0] + off[0], p1[1] + off[1]), (p1[0] + off[0], p1[1] + off[1] + hgt), top1], rgba(shade(CAP, 0.9)), rgba(OUT_WALL), 2.0)
+    if cap_end:   # góc nối với tường khác thì bỏ đầu tường (không lộ mặt cắt)
+        a.poly([p1, (p1[0] + off[0], p1[1] + off[1]), (p1[0] + off[0], p1[1] + off[1] + hgt), top1], rgba(shade(CAP, 0.9)), rgba(OUT_WALL), 2.0)
     a.poly([top0, top1, (top1[0] + off[0], top1[1] + off[1]), (top0[0] + off[0], top0[1] + off[1])], rgba(CAP), rgba(OUT_WALL), 2.0)
     a.line([top0, top1], rgba(OUT_WALL), 2.2)
     a.line([p0, p1], rgba(OUT_WALL), 2.2)
@@ -266,18 +278,25 @@ def wall_back_pieces(n=FLOOR_N):
 
 
 def wall_left(n=FLOOR_N):
-    """Tường trái sàn chính cao ở đoạn dưới phòng bếp: c = 0, r ∈ [6, n) (có cửa hông cảnh)."""
-    return wall("WallLeft", P(0, KITCHEN[1]), P(0, n), (-CELL_W, TILT), WALL_H, WALL_T, shade(PLANK, 0.97))
+    """Tường trái sàn chính dưới phòng bếp (c = 0): đoạn trên r ∈ [6, 7) (nối góc bếp), đoạn dưới r ∈ [9, n), thanh ngang trên cửa; giữa r ∈ [7, 9) là lỗ cửa hông."""
+    behind = (-CELL_W, TILT)
+    base = shade(PLANK, 0.97)
+    r0, r1 = SIDE_DOOR
+    return [wall("WallLeft", P(0, r1), P(0, n), behind, WALL_H, WALL_T, base),
+            wall("WallLeftTop", P(0, KITCHEN[1]), P(0, r0), behind, WALL_H, WALL_T, base),
+            wall("WallLeftLintel", P(0, r0, DOOR_H), P(0, r1, DOOR_H), behind, WALL_H - DOOR_H, WALL_T, base, cap_end=False)]
 
 
 def kitchen_wall_pieces():
-    """Tường phòng bếp: trái cao (c = −3), dưới thấp (r = 6), và tường trái sàn chính thấp c = 0, r ∈ [0, 6) hở cửa r ∈ [2, 4)."""
+    """Tường phòng bếp: trái cao (c = −3), dưới thấp (r = 6), tường trái sàn chính thấp c = 0 chia từng ô (thứ tự vẽ theo người đi qua) hở cửa r ∈ [2, 4). Mọi tường dày WALL_T."""
     kc, kr = KITCHEN
     base = (214, 205, 184)
-    return [wall("WallKitchenLeft", P(-kc, 0), P(-kc, kr), (-CELL_W, TILT), WALL_H, WALL_T, shade(PLANK, 0.97)),
-            wall("WallKitchenRightTop", P(0, 0), P(0, KDOOR[0]), (-CELL_W, TILT), LOW_H, 0.1, base),
-            wall("WallKitchenRightBottom", P(0, KDOOR[1]), P(0, kr), (-CELL_W, TILT), LOW_H, 0.1, base),
-            wall("WallKitchenBottom", P(-kc, kr), P(0, kr), (SHEAR_X, DROP), LOW_H, 0.1, base)]
+    behind = (-CELL_W, TILT)
+    out = [wall("WallKitchenLeft", P(-kc, 0), P(-kc, kr), behind, WALL_H, WALL_T, shade(PLANK, 0.97)),
+           wall("WallKitchenBottom", P(-kc, kr), P(0, kr), (SHEAR_X, DROP), LOW_H, WALL_T, base)]
+    for r in (0, 1, 4, 5):   # chỉ đoạn sát cửa (r = 1, 4) có đầu tường; đoạn nối góc/đoạn nối nhau không
+        out.append(wall(f"WallKitchenRight{r}", P(0, r), P(0, r + 1), behind, LOW_H, WALL_T, base, cap_end=(r == 1)))
+    return out
 
 
 def post(a, c, r, w, h0, h1, color):
@@ -303,24 +322,23 @@ def gate():
 
 
 def kitchen_door():
-    """Khung cửa bếp: hai trụ thấp ở hai đầu khoảng hở r ∈ [2, 4) của tường ngăn phải."""
-    kc = 0
-    box = bounds([P(kc, KDOOR[0]), P(kc, KDOOR[1]), P(kc, KDOOR[0], LOW_H + 0.15), P(kc, KDOOR[1], LOW_H + 0.15)])
-    a = Art((box[0] - 0.1, box[1], box[2] + 0.1, box[3]))
-    for r in KDOOR:
-        x, y = P(kc, r)
-        a.poly([(x - 0.06, y), (x + 0.06, y), (x + 0.06, y + LOW_H + 0.15), (x - 0.06, y + LOW_H + 0.15)], rgba(WOOD_DARK), rgba(OUTLINE_SOFT(WOOD_DARK)), 2.0)
+    """Ngưỡng cửa bếp: tấm gỗ phẳng nằm trên sàn dọc c = 0, r ∈ [2, 4) (khung cửa là đầu hai đoạn tường kề)."""
+    pts = [P(-0.05, KDOOR[0]), P(0.05, KDOOR[0]), P(0.05, KDOOR[1]), P(-0.05, KDOOR[1])]
+    a = Art(bounds(pts))
+    a.poly(pts, rgba(shade(WOOD, 1.08)), rgba(OUTLINE_SOFT(WOOD)), 1.4)
     return a.save("KitchenDoor")
 
 
 def side_door():
-    """Cửa hông cảnh trên tường trái, r ∈ [6, 8): ván gỗ + chuông."""
+    """Cửa hông cảnh: cánh gỗ + khung lấp kín lỗ cửa trên tường trái (c = 0), r ∈ [7, 9), cao DOOR_H; chuông."""
     r0, r1 = SIDE_DOOR
-    hgt = 0.75
+    hgt = DOOR_H
     box = bounds([P(0, r0), P(0, r1), P(0, r0, hgt), P(0, r1, hgt)])
     a = Art(box)
-    a.poly([P(0, r0), P(0, r1), P(0, r1, hgt), P(0, r0, hgt)], rgba(WOOD_DARK), rgba(shade(WOOD_DARK, 0.6)), 2.4)
-    a.poly([P(0, r0 + 0.12), P(0, r1 - 0.12), P(0, r1 - 0.12, hgt - 0.08), P(0, r0 + 0.12, hgt - 0.08)], rgba(shade(WOOD, 0.95)), rgba(shade(WOOD_DARK, 0.7)), 1.6)
+    a.poly([P(0, r0), P(0, r1), P(0, r1, hgt), P(0, r0, hgt)], rgba(WOOD_DARK), rgba(OUT_WALL), 2.2)   # khung
+    a.poly([P(0, r0 + 0.1), P(0, r1 - 0.1), P(0, r1 - 0.1, hgt - 0.07), P(0, r0 + 0.1, hgt - 0.07)], rgba(shade(WOOD, 0.95)), rgba(shade(WOOD_DARK, 0.7)), 1.6)   # cánh
+    for k in (0.33, 0.66):
+        a.line([P(0, r0 + 0.1 + (r1 - r0 - 0.2) * k, 0.0), P(0, r0 + 0.1 + (r1 - r0 - 0.2) * k, hgt - 0.07)], rgba(shade(WOOD_DARK, 0.8)), 1.4)
     bx, by = P(0, r1 - 0.3, 0.36)
     a.ellipse(bx, by, 0.025, 0.03, rgba((240, 206, 110)), rgba(shade((240, 206, 110), 0.6)), 1.2)
     return a.save("SideDoor")
@@ -610,8 +628,8 @@ def main():
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
         if f.endswith('.png') and '_PH_' in f and not f.startswith('Cat_'):   # Cat_* do tools/gen_cats.py sinh
             os.remove(os.path.join(OUT, f))
-    made = [floor_surface(), kitchen_floor(), build_grid(), wall_left(), gate(), kitchen_door(), side_door()] + yard()
-    made += wall_back_pieces() + kitchen_wall_pieces()
+    made = [floor_surface(), kitchen_floor(), build_grid(), gate(), kitchen_door(), side_door()] + yard() + [yard_left(), side_path()]
+    made += wall_left() + wall_back_pieces() + kitchen_wall_pieces()
     for rot in (0, 1):
         made += [furniture_table(rot), furniture_kitchen(rot), furniture_cashier(rot), furniture_plant(rot), furniture_shelf(rot)]
     made += [square(), soft_shadow(), dish(), coin(), bubble()]
@@ -619,7 +637,8 @@ def main():
     for nm, col in (("Pink", PINK), ("Violet", VIOLET), ("Blue", BLUE)):
         made += [blossom_bush("Flower" + nm, col, 0.62, False), blossom_bush("Bush" + nm, col, 0.95, True)]
     made += [garden_bed(), sand_path("DoorPath", 1.6, 0.7),
-             fence("FenceFront", (-0.4, FLOOR_N + YARD_D + 0.5), (FLOOR_N + YARD_D + 0.5, FLOOR_N + YARD_D + 0.5), 14),
+             fence("FenceFront", (-3.4, FLOOR_N + YARD_D + 0.5), (FLOOR_N + YARD_D + 0.5, FLOOR_N + YARD_D + 0.5), 18),
+             fence("FenceLeft", (-3.4, KITCHEN[1]), (-3.4, FLOOR_N + YARD_D + 0.5), 8),
              fence("FenceRight", (FLOOR_N + YARD_D + 0.5, -0.4), (FLOOR_N + YARD_D + 0.5, FLOOR_N + YARD_D + 0.5), 10)]
     total = 0
     for f in made:

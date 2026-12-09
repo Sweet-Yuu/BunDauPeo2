@@ -334,6 +334,8 @@ namespace BunDauPeo.EditorTools
             PlaceArt(world, SizedName("KitchenFloor", kitchen), kitchen, GridMath.FootprintBounds(-FurnitureLayout.KitchenCols, 0, FurnitureLayout.KitchenCols, FurnitureLayout.KitchenRows).center, -999);
             var bottom = Art("YardBottom");
             PlaceArt(world, SizedName("YardBottom", bottom), bottom, GridMath.FootprintBounds(0, size, size + depth, depth).center, -999);
+            var left = Art("YardLeft");
+            PlaceArt(world, SizedName("YardLeft", left), left, GridMath.FootprintBounds(-FurnitureLayout.KitchenCols, FurnitureLayout.KitchenRows, FurnitureLayout.KitchenCols, size + depth - FurnitureLayout.KitchenRows).center, -999);
             var right = Art("YardRight");
             PlaceArt(world, SizedName("YardRight", right), right, GridMath.FootprintBounds(size, 0, depth, size).center, -999);
             // Tile_BuildGrid của lưới Tilemap cũ: cất vào _Old (luật designer 2026-11-21); scene không còn Grid/Tilemap isometric.
@@ -356,9 +358,9 @@ namespace BunDauPeo.EditorTools
         // Phía sau tường sau là −RAxis, phía sau tường trái là −CAxis: nắp và đầu tường lùi theo đó một độ dày (khớp wall() của tools/gen_restaurant_art.py).
         private static readonly Vector2 BackBehind = new(GridMath.RowShearX, GridMath.RowDropY);
         private static readonly Vector2 LeftBehind = new(-GridMath.CellWidth, GridMath.TiltY);
-        private const float KitchenWallThickness = 0.1f;   // = tham số t của kitchen_wall_pieces()
+        private const float DoorHeight = 0.8f;             // = DOOR_H của script: lỗ cửa hông cao bấy nhiêu, thanh ngang phía trên
         private const int GateStart = 3, GateEnd = 5;      // cổng ở tường sau: c ∈ [3, 5) (= GATE của script, = hai cột đầu của DoorLobby)
-        private const int SideDoorStart = 6, SideDoorEnd = 8;
+        private const int SideDoorStart = 7, SideDoorEnd = 9;
 
         // Một đoạn tường đứng dọc đáy p0→p1; ảnh có hộp bao gồm cả phần dày, đáy ảnh = đáy thấp nhất của p0/p1.
         private static void Wall(Transform parent, string name, Vector2 p0, Vector2 p1, Vector2 behind, float thickness, int order)
@@ -383,21 +385,25 @@ namespace BunDauPeo.EditorTools
             var d0 = FurnitureLayout.KitchenDoorRow;
             Wall(walls, "WallBackLeft", GridMath.CellToWorld(-kc, 0f), GridMath.CellToWorld(GateStart, 0f), BackBehind, WallThickness, -5);
             Wall(walls, "WallBackRight", GridMath.CellToWorld(GateEnd, 0f), GridMath.CellToWorld(size, 0f), BackBehind, WallThickness, -5);
-            Wall(walls, "WallLeft", GridMath.CellToWorld(0f, kr), GridMath.CellToWorld(0f, size), LeftBehind, WallThickness, -5);
+            // Tường trái dưới phòng bếp: đoạn nối góc bếp, đoạn dưới, thanh ngang trên lỗ cửa hông (hạ vào lỗ cùng độ dày); cửa hông lấp lỗ ở lớp -4 (sau tường cao, trước sàn).
+            var up = new Vector2(0f, DoorHeight);
+            Wall(walls, "WallLeft", GridMath.CellToWorld(0f, SideDoorEnd), GridMath.CellToWorld(0f, size), LeftBehind, WallThickness, -5);
+            Wall(walls, "WallLeftTop", GridMath.CellToWorld(0f, kr), GridMath.CellToWorld(0f, SideDoorStart), LeftBehind, WallThickness, -5);
+            Wall(walls, "WallLeftLintel", GridMath.CellToWorld(0f, SideDoorStart) + up, GridMath.CellToWorld(0f, SideDoorEnd) + up, LeftBehind, WallThickness, -5);
             Wall(walls, "WallKitchenLeft", GridMath.CellToWorld(-kc, 0f), GridMath.CellToWorld(-kc, kr), LeftBehind, WallThickness, -5);
 
-            Wall(walls, "WallKitchenRightTop", GridMath.CellToWorld(0f, 0f), GridMath.CellToWorld(0f, d0), LeftBehind, KitchenWallThickness, DepthOrder(GridMath.CellToWorld(0f, d0 / 2f)));
-            Wall(walls, "WallKitchenRightBottom", GridMath.CellToWorld(0f, d0 + 2f), GridMath.CellToWorld(0f, kr), LeftBehind, KitchenWallThickness, DepthOrder(GridMath.CellToWorld(0f, (d0 + 2f + kr) / 2f)));
-            Wall(walls, "WallKitchenBottom", GridMath.CellToWorld(-kc, kr), GridMath.CellToWorld(0f, kr), BackBehind, KitchenWallThickness, DepthOrder(GridMath.CellToWorld(-kc / 2f, kr)));
+            // Tường ngăn thấp: chia từng ô, mỗi ô vẽ theo y giữa ô như người (người trong bếp ở sau tường, người trong sảnh ở trước), chừa lỗ cửa bếp r ∈ [d0, d0 + 2).
+            foreach (var r in new[] { 0, 1, d0 + 2, d0 + 3 })
+                Wall(walls, $"WallKitchenRight{r}", GridMath.CellToWorld(0f, r), GridMath.CellToWorld(0f, r + 1), LeftBehind, WallThickness, DepthOrder(GridMath.CellToWorld(0f, r + 0.5f)));
+            Wall(walls, "WallKitchenBottom", GridMath.CellToWorld(-kc, kr), GridMath.CellToWorld(0f, kr), BackBehind, WallThickness, DepthOrder(GridMath.CellToWorld(-kc / 2f, kr)));
 
             // Khung cổng: bottom-left = (trái của trụ trái, đáy của trụ phải vì tường dốc xuống phải).
             var gateLeft = GridMath.CellToWorld(GateStart - 0.15f, 0f);
             var gateRight = GridMath.CellToWorld(GateEnd + 0.15f, 0f);
             PlaceFromBottomLeft(walls, "Gate", Art("Gate"), new Vector2(gateLeft.x, gateRight.y), -4);
-            var kdoor = GridMath.CellToWorld(0f, d0 + 2f);
-            PlaceFromBottomLeft(walls, "KitchenDoor", Art("KitchenDoor"), new Vector2(kdoor.x - 0.1f, kdoor.y), DepthOrder(GridMath.CellToWorld(0f, d0 + 1f)));
-            var side = GridMath.CellToWorld(0f, SideDoorEnd);
-            PlaceFromBottomLeft(walls, "SideDoor", Art("SideDoor"), side, -4);
+            // Ngưỡng cửa bếp: tấm phẳng trên sàn (không có trụ đứng nên không che người đi qua).
+            PlaceFromBottomLeft(walls, "KitchenDoor", Art("KitchenDoor"), new Vector2(GridMath.CellToWorld(-WallThickness, d0 + 2f).x, GridMath.CellToWorld(WallThickness, d0 + 2f).y), -985);
+            PlaceFromBottomLeft(walls, "SideDoor", Art("SideDoor"), GridMath.CellToWorld(0f, SideDoorEnd), -4);
         }
 
         // Khu ngoài trời kiểu ảnh garden, chỉ để nhìn: nền xanh (camera), cây, bụi, hàng rào (chỉ trụ) ở mép ngoài sân, luống vườn trên sân, lối trước cổng. Mọi thứ là object `<Tên>_PH_<w>x<h>` (px thật của ảnh),
@@ -422,7 +428,7 @@ namespace BunDauPeo.EditorTools
             var trees = new (float X, float Y, float Size, Sprite Art)[]
             {
                 (-3.4f, 2.4f, 1.5f, dark), (0.0f, 2.2f, 1.3f, light), (7.2f, 1.2f, 1.6f, dark), (10.6f, 0.9f, 1.3f, light),
-                (-6.0f, -1.0f, 1.4f, light), (-6.0f, -3.6f, 1.3f, dark), (-4.2f, -5.6f, 1.4f, light), (13.4f, -0.4f, 1.5f, dark),
+                (-6.0f, -1.0f, 1.4f, light), (-7.4f, -3.4f, 1.3f, dark), (-7.6f, -6.6f, 1.4f, light), (13.4f, -0.4f, 1.5f, dark),
             };
             for (var i = 0; i < trees.Length; i++) Stand($"Tree{i}", trees[i].Art, trees[i].X, trees[i].Y - trees[i].Size * 0.5f, trees[i].Size);
 
@@ -436,13 +442,27 @@ namespace BunDauPeo.EditorTools
             var bushColors = new[] { "Blue", "Violet", "Pink" };
             var bushes = new[] { GridMath.CellToWorld(edge + 1.2f, 1.5f), GridMath.CellToWorld(edge + 1.2f, 4.5f), GridMath.CellToWorld(edge + 1.2f, 7.5f) };
             for (var i = 0; i < bushes.Length; i++) Stand($"Bush{i}", Art("Bush" + bushColors[i]), bushes[i].x, bushes[i].y - 0.4f, 0.95f);
+            // Mảng vườn ngoài tường trái (dưới phòng bếp, cạnh cửa hông): lối từ cửa, hai luống, hoa, bụi; không thuộc lưới đặt đồ.
+            var path = Art("SidePath");
+            var pathCenter = (new Vector2(GridMath.CellToWorld(-2f, 9f).x, GridMath.CellToWorld(0f, 9f).y) + new Vector2(GridMath.CellToWorld(0f, 7f).x, GridMath.CellToWorld(-2f, 7f).y)) / 2f; // hộp bao 4 góc: x thấp nhất ở (−2, 9), y thấp nhất ở (0, 9)
+            Flat("SidePath", path, pathCenter, -985);
+            var leftBeds = new[] { GridMath.CellToWorld(-1.8f, 6.9f), GridMath.CellToWorld(-1.8f, 10.4f) };
+            foreach (var bed in leftBeds) Flat($"GardenBedLeft{(bed == leftBeds[0] ? 0 : 1)}", Art("GardenBed"), bed, -980);
+            var leftFlowers = new (Vector2 At, string Color)[] { (leftBeds[0] + new Vector2(-0.4f, 0f), "Violet"), (leftBeds[0] + new Vector2(0.5f, 0f), "Pink"), (leftBeds[1] + new Vector2(-0.4f, 0f), "Blue"), (leftBeds[1] + new Vector2(0.5f, 0f), "Violet") };
+            for (var i = 0; i < leftFlowers.Length; i++) Stand($"Flower{12 + i}", Art("Flower" + leftFlowers[i].Color), leftFlowers[i].At.x, leftFlowers[i].At.y - 0.1f, 0.6f);
+            var leftBush = GridMath.CellToWorld(-2.4f, 8.8f);
+            Stand("BushLeft", Art("BushPink"), leftBush.x, leftBush.y - 0.4f, 0.95f);
             Flat("GatePath", Art("DoorPath"), GridMath.CellToWorld((GateStart + GateEnd) / 2f, -0.9f), -950);
 
             // Hàng rào chỉ có trụ ngoài mép ngoài của sân (dưới và phải), đi theo đường nghiêng của lưới; thứ tự theo y giữa đoạn như người.
-            var frontA = GridMath.CellToWorld(-0.4f, edge + 0.5f);
+            var frontA = GridMath.CellToWorld(-3.4f, edge + 0.5f);
             var frontB = GridMath.CellToWorld(edge + 0.5f, edge + 0.5f);
             var fenceFront = Art("FenceFront");
             PlaceFromBottomLeft(garden, SizedName("FenceFront", fenceFront), fenceFront, new Vector2(Mathf.Min(frontA.x, frontB.x) - 0.07f, Mathf.Min(frontA.y, frontB.y)), DepthOrder((frontA + frontB) / 2f));
+            var leftA = GridMath.CellToWorld(-3.4f, FurnitureLayout.KitchenRows);
+            var leftB = GridMath.CellToWorld(-3.4f, edge + 0.5f);
+            var fenceLeft = Art("FenceLeft");
+            PlaceFromBottomLeft(garden, SizedName("FenceLeft", fenceLeft), fenceLeft, new Vector2(Mathf.Min(leftA.x, leftB.x) - 0.07f, Mathf.Min(leftA.y, leftB.y)), DepthOrder((leftA + leftB) / 2f));
             var rightA = GridMath.CellToWorld(edge + 0.5f, -0.4f);
             var rightB = GridMath.CellToWorld(edge + 0.5f, edge + 0.5f);
             var fenceRight = Art("FenceRight");

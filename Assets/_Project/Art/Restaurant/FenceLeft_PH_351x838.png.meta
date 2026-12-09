@@ -1,49 +1,31 @@
 fileFormatVersion: 2
-guid: cc2efd7a64e183246954003cc6e1935f
+guid: 038ee58cef882124faa40068c0b82779
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2108147263875616601
-    second: FenceFront_PH_2504x486_0
+      213: 2898837295441537827
+    second: FenceLeft_PH_351x838_0
   - first:
-      213: 6633925684876578329
-    second: FenceFront_PH_2504x486_1
+      213: 3641053502743148488
+    second: FenceLeft_PH_351x838_1
   - first:
-      213: 3897579531654490950
-    second: FenceFront_PH_2504x486_2
+      213: -447461943987687045
+    second: FenceLeft_PH_351x838_2
   - first:
-      213: 7600570387286352564
-    second: FenceFront_PH_2504x486_3
+      213: 141164955555179925
+    second: FenceLeft_PH_351x838_3
   - first:
-      213: 4403385103287893918
-    second: FenceFront_PH_2504x486_4
+      213: 3471486992820165810
+    second: FenceLeft_PH_351x838_4
   - first:
-      213: 5150874590197292972
-    second: FenceFront_PH_2504x486_5
+      213: -8142271337986540374
+    second: FenceLeft_PH_351x838_5
   - first:
-      213: 4884820877562342668
-    second: FenceFront_PH_2504x486_6
+      213: 4804871846134240174
+    second: FenceLeft_PH_351x838_6
   - first:
-      213: -2710719326649970234
-    second: FenceFront_PH_2504x486_7
-  - first:
-      213: 7030484478757958142
-    second: FenceFront_PH_2504x486_8
-  - first:
-      213: 2736511436475903936
-    second: FenceFront_PH_2504x486_9
-  - first:
-      213: -1390778241393725936
-    second: FenceFront_PH_2504x486_10
-  - first:
-      213: -6971642115758508518
-    second: FenceFront_PH_2504x486_11
-  - first:
-      213: 4711052759366721105
-    second: FenceFront_PH_2504x486_12
-  - first:
-      213: 4317412894006437738
-    second: FenceFront_PH_2504x486_13
+      213: -8292196010554678633
+    second: FenceLeft_PH_351x838_7
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -178,12 +160,34 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: FenceFront_PH_2504x486_0
+      name: FenceLeft_PH_351x838_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 374
-        width: 28
+        x: 277
+        y: 621
+        width: 29
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32b6278592dba3820800000000000000
+      internalID: 2898837295441537827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FenceLeft_PH_351x838_1
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 726
+        width: 27
         height: 112
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -193,19 +197,85 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 95f848d54c4a14d10800000000000000
-      internalID: 2108147263875616601
+      spriteID: 8c7723f9ede978230800000000000000
+      internalID: 3641053502743148488
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FenceFront_PH_2504x486_1
+      name: FenceLeft_PH_351x838_2
       rect:
         serializedVersion: 2
-        x: 190
-        y: 345
+        x: 185
+        y: 413
         width: 28
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b71bb129bbb4ac9f0800000000000000
+      internalID: -447461943987687045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FenceLeft_PH_351x838_3
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 517
+        width: 28
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59da99677c485f100800000000000000
+      internalID: 141164955555179925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FenceLeft_PH_351x838_4
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 204
+        width: 28
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bc5f69f6033d2030800000000000000
+      internalID: 3471486992820165810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FenceLeft_PH_351x838_5
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 309
+        width: 29
         height: 116
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -215,259 +285,17 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 91e88692340701c50800000000000000
-      internalID: 6633925684876578329
+      spriteID: aacb7729b57d00f80800000000000000
+      internalID: -8142271337986540374
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: FenceFront_PH_2504x486_2
+      name: FenceLeft_PH_351x838_6
       rect:
         serializedVersion: 2
-        x: 380
-        y: 315
-        width: 29
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 64b691c0febf61630800000000000000
-      internalID: 3897579531654490950
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_3
-      rect:
-        serializedVersion: 2
-        x: 571
-        y: 286
-        width: 28
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4b26e886f76aa7960800000000000000
-      internalID: 7600570387286352564
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_4
-      rect:
-        serializedVersion: 2
-        x: 761
-        y: 257
-        width: 29
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e9fb8badb67fb1d30800000000000000
-      internalID: 4403385103287893918
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_5
-      rect:
-        serializedVersion: 2
-        x: 952
-        y: 228
-        width: 28
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: caf9b4736259b7740800000000000000
-      internalID: 5150874590197292972
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_6
-      rect:
-        serializedVersion: 2
-        x: 1142
-        y: 199
-        width: 29
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c0de38e05be5ac340800000000000000
-      internalID: 4884820877562342668
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_7
-      rect:
-        serializedVersion: 2
-        x: 1333
-        y: 170
-        width: 28
-        height: 116
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6c11e396227916ad0800000000000000
-      internalID: -2710719326649970234
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_8
-      rect:
-        serializedVersion: 2
-        x: 1524
-        y: 141
-        width: 28
-        height: 116
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ef1f343626c419160800000000000000
-      internalID: 7030484478757958142
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_9
-      rect:
-        serializedVersion: 2
-        x: 1714
-        y: 111
-        width: 28
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0cfa0fe17aa0af520800000000000000
-      internalID: 2736511436475903936
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_10
-      rect:
-        serializedVersion: 2
-        x: 1905
-        y: 82
-        width: 28
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 01e6260ee86f2bce0800000000000000
-      internalID: -1390778241393725936
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_11
-      rect:
-        serializedVersion: 2
-        x: 2095
-        y: 53
-        width: 28
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a16bf0dde60cf3f90800000000000000
-      internalID: -6971642115758508518
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_12
-      rect:
-        serializedVersion: 2
-        x: 2286
-        y: 24
-        width: 28
-        height: 117
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 15e5d204685016140800000000000000
-      internalID: 4711052759366721105
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FenceFront_PH_2504x486_13
-      rect:
-        serializedVersion: 2
-        x: 2476
+        x: 0
         y: 0
         width: 28
         height: 112
@@ -479,8 +307,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a67e1f707288aeb30800000000000000
-      internalID: 4317412894006437738
+      spriteID: ea35b1c9c755ea240800000000000000
+      internalID: 4804871846134240174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FenceLeft_PH_351x838_7
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 100
+        width: 28
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7922afe89a33cec80800000000000000
+      internalID: -8292196010554678633
       vertices: []
       indices: 
       edges: []

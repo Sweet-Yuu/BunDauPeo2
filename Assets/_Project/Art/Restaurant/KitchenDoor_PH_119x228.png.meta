@@ -1,13 +1,10 @@
 fileFormatVersion: 2
-guid: 3b4b201f8f3b46541913338d4a091eec
+guid: d4bf39cb586f2894b96da20cb261685e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3595547618173044138
-    second: KitchenDoor_PH_138x344_0
-  - first:
-      213: 7703879599009109714
-    second: KitchenDoor_PH_138x344_1
+      213: 9081917200394396820
+    second: KitchenDoor_PH_119x228_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -142,35 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: KitchenDoor_PH_138x344_0
+      name: KitchenDoor_PH_119x228_0
       rect:
         serializedVersion: 2
-        x: 103
-        y: 220
-        width: 32
-        height: 124
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 65a3bc5cd7c0a1ec0800000000000000
-      internalID: -3595547618173044138
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: KitchenDoor_PH_138x344_1
-      rect:
-        serializedVersion: 2
-        x: 3
+        x: 0
         y: 0
-        width: 32
-        height: 124
+        width: 119
+        height: 228
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -179,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2d6115badada9ea60800000000000000
-      internalID: 7703879599009109714
+      spriteID: 494a4016393790e70800000000000000
+      internalID: 9081917200394396820
       vertices: []
       indices: 
       edges: []

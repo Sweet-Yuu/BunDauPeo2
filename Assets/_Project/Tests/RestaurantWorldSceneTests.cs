@@ -48,12 +48,12 @@ namespace BunDauPeo.Tests
             WithScene(scene =>
             {
                 var flowers = RestaurantSceneTests.All<Transform>(scene).Where(t => t.name.StartsWith("Flower") && !t.name.StartsWith("FlowerShadow")).ToArray();
-                Assert.AreEqual(4, flowers.Length, "four flowers named Flower<i>_PH_<w>x<h>");
+                Assert.AreEqual(8, flowers.Length, "four on the lower yard beds + four on the left garden, named Flower<i>_PH_<w>x<h>");
                 foreach (var flower in flowers)
                 {
                     var cell = GridMath.WorldToCell(flower.position);
-                    Assert.That(cell.y, Is.InRange(FurnitureLayout.Size, FurnitureLayout.Size + FurnitureLayout.YardDepth), $"{flower.name} at {flower.position} row");
-                    Assert.That(cell.x, Is.InRange(0f, FurnitureLayout.Size + FurnitureLayout.YardDepth), $"{flower.name} at {flower.position} col");
+                    Assert.That(cell.y, Is.InRange(FurnitureLayout.KitchenRows, FurnitureLayout.Size + FurnitureLayout.YardDepth), $"{flower.name} at {flower.position} row");
+                    Assert.That(cell.x, Is.InRange(-FurnitureLayout.KitchenCols, FurnitureLayout.Size + FurnitureLayout.YardDepth), $"{flower.name} at {flower.position} col");
                 }
             });
 
@@ -153,7 +153,7 @@ namespace BunDauPeo.Tests
             {
                 var all = RestaurantSceneTests.All<Transform>(scene);
                 var names = all.Select(t => t.name).ToArray();
-                foreach (var name in new[] { "WallBackLeft", "WallBackRight", "WallLeft", "WallKitchenLeft", "Gate", "SideDoor", "KitchenDoor", "WallKitchenRightTop", "WallKitchenRightBottom", "WallKitchenBottom" })
+                foreach (var name in new[] { "WallBackLeft", "WallBackRight", "WallLeft", "WallLeftTop", "WallLeftLintel", "WallKitchenLeft", "Gate", "SideDoor", "KitchenDoor", "WallKitchenRight0", "WallKitchenRight1", "WallKitchenRight4", "WallKitchenRight5", "WallKitchenBottom" })
                     CollectionAssert.Contains(names, name);
                 foreach (var name in new[] { "WallBack", "Door", "DoorMat" }) CollectionAssert.DoesNotContain(names, name);
                 Assert.IsFalse(names.Any(n => n.StartsWith("WallGlass_PH_")), "plain planks like the reference, no window");
@@ -173,7 +173,10 @@ namespace BunDauPeo.Tests
                 Assert.Less(B("WallKitchenBottom").height, backLeft.height, "the partition is lower than the outer wall");
                 var door = GridMath.WorldToCell(new Vector2(B("SideDoor").xMin, B("SideDoor").yMin));
                 Assert.AreEqual(0f, door.x, 0.05f, "side door foot is on the left edge (c = 0)");
-                Assert.AreEqual(8f, door.y, 0.05f, "ending at r = 8");
+                Assert.AreEqual(9f, door.y, 0.05f, "ending at r = 9");
+                var lintel = B("WallLeftLintel");
+                Assert.AreEqual(B("SideDoor").yMin + 0.8f, lintel.yMin, 0.03f, "the lintel sits right on top of the door leaf");
+                Assert.AreEqual(B("WallLeft").height, B("WallLeftTop").height, 0.03f, "both wall pieces share one height and thickness");
             });
 
         [Test]
