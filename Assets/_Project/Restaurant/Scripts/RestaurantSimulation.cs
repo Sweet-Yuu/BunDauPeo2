@@ -414,6 +414,9 @@ namespace BunDauPeo.Restaurant
                 _tableQueue.RemoveAt(0);
                 _tables[free] = customer;
                 customer.Table = free;
+                // Hàng chờ chỉ tiêu thời gian chờ bàn: được xếp bàn thì kiên nhẫn và đồng hồ "chờ món" làm lại từ đầu (user chốt 2026-12-09).
+                customer.Patience = customer.Definition.PatienceSeconds * _patienceQuality;
+                customer.Waited = 0;
                 // Đặt món tự động ngay khi ngồi xuống.
                 customer.State = CustomerState.WaitingForCook;
                 _cookQueue.Add(customer);

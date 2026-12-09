@@ -219,8 +219,10 @@ namespace BunDauPeo.Tests
         {
             var config = ConfigWith(FiveLevels("c", UpgradeEffect.CookSpeed, Speed));
 
-            var slow = Simulate(config, new PlayerSave());
-            var fast = Simulate(config, SaveAt("c", 5));
+            // Kiên nhẫn 16 giây: ngưỡng "nhanh" là 8 giây chờ món (nấu 5 + bưng 4 = 9 ở cấp 0, 6,5 ở cấp 5); tải vừa để hàng chờ không ăn hết kiên nhẫn.
+            TestData.Edit(config.Customers[0], so => so.FindProperty("_patienceSeconds").floatValue = 16f);
+            var slow = Simulate(config, new PlayerSave(), 8f);
+            var fast = Simulate(config, SaveAt("c", 5), 8f);
 
             TestContext.Out.WriteLine($"cook speed: base served {slow.Served} abandoned {slow.Abandoned} fast {slow.FastShare:0.00}; lv5 served {fast.Served} abandoned {fast.Abandoned} fast {fast.FastShare:0.00}");
             Assert.Greater(fast.FastShare, slow.FastShare, "điểm Phục vụ nhanh tăng");
@@ -239,6 +241,7 @@ namespace BunDauPeo.Tests
             TestContext.Out.WriteLine($"waiting line: base turned away {small.TurnedAway} (abandoned {small.Abandoned}/{small.Served}); lv5 turned away {large.TurnedAway} (abandoned {large.Abandoned}/{large.Served})");
             Assert.Greater(small.TurnedAway, 0);
             Assert.Less(large.TurnedAway, small.TurnedAway);
+            Assert.Greater(large.Served, small.Served * 0.9, "hàng dài không làm phục vụ sụp (kiên nhẫn làm lại khi xếp bàn)");
         }
 
         [Test]
