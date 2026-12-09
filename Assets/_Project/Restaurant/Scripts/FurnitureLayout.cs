@@ -31,6 +31,16 @@ namespace BunDauPeo.Restaurant
     public static class FurnitureLayout
     {
         public const int Size = 10;
+        // Phòng bếp riêng nằm trong sàn, góc trên-trái, cố định (spec Thiết kế lại quán 5.6.1, user chốt Q-X).
+        public const int KitchenCols = 3;
+        public const int KitchenRows = 6;
+        // Cửa thông phòng bếp: tường ngăn bên phải (c = KitchenCols), hàng r ∈ [KitchenDoorRow, KitchenDoorRow + 2).
+        public const int KitchenDoorRow = 2;
+
+        public static bool InKitchen(int col, int row) => col >= 0 && row >= 0 && col < KitchenCols && row < KitchenRows;
+
+        // Phòng bếp chỉ nhận bếp (và nội thất nấu về sau, user chốt Q-W); bếp chỉ nằm trong phòng bếp.
+        public static bool AllowedInKitchen(FurnitureDefinition def) => def.Kind == FurnitureKind.Kitchen;
 
         public static Vector2Int Footprint(FurnitureDefinition def, int rotation) =>
             (rotation & 1) == 0 ? new Vector2Int(def.Width, def.Height) : new Vector2Int(def.Height, def.Width);
@@ -54,6 +64,8 @@ namespace BunDauPeo.Restaurant
             if (col < 0 || row < 0 || col > Size - size.x || row > Size - size.y) return false;
             foreach (var cell in config.DoorLobby)
                 if (cell.x >= col && cell.x < col + size.x && cell.y >= row && cell.y < row + size.y) return false;
+            var inRoom = Math.Max(0, Math.Min(col + size.x, KitchenCols) - col) * Math.Max(0, Math.Min(row + size.y, KitchenRows) - row);
+            if (AllowedInKitchen(def) ? inRoom != size.x * size.y : inRoom > 0) return false;
 
             for (var i = 0; i < layout.Count; i++)
             {

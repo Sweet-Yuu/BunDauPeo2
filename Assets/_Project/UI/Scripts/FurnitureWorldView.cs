@@ -6,13 +6,13 @@ using UnityEngine.Rendering;
 
 namespace BunDauPeo.UI
 {
-    // Dựng món nội thất trong thế giới theo FurnitureService.Layout: mỗi món là mặt trên hình bình hành + mặt trước chữ nhật + mặt bên trái (hình tạm, tô màu Tint).
+    // Dựng món nội thất trong thế giới theo FurnitureService.Layout: mỗi món là mặt trên hình bình hành + mặt trước chữ nhật + mặt bên phải (hình tạm, tô màu Tint).
     // Chỉ dựng lại khi bố cục đổi (event Changed), không làm gì mỗi khung.
     public class FurnitureWorldView : MonoBehaviour
     {
         public const int MaxTables = 8;
-        // Số thứ tự vẽ: hàng giữa món × 20, cùng thang với người (RestaurantView: y × 40, y = −hàng × 0,5).
-        private const float OrderPerRow = 20f;
+        // Số thứ tự vẽ = −40 × y thế giới của tâm dấu chân, cùng thang với người (RestaurantView).
+        private const float OrderPerWorldY = -40f;
 
         // Hình tạm đã vẽ sẵn cho mỗi món (tìm theo FurnitureDefinition.Id), một hình cho mỗi hướng xoay; thay ở Inspector bằng ảnh thật được.
         // Quy ước ảnh: rộng đúng hộp bao dấu chân (w·Rộng ô + h·Shear), đáy ảnh = đáy hộp bao, phần thừa phía trên là chiều cao món; pivot giữa.
@@ -118,17 +118,16 @@ namespace BunDauPeo.UI
             var root = new GameObject(PieceName(placed));
             root.transform.SetParent(transform, false);
             var group = root.AddComponent<SortingGroup>();
-            group.sortingOrder = Mathf.RoundToInt((placed.Row + size.y / 2f) * OrderPerRow);
+            group.sortingOrder = Mathf.RoundToInt(GridMath.CellToWorld(placed.Col + size.x / 2f, placed.Row + size.y / 2f).y * OrderPerWorldY);
 
             var art = ArtFor(placed);
             if (art != null)
             {
-                // Hộp bao dấu chân: trái = góc trái-dưới (c, r + h), phải = góc phải-trên (c + w, r); ảnh đứng trên đáy hộp.
-                var bottomLeft = GridMath.CellToWorld(placed.Col, placed.Row + size.y);
-                var width = size.x * GridMath.CellWidth + size.y * GridMath.Shear;
+                // Ảnh rộng đúng hộp bao dấu chân, đáy ảnh = đáy hộp; phần thừa phía trên là chiều cao món.
+                var box = GridMath.FootprintBounds(placed.Col, placed.Row, size.x, size.y);
                 var piece = new GameObject("Art");
                 piece.transform.SetParent(root.transform, false);
-                piece.transform.localPosition = new Vector3(bottomLeft.x + width / 2f, bottomLeft.y + art.bounds.size.y / 2f, 0f);
+                piece.transform.localPosition = new Vector3(box.center.x, box.yMin + art.bounds.size.y / 2f, 0f);
                 var artRenderer = piece.AddComponent<SpriteRenderer>();
                 artRenderer.sprite = art;
                 artRenderer.sortingOrder = 2;
@@ -140,9 +139,9 @@ namespace BunDauPeo.UI
             if (art == null && height > 0f)
             {
                 var down = new Vector2(0f, -height);
-                // Mặt trước chữ nhật dưới cạnh trước của mặt trên; mặt bên trái dưới cạnh trái (hình xiên theo r).
+                // Mặt trước chữ nhật dưới cạnh trước của mặt trên; mặt bên phải dưới cạnh phải (hình xiên theo r; cạnh trái quay lưng về người xem).
                 IsoShapes.Face(root.transform, "Front", _sprite, GridMath.CellToWorld(placed.Col, placed.Row + size.y) + lift, cAxis * size.x, down, Shade(tint, 0.75f));
-                IsoShapes.Face(root.transform, "SideLeft", _sprite, corner, rAxis * size.y, down, Shade(tint, 0.6f));
+                IsoShapes.Face(root.transform, "SideRight", _sprite, GridMath.CellToWorld(placed.Col + size.x, placed.Row) + lift, rAxis * size.y, down, Shade(tint, 0.6f));
             }
 
             if (def.Kind == FurnitureKind.Table && placed.Index >= 0 && placed.Index < MaxTables)

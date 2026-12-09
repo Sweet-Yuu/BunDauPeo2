@@ -200,10 +200,10 @@ namespace BunDauPeo.Tests
             var f = Make();
 
             var kitchen = IndexOf(f, "kitchen");
-            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(kitchen, 4, 4).Status);
+            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(kitchen, 0, 2).Status); // vẫn trong phòng bếp
 
             var moved = f.Service.Layout().Find(p => p.Def.Id == "kitchen");
-            Assert.AreEqual((4, 4), (moved.Col, moved.Row));
+            Assert.AreEqual((0, 2), (moved.Col, moved.Row));
         }
 
         [Test]
@@ -215,9 +215,9 @@ namespace BunDauPeo.Tests
             var persists = f.Persists;
             var changes = f.Changes;
 
-            var onTable = f.Service.Move(IndexOf(f, "plant"), 3, 3); // bàn 1
+            var onTable = f.Service.Move(IndexOf(f, "plant"), 4, 3); // bàn 1
             var outside = f.Service.Move(IndexOf(f, "plant"), FurnitureLayout.Size, 0);
-            var door = f.Service.Move(IndexOf(f, "plant"), 0, 5);
+            var door = f.Service.Move(IndexOf(f, "plant"), 3, 0); // lối vào
 
             Assert.AreEqual(FurnitureStatus.InvalidPlacement, onTable.Status);
             Assert.AreEqual(FurnitureStatus.InvalidPlacement, outside.Status);
@@ -232,7 +232,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
             f.Service.Buy("shelf", true);
-            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 4, 1).Status); // chỗ trống, xoay không chạm gì
+            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 7, 1).Status); // chỗ trống, xoay không chạm gì
             var index = IndexOf(f, "shelf");
 
             Assert.AreEqual(FurnitureStatus.Success, f.Service.Rotate(index).Status);
@@ -372,7 +372,7 @@ namespace BunDauPeo.Tests
 
             var tables = f.Service.Layout().FindAll(p => p.Def.Id == "table");
             Assert.AreEqual(5, tables.Count);
-            Assert.IsTrue(tables.Exists(t => t.Index == 4 && (t.Col, t.Row) == (3, 7)));
+            Assert.IsTrue(tables.Exists(t => t.Index == 4 && (t.Col, t.Row) == (3, 6)));
         }
     
 

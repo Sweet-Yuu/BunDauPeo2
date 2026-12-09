@@ -140,7 +140,7 @@ namespace BunDauPeo.Tests
             SetList(catalog, "_items",
                 Furniture("table", FurnitureKind.Table, 2, 1),
                 Furniture("kitchen", FurnitureKind.Kitchen, 3, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(2.5f, 1.5f) },
-                    serveSpots: new[] { new Vector2(3.5f, 0.5f), new Vector2(3.5f, 1.5f), new Vector2(4.5f, 0.5f) }),
+                    serveSpots: new[] { new Vector2(1.5f, 2.5f), new Vector2(2.5f, 2.5f), new Vector2(0.5f, 2.5f) }),
                 Furniture("cashier", FurnitureKind.Cashier, 2, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }),
                 Furniture("plant", FurnitureKind.Decor, 1, 1, 3, 200, 5),
                 Furniture("shelf", FurnitureKind.Decor, 2, 1, 5, 450, 5));

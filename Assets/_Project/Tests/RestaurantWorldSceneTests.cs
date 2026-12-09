@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.Tests
 {
-    // Quán dựng bằng sàn hình bình hành đáy ngang (spec Thiết kế lại quán 5.5): thế giới có camera orthographic riêng, HUD vẫn là Canvas.
+    // Quán dựng bằng sàn chữ nhật nghiêng (spec Thiết kế lại quán 5.6): thế giới có camera orthographic riêng, HUD vẫn là Canvas.
     public class RestaurantWorldSceneTests
     {
         private const string ConfigPath = "Assets/_Project/Restaurant/Data/RestaurantConfig.asset";
@@ -42,30 +42,32 @@ namespace BunDauPeo.Tests
 
         private static void WithScene(System.Action<Scene> check) => RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, check);
 
-        // Bụi hoa trang trí (Flower8..11_PH) nằm ngoài sàn, cách mép trước ≥ 1 hàng (hoặc cách mép trái/phải ≥ 1 ô): không trông như người đứng lệch trên sàn.
+        // Bốn bông hoa trang trí (Flower8..11_PH) mọc trên luống ở sân sau (r ≥ 6, trong sàn), không lẫn vào phòng bếp hay phòng chính.
         [Test]
-        public void RestaurantScene_GardenFlowers_ClearOfTheFloor() =>
+        public void RestaurantScene_GardenFlowers_SitOnTheBackyard() =>
             WithScene(scene =>
             {
                 var flowers = RestaurantSceneTests.All<Transform>(scene).Where(t => t.name.StartsWith("Flower") && !t.name.StartsWith("FlowerShadow")).ToArray();
                 Assert.AreEqual(4, flowers.Length, "four flowers named Flower<i>_PH_<w>x<h>");
                 foreach (var flower in flowers)
                 {
-                    var name = flower.name;
                     var cell = GridMath.WorldToCell(flower.position);
-                    var beyond = Mathf.Max(cell.y - FurnitureLayout.Size, cell.x - FurnitureLayout.Size, -cell.x);
-                    Assert.GreaterOrEqual(beyond, 1f, $"{name} at {flower.position} is only {beyond} cells past the floor");
+                    Assert.That(cell.y, Is.InRange(FurnitureLayout.KitchenRows, FurnitureLayout.Size), $"{flower.name} at {flower.position} row");
+                    Assert.That(cell.x, Is.InRange(0f, FurnitureLayout.Size), $"{flower.name} at {flower.position} col");
                 }
             });
 
-        // Mọi điểm đứng của khách và nhân viên (bàn, bếp, thu ngân, cửa, đi dạo) nằm trong sàn, đo theo toạ độ thế giới.
+        // Mọi điểm đứng của khách và nhân viên (bàn, đi dạo) nằm trong sàn, đo theo toạ độ thế giới; điểm xuất hiện của khách nằm ngoài cổng (r < 0).
         [Test]
         public void RestaurantSpots_AllWorldPoints_InsideFloor()
         {
             var layout = DefaultLayout();
             var spots = new RestaurantSpots();
             spots.Rebuild(layout);
-            var points = new List<Vector2> { RestaurantSpots.DoorSpot };
+            var spawn = GridMath.WorldToCell(RestaurantSpots.DoorSpot);
+            Assert.Less(spawn.y, 0f, "customers appear above the back wall");
+            Assert.That(spawn.x, Is.InRange(3f, 5f), "in line with the gate");
+            var points = new List<Vector2>();
             for (var i = 0; i < spots.TableCount; i++) points.Add(spots.Table(i));
             for (var i = 0; i < spots.WanderCount; i++) points.Add(spots.Wander(i));
             foreach (var p in points)
@@ -108,7 +110,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void RestaurantScene_NoIsometricGridOrTilemap_OneSolidParallelogramFloor() =>
+        public void RestaurantScene_NoIsometricGridOrTilemap_OneSolidTiltedRectangleFloor() =>
             WithScene(scene =>
             {
                 Assert.IsEmpty(RestaurantSceneTests.All<Grid>(scene), "the Isometric Grid is gone");
@@ -117,18 +119,18 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(names.Any(n => n.StartsWith("Tile_")));
                 var n = FurnitureLayout.Size;
                 var surface = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("FloorSurface_PH_"));
-                StringAssert.EndsWith($"_{Mathf.RoundToInt(n * (GridMath.CellWidth + GridMath.Shear) * RestaurantArtImporter.PixelsPerUnit)}x{Mathf.RoundToInt(n * GridMath.CellHeight * RestaurantArtImporter.PixelsPerUnit)}", surface.name);
+                StringAssert.EndsWith($"_{Mathf.RoundToInt(n * (GridMath.CellWidth + GridMath.RowShearX) * RestaurantArtImporter.PixelsPerUnit)}x{Mathf.RoundToInt(n * (GridMath.TiltY + GridMath.RowDropY) * RestaurantArtImporter.PixelsPerUnit)}", surface.name);
                 var renderer = surface.GetComponentInChildren<SpriteRenderer>();
                 Assert.IsNotNull(renderer, "an Inspector-swappable SpriteRenderer");
                 Assert.AreEqual(-1000, renderer.sortingOrder);
-                // Hộp bao của mặt sàn trùng FloorBounds; bốn góc của hình là bốn góc ô của GridMath (vẽ bình hành, không phải thoi).
+                // Hộp bao của mặt sàn trùng FloorBounds; bốn góc của hình là bốn góc ô của GridMath (hình chữ nhật nghiêng).
                 var bounds = renderer.bounds;
                 var floor = GridMath.FloorBounds;
                 Assert.AreEqual(floor.xMin, bounds.min.x, 0.02f, "left");
                 Assert.AreEqual(floor.xMax, bounds.max.x, 0.02f, "right");
                 Assert.AreEqual(floor.yMin, bounds.min.y, 0.02f, "bottom");
                 Assert.AreEqual(floor.yMax, bounds.max.y, 0.02f, "top");
-                // Ảnh vẽ đúng hình bình hành: bốn góc ô của GridMath (lùi vào 3 px) có màu, hai góc thừa của hộp bao (trái-trên, phải-dưới) trong suốt.
+                // Ảnh vẽ đúng hình chữ nhật nghiêng: bốn góc ô của GridMath (lùi vào 3 px) có màu, hai góc thừa của hộp bao (trái-trên, phải-dưới) trong suốt.
                 var step = 3f / renderer.sprite.pixelsPerUnit;
                 var centre = (Vector2)bounds.center;
                 foreach (var (corner, inward) in new[]
@@ -137,32 +139,40 @@ namespace BunDauPeo.Tests
                     (GridMath.CellToWorld(0, n), new Vector2(step, step)), (GridMath.CellToWorld(n, n), new Vector2(-step, step)),
                 })
                     Assert.Greater(AlphaAt(renderer.sprite, centre, corner + inward), 0.9f, $"corner {corner} is floor");
-                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMin + step, floor.yMax - step)), 0.1f, "top-left of the box is outside the parallelogram");
-                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMax - step, floor.yMin + step)), 0.1f, "bottom-right of the box is outside the parallelogram");
-                foreach (var edge in new[] { "FloorEdgeLeft_PH", "FloorEdgeFront_PH" })
+                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMin + step, floor.yMax - step)), 0.1f, "top-left of the box is outside the tilted rectangle");
+                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMax - step, floor.yMin + step)), 0.1f, "bottom-right of the box is outside the tilted rectangle");
+                foreach (var edge in new[] { "FloorEdgeRight_PH", "FloorEdgeFront_PH", "KitchenFloor_PH_876x762", "Backyard_PH_2120x743" })
                     Assert.IsNotNull(RestaurantSceneTests.All<Transform>(scene).SingleOrDefault(t => t.name == edge), edge);
             });
 
+        // Tường sau hở cổng c ∈ [3, 5), tường trái cao; phòng bếp có hai tường ngăn thấp (hở cửa r ∈ [2, 4)) và khung cửa; cửa hông cảnh trên tường trái; không còn cửa/thảm cũ.
         [Test]
-        public void RestaurantScene_HasBackWall_LeftWallOfSameHeight_AndDoorOnLeftWall() =>
+        public void RestaurantScene_HasGappedBackWall_LeftWall_KitchenWalls_AndSideDoor() =>
             WithScene(scene =>
             {
                 var all = RestaurantSceneTests.All<Transform>(scene);
                 var names = all.Select(t => t.name).ToArray();
-                foreach (var name in new[] { "WallBack", "WallLeft", "Door" }) CollectionAssert.Contains(names, name);
+                foreach (var name in new[] { "WallBackLeft", "WallBackRight", "WallLeft", "Gate", "SideDoor", "KitchenDoor", "WallKitchenRightTop", "WallKitchenRightBottom", "WallKitchenBottom" })
+                    CollectionAssert.Contains(names, name);
+                foreach (var name in new[] { "WallBack", "Door", "DoorMat" }) CollectionAssert.DoesNotContain(names, name);
                 Assert.IsFalse(names.Any(n => n.StartsWith("WallGlass_PH_")), "plain planks like the reference, no window");
-                CollectionAssert.DoesNotContain(names, "WallBackRight");
-                var back = all.Single(t => t.name == "WallBack").GetComponentInChildren<SpriteRenderer>().bounds;
-                var left = all.Single(t => t.name == "WallLeft").GetComponentInChildren<SpriteRenderer>().bounds;
-                var door = all.Single(t => t.name == "Door").GetComponentInChildren<SpriteRenderer>().bounds;
-                Assert.AreEqual(0f, back.min.x, 0.02f, "back wall starts at the top-left corner");
-                Assert.GreaterOrEqual(back.max.x, GridMath.CellToWorld(FurnitureLayout.Size, 0).x, "and runs along the whole top edge (plus the end face)");
-                Assert.AreEqual(0f, back.min.y, 0.02f, "standing on the top edge");
-                Assert.AreEqual(back.max.y, left.max.y, 0.02f, "both walls are the same height");
-                Assert.LessOrEqual(left.min.x, GridMath.CellToWorld(0, FurnitureLayout.Size).x, "left wall runs along the whole left edge (plus the cap)");
-                var doorCell = GridMath.WorldToCell(new Vector2(door.min.x, door.min.y));
-                Assert.AreEqual(0f, doorCell.x, 0.05f, "door foot is on the left edge (c = 0)");
-                Assert.That(doorCell.y, Is.InRange(RestaurantSpots.DoorCell.y - 1.5f, RestaurantSpots.DoorCell.y + 1.5f), "near the door spot");
+                Rect B(string name) => (Rect)Rect.MinMaxRect(all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.min.x, all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.min.y,
+                    all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.max.x, all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.max.y);
+                var backLeft = B("WallBackLeft");
+                var backRight = B("WallBackRight");
+                var left = B("WallLeft");
+                var gate = B("Gate");
+                Assert.AreEqual(0f, backLeft.xMin, 0.02f, "back wall starts at the top-left corner");
+                Assert.AreEqual(GridMath.CellToWorld(3, 0).x, backLeft.xMax - GridMath.RowShearX * 0.12f, 0.02f, "left piece stops at the gate");
+                Assert.AreEqual(GridMath.CellToWorld(5, 0).x, backRight.xMin, 0.02f, "right piece starts after the gate");
+                Assert.GreaterOrEqual(backRight.xMax, GridMath.CellToWorld(FurnitureLayout.Size, 0).x, "and runs to the end of the top edge");
+                Assert.Less(gate.xMin, backLeft.xMax, "the gate frame overlaps the wall ends");
+                Assert.Greater(gate.xMax, backRight.xMin, "the gate frame overlaps the wall ends");
+                Assert.LessOrEqual(left.xMin, GridMath.CellToWorld(0, FurnitureLayout.Size).x, "left wall runs along the whole left edge (plus the cap)");
+                Assert.Less(B("WallKitchenBottom").height, backLeft.height, "the partition is lower than the outer wall");
+                var door = GridMath.WorldToCell(new Vector2(B("SideDoor").xMin, B("SideDoor").yMin));
+                Assert.AreEqual(0f, door.x, 0.05f, "side door foot is on the left edge (c = 0)");
+                Assert.AreEqual(8f, door.y, 0.05f, "ending at r = 8");
             });
 
         [Test]
@@ -199,22 +209,22 @@ namespace BunDauPeo.Tests
                     };
                     var piece = view.transform.Find(name);
                     Assert.IsNotNull(piece, name);
-                    // Mặt trên là hình bình hành theo dấu chân: tâm AABB khớp tâm dấu chân nâng lên BlockHeight, rộng w·W + h·Shear, cao h·H (UISprite có góc bo nên dưới một chút).
+                    // Mặt trên là hình bình hành theo dấu chân: tâm AABB khớp tâm dấu chân nâng lên BlockHeight, rộng w·W + h·RowShearX, cao w·TiltY + h·RowDropY (UISprite có góc bo nên dưới một chút).
                     var top = piece.Find("Top").GetComponentInChildren<SpriteRenderer>();
                     var size = placed.Size;
                     var center = GridMath.CellToWorld(placed.Col + size.x / 2f, placed.Row + size.y / 2f) + new Vector2(0f, placed.Def.BlockHeight);
                     Assert.AreEqual(center.x, top.bounds.center.x, 0.02f, name + " x");
                     Assert.AreEqual(center.y, top.bounds.center.y, 0.02f, name + " y");
-                    Assert.AreEqual(size.x * GridMath.CellWidth + size.y * GridMath.Shear, top.bounds.size.x, 0.1f, name + " width");
-                    Assert.AreEqual(size.y * GridMath.CellHeight, top.bounds.size.y, 0.1f, name + " height");
+                    Assert.AreEqual(size.x * GridMath.CellWidth + size.y * GridMath.RowShearX, top.bounds.size.x, 0.1f, name + " width");
+                    Assert.AreEqual(size.x * GridMath.TiltY + size.y * GridMath.RowDropY, top.bounds.size.y, 0.1f, name + " height");
                     if (placed.Def.BlockHeight > 0f)
                     {
                         Assert.IsNotNull(piece.Find("Front"), name + " front face");
-                        Assert.IsNotNull(piece.Find("SideLeft"), name + " left face");
-                        Assert.IsNull(piece.Find("SideRight"), name + " no right face");
+                        Assert.IsNotNull(piece.Find("SideRight"), name + " right face");
+                        Assert.IsNull(piece.Find("SideLeft"), name + " no left face (it faces away)");
                         var front = piece.Find("Front").GetComponentInChildren<SpriteRenderer>().bounds;
-                        Assert.AreEqual(size.x * GridMath.CellWidth, front.size.x, 0.1f, name + " front is an upright rectangle");
-                        Assert.AreEqual(placed.Def.BlockHeight, front.size.y, 0.1f, name + " front height");
+                        Assert.AreEqual(size.x * GridMath.CellWidth, front.size.x, 0.1f, name + " front spans the footprint width");
+                        Assert.AreEqual(placed.Def.BlockHeight + size.x * GridMath.TiltY, front.size.y, 0.1f, name + " front height (the edge slopes with the c axis)");
                     }
                 }
 
@@ -269,7 +279,7 @@ namespace BunDauPeo.Tests
             var spots = new RestaurantSpots();
             spots.Rebuild(DefaultLayout());
             Assert.AreEqual(8, spots.TableCount);
-            var points = new List<(string Name, Vector2 World)> { ("Door", RestaurantSpots.DoorSpot) };
+            var points = new List<(string Name, Vector2 World)>();
             for (var i = 0; i < 3; i++)
             {
                 points.Add(($"Cook{i}", spots.Cook(i)));
@@ -285,11 +295,21 @@ namespace BunDauPeo.Tests
                 Assert.That(cell.y, Is.InRange(-0.001f, FurnitureLayout.Size + 0.001f), $"{name} r");
             }
 
-            // Số trong spec Nội thất 3: bếp neo (2,0) ô nấu đầu (0,5; 1,5) → ô (2,5; 1,5); thu ngân neo (0,2) xoay 90°.
-            Assert.AreEqual(GridMath.CellToWorld(2.5f, 1.5f), spots.Cook(0));
-            Assert.AreEqual(GridMath.CellToWorld(5.5f, 0.5f), spots.Server(0));
-            Assert.AreEqual(GridMath.CellToWorld(1.5f, 3.5f), spots.Cashier(0));
-            Assert.AreEqual(GridMath.CellToWorld(0.5f, 5.5f), RestaurantSpots.DoorSpot);
+            // Phòng bếp (c < 3, r < 6): ô nấu và ô bưng nằm trong; thu ngân và bàn nằm ngoài.
+            for (var i = 0; i < 3; i++)
+            {
+                Assert.IsTrue(InKitchen(spots.Cook(i)), $"Cook{i}");
+                Assert.IsTrue(InKitchen(spots.Server(i)), $"Server{i}");
+            }
+
+            Assert.IsFalse(InKitchen(spots.Cashier(0)), "cashier is in the main room");
+            for (var i = 0; i < 8; i++) Assert.IsFalse(InKitchen(spots.Table(i)), $"Table{i} is outside the kitchen");
+        }
+
+        private static bool InKitchen(Vector2 world)
+        {
+            var cell = GridMath.WorldToCell(world);
+            return FurnitureLayout.InKitchen(Mathf.FloorToInt(cell.x), Mathf.FloorToInt(cell.y));
         }
 
         [Test]
@@ -420,11 +440,11 @@ namespace BunDauPeo.Tests
                             var name = placed.Def.Kind switch { FurnitureKind.Kitchen => "Kitchen", FurnitureKind.Cashier => "Counter", _ => $"Table{placed.Index}" };
                             var art = instance.transform.Find(name).Find("Art").GetComponent<SpriteRenderer>();
                             var size = placed.Size;
-                            var bottomLeft = GridMath.CellToWorld(placed.Col, placed.Row + size.y);
-                            Assert.AreEqual(size.x * GridMath.CellWidth + size.y * GridMath.Shear, art.bounds.size.x, 0.02f, $"{name} r{rotation} width");
-                            Assert.AreEqual(bottomLeft.x, art.bounds.min.x, 0.02f, $"{name} r{rotation} left");
-                            Assert.AreEqual(bottomLeft.y, art.bounds.min.y, 0.02f, $"{name} r{rotation} bottom");
-                            Assert.GreaterOrEqual(art.bounds.size.y, size.y * GridMath.CellHeight, $"{name} r{rotation} at least the footprint tall");
+                            var box = GridMath.FootprintBounds(placed.Col, placed.Row, size.x, size.y);
+                            Assert.AreEqual(box.width, art.bounds.size.x, 0.02f, $"{name} r{rotation} width");
+                            Assert.AreEqual(box.xMin, art.bounds.min.x, 0.02f, $"{name} r{rotation} left");
+                            Assert.AreEqual(box.yMin, art.bounds.min.y, 0.02f, $"{name} r{rotation} bottom");
+                            Assert.GreaterOrEqual(art.bounds.size.y, box.height, $"{name} r{rotation} at least the footprint tall");
                         }
                     }
                 }

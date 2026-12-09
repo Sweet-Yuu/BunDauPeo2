@@ -28,10 +28,22 @@ namespace BunDauPeo.UI
         private float _lastPinch;
         private int _piecePointer;
 
-        // Tâm mặc định: giữa hộp bao của sàn (bình hành nên lệch phải gốc); sàn 10×10 vừa bề ngang 4:3 khi tâm đúng giữa.
-        // Tâm camera cao hơn giữa sàn HomeLift: sàn lùi xuống, hàng sau và "!" của nó khỏi dính thanh trên cùng, phía trước thấy luống vườn.
-        public const float HomeLift = 0.5f;
-        public static Vector2 HomeFor(int floorSize) => new(GridMath.FloorBoundsFor(floorSize).center.x, -floorSize * GridMath.CellHeight * 0.5f + HomeLift);
+        // Nội dung cần thấy theo chiều dọc quanh sàn: phía trên = tường (1,05) + chỗ hàng chờ trước cổng (0,6); phía dưới = mép sàn.
+        public const float ContentAboveFloor = 1.65f;
+        public const float ContentBelowFloor = 0.1f;
+        // Phần màn dùng được (khung tham chiếu 1080): từ trên thanh nav (120 px) tới 30 px dưới mép trên = 1,73 lần cỡ camera, tâm lệch +45 px so với tâm màn.
+        private const float UsableHeightPerSize = 1.73f;
+        // Tâm dời xuống theo tỉ lệ cỡ camera (không phải hằng số) để sàn lớn (12, 16) vẫn cao hơn thanh nav.
+        private const float UsableCentreLiftPerSize = 0.095f;
+
+        // Tâm mặc định: giữa nội dung (sàn + tường + hàng chờ), dời xuống nửa phần lệch của vùng dùng được; ngang là giữa hộp bao sàn (hình nghiêng nên lệch gốc).
+        public static Vector2 HomeFor(int floorSize)
+        {
+            var floor = GridMath.FloorBoundsFor(floorSize);
+            var middle = (floor.yMin - ContentBelowFloor + floor.yMax + ContentAboveFloor) * 0.5f;
+            return new Vector2(floor.center.x, middle - UsableCentreLiftPerSize * FitHeight(floor));
+        }
+
         public static readonly Vector2 Home = HomeFor(FurnitureLayout.Size);
         private const float CameraZ = -10f;
 
@@ -39,15 +51,16 @@ namespace BunDauPeo.UI
         // Mặc định khi chưa có RestaurantConfig (test); OnEnable lấy từ config.
         [SerializeField] private float _panLimit = 3f;
 
-        // Cỡ camera mặc định theo tỉ lệ màn (spec UI đợt 2, Việc 3): 4:3 → 3,9; 16:10, 16:9, 20:9 → 3,3.
-        // FloorFitWidth là nửa bề ngang cần thấy của sàn mặc định; sàn khác cỡ thì tỉ lệ theo bề ngang hộp bao (sàn mở rộng 8..16).
-        // Chiều cao: đáy sàn (nửa chiều cao + HomeLift dưới tâm) phải cách tâm ≤ ~400 px của khung tham chiếu 1080 để nằm trên thanh nav; "!" của trạm hàng sau vẫn dưới thanh trên cùng.
+        // Cỡ camera mặc định theo tỉ lệ màn: đủ rộng để thấy cả bề ngang sàn (FloorFitWidth = nửa bề ngang cần thấy của sàn mặc định, tỉ lệ theo hộp bao khi sàn khác cỡ)
+        // và đủ cao để thấy tường, sàn và hàng chờ trên thanh nav; không nhỏ hơn MinCameraSize.
         public static float DefaultSize(float aspect, RestaurantConfig config, int floorSize = FurnitureLayout.Size)
         {
-            var fitWidth = config.FloorFitWidth * GridMath.FloorBoundsFor(floorSize).width / GridMath.FloorBounds.width / Mathf.Max(aspect, 0.01f);
-            var fitHeight = (GridMath.FloorBoundsFor(floorSize).height * 0.5f + HomeLift) * 540f / 400f;
-            return Mathf.Max(config.MinCameraSize, fitWidth, fitHeight);
+            var floor = GridMath.FloorBoundsFor(floorSize);
+            var fitWidth = config.FloorFitWidth * floor.width / GridMath.FloorBounds.width / Mathf.Max(aspect, 0.01f);
+            return Mathf.Max(config.MinCameraSize, fitWidth, FitHeight(floor));
         }
+
+        private static float FitHeight(Rect floor) => (floor.height + ContentBelowFloor + ContentAboveFloor) / UsableHeightPerSize;
 
         public Camera Camera => _camera;
         public Vector2 Center => _camera.transform.position;

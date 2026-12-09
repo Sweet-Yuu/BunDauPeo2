@@ -8,8 +8,10 @@ namespace BunDauPeo.Restaurant
     // Dựng lại khi bố cục đổi (Rebuild cấp phát); tra cứu mỗi khung thì không.
     public sealed class RestaurantSpots
     {
-        // Khách xuất hiện ở đây (spec Nội thất 3, mục Cửa).
-        public static readonly Vector2 DoorCell = new(0.5f, 5.5f);
+        // Khách xuất hiện ngay ngoài cổng (tường sau, giữa hai ô sảnh cột 3-4) rồi đi vào; hàng chờ dồn lên phía trên cổng (spec Thiết kế lại quán 5.6.1).
+        public static readonly Vector2 DoorCell = new(4f, -0.8f);
+        // Điểm giữa cửa phòng bếp (tường ngăn c = KitchenCols, hàng r ∈ [KitchenDoorRow, KitchenDoorRow + 2)): người đi giữa bếp và sảnh phải qua đây.
+        public static readonly Vector2 KitchenDoorCell = new(FurnitureLayout.KitchenCols, FurnitureLayout.KitchenDoorRow + 1f);
 
         private Vector2[] _cook = Array.Empty<Vector2>();
         private Vector2[] _serve = Array.Empty<Vector2>();
@@ -18,6 +20,15 @@ namespace BunDauPeo.Restaurant
         private Vector2[] _wander = Array.Empty<Vector2>();
 
         public static Vector2 DoorSpot => GridMath.CellToWorld(DoorCell.x, DoorCell.y);
+
+        // Hai điểm khác phía tường bếp thì phải đi vòng qua cửa bếp; trả false khi đi thẳng được.
+        public static bool Route(Vector2 from, Vector2 to, out Vector2 via)
+        {
+            var a = GridMath.WorldToCell(from);
+            var b = GridMath.WorldToCell(to);
+            via = GridMath.CellToWorld(KitchenDoorCell.x, KitchenDoorCell.y);
+            return FurnitureLayout.InKitchen(Mathf.FloorToInt(a.x), Mathf.FloorToInt(a.y)) != FurnitureLayout.InKitchen(Mathf.FloorToInt(b.x), Mathf.FloorToInt(b.y));
+        }
         public int TableCount => _table.Length;
         // Ô sàn không có món nào: nơi nhân viên đi loanh quanh (chỉ phần nhìn).
         public int WanderCount => _wander.Length;
@@ -55,7 +66,7 @@ namespace BunDauPeo.Restaurant
             var wander = new List<Vector2>();
             for (var c = 0; c < FurnitureLayout.Size; c++)
                 for (var r = 0; r < FurnitureLayout.Size; r++)
-                    if (!taken[c, r]) wander.Add(GridMath.CellToWorld(c + 0.5f, r + 0.5f));
+                    if (!taken[c, r] && !FurnitureLayout.InKitchen(c, r)) wander.Add(GridMath.CellToWorld(c + 0.5f, r + 0.5f));
             _wander = wander.ToArray();
             _cook = cook.ToArray();
             _serve = serve.ToArray();

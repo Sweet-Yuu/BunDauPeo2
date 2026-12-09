@@ -45,6 +45,9 @@ namespace BunDauPeo.UI
             public TextMesh Label;
             public Vector3 Origin;
             public Vector3 Target;
+            // Điểm giữa (cửa bếp) khi Origin và Target ở hai phía tường bếp.
+            public Vector3 Via;
+            public bool HasVia;
             public float Elapsed;
             public bool Seen;
             // Hướng nhìn (+1 phải, −1 trái; đổi theo hướng đi), pha nhịp thở và cờ đang làm việc (ăn, nấu, bưng): chỉ để diễn hoạt hình.
@@ -302,8 +305,8 @@ namespace BunDauPeo.UI
             {
                 case CustomerState.WaitingForTable:
                     var place = queued++;
-                    // Xếp hàng dọc theo cạnh cửa, mỗi người lùi nửa ô.
-                    return GridMath.CellToWorld(RestaurantSpots.DoorCell.x, RestaurantSpots.DoorCell.y + 0.5f * place);
+                    // Xếp hàng phía trên cổng, mỗi người lùi lên nửa ô; quá 3 người thì chồng ở chỗ cuối (chỉ hình).
+                    return GridMath.CellToWorld(RestaurantSpots.DoorCell.x, RestaurantSpots.DoorCell.y - 0.5f * Mathf.Min(place, 3));
                 case CustomerState.WaitingForCashier:
                 case CustomerState.Paying:
                     // Khách trả tiền đứng phía trước quầy; điểm mốc của thu ngân nằm sau quầy.
@@ -393,6 +396,8 @@ namespace BunDauPeo.UI
         {
             actor.Origin = start;
             actor.Target = target;
+            actor.HasVia = RestaurantSpots.Route(start, target, out var via);
+            actor.Via = via;
             actor.Elapsed = _settle ? WalkSeconds : 0f;
             actor.Rect.position = _settle ? target : start;
         }
@@ -403,6 +408,8 @@ namespace BunDauPeo.UI
             if ((actor.Target - target).sqrMagnitude < 1e-4f) return;
             actor.Origin = actor.Target;
             actor.Target = target;
+            actor.HasVia = RestaurantSpots.Route(actor.Origin, target, out var via);
+            actor.Via = via;
             actor.Elapsed = 0f;
         }
 
@@ -431,7 +438,29 @@ namespace BunDauPeo.UI
             foreach (var actor in _all)
             {
                 actor.Elapsed += dt;
-                actor.Rect.position = Vector3.Lerp(actor.Origin, actor.Target, Mathf.Clamp01(actor.Elapsed / WalkSeconds));
+                var along = Mathf.Clamp01(actor.Elapsed / WalkSeconds);
+                var heading = actor.Target;
+                if (actor.HasVia)
+                {
+                    // Đường gấp khúc Origin → Via → Target, đi theo quãng đường nên tốc độ đều.
+                    var first = Vector3.Distance(actor.Origin, actor.Via);
+                    var total = first + Vector3.Distance(actor.Via, actor.Target);
+                    var at = along * total;
+                    if (at < first)
+                    {
+                        actor.Rect.position = Vector3.Lerp(actor.Origin, actor.Via, first > 0f ? at / first : 1f);
+                        heading = actor.Via;
+                    }
+                    else
+                    {
+                        actor.Rect.position = Vector3.Lerp(actor.Via, actor.Target, total > first ? (at - first) / (total - first) : 1f);
+                    }
+                }
+                else
+                {
+                    actor.Rect.position = Vector3.Lerp(actor.Origin, actor.Target, along);
+                }
+
                 // Đang đi thì Figure nhún, đung đưa, co giãn và quay mặt theo hướng đi; đứng yên thì thở nhẹ, đang làm việc (ăn, nấu, bưng) thì nhấp nhô nhanh hơn. Bóng không đổi.
                 var walking = actor.Elapsed < WalkSeconds && (actor.Target - actor.Origin).sqrMagnitude > 1e-4f;
                 var pose = walking ? WalkPose.At(actor.Elapsed) : WalkPose.Idle;
@@ -439,7 +468,7 @@ namespace BunDauPeo.UI
                 var squash = WalkPose.Squash(pose.Lift);
                 if (walking)
                 {
-                    var dx = actor.Target.x - actor.Origin.x;
+                    var dx = heading.x - actor.Rect.position.x;
                     if (Mathf.Abs(dx) > 0.01f) actor.Face = dx > 0f ? 1f : -1f;
                 }
                 else
