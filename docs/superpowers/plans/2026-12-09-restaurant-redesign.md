@@ -1,0 +1,91 @@
+# Kế hoạch: Thiết kế lại quán (chất lượng theo mục nhỏ, nâng cấp, khách iconic + mini game, sàn mở rộng)
+
+> **Đọc khi:** nhận việc này (chỉ sau khi user duyệt spec + ảnh mô phỏng và trả lời các câu "Cần user chốt" ở mục 15 của spec). **Cập nhật khi:** tick checkbox lúc xong từng bước.
+> Spec: [specs/2026-12-09-restaurant-redesign-design.md](../specs/2026-12-09-restaurant-redesign-design.md) · Ảnh mô phỏng: [specs/2026-12-09-restaurant-redesign-mockup.html](../specs/2026-12-09-restaurant-redesign-mockup.html)
+> Kế hoạch không có bước commit: 📋 commit sau báo cáo cuối kênh.
+
+## Trước khi bắt đầu (mọi phiên)
+- Xin 👑 CEO khoá Unity (`use_worktree: false`, đường dẫn tuyệt đối). Không commit; báo 📋 và 🧭 khi xong.
+- Lesson: `Grep "#ui" docs/lessons/lesson.md -A 4`, `#scene-prefab`, `#save` (nếu có), `#physics` khi đụng sàn. Luật code: [code-style.md](../../guides/code-style.md). Tên file thật tra bằng `Grep`, tên trong kế hoạch là tên theo spec.
+- Dựng lại scene bằng `RestaurantSceneBuilder` trước khi chạy test; mọi task đụng `Restaurant.unity` làm **tuần tự**.
+- **Chạy sau** các việc đang mở: spec UI nháp 2026-12-05 (nhóm A–D). **Nhóm E (ẩn chất lượng) của spec đó KHÔNG làm** nếu user duyệt spec này (Q-B); nếu đã làm rồi thì Phiên 3 bật lại.
+- Model: Phiên 1, 2 đụng tiền/save/AFK → Opus 5.5 high; Phiên 3–5 Sonnet 5.5 high ([agent-routing.md](../../studio/agent-routing.md)). Task độc lập chạy subagent song song được (đánh dấu ⫴).
+- TDD: mỗi task bắt đầu bằng test đỏ. Số cân bằng đọc từ `RestaurantConfig`/ScriptableObject, **không viết cứng trong code**.
+
+## Chia phiên 🔨
+| Phiên | Task | Nội dung | Dừng khi |
+|---|---|---|---|
+| 1 | 1–2 | Nền móng chất lượng + bỏ "!" + AFK mới | EditMode xanh, mô phỏng đạt, chưa đụng scene |
+| 2 | 3–4 | Nâng cấp mới, mở khoá theo cấp, độ bẩn, nội thất ≈14 món, sàn mở rộng (logic + dữ liệu) | EditMode xanh |
+| 3 | 5–6 | UI: màn Chất lượng + nút Mua, Cửa hàng lọc, popup AFK, bỏ nút Thu AFK, sàn mở rộng (view), dựng scene | ảnh 4 tỉ lệ khớp mockup, test scene xanh |
+| 4 | 7–8 | Khung iconic + thân thiết + khách sự kiện (logic + view) + mini game Lật hình | EditMode + PlayMode đường chính xanh; user thử trên máy |
+| 5 | 9–10 | Nối cặp + Wordle + 3 khách + hồ sơ khách + dọn dẹp + báo cáo | tất cả test xanh, đo performance |
+Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước khi dựng mini game).
+
+## Phiên 1. Nền móng
+### Task 1. Mô hình chất lượng 9 mục (logic thuần, không scene)
+- [ ] Test đỏ `RestaurantQualityTests`: điểm chung = trung bình các mục áp dụng; Thời tiết xấu bị bỏ khỏi mẫu số khi nắng và vào lại khi mưa; sao = `floor(điểm/20)`; mục tĩnh = Σ điểm món đã đặt (trần 100); Chuyên cần ×100 theo luật 7 ngày; Phục vụ nhanh cửa sổ 20 khách (chưa có khách = 100); điểm tối thiểu 0, tối đa 100.
+- [ ] Test đỏ `QualityEffectTests`: nội suy từng đoạn tại 0/50/100 đúng bảng spec 4.3 cho khách đến, kiên nhẫn, bonus Coin, tỉ lệ thuốc EXP; điểm ngoài khoảng thì kẹp.
+- [ ] `RestaurantQuality` viết lại: `QualityCategory` (Attendance, FastService, Hygiene, Safety, Waiting, Drinks, Entertainment, BadWeather, Decor), `QualityScore`, `QualityEffect`; `FurnitureDefinition` thêm `Category` + `QualityPoints` (giữ `DecorPoints` cho Trang trí); `RestaurantConfig` thêm bảng tác dụng (3 mốc) và các hệ số; `Validate()` kiểm.
+- [ ] `RestaurantSimulation`/`RestaurantRunner`: hệ số khách đến và kiên nhẫn khách thường theo điểm chung; bonus Coin + thuốc EXP chơi thật. Test: quán điểm 0/50/100 → số khách tới trong 240 phút khớp ×1,4/×1,0/×0,7 (±dung sai).
+- [ ] `IncomeCalculator`: thêm hệ số khách đến theo điểm lúc thoát; test "AFK < chơi thật" vẫn đúng ở 0/50/100.
+- [ ] `PlayerSave`: `RecentServe` (20 số); test round-trip + Reset xoá. D-005 giữ.
+### Task 2. Bỏ "!" và AFK mới
+- [ ] Test đỏ: không còn sinh sự cố, không còn UI/Alerts "!"; mọi test sự cố cũ xoá hoặc đổi thành "không có sự cố".
+- [ ] Gỡ `IncidentDirector`, `IncidentDefinition`, 3 `Incident_*.asset` (cất `_Old/` bằng Unity nếu đã có tham chiếu), chấm "!" trên trạm, phần tự xử lý của nhân vật trong quán, trường điểm 10 sự cố (giữ trong `PlayerSave` đánh `[Obsolete]`). Kiểm lại `RestaurantSceneTests`, `LobbyPagesTests`, `RestaurantViewTextTests`, `SmokeLoopTests`.
+- [ ] Test đỏ `AfkServiceTests`: thu = `lý thuyết × _afkFixedFactor`; không còn hệ số theo chất lượng; điểm chất lượng lúc thoát đã nằm trong lý thuyết; trần 12 giờ; vắng ≥5 phút trả "báo cáo" (giây, Coin, thuốc); **tự cộng ví**; lưu lỗi vẫn cộng và trả cờ "chưa lưu được"; thời gian âm = 0; giờ server.
+- [ ] `AfkService`/`RestaurantService`: bỏ bước "Thu" (không còn `Collect` do người bấm), thay `ApplyOfflineReport()` gọi lúc mở game; `RestaurantConfig` thêm `_afkFixedFactor` (khởi điểm 0,3 chờ user), bỏ `_afkFactorMin/_afkFactorMax`.
+- [ ] Khi xong: EditMode xanh, mô phỏng 240 phút × 4 seed ở ba mức chất lượng, ghi kết quả vào báo cáo.
+
+## Phiên 2. Nâng cấp, mở khoá, độ bẩn, nội thất, sàn mở rộng (logic + dữ liệu)
+### Task 3. Nâng cấp mới và mở khoá theo cấp
+- [ ] Test đỏ `UpgradeServiceTests`: nâng cấp 5 cấp có `RequiredPlayerLevel` Lv 2/6/10/14/18; ô trạm Lv 6/14; chưa đủ cấp thì `UpgradeBuyStatus.LevelTooLow`; chi phí Coin ≈ 300×2^(n−1) và Material ≈ 5n; mua đủ điều kiện trừ đúng.
+- [ ] `UpgradeEffect` thêm **cuối enum**: `CookSpeed`, `ServeSpeed`, `CashierSpeed`, `WaitingLine`, `MenuDishes` (giá trị số ghim); `UpgradeLevelDef` thêm `RequiredPlayerLevel`; `UpgradeCatalog` thêm 3 Tốc độ, Khu chờ, nới Thực đơn mở 3 món; `RestaurantProfile` áp: thời gian gốc × hệ số, `_maxWaitingLine`, danh sách món theo cấp.
+- [ ] 3 `DishDefinition` mới (Dồi sụn, Thịt chân giò luộc, Lòng luộc), giá/giây nấu ở config, tên bản địa hoá; hình `_PH`.
+- [ ] ⫴ Test mô phỏng: Tốc độ nấu cấp 5 giảm thời gian nấu theo hệ số và tăng điểm Phục vụ nhanh; Khu chờ cấp 5 làm khách bỏ về giảm.
+### Task 4. Độ bẩn, nội thất ≈14 món, sàn mở rộng
+- [ ] Test đỏ `HygieneTests`: D khởi đầu 20; +1,5 mỗi khách rời bàn; +1 khi mưa nếu mục Thời tiết xấu < 50; giảm theo `Σ dọn/giây` (0,05/0,15/0,10); kẹp 0..100; điểm Vệ sinh = 100 − D; offline đứng yên; Reset xoá.
+- [ ] `HygieneModel` (logic thuần) + `PlayerSave.RestaurantDirt`; hook vào `RestaurantSimulation` (khách rời bàn) và đồng hồ tick.
+- [ ] `FurnitureCatalog`: ≈14 món theo bảng spec 4.2 (mỗi mục 2 món rẻ nhất; Trang trí giữ chậu cây + kệ), `RequiredPlayerLevel`, `Category`, `QualityPoints` 40/60, giá Coin ở config (user duyệt); mỗi món có `FurnitureDefinition` + prefab `_PH` (kích thước theo spec 6.2 của spec nội thất; xoay 0°/90°).
+- [ ] Test đỏ `FloorSizeTests`: `FurnitureLayout.SizeFor(level) = 8 + level/5` (Lv1–4 8, Lv5 9, Lv10 10, Lv20 12, Lv40 16); `CanPlace`/`Resolve` theo kích thước; nội thất ngoài vùng mới đưa về kho, không mất; bố cục mặc định 3 bàn nằm trong 8×8; bàn thứ 4+ chỉ đặt được khi sàn đủ.
+- [ ] `FurnitureLayout.Size` const → hàm theo cấp; `PlayerLevelService` phát sự kiện đổi cấp để mở sàn; kiểm bộ test cũ `FurnitureServiceTests`.
+- [ ] Dừng: EditMode xanh; chưa đụng scene (Task 6 dựng).
+
+## Phiên 3. Giao diện chất lượng
+> Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 của file mockup.
+### Task 5. Màn Chất lượng, Cửa hàng lọc, popup AFK
+- [ ] Test đỏ: bấm thẻ sao mở màn 9 hàng (đúng tên, điểm, thanh); hàng Thời tiết xấu mờ khi nắng; nút Mua mở Build + Cửa hàng đã lọc theo mục (chip "Mục: …", bỏ chip thì thấy hết); món chưa đủ cấp mờ + "Cần Lv X"; hàng Phục vụ nhanh có nút → Nâng cấp; hàng Chuyên cần không có nút.
+- [ ] Test đỏ: mở game sau vắng ≥5 phút hiện popup báo cáo đúng số, đã cộng ví, bấm OK đóng; nút "Thu AFK" không còn; vắng <5 phút không hiện.
+- [ ] `RestaurantSceneBuilder`/`RestaurantHud`/`UiText.Restaurant`: dựng màn Chất lượng (hình tạm không bo góc, `_PH`), chip lọc ở `ShopPanel`, popup báo cáo AFK, bỏ `AfkCollect`; khoá chữ mới vi/en.
+- [ ] Dựng lại scene; chụp 4 tỉ lệ so mockup 1, 2, 8.
+### Task 6. Sàn mở rộng (view) + vệt bẩn + robot cảnh
+- [ ] Test `RestaurantWorldSceneTests`: sàn dựng theo kích thước cấp; ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.
+- [ ] `RestaurantSceneBuilder.BuildFloor`: sàn co giãn/ghép theo kích thước (ghi cách chọn trong báo cáo), `FloorExpand_PH` mờ; vệt bẩn `Dirt_PH_64x32` ×3 hiện theo D (>40/60/80); robot hút bụi đi lại (object `_PH`, không tương tác).
+- [ ] Đo performance theo [performance.md](../../studio/performance.md) (sàn 16×16 giả lập).
+- [ ] Dừng playtest user trên APK trước khi sang Phiên 4.
+
+## Phiên 4. Iconic, thân thiết, sự kiện, mini game đầu
+> Chỉ bắt đầu khi user duyệt mockup 3–7.
+### Task 7. Khung khách iconic + thân thiết + sự kiện
+- [ ] Test đỏ `IconicDirectorTests`: sinh iconic chỉ khi sau khi ngồi còn ≥1 bàn trống; xác suất/khoảng cách theo config (đồng hồ giả `IClock`); không sinh khi rời quán/ra nền/vào trận; đếm ngược 5 phút tạm dừng và chạy đúng; hết hạn → khách đi, trừ thân thiết.
+- [ ] Test đỏ `AffinityTests`: 5 mức theo điểm; thắng +, thua −; không tụt dưới ngưỡng mức đã đạt; mở đoạn cốt truyện đúng mức; thưởng nhân hệ số mức; Reset xoá; round-trip save.
+- [ ] Test đỏ `EventGuestTests`: 3 loại, lựa chọn miễn phí mở khi mục ≥ ngưỡng; hết giờ chọn mặc định; hiệu ứng tạm (×0,8 kiên nhẫn, ×1,25 khách) hết sau 3 phút; tối đa 1 sự kiện; không có thân thiết.
+- [ ] `CustomerDefinition` thêm loại Iconic (`IconicCustomerDefinition`: tên, mini game id, 4 đoạn cốt truyện vi/en, thưởng, quà mức); `EventDefinition`; `IconicDirector`, `EventDirector`, `AffinityService`; `PlayerSave.Affinity`; D-005.
+- [ ] View: huy hiệu `IconicBadge_PH_48x48`, vòng đếm, bong bóng "Giúp", dòng Alerts "Khách quen đang đợi", popup sự kiện; Menu quán thêm "Khách quen" (hồ sơ).
+### Task 8. Mini game khung + Lật hình
+- [ ] Test đỏ `MemoryGameTests` (logic thuần): 6 cặp 4×3; ghép đúng giữ, sai úp lại; thắng khi đủ cặp trong lượt; thua khi hết lượt/hết giờ; lượt/giờ cộng theo mức thân thiết; xáo theo seed.
+- [ ] `IMiniGame` (trạng thái `Running/Win/Lose`, `Tick`, `Tap`), `MiniGameSession` (thời gian, thoát = thua, ra nền = tạm dừng), `MiniGameResult` → thưởng/thân thiết; popup giới thiệu/kết quả (mockup 4); màn Lật hình (`Card_PH_96x96`).
+- [ ] Dựng scene, PlayMode đường chính: khách iconic Cô Mai → giúp → thắng → quà + thân thiết; thua → khách đi.
+- [ ] Dừng: user thử trên máy.
+
+## Phiên 5. Hai mini game còn lại, khách, dọn dẹp
+### Task 9. Nối cặp + Wordle
+- [ ] ⫴ Test đỏ `ConnectGameTests`: nối hợp lệ ≤3 đoạn gấp khúc (đường qua ô trống ngoài rìa); thắng khi xoá hết; không còn nước đi thì xáo (tối đa 2 lần) rồi thua; giờ cộng theo mức.
+- [ ] ⫴ Test đỏ `WordleTests`: chấm màu đúng (xanh/vàng/xám, chữ lặp xử lý đúng); 6 lượt; chỉ chấp nhận từ trong bộ từ hợp lệ; thắng/thua; đáp án không lặp lượt gần nhất; từ điển lấy từ ScriptableObject/TextAsset.
+- [ ] Bộ từ: 30 đáp án (spec mục 9) + bộ từ hợp lệ; **nêu nguồn + giấy phép cho user duyệt trước khi thêm file** (Q-I).
+- [ ] Màn hình hai trò (mockup 5); độ khó theo thân thiết.
+### Task 10. 3 khách iconic, hồ sơ khách, dọn dẹp, tài liệu
+- [ ] Dữ liệu 3 khách (Cô Mai, Chú Tư, Thầy Khoa) theo Phụ lục A sau khi user duyệt (Q-L), 3 đoạn cốt truyện mỗi khách (đoạn 4 nếu kịp); 3 sự kiện mẫu với lời thoại.
+- [ ] Màn Hồ sơ khách (mockup 6): lưới 3 khách, mức, thanh, đoạn cốt truyện khoá/mở.
+- [ ] Dọn: xoá phần sự cố đã `[Obsolete]` nếu an toàn, kiểm `_Old/` không bị scene trỏ tới; EditMode toàn bộ + PlayMode đường chính xanh; đo dung lượng/hiệu năng theo performance.md.
+- [ ] Cập nhật `game-design.md` (bỏ nhãn NHÁP, ghi "đã làm"), `screen-flow.md`, `roadmap.md`, ghi lesson nếu sai; báo cáo cuối kênh liệt kê chỗ tạm mới (hình `_PH`, số khởi điểm).

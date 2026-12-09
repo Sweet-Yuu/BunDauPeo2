@@ -9,6 +9,8 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 
 ## Đang bàn
 
+- **Thiết kế lại quán** (user, 2026-12-09; 🎨 viết [spec nháp](../superpowers/specs/2026-12-09-restaurant-redesign-design.md), [kế hoạch](../superpowers/plans/2026-12-09-restaurant-redesign.md), [mô phỏng](../superpowers/specs/2026-12-09-restaurant-redesign-mockup.html)). Chất lượng 9 mục nhỏ, bỏ "!", khách iconic + mini game + thân thiết, khách sự kiện, nâng cấp theo cấp người chơi, sàn mở rộng. Đợi user duyệt spec và ảnh; **để sau**: Tìm điểm khác, Nối màu, cổng nguyên liệu Lv21–40, két tiền kiểu chiến thuật, art isometric thật. Đề xuất sửa `vision.md` hai chỗ (spec mục 12).
+
 - **Menu quán, Build gọn, sàn liền** (user, 2026-12-05; 🎨 viết [spec nháp](../superpowers/specs/2026-12-05-restaurant-menu-floor-design.md)). Một nút Menu quán mở Xây dựng / Nhân viên (Xếp nhân vật) / Nâng cấp; Build chỉ Cửa hàng + Kho; bỏ "giữ nội thất"; sàn một mặt liền, lưới chỉ ở Build. `TODO(user)`: nhãn "Nhân viên" hay "Xếp nhân vật"?
 - **Xong ở món và Xong ở thanh Build** (user, 2026-12-04; 🎨 viết [spec nháp](../superpowers/specs/2026-12-04-build-done-design.md)). Xong nổi cạnh món = xong món này (bỏ chọn, ở lại Xây dựng); Xong hàng dưới = chốt cuối, thoát. Hiện cả hai cùng thoát. `TODO(user)`: Xong ở món chỉ bỏ chọn (A, đề xuất) hay có nháp + Huỷ (B)?
 - **Mua thể lực trong Shop** (user, 2026-11-09). Ngược luật hiện tại ([D-008](../decisions/decisions.md), [Thể lực](game-design.md#thể-lực)). `TODO(user)`: mua bằng Gem hay tiền thật, giá, giới hạn mỗi ngày.

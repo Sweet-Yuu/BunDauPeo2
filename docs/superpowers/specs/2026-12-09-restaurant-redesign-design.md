@@ -1,0 +1,292 @@
+# Spec: Thiết kế lại quán (chất lượng theo mục nhỏ, nâng cấp, khách iconic + mini game, sàn mở rộng)
+
+> Ngày: 2026-12-09 · Trạng thái: **NHÁP chờ user duyệt bản viết + ảnh mô phỏng** · Luồng: Nội dung game (🧭 #1) · Tác giả: 🎨 Designer (Quán)
+> Kế hoạch: [plans/2026-12-09-restaurant-redesign.md](../plans/2026-12-09-restaurant-redesign.md) · Ảnh mô phỏng: [2026-12-09-restaurant-redesign-mockup.html](2026-12-09-restaurant-redesign-mockup.html)
+> Nhãn trong file này: **[user chốt]** = user đã nói rõ (4 đợt hỏi 2026-12-09); **[đề xuất]** = 🎨 đề xuất, user chưa duyệt chi tiết; **[Cần user chốt]** = còn mở, gom ở mục 13.
+> Quy ước số: mọi con số là **khởi điểm**, đặt trong config/ScriptableObject, chỉnh được trong Inspector; 🔨 mô phỏng cân bằng lại trước khi chốt.
+
+## 1. Mục tiêu
+
+Quán là lối chơi chủ chốt ngang chiến đấu **[user chốt]**: phải giống một quán bún đậu mắm tôm ngoài đời (phục vụ, vệ sinh, an toàn, nước uống, giải trí, chỗ chờ, mưa gió, khách quen và khách quậy) và có thăng tiến mở khoá liên tục để không chán. Trục thăng tiến chính là **cấp người chơi**; điều kiện mở khoá và nhân hệ số thuộc cấp người chơi, không thuộc cấp quán **[user chốt]**.
+
+Phạm vi bản 31/12 và phần để sau: mục 11.
+
+## 2. Những gì user đã chốt (2026-12-09)
+
+1. Chất lượng quán gồm các **mục nhỏ**; mỗi mục thang 100; **điểm chung = trung bình các mục**; 20 điểm = 1 sao như cũ. Mục: Chuyên cần, Phục vụ nhanh, Vệ sinh, An toàn, Khu chờ/Tiện nghi, Nước uống, Giải trí, Thời tiết xấu, Trang trí. Nắng thì **bỏ Thời tiết xấu khỏi mẫu số** (không trừ oan).
+2. Mỗi mục nhỏ có **nút → Cửa hàng/Build** lọc đúng loại nội thất của mục.
+3. Chất lượng quyết định **khách đến** và **kiên nhẫn của khách thường**, cộng **bonus thưởng chơi thật** (Coin mỗi khách + tỉ lệ rơi thuốc EXP, không áp Gem). Dạng đường thẳng theo điểm (bảng mục 4.3).
+4. **Bỏ hẳn dấu "!"** và Xử lý sự cố; chỉ còn mini game bấm tay.
+5. Quán **vẫn tự chạy**; mini game của khách iconic là phần chơi tay có thưởng/phạt. Khách iconic chỉ xuất hiện khi người chơi ở màn quán.
+6. **Hai kiểu khách đặc biệt**: **iconic** (khách quen có cốt truyện, độ thân thiết, mini game) và **sự kiện** (đòi nợ, chê quán, giả trang đối thủ; popup lựa chọn, không mini game).
+7. Mini game theo danh sách của user: Pikachu (nối cặp), Lật hình, Tìm điểm khác, Wordle 6 lượt, Nối màu (Flow). **Bản 31/12 làm 3**: Lật hình, Nối cặp, Wordle (tiếng Anh, từ 5 chữ, ~90 giây chấp nhận). Hoãn Tìm điểm khác, Nối màu.
+8. Iconic: đếm ngược giờ thật ~5 phút, chỉ chạy khi ở màn quán; hết hạn thì khách bỏ đi và **trừ thân thiết**. Không giới hạn số iconic; chống kẹt: chỉ sinh iconic nếu sau khi ngồi vẫn còn ≥1 bàn trống cho khách thường.
+9. Độ thân thiết 5 mức (Lạ → Quen → Thân → Thân thiết → Tri kỷ); thắng cộng, thua/bỏ đi trừ nhưng **không tụt dưới sàn mức đã mở** (cốt truyện đã xem không khoá lại). Mỗi mức từ Quen mở 1 đoạn cốt truyện và tăng thưởng. Khách thân hơn thì trò **dễ hơn một chút** (thêm giờ/lượt).
+10. AFK: bỏ hệ số theo chất lượng (hệ số cố định, gợi ý 0,3); tắt game thì tính ngầm; mở game (vắng ≥5 phút) hiện popup báo cáo, **tự cộng vào ví**, bấm OK; trần 12 giờ; lưu lỗi vẫn báo "chưa lưu được"; **bỏ nút Thu AFK** trên quán.
+11. Nâng cấp quán: nhanh hơn, nhiều món hơn, tiện nghi hơn (bảng mục 5). Điều kiện cấp người chơi **Lv 2/6/10/14/18**; chi phí Coin ≈ 300×2^(n−1), Material ≈ 5n.
+12. Quán mở rộng: sàn khởi điểm **8×8**, **mỗi 5 cấp thêm 1 hàng + 1 cột**; Lv20 = 12×12 (mốc 31/12), Lv40 = 16×16. Ô/tường chưa mở hiện **mờ** để người chơi thấy mục tiêu.
+13. Cổng cấp 21–40: nguyên liệu **loại mới** rơi ở chapter cao; **làm sau 31/12**; 31/12 chỉ bật mốc ≤20; trần cấp nhân vật giữ 20.
+14. **Vệ sinh có độ bẩn động** (tăng theo khách, giảm nhờ robot/dọn dẹp); công thức mục 4.4 là đề xuất để user chốt.
+15. Hình ảnh quán: sàn hình bình hành/isometric, nội thất vẽ phong cách isometric như `restaurant-layout-*` và `restaurant-room-isometric-en.jpg`. Hình tạm theo luật dự án (mục 10).
+
+## 3. Rà hiện trạng: hệ mới xung đột với luật nào
+
+| Luật hiện hành (game-design.md) | Hệ mới | Cách xử lý |
+|---|---|---|
+| Chất lượng 3 phần 40/40/20 (Chuyên cần, Xử lý sự cố, Trang trí), chỉ ảnh hưởng AFK | 9 mục thang 100, trung bình, ảnh hưởng chơi thật | **Thay.** Chuyên cần thành mục nhỏ (×100); Trang trí thành mục nhỏ (trần 100); Xử lý sự cố **bỏ** vì không còn "!" |
+| Sự cố "!" 8 s kịp / 20 s trễ, tối đa 1, 60–120 s, trạm đứng yên | Bỏ | **Bỏ.** Xoá `IncidentDirector`, 3 `Incident_*.asset`, UI "!"; cái "!" cũ thành: bàn bẩn → độ bẩn Vệ sinh; còn lại thành khách sự kiện (popup) và iconic (mini game) |
+| Nhân vật trong quán tự xử lý sự cố | Không còn sự cố | Nhân vật trong quán chỉ còn đi lại làm cảnh. Câu **[Cần user chốt Q-A]**: nhân vật trong quán có thêm tác dụng gì không (vd robot Vệ sinh cần nhân vật đứng cạnh?). Đề xuất: không, giữ đơn giản |
+| AFK = lý thuyết × hệ số chất lượng 0,1→0,5; nút Thu AFK; popup phải bấm Thu | Hệ số cố định; tự cộng; popup báo cáo; bỏ nút | **Sửa** (mục 7). Thu nhập lý thuyết `IncomeCalculator` phải nhân hệ số khách đến theo chất lượng lúc thoát, để vẫn "AFK < chơi thật" |
+| Thời tiết: mưa 10 phút, khách thưa một nửa, "không ảnh hưởng chất lượng" | Mục Thời tiết xấu chỉ tính khi mưa | **Sửa dòng "không ảnh hưởng chất lượng"**; mưa vẫn thưa một nửa khách, chồng với hệ số chất lượng |
+| "Nâng cấp ô trạm hiện KHÔNG đổi thu nhập" (chờ user quyết) | Thêm Tốc độ nấu/bưng/thu | Giữ nguyên: nút cổ chai vẫn là khách đến, nên tốc độ chỉ giúp **Phục vụ nhanh** (điểm chất lượng) và kiên nhẫn; thu nhập tăng gián tiếp qua chất lượng. Đã nêu để user nhớ |
+| Spec UI nháp 2026-12-05, **Nhóm E (điểm 9): tạm ẩn UI chất lượng** | Hệ mới thay UI chất lượng | **Đề xuất bỏ Nhóm E** (không làm ẩn rồi lại dựng lại). Nếu spec này chưa được duyệt kịp, 🔨 vẫn làm nhóm E rồi hệ mới bật lại. **[Cần user chốt Q-B]** |
+| Vision: "quán gần như tự chạy" | Quán tự chạy, có sự kiện cần tay | **Đổi vision.md** một câu (mục 12); user chốt phương án A đợt 1 |
+| Vision: "Cấp nhân vật (chưa thiết kế)" ở Ngoài phạm vi | Đã có, lỗi thời | Ngoài phạm vi spec này; nhắc 📋/CEO sửa riêng |
+| Lưới nội thất 8×8 trong spec 2026-11-23 | Code hiện `FurnitureLayout.Size = 10` (10×10) | Spec mới dùng **10×10 là hiện trạng**, thang mới khởi điểm 8×8 → rủi ro mục 5.4 |
+
+## 4. Chất lượng quán theo mục nhỏ
+
+### 4.1 Điểm chung và sao
+`Điểm chung = trung bình cộng điểm các mục đang áp dụng` (0–100). Sao = `floor(điểm / 20)`, hiển thị 5 sao (giữ cách hiện hôm nay). Thời tiết xấu chỉ áp dụng khi đang mưa **[user chốt]**; mục Chuyên cần luôn áp dụng.
+
+### 4.2 Chín mục
+| Mục | Cách tính 0–100 | Nội thất / nút Mua → | Mở ở cấp |
+|---|---|---|---|
+| Chuyên cần | 100 × trung bình 7 ngày trọn vẹn gần nhất của min(1, thời gian ở màn quán / 5 phút); hôm nay không tính (giữ nguyên luật cũ ×100 thay vì ×40) | không mua; không có nút | luôn |
+| Phục vụ nhanh | đo từ mô phỏng: % khách trong **20 khách gần nhất** có chờ món < 50% kiên nhẫn; chưa có khách = 100 **[đề xuất]** | không mua; nút → trang Nâng cấp (ô bưng, Tốc độ) | luôn |
+| Vệ sinh | `100 − độ bẩn` (mục 4.4) **[user chốt: động]** | chổi + thùng rác (25 điểm "dọn"), robot hút bụi (50), máy rửa bát (25) | Lv2 / Lv10 / Lv20 |
+| An toàn | tĩnh: tổng điểm món đã đặt, trần 100 | chuông báo 25, camera 35, robot bảo vệ 40 | Lv4 / Lv5 / Lv16 |
+| Khu chờ / Tiện nghi | tĩnh | ghế chờ 30, nhà vệ sinh 40, khu chờ lớn 30 | Lv5 / Lv10 / Lv18 |
+| Nước uống | tĩnh | tủ nước/bình trà đá 40, quầy nước lạnh 60 | Lv2 / Lv14 |
+| Giải trí | tĩnh | loa/TV 40, karaoke 60 | Lv7 / Lv12 |
+| Thời tiết xấu | tĩnh, **chỉ khi mưa** | chỗ để ô 25, khay lau khăn 25, chậu rửa chân 25, bồn rửa tay 25 | Lv3 / Lv4 / Lv6 / Lv8 |
+| Trang trí | tổng điểm trang trí đang đặt, trần 100 (trước là trần 20) | chậu cây, kệ (đã có) + món mới sau | Lv1 |
+
+Điểm các món trong bảng là **[đề xuất]** (tổng mỗi mục đạt đúng 100 khi mua đủ). "Mở ở cấp" = cấp người chơi tối thiểu để mua món (Cửa hàng hiện mờ + dòng "Cần Lv X" khi chưa đủ).
+Bản 31/12 làm **mỗi mục 2 món rẻ nhất, ≈14 món** (mục 11); điểm mỗi món ở bản 31/12 nâng lên để 2 món vẫn đạt 100: món 1 = 40, món 2 = 60 **[đề xuất]**; khi thêm món sau, điểm chia lại (dữ liệu, không đổi code).
+
+### 4.3 Tác dụng của điểm chung **[user chốt, duyệt nguyên bảng]**
+Nội suy tuyến tính từng đoạn qua 3 mốc:
+
+| Điểm | Khoảng cách khách đến | Kiên nhẫn khách thường | Bonus Coin mỗi khách | Tỉ lệ rơi thuốc EXP |
+|---|---|---|---|---|
+| 0 | ×1,4 (thưa) | ×0,7 | +0% | 3% |
+| 50 | ×1,0 | ×1,0 | +10% | 3,3% |
+| 100 | ×0,7 (dày) | ×1,3 | +25% | 3,75% |
+
+- Kiên nhẫn chỉ áp **khách thường**; iconic và sự kiện có đếm ngược riêng.
+- Không áp Gem. Chồng với mưa (đến thưa một nửa) và Biển hiệu (nhân thêm).
+- `IncomeCalculator` thêm hệ số khách đến này để thu nhập lý thuyết khớp mô phỏng.
+- Đổi nội thất có hiệu lực **ngay** cho chơi thật; AFK dùng điểm lúc thoát (mục 7).
+
+### 4.4 Độ bẩn (Vệ sinh) **[đề xuất, Cần user chốt Q-C]**
+- `Độ bẩn D ∈ [0, 100]`, 0 là sạch; **điểm Vệ sinh = 100 − D**. Khởi đầu D = 20.
+- **Nguồn tăng**: mỗi khách ăn xong rời bàn: `+1,5`; khi mưa mỗi khách vào: `+1` thêm (giày ướt) **trừ khi** mục Thời tiết xấu ≥ 50 (có khăn/chậu rửa chân). Khách sự kiện "chê quán" có thể cộng thêm (mục 6.4). Số trong `RestaurantConfig`.
+- **Nguồn giảm** (mỗi giây, cộng dồn): chổi + thùng rác `0,05`, robot hút bụi `0,15`, máy rửa bát `0,10`. Không có món nào thì D chỉ tăng, tới trần 100 (điểm Vệ sinh = 0, không thấp hơn).
+- Cân bằng gợi ý: ~4 khách/phút ≈ +6/phút; robot 0,15×60 = −9/phút nên có robot thì quán sạch dần; chỉ có chổi (−3/phút) thì D tăng dần về một mức cân bằng (~50). 🔨 mô phỏng lại.
+- **Hiển thị**: (1) dòng Vệ sinh trong màn chất lượng có thanh; (2) trên sàn hiện vệt bẩn là object `Dirt_PH_64x32` (tối đa 3 vết, hiện lần lượt khi D > 40, 60, 80), robot hút bụi đi lại làm cảnh (một object di chuyển đơn giản). Không bấm được, không "!".
+- **Offline**: D đứng yên khi tắt app (không phạt, không thưởng); AFK dùng điểm Vệ sinh lúc thoát.
+- Lưu: `PlayerSave.RestaurantDirt` (float), `Reset` xoá.
+
+### 4.5 Phục vụ nhanh
+Cửa sổ trượt 20 khách gần nhất, mỗi khách ghi `chờ món / kiên nhẫn gốc`; điểm = 100 × tỉ lệ khách có tỉ số < 0,5. Lưu 20 số vào save để mở lại không về 100 **[đề xuất]**; phương án rẻ hơn: không lưu, về 100 mỗi lần mở app **[Cần user chốt Q-D, đề xuất: lưu]**.
+
+### 4.6 Màn "Chất lượng" (thay QualityPopup/InfoBar)
+Bấm thẻ sao (như hôm nay) mở màn: 9 hàng (tên, thanh 0–100, điểm, nút Mua/Nâng cấp), tổng điểm + 5 sao + bảng tác dụng hiện tại (khách đến ×, kiên nhẫn ×, bonus +%). Hàng Thời tiết xấu mờ + chữ "Chỉ tính khi mưa" lúc nắng. Hàng Chuyên cần có chữ "hôm nay chưa tính". Ảnh mô phỏng mục 1.
+
+## 5. Nâng cấp quán, mở khoá, sàn mở rộng
+
+### 5.1 Cây nâng cấp **[user chốt, duyệt nguyên bảng]**
+| Nhóm | Nâng cấp | Cấp | Hiệu ứng |
+|---|---|---|---|
+| Nhanh hơn | Tốc độ nấu / Tốc độ bưng / Tốc độ thu tiền (3 loại **mới**) | 5 | thời gian gốc ×0,9 / 0,8 / 0,7 / 0,6 / 0,5, nhân với chỉ số nhân vật như cũ |
+| Nhiều món hơn | Thực đơn mở món (mở rộng Thực đơn) | 3 món | Lv6 Dồi sụn, Lv12 Thịt chân giò luộc, Lv18 Lòng luộc (tên **[đề xuất]**; giá và giây nấu 🔨 mô phỏng, user duyệt) |
+| Tiện nghi hơn | Khu chờ (**mới**) | 5 | hàng chờ tối đa 4 → 6, 8, 10, 12, 14 |
+| Giữ | Bàn (3→8), ô nấu/bưng/thu (1→3), Biển hiệu, Thực đơn (giá) | như cũ | thêm điều kiện cấp người chơi |
+
+- **Điều kiện cấp người chơi** cho nâng cấp 5 cấp: cấp 1..5 mở ở **Lv 2/6/10/14/18**. Nâng cấp 2–3 cấp (ô trạm): cấp 1 mở ở Lv 6, cấp 2 mở ở Lv 14 **[đề xuất]**.
+- Chi phí: Coin ≈ 300 × 2^(n−1), Material ≈ 5n (n là số cấp đích) như đường cong sáu nâng cấp cũ; mọi cấp tốn cả hai.
+- Nâng cấp ô trạm vẫn không đổi thu nhập (nút cổ chai vẫn là khách đến); Tốc độ giúp điểm Phục vụ nhanh và kiên nhẫn.
+- Món mới cần thêm `DishDefinition` + tên món trong bản địa hoá; hình món tạm `_PH`.
+
+### 5.2 Mốc theo cấp người chơi (≤ Lv20, bản 31/12)
+| Lv | Mở |
+|---|---|
+| 1 | Bàn/bếp/thu ngân cơ bản, chậu cây, kệ, sàn 8×8 |
+| 2 | Tốc độ cấp 1; chổi + thùng rác (Vệ sinh); tủ nước (Nước uống) |
+| 3 | Chỗ để ô (Thời tiết xấu) |
+| 4 | Khay lau khăn (Thời tiết xấu); chuông báo (An toàn) |
+| 5 | Camera (An toàn); ghế chờ (Khu chờ); **sàn 9×9** |
+| 6 | Món mới 1 (Dồi sụn); chậu rửa chân; ô trạm cấp 1; nâng cấp 5 cấp: cấp 2 |
+| 7 | Loa/TV (Giải trí) |
+| 8 | Bồn rửa tay (Thời tiết xấu) |
+| 10 | Robot hút bụi; nhà vệ sinh; nâng cấp 5 cấp: cấp 3; **sàn 10×10** |
+| 12 | Karaoke; món mới 2 (Thịt chân giò luộc) |
+| 14 | Quầy nước lạnh; nâng cấp 5 cấp: cấp 4; ô trạm cấp 2 |
+| 15 | **sàn 11×11** |
+| 16 | Robot bảo vệ |
+| 18 | Khu chờ lớn; món mới 3 (Lòng luộc); nâng cấp 5 cấp: cấp 5 |
+| 20 | Máy rửa bát tự động; **sàn 12×12 (mốc 31/12)** |
+Các mốc chưa ghi (Lv9, 11, 13, 17, 19) chỉ có mở rộng cấp nhân vật; có thể dồn thêm nội thất sau, **[Cần user chốt Q-E: có muốn mỗi cấp đều mở gì đó không?]** (đề xuất: không bắt buộc ở 31/12).
+
+### 5.3 Sàn mở rộng **[user chốt]**
+`Kích thước = 8 + floor(cấp người chơi / 5)` mỗi cạnh, từ Lv0..: Lv1–4 8×8, Lv5–9 9×9, Lv10–14 10×10, Lv15–19 11×11, Lv20–24 12×12, …, Lv40 16×16. Ô chưa mở hiện **mờ** (một lớp trong suốt phủ phần sàn/tường chưa mở) kèm nhãn "Lv X" trên mép. Hằng `FurnitureLayout.Size` thành hàm theo cấp.
+
+### 5.4 Rủi ro khi đổi 10×10 → 8×8
+- Save hiện có nội thất ngoài 8×8: `Resolve` đưa về **kho**, không mất; game chưa phát hành nên chấp nhận. Người chơi đã ≥Lv10 thì 10×10 vẫn đúng như cũ.
+- **Bố cục mặc định** dùng ô tới `(6,7)`: nằm trong 8×8 nhưng sát mép; 🔨 kiểm lại bàn 4..8 (ô `(6,1)`, `(0,0)`…) khi sàn nhỏ: bàn nào chưa vừa thì ở kho, chỉ hiện khi mua nâng cấp Bàn và sàn đủ.
+- **Chi phí hình sàn mở rộng**: `FloorSurface_PH_1280x640` hiện phủ 10×10; phải đổi thành sàn dựng theo kích thước (một mặt liền hoặc ghép tile) và camera/`_floorFitWidth` tính lại. Đề xuất giữ "một mặt liền" bằng object co giãn theo kích thước, vẫn `_PH`, không bo góc. 🔨 xác nhận cách nào rẻ nhất ở Task 4.
+- Kiểm hiệu năng theo [performance.md](../../studio/performance.md): 16×16 = 256 ô, lưới ô chỉ hiện ở Build.
+
+## 6. Khách
+
+### 6.1 Khách thường
+Giữ 3 loại (Normal, Gourmet, Hurry); kiên nhẫn × hệ số chất lượng (mục 4.3). Khách đến ngẫu nhiên như cũ, nhân hệ số chất lượng và Biển hiệu.
+
+### 6.2 Khách iconic **[user chốt phần chính]**
+- **Là gì**: khách quen có câu chuyện, một tính cách, một mini game riêng, điểm thân thiết riêng. Có huy hiệu nổi trên đầu (object `IconicBadge_PH_48x48`) và tên.
+- **Xuất hiện**: chỉ khi người chơi ở màn quán (không sinh khi vào trận, ra nền, mở popup toàn màn tính như ở quán; chi tiết dừng đếm ngược ở 6.2.2). Tần suất không quá thấp **[user chốt]**; **[đề xuất]**: xác suất `p = 8%` cho mỗi khách đến + tối thiểu mỗi 5 phút ở quán có một iconic nếu chưa có iconic nào ngồi (số trong config, user chốt). Chọn khách iconic ngẫu nhiên trong những khách chưa đang ngồi; khách có thân thiết thấp được ưu tiên nhẹ **[đề xuất]**.
+- **Chống kẹt quán** **[user chốt]**: chỉ sinh iconic mới nếu sau khi ngồi vẫn còn ≥1 bàn trống cho khách thường (bàn khởi điểm 3 → tối đa 2 iconic cùng lúc; tăng theo số bàn).
+- **Vòng đời**: đến → ngồi bàn (như khách thường, nhưng **không gọi món thường**, chờ người chơi) → hiện bong bóng "Giúp" → người chơi bấm → popup giới thiệu → mini game → kết quả. Khách chiếm bàn đó tới khi giải quyết hoặc hết giờ **[user chốt]**: bàn bị mất và kiên nhẫn của khách thường ngoài hàng chờ vẫn chạy.
+
+#### 6.2.1 Thắng / thua
+- **Thắng**: nhận quà (Coin + thuốc EXP, nhân hệ số mức thân thiết) + cộng điểm thân thiết; khách ăn như bình thường rồi trả tiền (Coin món × hệ số mức); bàn trả.
+- **Thua hoặc hết giờ**: khách bỏ đi, **trừ điểm thân thiết** (không tụt dưới sàn mức đã mở), không quà. **Một ván thua là bỏ đi luôn**; đếm ngược 5 phút là hạn để **bắt đầu** ván **[đề xuất, Cần user chốt Q-F: có cho chơi lại ván trong lúc còn giờ không?]**.
+- **Thoát giữa ván** (nút Thoát, hoặc app ra nền): đề xuất ra nền = tạm dừng ván; nút Thoát = **thua** có hộp xác nhận.
+
+#### 6.2.2 Đếm ngược "bắt đầu" **[user chốt cơ chế, số đề xuất]**
+- Giờ thật, **5 phút** (config); chỉ chạy khi người chơi ở màn quán (Lobby không popup toàn màn); rời quán, ra nền, vào trận, mở popup toàn màn thì **tạm dừng**; không chạy offline.
+- Tắt hẳn app khi iconic đang ngồi: khách biến mất, **không phạt thân thiết** **[đề xuất]** (tránh phạt oan; không lưu khách iconic đang ngồi vào save).
+- Hiển thị: vòng đếm trên huy hiệu + dòng "Khách quen đang đợi" ở Alerts (không dấu "!").
+
+### 6.3 Độ thân thiết **[user chốt cấu trúc, số đề xuất]**
+| Mức | Tên | Điểm tối thiểu | Hệ số thưởng | Mở khi lên mức |
+|---|---|---|---|---|
+| 0 | Lạ | 0 | ×1,0 | — |
+| 1 | Quen | 30 | ×1,2 | cốt truyện đoạn 1 + quà một lần (Coin) |
+| 2 | Thân | 80 | ×1,5 | đoạn 2 + quà một lần (Material) |
+| 3 | Thân thiết | 160 | ×2,0 | đoạn 3 + quà một lần (thuốc EXP) |
+| 4 | Tri kỷ | 280 | ×2,5 | đoạn 4 (kết) + nội thất trang trí độc quyền (cộng điểm Trang trí) |
+- Thắng `+10`, thua/bỏ đi `−8`; điểm không tụt dưới ngưỡng của **mức đã đạt** (sàn mức). 3 trận thắng liên tiếp lên Quen; về Tri kỷ cần ~28 thắng, dùng để cân thời gian chơi.
+- Độ khó theo thân thiết **[user chốt hướng, số đề xuất]**: mức cao hơn thì thêm giờ/lượt: Lật hình +2 lượt lật mỗi mức; Nối cặp +6 giây mỗi mức; Wordle +10 giây mỗi mức (6 lượt cố định theo luật Wordle).
+- Cốt truyện khách: văn bản ngắn (3–4 câu mỗi đoạn, tiếng Việt, song ngữ theo `Language` của game) trong ScriptableObject khách; xem lại ở **Hồ sơ khách** (màn mới, mục 8). Nội dung 3 khách mẫu: 🎨 đề xuất dàn ý ở Phụ lục A; câu chữ cuối do user duyệt.
+
+### 6.4 Khách sự kiện **[user chốt cơ chế; 3 loại, ngưỡng 50]**
+Không mini game; **popup 2–3 lựa chọn**, mỗi lựa chọn có chi phí và kết quả; lựa chọn **miễn phí mở khi mục liên quan ≥ 50 điểm** (ngưỡng trong config); **đếm ngược 1–2 phút**, hết giờ thì chọn mặc định (lựa chọn xấu nhất). Không chiếm bàn (đứng ở cửa); cũng chỉ tạm dừng khi rời màn quán như iconic. Tần suất **[đề xuất]**: mỗi 4–8 phút ở quán, tối đa 1 cùng lúc, cách khách iconic ≥ 1 phút.
+
+| Loại | Mục | Lựa chọn (đề xuất) |
+|---|---|---|
+| Đòi nợ | An toàn | 1) Trả tiền: tốn Coin = 3 phút thu nhập lý thuyết, khách đi. 2) **Nhờ bảo vệ** (mở khi An toàn ≥ 50): miễn phí, khách đi. 3) Lờ đi (mặc định khi hết giờ): miễn phí nhưng khách quậy: độ bẩn +10 và kiên nhẫn khách thường ×0,8 trong 3 phút |
+| Chê quán | Vệ sinh | 1) Mời nước xin lỗi: tốn 1 phút thu nhập. 2) **Dọn ngay** (mở khi Vệ sinh ≥ 50): miễn phí, độ bẩn −20. 3) Mặc kệ (mặc định): khách đến ×1,25 (thưa hơn) trong 3 phút |
+| Giả trang đối thủ | Phục vụ nhanh | 1) Tặng món: tốn 2 phút thu nhập. 2) **Phục vụ ưu tiên** (mở khi Phục vụ nhanh ≥ 50): miễn phí, thưởng nhỏ bằng 1 phút thu nhập vì "đánh bại" đối thủ. 3) Mặc kệ (mặc định): kiên nhẫn khách thường ×0,8 trong 3 phút |
+Tên sự kiện, lời thoại và con số trên là **[đề xuất]** (Cần user chốt Q-G). Khách sự kiện không có thân thiết. Ảnh mô phỏng mục 7.
+
+## 7. AFK mới **[user chốt]**
+- Vào nền hoặc tắt app: lưu `thu nhập lý thuyết/giây` (đã nhân hệ số khách đến theo **điểm chất lượng lúc thoát**) như cách "chốt lúc thoát" hiện nay.
+- Mở game, vắng **≥ 5 phút**: popup **báo cáo** "Rời X giờ Y phút · Thu Y Coin (+Z thuốc EXP) · Tối đa 12 giờ"; **tự cộng ví**; bấm OK đóng. Quá 12 giờ thì phần dư mất (như trần cũ); báo "Đã đạt tối đa 12 giờ".
+- Thu = `thu nhập lý thuyết × hệ số cố định` (gợi ý **0,3**, config `_afkFixedFactor`; **Cần user chốt Q-H**). Thuốc EXP: 500 Coin = 1 như cũ.
+- Lưu không được: Coin vẫn vào ví, popup báo "chưa lưu được dữ liệu", lưu lại lần sau (luật cũ giữ).
+- Bỏ nút "Thu AFK" ở cột phải và `AfkCollect` trên quán; mục `Alerts` còn dòng AFK? **[đề xuất]**: bỏ, vì không còn gì để thu.
+- Giờ server như Online; khách iconic/sự kiện **không** xảy ra khi AFK.
+- Tính theo `AfkService` hiện có: đổi `hệ số theo chất lượng` thành hằng và đổi bước "thu" thành "tự cộng"; không đổi mô hình lưu cốt lõi.
+
+## 8. Giao diện và luồng màn
+
+Hình tạm theo luật dự án (mục 10). Thanh nút phải hiện nay: Alerts / Menu / (Thu AFK sẽ bỏ).
+| Màn/popup | Mở từ | Nội dung |
+|---|---|---|
+| **Chất lượng** | bấm thẻ sao (như cũ) | 9 mục, nút Mua/Nâng cấp từng mục, bảng tác dụng (mục 4.6) |
+| **Cửa hàng (lọc)** | nút Mua ở mục chất lượng → vào Build + Cửa hàng đã lọc theo mục; có chip "Mục: Vệ sinh" để bỏ lọc | như `restaurant-furniture-shop.jpg` + dòng "Cần Lv X" cho món chưa mở |
+| **Khách iconic trên quán** | tự | huy hiệu + vòng đếm ngược trên khách; bong bóng "Giúp" |
+| **Giới thiệu ván** | bấm "Giúp" | ảnh khách, tên, mức thân thiết, luật 1 dòng, phần thưởng, nút Chơi / Để sau (Để sau = không phạt, đếm ngược vẫn chạy) |
+| **Mini game** | từ popup trên | màn kín ngoài thanh trên (giờ, lượt); nút Thoát (xác nhận); Lật hình / Nối cặp / Wordle |
+| **Kết quả** | cuối ván | Thắng: quà, thanh thân thiết + hiệu ứng lên mức; Thua: khách bỏ đi, thanh thân thiết giảm; nút Đóng |
+| **Hồ sơ khách** | nút mới trong Menu quán ("Khách quen") | lưới 3 khách; panel chi tiết: mức, thanh, 4 đoạn cốt truyện (khoá/mở) |
+| **Popup sự kiện** | tự (khách ở cửa) | tên sự kiện, 2–3 lựa chọn (chi phí/kết quả), đồng hồ 1–2 phút |
+| **Popup báo cáo AFK** | mở game sau ≥5 phút | báo cáo + OK (mục 7) |
+| **Sàn mở rộng** | luôn | ô chưa mở hiện mờ + nhãn "Lv X" |
+Các số mục của ảnh mô phỏng: 1 Chất lượng, 2 Cửa hàng lọc, 3 Khách iconic, 4 Giới thiệu/Kết quả, 5 Ba mini game, 6 Hồ sơ khách, 7 Sự kiện, 8 Báo cáo AFK, 9 Sàn mở rộng.
+Menu quán thêm mục **Khách quen**; thứ tự **[đề xuất]**: Xây dựng, Xếp nhân vật, Nâng cấp, Khách quen. Cập nhật [screen-flow.md](../../design/screen-flow.md) (đã sửa trong lượt này). Ảnh tham khảo sẵn dùng cho khung popup/danh sách: `restaurant-furniture-shop.jpg`, `restaurant-character-placement.jpg`; mini game không có ảnh tham khảo, dùng mô phỏng HTML; user thấy sai ý thì xin ảnh một lần.
+
+## 9. Mini game (bản 31/12 làm 3)
+Mọi trò: màn kín, thanh trên có tên khách + đồng hồ/lượt, nút Thoát (xác nhận), kết quả Thắng/Thua; dữ liệu màn trong ScriptableObject; logic thuần tách khỏi view (`IMiniGame` trả `Win/Lose/Running`), có thể test EditMode.
+
+| # | Trò | Khách (chủ đề) | Luật thắng / thua | Thời lượng | Làm | 31/12 |
+|---|---|---|---|---|---|---|
+| 1 | **Lật hình** | **Cô Mai bán hoa hay quên món**: "khách hay quên mình gọi gì" | lật thẻ ghép đủ 6 cặp món (lưới 4×3) trong giới hạn lượt lật (14 lượt + 2/mức); thua khi hết lượt hoặc hết giờ | ~40 s | DỄ | ✅ |
+| 2 | **Nối cặp** (Pikachu) | **Chú Tư xe ôm ăn khoẻ**: "ghép hết mẹt" | xoá hết cặp giống nhau nối bằng đường ≤3 đoạn gấp khúc trên lưới 8×6; thua khi hết giờ; không có nước đi thì xáo (tối đa 2 lần) | ~60 s (+6 s/mức) | VỪA | ✅ |
+| 3 | **Wordle** (tiếng Anh) | **Thầy Khoa giáo làng đố chữ** | đoán từ 5 chữ trong 6 lượt (xanh/vàng/xám); thua khi hết lượt hoặc hết giờ | ~90 s (+10 s/mức) | VỪA | ✅ |
+| 4 | Tìm điểm khác | khách soi hoá đơn | tìm 5 điểm khác giữa 2 hình bàn ăn; sai >3 lần thua | 45 s | KHÓ (mỗi màn cặp hình) | sau |
+| 5 | Nối màu (Flow) | thợ điện/thợ nước sửa quán | nối cặp cùng màu không cắt nhau, phủ lưới | ~90 s | KHÓ/ĐẮT (mỗi màn phải kiểm giải được) | sau |
+
+- **Hình tạm**: Lật hình = thẻ vuông + chữ/ô màu thay hình món (`Card_PH_96x96`, mặt sau/trước đổi qua Inspector); Nối cặp = ô vuông màu + ký hiệu; Wordle = ô chữ vuông. Không bo góc.
+- **Danh sách từ Wordle (đề xuất, 30 đáp án chủ đề quán, Cần user duyệt)**: SAUCE, SPICE, CHILI, LEMON, MANGO, PEACH, GRAPE, BREAD, TABLE, PLATE, SPOON, KNIFE, CHAIR, STOVE, BASIL, PASTE, FRIED, SALTY, SWEET, TASTY, SPICY, CRISP, FRESH, BROTH, SNACK, DRINK, WATER, TOAST, STEAK, BACON. Danh sách **từ hợp lệ khi đoán** (không phải đáp án) cần bộ từ 5 chữ cái tiếng Anh thông dụng (~2–3 nghìn từ) lấy từ nguồn giấy phép dùng được; 🔨 nêu nguồn, user duyệt giấy phép trước khi thêm file dữ liệu **[Cần user chốt Q-I]**. Mỗi lượt khách chọn đáp án ngẫu nhiên không trùng lượt gần nhất.
+- **Độ khó theo thân thiết**: mục 6.3. Số trên là **[đề xuất]**.
+- Wordle 90 s **[user chốt chấp nhận]**.
+
+## 10. Hình ảnh quán (isometric) và hình tạm
+- **Phong cách**: sàn hình bình hành/isometric, nội thất vẽ kiểu `restaurant-layout-*-en.webp` và `restaurant-room-isometric-en.jpg` **[user chốt]**. Bản 31/12 vẫn dùng hình tạm; **art thật isometric để sau** (nêu ở mục 11).
+- **Luật hình tạm**: chỉ hình có sẵn của Unity, `Image` component; **không bo góc** (UISprite bo góc bị user chê, dùng `Image` không sprite cho khối chữ nhật); không sinh hình lúc chạy; mọi hình/âm/hiệu ứng tạm là object/asset đặt tên `<Tên>_PH_<rộng>x<cao>`, thay được qua Inspector. Ví dụ mới: `IconicBadge_PH_48x48`, `Dirt_PH_64x32`, `Card_PH_96x96`, `FloorExpand_PH_*` (mờ), mỗi nội thất mới `Furn_<Tên>_PH_*`.
+- **Sàn mở rộng**: mục 5.3–5.4.
+- Mọi hình cũ bị thay (nếu có, vd sự cố `!`) cất `_Old/` theo luật designer 2026-11-21; scene/prefab đang dùng không trỏ `_Old/`.
+
+## 11. Phạm vi theo giai đoạn **[user chốt bảng MVP vs sau]**
+| Có 31/12 (MVP) | Để sau |
+|---|---|
+| 9 mục chất lượng, tính điểm, màn xem + nút Mua; tác dụng khách đến/kiên nhẫn/bonus; **bỏ "!" và Xử lý sự cố**; AFK tính ngầm + popup tự cộng, bỏ nút Thu AFK; Vệ sinh động | AFK nâng cao, két tiền |
+| Nâng cấp mới (Tốc độ, Khu chờ), mở món, mở khoá theo cấp ≤20 | Cổng nguyên liệu Lv21–40, trần cấp nhân vật >20 |
+| Sàn mở rộng 8×8 → 12×12 | Sàn tới 16×16 (Lv21–40) |
+| 3 mini game (Lật hình, Nối cặp, Wordle) + 3 khách iconic + thân thiết 5 mức (3 đoạn cốt truyện mẫu mỗi khách tối thiểu; đoạn 4 nếu kịp) | Tìm điểm khác, Nối màu, iconic thứ 4+ |
+| Khách sự kiện 3 loại | thêm loại sự kiện |
+| ≈14 nội thất `_PH` | nội thất còn lại, art thật isometric |
+Cắt khi trễ (từ dưới lên): đoạn cốt truyện 4 → Wordle (giữ Lật hình + Nối cặp) → mở khoá sàn mở rộng (giữ 10×10 cố định) → Vệ sinh động (về tĩnh) → khách sự kiện → hồ sơ khách → ... **không cắt**: bỏ "!" + 9 mục + AFK mới (nền móng).
+
+## 12. Cập nhật tài liệu khác (🎨 đã sửa bản nháp trong lượt này, **chờ user duyệt cuối**)
+- `design/game-design.md` mục Quán + AFK + Thời tiết: ghi nhãn "NHÁP 2026-12-09, chờ duyệt" và trỏ về spec này.
+- `design/screen-flow.md`: màn mới ở bảng "Các màn".
+- `design/ideas.md`: hạng mục "Đang bàn".
+- **`vision/vision.md`: KHÔNG tự sửa** (luật: chỉ đề xuất). Đề xuất đổi **hai** chỗ, **Cần user chốt Q-J**: (1) "Người chơi điều hành một quán bún đậu gần như tự chạy" → "…tự chạy, có sự kiện và khách quen cần người chơi xử lý"; (2) mục Ngoài phạm vi "Cấp nhân vật (chưa thiết kế)" đã lỗi thời, xoá hoặc chuyển Trong phạm vi.
+
+## 13. Dữ liệu, save, server
+- **D-005**: dữ liệu lưu mới chỉ qua `PlayerSave`/`SaveService`; máy giữ (server/tiền không đổi). Trường mới (tên **[đề xuất]**): `RestaurantDirt` (float), `RecentServe` (20 số), `Affinity` (danh sách `{customerId, points, highestLevelReached, storySeen}`), `IconicLastSpawn` (thời điểm, chống lặp), `QualityDay…` (giữ nguyên số liệu Chuyên cần 7 ngày đã có). **Reset Save Data xoá toàn bộ** các trường này (đúng luật cứng); test Reset phải đếm các trường mới.
+- Trường cũ về sự cố (điểm 10 sự cố gần nhất): bỏ khỏi logic; giữ trường trong class để save cũ nạp được, không dùng (`[Obsolete]`), xoá ở dọn dẹp sau.
+- Khách iconic đang ngồi, đếm ngược, popup sự kiện, ván mini game đang chơi: **không lưu**.
+- Nâng cấp mới thêm vào `UpgradeCatalog`; `UpgradeEffect` thêm giá trị **ở cuối** (`CookSpeed`, `ServeSpeed`, `CashierSpeed`, `WaitingLine`, `MenuDishes`) vì enum lưu dạng số.
+- Cấp người chơi lấy từ `PlayerSave` hiện có (`PlayerLevelService`); trần 20 giữ (cổng 21–40 để sau).
+
+## 14. Kiểm thử (tóm tắt, chi tiết ở kế hoạch)
+- Logic thuần EditMode: trung bình chất lượng (bỏ Thời tiết khi nắng), nội suy tác dụng 0/50/100, độ bẩn tăng/giảm/trần, Phục vụ nhanh cửa sổ 20, Chuyên cần ×100, AFK ngầm + trần 12 giờ + tự cộng + lưu lỗi, thân thiết (cộng/trừ/sàn mức), chống kẹt (≥1 bàn trống), đếm ngược tạm dừng, ba mini game (thắng/thua/hết giờ), sự kiện (lựa chọn mở theo ngưỡng), `Resolve` sàn đổi kích thước, Reset.
+- Mô phỏng `RestaurantSimulation`: quán 3 bàn, chất lượng 0/50/100 → số khách/giờ; kiểm "AFK < chơi thật" và không kẹt khi 2 iconic ngồi.
+- PlayMode/ảnh 4 tỉ lệ: màn Chất lượng, popup mini game, sàn mở rộng.
+
+## 15. Cần user chốt (danh sách)
+| Mã | Câu | Đề xuất |
+|---|---|---|
+| Q-A | Nhân vật trong quán còn tác dụng gì sau khi bỏ "!"? | không thêm, chỉ làm cảnh |
+| Q-B | Bỏ Nhóm E (ẩn chất lượng) của spec UI 2026-12-05? | bỏ nếu duyệt spec này |
+| Q-C | Công thức độ bẩn (nguồn +1,5/khách, mưa +1, giảm 0,05/0,15/0,10, vệt bẩn trên sàn) | như mục 4.4 |
+| Q-D | Lưu 20 khách gần nhất cho Phục vụ nhanh vào save? | lưu |
+| Q-E | Mỗi cấp 1–20 đều mở thứ gì đó? | không bắt buộc ở 31/12 |
+| Q-F | Thua một ván có chơi lại trong lúc còn giờ? Ra nền = tạm dừng, Thoát = thua? | thua = bỏ đi luôn; ra nền tạm dừng |
+| Q-G | 3 sự kiện: lời thoại, số (3/1/2 phút thu nhập, 3 phút hiệu ứng, ×0,8/×1,25) | như mục 6.4 |
+| Q-H | Hệ số AFK cố định | 0,3 |
+| Q-I | Nguồn + giấy phép bộ từ Wordle; 30 đáp án mục 9 | duyệt, 🔨 nêu nguồn |
+| Q-J | Hai chỗ sửa `vision.md` (mục 12) | sửa |
+| Q-K | Số thân thiết (mốc 30/80/160/280, +10/−8, hệ số ×1,2…×2,5), tần suất iconic (8%/5 phút) và sự kiện (4–8 phút), đếm ngược 5 phút | như mục 6 |
+| Q-L | Tên, tính cách, lời thoại 3 khách iconic (Phụ lục A) | duyệt |
+| Q-M | Điểm từng món nội thất (40/60 ở 31/12) và giá Coin | 🔨 đề xuất giá, user duyệt |
+
+## 16. Rủi ro
+- Nhiều thứ đụng tiền và save (AFK, IncomeCalculator, PlayerSave): dùng Opus 5.5 high cho 🔨 các task đó ([agent-routing](../../studio/agent-routing.md)).
+- Đổi mô hình chất lượng đụng nhiều test (`RestaurantQuality`, `IncidentDirector`, `RestaurantSceneTests`, `LobbyPagesTests`, `SmokeLoopTests`).
+- Sàn mở rộng cần đổi cách dựng sàn (mục 5.4), rủi ro camera/hiệu năng.
+- Khối lượng mini game + 3 khách + cốt truyện lớn so với 31/12: đã có thứ tự cắt (mục 11).
+- Cổng Lv21–40 chưa có số, không làm trước 31/12; dữ liệu thang mở rộng chỉ ghi sẵn.
+
+## Phụ lục A. Dàn ý 3 khách iconic mẫu **[đề xuất, nháp]**
+| Khách | Mini game | Tính cách | Dàn ý 4 đoạn |
+|---|---|---|---|
+| **Cô Mai** (bán hoa chợ) | Lật hình | hay quên, tốt bụng | 1) quên ví, hứa trả sau; 2) quên cả tên món, nhớ mùi mắm tôm hồi nhỏ; 3) kể mẹ từng bán bún đậu ở đúng góc phố này; 4) tặng chậu hoa trang trí độc quyền |
+| **Chú Tư** (xe ôm) | Nối cặp | ăn khoẻ, nói to, ngoài thô trong mềm | 1) thách ăn hết mẹt; 2) kể chuyện chở khách đêm; 3) từng chở Péo?/nhân vật lúc mới tới (liên kết cốt truyện chung, user duyệt); 4) tặng mũ bảo hiểm trang trí |
+| **Thầy Khoa** (giáo làng về hưu) | Wordle (EN) | nghiêm nhưng thích đố | 1) đố một chữ mỗi lần ăn; 2) tiếc học trò cũ; 3) bí mật cuốn sổ từ vựng; 4) tặng bảng chữ trang trí |
+Đoạn nối với `story-core.md` (thế giới Threat City) do 🧭/Designer Cốt truyện duyệt để không lệch cốt truyện chung.
