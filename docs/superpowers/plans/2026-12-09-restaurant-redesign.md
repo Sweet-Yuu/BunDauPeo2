@@ -18,11 +18,12 @@
 |---|---|---|---|
 | 1 | 1–2 | Nền móng chất lượng + bỏ "!" + AFK mới | EditMode xanh, mô phỏng đạt, chưa đụng scene |
 | 2 | 3–4 | Nâng cấp mới, mở khoá theo cấp, độ bẩn, nội thất ≈14 món, sàn mở rộng (logic + dữ liệu) | EditMode xanh |
-| 2b | 4b–4d | **Đổi sàn sang hình bình hành** (GridMath, sàn/tường, lưới Build, nội thất, camera, khu ngoài trời) | EditMode xanh, ảnh 4 tỉ lệ khớp mockup 3, 9 |
+| 2b (đã làm, bị 2c thay) | 4b–4d | Đổi sàn sang hình bình hành (GridMath, sàn/tường, lưới Build, nội thất, camera, khu ngoài trời) | EditMode xanh, ảnh 4 tỉ lệ khớp mockup 3, 9 |
+| 2c | 4e–4g | **Đổi sàn sang hình chữ nhật nghiêng** (GridMath, cổng/khu/tường, nội thất, camera, sân sau) | EditMode xanh, ảnh 4 tỉ lệ khớp mockup mục 0, 9 |
 | 3 | 5–6 | UI: màn Chất lượng + nút Mua, Cửa hàng lọc, popup AFK, bỏ nút Thu AFK, sàn mở rộng (view), dựng scene | ảnh 4 tỉ lệ khớp mockup, test scene xanh |
 | 4 | 7–8 | Khung iconic + thân thiết + khách sự kiện (logic + view) + mini game Lật hình | EditMode + PlayMode đường chính xanh; user thử trên máy |
 | 5 | 9–10 | Nối cặp + Wordle + 3 khách + hồ sơ khách + dọn dẹp + báo cáo | tất cả test xanh, đo performance |
-Phiên 2b **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở rộng dựng trên sàn mới). Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước khi dựng mini game).
+Phiên 2c **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở rộng dựng trên sàn mới). Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước khi dựng mini game).
 
 ## Phiên 1. Nền móng
 ### Task 1. Mô hình chất lượng 9 mục (logic thuần, không scene)
@@ -69,18 +70,32 @@ Phiên 2b **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở r�
 - [x] Khu ngoài trời `_PH` (nền, cây, hàng rào, luống vườn; không bo góc; tên `<Tên>_PH_<w>x<h>`); HUD và cột nút giữ vị trí (không đè Alerts, Menu).
 - [ ] Dựng lại scene; chụp 4 tỉ lệ Lobby và Build so mockup 3 và 9; user xem trước khi sang Phiên 3. (đã dựng + chụp; chờ user xem)
 
-## HOLD (user 2026-12-09, chờ hồi usage): đổi sàn sang hình chữ nhật nghiêng
-User muốn sàn **hình chữ nhật nghiêng** như `ReferenceImages/restaurant-layout-catmart-shell-en.webp`, thay sàn bình hành của Phiên 2b (D-017). Hướng: cổng vào phía trên, khu nấu ăn bên trái, dưới và phải là sân sau. Chưa làm; khi tiếp tục: 🎨 chốt `GridMath` mới + ảnh mô phỏng, user duyệt, rồi 🔨 vẽ lại sàn/tường. User chốt phải xong hết phần quán (kể cả Phiên 3–5) mới build APK.
+## Phiên 2c. Đổi sàn sang hình chữ nhật nghiêng (thay Phiên 2b; user 2026-12-09)
+> Thay sàn bình hành của Phiên 2b ([D-017](../../decisions/decisions.md), cần bản sửa ở spec Phụ lục B). Chỉ bắt đầu khi user duyệt ảnh mô phỏng mục 0 (bố cục các khu) và chốt Q-S, Q-T, Q-U, Q-V (hoặc chấp nhận đề xuất) và 👑 CEO cấp khoá Unity. Spec mục 5.6. Chạm `Restaurant.unity` qua `RestaurantSceneBuilder`, tuần tự. Lesson: `#scene-prefab`, `#physics`, `#ui`. Nhỏ hơn Phiên 2b vì mọi thứ đã đi qua `GridMath.CAxis/RAxis`.
+### Task 4e. `GridMath` chữ nhật nghiêng (logic)
+- [ ] Viết lại `GridMathTests` đỏ trước: `CellToWorld(c,r) = (c − 0,26·r, −0,153·c − 0,585·r)`; `WorldToCell` là nghịch đảo (round-trip nhiều ô, ô lẻ, kích thước 8..16); `DepthKey = r + 0,262·c` (hàng sau nhỏ hơn, cùng hàng cột phải lớn hơn); `FloorBoundsFor(N)` rộng `1,26N`, cao `0,735N`; các hằng `TiltY`, `RowShearX`, `RowDropY` chỉ định nghĩa ở `GridMath`.
+- [ ] Sửa `GridMath` (bỏ `Shear`, `MaxSide`), `RestaurantSpots`, `RestaurantView.DepthOrder`, `FurnitureWorldView`/`PlaceController` nếu còn giả định dùng `Shear` hoặc `CellHeight`; bộ test `RestaurantSpotsWanderTests`, `FurnitureUiRig`.
+- [ ] Chạy `RestaurantSimulation`: kết quả không đổi (logic không phụ thuộc hình học).
+### Task 4f. Bố cục mặc định, lối vào, cổng/cửa hông, tường
+- [ ] Test đỏ `FurnitureLayoutTests`/`FurnitureServiceTests`: lối vào `c ∈ [3,5), r ∈ [0,2)` và ô trước cửa bếp `c = 3, r ∈ [2,4)` bị cấm (`CanPlace` sai, `Resolve` dời); **phòng bếp `c ∈ [0,3), r ∈ [0,6)` chỉ nhận bếp/nội thất nấu** (bàn, trang trí bị từ chối; bếp ngoài phòng bị từ chối; đồ sai vùng về ô đúng vùng gần nhất, không mất); bố cục mặc định (bếp `(0,1)` xoay 90°, thu ngân `(5,0)`, 3 bàn `(4,3) (6,3) (4,5)`) hợp lệ trong 8×8, không chồng nhau, không chồng lối vào; bàn 4+ rơi sân sau (`r ≥ 6` hoặc `c ≥ 6`) khi `Resolve`; save cũ có đồ ở lối vào thì về ô trống gần nhất, không mất.
+- [ ] Test đỏ `RestaurantWorldSceneTests`: `FloorSurface_PH` phủ đúng `Size×Size` theo hai trục mới; tường sau dọc `r = 0` có khoảng hở cổng `c ∈ [3,5)`; tường trái dọc `c = 0` có cửa hông `r ∈ [6,8)`; **phòng bếp có `KitchenFloor_PH`, tường ngăn thấp phải (`c = 3`, hở cửa `r ∈ [2,4)`) và dưới (`r = 6`)**; hàng rào chỉ có trụ, không thanh ngang; không có tường dưới/phải; khách xuất hiện phía trên cổng và đi qua cổng.
+- [ ] `RestaurantSceneBuilder.BuildFloor/BuildWalls`: tường thẳng đứng dọc hai cạnh, gờ tường, `Gate_PH`, `SideDoor_PH` (ván + chuông), phòng bếp (`KitchenFloor_PH`, `WallKitchenRight`/`WallKitchenBottom` thấp ≈45% tường ngoài, `KitchenDoor_PH`), hàng rào hai bên **chỉ trụ**; hình sàn bình hành cũ cất `_Old/` bằng Unity.
+- [ ] `FurnitureWorldView`: hộp tạm có hai mặt nhìn thấy (hướng `+r` và `+c`); xoay 90° đổi dấu chân và mặt; `RestaurantSpots`: spot nấu phía `+c` của bếp (trong phòng), ô bưng sát cửa, thu ngân, điểm xuất hiện/đường vào cổng, **điểm trung gian qua cửa bếp `(3,3)` cho mọi đường bếp ↔ bàn/thu ngân** (test: đường nhân vật không cắt tường ngăn); Build grid tô ô phòng bếp màu khác.
+### Task 4g. Camera, sân sau, ảnh
+- [ ] Test `RestaurantCameraSizeTests` 4 tỉ lệ: sàn 8×8, 12×12, 16×16 vừa khung; lề trên đủ thấy hàng chờ trước cổng; kéo/zoom giữ.
+- [ ] Sân sau `_PH` (nền cỏ, luống, cây; không bo góc); HUD và cột nút giữ vị trí (không đè Alerts, Menu).
+- [ ] Dựng lại scene; chụp 4 tỉ lệ Lobby và Build so mockup mục 0 và 9; user xem trước khi sang Phiên 3 (user chốt: phải xong hết phần quán mới build APK).
+> Phiên 2b (bình hành) đã làm; Phiên 2c thay hình học, không làm lại các phần không phụ thuộc hình học.
 
 ## Phiên 3. Giao diện chất lượng
-> Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 (bản 2) và Phiên 2b đã xong.
+> Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 (bản 2) và Phiên 2c đã xong.
 ### Task 5. Màn Chất lượng, Cửa hàng lọc, popup AFK
 - [ ] Test đỏ: bấm thẻ sao mở màn 9 hàng (đúng tên, điểm, thanh); hàng Thời tiết xấu mờ khi nắng; nút Mua mở Build + Cửa hàng đã lọc theo mục (chip "Mục: …", bỏ chip thì thấy hết); món chưa đủ cấp mờ + "Cần Lv X"; hàng Phục vụ nhanh có nút → Nâng cấp; hàng Chuyên cần không có nút.
 - [ ] Test đỏ: mở game sau vắng ≥5 phút hiện popup báo cáo đúng số, đã cộng ví, bấm OK đóng; nút "Thu AFK" không còn; vắng <5 phút không hiện.
 - [ ] `RestaurantSceneBuilder`/`RestaurantHud`/`UiText.Restaurant`: dựng màn Chất lượng (hình tạm không bo góc, `_PH`), chip lọc ở `ShopPanel`, popup báo cáo AFK, bỏ `AfkCollect`; khoá chữ mới vi/en.
 - [ ] Dựng lại scene; chụp 4 tỉ lệ so mockup 1, 2, 8.
-### Task 6. Sàn mở rộng (view) + vệt bẩn + robot cảnh (dựng trên sàn bình hành của Phiên 2b)
-- [ ] Test `RestaurantWorldSceneTests`: sàn bình hành dựng theo kích thước cấp (thêm hàng phía trước, cột bên phải); ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.
+### Task 6. Sàn mở rộng (view) + vệt bẩn + robot cảnh (dựng trên sàn chữ nhật nghiêng của Phiên 2c)
+- [ ] Test `RestaurantWorldSceneTests`: sàn chữ nhật nghiêng dựng theo kích thước cấp (thêm hàng phía dưới, cột bên phải = sân sau mở rộng); ô chưa mở có lớp mờ + nhãn "Lv X"; camera `_floorFitWidth` vừa sàn lớn nhất; Build vẫn đặt đúng vùng đã mở.
 - [ ] `RestaurantSceneBuilder.BuildFloor`: sàn co giãn/ghép theo kích thước (ghi cách chọn trong báo cáo), `FloorExpand_PH` mờ; vệt bẩn `Dirt_PH_64x32` ×3 hiện theo D (>40/60/80); robot hút bụi đi lại (object `_PH`, không tương tác).
 - [ ] Đo performance theo [performance.md](../../studio/performance.md) (sàn 16×16 giả lập).
 - [ ] Dừng playtest user trên APK trước khi sang Phiên 4.
