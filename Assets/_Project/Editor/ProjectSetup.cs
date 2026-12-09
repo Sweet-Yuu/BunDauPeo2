@@ -444,6 +444,52 @@ namespace BunDauPeo.EditorTools
             }));
             EnsureFurnitureConfig(config, furnitureCatalog, furniture);
             EnsureRedesignData(config, catalog, dishes, upgrades);
+            EnsureIconicData(config);
+        }
+
+        // Khách quen Phiên 4 (spec redesign 6, Phụ lục A): chỉ Cô Mai; Chú Tư và Thầy Khoa thêm ở Phiên 5. Câu chữ cốt truyện là NHÁP chờ user duyệt.
+        // Idempotent (L-047): asset có sẵn không bị ghi đè, chỉ nối vào danh sách và vào RestaurantConfig còn trống.
+        internal static void EnsureIconicData(RestaurantConfig config)
+        {
+            var mai = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_CoMai.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = "co_mai";
+                so.FindProperty("_displayName").stringValue = "Cô Mai";
+                so.FindProperty("_displayNameEn").stringValue = "Co Mai";
+                so.FindProperty("_miniGameId").stringValue = "memory";
+                SetStrings(so.FindProperty("_storyVi"), new[]
+                {
+                    "Ôi, cô để quên ví ở sạp hoa rồi! Cho cô ghi sổ nhé, mai cô trả, cô hứa đấy.",
+                    "Hôm nay cô lại quên mình gọi món gì. Chỉ nhớ mang máng cái mùi mắm tôm hồi nhỏ thôi.",
+                    "Hồi xưa mẹ cô bán bún đậu ngay góc phố này. Ngồi ở đây là cô nhớ mẹ.",
+                    "Cô có chậu hoa nhỏ muốn tặng quán. Cảm ơn con vì lúc nào cũng nhớ giùm cô.",
+                });
+                SetStrings(so.FindProperty("_storyEn"), new[]
+                {
+                    "Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow, I promise.",
+                    "I forgot what I ordered again. I only vaguely remember the smell of shrimp paste from my childhood.",
+                    "My mother used to sell bun dau right on this corner. Sitting here, I miss her.",
+                    "I have a little flower pot for the shop. Thank you for always remembering for me.",
+                });
+            }));
+            var iconic = GetOrCreateAsset<IconicConfig>($"{RestaurantData}/IconicConfig.asset", null);
+            EnsureObjects(iconic, "_customers", new Object[] { mai });
+            var so2 = new SerializedObject(config);
+            var link = so2.FindProperty("_iconic");
+            if (link.objectReferenceValue == null)
+            {
+                link.objectReferenceValue = iconic;
+                so2.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(config);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void SetStrings(SerializedProperty array, string[] values)
+        {
+            array.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).stringValue = values[i];
         }
 
         // Asset đã có thì GetOrCreateAsset không đổi (L-047): thêm món/nâng cấp mới vào danh sách và đặt cổng cấp cho nâng cấp cũ, idempotent.

@@ -180,6 +180,7 @@ namespace BunDauPeo.EditorTools
             var menu = BuildMenu(lobbyHud, drag, font, sprite, knob);
             var castPanel = BuildCastPanel(canvas, menu.Cast, font, sprite, knob);
             var upgradePanel = BuildUpgradePanel(canvas, menu.Upgrade, font, sprite, knob);
+            var (profilePage, _) = IconicSceneBuilder.BuildProfile(canvas, menu.Regulars, font, sprite);
             var (missionsButton, mailButton) = MissionsPageBuilder.BuildLobbyButtons(lobbyHud, font, knob);
             var missionsPage = MissionsPageBuilder.BuildPage(canvas, missionsButton, font, sprite, knob);
             var mailPage = MailPageBuilder.BuildPage(canvas, mailButton, mailButton.transform.Find("MailDot_PH_28x28").gameObject, font, sprite, knob);
@@ -205,7 +206,7 @@ namespace BunDauPeo.EditorTools
             // Trang kín màn: bấm ô khác thì HubNav đóng từng trang đang mở qua IHubPage.Close() (Chọn đội trả đội như lúc mở).
             NavBarBuilder.Wire(hub, menuView, charactersPanel, stagesPanel, gachaPanel, menuPanel, new Object[]
             {
-                upgradePanel, shopPanel, storagePanel, missionsPage, mailPage, qualityPopup, notifyPopup, profilePopup, stageMapPanel.GetComponentInChildren<StageMapView>(true),
+                upgradePanel, profilePage, shopPanel, storagePanel, missionsPage, mailPage, qualityPopup, notifyPopup, profilePopup, stageMapPanel.GetComponentInChildren<StageMapView>(true),
                 stageMapPanel.GetComponentInChildren<StageInfoPopup>(true), stageMapPanel.GetComponentInChildren<StoryPlaceholderPopup>(true),
                 stageMapPanel.GetComponentInChildren<TeamSelectPopup>(true), gachaPanel.GetComponentInChildren<GachaHistoryPopup>(true),
             });
@@ -218,6 +219,8 @@ namespace BunDauPeo.EditorTools
             // Hộp Thu AFK dựng sau thanh và có Canvas con (OverBar) nên vẽ đè lên thanh.
             var afkPopup = BuildAfkPopup(canvas, font, sprite);
             CharactersSceneBuilder.BuildLevelUpPopup(canvas, sprite, font);
+            // Khách quen, popup giới thiệu, màn Lật hình, popup sự kiện (Phiên 4): chip nổi nằm trong FloatLayer, dưới HUD.
+            IconicSceneBuilder.BuildPlay(canvas, floatLayer, camera, furniture, actors, customerTemplate, font, sprite, knob);
             viewSo.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
             MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, afkPopup, profilePopup);
@@ -1055,7 +1058,7 @@ namespace BunDauPeo.EditorTools
         private static readonly Vector2 MenuItemSize = new(300, 96);
         private const float MenuItemGap = 12f;
 
-        private static (RectTransform Root, Button Build, Button Cast, Button Upgrade) BuildMenu(RectTransform lobbyHud, RectTransform world, Font font, Sprite sprite, Sprite knob)
+        private static (RectTransform Root, Button Build, Button Cast, Button Upgrade, Button Regulars) BuildMenu(RectTransform lobbyHud, RectTransform world, Font font, Sprite sprite, Sprite knob)
         {
             var root = NewRect("RestaurantMenu", lobbyHud);
             Stretch(root);
@@ -1079,12 +1082,12 @@ namespace BunDauPeo.EditorTools
                 AddImage(bar, sprite, Color.white, raycast: false).type = Image.Type.Simple;
             }
 
-            var listHeight = MenuItemSize.y * 3 + MenuItemGap * 2;
-            var list = NewRect("MenuList_PH_300x312", world);
+            var listHeight = MenuItemSize.y * 4 + MenuItemGap * 3;
+            var list = NewRect("MenuList_PH_300x420", world);
             list.SetSiblingIndex(1);
             Place(list, TopRightAnchor, TopRightAnchor, new Vector2(-(ColumnEdge + ColumnSize.x + ColumnGap), -(ColumnEdge + AlertsSize.y + ColumnGap)), new Vector2(MenuItemSize.x, listHeight));
-            var items = new Button[3];
-            var specs = new[] { ("BuildButton", "furniture.build"), ("CastButton", "cast.button"), ("UpgradeButton", "restaurant.upgrade") };
+            var items = new Button[4];
+            var specs = new[] { ("BuildButton", "furniture.build"), ("CastButton", "cast.button"), ("UpgradeButton", "restaurant.upgrade"), ("RegularsButton", "iconic.menu") };
             for (var i = 0; i < items.Length; i++)
             {
                 items[i] = LabelButton(specs[i].Item1, list, sprite, font, specs[i].Item2, ButtonColor, TopRightAnchor, new Vector2(0, -i * (MenuItemSize.y + MenuItemGap)), MenuItemSize);
@@ -1105,7 +1108,7 @@ namespace BunDauPeo.EditorTools
             blockerSo.ApplyModifiedPropertiesWithoutUndo();
             SetRefs(so.FindProperty("_items"), items);
             so.ApplyModifiedPropertiesWithoutUndo();
-            return (root, items[0], items[1], items[2]);
+            return (root, items[0], items[1], items[2], items[3]);
         }
 
         // Nút Ẩn/Hiện HUD (spec 1e, UI đợt 2): trên-phải, ngay trái Alerts cách ColumnGap. Nằm ngoài LobbyHud và các root bị ẩn; PlaceController bật/tắt cả HUD bằng cơ chế _hud của Xây dựng.

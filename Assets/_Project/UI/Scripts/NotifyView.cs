@@ -1,6 +1,7 @@
 using System;
 using BunDauPeo.Core;
 using BunDauPeo.Missions;
+using BunDauPeo.Restaurant;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +23,8 @@ namespace BunDauPeo.UI
 
         private MissionService _missions;
         private GiftService _gifts;
+        // Không bắt buộc: Alerts vẫn chạy khi mở không qua Boot hay quán không có khách quen.
+        private RestaurantService _restaurant;
         private NotifySnapshot _shown;
         private float _pollLeft;
 
@@ -33,6 +36,7 @@ namespace BunDauPeo.UI
             {
                 _missions = ServiceLocator.Get<MissionService>();
                 _gifts = ServiceLocator.Get<GiftService>();
+                _restaurant = ServiceLocator.Get<RestaurantService>();
             }
             catch (InvalidOperationException e)
             {
@@ -53,6 +57,7 @@ namespace BunDauPeo.UI
             if (_popup != null) _popup.RowClicked -= Go;
             _missions = null;
             _gifts = null;
+            _restaurant = null;
         }
 
         private bool HasAllReferences()
@@ -84,7 +89,7 @@ namespace BunDauPeo.UI
             if (_missions == null) return default;
 
             return new NotifySnapshot(_missions.ClaimableCount(MissionService.TabDaily) > 0,
-                _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0);
+                _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, _restaurant?.Iconic?.HasWaiting ?? false);
         }
 
         private void OpenBox()
@@ -105,6 +110,9 @@ namespace BunDauPeo.UI
                     break;
                 case NotifyKind.GiftReward:
                     _mailPage.Open(true);
+                    break;
+                // Chỉ đưa về màn quán: huy hiệu và bong bóng "Giúp" nằm ở đó.
+                case NotifyKind.IconicWaiting:
                     break;
             }
         }

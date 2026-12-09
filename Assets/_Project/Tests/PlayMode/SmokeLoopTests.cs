@@ -1073,9 +1073,9 @@ namespace BunDauPeo.PlayModeTests
         private IEnumerator OpenMenuItem(string item)
         {
             yield return ClickWhenReady("MenuButton");
-            Assert.IsTrue(FindAny("MenuList_PH_300x312").activeSelf, Where("nút Menu phải mở danh sách"));
+            Assert.IsTrue(FindAny("MenuList_PH_300x420").activeSelf, Where("nút Menu phải mở danh sách"));
             yield return ClickWhenReady(item);
-            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("chọn một mục phải đóng danh sách"));
+            Assert.IsFalse(FindAny("MenuList_PH_300x420").activeSelf, Where("chọn một mục phải đóng danh sách"));
         }
 
         // Spec UI hub B mục 7: thanh tài nguyên đổi theo ô và theo trang đang mở; avatar, Shop, nút + báo Sắp có; banner mở Gacha.
@@ -1258,11 +1258,11 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(FindAny("BuildGrid_PH_*").activeSelf, Where("lưới ẩn ở Lobby"));
 
             _step = "K1b Menu: nút mở/đóng, bấm ngoài chỉ đóng";
-            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("danh sách Menu đóng lúc đầu"));
+            Assert.IsFalse(FindAny("MenuList_PH_300x420").activeSelf, Where("danh sách Menu đóng lúc đầu"));
             yield return ClickWhenReady("MenuButton");
-            Assert.IsTrue(FindAny("MenuList_PH_300x312").activeSelf, Where("bấm Menu phải mở danh sách"));
+            Assert.IsTrue(FindAny("MenuList_PH_300x420").activeSelf, Where("bấm Menu phải mở danh sách"));
             yield return ClickWhenReady("MenuButton");
-            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("bấm Menu lần nữa phải đóng"));
+            Assert.IsFalse(FindAny("MenuList_PH_300x420").activeSelf, Where("bấm Menu lần nữa phải đóng"));
             yield return ClickWhenReady("MenuButton");
             var centerBefore = Object.FindFirstObjectByType<RestaurantCamera>().Center;
             // Chạm giữa màn: raycast thật phải rơi vào MenuBlocker (không vào lớp kéo camera), rồi gửi cú bấm vào đúng nó.
@@ -1272,7 +1272,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual("MenuBlocker", hits[0].gameObject.name, Where("lớp trên cùng giữa màn phải là MenuBlocker"));
             ExecuteEvents.Execute(hits[0].gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
             yield return null;
-            Assert.IsFalse(FindAny("MenuList_PH_300x312").activeSelf, Where("bấm ngoài phải đóng"));
+            Assert.IsFalse(FindAny("MenuList_PH_300x420").activeSelf, Where("bấm ngoài phải đóng"));
             Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("bấm ngoài không vào Build"));
             Assert.AreEqual(centerBefore, Object.FindFirstObjectByType<RestaurantCamera>().Center, Where("bấm ngoài không dời camera"));
 
@@ -2089,6 +2089,138 @@ namespace BunDauPeo.PlayModeTests
         }
 
         // Mở app: Boot nạp Tiêu đề; chạm TapArea qua raycast thật (L-036) rồi mới vào Lobby.
+
+        // Phiên 4: khách iconic Cô Mai qua UI thật. Thắng → thưởng + thân thiết; thua → khách đi, thân thiết giảm.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Iconic_CoMai_Help_Win_Rewards_Lose_GuestLeaves()
+        {
+            _step = "I1 nạp quán";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var service = ServiceLocator.Get<RestaurantService>();
+            Assert.IsNotNull(service.Iconic, Where("quán phải có IconicDirector"));
+            var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var screen = Object.FindFirstObjectByType<MemoryGameScreen>(FindObjectsInactive.Include);
+            var intro = Object.FindFirstObjectByType<IconicIntroPopup>(FindObjectsInactive.Include);
+            var cards = (Button[])typeof(MemoryGameScreen).GetField("_cards", flags).GetValue(screen);
+
+            _step = "I2 khách tới";
+            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1, service.Iconic.Guests.Count, Where("Cô Mai tới sau thời gian tối thiểu"));
+            var guest = service.Iconic.Guests[0];
+            Assert.AreEqual("co_mai", guest.Definition.Id);
+            Assert.IsTrue(service.Iconic.HasWaiting);
+            Assert.IsTrue(UiDriver.Click(UiDriver.FindButtons("HelpButton_PH_140x56").First()).Status == ClickStatus.Clicked, Where("bấm Giúp"));
+            yield return null;
+            Assert.IsTrue(intro.IsOpen, Where("popup giới thiệu mở"));
+            var coinBefore = session.Wallet.Get(CurrencyType.Coin);
+            UiDriver.Click(IconicButton(intro, "PlayButton"));
+            yield return null;
+            Assert.IsTrue(screen.IsOpen, Where("màn Lật hình mở"));
+            Assert.AreEqual(IconicGuestState.Playing, guest.State);
+
+            _step = "I3 thắng";
+            var game = (MemoryGame)typeof(MemoryGameScreen).GetField("_game", flags).GetValue(screen);
+            foreach (var pair in Enumerable.Range(0, game.CardCount).GroupBy(game.CardId))
+                foreach (var index in pair)
+                {
+                    Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(cards[index]).Status, Where("bấm thẻ " + index));
+                    yield return null;
+                }
+            Assert.AreEqual(IconicGuestState.Eating, guest.State, Where("thắng → khách ăn"));
+            Assert.AreEqual(service.Config.Iconic.WinPoints, service.Affinity.Points("co_mai"), Where("điểm thân thiết"));
+            Assert.GreaterOrEqual(session.Wallet.Get(CurrencyType.Coin) - coinBefore, guest.Definition.RewardCoin, Where("thưởng Coin"));
+            UiDriver.Click(IconicButton(screen, "CloseButton"));
+            yield return null;
+            Assert.IsFalse(screen.IsOpen, Where("đóng màn kết quả"));
+
+            _step = "I4 thua";
+            for (var i = 0; i < 40 && service.Iconic.Guests.Count > 0; i++) service.Iconic.Tick(1f, true);
+            Assert.AreEqual(0, service.Iconic.Guests.Count, Where("khách ăn xong rồi đi"));
+            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1, service.Iconic.Guests.Count, Where("Cô Mai tới lần hai"));
+            var before = service.Affinity.Points("co_mai");
+            var help2 = UiDriver.Click(UiDriver.FindButtons("HelpButton_PH_140x56").First());
+            Assert.AreEqual(ClickStatus.Clicked, help2.Status, Where("bấm Giúp lần hai: " + help2));
+            yield return null;
+            Assert.IsTrue(intro.IsOpen, Where("popup giới thiệu lần hai"));
+            UiDriver.Click(IconicButton(intro, "PlayButton"));
+            yield return null;
+            UiDriver.Click(IconicButton(screen, "QuitButton"));
+            yield return null;
+            UiDriver.Click(IconicButton(screen, "YesButton"));
+            yield return null;
+            Assert.AreEqual(0, service.Iconic.Guests.Count, Where("bỏ ván → khách đi"));
+            Assert.Less(service.Affinity.Points("co_mai"), before, Where("thân thiết giảm"));
+        }
+
+        // Ảnh 16:9 cho user duyệt Phiên 4 (ra D:/bdp_BunDauPeo/shots/iconic-*.png).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Iconic_Screenshots_16x9()
+        {
+            _step = "S1 nạp quán";
+            yield return BootToLobby();
+            var service = ServiceLocator.Get<RestaurantService>();
+            var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var screen = Object.FindFirstObjectByType<MemoryGameScreen>(FindObjectsInactive.Include);
+            var intro = Object.FindFirstObjectByType<IconicIntroPopup>(FindObjectsInactive.Include);
+            var cards = (Button[])typeof(MemoryGameScreen).GetField("_cards", flags).GetValue(screen);
+            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            yield return null;
+            yield return null;
+            Shot("iconic-1-guest-in-restaurant"); yield return null; yield return null;
+            yield return null;
+            var helpClick = UiDriver.Click(UiDriver.FindButtons("HelpButton_PH_140x56").First());
+            Assert.AreEqual(ClickStatus.Clicked, helpClick.Status, helpClick.ToString());
+            yield return null;
+            Shot("iconic-2-intro-popup"); yield return null; yield return null;
+            UiDriver.Click(IconicButton(intro, "PlayButton"));
+            yield return null;
+            var game = (MemoryGame)typeof(MemoryGameScreen).GetField("_game", flags).GetValue(screen);
+            var groups = Enumerable.Range(0, game.CardCount).GroupBy(game.CardId).Select(g => g.ToArray()).ToArray();
+            Shot("iconic-3-memory-start"); yield return null; yield return null;
+            var guest = service.Iconic.Guests[0];
+            for (var g = 0; g < groups.Length; g++)
+            {
+                foreach (var index in groups[g])
+                {
+                    Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(cards[index]).Status, "thẻ " + index);
+                    yield return null;
+                }
+                if (g == 1) Shot("iconic-4-memory-midgame"); yield return null; yield return null; // hai cặp đầu đã khớp
+            }
+            Assert.AreEqual(IconicGuestState.Eating, guest.State, $"chưa thắng: lượt {game.TurnsLeft}, giờ {game.TimeLeft}, khớp {Enumerable.Range(0, game.CardCount).Count(game.IsMatched)}");
+            Shot("iconic-5-memory-result"); yield return null; yield return null;
+            UiDriver.Click(IconicButton(screen, "CloseButton"));
+            yield return null;
+            for (var i = 0; i < 40 && service.Iconic.Guests.Count > 0; i++) service.Iconic.Tick(1f, true);
+            service.Events.Tick(service.Config.Iconic.EventMaxSeconds + service.Config.Iconic.EventGapAfterIconicSeconds, true);
+            yield return null;
+            yield return null;
+            Assert.IsNotNull(service.Events.Active, Where("sự kiện mở"));
+            Shot("iconic-6-event-popup"); yield return null; yield return null;
+            service.Events.Choose(service.Events.Active.Definition.Choices.Length - 1);
+            yield return null;
+            yield return OpenMenuItem("RegularsButton");
+            yield return null;
+            Shot("iconic-7-regulars-profile"); yield return null; yield return null;
+        }
+
+        private static void Shot(string name) =>
+            Assert.IsFalse(ScreenCapture1080.Capture(name + ".png").StartsWith("ERROR"), name);
+
+        // Popup và màn Lật hình giữ _root riêng (không phải con của object mang script): lấy nút theo _root.
+        private static Button IconicButton(MonoBehaviour view, string name)
+        {
+            var root = (GameObject)view.GetType().GetField("_root", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(view);
+            var button = UiDriver.FindButtons(name).FirstOrDefault(b => b.transform.IsChildOf(root.transform));
+            Assert.IsNotNull(button, $"không có nút {name} dưới {root.name} (active={root.activeInHierarchy}). Đang hiện: {UiDriver.DescribeVisibleButtons()}");
+            return button;
+        }
 
         private IEnumerator BootToLobby()
         {

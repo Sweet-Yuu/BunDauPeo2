@@ -68,7 +68,7 @@ namespace BunDauPeo.Tests
                 foreach (var name in new[] { "CastCancelButton", "CastDoneButton" })
                     Assert.IsNotNull(box.Find(name)?.GetComponent<Button>(), name);
                 var open = Named(scene, "CastButton");
-                Assert.AreSame(Named(scene, "MenuList_PH_300x312"), open.parent, "opened from the Menu list");
+                Assert.AreSame(Named(scene, "MenuList_PH_300x420"), open.parent, "opened from the Menu list");
                 Assert.AreSame(open.GetComponent<Button>(),
                     new SerializedObject(RestaurantSceneTests.All<CastPanel>(scene).Single()).FindProperty("_openButton").objectReferenceValue);
                 Assert.IsFalse(Named(scene, "CastPanelRoot").gameObject.activeSelf, "popup starts closed");
@@ -129,7 +129,7 @@ namespace BunDauPeo.Tests
                              ("ResetConfirmRoot", "ResetConfirm_PH_800x420", NavBarBuilder.ResetConfirmSize),
                              ("SmallConfirmRoot", "SmallConfirmBox", StageSelectSceneBuilder.ConfirmSize),
                              ("HistoryPopup", "GachaHistoryBox_PH_1200x800", GachaSceneBuilder.HistoryBoxSize),
-                             ("NotifyPopup", "NotifyBox_PH_640x340", new Vector2(640, 340)),
+                             ("NotifyPopup", "NotifyBox_PH_640x450", new Vector2(640, 450)),
                          })
                 {
                     var root = Named(scene, rootName);

@@ -12,11 +12,11 @@ namespace BunDauPeo.Tests
         [TearDown]
         public void ResetLanguage() => GameLanguage.Current = Language.Vi;
 
-        private static NotifySnapshot Snap(bool daily = false, bool newbie = false, bool gift = false) => new NotifySnapshot(daily, newbie, gift);
+        private static NotifySnapshot Snap(bool daily = false, bool newbie = false, bool gift = false, bool iconic = false) => new NotifySnapshot(daily, newbie, gift, iconic);
 
         [Test]
-        public void Kinds_OnlyTwoRewardKinds_InOrder() =>
-            CollectionAssert.AreEqual(new[] { NotifyKind.MissionReward, NotifyKind.GiftReward }, System.Enum.GetValues(typeof(NotifyKind)));
+        public void Kinds_RewardsThenIconicWaiting_InOrder() =>
+            CollectionAssert.AreEqual(new[] { NotifyKind.MissionReward, NotifyKind.GiftReward, NotifyKind.IconicWaiting }, System.Enum.GetValues(typeof(NotifyKind)));
 
         [Test]
         public void Rows_BothRewards_MissionThenGift()
@@ -25,6 +25,17 @@ namespace BunDauPeo.Tests
             CollectionAssert.AreEqual(new[] { NotifyKind.MissionReward }, NotifyRule.Rows(Snap(newbie: true)), "either tab lights the row");
             CollectionAssert.AreEqual(new[] { NotifyKind.MissionReward }, NotifyRule.Rows(Snap(daily: true, newbie: true)));
             CollectionAssert.AreEqual(new[] { NotifyKind.GiftReward }, NotifyRule.Rows(Snap(gift: true)));
+        }
+
+        [Test]
+        public void Rows_IconicWaiting_LastRowAndLightsTheDot()
+        {
+            CollectionAssert.AreEqual(new[] { NotifyKind.IconicWaiting }, NotifyRule.Rows(Snap(iconic: true)));
+            CollectionAssert.AreEqual(new[] { NotifyKind.GiftReward, NotifyKind.IconicWaiting }, NotifyRule.Rows(Snap(gift: true, iconic: true)));
+            Assert.IsTrue(NotifyRule.HasAny(Snap(iconic: true)));
+            Assert.AreEqual("Khách quen đang đợi", NotifyRule.Text(NotifyKind.IconicWaiting, Snap(iconic: true)));
+            GameLanguage.Current = Language.En;
+            Assert.AreEqual("A regular is waiting", NotifyRule.Text(NotifyKind.IconicWaiting, Snap(iconic: true)));
         }
 
         [Test]

@@ -143,6 +143,7 @@ namespace BunDauPeo.Tests
             session.Save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_tables", Level = 2 });
             session.Save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = 7300, Seconds = 120.5 });
             session.Save.RecentServe.Add(0.2f);
+            session.Save.Affinity.Add(new AffinityEntry { CustomerId = "mai", Points = 90, HighestLevel = 2, StorySeen = 1 });
             session.Save.Afk.LastActiveUtcTicks = 99;
             session.Save.Afk.RatePerSecond = 1.5;
             session.Save.Afk.PendingTheoretical = 90;
@@ -152,6 +153,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, session.Save.Upgrades.Count);
             Assert.AreEqual(0, session.Save.DailyPresence.Count);
             Assert.AreEqual(0, session.Save.RecentServe.Count);
+            Assert.AreEqual(0, session.Save.Affinity.Count, "Reset clears affinity (D-005)");
             Assert.IsNotNull(session.Save.Afk);
             Assert.AreEqual(0, session.Save.Afk.LastActiveUtcTicks);
             Assert.AreEqual(0, session.Save.Afk.RatePerSecond);

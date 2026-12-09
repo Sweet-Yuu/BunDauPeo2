@@ -55,8 +55,11 @@ namespace BunDauPeo.Restaurant
 
     // Mô phỏng thuần: không biết Wallet, không biết tọa độ. View đọc Customers và Workers mỗi khung.
     // Thứ tự gọi RNG là hợp đồng (spec 4.3): constructor 1 lần; mỗi lần khách đến còn chỗ: loại, món, khoảng đến kế; hàng đầy: chỉ khoảng đến kế.
-    public sealed class RestaurantSimulation
+    public sealed class RestaurantSimulation : IIconicSeats
     {
+        // Giữ chỗ cho khách iconic: một bàn mang đối tượng này không nhận khách thường (SeatWaiting tìm ô null).
+        private readonly Customer _reserved = new();
+
         private const double Step = 0.1;
         // Dung sai so sánh thời gian: cộng dồn 0,1 nhiều lần không đúng tuyệt đối.
         private const double Epsilon = 1e-9;
@@ -148,6 +151,31 @@ namespace BunDauPeo.Restaurant
         {
             get => _coinBonus;
             set => _coinBonus = value > 0 ? value : 0;
+        }
+
+        public int FreeTables
+        {
+            get
+            {
+                if (!_hasProfile) return 0;
+                var free = 0;
+                for (var i = 0; i < Math.Min(_tables.Length, _profile.Tables); i++) if (_tables[i] == null) free++;
+                return free;
+            }
+        }
+
+        // Bàn trống đầu tiên cho khách iconic; -1 nếu hết. Khách thường đang xếp hàng sẽ không được ngồi vào bàn này.
+        public int ReserveTable()
+        {
+            if (!_hasProfile) return -1;
+            var free = Array.IndexOf(_tables, null, 0, Math.Min(_tables.Length, _profile.Tables));
+            if (free >= 0) _tables[free] = _reserved;
+            return free;
+        }
+
+        public void ReleaseTable(int index)
+        {
+            if (index >= 0 && index < _tables.Length && _tables[index] == _reserved) _tables[index] = null;
         }
 
         public event Action<int, long> CustomerPaid;

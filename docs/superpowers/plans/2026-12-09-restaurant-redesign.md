@@ -119,15 +119,15 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 ## Phiên 4. Iconic, thân thiết, sự kiện, mini game đầu
 > Chỉ bắt đầu khi user duyệt mockup 3–7.
 ### Task 7. Khung khách iconic + thân thiết + sự kiện
-- [ ] Test đỏ `IconicDirectorTests`: sinh iconic chỉ khi sau khi ngồi còn ≥1 bàn trống; xác suất/khoảng cách theo config (đồng hồ giả `IClock`); không sinh khi rời quán/ra nền/vào trận; đếm ngược 5 phút tạm dừng và chạy đúng; hết hạn → khách đi, trừ thân thiết.
-- [ ] Test đỏ `AffinityTests`: 5 mức theo điểm; thắng +, thua −; không tụt dưới ngưỡng mức đã đạt; mở đoạn cốt truyện đúng mức; thưởng nhân hệ số mức; Reset xoá; round-trip save.
-- [ ] Test đỏ `EventGuestTests`: 3 loại, lựa chọn miễn phí mở khi mục ≥ ngưỡng; hết giờ chọn mặc định; hiệu ứng tạm (×0,8 kiên nhẫn, ×1,25 khách) hết sau 3 phút; tối đa 1 sự kiện; không có thân thiết.
-- [ ] `CustomerDefinition` thêm loại Iconic (`IconicCustomerDefinition`: tên, mini game id, 4 đoạn cốt truyện vi/en, thưởng, quà mức); `EventDefinition`; `IconicDirector`, `EventDirector`, `AffinityService`; `PlayerSave.Affinity`; D-005.
-- [ ] View: huy hiệu `IconicBadge_PH_48x48`, vòng đếm, bong bóng "Giúp", dòng Alerts "Khách quen đang đợi", popup sự kiện; Menu quán thêm "Khách quen" (hồ sơ).
+- [x] Test đỏ `IconicDirectorTests`: sinh iconic chỉ khi sau khi ngồi còn ≥1 bàn trống; xác suất/khoảng cách theo config (đồng hồ giả `IClock`); không sinh khi rời quán/ra nền/vào trận; đếm ngược 5 phút tạm dừng và chạy đúng; hết hạn → khách đi, trừ thân thiết.
+- [x] Test đỏ `AffinityTests`: 5 mức theo điểm; thắng +, thua −; không tụt dưới ngưỡng mức đã đạt; mở đoạn cốt truyện đúng mức; thưởng nhân hệ số mức; Reset xoá; round-trip save.
+- [x] Test đỏ `EventGuestTests`: 3 loại, lựa chọn miễn phí mở khi mục ≥ ngưỡng; hết giờ chọn mặc định; hiệu ứng tạm (×0,8 kiên nhẫn, ×1,25 khách) hết sau 3 phút; tối đa 1 sự kiện; không có thân thiết.
+- [x] `CustomerDefinition` thêm loại Iconic (`IconicCustomerDefinition`: tên, mini game id, 4 đoạn cốt truyện vi/en, thưởng, quà mức); `EventDefinition`; `IconicDirector`, `EventDirector`, `AffinityService`; `PlayerSave.Affinity`; D-005.
+- [x] View: huy hiệu `IconicBadge_PH_48x48`, vòng đếm, bong bóng "Giúp", dòng Alerts "Khách quen đang đợi", popup sự kiện; Menu quán thêm "Khách quen" (hồ sơ).
 ### Task 8. Mini game khung + Lật hình
-- [ ] Test đỏ `MemoryGameTests` (logic thuần, thẻ là id hình món, không chữ): 6 cặp 4×3; ghép đúng giữ, sai úp lại; thắng khi đủ cặp trong lượt; thua khi hết lượt/hết giờ; lượt/giờ cộng theo mức thân thiết; xáo theo seed.
-- [ ] `IMiniGame` (trạng thái `Running/Win/Lose`, `Tick`, `Tap`), `MiniGameSession` (thời gian, thoát = thua, ra nền = tạm dừng), `MiniGameResult` → thưởng/thân thiết; popup giới thiệu/kết quả (mockup 4); màn Lật hình (`Card_PH_96x96`).
-- [ ] Dựng scene, PlayMode đường chính: khách iconic Cô Mai → giúp → thắng → quà + thân thiết; thua → khách đi.
+- [x] Test đỏ `MemoryGameTests` (logic thuần, thẻ là id hình món, không chữ): 6 cặp 4×3; ghép đúng giữ, sai úp lại; thắng khi đủ cặp trong lượt; thua khi hết lượt/hết giờ; lượt/giờ cộng theo mức thân thiết; xáo theo seed.
+- [x] `IMiniGame` (trạng thái `Running/Win/Lose`, `Tick`, `Tap`), `MiniGameSession` (thời gian, thoát = thua, ra nền = tạm dừng), `MiniGameResult` → thưởng/thân thiết; popup giới thiệu/kết quả (mockup 4); màn Lật hình (`Card_PH_96x96`).
+- [x] Dựng scene, PlayMode đường chính: khách iconic Cô Mai → giúp → thắng → quà + thân thiết; thua → khách đi.
 - [ ] Dừng: user thử trên máy.
 
 ## Phiên 5. Hai mini game còn lại, khách, dọn dẹp

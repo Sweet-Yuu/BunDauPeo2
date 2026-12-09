@@ -25,6 +25,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 16e7314fe700646428fc05fd783969e8, type: 2}
   _upgrades: {fileID: 11400000, guid: b5f067b3cfeed2d4781cf102d2f260bf, type: 2}
   _furniture: {fileID: 11400000, guid: 1662359cce1f06842ab7b5fccd8f6130, type: 2}
+  _iconic: {fileID: 11400000, guid: e21e418eb9d47c849b5ba69211a87a93, type: 2}
   _baseTables: 3
   _baseCookSlots: 1
   _baseServeSlots: 1

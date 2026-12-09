@@ -30,6 +30,9 @@ namespace BunDauPeo.Restaurant
             Set(Dirt + add);
         }
 
+        // Cộng (+) hoặc trừ (−) độ bẩn ngay, kẹp 0..100 (khách sự kiện).
+        public void Add(double amount) => Set(Dirt + amount);
+
         // cleaningPerSecond: Σ dọn của nội thất đang đặt.
         public void Tick(double seconds, double cleaningPerSecond)
         {

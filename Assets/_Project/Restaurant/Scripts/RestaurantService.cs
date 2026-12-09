@@ -18,12 +18,13 @@ namespace BunDauPeo.Restaurant
         private readonly System.Random _random;
         // double: cộng 0,1f nhiều lần bằng float sẽ lệch khỏi mốc 60 giây.
         private double _autosaveTimer;
+        private bool _attention = true;
         private IncomeEstimate _estimate;
         private double _estimateTotal;
         private bool _estimateStale = true;
 
         public RestaurantService(RestaurantConfig config, PlayerSave save, Wallet wallet, Roster roster, System.Random random, IClock clock,
-            LevelConfig levelConfig, Func<bool> persist, PlayerLevelService playerLevel = null)
+            LevelConfig levelConfig, Func<bool> persist, PlayerLevelService playerLevel = null, System.Random iconicRandom = null)
         {
             _levelConfig = levelConfig ?? throw new ArgumentNullException(nameof(levelConfig));
             _levelConfigValid = levelConfig.Validate().Count == 0;
@@ -52,6 +53,15 @@ namespace BunDauPeo.Restaurant
             if (config.Furniture != null) Furniture = new FurnitureService(save, wallet, config, () => Profile.Tables, persist, () => PlayerLevel.Level);
             RebuildProfile();
 
+            // Khách quen và sự kiện (spec redesign 6): RNG riêng để không đổi thứ tự bốc của mô phỏng (hợp đồng RNG ở RestaurantSimulation).
+            if (config.Iconic != null)
+            {
+                var directorRandom = iconicRandom ?? new System.Random();
+                Affinity = new AffinityService(save, wallet, config.Iconic, persist);
+                Iconic = new IconicDirector(config.Iconic, Simulation, Affinity, wallet, directorRandom);
+                Events = new EventDirector(config.Iconic, new EventWorld(this), directorRandom);
+                Iconic.GuestArrived += _ => Events.NotifyIconicSpawned();
+            }
             Simulation.CustomerPaid += OnCustomerPaid;
             Simulation.ServeRated += Quality.RecordServe;
             roster.Changed += OnRosterChanged;
@@ -79,6 +89,10 @@ namespace BunDauPeo.Restaurant
         public FurnitureService Furniture { get; }
         public RestaurantQuality Quality { get; }
         public AfkService Afk { get; }
+        // Null khi RestaurantConfig không có IconicConfig.
+        public AffinityService Affinity { get; }
+        public IconicDirector Iconic { get; }
+        public EventDirector Events { get; }
         public WeatherService Weather { get; }
         public RestaurantProfile Profile { get; private set; }
         // Thu nhập lý thuyết theo hồ sơ và điểm chất lượng hiện tại; tính lại khi một trong hai đổi.
@@ -107,6 +121,11 @@ namespace BunDauPeo.Restaurant
 
         public void SetPresent(bool present) => IsPresent = present;
 
+        // Người chơi đang nhìn màn quán (không trang toàn màn, không tab khác): đếm ngược khách quen và sự kiện chỉ chạy khi đúng (spec 6.2.2).
+        // Một chủ duy nhất (IconicWorldView) nên dùng bool; mặc định true để test và chế độ không có hub vẫn chạy.
+        public void SetAttention(bool attention) => _attention = attention;
+        public bool IsWatching => IsPresent && _attention;
+
         public void Update(float unscaledDt)
         {
             if (!IsRunning) return;
@@ -114,11 +133,13 @@ namespace BunDauPeo.Restaurant
             Weather.Update(unscaledDt);
             Simulation.ArrivalSlowdown = Weather.ArrivalSlowdown;
             var effect = Quality.Effect;
-            Simulation.ArrivalQuality = effect.ArrivalInterval;
-            Simulation.PatienceQuality = effect.Patience;
+            Simulation.ArrivalQuality = effect.ArrivalInterval * (Events?.ArrivalFactor ?? 1f);
+            Simulation.PatienceQuality = effect.Patience * (Events?.PatienceFactor ?? 1f);
             Simulation.CoinBonus = effect.CoinBonus;
             Simulation.Tick(unscaledDt);
             Hygiene.Tick(unscaledDt, Furniture?.CleaningPerSecond ?? 0.0);
+            Iconic?.Tick(unscaledDt, IsWatching);
+            Events?.Tick(unscaledDt, IsWatching);
             if (IsPresent) Quality.RecordPresence(unscaledDt);
             _autosaveTimer += unscaledDt;
             if (_autosaveTimer < _config.AutosaveSeconds) return;
@@ -162,11 +183,26 @@ namespace BunDauPeo.Restaurant
             Simulation.PatienceQuality = 1;
             Simulation.CoinBonus = 0;
             Weather.ResetRuntime();
+            Iconic?.Clear();
+            Events?.Clear();
             Afk.TakePendingReport();
             _autosaveTimer = 0;
             // Save đã bị ghi đè: bố cục về mặc định, view vẽ lại trước khi chế độ đặt thoát (RuntimeReset).
             Furniture?.Refresh();
             RuntimeReset.SafeInvoke();
+        }
+
+        private sealed class EventWorld : IEventWorld
+        {
+            private readonly RestaurantService _service;
+
+            public EventWorld(RestaurantService service) => _service = service;
+
+            public double Quality(QualityCategory category) => _service.Quality.Score(category);
+            public double CoinsPerSecond => _service.Estimate.CoinsPerSecond;
+            public bool TrySpend(long coins) => _service._wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, coins));
+            public void Add(long coins) => _service._wallet.Add(CurrencyType.Coin, coins);
+            public void AddDirt(double amount) => _service.Hygiene.Add(amount);
         }
 
         private void OnRosterChanged()

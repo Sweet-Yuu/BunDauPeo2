@@ -5,21 +5,24 @@ using BunDauPeo.Missions;
 namespace BunDauPeo.UI
 {
     // Alerts chỉ còn thưởng chưa nhận (spec 2026-12-04 Việc 2). Thứ tự hiện trong hộp = thứ tự enum.
-    public enum NotifyKind { MissionReward, GiftReward }
+    public enum NotifyKind { MissionReward, GiftReward, IconicWaiting }
 
     public readonly struct NotifySnapshot
     {
-        public NotifySnapshot(bool dailyMissionReward, bool newbieMissionReward, bool hasGiftReward)
+        public NotifySnapshot(bool dailyMissionReward, bool newbieMissionReward, bool hasGiftReward, bool iconicWaiting = false)
         {
             DailyMissionReward = dailyMissionReward;
             NewbieMissionReward = newbieMissionReward;
             HasGiftReward = hasGiftReward;
+            IconicWaiting = iconicWaiting;
         }
 
         // Thưởng nhiệm vụ nhận được ở từng tab; quà (gồm thư quà đính kèm) chưa nhận trong hạn.
         public bool DailyMissionReward { get; }
         public bool NewbieMissionReward { get; }
         public bool HasGiftReward { get; }
+        // Có khách quen đang ngồi chờ người chơi bắt đầu ván (spec redesign 6.2.2).
+        public bool IconicWaiting { get; }
         public bool HasMissionReward => DailyMissionReward || NewbieMissionReward;
     }
 
@@ -30,6 +33,7 @@ namespace BunDauPeo.UI
             var rows = new List<NotifyKind>();
             if (s.HasMissionReward) rows.Add(NotifyKind.MissionReward);
             if (s.HasGiftReward) rows.Add(NotifyKind.GiftReward);
+            if (s.IconicWaiting) rows.Add(NotifyKind.IconicWaiting);
             return rows;
         }
 
@@ -42,6 +46,7 @@ namespace BunDauPeo.UI
         {
             NotifyKind.MissionReward => UiText.Get("notify.mission_reward"),
             NotifyKind.GiftReward => UiText.Get("notify.gift_reward"),
+            NotifyKind.IconicWaiting => UiText.Get("iconic.waiting"),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
     }

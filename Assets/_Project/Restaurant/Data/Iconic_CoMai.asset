@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cddbaabb41138224f8185d0812996a21, type: 3}
+  m_Name: Iconic_CoMai
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.IconicCustomerDefinition
+  _id: co_mai
+  _displayName: "C\xF4 Mai"
+  _displayNameEn: Co Mai
+  _miniGameId: memory
+  _sprite: {fileID: 0}
+  _storyVi:
+  - "\xD4i, c\xF4 \u0111\u1EC3 qu\xEAn v\xED \u1EDF s\u1EA1p hoa r\u1ED3i! Cho c\xF4
+    ghi s\u1ED5 nh\xE9, mai c\xF4 tr\u1EA3, c\xF4 h\u1EE9a \u0111\u1EA5y."
+  - "H\xF4m nay c\xF4 l\u1EA1i qu\xEAn m\xECnh g\u1ECDi m\xF3n g\xEC. Ch\u1EC9 nh\u1EDB
+    mang m\xE1ng c\xE1i m\xF9i m\u1EAFm t\xF4m h\u1ED3i nh\u1ECF th\xF4i."
+  - "H\u1ED3i x\u01B0a m\u1EB9 c\xF4 b\xE1n b\xFAn \u0111\u1EADu ngay g\xF3c ph\u1ED1
+    n\xE0y. Ng\u1ED3i \u1EDF \u0111\xE2y l\xE0 c\xF4 nh\u1EDB m\u1EB9."
+  - "C\xF4 c\xF3 ch\u1EADu hoa nh\u1ECF mu\u1ED1n t\u1EB7ng qu\xE1n. C\u1EA3m \u01A1n
+    con v\xEC l\xFAc n\xE0o c\u0169ng nh\u1EDB gi\xF9m c\xF4."
+  _storyEn:
+  - Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow,
+    I promise.
+  - I forgot what I ordered again. I only vaguely remember the smell of shrimp paste
+    from my childhood.
+  - My mother used to sell bun dau right on this corner. Sitting here, I miss her.
+  - I have a little flower pot for the shop. Thank you for always remembering for
+    me.
+  _rewardCoin: 100
+  _rewardPotion: 1
+  _payCoin: 60
+  _levelGifts:
+  - Type: 0
+    Amount: 100
+  - Type: 2
+    Amount: 5
+  - Type: 3
+    Amount: 3
+  - Type: 0
+    Amount: 0

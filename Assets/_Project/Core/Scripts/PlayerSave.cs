@@ -41,6 +41,8 @@ namespace BunDauPeo.Core
         public List<float> RecentServe = new();
         // Độ bẩn D ∈ [0, 100] (spec redesign 4.4); 0 là sạch. Khởi đầu 20; Reset về 20.
         public float RestaurantDirt = 20f;
+        // Thân thiết khách quen (spec redesign 6.3, 13); khách đang ngồi, đếm ngược, sự kiện, ván mini game không lưu. Reset ghi đè rỗng.
+        public List<AffinityEntry> Affinity = new();
         public AfkState Afk = new();
         // Id các màn đã thắng lần đầu; id lạ (màn đã bị xoá khỏi catalog) được giữ nguyên.
         public List<string> ClearedStages = new();

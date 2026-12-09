@@ -1,0 +1,47 @@
+using BunDauPeo.Restaurant;
+
+namespace BunDauPeo.UI
+{
+    // Chữ hiển thị của khách quen (spec redesign 8): tên mức, dòng điểm, dòng thưởng. Tách khỏi view để test.
+    public static class IconicText
+    {
+        public static string LevelName(int level) => UiText.Get($"iconic.level_{level}");
+
+        public static string LevelLine(int level) => UiText.Format("iconic.level_line", LevelName(level));
+
+        // "54/80 điểm" tới mức kế, hoặc "280 điểm · Tối đa" ở mức cao nhất.
+        public static string PointsLine(AffinityService affinity, string id)
+        {
+            var level = affinity.Level(id);
+            var points = affinity.Points(id);
+            return level >= affinity.MaxLevel
+                ? UiText.Format("iconic.points_max", points)
+                : UiText.Format("iconic.points_line", points, affinity.Threshold(level + 1));
+        }
+
+        // Phần thanh tới mức kế (0..1); mức cao nhất = 1.
+        public static float Progress(AffinityService affinity, string id)
+        {
+            var level = affinity.Level(id);
+            if (level >= affinity.MaxLevel) return 1f;
+            var from = affinity.Threshold(level);
+            var span = affinity.Threshold(level + 1) - from;
+            return span <= 0 ? 1f : System.Math.Clamp((affinity.Points(id) - from) / (float)span, 0f, 1f);
+        }
+
+        public static string RewardLine(IconicCustomerDefinition customer, AffinityService affinity)
+        {
+            var multiplier = affinity.RewardMultiplier(customer.Id);
+            var coin = (long)System.Math.Round(customer.RewardCoin * multiplier, System.MidpointRounding.AwayFromZero);
+            var potion = (int)System.Math.Floor(customer.RewardPotion * multiplier + 1e-9);
+            return UiText.Format("iconic.reward_line", coin, potion);
+        }
+
+        // Giây còn lại dạng m:ss cho vòng đếm.
+        public static string Clock(float seconds)
+        {
+            var total = UnityEngine.Mathf.Max(0, UnityEngine.Mathf.CeilToInt(seconds));
+            return $"{total / 60}:{total % 60:00}";
+        }
+    }
+}

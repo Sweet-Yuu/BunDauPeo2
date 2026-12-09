@@ -12,6 +12,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private CustomerDefinition[] _customers = Array.Empty<CustomerDefinition>();
         [SerializeField] private UpgradeCatalog _upgrades;
         [SerializeField] private FurnitureCatalog _furniture;
+        // Khách quen, sự kiện, mini game (spec redesign 6, 9); null = không có khách iconic/sự kiện (save và test cũ vẫn chạy).
+        [SerializeField] private IconicConfig _iconic;
 
         [Header("Quán")]
         [SerializeField] private int _baseTables = 3;
@@ -97,6 +99,7 @@ namespace BunDauPeo.Restaurant
         public IReadOnlyList<CustomerDefinition> Customers => _customers;
         public UpgradeCatalog Upgrades => _upgrades;
         public FurnitureCatalog Furniture => _furniture;
+        public IconicConfig Iconic => _iconic;
         public int FastServeWindow => _fastServeWindow;
         public float FastServeRatio => _fastServeRatio;
         public IReadOnlyList<QualityTier> QualityTiers => _qualityTiers;
@@ -183,6 +186,8 @@ namespace BunDauPeo.Restaurant
             if (_rainShieldScore < 0f || _rainShieldScore > 100f) errors.Add("RainShieldScore: must be in [0, 100]");
 
             CheckWeather(errors);
+            if (_iconic != null)
+                foreach (var error in _iconic.Validate()) errors.Add($"Iconic.{error}");
             CheckUpgrades(errors);
             CheckFurniture(errors);
             return errors;

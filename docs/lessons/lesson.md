@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-058 — View popup giữ `_root` riêng nên `GetComponentInParent` không tìm được nút; chụp ảnh xong cần 1–2 frame mới bấm được (2026-12-09)  #ui #process
+- Triệu chứng: test PlayMode `FindButtons("PlayButton").First(b => b.GetComponentInParent<IconicIntroPopup>() != null)` ném "no matching element"; sau `ScreenCapture1080.Capture` nút trả `Blocked`.
+- Nguyên nhân gốc: script popup nằm trên object anh em của `_root`, không phải cha của nút; `Capture` đổi thứ tự Canvas tạm nên raycast chưa khôi phục trong frame đó.
+- Luật từ nay: lấy nút theo `_root` của view (`b.transform.IsChildOf(root)`), và `yield return null` hai lần sau mỗi `Capture` trước khi bấm. Tên object mới không được bắt đầu bằng `Tile_` (test sàn quán cấm), và `Text` mà view ghi lúc chạy không được gắn `LocalizedText`.
+
 ### L-057 — Test "cân hai bên" đo rect của Text rộng hơn chữ nên không bắt được nội dung lệch (2026-12-04)  #ui #process
 - Triệu chứng: user báo màn kết quả Gacha và info nhân vật căn lệch, trong khi `PageFitTests` cân hai bên xanh. Info nhân vật: chữ cột phải dừng ở x ≈ 1520 trong khung 1920 vì rect `Text` rộng 1120; thẻ reveal có ảnh trái, tên phải-dưới; khung Total neo trên nên thừa 120 px dưới (thanh dưới ẩn lúc quay).
 - Nguyên nhân gốc: test đo bao của mọi `Graphic` (gồm rect Text rỗng hay rộng) và chỉ cân trái/phải, không có tâm dọc; vùng khả dụng không tính việc thanh dưới ẩn.

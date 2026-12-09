@@ -666,13 +666,13 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(dim.GetComponent<Image>().raycastTarget);
                 Assert.AreEqual(0.45f, dim.GetComponent<Image>().color.a, 0.01f);
 
-                var box = Named(scene, "NotifyBox_PH_640x340");
+                var box = Named(scene, "NotifyBox_PH_640x450");
                 Assert.IsTrue(box.IsChildOf(root));
-                AssertRect(1260, 180, 640, 340, FromTop(scene, "NotifyBox_PH_640x340"), "NotifyBox");
+                AssertRect(1260, 180, 640, 450, FromTop(scene, "NotifyBox_PH_640x450"), "NotifyBox");
                 Assert.AreEqual(Vector2.one, box.anchorMin, "top-right anchor");
-                var boxTop = FromTop(scene, "NotifyBox_PH_640x340");
+                var boxTop = FromTop(scene, "NotifyBox_PH_640x450");
                 var rows = box.GetComponentsInChildren<Button>(true).Where(b => b.name == "NotifyRow_PH_600x100").ToArray();
-                Assert.AreEqual(2, rows.Length, "only MissionReward and GiftReward rows");
+                Assert.AreEqual(3, rows.Length, "MissionReward, GiftReward and IconicWaiting rows");
                 for (var i = 0; i < rows.Length; i++)
                 {
                     var row = FromTop(RestaurantSceneTests.InReferenceCanvas((RectTransform)rows[i].transform));
@@ -910,15 +910,16 @@ namespace BunDauPeo.Tests
                 Assert.Less(xs[0], xs[1]);
                 Assert.Less(xs[1], xs[2]);
 
-                var list = Named(scene, "MenuList_PH_300x312");
+                var list = Named(scene, "MenuList_PH_300x420");
                 Assert.IsFalse(list.gameObject.activeSelf, "the menu list starts closed");
-                var itemNames = new[] { "BuildButton", "CastButton", "UpgradeButton" };
+                var itemNames = new[] { "BuildButton", "CastButton", "UpgradeButton", "RegularsButton" };
                 foreach (var name in itemNames) Assert.AreSame(list, Named(scene, name).parent, name + " lives in the menu list");
-                Assert.AreEqual(3, list.GetComponentsInChildren<Button>(true).Length);
+                Assert.AreEqual(4, list.GetComponentsInChildren<Button>(true).Length);
                 var ys = itemNames.Select(n => RestaurantSceneTests.InReferenceCanvas(Named(scene, n)).center.y).ToArray();
                 Assert.Greater(ys[0], ys[1], "Build is the first item");
                 Assert.Greater(ys[1], ys[2]);
-                Assert.AreEqual(new[] { UiText.Get("furniture.build"), UiText.Get("cast.button"), UiText.Get("restaurant.upgrade") },
+                Assert.Greater(ys[2], ys[3], "Regulars (Khách quen) is the fourth item (spec redesign 8)");
+                Assert.AreEqual(new[] { UiText.Get("furniture.build"), UiText.Get("cast.button"), UiText.Get("restaurant.upgrade"), UiText.Get("iconic.menu") },
                     itemNames.Select(n => Named(scene, n).GetComponentInChildren<Text>(true).text).ToArray());
                 Assert.AreEqual("Xếp nhân vật", UiText.Get("cast.button"), "the second item is 'Xếp nhân vật' (user decision 2026-12-05)");
                 var menu = new SerializedObject(RestaurantSceneTests.All<RestaurantMenu>(scene).Single());
@@ -964,7 +965,7 @@ namespace BunDauPeo.Tests
                 {
                     var height = HudScale.ReferenceHeight(aspect);
                     var screen = new Rect(0, 0, height * aspect, height);
-                    var list = RectAtAspect(Named(scene, "MenuList_PH_300x312"), aspect);
+                    var list = RectAtAspect(Named(scene, "MenuList_PH_300x420"), aspect);
                     Assert.IsTrue(screen.Contains(list.min) && screen.Contains(list.max - Vector2.one), $"{aspectName}: menu list {list} leaves the screen {screen}");
                     Assert.GreaterOrEqual(list.yMin, HubNav.BarHeight, $"{aspectName}: menu list reaches the bar strip");
                     foreach (var name in names)
@@ -976,7 +977,7 @@ namespace BunDauPeo.Tests
                     var menuButton = RectAtAspect(Named(scene, "MenuButton"), aspect);
                     Assert.IsFalse(list.Overlaps(menuButton), $"{aspectName}: the list sits left of the Menu button");
                     Assert.AreEqual(menuButton.yMax, list.yMax, 0.5f, $"{aspectName}: list top is level with the Menu button top");
-                    foreach (var item in new[] { "BuildButton", "CastButton", "UpgradeButton" })
+                    foreach (var item in new[] { "BuildButton", "CastButton", "UpgradeButton", "RegularsButton" })
                         Assert.GreaterOrEqual(RectAtAspect(Named(scene, item), aspect).height, 90f, $"{aspectName}: {item} touch height");
                 }
             });
@@ -1007,7 +1008,7 @@ namespace BunDauPeo.Tests
                 Assert.IsNotNull(origin.GetComponent<WorldAnchor>(), "_floatOrigin follows the counter");
 
                 // Trong WorldDrag chỉ "!", lớp chặn Menu và danh sách Menu nhận bấm; trang trí thế giới là SpriteRenderer nên không chặn gì.
-                var menuList = Named(scene, "MenuList_PH_300x312");
+                var menuList = Named(scene, "MenuList_PH_300x420");
                 foreach (var graphic in root.GetComponentsInChildren<Graphic>(true).Where(g => g.raycastTarget && g.gameObject != root.gameObject))
                     Assert.IsTrue(graphic.GetComponentInParent<Button>(true)?.name == "IncidentBubble" || graphic.gameObject.name == "MenuBlocker" || graphic.transform.IsChildOf(menuList),
                         $"{Path(graphic.transform)} raycasts");

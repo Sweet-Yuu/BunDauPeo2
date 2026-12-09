@@ -205,7 +205,7 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var canvas = new Rect(0, 0, 1920, 1080);
-                foreach (var name in new[] { "LobbyHud", "MenuButton", "MenuList_PH_300x312", "BuildRow_PH_660x110" })
+                foreach (var name in new[] { "LobbyHud", "MenuButton", "MenuList_PH_300x420", "BuildRow_PH_660x110" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.IsTrue(canvas.Contains(rect.min) && canvas.Contains(rect.max - Vector2.one), $"{name} {rect} leaves the 1920x1080 canvas");

@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa09ae0983acd1742aedb795500bffbc, type: 3}
+  m_Name: IconicConfig
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.IconicConfig
+  _customers:
+  - {fileID: 11400000, guid: 557c1888e2b27fd4dabc1e8d2dd7511f, type: 2}
+  _affinityThresholds: 000000001e00000050000000a000000018010000
+  _affinityMultipliers:
+  - 1
+  - 1.2
+  - 1.5
+  - 2
+  - 2.5
+  _winPoints: 10
+  _losePoints: 8
+  _spawnChance: 0.08
+  _spawnCheckSeconds: 15
+  _minSpawnSeconds: 300
+  _waitSeconds: 300
+  _eatSeconds: 8
+  _eventMinSeconds: 240
+  _eventMaxSeconds: 480
+  _eventGapAfterIconicSeconds: 60
+  _eventChoiceSeconds: 90
+  _eventEffectSeconds: 180
+  _freeChoiceThreshold: 50
+  _patienceFactor: 0.8
+  _arrivalFactor: 1.25
+  _events:
+  - Kind: 0
+    Category: 3
+    Choices:
+    - Kind: 0
+      CostMinutes: 3
+      RewardMinutes: 0
+      DirtDelta: 0
+      Effect: 0
+    - Kind: 1
+      CostMinutes: 0
+      RewardMinutes: 0
+      DirtDelta: 0
+      Effect: 0
+    - Kind: 2
+      CostMinutes: 0
+      RewardMinutes: 0
+      DirtDelta: 10
+      Effect: 1
+  - Kind: 1
+    Category: 2
+    Choices:
+    - Kind: 0
+      CostMinutes: 1
+      RewardMinutes: 0
+      DirtDelta: 0
+      Effect: 0
+    - Kind: 1
+      CostMinutes: 0
+      RewardMinutes: 0
+      DirtDelta: -20
+      Effect: 0
+    - Kind: 2
+      CostMinutes: 0
+      RewardMinutes: 0
+      DirtDelta: 0
+      Effect: 2
+  - Kind: 2
+    Category: 1
+    Choices:
+    - Kind: 0
+      CostMinutes: 2
+      RewardMinutes: 0
+      DirtDelta: 0
+      Effect: 0
+    - Kind: 1
+      CostMinutes: 0
+      RewardMinutes: 1
+      DirtDelta: 0
+      Effect: 0
+    - Kind: 2
+      CostMinutes: 0
+      RewardMinutes: 0
+      DirtDelta: 0
+      Effect: 1
+  _memoryPairs: 6
+  _memoryBaseTurns: 14
+  _memoryTurnsPerLevel: 2
+  _memoryTimeSeconds: 40
+  _memoryFlipBackSeconds: 0.7

@@ -235,7 +235,7 @@ namespace BunDauPeo.EditorTools
             return view;
         }
 
-        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×340 dưới nút, 2 dòng 600×100 (thưởng nhiệm vụ, quà). Vẽ trên thanh qua OverBar; lúc đầu tắt.
+        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×450 dưới nút, 3 dòng 600×100 (thưởng nhiệm vụ, quà, khách quen). Vẽ trên thanh qua OverBar; lúc đầu tắt.
         public static NotifyPopup BuildNotifyPopup(RectTransform canvas, Font font, Sprite sprite)
         {
             var root = NewRect("NotifyPopup", canvas);
@@ -249,8 +249,8 @@ namespace BunDauPeo.EditorTools
             dim.targetGraphic = dimImage;
             dim.transition = Selectable.Transition.None;
 
-            var box = NewRect("NotifyBox_PH_640x340", root);
-            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 340));
+            var box = NewRect("NotifyBox_PH_640x450", root);
+            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 450));
             AddImage(box, sprite, NotifyBoxColor, raycast: true);
             var outline = box.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.75f, 0.78f, 0.88f, 0.9f);
