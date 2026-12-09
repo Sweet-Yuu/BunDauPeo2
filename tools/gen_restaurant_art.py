@@ -236,7 +236,7 @@ def build_grid(n=FLOOR_N, d=YARD_D):
     return a.save("BuildGrid")
 
 
-def wall(name, p0, p1, back, hgt, t, base, cap_end=True):
+def wall(name, p0, p1, back, hgt, t, base, cap_end=True, cap_start=True):
     """Tường đứng dọc đoạn đáy p0→p1 (thế giới); `back` = vector đơn vị phía sau tường (lùi t theo đó là độ dày). Mặt trong ván đứng, nắp, đầu tường ở p1.
     bbox = hộp bao của mọi điểm (builder: WallBottomLeft tính cùng công thức: x nhỏ nhất, y đáy thấp nhất của p0/p1)."""
     off = (back[0] * t, back[1] * t)
@@ -264,7 +264,11 @@ def wall(name, p0, p1, back, hgt, t, base, cap_end=True):
     # đầu tường ở p1 (quay về phía người xem) và nắp
     if cap_end:   # góc nối với tường khác thì bỏ đầu tường (không lộ mặt cắt)
         a.poly([p1, (p1[0] + off[0], p1[1] + off[1]), (p1[0] + off[0], p1[1] + off[1] + hgt), top1], rgba(shade(CAP, 0.9)), rgba(OUT_WALL), 2.0)
-    a.poly([top0, top1, (top1[0] + off[0], top1[1] + off[1]), (top0[0] + off[0], top0[1] + off[1])], rgba(CAP), rgba(OUT_WALL), 2.0)
+    # nắp: tô không viền rồi kẻ hai cạnh dài; cạnh đầu chỉ kẻ ở đầu tường thật (đoạn nối tiếp nhau liền một dải nắp, không có vạch ngang)
+    a.poly([top0, top1, (top1[0] + off[0], top1[1] + off[1]), (top0[0] + off[0], top0[1] + off[1])], rgba(CAP))
+    a.line([(top0[0] + off[0], top0[1] + off[1]), (top1[0] + off[0], top1[1] + off[1])], rgba(OUT_WALL), 2.0)
+    if cap_start:
+        a.line([top0, (top0[0] + off[0], top0[1] + off[1])], rgba(OUT_WALL), 2.0)
     a.line([top0, top1], rgba(OUT_WALL), 2.2)
     a.line([p0, p1], rgba(OUT_WALL), 2.2)
     return a.save(name)
@@ -282,8 +286,9 @@ def wall_left(n=FLOOR_N):
     behind = (-CELL_W, TILT)
     base = shade(PLANK, 0.97)
     r0, r1 = SIDE_DOOR
+    # Đoạn r ∈ [6, 7) nối tiếp tường thấp của bếp (cùng độ cao, cùng dải nắp): tường cao ở đây sẽ nhô lên trên góc bếp như một mẩu lạ.
     return [wall("WallLeft", P(0, r1), P(0, n), behind, WALL_H, WALL_T, base),
-            wall("WallLeftTop", P(0, KITCHEN[1]), P(0, r0), behind, WALL_H, WALL_T, base),
+            wall("WallLeftTop", P(0, KITCHEN[1]), P(0, r0), behind, LOW_H, WALL_T, (214, 205, 184), cap_end=False, cap_start=False),
             wall("WallLeftLintel", P(0, r0, DOOR_H), P(0, r1, DOOR_H), behind, WALL_H - DOOR_H, WALL_T, base, cap_end=False)]
 
 
@@ -295,7 +300,7 @@ def kitchen_wall_pieces():
     out = [wall("WallKitchenLeft", P(-kc, 0), P(-kc, kr), behind, WALL_H, WALL_T, shade(PLANK, 0.97)),
            wall("WallKitchenBottom", P(-kc, kr), P(0, kr), (SHEAR_X, DROP), LOW_H, WALL_T, base)]
     for r in (0, 1, 4, 5):   # chỉ đoạn sát cửa (r = 1, 4) có đầu tường; đoạn nối góc/đoạn nối nhau không
-        out.append(wall(f"WallKitchenRight{r}", P(0, r), P(0, r + 1), behind, LOW_H, WALL_T, base, cap_end=(r == 1)))
+        out.append(wall(f"WallKitchenRight{r}", P(0, r), P(0, r + 1), behind, LOW_H, WALL_T, base, cap_end=(r == 1), cap_start=(r in (0, 4))))
     return out
 
 

@@ -176,7 +176,9 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(9f, door.y, 0.05f, "ending at r = 9");
                 var lintel = B("WallLeftLintel");
                 Assert.AreEqual(B("SideDoor").yMin + 0.8f, lintel.yMin, 0.03f, "the lintel sits right on top of the door leaf");
-                Assert.AreEqual(B("WallLeft").height, B("WallLeftTop").height, 0.03f, "both wall pieces share one height and thickness");
+                Assert.Less(B("WallLeftTop").height, B("WallLeft").height, "the piece next to the kitchen continues the low partition, so no tall stub rises over the kitchen corner");
+                Assert.AreEqual(B("WallKitchenRight5").height, B("WallLeftTop").height, 0.03f, "same height as the low partition it continues");
+                Assert.AreEqual(B("WallKitchenRight5").width, B("WallKitchenRight4").width, 0.01f, "low pieces are identical cells");
             });
 
         [Test]

@@ -388,7 +388,7 @@ namespace BunDauPeo.EditorTools
             // Tường trái dưới phòng bếp: đoạn nối góc bếp, đoạn dưới, thanh ngang trên lỗ cửa hông (hạ vào lỗ cùng độ dày); cửa hông lấp lỗ ở lớp -4 (sau tường cao, trước sàn).
             var up = new Vector2(0f, DoorHeight);
             Wall(walls, "WallLeft", GridMath.CellToWorld(0f, SideDoorEnd), GridMath.CellToWorld(0f, size), LeftBehind, WallThickness, -5);
-            Wall(walls, "WallLeftTop", GridMath.CellToWorld(0f, kr), GridMath.CellToWorld(0f, SideDoorStart), LeftBehind, WallThickness, -5);
+            Wall(walls, "WallLeftTop", GridMath.CellToWorld(0f, kr), GridMath.CellToWorld(0f, SideDoorStart), LeftBehind, WallThickness, DepthOrder(GridMath.CellToWorld(0f, kr + 0.5f))); // thấp, nối tiếp tường ngăn bếp
             Wall(walls, "WallLeftLintel", GridMath.CellToWorld(0f, SideDoorStart) + up, GridMath.CellToWorld(0f, SideDoorEnd) + up, LeftBehind, WallThickness, -5);
             Wall(walls, "WallKitchenLeft", GridMath.CellToWorld(-kc, 0f), GridMath.CellToWorld(-kc, kr), LeftBehind, WallThickness, -5);
 
