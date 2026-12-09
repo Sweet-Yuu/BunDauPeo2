@@ -25,44 +25,58 @@ const S=0.42, root=document.getElementById('root');
 function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;font-size:${(st&&st.fs||26)*S}px;`+(st&&st.css||'');d.textContent=txt||'';p.appendChild(d);return d}
 function sec(title,note){const h=document.createElement('h2');h.textContent=title;root.appendChild(h);if(note){const p=document.createElement('p');p.className='n';p.textContent=note;root.appendChild(p)}const w=document.createElement('div');w.className='wrap';root.appendChild(w);return w}
 function frame(w,cap,bg){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${1080*S}px;`+(bg?`background:${bg}`:'');c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c);return f}
-function lobby(f,n,op){ // sàn HÌNH CHỮ NHẬT NGHIÊNG theo restaurant-layout-catmart-shell-en.webp (đo: yaw ≈14,7°, co dọc p ≈0,585)
- // CellToWorld(c,r) = (c − 0,26·r , −0,15·c − 0,585·r) (đơn vị ô); màn hình: y xuống
- const K=1100/(1.26*n),sx=0.26*K,ty=0.15*K,rd=0.585*K,x0=880-0.37*n*K,top=250,WH=120;
+function lobby(f,n,op,Dd){ // sàn chữ nhật nghiêng (yaw ≈14,7°, co dọc p ≈0,585) + PHÒNG BẾP ngoài sàn (c −3..0) + SÂN SAU ngoài sàn (chữ L, sâu D)
+ // CellToWorld(c,r) = (c − 0,26·r , −0,153·c − 0,585·r); màn hình y xuống
+ const D=Dd||(2+Math.floor((n-8)/2)),M=n+D,WH=120,KC=3,KR=6;
+ const Wd=M+KC+0.26*KR,Hd=0.735*M+0.45,K=Math.min(1590/Wd,650/Hd),sx=0.26*K,ty=0.15*K,rd=0.585*K,x0=60+(KC+0.26*KR)*K,top=170+WH+0.45*K;
  const P=(c,r)=>({x:x0+c*K-r*sx,y:top+c*ty+r*rd});
  const poly=(pts,col,o)=>{const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const l=Math.min(...xs),tt=Math.min(...ys),w=Math.max(...xs)-l,h=Math.max(...ys)-tt;const d=document.createElement('div');d.className='a';d.style.cssText=`left:${l*S}px;top:${tt*S}px;width:${w*S}px;height:${h*S}px;background:${col};clip-path:polygon(${pts.map(p=>((p.x-l)/w*100)+'% '+((p.y-tt)/h*100)+'%').join(',')});`+(o?'opacity:'+o:'');f.appendChild(d)};
  const up=(p,h)=>({x:p.x,y:p.y-(h||WH)});
  const quad=(c0,r0,c1,r1)=>[P(c0,r0),P(c1,r0),P(c1,r1),P(c0,r1)];
+ const lo=op?op*.5:.4;
  for(let i=0;i<7;i++)el(f,'circ',930+i*120,150+(i%2)*30,110,100,'',{css:'background:#7fb77a;border:2px solid #5f9a5a'});
- [[20,330,5],[1520,420,6],[20,830,7]].forEach(([x,y,k])=>{for(let i=0;i<k;i++)el(f,'a',x+i*62,y-30+i*3,14,50,'',{css:'background:#a9743f'})}); // hàng rào: chỉ có trụ, không thanh ngang
+ // SÂN SAU: chữ L ngoài sàn (dưới + phải), lưới riêng
+ poly(quad(0,n,M,M),'#a9d98c',op);poly(quad(n,0,M,n),'#a9d98c',op);
+ for(let i=1;i<M;i++){if(i>=n)poly(quad(i,0,i+0.04,n),'#86b96a',lo);poly(quad(i,n,i+0.04,M),'#86b96a',lo);if(i>=n)poly(quad(n,i,M,i+0.04),'#86b96a',lo);if(i>=n)poly(quad(0,i,n,i+0.04),'#86b96a',lo);}
+ for(let i=1;i<n;i++)poly(quad(n,i,M,i+0.04),'#86b96a',lo);
+ // sàn chính
  const TL=P(0,0),TR=P(n,0),BL=P(0,n),BR=P(n,n);
- poly([up(TL),up(TR),TR,TL],'#cfa070');
- poly([up(TL),up(BL),BL,TL],'#b98a5e');
  poly([TL,TR,BR,BL],'#e6d3ac',op);
- for(let i=1;i<n;i++){poly([P(i,0),P(i+0.04,0),P(i+0.04,n),P(i,n)],'#c9b48a',op?op*.5:.4);poly([P(0,i),P(n,i),P(n,i+0.04),P(0,i+0.04)],'#c9b48a',op?op*.5:.4)}
- poly(quad(0,0,3,6),'#c9d3bf',op);                                                       // sàn phòng bếp (3 cột × 6 hàng, c 0..2, r 0..5)
- poly([up(P(3,0),62),up(P(3,2),62),P(3,2),P(3,0)],'#c79a6a');poly([up(P(3,4),62),up(P(3,6),62),P(3,6),P(3,4)],'#c79a6a');   // tường ngăn thấp bên phải (cắt lửng), hở cửa r 2..4
- poly([up(P(0,6),62),up(P(3,6),62),P(3,6),P(0,6)],'#b98a5e');                              // tường ngăn thấp phía dưới
- const dp=P(3,3);el(f,'a',dp.x-34,dp.y-86,68,26,'CỬA',{fs:18,css:'color:#fff;background:#8a5a30'});
- const g0=Math.round(n*0.375),g1=g0+2;poly([up(P(g0,0)),up(P(g1,0)),P(g1,0),P(g0,0)],'#bfe3a6');
+ for(let i=1;i<n;i++){poly(quad(i,0,i+0.04,n),'#c9b48a',lo);poly(quad(0,i,n,i+0.04),'#c9b48a',lo)}
+ // PHÒNG BẾP: ngoài sàn, c −3..0, r 0..6 (nhô ra bên trái)
+ poly(quad(-KC,0,0,KR),'#c9d3bf',op);
+ for(let i=1;i<KC;i++)poly(quad(-i,0,-i+0.04,KR),'#a7b59a',lo);for(let i=1;i<KR;i++)poly(quad(-KC,i,0,i+0.04),'#a7b59a',lo);
+ // tường: sau (liền mạch qua phòng bếp), trái phòng bếp, tường trái sàn chính (thấp ở đoạn phòng bếp, hở cửa r 2..4)
+ poly([up(P(-KC,0)),up(P(n,0)),P(n,0),P(-KC,0)],'#cfa070');
+ poly([up(P(-KC,0)),up(P(-KC,KR)),P(-KC,KR),P(-KC,0)],'#a97b52');
+ poly([up(P(0,KR)),up(P(0,n)),P(0,n),P(0,KR)],'#b98a5e');
+ poly([up(P(0,0),62),up(P(0,2),62),P(0,2),P(0,0)],'#c79a6a');poly([up(P(0,4),62),up(P(0,KR),62),P(0,KR),P(0,4)],'#c79a6a');
+ poly([up(P(-KC,KR),62),up(P(0,KR),62),P(0,KR),P(-KC,KR)],'#b98a5e');
+ const dp=P(0,3);el(f,'a',dp.x-34,dp.y-86,68,26,'CỬA',{fs:18,css:'color:#fff;background:#8a5a30'});
+ // cổng (tường sau, c 3..5) và cửa hông (tường trái, r 6..8)
+ const g0=3,g1=5;poly([up(P(g0,0)),up(P(g1,0)),P(g1,0),P(g0,0)],'#bfe3a6');
  poly([up(P(g0,0),WH+30),up(P(g1,0),WH+30),up(P(g1,0),WH-10),up(P(g0,0),WH-10)],'#8a5a30');
  const gp=P(g0,0);el(f,'a',gp.x,gp.y-WH-30,2*K,26,'CỔNG',{fs:20,css:'color:#fff;background:#8a5a30'});
- const h0=6;poly([up(P(0,h0)),up(P(0,h0+2)),P(0,h0+2),P(0,h0)],'#bfe3a6');
- const hp=P(0,h0+1);el(f,'tile',hp.x-170,hp.y-40,140,50,'ván_PH',{fs:20});
+ poly([up(P(0,6)),up(P(0,8)),P(0,8),P(0,6)],'#bfe3a6');
+ const hp=P(0,7);el(f,'tile',hp.x-170,hp.y-40,140,50,'ván_PH',{fs:20});
+ // hàng rào sân: chỉ có trụ, dọc mép ngoài sân sau
+ const post=(c,r)=>{const q=P(c,r);el(f,'a',q.x-7,q.y-46,14,46,'',{css:'background:#a9743f'})};
+ for(let i=0;i<=M;i++){post(M,i);if(i>0)post(i,M)}for(let i=n;i<M;i++)post(0,i);
  el(f,'hud',20,20,300,60,'6,57A',{fs:28});el(f,'hud',340,20,300,60,'550 +',{fs:28});el(f,'hud',660,20,240,60,'Lv 12',{fs:28});
  el(f,'hud',20,100,360,56,'★★★☆☆  62',{fs:30,css:'background:#f2f2f0;color:#a60'});
  el(f,'nav',0,960,1920,120,'Nhân vật · Màn chơi · Quán · Gacha · Nhiệm vụ · Cửa hàng',{fs:30});
  el(f,'a',1730,150,170,770,'',{css:'background:#fff8;border:2px solid #fff'});
  el(f,'btn',1740,170,150,110,'Alerts',{fs:28});el(f,'btn circ',1740,300,150,110,'Menu',{fs:28,css:'background:#6a4fd8'});
- return {P,K,n,poly,quad,up,g0,g1}}
-function zones(f,L){const {P,poly,quad}=L;const lab=(c0,r0,c1,r1,txt,col,fs)=>{poly(quad(c0,r0,c1,r1),col,.6);const m=P((c0+c1)/2,(r0+r1)/2);el(f,'a',m.x-110,m.y-22,220,44,txt,{fs:fs||22,css:'color:#223;font-weight:bold'})};
- lab(0,0,3,6,'PHÒNG BẾP (riêng)','#f0a050');lab(5,0,7,1,'THU NGÂN','#5a8ad8');lab(3,2,6,6,'KHÁCH ĂN (bàn)','#f2e48a');
- lab(0,6,8,8,'SÂN SAU (không tường)','#9ed67a');lab(6,1,8,6,'SÂN SAU','#9ed67a');
- const g=P(L.g0+1,0);el(f,'a',g.x-120,g.y-215,240,40,'↓ khách vào',{fs:20,css:'color:#fff;font-weight:bold'});const b=P(0.5,2);el(f,'tile',b.x-55,b.y-26,110,52,'Bếp',{fs:20});const s=P(2,3);el(f,'a',s.x-60,s.y-70,120,30,'ô bưng → cửa',{fs:16,css:'color:#223'});}
+ return {P,K,n,D,M,poly,quad,up,g0,g1}}
+function zones(f,L){const {P,poly,quad,n,M}=L;const lab=(c0,r0,c1,r1,txt,col,fs)=>{poly(quad(c0,r0,c1,r1),col,.6);const m=P((c0+c1)/2,(r0+r1)/2);el(f,'a',m.x-110,m.y-22,220,44,txt,{fs:fs||22,css:'color:#223;font-weight:bold'})};
+ lab(-3,0,0,6,'PHÒNG BẾP (ngoài sàn)','#f0a050');lab(5,0,7,1,'THU NGÂN','#5a8ad8');lab(3,2,6,6,'KHÁCH ĂN (bàn)','#f2e48a');
+ lab(0,n,M,M,'SÂN SAU (dưới)','#6fc24a',20);lab(n,0,M,n,'SÂN SAU (phải)','#6fc24a',20);
+ const g=P(L.g0+1,0);el(f,'a',g.x-120,g.y-215,240,40,'↓ khách vào',{fs:20,css:'color:#fff;font-weight:bold'});const b=P(-2.5,2);el(f,'tile',b.x-55,b.y-26,110,52,'Bếp',{fs:20});const s=P(-0.5,3);el(f,'a',s.x-60,s.y+14,120,30,'ô bưng → cửa',{fs:16,css:'color:#223'});}
 function table(f,x,y,t){el(f,'tile',x,y,170,90,t||'Bàn',{fs:24});}
 // 1
-let w=sec('0. Bố cục quán MỚI: sàn hình chữ nhật nghiêng (theo restaurant-layout-catmart-shell-en.webp) và các khu','Cổng vào phía TRÊN (tường sau); PHÒNG BẾP riêng bên TRÁI (3 cột × 6 hàng trong sàn, tường ngăn thấp cắt lửng để thấy bên trong, cửa thông sang phòng chính ở giữa tường ngăn); thu ngân cạnh cổng; bàn ở giữa; DƯỚI và PHẢI là sân sau không tường (cũng là hướng mở rộng sàn); cửa hông trên tường trái dưới phòng bếp (ván gỗ + chuông, chỉ làm cảnh); hàng rào chỉ có trụ, không thanh ngang. Sàn vuông 8×8 ô, ô nghiêng theo số đo từ ảnh. Hàng chờ đứng phía trên cổng. Bản nháp chờ user duyệt.');
-let f0=frame(w,'8×8 khởi điểm: các khu (ô tô màu = khu)');{const L0=lobby(f0,8);zones(f0,L0);[[4,3],[6,3],[4,5]].forEach(([c,r])=>{const q=L0.P(c+1,r+0.5);el(f0,'tile',q.x-55,q.y-28,110,56,'Bàn',{fs:20})})}
-let f1=frame(w,'8×8 sạch (không tô khu): cổng + cửa hông');lobby(f1,8);
+let w=sec('0. Bố cục quán MỚI: sàn chữ nhật nghiêng, PHÒNG BẾP và SÂN SAU nằm NGOÀI khung sàn, mỗi nơi có lưới riêng','Sàn chính N×N (8×8 khởi điểm) chỉ có cổng, thu ngân, bàn khách. PHÒNG BẾP 3×6 nhô ra TRÁI sàn (cột −3..−1), có tường riêng, cửa nối sang sàn chính ở r 2..4. SÂN SAU là chữ L bao DƯỚI và PHẢI sàn, sâu D ô (D=2 ở 8×8), không tường, hàng rào chỉ có trụ, mép sàn mở thẳng ra sân; đặt được bàn ngoài trời và đồ trang trí. Bản nháp chờ user duyệt.');
+let f0=frame(w,'8×8 khởi điểm + phòng bếp + sân sau D=2 (ô tô màu = khu)');{const L0=lobby(f0,8);zones(f0,L0);[[4,3],[6,3],[4,5]].forEach(([c,r])=>{const q=L0.P(c+1,r+0.5);el(f0,'tile',q.x-55,q.y-28,110,56,'Bàn',{fs:20})});[[8.6,2.5],[8.6,5.5],[6,8.6]].forEach(([c,r])=>{const q=L0.P(c+0.5,r+0.5);el(f0,'tile',q.x-55,q.y-28,110,56,'Bàn sân',{fs:18})})}
+let f1=frame(w,'8×8 sạch (không tô khu): cổng, cửa hông, phòng bếp, sân sau');lobby(f1,8);
 w=sec('1. Màn Chất lượng (bấm thẻ sao); 9 mục thang 100, điểm chung = trung bình, nút Mua/Nâng cấp từng mục','Mục Chuyên cần không có nút; Phục vụ nhanh có nút sang Nâng cấp; Thời tiết xấu mờ khi nắng (trong hình đang NẮNG). Bảng tác dụng bên phải đọc từ điểm chung.');
 let f=frame(w,'Chất lượng · 9 mục');lobby(f,10,.4);el(f,'dim',0,0,1920,1080);
 el(f,'pan',120,60,1680,960,'');el(f,'pan',120,60,1680,90,'Chất lượng quán   ★★★☆☆   62 / 100   (trung bình 8 mục đang áp dụng)',{fs:36,css:'background:#6a4fd8;color:#fff;border:0'});
@@ -135,8 +149,8 @@ f=frame(w,'Báo cáo AFK');lobby(f,8);el(f,'dim',0,0,1920,1080);el(f,'pan',560,2
 el(f,'a',600,350,720,260,'Rời 12 giờ 0 phút (đã đạt tối đa)\nThu 8.640 Coin\n+17 thuốc EXP',{fs:36,css:'color:#223;white-space:pre'});el(f,'a',600,630,720,60,'Đã tự cộng vào ví',{fs:26,css:'color:#2a6a2a'});el(f,'ok',760,740,400,90,'OK',{fs:40});
 f=frame(w,'Cột phải sau khi bỏ Thu AFK');lobby(f,8);el(f,'a',1380,420,360,60,'← không còn nút Thu AFK',{fs:24,css:'color:#a30'});
 // 9
-w=sec('9. Sàn mở rộng theo cấp người chơi, trên sàn hình chữ nhật nghiêng (ví dụ Lv20 = 12×12; hàng/cột sắp mở hiện mờ)','Mỗi 5 cấp thêm 1 hàng (phía dưới) + 1 cột (phía phải) = mở rộng ra sân sau. Phần chưa mở là lớp mờ + nhãn "Lv X"; Build chỉ đặt được trong vùng đã mở. Hình tạm `FloorExpand_PH`, thay được qua Inspector.');
-f=frame(w,'Lv20: 12×12 đã mở; phần mờ = Lv25 (13×13) mở ra phía sân sau (dưới + phải)');
+w=sec('9. Sàn mở rộng theo cấp người chơi (ví dụ Lv20 = 12×12, sân sâu D=4; phần sắp mở hiện mờ)','Mỗi 5 cấp thêm 1 hàng (dưới) + 1 cột (phải) cho SÀN CHÍNH; hàng/cột mới lấy từ sân sau nên đồ đã đặt trong sân vẫn hợp lệ (sân lùi ra thêm 1). Sân sâu D = 2 + một ô mỗi 10 cấp. Phòng bếp cố định 3×6. Hình tạm `FloorExpand_PH`, thay được qua Inspector.');
+f=frame(w,'Lv20: sàn 12×12 + sân D=4; phần mờ = Lv25 (13×13) lấn vào sân sau');
 {const L=lobby(f,12);const n=12,P=L.P;
  L.poly([P(0,n),P(n,n),P(n,0),P(n+1,0),P(n+1,n+1),P(0,n+1)],'#fff',.45);
  const a1=P(n+0.5,n/2);el(f,'a',a1.x-120,a1.y-30,240,60,'Lv25 → 13×13',{fs:26,css:'background:#6a4fd8;color:#fff'});

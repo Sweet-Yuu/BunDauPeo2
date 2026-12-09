@@ -176,28 +176,38 @@ Các mốc chưa ghi (Lv9, 11, 13, 17, 19) chỉ có mở rộng cấp nhân v�
 | Khu | Vị trí ô `(c, r)` | Ghi chú |
 |---|---|---|
 | Cổng vào (khoảng hở tường sau) | `c ∈ [3, 5)` tại `r = 0` (giữa tường sau) | cổng gỗ `Gate_PH`, bảng "Catmart" đổi tên quán sau; khách xuất hiện phía trên cổng, đi xuống |
-| Lối vào (ô cấm đặt đồ) | `c ∈ [3, 5), r ∈ [0, 2)`; **thêm ô trước cửa bếp** `c = 3, r ∈ [2, 4)` | thay "sảnh cửa" cũ; `CanPlace` cấm, `Resolve` dời đồ cũ |
-| **Phòng bếp** (phòng riêng, **user chốt 2026-12-09**) | **nằm trong sàn N×N**, góc trên-trái: `c ∈ [0, 3), r ∈ [0, 6)` (3 cột × 6 hàng, **cố định**, không đổi theo cấp); tường bao: tường sau + tường trái dùng chung, **tường ngăn thấp** bên phải (`c = 3`) và phía dưới (`r = 6`); **cửa thông** sang phòng chính ở tường ngăn phải, `r ∈ [2, 4)` | bếp neo `(0, 1)` xoay 90° (dấu chân 1×3, `c = 0`, `r ∈ [1, 4)`); ô đứng nấu phía `+c` của bếp; ô bưng gần cửa; chi tiết mục 5.6.1 |
+| Lối vào (ô cấm đặt đồ) | `c ∈ [3, 5), r ∈ [0, 2)`; **thêm ô trước cửa bếp** `c = 0, r ∈ [2, 4)` (trên sàn chính, sát cửa) | thay "sảnh cửa" cũ; `CanPlace` cấm, `Resolve` dời đồ cũ |
+| **Phòng bếp** (phòng riêng, **NGOÀI sàn**, user chốt 2026-12-09) | **nhô ra TRÁI sàn chính**: `c ∈ [−3, 0), r ∈ [0, 6)` (3 cột × 6 hàng, **cố định**; ô cột âm, sàn chính 8×8 giữ nguyên 64 ô); tường bao riêng: tường sau liền với tường sau sàn chính, tường trái cao ở `c = −3`, tường dưới thấp ở `r = 6`; phía sàn chính là tường trái của sàn (thấp, cắt lửng) hở **cửa** `r ∈ [2, 4)` | bếp neo `(−3, 1)` xoay 90° (dấu chân 1×3, `c = −3`, `r ∈ [1, 4)`); ô đứng nấu phía `+c` của bếp; ô bưng sát cửa; chi tiết mục 5.6.1 |
 | Thu ngân | sát tường sau bên phải cổng: neo `(5, 0)` xoay 0° (2×1) | khách trả tiền rồi ra cổng |
-| Khu khách ăn (bàn) | phòng chính `c ≥ 3`; 3 bàn khởi điểm `(4,3)`, `(6,3)`, `(4,5)` (bàn 2×1; chừa ô trước cửa bếp); bàn 4+ ưu tiên sân sau | mặc định chỉ 3 bàn; còn lại do `Resolve` (ô trống đầu tiên, quét ưu tiên sân sau) |
-| Sân sau (không tường) | `r ≥ 6` (dải dưới) và `c ≥ 6` (dải phải) | bàn ngoài trời, chậu cây, giải trí; viền hàng rào `_PH`; **mở rộng sàn thêm hàng ở dưới + cột ở phải = mở rộng sân sau** |
-| Cửa hông | tường trái, `r ∈ [6, 8)` (ngay dưới phòng bếp, phía sân sau) | ván gỗ + chuông `SideDoor_PH`; **chỉ làm cảnh** ở 31/12 (để dành lối shipper) **[user chốt Q-V]** |
+| Khu khách ăn (bàn) | sàn chính `c ∈ [0, N)`; 3 bàn khởi điểm `(4,3)`, `(6,3)`, `(4,5)` (bàn 2×1; chừa ô trước cửa bếp); bàn 4+ ưu tiên sân sau | mặc định chỉ 3 bàn; còn lại do `Resolve` (ô trống đầu tiên, quét ưu tiên sân sau) |
+| **Sân sau** (**NGOÀI sàn**, không tường, user chốt 2026-12-09) | chữ L bao **dưới và phải** sàn chính, sâu `D` ô: dải dưới `r ∈ [N, N+D), c ∈ [0, N+D)`; dải phải `c ∈ [N, N+D), r ∈ [0, N)`; `D = 2` ở 8×8 | bàn ngoài trời, chậu cây, giải trí; **mép sàn chính mở thẳng ra sân (không cửa, không tường)**; hàng rào chỉ trụ ở mép ngoài (`c = N+D` và `r = N+D`); sân lớn dần theo cấp (mục 5.6.1) |
+| Cửa hông | tường trái sàn chính, `r ∈ [6, 8)` (ngay dưới phòng bếp) | ván gỗ + chuông `SideDoor_PH`; **chỉ làm cảnh** ở 31/12 (để dành lối shipper) **[user chốt Q-V]** |
 | Hàng chờ | phía trên cổng, ngoài tường | camera chừa lề trên để thấy hàng chờ |
-Với sàn lớn hơn 8×8 cổng (`g0 = 3`), phòng bếp (3×6) và cửa hông giữ nguyên toạ độ; chỉ sàn chính và sân sau lớn dần (cổng lệch trái dần khi sàn rộng, chấp nhận để khỏi dời đồ khi lên cấp). Các toạ độ mặc định chỉ là điểm khởi đầu của `Resolve`, người chơi di chuyển nội thất tự do ngoài lối vào.
+Với sàn lớn hơn 8×8 cổng (`g0 = 3`), phòng bếp (3×6, cột âm) và cửa hông giữ nguyên toạ độ; chỉ sàn chính và sân sau lớn dần (cổng lệch trái dần khi sàn rộng, chấp nhận để khỏi dời đồ khi lên cấp). Các toạ độ mặc định chỉ là điểm khởi đầu của `Resolve`, người chơi di chuyển nội thất tự do ngoài lối vào.
 
-#### 5.6.1 Phòng bếp riêng (user chốt 2026-12-09; cách làm là 🎨 quyết, chỉ hai điểm hỏi lại)
-- **Trong hay ngoài sàn**: **trong sàn N×N** (🎨 quyết). Lý do: giữ `FurnitureLayout` một lưới vuông, `Size` int, `WorldToCell`/Build grid/`FloorBoundsFor` không đổi, mở rộng sàn không ảnh hưởng bếp. Nhô ra ngoài sàn đòi toạ độ ô âm, hộp bao và camera phải tính lại, lưới không còn vuông (đã chốt Q-T vuông). Giá phải trả: bếp lấy 3×6 = 18 ô của 64 ô ở 8×8 (28%); chấp nhận vì sàn mở rộng nhanh (Lv5 9×9, Lv10 10×10).
-- **Kích thước**: 3 cột × 6 hàng cố định (`c ∈ [0,3), r ∈ [0,6)`): đủ bếp 1×3 + 3 ô nấu + 3 ô bưng + đường đi; tối đa 3 ô trạm. Mở rộng phòng bếp theo cấp là việc sau 31/12.
-- **Tường**: tường sau và tường trái là tường ngoài cao (dùng chung); tường ngăn bên phải và phía dưới **thấp (cắt lửng, ≈ 45% tường ngoài)** để nhìn thấy bên trong phòng; sàn phòng khác màu (`KitchenFloor_PH`).
-- **Cửa**: một cửa thông `KitchenDoor_PH` ở tường ngăn phải, `r ∈ [2,4)`; ô trước cửa (`c = 3, r ∈ [2,4)`) cấm đặt đồ để người đi qua. Ô bưng đặt sát cửa phía trong.
-- **Luật đặt đồ [Cần user chốt Q-W]**: Đ.X: ô trong phòng bếp chỉ nhận **bếp và nội thất nấu** (tủ lạnh, nồi… về sau); bàn, trang trí và nội thất mục chất lượng khác không đặt vào; bếp chỉ đặt được trong phòng bếp. `FurnitureLayout.CanPlace` thêm khái niệm vùng (`Kitchen`, `Entrance`, `Main`/`Yard`), vùng tính từ `(c, r, N)`; `Resolve` dời đồ sai vùng ra ô trống gần nhất đúng vùng (không mất).
-- **Nhân vật nấu đi vào**: nhân vật/nhân viên đi từ phòng chính qua cửa (điểm trung gian `(3, 3)`) vào các ô nấu/bưng; `RestaurantSpots` thêm điểm trung gian qua cửa cho mọi đường đi bếp ↔ bàn/thu ngân (đường thẳng hiện tại cắt tường ngăn). Khách không vào bếp. Món ăn từ ô bưng qua cửa tới bàn.
-- **Build grid**: chế độ Xây dựng tô ô phòng bếp màu khác (chỉ nhận bếp/nội thất nấu), ô lối vào và trước cửa đỏ nhạt; ô ngoài sàn không có.
-- **Mở rộng sàn**: không ảnh hưởng (phòng ở góc trên-trái; hàng thêm ở dưới, cột thêm ở phải).
-- **Hỏi lại [Cần user chốt Q-X]**: phòng bếp cố định 3×6 ở 31/12 (Đ.X) hay mở rộng theo cấp (nâng cấp "Mở rộng bếp")?
-- **Hàng rào (user chốt 2026-12-09)**: chỉ có **cột/trụ** (hoặc một dải liền đơn giản), **bỏ thanh nằm ngang**; hình tạm `Fence_PH_<w>x<h>` là các trụ vuông, không thanh ngang.
+#### 5.6.1 Phòng bếp và sân sau NGOÀI khung sàn (**user chốt 2026-12-09**, thay bản "bếp trong sàn"; kiến trúc là 🎨 quyết, ba điểm hỏi lại Q-X, Q-Y, Q-Z)
+User thấy Phiên 2c (commit 52356ba): mọi thứ bó trong sàn vuông, bếp ăn mất ô. Chốt: **(1)** phòng bếp là phòng riêng nhô ra **trái** sàn chính, sàn chính không mất ô nào cho bếp; **(2)** sân sau (dưới và phải) là khu đặt đồ **ngoài** sàn quán, có lưới riêng, lớn dần theo cấp. Quyết định "bếp trong sàn" cũ và Q-T "sàn vuông, một lưới" được nới như dưới đây.
 
-**Tác động và việc cho 🔨 (kế hoạch Phiên 2c; ước 0,5–1 phiên Sonnet high, chưa đo; **nhỏ hơn Phiên 2b** vì 2b đã tham số hoá mọi thứ qua `GridMath.CAxis/RAxis`)**:
+**Kiến trúc (🎨 quyết, phương án A): MỘT hệ toạ độ ô `(c, r)` chung, chia thành các vùng (zone)**. Gốc `(0,0)` vẫn là góc trên-trái sàn chính nên mọi toạ độ cũ (cổng, bàn, thu ngân) giữ nguyên. Phòng bếp dùng **cột âm**. Không dùng nhiều lưới rời, không dời gốc.
+| Vùng | Ô `(c, r)` (N = cạnh sàn chính, D = độ sâu sân) | Đặt được |
+|---|---|---|
+| `Main` sàn chính | `c ∈ [0, N), r ∈ [0, N)` | bàn, thu ngân, trang trí, nội thất chất lượng |
+| `Kitchen` phòng bếp | `c ∈ [−3, 0), r ∈ [0, 6)` (cố định) | **chỉ** bếp + nội thất nấu |
+| `YardBottom` sân dưới | `r ∈ [N, N+D), c ∈ [0, N+D)` | bàn ngoài trời, trang trí, giải trí |
+| `YardRight` sân phải | `c ∈ [N, N+D), r ∈ [0, N)` | như trên |
+| `Entrance` lối vào | `c ∈ [3, 5), r ∈ [0, 2)` và `c = 0, r ∈ [2, 4)` (trước cửa bếp) | cấm đặt |
+Ô ngoài mọi vùng (ví dụ cột âm dưới phòng bếp, góc trên-phải ngoài sân) **không đặt được**. Mỗi món trong `FurnitureCatalog` có danh sách vùng cho phép (`AllowedZones`, dữ liệu): bếp ∈ {`Kitchen`}; bàn, trang trí ∈ {`Main`, `YardBottom`, `YardRight`}; nội thất chất lượng ∈ vùng nó có nghĩa (camera an ninh, tủ nước… `Main`/`Yard`); thu ngân ∈ {`Main`}.
+**Bất biến tăng trưởng (khoá để khỏi mất đồ khi lên cấp)**: `N` và `D` chỉ tăng. Khi `N` tăng 1, hàng/cột mới của sàn lấy từ chính sân (vì `D ≥ 1`), mép ngoài sân lùi ra 1: hợp của `Main ∪ Yard` chỉ lớn lên, mọi ô đã đặt vẫn hợp lệ. Đồ ngoài trời nằm trong ô vừa thành sàn chính vẫn hợp lệ (bàn, trang trí cho phép cả hai vùng).
+
+**Phòng bếp**: 3 cột × 6 hàng cố định (đủ bếp 1×3 + 3 ô nấu + 3 ô bưng + đường đi; tối đa 3 ô trạm). Tường sau liền với tường sau sàn chính; tường trái `c = −3` cao; tường dưới `r = 6` thấp (cắt lửng ≈ 45%); phía sàn chính là tường trái của sàn, **thấp ở đoạn `r ∈ [0, 6)`** để thấy bên trong và hở **cửa** `r ∈ [2, 4)` (`KitchenDoor_PH`). Sàn phòng khác màu `KitchenFloor_PH`. Ô trước cửa phía sàn chính `(0, [2,4))` cấm đặt để người đi qua. Nhân vật/nhân viên đi qua cửa (điểm trung gian `(0, 3)`) vào ô nấu/bưng; `RestaurantSpots` thêm điểm trung gian qua cửa cho đường bếp ↔ bàn/thu ngân. Khách không vào bếp. Mở rộng bếp theo cấp: hỏi lại Q-X.
+**Sân sau**: không tường, mép sàn chính mở thẳng ra sân; nền cỏ `Yard_PH`, lưới riêng (ô nhạt hơn) trong chế độ Xây dựng; hàng rào chỉ trụ `Fence_PH` ở mép ngoài. Chiều sâu `D = 2` ở 8×8 và **tăng 1 ô mỗi 10 cấp người chơi** (`D = 2 + ⌊Lv/10⌋`, tối đa 6 ở Lv40, đề xuất; hỏi lại Q-Y), song song với sàn chính tăng 1 hàng + 1 cột mỗi 5 cấp (mục 5.3). Cây và bụi ngoài rào là nền cảnh, không phải ô đặt.
+**Cửa/lối ra sân**: không cần cửa: sàn chính mở thẳng ra sân ở mép dưới và phải (khách, nhân viên đi bộ qua mép). Cửa hông (`r ∈ [6, 8)` tường trái) vẫn chỉ làm cảnh (Q-V).
+**Camera và hộp bao**: `FloorBoundsFor` thành `QuarterBoundsFor(N, D)` = hộp bao **hợp** của sàn chính, phòng bếp, sân; kích thước 8×8, D=2 ≈ **14,6 × 7,8** đơn vị ô (rộng × cao, gồm bếp và sân; thấp nhất khi `N` nhỏ, cao nhất khi N=16 D=6). Camera chừa lề trên cho hàng chờ và tường cao; kéo/zoom giữ. Quán trông **nhỏ hơn** trên màn ở 8×8 (ô ≈ 0,76 so với bản 2c) vì thêm bếp và sân vào khung; chấp nhận, đổi lại không mất ô sàn.
+**Build grid**: ô `BuildCell_PH` vẽ cho cả ba vùng đặt (Main, Kitchen, Yard), màu khác nhau (Kitchen cam nhạt, Yard xanh lục nhạt, Entrance đỏ nhạt); số ô tối đa ≈ 64 + 18 + (D=6, N=16: 16·6 + 22·6 ≈ 230) ≈ **310**, chấp nhận được với `Image`; nếu chậm thì gộp ô thành mảng (🔨 quyết).
+**Save đồ đã đặt**: save là `(c, r, rotation)` số nguyên, **cho phép âm**; không đổi định dạng. `Resolve` dời đồ sai vùng (ví dụ bếp save cũ nằm trong sàn 3×6, bàn trong phòng bếp) ra ô đúng vùng gần nhất, không mất; save dev cũ bị dời một lần (game chưa phát hành). Reset Save Data xoá hết như D-005.
+**Hàng rào (user chốt 2026-12-09)**: chỉ **cột/trụ**, **bỏ thanh nằm ngang**; hình tạm `Fence_PH_<w>x<h>` là trụ vuông.
+
+**(ĐÃ LÀM ở 52356ba, bị Phiên 2d sửa ở phần bếp/sân) Tác động và việc cho 🔨 (kế hoạch Phiên 2c; ước 0,5–1 phiên Sonnet high, chưa đo; **nhỏ hơn Phiên 2b** vì 2b đã tham số hoá mọi thứ qua `GridMath.CAxis/RAxis`)**:
 | Hạng mục | Thay đổi |
 |---|---|
 | `GridMath` | đổi hằng/công thức như trên; viết lại `GridMathTests` (công thức, round-trip, `DepthKey`, `FloorBoundsFor` 8..16) |
@@ -210,6 +220,20 @@ Với sàn lớn hơn 8×8 cổng (`g0 = 3`), phòng bếp (3×6) và cửa hôn
 | Khu ngoài trời | cây, hàng rào hai bên (**chỉ trụ, bỏ thanh ngang**), sân sau (nền cỏ + luống) `_PH`; không bo góc |
 | Cất `_Old/` | hình/prefab sàn bình hành 2b cất `_Old/` bằng Unity; vẽ lại từ đầu |
 **Rủi ro**: test toạ độ đỏ hàng loạt (viết lại theo công thức mới); save dev cũ có đồ nằm ở lối vào/khu mới thì `Resolve` dời (không mất, game chưa phát hành); sorting nhìn xiên cần xem bằng mắt 4 tỉ lệ; cổng ở tường sau làm khách chui qua tường nên cần thứ tự vẽ khách/tường đúng. **Thứ tự**: Phiên 2c làm trước Phiên 3 và Task 6 (sàn mở rộng).
+
+**Tác động và việc cho 🔨 (kế hoạch Phiên 2d: bếp ngoài sàn + sân sau ngoài sàn; ước 1 phiên Sonnet high, chưa đo)**:
+| Hạng mục | Thay đổi |
+|---|---|
+| Vùng và `FurnitureLayout` | bỏ `Size = 10`/`KitchenCols/Rows` trong sàn; thêm `enum Zone { Main, Kitchen, YardBottom, YardRight, Entrance, None }` và `ZoneOf(c, r, N, D)`; `CanPlace/TryRotate/TryFirstFree/Resolve/DefaultSlot` nhận `(N, D)` thay `Size`, kiểm vùng ∈ `AllowedZones` của món; cho phép `c < 0`; bếp mặc định `(−3, 1)` xoay 90° |
+| `FurnitureCatalog` | thêm `AllowedZones` (dữ liệu) cho từng món |
+| `GridMath` | thêm `RestaurantBoundsFor(N, D)` (hợp sàn + bếp + sân), bỏ/đổi `FloorBoundsFor`; `CellToWorld/WorldToCell` giữ (đã chạy với cột âm); test thêm ô âm, round-trip cột âm |
+| Công thức `N`, `D` | `RestaurantConfig`: `FloorSizeForLevel(Lv)` (đã có) + `YardDepthForLevel(Lv) = 2 + ⌊Lv/10⌋` (Q-Y); `FurnitureService` đưa `N, D` cho layout; test: tăng cấp không làm đồ đã đặt thành sai vùng (bất biến tăng trưởng) |
+| Sàn/tường/sân (`RestaurantSceneBuilder`) | phòng bếp ra ngoài: sàn `KitchenFloor_PH` ở cột âm, tường trái `c = −3`, tường dưới thấp; tường sau kéo qua phòng bếp; tường trái sàn chính thấp đoạn `r ∈ [0,6)` hở cửa; sân chữ L `Yard_PH` (hai tứ giác) + hàng rào trụ ở mép ngoài; bỏ tường bếp trong sàn của 2c |
+| Build grid, `PlaceController` | vẽ ô `BuildCell_PH` theo vùng (màu khác); `WorldToCell` cho phép ô âm; chạm ngoài mọi vùng = không đặt; chọn ô qua `ZoneOf` |
+| `RestaurantSpots` | điểm trung gian cửa bếp `(0, 3)`; điểm nấu/bưng ở cột âm; khách/nhân viên đi ra sân qua mép sàn (điểm sân) |
+| Camera | dùng `RestaurantBoundsFor(N, D)`; `RestaurantCameraSizeTests` 4 tỉ lệ 8×8 D=2 .. 16×16 D=6 |
+| Save | `PlayerSave` giữ `(c, r, rot)` int, âm hợp lệ; test load save cũ (bếp/bàn nằm sai vùng) → `Resolve` dời, không mất |
+**Rủi ro**: test 2c đỏ hàng loạt (toạ độ bếp trong sàn); Build grid ~310 ô ở cấp cao (xem hiệu năng); thứ tự vẽ bếp/tường thấp/khách cần xem bằng mắt; chạy trước Phiên 3.
 
 ## 6. Khách
 
@@ -344,8 +368,10 @@ Cắt khi trễ (từ dưới lên): đoạn cốt truyện 4 → Wordle (giữ 
 | Q-R | Ảnh mô phỏng bản 2 (sàn bình hành, Pikachu là hình) | đã vượt: Phiên 2b 🔨 đã làm sàn bình hành; thay bằng sàn chữ nhật nghiêng (Q-S…Q-V) |
 | Q-W | Phòng bếp: chỉ nhận bếp + nội thất nấu, bàn/trang trí không vào? | đồng ý (Đ.X) |
 | Q-X | Phòng bếp cố định 3×6 ở 31/12 hay mở rộng theo cấp? | cố định, mở rộng để sau |
+| Q-Y | Quy tắc lớn dần của sân sau (ngoài sàn)? | (A, đề xuất) sàn chính 8→16 mỗi 5 cấp như cũ, sân sâu `D = 2 + ⌊Lv/10⌋` (2→6); (B) sàn cố định 8×8, chỉ sân lớn; (C) xen kẽ |
+| Q-Z | Bàn ngoài trời khi trời mưa? | (A, đề xuất) 31/12 không khác biệt, thời tiết chỉ tác động qua mục chất lượng Thời tiết xấu; (B) không dùng được nếu không có mái |
 | Q-S (user chốt 2026-12-09) | Số đo nghiêng: lấy từ ảnh catmart-shell (`ψ ≈ 14,7°`, co dọc 0,585; `CAxis = (1, −0,153)`, `RAxis = (−0,26, −0,585)`) | đồng ý lấy số đo; hoặc nghiêng nhẹ hơn cho dễ nhìn |
-| Q-T | Sàn vuông N×N (đã chốt 8×8 → 16×16, mở rộng thêm 1 hàng + 1 cột mỗi 5 cấp) hay chữ nhật như ảnh (≈ 10 cột × 8 hàng, `Size` thành `Cols × Rows`, Lv40 ≈ 18×16)? | giữ vuông (ít đổi code, `FurnitureLayout.Size` giữ int) |
+| Q-T (nới 2026-12-09: sàn chính vẫn vuông, bếp/sân là vùng riêng ngoài sàn, mục 5.6.1) | Sàn vuông N×N (đã chốt 8×8 → 16×16, mở rộng thêm 1 hàng + 1 cột mỗi 5 cấp) hay chữ nhật như ảnh (≈ 10 cột × 8 hàng, `Size` thành `Cols × Rows`, Lv40 ≈ 18×16)? | giữ vuông (ít đổi code, `FurnitureLayout.Size` giữ int) |
 | Q-U | Vị trí khu (bảng mục 5.6): cổng giữa tường sau, thu ngân bên phải cổng, bếp dọc tường trái, bàn ở giữa, bàn 4+ ưu tiên sân sau, sân sau mở rộng xuống/phải, hàng chờ phía trên cổng | đồng ý |
 | Q-V | Cửa hông trên tường trái (ván gỗ + chuông) dùng làm gì? | chỉ làm cảnh ở 31/12, để dành lối shipper |
 
@@ -368,7 +394,7 @@ Cắt khi trễ (từ dưới lên): đoạn cốt truyện 4 → Wordle (giữ 
 ```
 ### D-017 — Sàn quán: hình chữ nhật nghiêng (thay hình thoi isometric và hình bình hành) (2026-12-09)
 - Bối cảnh: spec tilemap 2026-11-23 chọn sàn hình thoi (Tilemap `Grid` Isometric); D-017 bản đầu (2026-12-09) đổi sang hình bình hành đáy ngang; sau khi thấy bản vẽ, user nhận sàn bình hành làm hình vẽ không đều và chọn hình chữ nhật nghiêng theo ảnh `ReferenceImages/restaurant-layout-catmart-shell-en.webp` (2026-12-09, qua 🧭 Nội dung game #1).
-- Quyết định (user chốt 2026-12-09, gồm Q-S…Q-V): sàn là hình chữ nhật nhìn xiên; **phòng bếp riêng 3×6 ô nằm trong sàn (góc trên-trái), tường ngăn thấp, một cửa thông sang phòng chính** (user chốt 2026-12-09); hàng rào chỉ trụ, không thanh ngang; `GridMath` (một chỗ duy nhất): `CellToWorld(c, r) = (c·1 − r·0,26, −c·0,153 − r·0,585)`, `CAxis = (1, −0,153)`, `RAxis = (−0,26, −0,585)`, `DepthKey = r + 0,262·c`; số đo lấy từ ảnh (user duyệt Q-S). Cổng vào ở tường sau (phía trên), khu nấu bên tường trái, dưới và phải là sân sau không tường; sàn mở rộng ra sân sau (thêm hàng dưới, cột phải). Lưới Build giữ ô `IsoShapes.Face` (không Tilemap).
-- Lý do / đánh đổi: hình vẽ đều hơn bình hành, tỉ lệ sàn gần 16:9; phải viết lại công thức và test `GridMath`, tường, cổng, bố cục mặc định, spot, camera (🔨 Phiên 2c); hình sàn bình hành cất `_Old/`.
+- Quyết định (user chốt 2026-12-09, gồm Q-S…Q-V): sàn là hình chữ nhật nhìn xiên; **phòng bếp riêng 3×6 ô nằm NGOÀI sàn, nhô ra bên trái (cột −3..−1), tường riêng, một cửa thông sang sàn chính; sân sau chữ L (dưới + phải) NGOÀI sàn, sâu D ô, đặt được bàn ngoài trời và trang trí, lớn dần theo cấp; MỘT hệ toạ độ ô chia vùng (Main, Kitchen, YardBottom, YardRight, Entrance), mỗi món có `AllowedZones`; `N` và `D` chỉ tăng nên đồ đã đặt luôn hợp lệ** (user chốt 2026-12-09); hàng rào chỉ trụ, không thanh ngang; `GridMath` (một chỗ duy nhất): `CellToWorld(c, r) = (c·1 − r·0,26, −c·0,153 − r·0,585)`, `CAxis = (1, −0,153)`, `RAxis = (−0,26, −0,585)`, `DepthKey = r + 0,262·c`; số đo lấy từ ảnh (user duyệt Q-S). Cổng vào ở tường sau (phía trên), khu nấu bên tường trái, dưới và phải là sân sau không tường; sàn chính mở rộng 1 hàng + 1 cột mỗi 5 cấp (lấn vào sân), sân sâu thêm 1 ô mỗi 10 cấp (đề xuất Q-Y). Lưới Build giữ ô `IsoShapes.Face` (không Tilemap).
+- Lý do / đánh đổi: hình vẽ đều hơn bình hành, tỉ lệ sàn gần 16:9; phải viết lại công thức và test `GridMath`, tường, cổng, bố cục mặc định, spot, camera (🔨 Phiên 2c, 2d); hình sàn bình hành cất `_Old/`; quán trên màn nhỏ hơn vì khung gồm bếp và sân.
 - Trạng thái: Accepted (khi user duyệt mục 5.6 spec thiết kế lại quán). Thay D-017 bản bình hành; thay phần hình sàn ở mục 6 spec tilemap 2026-11-23.
 ```

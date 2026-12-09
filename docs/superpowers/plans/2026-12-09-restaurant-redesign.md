@@ -20,10 +20,11 @@
 | 2 | 3–4 | Nâng cấp mới, mở khoá theo cấp, độ bẩn, nội thất ≈14 món, sàn mở rộng (logic + dữ liệu) | EditMode xanh |
 | 2b (đã làm, bị 2c thay) | 4b–4d | Đổi sàn sang hình bình hành (GridMath, sàn/tường, lưới Build, nội thất, camera, khu ngoài trời) | EditMode xanh, ảnh 4 tỉ lệ khớp mockup 3, 9 |
 | 2c | 4e–4g | **Đổi sàn sang hình chữ nhật nghiêng** (GridMath, cổng/khu/tường, nội thất, camera, sân sau) | EditMode xanh, ảnh 4 tỉ lệ khớp mockup mục 0, 9 |
+| 2d | 4h–4j | **Phòng bếp và sân sau NGOÀI sàn**: vùng (zone) trong `FurnitureLayout`, `AllowedZones`, ô cột âm, `N`/`D`, sân chữ L, camera hộp bao hợp | EditMode xanh, ảnh 16:9 khớp mockup mục 0 và 9 |
 | 3 | 5–6 | UI: màn Chất lượng + nút Mua, Cửa hàng lọc, popup AFK, bỏ nút Thu AFK, sàn mở rộng (view), dựng scene | ảnh 4 tỉ lệ khớp mockup, test scene xanh |
 | 4 | 7–8 | Khung iconic + thân thiết + khách sự kiện (logic + view) + mini game Lật hình | EditMode + PlayMode đường chính xanh; user thử trên máy |
 | 5 | 9–10 | Nối cặp + Wordle + 3 khách + hồ sơ khách + dọn dẹp + báo cáo | tất cả test xanh, đo performance |
-Phiên 2c **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở rộng dựng trên sàn mới). Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước khi dựng mini game).
+Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở rộng dựng trên sàn mới). Dừng playtest user giữa Phiên 3 và 4 (user xem UI mới trên APK trước khi dựng mini game).
 
 ## Phiên 1. Nền móng
 ### Task 1. Mô hình chất lượng 9 mục (logic thuần, không scene)
@@ -86,6 +87,21 @@ Phiên 2c **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở r�
 - [x] Sân sau `_PH` (nền cỏ, luống, cây; không bo góc); HUD và cột nút giữ vị trí (không đè Alerts, Menu).
 - [~] Dựng lại scene; chụp 4 tỉ lệ Lobby và Build so mockup mục 0 và 9; user xem trước khi sang Phiên 3 (user chốt: phải xong hết phần quán mới build APK). (🔨 Phiên 2c: chỉ chụp 16:9 theo luật user 2026-12-09; chờ user xem)
 > Phiên 2b (bình hành) đã làm; Phiên 2c thay hình học, không làm lại các phần không phụ thuộc hình học.
+
+## Phiên 2d. Phòng bếp và sân sau ngoài khung sàn (user 2026-12-09, sau khi xem Phiên 2c)
+> Sửa kiến trúc của Phiên 2c: bếp **không còn nằm trong sàn** (nhô ra trái, cột âm); sân sau thành khu đặt đồ **ngoài** sàn (chữ L dưới + phải, sâu `D`). Spec mục 5.6, 5.6.1 (bảng vùng, bất biến tăng trưởng, bảng tác động Phiên 2d). Chỉ bắt đầu khi user duyệt ảnh mô phỏng mục 0, 9 và chốt Q-X, Q-Y, Q-Z (hoặc chấp nhận đề xuất), và 👑 CEO cấp khoá Unity. Chạm `Restaurant.unity` qua `RestaurantSceneBuilder`, tuần tự. Lesson: `#scene-prefab`, `#ui`, `#physics`.
+### Task 4h. Vùng đặt đồ (logic thuần, TDD)
+- [ ] Test đỏ trước: `ZoneOf(c, r, N, D)` cho ô trong Main, Kitchen (cột −3..−1, r 0..5), YardBottom, YardRight, Entrance (gồm ô trước cửa bếp `(0,[2,4))`), ngoài vùng; `CanPlace` đúng `AllowedZones` (bếp chỉ Kitchen; bàn/trang trí Main+Yard; thu ngân Main); chấp nhận `c < 0`; dấu chân không vượt mép vùng.
+- [ ] Bất biến tăng trưởng: với mọi cấp 1..40, bố cục hợp lệ ở cấp L vẫn hợp lệ ở cấp L+1 (`N`, `D` chỉ tăng); đồ ngoài trời trong ô vừa thành sàn chính vẫn hợp lệ.
+- [ ] Sửa `FurnitureLayout` (bỏ `Size`, `KitchenCols/Rows` trong sàn; thêm `Zone`, `ZoneOf`, `(N, D)`), `FurnitureCatalog.AllowedZones`, `RestaurantConfig.YardDepthForLevel(Lv) = 2 + ⌊Lv/10⌋`, `Resolve` (đồ sai vùng dời ra ô gần nhất đúng vùng, không mất), bố cục mặc định (bếp `(−3,1)` xoay 90°, 3 bàn hợp lệ). Test load save cũ (bếp trong sàn 3×6) → `Resolve` dời đúng.
+- [ ] `GridMath.RestaurantBoundsFor(N, D)` + test (8×8 D=2 ≈ 14,6 × 7,8; ô âm round-trip).
+### Task 4i. Vẽ phòng bếp ngoài, sân chữ L, Build grid, spot
+- [ ] `RestaurantSceneBuilder`: `KitchenFloor_PH` cột âm, tường trái `c = −3`, tường dưới thấp, tường sau kéo qua bếp, tường trái sàn chính thấp đoạn `r ∈ [0,6)` hở cửa `r ∈ [2,4)`, `KitchenDoor_PH`; sân chữ L `Yard_PH`, hàng rào chỉ trụ ở mép ngoài (không thanh ngang, không bo góc); cất `_Old/` phần tường bếp trong sàn của 2c.
+- [ ] Build grid vẽ ô theo vùng (màu khác); `PlaceController` chọn ô qua `ZoneOf`, `WorldToCell` cho ô âm; ngoài mọi vùng không đặt được; kiểm số ô ở N=16, D=6 (≈310) không giật, nếu giật thì gộp ô.
+- [ ] `RestaurantSpots`: điểm cửa bếp `(0,3)`, điểm nấu/bưng ở cột âm, điểm sân; `RestaurantSpotsWanderTests`.
+### Task 4j. Camera, ảnh
+- [ ] `RestaurantCameraSizeTests`: 8×8 D=2 và 16×16 D=6 đều vừa khung; lề trên cho hàng chờ; kéo/zoom giữ.
+- [ ] Dựng lại scene; chụp 16:9 Lobby và Build so mockup mục 0 và 9; user xem trước khi sang Phiên 3.
 
 ## Phiên 3. Giao diện chất lượng
 > Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 (bản 2) và Phiên 2c đã xong.
