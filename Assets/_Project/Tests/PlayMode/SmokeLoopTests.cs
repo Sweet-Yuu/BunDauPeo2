@@ -2998,7 +2998,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(path.StartsWith("ERROR", StringComparison.Ordinal), Where(path));
             var tex = new Texture2D(2, 2);
             Assert.IsTrue(tex.LoadImage(File.ReadAllBytes(path)));
-            var floor = new Color32[] { new Color(1f, 0.93f, 0.78f), new Color(0.96f, 0.86f, 0.68f) };
+            var floor = new Color32[] { new Color32(236, 236, 212, 255), new Color32(228, 228, 202, 255) };
             var hits = 0;
             foreach (var pixel in tex.GetPixels32())
                 foreach (var colour in floor)

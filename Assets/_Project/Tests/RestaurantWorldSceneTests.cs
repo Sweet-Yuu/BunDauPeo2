@@ -76,27 +76,36 @@ namespace BunDauPeo.Tests
             }
         }
 
-        // Lưới ô của chế độ Xây dựng: đủ Size×Size object `BuildCell_PH` (IsoShapes.Face), tâm ô đúng GridMath, lưu sẵn trong scene và tắt lúc đầu; không còn Grid/Tilemap isometric.
+        // Lưới ô của chế độ Xây dựng: một ảnh phủ đúng hộp bao sàn (khung mảnh cho từng ô, vẽ sẵn trong ảnh), lưu sẵn trong scene và tắt lúc đầu; không còn Grid/Tilemap isometric.
         [Test]
-        public void RestaurantScene_BuildGridLayer_CellsOnGridMath_StartsOff() =>
+        public void RestaurantScene_BuildGridLayer_CoversTheFloor_StartsOff() =>
             WithScene(scene =>
             {
                 var layer = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
                 Assert.IsFalse(layer.gameObject.activeSelf);
-                var cells = layer.Cast<Transform>().Where(t => t.name == "BuildCell_PH").ToArray();
-                Assert.AreEqual(FurnitureLayout.Size * FurnitureLayout.Size, cells.Length);
-                var seen = new HashSet<Vector2Int>();
-                foreach (var cell in cells)
-                {
-                    var renderer = cell.GetComponentInChildren<SpriteRenderer>(true);
-                    var logical = GridMath.WorldToCell(renderer.bounds.center);
-                    var index = new Vector2Int(Mathf.FloorToInt(logical.x), Mathf.FloorToInt(logical.y));
-                    Assert.AreEqual(index.x + 0.5f, logical.x, 0.02f, $"{index} c is cell centre");
-                    Assert.AreEqual(index.y + 0.5f, logical.y, 0.02f, $"{index} r is cell centre");
-                    Assert.IsTrue(seen.Add(index), $"duplicate cell {index}");
-                    Assert.IsTrue(index.x >= 0 && index.y >= 0 && index.x < FurnitureLayout.Size && index.y < FurnitureLayout.Size, $"{index} inside the floor");
-                }
+                var bounds = layer.GetComponent<SpriteRenderer>().bounds;
+                var floor = GridMath.FloorBounds;
+                Assert.AreEqual(floor.xMin, bounds.min.x, 0.02f);
+                Assert.AreEqual(floor.xMax, bounds.max.x, 0.02f);
+                Assert.AreEqual(floor.yMin, bounds.min.y, 0.02f);
+                Assert.AreEqual(floor.yMax, bounds.max.y, 0.02f);
             });
+
+        // Đọc ảnh gốc của sprite (không bật isReadable cho game): alpha tại điểm thế giới `world` trong sprite đặt ở `center`.
+        private static float AlphaAt(Sprite sprite, Vector2 center, Vector2 world)
+        {
+            var texture = new Texture2D(2, 2);
+            try
+            {
+                texture.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite.texture)));
+                var local = (world - center) * sprite.pixelsPerUnit + new Vector2(texture.width, texture.height) / 2f;
+                return texture.GetPixel(Mathf.Clamp(Mathf.RoundToInt(local.x), 0, texture.width - 1), Mathf.Clamp(Mathf.RoundToInt(local.y), 0, texture.height - 1)).a;
+            }
+            finally
+            {
+                Object.DestroyImmediate(texture);
+            }
+        }
 
         [Test]
         public void RestaurantScene_NoIsometricGridOrTilemap_OneSolidParallelogramFloor() =>
@@ -108,7 +117,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(names.Any(n => n.StartsWith("Tile_")));
                 var n = FurnitureLayout.Size;
                 var surface = RestaurantSceneTests.All<Transform>(scene).Single(t => t.name.StartsWith("FloorSurface_PH_"));
-                StringAssert.EndsWith($"_{Mathf.RoundToInt(n * (GridMath.CellWidth + GridMath.Shear) * 128f)}x{Mathf.RoundToInt(n * GridMath.CellHeight * 128f)}", surface.name);
+                StringAssert.EndsWith($"_{Mathf.RoundToInt(n * (GridMath.CellWidth + GridMath.Shear) * RestaurantArtImporter.PixelsPerUnit)}x{Mathf.RoundToInt(n * GridMath.CellHeight * RestaurantArtImporter.PixelsPerUnit)}", surface.name);
                 var renderer = surface.GetComponentInChildren<SpriteRenderer>();
                 Assert.IsNotNull(renderer, "an Inspector-swappable SpriteRenderer");
                 Assert.AreEqual(-1000, renderer.sortingOrder);
@@ -119,15 +128,17 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(floor.xMax, bounds.max.x, 0.02f, "right");
                 Assert.AreEqual(floor.yMin, bounds.min.y, 0.02f, "bottom");
                 Assert.AreEqual(floor.yMax, bounds.max.y, 0.02f, "top");
-                var inner = renderer.transform;
-                var half = (Vector2)renderer.sprite.bounds.extents;
-                var all = new Vector2[]
+                // Ảnh vẽ đúng hình bình hành: bốn góc ô của GridMath (lùi vào 3 px) có màu, hai góc thừa của hộp bao (trái-trên, phải-dưới) trong suốt.
+                var step = 3f / renderer.sprite.pixelsPerUnit;
+                var centre = (Vector2)bounds.center;
+                foreach (var (corner, inward) in new[]
                 {
-                    inner.TransformPoint(new Vector3(-half.x, half.y, 0f)), inner.TransformPoint(new Vector3(-half.x, -half.y, 0f)),
-                    inner.TransformPoint(new Vector3(half.x, half.y, 0f)), inner.TransformPoint(new Vector3(half.x, -half.y, 0f)),
-                };
-                foreach (var corner in new[] { GridMath.CellToWorld(0, 0), GridMath.CellToWorld(n, 0), GridMath.CellToWorld(0, n), GridMath.CellToWorld(n, n) })
-                    Assert.IsTrue(all.Any(p => Vector2.Distance(p, corner) < 0.02f), $"corner {corner}");
+                    (GridMath.CellToWorld(0, 0), new Vector2(step, -step)), (GridMath.CellToWorld(n, 0), new Vector2(-step, -step)),
+                    (GridMath.CellToWorld(0, n), new Vector2(step, step)), (GridMath.CellToWorld(n, n), new Vector2(-step, step)),
+                })
+                    Assert.Greater(AlphaAt(renderer.sprite, centre, corner + inward), 0.9f, $"corner {corner} is floor");
+                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMin + step, floor.yMax - step)), 0.1f, "top-left of the box is outside the parallelogram");
+                Assert.Less(AlphaAt(renderer.sprite, centre, new Vector2(floor.xMax - step, floor.yMin + step)), 0.1f, "bottom-right of the box is outside the parallelogram");
                 foreach (var edge in new[] { "FloorEdgeLeft_PH", "FloorEdgeFront_PH" })
                     Assert.IsNotNull(RestaurantSceneTests.All<Transform>(scene).SingleOrDefault(t => t.name == edge), edge);
             });
@@ -374,15 +385,53 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(path.Contains("/_Old/"), $"scene depends on {path}");
         }
 
-        // Phần thế giới mới chỉ dùng hình có sẵn của Unity: sprite của SpriteRenderer và Tile không nằm trong Assets/ (các panel khác của Lobby có ảnh của user, không xét).
+        // Hình thế giới là ảnh tạm nét trong Art/Restaurant (192 px/đơn vị), không còn UISprite 32 px phóng to (mép mềm, góc bo).
         [Test]
-        public void Scene_HasNoSpriteOrImageFilesAdded() =>
+        public void Scene_WorldSpritesAreTheCrispRestaurantArt() =>
             WithScene(scene =>
             {
                 var sprites = RestaurantSceneTests.All<SpriteRenderer>(scene).Select(r => r.sprite).ToList();
                 Assert.IsNotEmpty(sprites);
                 foreach (var sprite in sprites)
-                    Assert.IsFalse(AssetDatabase.GetAssetPath(sprite).StartsWith("Assets/"), $"{sprite.name} is an image file of the project");
+                {
+                    Assert.IsNotNull(sprite);
+                    Assert.IsTrue(AssetDatabase.GetAssetPath(sprite).StartsWith(RestaurantArtImporter.Folder + "/"), $"{sprite.name} is not restaurant art");
+                    Assert.AreEqual(RestaurantArtImporter.PixelsPerUnit, sprite.pixelsPerUnit, $"{sprite.name} ppu");
+                }
+            });
+
+        // Món có hình vẽ sẵn: ảnh rộng đúng hộp bao dấu chân, đáy ảnh = đáy hộp bao, nên không lệch dù xoay; hai hướng xoay dùng hai ảnh.
+        [Test]
+        public void Furniture_Art_FitsTheFootprintBox_PerRotation() =>
+            WithScene(scene =>
+            {
+                var view = RestaurantSceneTests.All<FurnitureWorldView>(scene).Single();
+                var layout = DefaultLayout();
+                var instance = Object.Instantiate(view.gameObject);
+                try
+                {
+                    var built = instance.GetComponent<FurnitureWorldView>();
+                    foreach (var rotation in new[] { 0, 1 })
+                    {
+                        var rotated = layout.Select(p => new PlacedFurniture(p.Def, p.Index, p.Col, p.Row, rotation)).ToList();
+                        built.Sync(rotated);
+                        foreach (var placed in rotated)
+                        {
+                            var name = placed.Def.Kind switch { FurnitureKind.Kitchen => "Kitchen", FurnitureKind.Cashier => "Counter", _ => $"Table{placed.Index}" };
+                            var art = instance.transform.Find(name).Find("Art").GetComponent<SpriteRenderer>();
+                            var size = placed.Size;
+                            var bottomLeft = GridMath.CellToWorld(placed.Col, placed.Row + size.y);
+                            Assert.AreEqual(size.x * GridMath.CellWidth + size.y * GridMath.Shear, art.bounds.size.x, 0.02f, $"{name} r{rotation} width");
+                            Assert.AreEqual(bottomLeft.x, art.bounds.min.x, 0.02f, $"{name} r{rotation} left");
+                            Assert.AreEqual(bottomLeft.y, art.bounds.min.y, 0.02f, $"{name} r{rotation} bottom");
+                            Assert.GreaterOrEqual(art.bounds.size.y, size.y * GridMath.CellHeight, $"{name} r{rotation} at least the footprint tall");
+                        }
+                    }
+                }
+                finally
+                {
+                    Object.DestroyImmediate(instance);
+                }
             });
 
         [Test]

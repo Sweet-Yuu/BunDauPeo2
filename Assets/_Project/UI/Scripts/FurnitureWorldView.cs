@@ -14,9 +14,23 @@ namespace BunDauPeo.UI
         // Số thứ tự vẽ: hàng giữa món × 20, cùng thang với người (RestaurantView: y × 40, y = −hàng × 0,5).
         private const float OrderPerRow = 20f;
 
-        // Hình vuông tạm (UISprite) cho mọi mặt.
+        // Hình tạm đã vẽ sẵn cho mỗi món (tìm theo FurnitureDefinition.Id), một hình cho mỗi hướng xoay; thay ở Inspector bằng ảnh thật được.
+        // Quy ước ảnh: rộng đúng hộp bao dấu chân (w·Rộng ô + h·Shear), đáy ảnh = đáy hộp bao, phần thừa phía trên là chiều cao món; pivot giữa.
+        [System.Serializable]
+        public class FurnitureArt
+        {
+            public string Id;
+            public Sprite Rot0;
+            public Sprite Rot1;
+        }
+
+        // Mặt bàn cao bao nhiêu trong ảnh bàn (đĩa đặt ở độ cao này); đổi ảnh bàn thì chỉnh số này.
+        public const float TableTopHeight = 0.5f;
+
+        // Món chưa có hình riêng: khối từ hình vuông trắng (Square_PH), tô màu Tint, cao BlockHeight.
         [SerializeField] private Sprite _sprite;
         [SerializeField] private Sprite _dishSprite;
+        [SerializeField] private FurnitureArt[] _art = System.Array.Empty<FurnitureArt>();
 
         private readonly RestaurantSpots _spots = new();
         private readonly GameObject[] _dishes = new GameObject[MaxTables];
@@ -106,9 +120,24 @@ namespace BunDauPeo.UI
             var group = root.AddComponent<SortingGroup>();
             group.sortingOrder = Mathf.RoundToInt((placed.Row + size.y / 2f) * OrderPerRow);
 
+            var art = ArtFor(placed);
+            if (art != null)
+            {
+                // Hộp bao dấu chân: trái = góc trái-dưới (c, r + h), phải = góc phải-trên (c + w, r); ảnh đứng trên đáy hộp.
+                var bottomLeft = GridMath.CellToWorld(placed.Col, placed.Row + size.y);
+                var width = size.x * GridMath.CellWidth + size.y * GridMath.Shear;
+                var piece = new GameObject("Art");
+                piece.transform.SetParent(root.transform, false);
+                piece.transform.localPosition = new Vector3(bottomLeft.x + width / 2f, bottomLeft.y + art.bounds.size.y / 2f, 0f);
+                var artRenderer = piece.AddComponent<SpriteRenderer>();
+                artRenderer.sprite = art;
+                artRenderer.sortingOrder = 2;
+                lift = new Vector2(0f, def.Kind == FurnitureKind.Table ? TableTopHeight : height);
+            }
+
             var corner = GridMath.CellToWorld(placed.Col, placed.Row) + lift;
-            IsoShapes.Face(root.transform, "Top", _sprite, corner, cAxis * size.x, rAxis * size.y, tint, 2);
-            if (height > 0f)
+            if (art == null) IsoShapes.Face(root.transform, "Top", _sprite, corner, cAxis * size.x, rAxis * size.y, tint, 2);
+            if (art == null && height > 0f)
             {
                 var down = new Vector2(0f, -height);
                 // Mặt trước chữ nhật dưới cạnh trước của mặt trên; mặt bên trái dưới cạnh trái (hình xiên theo r).
@@ -123,7 +152,6 @@ namespace BunDauPeo.UI
                 dish.transform.SetParent(root.transform, false);
                 var center = GridMath.CellToWorld(placed.Col + size.x / 2f, placed.Row + size.y / 2f) + lift;
                 dish.transform.localPosition = center;
-                dish.transform.localScale = new Vector3(0.4f / _dishSprite.bounds.size.x, 0.24f / _dishSprite.bounds.size.y, 1f);
                 var renderer = dish.AddComponent<SpriteRenderer>();
                 renderer.sprite = _dishSprite;
                 renderer.color = new Color(0.95f, 0.95f, 0.95f);
@@ -133,6 +161,13 @@ namespace BunDauPeo.UI
             }
 
             _pieces.Add(root);
+        }
+
+        private Sprite ArtFor(PlacedFurniture placed)
+        {
+            foreach (var entry in _art)
+                if (entry != null && entry.Id == placed.Def.Id) return (placed.Rotation & 1) == 0 ? entry.Rot0 : entry.Rot1;
+            return null;
         }
 
         private static string PieceName(PlacedFurniture placed) => placed.Def.Kind switch
