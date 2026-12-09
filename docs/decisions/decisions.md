@@ -15,6 +15,12 @@
 
 ## Danh sách
 
+### D-017 — Sàn quán đổi từ hình thoi isometric sang hình bình hành đáy ngang (2026-12-09)
+- Bối cảnh: spec [tilemap + nội thất](../superpowers/specs/2026-11-23-restaurant-tilemap-furniture-design.md) mục 6 chọn sàn **hình thoi** dựng bằng Tilemap `Grid` Isometric (user sửa 2026-11-21). Khi duyệt [thiết kế lại quán](../superpowers/specs/2026-12-09-restaurant-redesign-design.md) (mục 5.5), user chốt 2026-12-09 (qua 🧭 Nội dung game #1) đổi sang sàn bình hành theo ảnh `ReferenceImages/restaurant-layout-*-en.webp`.
+- Quyết định: sàn là **hình bình hành đáy ngang**, ô `(c, r)` → `x = c·CellWidth − r·Shear`, `y = −r·CellHeight`, `CellWidth = 1`, `CellHeight = 0,5`, `Shear = 0,25` (xiên dx/dy = 0,5). Tường kiểu garden, khu ngoài trời garden là object `_PH`. Mọi phép đổi ô ↔ thế giới vẫn chỉ qua `GridMath`. Lưới Build bỏ Tilemap `Grid` Isometric (không biểu diễn được bình hành xiên), thay bằng ô `IsoShapes.Face` hiện/ẩn theo chế độ Xây dựng.
+- Lý do / đánh đổi: user chọn theo ảnh tham khảo. Mất Tilemap của Unity cho lưới (tối đa 256 object, gom một mesh nếu đo performance không đạt); viết lại test `GridMath`, vẽ lại sàn, tường, hộp nội thất, spot và camera (🔨 Phiên 2b). Hình sàn thoi cũ cất `_Old/` bằng Unity.
+- Trạng thái: Accepted. Thay hình sàn ở mục 6 spec tilemap 2026-11-23 (phần lưới, nội thất, kho giữ nguyên).
+
 ### D-016 — Cấp nhân vật, EXP người chơi và thuốc EXP lưu phía máy cho bản 31/12; chuyển lên server là việc bắt buộc sau 31/12 (2026-11-21)
 - Bối cảnh: user chốt 2026-11-21 đưa cấp nhân vật vào bản 31/12. Spec: [character-level-design](../superpowers/specs/2026-11-21-character-level-design.md), kế hoạch: [character-level](../superpowers/plans/2026-11-21-character-level.md).
 - Quyết định: `PlayerExp`, `CharacterLevels`, thuốc EXP (dòng ví `ExpPotion`) và `AfkPotionRemainderCoin` nằm trong `PlayerSave` qua `PlayerLevelService`/`CharacterLevelService`; trần cấp nhân vật = cấp người chơi, EXP người chơi = thể lực đã trừ khi vào trận. Server chỉ thêm trường `ExpPotion` vào thưởng màn (như Material); không nâng `ProtocolVersion` (giữ 3), nhưng **nâng `MinProtocolVersion` từ 2 lên 3 (user chốt 2026-11-25)**: bản đợt 2 tải save Cloud, `JsonUtility` bỏ các trường cấp rồi đẩy lại sẽ làm mất cấp/EXP đã mua, nên bị chặn bằng hộp "Cần cập nhật". Sau 31/12 **phải** chuyển cấp, EXP và thuốc lên server trước khi có xếp hạng, đấu người chơi hay gói bán liên quan cấp.
