@@ -516,13 +516,15 @@ namespace BunDauPeo.EditorTools
             }));
             var iconic = GetOrCreateAsset<IconicConfig>($"{RestaurantData}/IconicConfig.asset", null);
             EnsureObjects(iconic, "_customers", new Object[] { mai, tu, khoa });
-            // Bộ từ Wordle: 30 đáp án đã duyệt (spec 9). Bộ từ hợp lệ (_wordleValid) chờ user duyệt nguồn + giấy phép nên chưa nối.
+            // Bộ từ Wordle: 30 đáp án đã duyệt (spec 9). Bộ từ hợp lệ Wordle_Valid.txt (~670 từ tự soạn, tác phẩm gốc của dự án, user duyệt phương án A) nối ở đây.
             var answers = AssetDatabase.LoadAssetAtPath<TextAsset>($"{RestaurantData}/Wordle_Answers.txt");
+            var valid = AssetDatabase.LoadAssetAtPath<TextAsset>($"{RestaurantData}/Wordle_Valid.txt");
             var iconicSo = new SerializedObject(iconic);
-            var answersProp = iconicSo.FindProperty("_wordleAnswers");
-            if (answersProp.objectReferenceValue == null && answers != null)
+            foreach (var (field, asset) in new[] { ("_wordleAnswers", answers), ("_wordleValid", valid) })
             {
-                answersProp.objectReferenceValue = answers;
+                var prop = iconicSo.FindProperty(field);
+                if (prop.objectReferenceValue != null || asset == null) continue;
+                prop.objectReferenceValue = asset;
                 iconicSo.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(iconic);
             }

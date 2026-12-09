@@ -106,4 +106,4 @@ MonoBehaviour:
   _wordleTimeSeconds: 90
   _wordleTimePerLevel: 10
   _wordleAnswers: {fileID: 4900000, guid: 65e2ea9209aa89940b429af8a3f97f1f, type: 3}
-  _wordleValid: {fileID: 0}
+  _wordleValid: {fileID: 4900000, guid: 5d6011abf724f224eac11ee44a1b1882, type: 3}

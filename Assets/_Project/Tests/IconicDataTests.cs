@@ -57,5 +57,13 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(asset);
             CollectionAssert.AreEquivalent(SpecAnswers, WordleWords.Parse(asset.text));
         }
+
+        [Test]
+        public void Wordle_Valid_List_Contains_Every_Answer_And_Hundreds_Of_Words()
+        {
+            var valid = WordleWords.Parse(Config().WordleValid.text);
+            Assert.GreaterOrEqual(valid.Count, 500);
+            foreach (var answer in SpecAnswers) Assert.IsTrue(valid.Contains(answer), answer);
+        }
     }
 }
