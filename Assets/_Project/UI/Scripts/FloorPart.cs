@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace BunDauPeo.UI
 {
-    public enum FloorPartKind { Floor, LeftYard, Grid, PostFront, PostLeft, PostRight, Decor, Dirt }
+    public enum FloorPartKind { Floor, LeftYard, Grid, PostFront, PostLeft, PostRight, Decor, Dirt, WallBack, WallBackCap, WallLeft, WallLeftCap }
 
     // Dữ liệu một mảnh của quán do RestaurantSceneBuilder dựng sẵn trong scene (ô sàn, ô lưới Build, trụ rào, đồ trang trí sân, vệt bẩn);
     // RestaurantFloorView bật/tắt và dời chúng theo cỡ sàn. Col/Row là ô; với trụ rào Col là thứ tự trụ; với vệt bẩn Col là số thứ tự (0..2).

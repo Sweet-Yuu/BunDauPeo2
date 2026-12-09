@@ -140,32 +140,50 @@ namespace BunDauPeo.Tests
             {
                 var all = RestaurantSceneTests.All<Transform>(scene);
                 var names = all.Select(t => t.name).ToArray();
-                foreach (var name in new[] { "WallBackLeft", "WallBackRight", "WallLeft", "WallLeftTop", "WallLeftLintel", "WallKitchenLeft", "Gate", "SideDoor", "KitchenDoor", "WallKitchenRight0", "WallKitchenRight1", "WallKitchenRight4", "WallKitchenRight5", "WallKitchenBottom" })
+                foreach (var name in new[] { "WallBackLeft", "WallBackSeg5", "WallBackCap10", "WallLeftSeg9", "WallLeftCap10", "WallLeftTop", "WallLeftLintel", "WallKitchenLeft", "Gate", "SideDoor", "KitchenDoor", "WallKitchenRight0", "WallKitchenRight1", "WallKitchenRight4", "WallKitchenRight5", "WallKitchenBottom" })
                     CollectionAssert.Contains(names, name);
                 foreach (var name in new[] { "WallBack", "Door", "DoorMat" }) CollectionAssert.DoesNotContain(names, name);
                 Assert.IsFalse(names.Any(n => n.StartsWith("WallGlass_PH_")), "plain planks like the reference, no window");
                 Rect B(string name) => (Rect)Rect.MinMaxRect(all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.min.x, all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.min.y,
                     all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.max.x, all.Single(t => t.name == name).GetComponentInChildren<SpriteRenderer>().bounds.max.y);
                 var backLeft = B("WallBackLeft");
-                var backRight = B("WallBackRight");
-                var left = B("WallLeft");
+                var backRight = B("WallBackSeg5");
+                var left = B("WallLeftSeg9");
                 var gate = B("Gate");
                 Assert.AreEqual(GridMath.CellToWorld(-FurnitureLayout.KitchenCols, 0).x, backLeft.xMin, 0.02f, "back wall runs over the kitchen too");
                 Assert.AreEqual(GridMath.CellToWorld(3, 0).x, backLeft.xMax - GridMath.RowShearX * 0.12f, 0.02f, "left piece stops at the gate");
                 Assert.AreEqual(GridMath.CellToWorld(5, 0).x, backRight.xMin, 0.02f, "right piece starts after the gate");
-                Assert.GreaterOrEqual(backRight.xMax, GridMath.CellToWorld(FurnitureLayout.Size, 0).x, "and runs to the end of the top edge");
                 Assert.Less(gate.xMin, backLeft.xMax, "the gate frame overlaps the wall ends");
                 Assert.Greater(gate.xMax, backRight.xMin, "the gate frame overlaps the wall ends");
-                Assert.LessOrEqual(left.xMin, GridMath.CellToWorld(0, FurnitureLayout.Size).x, "left wall runs along the whole left edge (plus the cap)");
                 Assert.Less(B("WallKitchenBottom").height, backLeft.height, "the partition is lower than the outer wall");
                 var door = GridMath.WorldToCell(new Vector2(B("SideDoor").xMin, B("SideDoor").yMin));
                 Assert.AreEqual(0f, door.x, 0.05f, "side door foot is on the left edge (c = 0)");
                 Assert.AreEqual(9f, door.y, 0.05f, "ending at r = 9");
                 var lintel = B("WallLeftLintel");
                 Assert.AreEqual(B("SideDoor").yMin + 0.8f, lintel.yMin, 0.03f, "the lintel sits right on top of the door leaf");
-                Assert.Less(B("WallLeftTop").height, B("WallLeft").height, "the piece next to the kitchen continues the low partition, so no tall stub rises over the kitchen corner");
+                Assert.Less(B("WallLeftTop").height, B("WallLeftSeg9").height, "the piece next to the kitchen continues the low partition, so no tall stub rises over the kitchen corner");
                 Assert.AreEqual(B("WallKitchenRight5").height, B("WallLeftTop").height, 0.03f, "same height as the low partition it continues");
                 Assert.AreEqual(B("WallKitchenRight5").width, B("WallKitchenRight4").width, 0.01f, "low pieces are identical cells");
+            });
+
+        // Tường sau và tường trái phủ đúng chiều dài sàn đã mở ở mọi cỡ: đoạn một ô c < N (sau) / 9 ≤ r < N (trái) bật, đúng một đầu tường ở đích.
+        [TestCase(8)]
+        [TestCase(10)]
+        [TestCase(12)]
+        [TestCase(16)]
+        public void RestaurantScene_WallsCoverTheOpenedFloorLength(int n) =>
+            WithScene(scene =>
+            {
+                var view = RestaurantSceneTests.All<RestaurantFloorView>(scene).Single();
+                FurnitureUiRig.Call(view, "OnEnable");
+                view.Apply(n, 2);
+                var parts = RestaurantSceneTests.All<FloorPart>(scene);
+                var back = parts.Where(p => p.Kind == FloorPartKind.WallBack && p.gameObject.activeSelf).Select(p => p.Col).OrderBy(c => c).ToArray();
+                CollectionAssert.AreEqual(Enumerable.Range(5, n - 5).ToArray(), back, "back wall right of the gate runs to column N");
+                var left = parts.Where(p => p.Kind == FloorPartKind.WallLeft && p.gameObject.activeSelf).Select(p => p.Col).OrderBy(c => c).ToArray();
+                CollectionAssert.AreEqual(Enumerable.Range(9, Mathf.Max(0, n - 9)).ToArray(), left, "left wall under the door runs to row N");
+                CollectionAssert.AreEqual(new[] { n }, parts.Where(p => p.Kind == FloorPartKind.WallBackCap && p.gameObject.activeSelf).Select(p => p.Col).ToArray());
+                CollectionAssert.AreEqual(new[] { Mathf.Max(n, 9) }, parts.Where(p => p.Kind == FloorPartKind.WallLeftCap && p.gameObject.activeSelf).Select(p => p.Col).ToArray());
             });
 
         [Test]

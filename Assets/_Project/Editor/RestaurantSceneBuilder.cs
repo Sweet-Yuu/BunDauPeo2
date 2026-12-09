@@ -364,11 +364,22 @@ namespace BunDauPeo.EditorTools
         private const int SideDoorStart = 7, SideDoorEnd = 9;
 
         // Một đoạn tường đứng dọc đáy p0→p1; ảnh có hộp bao gồm cả phần dày, đáy ảnh = đáy thấp nhất của p0/p1.
-        private static void Wall(Transform parent, string name, Vector2 p0, Vector2 p1, Vector2 behind, float thickness, int order)
+        private static SpriteRenderer Wall(Transform parent, string name, Vector2 p0, Vector2 p1, Vector2 behind, float thickness, int order)
         {
             var off = behind * thickness;
             var bottomLeft = new Vector2(Mathf.Min(Mathf.Min(p0.x, p1.x), Mathf.Min(p0.x + off.x, p1.x + off.x)), Mathf.Min(p0.y, p1.y));
-            PlaceFromBottomLeft(parent, name, Art(name), bottomLeft, order);
+            return PlaceFromBottomLeft(parent, name, Art(name), bottomLeft, order);
+        }
+
+        // Đoạn tường phụ bật theo N (RestaurantFloorView): `Col` là chỉ số ô mà đoạn áp dụng.
+        private static void WallPart(Transform parent, string art, string name, Vector2 p0, Vector2 p1, Vector2 behind, FloorPartKind kind, int col)
+        {
+            var renderer = Wall(parent, art, p0, p1, behind, WallThickness, -5);
+            renderer.name = name;
+            var part = renderer.gameObject.AddComponent<FloorPart>();
+            part.Kind = kind;
+            part.Col = col;
+            renderer.gameObject.SetActive(false);
         }
 
         // Người đứng ở y thế giới nào thì vẽ ở thứ tự −40·y (như RestaurantView/FurnitureWorldView); tường ngăn thấp đi theo thang đó để người đi trước/sau được.
@@ -385,10 +396,17 @@ namespace BunDauPeo.EditorTools
             var kr = FurnitureLayout.KitchenRows;
             var d0 = FurnitureLayout.KitchenDoorRow;
             Wall(walls, "WallBackLeft", GridMath.CellToWorld(-kc, 0f), GridMath.CellToWorld(GateStart, 0f), BackBehind, WallThickness, -5);
-            Wall(walls, "WallBackRight", GridMath.CellToWorld(GateEnd, 0f), GridMath.CellToWorld(size, 0f), BackBehind, WallThickness, -5);
+            // Phần tường sau bên phải cổng: đoạn một ô c ∈ [5, 16) và đầu tường ở c = N ∈ [8, 16]; tường trái dưới cửa hông: đoạn r ∈ [9, 16), đầu tường ở r ∈ [9, 16].
+            for (var c = GateEnd; c < MaxFloor; c++)
+                WallPart(walls, "WallBackSeg", $"WallBackSeg{c}", GridMath.CellToWorld(c, 0f), GridMath.CellToWorld(c + 1, 0f), BackBehind, FloorPartKind.WallBack, c);
+            for (var n = 8; n <= MaxFloor; n++)
+                WallPart(walls, "WallBackCap", $"WallBackCap{n}", GridMath.CellToWorld(n - 0.06f, 0f), GridMath.CellToWorld(n, 0f), BackBehind, FloorPartKind.WallBackCap, n);
+            for (var r = SideDoorEnd; r < MaxFloor; r++)
+                WallPart(walls, "WallLeftSeg", $"WallLeftSeg{r}", GridMath.CellToWorld(0f, r), GridMath.CellToWorld(0f, r + 1), LeftBehind, FloorPartKind.WallLeft, r);
+            for (var r = SideDoorEnd; r <= MaxFloor; r++)
+                WallPart(walls, "WallLeftCap", $"WallLeftCap{r}", GridMath.CellToWorld(0f, r - 0.06f), GridMath.CellToWorld(0f, r), LeftBehind, FloorPartKind.WallLeftCap, r);
             // Tường trái dưới phòng bếp: đoạn nối góc bếp, đoạn dưới, thanh ngang trên lỗ cửa hông (hạ vào lỗ cùng độ dày); cửa hông lấp lỗ ở lớp -4 (sau tường cao, trước sàn).
             var up = new Vector2(0f, DoorHeight);
-            Wall(walls, "WallLeft", GridMath.CellToWorld(0f, SideDoorEnd), GridMath.CellToWorld(0f, size), LeftBehind, WallThickness, -5);
             Wall(walls, "WallLeftTop", GridMath.CellToWorld(0f, kr), GridMath.CellToWorld(0f, SideDoorStart), LeftBehind, WallThickness, DepthOrder(GridMath.CellToWorld(0f, kr + 0.5f))); // thấp, nối tiếp tường ngăn bếp
             Wall(walls, "WallLeftLintel", GridMath.CellToWorld(0f, SideDoorStart) + up, GridMath.CellToWorld(0f, SideDoorEnd) + up, LeftBehind, WallThickness, -5);
             Wall(walls, "WallKitchenLeft", GridMath.CellToWorld(-kc, 0f), GridMath.CellToWorld(-kc, kr), LeftBehind, WallThickness, -5);

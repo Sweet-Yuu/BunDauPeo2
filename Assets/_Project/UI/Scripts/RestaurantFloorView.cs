@@ -8,6 +8,7 @@ namespace BunDauPeo.UI
     // Scene có sẵn mọi ô ở cỡ tối đa (FloorPart); view chỉ bật phần đã mở, đổi ảnh sàn/cỏ, dời hàng rào và đồ trang trí sân, hiện vệt bẩn theo độ bẩn.
     public class RestaurantFloorView : MonoBehaviour
     {
+        public const int SideDoorEnd = 9;
         public const int BaseEdge = 12; // sân khi dựng scene = 10 + 2
         public static readonly float[] DirtLevels = { 40f, 60f, 80f };
 
@@ -138,6 +139,19 @@ namespace BunDauPeo.UI
                         break;
                     case FloorPartKind.PostRight:
                         PlacePost(part, i, edge + 0.5f, -0.4f + part.Col, -0.4f + part.Col <= edge + 0.5f);
+                        break;
+                    // Tường lặp theo N (user chốt 2026-12-09: thêm mảng tường khi sàn mở rộng): tường sau c < N, đầu tường ở c = N; tường trái r < N, đầu tường ở r = max(N, 9) (cửa hông chiếm r ∈ [7, 9)).
+                    case FloorPartKind.WallBack:
+                        Show(part, part.Col < n);
+                        break;
+                    case FloorPartKind.WallBackCap:
+                        Show(part, part.Col == n);
+                        break;
+                    case FloorPartKind.WallLeft:
+                        Show(part, part.Col < n);
+                        break;
+                    case FloorPartKind.WallLeftCap:
+                        Show(part, part.Col == Mathf.Max(n, SideDoorEnd));
                         break;
                     case FloorPartKind.Decor:
                     {

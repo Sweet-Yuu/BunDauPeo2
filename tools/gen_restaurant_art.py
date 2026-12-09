@@ -326,8 +326,10 @@ def wall(name, p0, p1, back, hgt, t, base, cap_end=True, cap_start=True):
 def wall_back_pieces(n=FLOOR_N):
     """Tường sau kéo qua phòng bếp, chia hai đoạn quanh cổng: c ∈ [−3, 3) và [5, n)."""
     back = (SHEAR_X, DROP)    # phía sau = −RAxis
+    # Phần phải cổng là các đoạn một ô (WallBackSeg) + đầu tường (WallBackCap) do RestaurantFloorView bật theo N: tường phủ đúng chiều dài sàn đã mở.
     return [wall("WallBackLeft", P(-KITCHEN[0], 0), P(GATE[0], 0), back, WALL_H, WALL_T, PLANK),
-            wall("WallBackRight", P(GATE[1], 0), P(n, 0), back, WALL_H, WALL_T, PLANK)]
+            wall("WallBackSeg", P(0, 0), P(1, 0), back, WALL_H, WALL_T, PLANK, cap_end=False, cap_start=False),
+            wall("WallBackCap", P(-0.06, 0), P(0, 0), back, WALL_H, WALL_T, PLANK, cap_end=True, cap_start=False)]
 
 
 def wall_left(n=FLOOR_N):
@@ -336,7 +338,9 @@ def wall_left(n=FLOOR_N):
     base = shade(PLANK, 0.97)
     r0, r1 = SIDE_DOOR
     # Đoạn r ∈ [6, 7) nối tiếp tường thấp của bếp (cùng độ cao, cùng dải nắp): tường cao ở đây sẽ nhô lên trên góc bếp như một mẩu lạ.
-    return [wall("WallLeft", P(0, r1), P(0, n), behind, WALL_H, WALL_T, base),
+    # Đoạn dưới cửa là các đoạn một ô (WallLeftSeg) + đầu tường (WallLeftCap) bật theo N.
+    return [wall("WallLeftSeg", P(0, 0), P(0, 1), behind, WALL_H, WALL_T, base, cap_end=False, cap_start=False),
+            wall("WallLeftCap", P(0, -0.06), P(0, 0), behind, WALL_H, WALL_T, base, cap_end=True, cap_start=False),
             wall("WallLeftTop", P(0, KITCHEN[1]), P(0, r0), behind, LOW_H, WALL_T, (214, 205, 184), cap_end=False, cap_start=False),
             wall("WallLeftLintel", P(0, r0, DOOR_H), P(0, r1, DOOR_H), behind, WALL_H - DOOR_H, WALL_T, base, cap_end=False)]
 
