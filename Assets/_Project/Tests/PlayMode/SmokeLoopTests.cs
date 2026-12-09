@@ -1463,6 +1463,10 @@ namespace BunDauPeo.PlayModeTests
                 Assert.IsTrue(bubble.activeInHierarchy, Where("sự cố có mà bong bóng không hiện"));
 
                 _step = "D4 kéo bắt đầu trên '!': quán dời, sự cố còn";
+                // Sàn bình hành đặt quầy thu ngân giữa-trái: ở 4:3 "!" của nó nằm dưới BannerGacha_PH; dời camera sang trái 1,5 để "!" ra khỏi banner (UI Phiên 3 xử lý HUD trái).
+                worldCamera.FocusOn(RestaurantCamera.Home + new Vector2(-1.5f, 0f));
+                yield return null;
+                yield return null;
                 var onBubble = RectTransformUtility.WorldToScreenPoint(null, bubble.transform.position);
                 var before = worldCamera.Center.x;
                 yield return Swipe(onBubble, new Vector2(-300f, 0f), bubble.transform);
@@ -1471,7 +1475,7 @@ namespace BunDauPeo.PlayModeTests
                 Assert.IsTrue(restaurant.Incidents.Active.HasValue, Where("kéo từ '!' đã xử lý sự cố (đáng lẽ chỉ dời quán)"));
 
                 _step = "D5 bấm '!' không kéo: sự cố được xử lý";
-                worldCamera.FocusOn(RestaurantCamera.Home);
+                worldCamera.FocusOn(RestaurantCamera.Home + new Vector2(-1.5f, 0f));
                 yield return null;
                 yield return null;
                 // Qua raycast tại tâm nút (màn test 640×480): HUD phủ "!" thì UiDriver báo Blocked và test đỏ (L-036).

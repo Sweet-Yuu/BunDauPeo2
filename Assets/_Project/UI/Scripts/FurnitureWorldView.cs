@@ -6,13 +6,13 @@ using UnityEngine.Rendering;
 
 namespace BunDauPeo.UI
 {
-    // Dựng món nội thất trong thế giới theo FurnitureService.Layout: mỗi món là mặt trên hình thoi + hai mặt bên (hình tạm, tô màu Tint).
+    // Dựng món nội thất trong thế giới theo FurnitureService.Layout: mỗi món là mặt trên hình bình hành + mặt trước chữ nhật + mặt bên trái (hình tạm, tô màu Tint).
     // Chỉ dựng lại khi bố cục đổi (event Changed), không làm gì mỗi khung.
     public class FurnitureWorldView : MonoBehaviour
     {
         public const int MaxTables = 8;
-        // Số thứ tự vẽ: (c + r) × 10, cùng thang với người (RestaurantView.DepthOrder).
-        private const float OrderPerCell = 10f;
+        // Số thứ tự vẽ: hàng giữa món × 20, cùng thang với người (RestaurantView: y × 40, y = −hàng × 0,5).
+        private const float OrderPerRow = 20f;
 
         // Hình vuông tạm (UISprite) cho mọi mặt.
         [SerializeField] private Sprite _sprite;
@@ -99,20 +99,21 @@ namespace BunDauPeo.UI
             var tint = def.Tint;
             var height = def.BlockHeight;
             var lift = new Vector2(0f, height);
-            var cAxis = new Vector2(0.5f, -0.25f);
-            var rAxis = new Vector2(-0.5f, -0.25f);
+            var cAxis = GridMath.CAxis;
+            var rAxis = GridMath.RAxis;
             var root = new GameObject(PieceName(placed));
             root.transform.SetParent(transform, false);
             var group = root.AddComponent<SortingGroup>();
-            group.sortingOrder = Mathf.RoundToInt((placed.Col + placed.Row + (size.x + size.y) / 2f) * OrderPerCell);
+            group.sortingOrder = Mathf.RoundToInt((placed.Row + size.y / 2f) * OrderPerRow);
 
             var corner = GridMath.CellToWorld(placed.Col, placed.Row) + lift;
             IsoShapes.Face(root.transform, "Top", _sprite, corner, cAxis * size.x, rAxis * size.y, tint, 2);
             if (height > 0f)
             {
                 var down = new Vector2(0f, -height);
-                IsoShapes.Face(root.transform, "SideLeft", _sprite, GridMath.CellToWorld(placed.Col, placed.Row + size.y) + lift, cAxis * size.x, down, Shade(tint, 0.75f));
-                IsoShapes.Face(root.transform, "SideRight", _sprite, GridMath.CellToWorld(placed.Col + size.x, placed.Row) + lift, rAxis * size.y, down, Shade(tint, 0.6f));
+                // Mặt trước chữ nhật dưới cạnh trước của mặt trên; mặt bên trái dưới cạnh trái (hình xiên theo r).
+                IsoShapes.Face(root.transform, "Front", _sprite, GridMath.CellToWorld(placed.Col, placed.Row + size.y) + lift, cAxis * size.x, down, Shade(tint, 0.75f));
+                IsoShapes.Face(root.transform, "SideLeft", _sprite, corner, rAxis * size.y, down, Shade(tint, 0.6f));
             }
 
             if (def.Kind == FurnitureKind.Table && placed.Index >= 0 && placed.Index < MaxTables)

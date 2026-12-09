@@ -56,18 +56,18 @@ Phiên 2b **đứng trước** mọi phiên làm hình/sàn (Task 6 sàn mở r�
 ## Phiên 2b. Đổi sàn sang hình bình hành (user chốt 2026-12-09)
 > Chỉ bắt đầu khi user duyệt ảnh mô phỏng bản 2 (Q-R) và chốt Q-N, Q-O, Q-P (hoặc chấp nhận đề xuất `Shear` 0,25, tường kiểu garden, ngoài trời garden). Spec mục 5.5. Cần khoá Unity; chạm `Restaurant.unity` qua `RestaurantSceneBuilder`, tuần tự. Lesson: `#scene-prefab`, `#physics`, `#ui`.
 ### Task 4b. `GridMath` bình hành (logic)
-- [ ] Viết lại `GridMathTests` đỏ trước: `CellToWorld(c,r) = (c·W − r·Shear, −r·H)`; `WorldToCell` là nghịch đảo (round-trip nhiều ô, ô lẻ); `DepthKey` tăng theo `r` rồi `c`; `FloorBounds` đúng `Size·(W+Shear) × Size·H` với Size 8..16; `Shear` đọc từ một hằng/config duy nhất.
-- [ ] Sửa `GridMath` (thêm `Shear`), `RestaurantSpots` (spot, đường đi), `FurnitureLayout` phần dùng toạ độ thế giới nếu có; bộ test `RestaurantSpotsWanderTests`, `FurnitureUiRig`.
-- [ ] Chạy `RestaurantSimulation`: kết quả không đổi (logic không phụ thuộc hình học).
+- [x] Viết lại `GridMathTests` đỏ trước: `CellToWorld(c,r) = (c·W − r·Shear, −r·H)`; `WorldToCell` là nghịch đảo (round-trip nhiều ô, ô lẻ); `DepthKey` tăng theo `r` rồi `c`; `FloorBounds` đúng `Size·(W+Shear) × Size·H` với Size 8..16; `Shear` đọc từ một hằng/config duy nhất.
+- [x] Sửa `GridMath` (thêm `Shear`), `RestaurantSpots` (spot, đường đi), `FurnitureLayout` phần dùng toạ độ thế giới nếu có; bộ test `RestaurantSpotsWanderTests`, `FurnitureUiRig`.
+- [x] Chạy `RestaurantSimulation`: kết quả không đổi (logic không phụ thuộc hình học).
 ### Task 4c. Vẽ sàn, tường, lưới Build, nội thất
-- [ ] Test đỏ `RestaurantWorldSceneTests` (17 chỗ dùng `GridMath`): `FloorSurface_PH` là bình hành phủ đúng `Size×Size`; hai mép trước; tường sau dọc cạnh trên, tường trái dọc cạnh trái; cửa trên tường trái; không còn Tilemap isometric.
-- [ ] `RestaurantSceneBuilder.BuildFloor/BuildWalls`: dùng `IsoShapes.Face` với trục `(W,0)` và `(−Shear,−H)`; bỏ `Grid` Isometric + Tilemap `BuildGrid_PH_10x10`; lưới Build = các ô `IsoShapes.Face` (đặt tên `BuildCell_PH`, tối đa 16×16) hiện/ẩn theo Build; đo performance, nếu >ngưỡng thì gom một mesh.
-- [ ] `FurnitureWorldView`: hộp tạm = mặt trên + mặt trước chữ nhật + mặt bên trái; sắp thứ tự theo `DepthKey`; xoay 90° đổi dấu chân (mỗi món chừa chỗ gắn hai hình 3/4 ngang/dọc, bản tạm vẫn là hộp). `PlaceController` chọn ô bằng `WorldToCell` mới; test con trỏ giả kéo, xoay, nhấc cất.
-- [ ] Cất hình/prefab cũ của sàn thoi vào `_Old/` bằng Unity (luật designer 2026-11-21).
+- [x] Test đỏ `RestaurantWorldSceneTests` (17 chỗ dùng `GridMath`): `FloorSurface_PH` là bình hành phủ đúng `Size×Size`; hai mép trước; tường sau dọc cạnh trên, tường trái dọc cạnh trái; cửa trên tường trái; không còn Tilemap isometric.
+- [x] `RestaurantSceneBuilder.BuildFloor/BuildWalls`: dùng `IsoShapes.Face` với trục `(W,0)` và `(−Shear,−H)`; bỏ `Grid` Isometric + Tilemap `BuildGrid_PH_10x10`; lưới Build = các ô `IsoShapes.Face` (đặt tên `BuildCell_PH`, tối đa 16×16) hiện/ẩn theo Build; đo performance, nếu >ngưỡng thì gom một mesh.
+- [x] `FurnitureWorldView`: hộp tạm = mặt trên + mặt trước chữ nhật + mặt bên trái; sắp thứ tự theo `DepthKey`; xoay 90° đổi dấu chân (mỗi món chừa chỗ gắn hai hình 3/4 ngang/dọc, bản tạm vẫn là hộp). `PlaceController` chọn ô bằng `WorldToCell` mới; test con trỏ giả kéo, xoay, nhấc cất.
+- [x] Cất hình/prefab cũ của sàn thoi vào `_Old/` bằng Unity (luật designer 2026-11-21).
 ### Task 4d. Camera, khu ngoài trời, ảnh
-- [ ] Test `RestaurantCameraSizeTests` 4 tỉ lệ: `_floorFitWidth`/cỡ camera theo `FloorBounds` mới (rộng ≈2,5× cao); sàn 8×8, 12×12, 16×16 đều vừa khung; zoom/kéo giữ.
-- [ ] Khu ngoài trời `_PH` (nền, cây, hàng rào, luống vườn; không bo góc; tên `<Tên>_PH_<w>x<h>`); HUD và cột nút giữ vị trí (không đè Alerts, Menu).
-- [ ] Dựng lại scene; chụp 4 tỉ lệ Lobby và Build so mockup 3 và 9; user xem trước khi sang Phiên 3.
+- [x] Test `RestaurantCameraSizeTests` 4 tỉ lệ: `_floorFitWidth`/cỡ camera theo `FloorBounds` mới (rộng ≈2,5× cao); sàn 8×8, 12×12, 16×16 đều vừa khung; zoom/kéo giữ.
+- [x] Khu ngoài trời `_PH` (nền, cây, hàng rào, luống vườn; không bo góc; tên `<Tên>_PH_<w>x<h>`); HUD và cột nút giữ vị trí (không đè Alerts, Menu).
+- [ ] Dựng lại scene; chụp 4 tỉ lệ Lobby và Build so mockup 3 và 9; user xem trước khi sang Phiên 3. (đã dựng + chụp; chờ user xem)
 
 ## Phiên 3. Giao diện chất lượng
 > Chỉ bắt đầu khi user đã duyệt các ảnh mô phỏng 1, 2, 8, 9 (bản 2) và Phiên 2b đã xong.

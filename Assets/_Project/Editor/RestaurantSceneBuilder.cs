@@ -8,7 +8,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
-using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 using static BunDauPeo.EditorTools.GachaSceneBuilder;
 using Object = UnityEngine.Object;
@@ -80,6 +79,7 @@ namespace BunDauPeo.EditorTools
             // Nạp sau NewScene (L-002): Single dỡ asset không được scene nào dùng.
             var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            var solid = SolidSprite();
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             CreateCamera(scene);
@@ -109,14 +109,14 @@ namespace BunDauPeo.EditorTools
 
             var world = new GameObject("World").transform;
             SceneManager.MoveGameObjectToScene(world.gameObject, scene);
-            BuildFloor(world, sprite);
-            BuildWalls(world, sprite);
-            BuildGarden(world, sprite, knob);
+            BuildFloor(world, solid);
+            BuildWalls(world, solid);
+            BuildGarden(world, solid, knob);
             var furnitureObject = new GameObject("Furniture");
             furnitureObject.transform.SetParent(world, false);
             var furniture = furnitureObject.AddComponent<FurnitureWorldView>();
             var furnitureSo = new SerializedObject(furniture);
-            furnitureSo.FindProperty("_sprite").objectReferenceValue = sprite;
+            furnitureSo.FindProperty("_sprite").objectReferenceValue = solid;
             furnitureSo.FindProperty("_dishSprite").objectReferenceValue = knob;
             furnitureSo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -273,118 +273,109 @@ namespace BunDauPeo.EditorTools
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }
 
-        // Sàn: một mặt thoi liền `FloorSurface_PH_1280x640` phủ trọn Size×Size (thay Tilemap 100 ô cũ) cùng hai mép trước dày FloorEdge; dựng từ UISprite (hình có sẵn) bằng IsoShapes.Face như hai tường,
-        // lưu trong scene, thay Sprite ở Inspector bằng hình sàn thật 1280×640 được. Lưới logic không đổi: Grid Isometric giữ nguyên chỉ để chứa lưới ô Xây dựng.
+        // Sàn hình bình hành đáy ngang (spec Thiết kế lại quán 5.5): một mặt liền `FloorSurface_PH_<w>x<h>` phủ Size×Size cùng hai mép dày FloorEdge (trước, trái),
+        // dựng từ UISprite (hình có sẵn) bằng IsoShapes.Face trục (W,0) và (−Shear,−H); lưu trong scene, thay Sprite ở Inspector được. Tên px tính 128 px/đơn vị.
         private const float FloorEdge = 0.17f;
+        private const float LeftWallHeight = 0.8f;
+        private const float PxPerUnit = 128f;
+
+        // Mặt phẳng trong thế giới dùng UISprite (hình có sẵn của Unity, không thêm file ảnh). shortcut: texture 32 px nên mép mềm/góc bo khi phóng to; thay Sprite ở Inspector bằng hình thật khi có art.
+        internal static Sprite SolidSprite() => AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+
+        private static int Px(float units) => Mathf.RoundToInt(units * PxPerUnit);
 
         private static void BuildFloor(Transform world, Sprite sprite)
         {
-            var gridObject = new GameObject("Grid", typeof(Grid));
-            gridObject.transform.SetParent(world, false);
-            var grid = gridObject.GetComponent<Grid>();
-            grid.cellLayout = GridLayout.CellLayout.Isometric;
-            grid.cellSize = new Vector3(GridMath.CellWidth, GridMath.CellHeight, 1f);
-
-            var cAxis = new Vector2(0.5f, -0.25f);
-            var rAxis = new Vector2(-0.5f, -0.25f);
+            var cAxis = GridMath.CAxis;
+            var rAxis = GridMath.RAxis;
             var size = FurnitureLayout.Size;
             var top = GridMath.CellToWorld(0f, 0f);
-            IsoShapes.Face(world, "FloorSurface_PH_1280x640", sprite, top, cAxis * size, rAxis * size, FloorColor, -1000);
-            // Mép: mặt đứng dưới hai cạnh trước (trái: góc trái → góc dưới; phải: góc dưới → góc phải), tối hơn sàn.
+            IsoShapes.Face(world, $"FloorSurface_PH_{Px(size * (GridMath.CellWidth + GridMath.Shear))}x{Px(size * GridMath.CellHeight)}", sprite, top, cAxis * size, rAxis * size, FloorColor, -1000);
+            // Mép: mặt đứng dưới cạnh trước (chữ nhật) và cạnh trái (xiên), tối hơn sàn.
             var down = new Vector2(0f, -FloorEdge);
-            IsoShapes.Face(world, "FloorEdgeLeft_PH", sprite, top + rAxis * size + down, cAxis * size, -down, FloorEdgeLeftColor, -1001);
-            IsoShapes.Face(world, "FloorEdgeRight_PH", sprite, top + (cAxis + rAxis) * size + down, -rAxis * size, -down, FloorEdgeRightColor, -1001);
-            // Ô vuông cũ (Tile_FloorA/B) không còn dùng.
-            AssetDatabase.DeleteAsset($"{TilesFolder}/Tile_FloorA.asset");
-            AssetDatabase.DeleteAsset($"{TilesFolder}/Tile_FloorB.asset");
+            IsoShapes.Face(world, "FloorEdgeFront_PH", sprite, GridMath.CellToWorld(0f, size) + down, cAxis * size, -down, FloorEdgeRightColor, -1001);
+            IsoShapes.Face(world, "FloorEdgeLeft_PH", sprite, top + down, rAxis * size, -down, FloorEdgeLeftColor, -1001);
+            // Tile_BuildGrid của lưới Tilemap cũ: cất vào _Old (luật designer 2026-11-21); scene không còn Grid/Tilemap isometric.
+            ArchiveOldTiles();
 
-            // Ô (c, r) của GridMath là ô Unity (−r−1, −c−1); sau đó dời Grid cho tâm ô (0,0) khớp GridMath (kiểm bằng test).
-            var want = GridMath.CellToWorld(0.5f, 0.5f);
-            var have = (Vector2)grid.GetCellCenterWorld(CellOf(0, 0));
-            gridObject.transform.localPosition = want - have;
-
-            // Lưới ô của chế độ Xây dựng (_PH): lớp Tilemap thứ hai, ô nhỏ hơn ô sàn 13% nên chừa khe sáng thành đường lưới; lưu trong scene, PlaceController bật/tắt.
-            var gridMap = new GameObject("BuildGrid_PH_10x10", typeof(Tilemap), typeof(TilemapRenderer));
-            gridMap.transform.SetParent(gridObject.transform, false);
-            gridMap.GetComponent<TilemapRenderer>().sortingOrder = -999;
-            // Ô thoi 0,92 cạnh ô: hai cạnh là vector c, r của ô, chia cho cỡ sprite.
-            var spriteSize = sprite.bounds.size;
-            var shrink = Matrix4x4.identity;
-            shrink.m00 = cAxis.x * 0.92f / spriteSize.x;
-            shrink.m10 = cAxis.y * 0.92f / spriteSize.x;
-            shrink.m01 = rAxis.x * 0.92f / spriteSize.y;
-            shrink.m11 = rAxis.y * 0.92f / spriteSize.y;
-            var gridTile = MakeTile("Tile_BuildGrid", sprite, new Color(0.35f, 0.22f, 0.08f, 0.32f), shrink);
-            var gridTilemap = gridMap.GetComponent<Tilemap>();
-            for (var c = 0; c < FurnitureLayout.Size; c++)
-            for (var r = 0; r < FurnitureLayout.Size; r++)
-                gridTilemap.SetTile(CellOf(c, r), gridTile);
-            gridMap.SetActive(false);
+            // Lưới ô của chế độ Xây dựng (_PH): mỗi ô là một IsoShapes.Face nhỏ hơn ô 8% nên chừa khe sáng thành đường lưới; lưu trong scene, PlaceController bật/tắt.
+            var gridRoot = new GameObject($"BuildGrid_PH_{size}x{size}").transform;
+            gridRoot.SetParent(world, false);
+            var gridColor = new Color(0.35f, 0.22f, 0.08f, 0.32f);
+            for (var c = 0; c < size; c++)
+            for (var r = 0; r < size; r++)
+                IsoShapes.Face(gridRoot, "BuildCell_PH", sprite, GridMath.CellToWorld(c + 0.04f, r + 0.04f), cAxis * 0.92f, rAxis * 0.92f, gridColor, -999);
+            gridRoot.gameObject.SetActive(false);
         }
 
-        internal static Vector3Int CellOf(int c, int r) => new(-r - 1, -c - 1, 0);
-
-        private static Tile MakeTile(string name, Sprite sprite, Color color, Matrix4x4 matrix)
+        private static void ArchiveOldTiles()
         {
-            Directory.CreateDirectory(TilesFolder);
-            var path = $"{TilesFolder}/{name}.asset";
-            var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
-            if (tile == null)
-            {
-                tile = ScriptableObject.CreateInstance<Tile>();
-                AssetDatabase.CreateAsset(tile, path);
-            }
-
-            tile.sprite = sprite;
-            tile.color = color;
-            tile.transform = matrix;
-            tile.colliderType = Tile.ColliderType.None;
-            EditorUtility.SetDirty(tile);
-            AssetDatabase.SaveAssets();
-            return tile;
+            if (!AssetDatabase.IsValidFolder($"{TilesFolder}/_Old")) AssetDatabase.CreateFolder(TilesFolder, "_Old");
+            foreach (var name in new[] { "Tile_BuildGrid", "Tile_FloorA", "Tile_FloorB" })
+                if (AssetDatabase.LoadMainAssetAtPath($"{TilesFolder}/{name}.asset") != null)
+                    AssetDatabase.MoveAsset($"{TilesFolder}/{name}.asset", $"{TilesFolder}/_Old/{name}.asset");
         }
 
-        // Hai tường sau (cao WallHeight) và cửa trên tường trái; vẽ sau sàn, trước món.
+        // Tường sau (chữ nhật dọc cạnh trên, có cửa kính), tường trái thấp (bình hành dọc cạnh trái) và cửa trên tường trái; vẽ sau sàn, trước món.
         private static void BuildWalls(Transform world, Sprite sprite)
         {
             var walls = new GameObject("Walls").transform;
             walls.SetParent(world, false);
-            var cAxis = new Vector2(0.5f, -0.25f);
-            var rAxis = new Vector2(-0.5f, -0.25f);
-            var up = new Vector2(0f, WallHeight);
+            var cAxis = GridMath.CAxis;
+            var rAxis = GridMath.RAxis;
+            var size = FurnitureLayout.Size;
             var top = GridMath.CellToWorld(0f, 0f);
-            IsoShapes.Face(walls, "WallBackRight", sprite, top, cAxis * FurnitureLayout.Size, up, WallTop, -5);
-            IsoShapes.Face(walls, "WallBackLeft", sprite, top, rAxis * FurnitureLayout.Size, up, new Color(WallTop.r * 0.88f, WallTop.g * 0.88f, WallTop.b * 0.88f), -5);
+            IsoShapes.Face(walls, "WallBack", sprite, top, cAxis * size, new Vector2(0f, WallHeight), WallTop, -5);
+            IsoShapes.Face(walls, "WallLeft", sprite, top, rAxis * size, new Vector2(0f, LeftWallHeight), new Color(WallTop.r * 0.78f, WallTop.g * 0.78f, WallTop.b * 0.78f), -5);
+            // Cửa kính trên tường sau: ô cửa rộng 3,5 cao 0,8, nâng 0,18 khỏi chân tường.
+            IsoShapes.Face(walls, $"WallGlass_PH_{Px(3.5f)}x{Px(0.8f)}", sprite, GridMath.CellToWorld(3.5f, 0f) + new Vector2(0f, 0.18f), cAxis * 3.5f, new Vector2(0f, 0.8f), new Color(0.72f, 0.90f, 0.96f), -4);
             // Cửa nằm trên tường trái, r từ 5 đến 6,5; thảm trước cửa trên sàn.
-            IsoShapes.Face(walls, "Door", sprite, GridMath.CellToWorld(0f, 5f), rAxis * 1.5f, new Vector2(0f, 0.9f), WoodDark, -4);
+            IsoShapes.Face(walls, "Door", sprite, GridMath.CellToWorld(0f, 5f), rAxis * 1.5f, new Vector2(0f, 0.7f), WoodDark, -4);
             IsoShapes.Face(walls, "DoorMat", sprite, GridMath.CellToWorld(0f, 5f), cAxis * 1.2f, rAxis * 1.5f, Carpet, -900);
         }
 
-        // Cảnh quanh phòng, chỉ để nhìn: cây, bụi hoa (Knob/UISprite). Đặt theo toạ độ thế giới; số thứ tự vẽ theo y như người.
+        // Khu ngoài trời kiểu ảnh garden, chỉ để nhìn: nền xanh (camera), cây, bụi, hàng rào, luống vườn, lối đi. Mọi thứ là object `<Tên>_PH_<w>x<h>` (px tính 128 px/đơn vị),
+        // thay Sprite/màu ở Inspector được; chỉ hình có sẵn của Unity (Knob tròn, UISprite chữ nhật). Toạ độ thế giới; số thứ tự vẽ theo y như người.
         private static void BuildGarden(Transform world, Sprite sprite, Sprite knob)
         {
             var garden = new GameObject("Garden").transform;
             garden.SetParent(world, false);
             var dark = new Color(0.30f, 0.55f, 0.35f);
             var light = new Color(0.40f, 0.66f, 0.42f);
+            // 8 cây: hàng sau tường, hai bên trái, một bên phải; sau đó 4 bông hoa trên luống phía trước.
             var trees = new (float X, float Y, float Size, Color Color)[]
             {
-                (-3.4f, 0.9f, 1.5f, dark), (3.5f, 0.8f, 1.6f, dark), (-1.9f, 1.7f, 1.0f, light), (2.0f, 1.6f, 1.1f, light),
-                (-5.0f, -1.0f, 1.4f, dark), (-5.4f, -2.4f, 1.0f, light), (5.0f, -1.1f, 1.5f, dark), (5.4f, -2.5f, 1.0f, light),
-                (-2.8f, -5.7f, 0.7f, new Color(0.55f, 0.65f, 0.95f)), (-1.6f, -6.0f, 0.6f, new Color(0.95f, 0.65f, 0.80f)),
-                (1.8f, -5.9f, 0.7f, new Color(0.75f, 0.60f, 0.90f)), (3.0f, -5.6f, 0.6f, new Color(0.55f, 0.65f, 0.95f)),
+                (-2.6f, 1.5f, 1.5f, dark), (0.6f, 1.6f, 1.3f, light), (3.4f, 1.5f, 1.6f, dark), (6.2f, 1.6f, 1.3f, light), (9.0f, 1.5f, 1.5f, dark),
+                (-3.5f, -0.8f, 1.4f, light), (-3.9f, -3.5f, 1.3f, dark), (11.0f, -1.2f, 1.5f, dark),
+                (-0.1f, -5.85f, 0.6f, new Color(0.95f, 0.65f, 0.80f)), (1.2f, -5.85f, 0.6f, new Color(0.75f, 0.60f, 0.90f)),
+                (5.0f, -5.85f, 0.6f, new Color(0.55f, 0.65f, 0.95f)), (6.4f, -5.85f, 0.6f, new Color(0.95f, 0.65f, 0.80f)),
             };
             for (var i = 0; i < trees.Length; i++)
             {
                 var (x, y, size, color) = trees[i];
                 var order = Mathf.RoundToInt(-y * 40f);
-                // Tên theo luật _PH: kích thước tính bằng px ở camera 3,9 (138 px/đơn vị) trên khung tham chiếu 1080.
-                int Px(float units) => Mathf.RoundToInt(units * 138f);
                 var kind = i < 8 ? "Tree" : "Flower";
                 Piece(garden, $"{kind}Shadow{i}_PH_{Px(size)}x{Px(size / 3f)}", knob, new Color(0f, 0f, 0f, 0.18f), new Vector3(x + 0.08f, y - size * 0.45f), new Vector2(size, size / 3f), -900);
                 if (size >= 1f) Piece(garden, $"Trunk{i}_PH_{Px(size * 0.14f)}x{Px(size * 0.45f)}", sprite, WoodDark, new Vector3(x, y - size * 0.3f), new Vector2(size * 0.14f, size * 0.45f), order);
                 Piece(garden, $"{kind}{i}_PH_{Px(size)}x{Px(size)}", knob, color, new Vector3(x, y), new Vector2(size, size), order + 1);
             }
+
+            void Rect(string name, Sprite shape, Color color, float x, float y, float w, float h, int order) =>
+                Piece(garden, $"{name}_PH_{Px(w)}x{Px(h)}", shape, color, new Vector3(x, y), new Vector2(w, h), order);
+
+            // Bụi cẩm tú cầu bên phải sàn, luống đất và lối đi phía trước, lối nhỏ trước cửa.
+            var bushColors = new[] { new Color(0.55f, 0.65f, 0.95f), new Color(0.80f, 0.62f, 0.92f), new Color(0.95f, 0.65f, 0.80f) };
+            var bushes = new[] { (10.2f, -1.9f), (9.7f, -3.5f), (9.4f, -5.0f) };
+            for (var i = 0; i < bushes.Length; i++)
+                Rect($"Bush{i}", knob, bushColors[i], bushes[i].Item1, bushes[i].Item2, 0.9f, 0.9f, Mathf.RoundToInt(-bushes[i].Item2 * 40f));
+            Rect("GardenBedLeft", sprite, new Color(0.80f, 0.58f, 0.38f), 0.55f, -5.95f, 2.4f, 0.6f, -950);
+            Rect("GardenBedRight", sprite, new Color(0.80f, 0.58f, 0.38f), 5.7f, -5.95f, 2.4f, 0.6f, -950);
+            Rect("Path", sprite, new Color(0.93f, 0.85f, 0.62f), 3.2f, -6.0f, 1.3f, 1.8f, -950);
+            Rect("DoorPath", sprite, new Color(0.93f, 0.85f, 0.62f), -2.3f, -3.3f, 1.6f, 0.7f, -950);
+            // Hàng rào trắng phía trước: hai thanh ngang và cột đều nhau.
+            Rect("FenceRailTop", sprite, Color.white, 3.4f, -7.15f, 11.5f, 0.09f, -940);
+            Rect("FenceRailBottom", sprite, Color.white, 3.4f, -7.4f, 11.5f, 0.09f, -940);
+            for (var i = 0; i < 8; i++) Rect($"FencePost{i}", sprite, Color.white, -2.2f + i * 1.6f, -7.3f, 0.1f, 0.5f, -939);
         }
 
         // SpriteRenderer có kích thước theo đơn vị thế giới (hình có sẵn, co bằng localScale).
@@ -923,7 +914,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_camera").objectReferenceValue = worldCamera;
             so.FindProperty("_view").objectReferenceValue = view;
             so.FindProperty("_buildRow").objectReferenceValue = buildRow.gameObject;
-            so.FindProperty("_grid").objectReferenceValue = world.Find("Grid/BuildGrid_PH_10x10").gameObject;
+            so.FindProperty("_grid").objectReferenceValue = world.Find("BuildGrid_PH_10x10").gameObject;
             so.FindProperty("_hudInfoBar").objectReferenceValue = lobbyHud.Find("InfoBar").gameObject;
             so.FindProperty("_infoRoot").objectReferenceValue = info.gameObject;
             so.FindProperty("_infoText").objectReferenceValue = infoText;
@@ -934,7 +925,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_cancelButton").objectReferenceValue = cancel;
             so.FindProperty("_floatDoneButton").objectReferenceValue = floatDone;
             so.FindProperty("_ghostRoot").objectReferenceValue = ghost;
-            so.FindProperty("_sprite").objectReferenceValue = sprite;
+            so.FindProperty("_sprite").objectReferenceValue = SolidSprite();
             so.ApplyModifiedPropertiesWithoutUndo();
             return controller;
         }

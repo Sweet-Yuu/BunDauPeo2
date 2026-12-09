@@ -42,7 +42,7 @@ MonoBehaviour:
   _decorMax: 20
   _cameraSize: 3.9
   _minCameraSize: 3.3
-  _floorFitWidth: 5.2
+  _floorFitWidth: 6.45
   _panLimit: 3
   _kitchenDefault:
     Col: 2

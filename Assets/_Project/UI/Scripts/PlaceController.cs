@@ -340,8 +340,8 @@ namespace BunDauPeo.UI
             _drawnCell = cell;
             _drawnSize = size;
             _drawnValid = valid;
-            var cAxis = new Vector2(0.5f, -0.25f);
-            var rAxis = new Vector2(-0.5f, -0.25f);
+            var cAxis = GridMath.CAxis;
+            var rAxis = GridMath.RAxis;
             // Viền vàng quanh nháp (to hơn dấu chân một chút), ô xanh/đỏ phủ nháp.
             var pad = 0.08f;
             var outline = IsoShapes.Face(_ghostRoot, "Outline_PH", _sprite, GridMath.CellToWorld(cell.x - pad, cell.y - pad),

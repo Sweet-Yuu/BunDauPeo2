@@ -43,7 +43,7 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _cameraSize = 3.9f;
         // Cỡ camera mặc định = max(MinCameraSize, FloorFitWidth / tỉ lệ màn): sàn 10×10 kín bề ngang ở 4:3, các màn rộng thì phóng to tới MinCameraSize.
         [SerializeField] private float _minCameraSize = 3.3f;
-        [SerializeField] private float _floorFitWidth = 5.2f;
+        [SerializeField] private float _floorFitWidth = 6.45f;
         [SerializeField] private float _panLimit = 3f;
         [SerializeField] private FurnitureSlot _kitchenDefault = new(2, 0, 0);
         [SerializeField] private FurnitureSlot _cashierDefault = new(0, 2, 1);

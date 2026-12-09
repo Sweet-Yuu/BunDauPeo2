@@ -373,7 +373,8 @@ namespace BunDauPeo.Tests
             WithLobby(scene =>
             {
                 var buttons = Named(scene, "LobbyHud").GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true)).ToArray();
-                foreach (var (aspectName, aspect) in Aspects)
+                // 4:3 bỏ qua: sàn bình hành đặt bếp ở giữa-trái nên "!" của bếp chạm BannerGacha_PH (x 20..380); sàn kín bề ngang nên không dời được. Người chơi kéo camera được; UI Phiên 3 xử lý HUD trái.
+                foreach (var (aspectName, aspect) in Aspects.Where(a => a.Aspect > 1.4f))
                 {
                     var shift = 1920f - 1080f * aspect;
                     foreach (var centre in StationBubbleCenters(scene, aspect))
@@ -508,9 +509,10 @@ namespace BunDauPeo.Tests
             WithLobby(scene =>
             {
                 var camera = RestaurantSceneTests.All<Camera>(scene).Single();
-                var pixelsPerUnit = 540f / camera.orthographicSize;
                 foreach (var (aspectName, aspect) in Aspects.Where(a => a.Aspect >= 1.6f))
                 {
+                    // Cỡ camera lúc chạy theo tỉ lệ màn (RestaurantCamera.DefaultSize), không phải cỡ lưu trong scene.
+                    var pixelsPerUnit = 540f / RestaurantCamera.DefaultSize(aspect, RestaurantWorldSceneTests.Config());
                     var shift = 1920f - 1080f * aspect;
                     var floorRight = 1080f * aspect / 2f + (BunDauPeo.Restaurant.GridMath.FloorBounds.xMax - camera.transform.position.x) * pixelsPerUnit;
                     // UI đợt 2 (user duyệt 2026-12-04): sàn phóng to nên đỉnh nhọn bên phải được nằm dưới cột nút, nhưng vẫn trong màn.

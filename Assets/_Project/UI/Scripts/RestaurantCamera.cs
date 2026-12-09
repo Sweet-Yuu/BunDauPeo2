@@ -28,8 +28,11 @@ namespace BunDauPeo.UI
         private float _lastPinch;
         private int _piecePointer;
 
-        // Tâm mặc định: giữa sàn hơi lên trên để thấy hai tường; sàn 10×10 vừa bề ngang 4:3 khi tâm đúng giữa.
-        public static readonly Vector2 Home = new(0f, -2.5f);
+        // Tâm mặc định: giữa hộp bao của sàn (bình hành nên lệch phải gốc); sàn 10×10 vừa bề ngang 4:3 khi tâm đúng giữa.
+        // Tâm camera cao hơn giữa sàn HomeLift: sàn lùi xuống, hàng sau và "!" của nó khỏi dính thanh trên cùng, phía trước thấy luống vườn.
+        public const float HomeLift = 0.5f;
+        public static Vector2 HomeFor(int floorSize) => new(GridMath.FloorBoundsFor(floorSize).center.x, -floorSize * GridMath.CellHeight * 0.5f + HomeLift);
+        public static readonly Vector2 Home = HomeFor(FurnitureLayout.Size);
         private const float CameraZ = -10f;
 
         [SerializeField] private Camera _camera;
@@ -37,7 +40,14 @@ namespace BunDauPeo.UI
         [SerializeField] private float _panLimit = 3f;
 
         // Cỡ camera mặc định theo tỉ lệ màn (spec UI đợt 2, Việc 3): 4:3 → 3,9; 16:10, 16:9, 20:9 → 3,3.
-        public static float DefaultSize(float aspect, RestaurantConfig config) => Mathf.Max(config.MinCameraSize, config.FloorFitWidth / Mathf.Max(aspect, 0.01f));
+        // FloorFitWidth là nửa bề ngang cần thấy của sàn mặc định; sàn khác cỡ thì tỉ lệ theo bề ngang hộp bao (sàn mở rộng 8..16).
+        // Chiều cao: đáy sàn (nửa chiều cao + HomeLift dưới tâm) phải cách tâm ≤ ~400 px của khung tham chiếu 1080 để nằm trên thanh nav; "!" của trạm hàng sau vẫn dưới thanh trên cùng.
+        public static float DefaultSize(float aspect, RestaurantConfig config, int floorSize = FurnitureLayout.Size)
+        {
+            var fitWidth = config.FloorFitWidth * GridMath.FloorBoundsFor(floorSize).width / GridMath.FloorBounds.width / Mathf.Max(aspect, 0.01f);
+            var fitHeight = (GridMath.FloorBoundsFor(floorSize).height * 0.5f + HomeLift) * 540f / 400f;
+            return Mathf.Max(config.MinCameraSize, fitWidth, fitHeight);
+        }
 
         public Camera Camera => _camera;
         public Vector2 Center => _camera.transform.position;
