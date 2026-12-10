@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: Story_tu_2
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _lines:
+  - SpeakerVi: "Ch\xFA T\u01B0"
+    SpeakerEn: Chu Tu
+    TextVi: "Ch\u1EA1y xe \xF4m ban \u0111\xEAm th\u1EA5y \u0111\u1EE7 chuy\u1EC7n,
+      nh\u01B0ng ch\xFA ch\u1EC9 k\u1EC3 cho ai nghe t\u1EDBi khuya th\xF4i nh\xE9."
+    TextEn: A night motorbike taxi sees everything, but I only tell it to someone
+      who listens until late.
+    Portrait: {fileID: 0}

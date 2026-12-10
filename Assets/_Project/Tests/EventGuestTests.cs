@@ -35,7 +35,7 @@ namespace BunDauPeo.Tests
             _config = IconicTestData.Config();
         }
 
-        private EventDirector Director(params double[] rolls) => new(_config, _world, new ScriptedRandom(0.0, rolls));
+        private EventDirector Director() => new(_config, _world, new System.Random(1));
 
         private static void Run(EventDirector director, float seconds, bool present = true)
         {
@@ -58,34 +58,10 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Spawns_AfterTheDrawnInterval_OnlyWhilePresent()
-        {
-            var director = Director(0.0);
-            Run(director, 239f);
-            Assert.IsNull(director.Active);
-            Run(director, 1000f, present: false);
-            Assert.IsNull(director.Active);
-            Run(director, 1f);
-            Assert.IsNotNull(director.Active);
-            Assert.AreEqual(EventKind.Debt, director.Active.Definition.Kind);
-        }
-
-        [Test]
-        public void KindIsPickedByRoll()
-        {
-            var director = Director(0.0, 0.5);
-            Run(director, 240f);
-            Assert.AreEqual(EventKind.Complaint, director.Active.Definition.Kind);
-            director = Director(0.0, 0.99);
-            Run(director, 240f);
-            Assert.AreEqual(EventKind.Impostor, director.Active.Definition.Kind);
-        }
-
-        [Test]
         public void OnlyOneEventAtATime()
         {
-            var director = Director(0.0);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.0);
             var first = director.Active;
             Run(director, 60f);
             Assert.AreSame(first, director.Active);
@@ -94,8 +70,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void FreeChoice_IsLockedBelowThreshold_AndOpenAtIt()
         {
-            var director = Director(0.0);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.0);
             _world.QualityScore = 49.9;
             Assert.IsFalse(director.ChoiceAvailable(1));
             Assert.IsFalse(director.Choose(1));
@@ -110,8 +86,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void PaidChoice_CostsIncomeMinutes_AndNeedsTheCoin()
         {
-            var director = Director(0.0);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.0);
             _world.Coin = 100;
             Assert.IsFalse(director.Choose(0), "3 min x 2/s = 360 Coin");
             Assert.AreEqual(360, director.CostOf(0));
@@ -125,8 +101,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void Timeout_PicksTheDefault_WithTemporaryEffectThatExpires()
         {
-            var director = Director(0.0);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.0);
             Run(director, _config.EventChoiceSeconds - 1f);
             Assert.IsNotNull(director.Active);
             Run(director, 1f);
@@ -142,8 +118,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void Effect_TimerPausesWhileAway()
         {
-            var director = Director(0.0);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.0);
             Assert.IsTrue(director.Choose(2));
             Run(director, 1000f, present: false);
             Assert.AreEqual(0.8f, director.PatienceFactor, 1e-5f);
@@ -152,8 +128,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void ComplaintIgnored_SlowsArrivals()
         {
-            var director = Director(0.0, 0.5);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.5);
             Assert.IsTrue(director.Choose(2));
             Assert.AreEqual(1.25f, director.ArrivalFactor, 1e-5f);
             Assert.AreEqual(1f, director.PatienceFactor);
@@ -162,8 +138,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void ComplaintFreeChoice_CleansTheFloor()
         {
-            var director = Director(0.0, 0.5);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.5);
             Assert.IsTrue(director.Choose(1));
             Assert.AreEqual(-20.0, _world.Dirt);
         }
@@ -171,43 +147,70 @@ namespace BunDauPeo.Tests
         [Test]
         public void ImpostorFreeChoice_PaysOneMinuteOfIncome()
         {
-            var director = Director(0.0, 0.99);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.99);
             Assert.IsTrue(director.Choose(1));
             Assert.AreEqual(10000 + 120, _world.Coin);
         }
 
         [Test]
-        public void NewEvent_WaitsOnAFreshInterval_AfterOneEnds()
+        public void ArrivalChance_IsTheConfiguredTwentyPercent_UntilOneIsOpen()
         {
-            var director = Director(0.0);
-            Run(director, 240f);
-            director.Choose(2);
-            Run(director, 239f);
-            Assert.IsNull(director.Active);
+            var director = Director();
+            Assert.AreEqual(0.20, director.ArrivalChance(), 1e-6);
+            Assert.IsTrue(director.Spawn(0.0));
+            Assert.AreEqual(0.0, director.ArrivalChance(), "at most one event at a time");
+            Assert.IsFalse(director.Spawn(0.0));
+        }
+
+        [Test]
+        public void Spawn_PickChoosesTheKind()
+        {
+            var director = Director();
+            director.Spawn(0.5);
+            Assert.AreEqual(EventKind.Complaint, director.Active.Definition.Kind);
+            director = Director();
+            director.Spawn(0.99);
+            Assert.AreEqual(EventKind.Impostor, director.Active.Definition.Kind);
+        }
+
+        [Test]
+        public void ArrivalChance_IsZeroForAMinuteAfterAnIconicSpawn()
+        {
+            var director = Director();
+            director.NotifyIconicSpawned();
+            Assert.AreEqual(0.0, director.ArrivalChance());
+            Run(director, 59f);
+            Assert.AreEqual(0.0, director.ArrivalChance());
             Run(director, 1f);
+            Assert.AreEqual(0.20, director.ArrivalChance(), 1e-6);
+        }
+
+        [Test]
+        public void Tick_AwayFromRestaurant_DoesNotRunTheTimeout()
+        {
+            var director = Director();
+            director.Spawn(0.0);
+            Run(director, 10000f, present: false);
             Assert.IsNotNull(director.Active);
         }
 
         [Test]
-        public void StaysAtLeastAMinuteAwayFromAnIconicSpawn()
+        public void PaidChoice_WithoutEnoughCoin_KeepsTheEventOpenAndTakesNothing()
         {
-            var director = Director(0.0);
-            Run(director, 200f);
-            director.NotifyIconicSpawned();
-            Run(director, 40f);
-            Assert.IsNull(director.Active, "due at 240 s but the iconic came 40 s ago");
-            Run(director, 19f);
-            Assert.IsNull(director.Active);
-            Run(director, 1f);
+            var director = Director();
+            director.Spawn(0.0);
+            _world.Coin = 100;
+            Assert.IsFalse(director.Choose(0));
+            Assert.AreEqual(100, _world.Coin);
             Assert.IsNotNull(director.Active);
         }
 
         [Test]
         public void Clear_DropsEventAndEffects()
         {
-            var director = Director(0.0);
-            Run(director, 240f);
+            var director = Director();
+            director.Spawn(0.0);
             director.Clear();
             Assert.IsNull(director.Active);
             Assert.AreEqual(1f, director.PatienceFactor);

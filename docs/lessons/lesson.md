@@ -31,6 +31,10 @@
 - Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.
 - Luật từ nay: thanh/vòng dùng `Filled` luôn gán sprite (UISprite/Knob); object hình món của mini game đặt tên `ConnectTile_*_PH_96x96`, không dùng tiền tố `Tile_`.
 
+### L-064 — Khách đến quán bốc ngẫu nhiên mở popup sự kiện chặn test UI (2026-12-10)  #process #script
+- **Sai:** chuyển sinh iconic/sự kiện sang lượt khách đến (20% sự kiện) làm Hub test PlayMode vấp popup ngẫu nhiên; đặt tên nút "SkipButton" trùng nút của Gacha nên test tìm theo tên báo nhiều kết quả.
+- **Luật:** test hub tắt lượt bốc (`Simulation.ArrivalHook = null`, đã gắn ở `WaitForNewHub`); test iconic/sự kiện tự gọi `Iconic.Spawn(id)` / `Events.Spawn(pick)`. Tên object UI phải duy nhất trong scene (`StorySkipButton`).
+
 ### L-060 — Test PlayMode gọi Tick lớn sinh nhiều khách iconic ngẫu nhiên (2026-12-09)  #process #script
 - Triệu chứng: sau khi có 3 khách quen, test "Cô Mai" lúc xanh lúc đỏ (hai khách ngồi, nút Giúp đầu tiên là của khách khác).
 - Nguyên nhân gốc: `Tick(301)` chạy 20 lần kiểm xác suất; trước đây chỉ có một khách nên `Sitting` chặn trùng.

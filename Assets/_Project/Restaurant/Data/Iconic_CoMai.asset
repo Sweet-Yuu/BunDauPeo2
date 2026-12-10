@@ -17,23 +17,11 @@ MonoBehaviour:
   _displayNameEn: Co Mai
   _miniGameId: memory
   _sprite: {fileID: 0}
-  _storyVi:
-  - "\xD4i, c\xF4 \u0111\u1EC3 qu\xEAn v\xED \u1EDF s\u1EA1p hoa r\u1ED3i! Cho c\xF4
-    ghi s\u1ED5 nh\xE9, mai c\xF4 tr\u1EA3, c\xF4 h\u1EE9a \u0111\u1EA5y."
-  - "H\xF4m nay c\xF4 l\u1EA1i qu\xEAn m\xECnh g\u1ECDi m\xF3n g\xEC. Ch\u1EC9 nh\u1EDB
-    mang m\xE1ng c\xE1i m\xF9i m\u1EAFm t\xF4m h\u1ED3i nh\u1ECF th\xF4i."
-  - "H\u1ED3i x\u01B0a m\u1EB9 c\xF4 b\xE1n b\xFAn \u0111\u1EADu ngay g\xF3c ph\u1ED1
-    n\xE0y. Ng\u1ED3i \u1EDF \u0111\xE2y l\xE0 c\xF4 nh\u1EDB m\u1EB9."
-  - "C\xF4 c\xF3 ch\u1EADu hoa nh\u1ECF mu\u1ED1n t\u1EB7ng qu\xE1n. C\u1EA3m \u01A1n
-    con v\xEC l\xFAc n\xE0o c\u0169ng nh\u1EDB gi\xF9m c\xF4."
-  _storyEn:
-  - Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow,
-    I promise.
-  - I forgot what I ordered again. I only vaguely remember the smell of shrimp paste
-    from my childhood.
-  - My mother used to sell bun dau right on this corner. Sitting here, I miss her.
-  - I have a little flower pot for the shop. Thank you for always remembering for
-    me.
+  _stories:
+  - {fileID: 11400000, guid: 9b9121ad8f15a6d40947de6d0174457f, type: 2}
+  - {fileID: 11400000, guid: f88f565da4d190845a9fea98665a80bc, type: 2}
+  - {fileID: 11400000, guid: 5235840c24da3194c842d3a0e7fe9a4f, type: 2}
+  - {fileID: 11400000, guid: 693a6d4515aeecc4fbaae33bdeb9f2b5, type: 2}
   _rewardCoin: 100
   _rewardPotion: 1
   _payCoin: 60

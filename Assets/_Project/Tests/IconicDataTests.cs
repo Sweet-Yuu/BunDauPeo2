@@ -39,13 +39,16 @@ namespace BunDauPeo.Tests
         {
             foreach (var customer in Config().Customers)
             {
-                var so = new SerializedObject(customer);
-                foreach (var field in new[] { "_storyVi", "_storyEn" })
+                for (var i = 0; i < IconicCustomerDefinition.StoryCount; i++)
                 {
-                    var array = so.FindProperty(field);
-                    Assert.AreEqual(IconicCustomerDefinition.StoryCount, array.arraySize, $"{customer.Id}.{field}");
-                    for (var i = 0; i < array.arraySize; i++)
-                        Assert.IsFalse(string.IsNullOrWhiteSpace(array.GetArrayElementAtIndex(i).stringValue), $"{customer.Id}.{field}[{i}]");
+                    var script = customer.Story(i);
+                    Assert.IsNotNull(script, $"{customer.Id}.story[{i}]");
+                    Assert.That(script.Count, Is.InRange(1, 3), $"{customer.Id}.story[{i}] lines");
+                    for (var j = 0; j < script.Count; j++)
+                    {
+                        Assert.IsFalse(string.IsNullOrWhiteSpace(script[j].TextVi), $"{customer.Id}[{i}][{j}] vi");
+                        Assert.IsFalse(string.IsNullOrWhiteSpace(script[j].TextEn), $"{customer.Id}[{i}][{j}] en");
+                    }
                 }
             }
         }

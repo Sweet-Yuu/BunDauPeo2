@@ -5,7 +5,7 @@ using UnityEngine;
 namespace BunDauPeo.Restaurant
 {
     // Khách quen có cốt truyện (spec redesign 6.2): tên, mini game riêng, 4 đoạn truyện (mở theo mức thân thiết), thưởng và quà lên mức.
-    // Câu chữ cốt truyện là nháp 🎨 (Phụ lục A), chờ user duyệt.
+    // Câu chữ cốt truyện là nháp 🎨 (Phụ lục A), chờ user duyệt; sửa trong các asset StoryScript.
     [CreateAssetMenu(menuName = "BunDauPeo/Restaurant/Iconic Customer")]
     public class IconicCustomerDefinition : ScriptableObject
     {
@@ -17,8 +17,8 @@ namespace BunDauPeo.Restaurant
         // "memory" (Lật hình), sau này "connect", "wordle" (Phiên 5).
         [SerializeField] private string _miniGameId = "memory";
         [SerializeField] private Sprite _sprite;
-        [TextArea] [SerializeField] private string[] _storyVi = new string[StoryCount];
-        [TextArea] [SerializeField] private string[] _storyEn = new string[StoryCount];
+        // 4 đoạn cốt truyện (mở theo mức thân thiết), mỗi đoạn là một kịch bản visual novel (StoryScript).
+        [SerializeField] private StoryScript[] _stories = new StoryScript[StoryCount];
         // Thưởng mỗi ván thắng (trước hệ số mức thân thiết) và tiền món khi ăn xong.
         [SerializeField] private long _rewardCoin = 100;
         [SerializeField] private int _rewardPotion = 1;
@@ -37,13 +37,8 @@ namespace BunDauPeo.Restaurant
         public int RewardPotion => _rewardPotion;
         public long PayCoin => _payCoin;
 
-        // Đoạn truyện 0..3; thiếu dữ liệu thì chuỗi rỗng.
-        public string Story(int index)
-        {
-            var vi = index >= 0 && index < _storyVi.Length ? _storyVi[index] : "";
-            var en = index >= 0 && index < _storyEn.Length ? _storyEn[index] : "";
-            return GameLanguage.Pick(vi, en);
-        }
+        // Đoạn truyện 0..3; null khi thiếu.
+        public StoryScript Story(int index) => _stories != null && index >= 0 && index < _stories.Length ? _stories[index] : null;
 
         // Quà khi lên mức `level` (1..4); không có quà thì Amount = 0.
         public CurrencyAmount LevelGift(int level) =>

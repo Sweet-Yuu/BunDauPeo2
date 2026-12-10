@@ -27,7 +27,7 @@ namespace BunDauPeo.Restaurant
     }
 
     // Khách sự kiện (spec redesign 6.4): đứng ở cửa, popup 2–3 lựa chọn; không chiếm bàn, không có thân thiết, không mini game.
-    // Như iconic, chỉ chạy khi người chơi ở màn quán (present).
+    // Như iconic, chỉ đếm giờ khi người chơi ở màn quán (present); sinh theo lượt khách đến (RestaurantService.RollArrival).
     public sealed class EventDirector
     {
         private const float Epsilon = 1e-4f;
@@ -35,7 +35,6 @@ namespace BunDauPeo.Restaurant
         private readonly IconicConfig _config;
         private readonly IEventWorld _world;
         private readonly Random _random;
-        private float _untilNext;
         // Chưa có iconic nào: coi như đã cách rất lâu.
         private float _sinceIconic = float.MaxValue / 2f;
         private float _patienceLeft;
@@ -46,7 +45,6 @@ namespace BunDauPeo.Restaurant
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _world = world ?? throw new ArgumentNullException(nameof(world));
             _random = random ?? throw new ArgumentNullException(nameof(random));
-            DrawNext();
         }
 
         public ActiveEvent Active { get; private set; }
@@ -71,13 +69,22 @@ namespace BunDauPeo.Restaurant
                 if (Active.Remaining <= Epsilon) Apply(Active.Definition.Choices[Active.Definition.Choices.Length - 1]);
                 return;
             }
+        }
 
-            _untilNext -= dt;
-            if (_untilNext > Epsilon || _sinceIconic < _config.EventGapAfterIconicSeconds - Epsilon) return;
+        // Xác suất một lượt khách đến là khách sự kiện (spec 6.4, user chốt 2026-12-10): EventChance; 0 khi đang có sự kiện
+        // (tối đa 1 cùng lúc) hoặc vừa có khách iconic chưa đủ EventGapAfterIconicSeconds.
+        public double ArrivalChance() =>
+            Active != null || _sinceIconic < _config.EventGapAfterIconicSeconds - Epsilon ? 0.0 : _config.EventChance;
+
+        // Mở một sự kiện (`pick` ∈ [0, 1) chọn loại); false nếu đang có sự kiện.
+        public bool Spawn(double pick)
+        {
+            if (Active != null) return false;
             var events = _config.Events;
-            var index = Math.Min((int)(_random.NextDouble() * events.Count), events.Count - 1);
+            var index = Math.Min((int)(pick * events.Count), events.Count - 1);
             Active = new ActiveEvent(events[index], _config.EventChoiceSeconds);
             Opened.SafeInvoke();
+            return true;
         }
 
         // Lựa chọn miễn phí chỉ mở khi mục chất lượng liên quan đủ ngưỡng.
@@ -110,7 +117,6 @@ namespace BunDauPeo.Restaurant
             _patienceLeft = 0f;
             _arrivalLeft = 0f;
             _sinceIconic = float.MaxValue / 2f;
-            DrawNext();
             if (wasOpen) Closed.SafeInvoke();
         }
 
@@ -122,11 +128,7 @@ namespace BunDauPeo.Restaurant
             if (choice.Effect == EventEffect.PatienceSlow) _patienceLeft = _config.EventEffectSeconds;
             if (choice.Effect == EventEffect.ArrivalSlow) _arrivalLeft = _config.EventEffectSeconds;
             Active = null;
-            DrawNext();
             Closed.SafeInvoke();
         }
-
-        private void DrawNext() =>
-            _untilNext = _config.EventMinSeconds + (float)_random.NextDouble() * (_config.EventMaxSeconds - _config.EventMinSeconds);
     }
 }

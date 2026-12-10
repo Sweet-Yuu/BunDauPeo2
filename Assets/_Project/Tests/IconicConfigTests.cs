@@ -24,7 +24,7 @@ namespace BunDauPeo.Tests
             CollectionAssert.AreEqual(new[] { 0, 30, 80, 160, 280 }, config.AffinityThresholds);
             CollectionAssert.AreEqual(new[] { 1f, 1.2f, 1.5f, 2f, 2.5f }, config.AffinityMultipliers);
             Assert.AreEqual((10, 8), (config.WinPoints, config.LosePoints));
-            Assert.AreEqual((0.08f, 300f, 300f), (config.SpawnChance, config.MinSpawnSeconds, config.WaitSeconds));
+            Assert.AreEqual((0.10f, 0.20f, 300f), (config.IconicChance, config.EventChance, config.WaitSeconds));
             Assert.AreEqual(4, config.MaxLevel);
         }
 
@@ -33,10 +33,10 @@ namespace BunDauPeo.Tests
         {
             ExpectError("AffinityThresholds", so => so.FindProperty("_affinityThresholds").GetArrayElementAtIndex(2).intValue = 20);
             ExpectError("AffinityMultipliers", so => so.FindProperty("_affinityMultipliers").arraySize = 3);
-            ExpectError("SpawnChance", so => so.FindProperty("_spawnChance").floatValue = 1.5f);
-            ExpectError("SpawnCheckSeconds", so => so.FindProperty("_spawnCheckSeconds").floatValue = 0f);
+            ExpectError("IconicChance", so => so.FindProperty("_iconicChance").floatValue = 1.5f);
+            ExpectError("EventChance", so => so.FindProperty("_eventChance").floatValue = -0.1f);
+            ExpectError("IconicChance + EventChance", so => so.FindProperty("_eventChance").floatValue = 0.9f);
             ExpectError("WaitSeconds", so => so.FindProperty("_waitSeconds").floatValue = 0f);
-            ExpectError("EventMaxSeconds", so => so.FindProperty("_eventMaxSeconds").floatValue = 100f);
             ExpectError("PatienceFactor", so => so.FindProperty("_patienceFactor").floatValue = 1.5f);
             ExpectError("ArrivalFactor", so => so.FindProperty("_arrivalFactor").floatValue = 0.5f);
             ExpectError("MemoryPairs", so => so.FindProperty("_memoryPairs").intValue = 7);

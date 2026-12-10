@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: Story_mai_1
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _lines:
+  - SpeakerVi: "C\xF4 Mai"
+    SpeakerEn: Co Mai
+    TextVi: "\xD4i, c\xF4 \u0111\u1EC3 qu\xEAn v\xED \u1EDF s\u1EA1p hoa r\u1ED3i!
+      Cho c\xF4 ghi s\u1ED5 nh\xE9, mai c\xF4 tr\u1EA3, c\xF4 h\u1EE9a \u0111\u1EA5y."
+    TextEn: Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow,
+      I promise.
+    Portrait: {fileID: 0}

@@ -49,18 +49,14 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private int _losePoints = 8;
 
         [Header("Khách iconic (spec 6.2)")]
-        // Xác suất mỗi lần kiểm (≈ mỗi khách đến) và khoảng kiểm.
-        [SerializeField] private float _spawnChance = 0.08f;
-        [SerializeField] private float _spawnCheckSeconds = 15f;
-        // Tối thiểu mỗi ngần này giây ở quán có một iconic nếu chưa có ai ngồi.
-        [SerializeField] private float _minSpawnSeconds = 300f;
+        // Tỉ lệ theo từng khách đến quán (user chốt 2026-12-10): 10% iconic (nhân hệ số thân thiết, mức cao dễ đến hơn), 20% sự kiện, còn lại khách thường.
+        [SerializeField] private float _iconicChance = 0.10f;
+        [SerializeField] private float _eventChance = 0.20f;
         // Hạn bắt đầu ván: giờ thật, chỉ chạy khi ở màn quán.
         [SerializeField] private float _waitSeconds = 300f;
         [SerializeField] private float _eatSeconds = 8f;
 
         [Header("Khách sự kiện (spec 6.4)")]
-        [SerializeField] private float _eventMinSeconds = 240f;
-        [SerializeField] private float _eventMaxSeconds = 480f;
         [SerializeField] private float _eventGapAfterIconicSeconds = 60f;
         [SerializeField] private float _eventChoiceSeconds = 90f;
         [SerializeField] private float _eventEffectSeconds = 180f;
@@ -124,13 +120,10 @@ namespace BunDauPeo.Restaurant
         public IReadOnlyList<float> AffinityMultipliers => _affinityMultipliers;
         public int WinPoints => _winPoints;
         public int LosePoints => _losePoints;
-        public float SpawnChance => _spawnChance;
-        public float SpawnCheckSeconds => _spawnCheckSeconds;
-        public float MinSpawnSeconds => _minSpawnSeconds;
+        public float IconicChance => _iconicChance;
+        public float EventChance => _eventChance;
         public float WaitSeconds => _waitSeconds;
         public float EatSeconds => _eatSeconds;
-        public float EventMinSeconds => _eventMinSeconds;
-        public float EventMaxSeconds => _eventMaxSeconds;
         public float EventGapAfterIconicSeconds => _eventGapAfterIconicSeconds;
         public float EventChoiceSeconds => _eventChoiceSeconds;
         public float EventEffectSeconds => _eventEffectSeconds;
@@ -177,13 +170,12 @@ namespace BunDauPeo.Restaurant
                     if (!(_affinityMultipliers[i] > 0f)) errors.Add($"AffinityMultipliers[{i}]: must be > 0");
             if (_winPoints < 1) errors.Add("WinPoints: must be >= 1");
             if (_losePoints < 0) errors.Add("LosePoints: must be >= 0");
-            if (!(_spawnChance >= 0f && _spawnChance <= 1f)) errors.Add("SpawnChance: must be in [0, 1]");
-            Positive(errors, "SpawnCheckSeconds", _spawnCheckSeconds);
-            Positive(errors, "MinSpawnSeconds", _minSpawnSeconds);
+            if (!(_iconicChance >= 0f && _iconicChance <= 1f)) errors.Add("IconicChance: must be in [0, 1]");
+            if (!(_eventChance >= 0f && _eventChance <= 1f)) errors.Add("EventChance: must be in [0, 1]");
+            if (_iconicChance * (_affinityMultipliers != null && _affinityMultipliers.Length > 0 ? Mathf.Max(_affinityMultipliers) : 1f) + _eventChance > 1f)
+                errors.Add("IconicChance + EventChance: must not exceed 1 even at the highest affinity");
             Positive(errors, "WaitSeconds", _waitSeconds);
             Positive(errors, "EatSeconds", _eatSeconds);
-            Positive(errors, "EventMinSeconds", _eventMinSeconds);
-            if (!(_eventMaxSeconds >= _eventMinSeconds)) errors.Add("EventMaxSeconds: must be >= EventMinSeconds");
             if (_eventGapAfterIconicSeconds < 0f) errors.Add("EventGapAfterIconicSeconds: must be >= 0");
             Positive(errors, "EventChoiceSeconds", _eventChoiceSeconds);
             Positive(errors, "EventEffectSeconds", _eventEffectSeconds);

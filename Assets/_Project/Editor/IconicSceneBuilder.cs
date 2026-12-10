@@ -121,11 +121,14 @@ namespace BunDauPeo.EditorTools
             Place(points.rectTransform, TopLeft, TopLeft, new Vector2(20, -215), new Vector2(1080, 40));
             var storyBacks = new Image[IconicCustomerDefinition.StoryCount];
             var storyTexts = new Text[IconicCustomerDefinition.StoryCount];
+            var storyButtons = new Button[IconicCustomerDefinition.StoryCount];
             for (var i = 0; i < storyBacks.Length; i++)
             {
                 var story = NewRect($"Story{i}", detail);
                 Place(story, TopLeft, TopLeft, new Vector2(20, -290 - i * 120), new Vector2(1080, 105));
-                storyBacks[i] = AddImage(story, sprite, RowColor, raycast: false);
+                storyBacks[i] = AddImage(story, sprite, RowColor, raycast: true);
+                storyButtons[i] = story.gameObject.AddComponent<Button>();
+                storyButtons[i].targetGraphic = storyBacks[i];
                 storyTexts[i] = NewText("Text", story, font, "", 26, TextAnchor.MiddleLeft, Color.white);
                 Stretch(storyTexts[i].rectTransform, 12);
                 storyTexts[i].resizeTextForBestFit = true;
@@ -133,6 +136,7 @@ namespace BunDauPeo.EditorTools
                 storyTexts[i].resizeTextMaxSize = 26;
             }
             root.gameObject.SetActive(false);
+            var player = BuildStoryPlayer(canvas, font, sprite);
 
             var page = NewRect("GuestProfilePage", canvas).gameObject.AddComponent<GuestProfilePage>();
             var so = new SerializedObject(page);
@@ -150,6 +154,8 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_pointsText").objectReferenceValue = points;
             SetRefs(so.FindProperty("_storyBacks"), storyBacks);
             SetRefs(so.FindProperty("_storyTexts"), storyTexts);
+            SetRefs(so.FindProperty("_storyButtons"), storyButtons);
+            so.FindProperty("_storyPlayer").objectReferenceValue = player;
             so.ApplyModifiedPropertiesWithoutUndo();
             return (page, row);
         }
@@ -566,6 +572,46 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_resultClose").objectReferenceValue = resultClose;
             so.ApplyModifiedPropertiesWithoutUndo();
             return frame;
+        }
+
+        // Trình phát visual novel dùng chung: nền mờ chạm để sang dòng, chân dung trái (_PH), hộp thoại dưới, nút Bỏ qua. Vẽ trên mọi trang (cuối canvas).
+        internal static StoryPlayerPopup BuildStoryPlayer(RectTransform canvas, Font font, Sprite sprite)
+        {
+            var root = NewRect("StoryPlayerRoot", canvas);
+            Stretch(root);
+            var dim = AddImage(root, null, Dim, raycast: true);
+            var tap = root.gameObject.AddComponent<Button>();
+            tap.targetGraphic = dim;
+            tap.transition = Selectable.Transition.None;
+            var portrait = NewRect("StoryPortrait_PH_420x560", root);
+            Place(portrait, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(120, 300), new Vector2(420, 560));
+            var portraitImage = AddImage(portrait, sprite, new Color(0.91f, 0.69f, 0.28f), raycast: false);
+            var box = NewRect("StoryBox", root);
+            Place(box, BottomCenter, BottomCenter, new Vector2(0, 60), new Vector2(1500, 300));
+            AddImage(box, sprite, CardColor, raycast: false);
+            var speaker = NewText("SpeakerText", box, font, "", 44, TextAnchor.MiddleLeft, Warning);
+            Place(speaker.rectTransform, TopLeft, TopLeft, new Vector2(40, -20), new Vector2(900, 60));
+            speaker.fontStyle = FontStyle.Bold;
+            var body = NewText("BodyText", box, font, "", 38, TextAnchor.UpperLeft, DarkText);
+            Place(body.rectTransform, TopLeft, TopLeft, new Vector2(40, -90), new Vector2(1420, 190));
+            body.resizeTextForBestFit = true;
+            body.resizeTextMinSize = 22;
+            body.resizeTextMaxSize = 38;
+            var skip = NewButton("StorySkipButton", root, sprite, font, UiText.Get("iconic.story_skip"), GreyButton, TopRight, new Vector2(-40, -30), new Vector2(220, 80));
+            CenterOnAnchor(skip);
+            NavBarBuilder.OverBar(root);
+            root.gameObject.SetActive(false);
+
+            var popup = NewRect("StoryPlayerPopup", canvas).gameObject.AddComponent<StoryPlayerPopup>();
+            var so = new SerializedObject(popup);
+            so.FindProperty("_root").objectReferenceValue = root.gameObject;
+            so.FindProperty("_tapButton").objectReferenceValue = tap;
+            so.FindProperty("_skipButton").objectReferenceValue = skip;
+            so.FindProperty("_portrait").objectReferenceValue = portraitImage;
+            so.FindProperty("_speakerText").objectReferenceValue = speaker;
+            so.FindProperty("_bodyText").objectReferenceValue = body;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return popup;
         }
 
         private static EventPopup BuildEvent(RectTransform canvas, Font font, Sprite sprite)

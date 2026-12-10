@@ -48,5 +48,26 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(-1, sim.ReserveTable());
             Assert.AreEqual(0, sim.FreeTables);
         }
+
+        // Mỗi khách đến gọi ArrivalHook một lần; hook nhận lượt (true) thì không sinh khách thường.
+        [Test]
+        public void ArrivalHook_RunsPerArrival_AndConsumedArrivalsSpawnNoRegularCustomer()
+        {
+            var sim = Make(RestaurantTestData.Config(), new ScriptedRandom(0.0));
+            var calls = 0;
+            sim.ArrivalHook = () => { calls++; return true; };
+            for (var i = 0; i < 600; i++) sim.Tick(0.1f);
+            Assert.Greater(calls, 0);
+            Assert.IsEmpty(sim.Customers, "every arrival went to the hook");
+        }
+
+        [Test]
+        public void ArrivalHook_ReturningFalse_StillSpawnsRegularCustomers()
+        {
+            var sim = Make(RestaurantTestData.Config(), new ScriptedRandom(0.0));
+            sim.ArrivalHook = () => false;
+            for (var i = 0; i < 600; i++) sim.Tick(0.1f);
+            Assert.IsNotEmpty(sim.Customers);
+        }
     }
 }

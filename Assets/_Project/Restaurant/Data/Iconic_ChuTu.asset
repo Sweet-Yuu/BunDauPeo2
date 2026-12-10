@@ -17,25 +17,11 @@ MonoBehaviour:
   _displayNameEn: Chu Tu
   _miniGameId: connect
   _sprite: {fileID: 0}
-  _storyVi:
-  - "Qu\xE1n c\xF3 m\u1EB9t n\xE0o to nh\u1EA5t kh\xF4ng? Ch\xFA th\xE1ch \u0103n
-    h\u1EBFt, \u0103n kh\xF4ng h\u1EBFt ch\xFA tr\u1EA3 g\u1EA5p \u0111\xF4i!"
-  - "Ch\u1EA1y xe \xF4m ban \u0111\xEAm th\u1EA5y \u0111\u1EE7 chuy\u1EC7n, nh\u01B0ng
-    ch\xFA ch\u1EC9 k\u1EC3 cho ai nghe t\u1EDBi khuya th\xF4i nh\xE9."
-  - "H\u1ED3i m\u1EDBi t\u1EDBi th\xE0nh ph\u1ED1, ch\xFA ch\u1EDF m\u1ED9t \u0111\u1EE9a
-    nh\u1ECF l\u1EA1c \u0111\u01B0\u1EDDng v\u1EC1 t\u1EADn nh\xE0. N\xF3 c\u1EE9
-    nh\xECn quanh nh\u01B0 ch\u01B0a t\u1EEBng th\u1EA5y ph\u1ED1."
-  - "C\xE1i m\u0169 b\u1EA3o hi\u1EC3m n\xE0y ch\xFA \u0111\u1ED9i m\u01B0\u1EDDi
-    n\u0103m r\u1ED3i. T\u1EB7ng qu\xE1n, coi nh\u01B0 ch\xFA g\u1EEDi l\u1EA1i ch\u1ED7
-    ng\u1ED3i quen."
-  _storyEn:
-  - What's the biggest platter you have? I dare myself to finish it, or I pay double!
-  - A night motorbike taxi sees everything, but I only tell it to someone who listens
-    until late.
-  - When I was new in the city, I drove a lost kid all the way home. He kept looking
-    around like he had never seen a street.
-  - I've worn this helmet for ten years. It's yours now, so I always have my usual
-    seat.
+  _stories:
+  - {fileID: 11400000, guid: d1efe6801eb08054ca6a3575f3a8ff23, type: 2}
+  - {fileID: 11400000, guid: 2c9fa8996102ea945852147128c894a7, type: 2}
+  - {fileID: 11400000, guid: 121c3c09b6bf9fb43a0957d3e65e5a77, type: 2}
+  - {fileID: 11400000, guid: 4cd7f00ce3e888a42adeb44f268e4294, type: 2}
   _rewardCoin: 100
   _rewardPotion: 1
   _payCoin: 60

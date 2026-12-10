@@ -383,7 +383,13 @@ namespace BunDauPeo.PlayModeTests
             while (true)
             {
                 var hub = Object.FindFirstObjectByType<HubNav>();
-                if (hub != null && hub != old) yield break;
+                if (hub != null && hub != old)
+                {
+                    // Test hub không dựa vào tỉ lệ khách đến ngẫu nhiên (iconic/sự kiện): tắt lượt bốc, test iconic tự gọi Spawn.
+                    try { ServiceLocator.Get<RestaurantService>().Simulation.ArrivalHook = null; }
+                    catch (System.InvalidOperationException) { }
+                    yield break;
+                }
                 if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where($"{SceneTimeout}s chờ Restaurant nạp lại. Nút: {UiDriver.DescribeVisibleButtons()}"));
                 yield return null;
             }
@@ -2105,8 +2111,7 @@ namespace BunDauPeo.PlayModeTests
             var cards = (Button[])typeof(MemoryGameScreen).GetField("_cards", flags).GetValue(screen);
 
             _step = "I2 khách tới";
-            service.Iconic.ForceNext("co_mai");
-            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            service.Iconic.Spawn("co_mai");
             yield return null;
             yield return null;
             Assert.AreEqual(1, service.Iconic.Guests.Count, Where("Cô Mai tới sau thời gian tối thiểu"));
@@ -2140,8 +2145,7 @@ namespace BunDauPeo.PlayModeTests
             _step = "I4 thua";
             for (var i = 0; i < 40 && service.Iconic.Guests.Count > 0; i++) service.Iconic.Tick(1f, true);
             Assert.AreEqual(0, service.Iconic.Guests.Count, Where("khách ăn xong rồi đi"));
-            service.Iconic.ForceNext("co_mai");
-            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            service.Iconic.Spawn("co_mai");
             yield return null;
             yield return null;
             Assert.AreEqual(1, service.Iconic.Guests.Count, Where("Cô Mai tới lần hai"));
@@ -2171,8 +2175,7 @@ namespace BunDauPeo.PlayModeTests
             var screen = Object.FindFirstObjectByType<MemoryGameScreen>(FindObjectsInactive.Include);
             var intro = Object.FindFirstObjectByType<IconicIntroPopup>(FindObjectsInactive.Include);
             var cards = (Button[])typeof(MemoryGameScreen).GetField("_cards", flags).GetValue(screen);
-            service.Iconic.ForceNext("co_mai");
-            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            service.Iconic.Spawn("co_mai");
             yield return null;
             yield return null;
             Shot("iconic-1-guest-in-restaurant"); yield return null; yield return null;
@@ -2201,7 +2204,8 @@ namespace BunDauPeo.PlayModeTests
             UiDriver.Click(IconicButton(screen, "CloseButton"));
             yield return null;
             for (var i = 0; i < 40 && service.Iconic.Guests.Count > 0; i++) service.Iconic.Tick(1f, true);
-            service.Events.Tick(service.Config.Iconic.EventMaxSeconds + service.Config.Iconic.EventGapAfterIconicSeconds, true);
+            service.Events.Tick(service.Config.Iconic.EventGapAfterIconicSeconds + 1f, true);
+            service.Events.Spawn(0.0);
             yield return null;
             yield return null;
             Assert.IsNotNull(service.Events.Active, Where("sự kiện mở"));
@@ -2332,6 +2336,16 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             UiDriver.Click(IconicButton(FrameOf(wordle), "CloseButton"));
             yield return null;
+            _step = "P1b sự kiện";
+            for (var i = 0; i < 40 && service.Iconic.Guests.Count > 0; i++) service.Iconic.Tick(1f, true);
+            Assert.IsTrue(service.Events.Spawn(0.0), Where("mở sự kiện"));
+            Assert.IsFalse(service.Events.ChoiceAvailable(1), Where("lựa chọn miễn phí khoá khi mục chưa đạt ngưỡng"));
+            yield return null;
+            yield return null;
+            Shot("p5b-1-event-locked-choice"); yield return null; yield return null;
+            service.Events.Choose(service.Events.Active.Definition.Choices.Length - 1);
+            yield return null;
+
             var customers = service.Config.Iconic.Customers;
             for (var i = 0; i < 9; i++) service.Affinity.Win(customers.First(c => c.Id == "co_mai"));
             for (var i = 0; i < 4; i++) service.Affinity.Win(customers.First(c => c.Id == "chu_tu"));
@@ -2345,6 +2359,20 @@ namespace BunDauPeo.PlayModeTests
                 yield return null;
                 Shot("p5-" + (5 + i) + "-profile-guest" + (i + 1)); yield return null; yield return null;
             }
+
+            _step = "P5b cốt truyện";
+            UiDriver.Click(rows[0].Button);
+            yield return null;
+            var player = Object.FindFirstObjectByType<StoryPlayerPopup>();
+            Assert.IsFalse(player.IsOpen, Where("trình phát đóng trước khi bấm"));
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(UiDriver.FindButtons("Story0").First()).Status, Where("bấm Xem lại đoạn 1"));
+            yield return null;
+            Assert.IsTrue(player.IsOpen, Where("hồ sơ phát visual novel"));
+            yield return null;
+            Shot("p5b-2-story-player"); yield return null; yield return null;
+            UiDriver.Click(UiDriver.FindButtons("StoryPlayerRoot").First());
+            yield return null;
+            Assert.IsFalse(player.IsOpen, Where("hết đoạn một dòng thì đóng"));
         }
 
         private static readonly BindingFlags Flags = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -2354,8 +2382,7 @@ namespace BunDauPeo.PlayModeTests
         // Khách `id` tới → bấm Giúp → bấm Chơi. `beforePlay` chạy khi popup giới thiệu đang mở (để chụp).
         private IEnumerator OpenMiniGame(RestaurantService service, IconicIntroPopup intro, string id, System.Action beforePlay = null)
         {
-            service.Iconic.ForceNext(id);
-            service.Iconic.Tick(service.Config.Iconic.MinSpawnSeconds + 1f, true);
+            service.Iconic.Spawn(id);
             yield return null;
             yield return null;
             Assert.AreEqual(id, service.Iconic.Guests[0].Definition.Id, Where("khách tới"));
@@ -2793,9 +2820,19 @@ namespace BunDauPeo.PlayModeTests
             }
         }
 
+        // Khách đến quán có thể mở sự kiện ngẫu nhiên (20%) và popup chặn cú bấm; test không liên quan thì chọn mặc định cho đóng.
+        private static void DismissRandomEvent()
+        {
+            EventDirector events;
+            try { events = ServiceLocator.Get<RestaurantService>().Events; }
+            catch (InvalidOperationException) { return; }
+            if (events?.Active != null) events.Choose(events.Active.Definition.Choices.Length - 1);
+        }
+
         private IEnumerator ClickWhenReady(string name)
         {
             yield return WaitForButtonStep(name);
+            DismissRandomEvent();
             var result = UiDriver.Click(name);
             Assert.AreEqual(ClickStatus.Clicked, result.Status, Where(result.ToString()));
             yield return null; // cho UI xử lý cú bấm

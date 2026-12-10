@@ -49,6 +49,15 @@ namespace BunDauPeo.Restaurant
         public AffinityChange Change { get; }
     }
 
+    public enum ArrivalKind { Regular, Iconic, Event }
+
+    // Một lần bốc cho mỗi khách đến quán (user chốt 2026-12-10): u ∈ [0, 1) rơi vào đoạn iconic, rồi sự kiện, còn lại là khách thường.
+    public static class ArrivalRoll
+    {
+        public static ArrivalKind Decide(double u, double iconicChance, double eventChance) =>
+            u < iconicChance ? ArrivalKind.Iconic : u < iconicChance + eventChance ? ArrivalKind.Event : ArrivalKind.Regular;
+    }
+
     // Sinh và điều khiển khách iconic (spec redesign 6.2). Thuần C#: chỉ chạy khi người chơi ở màn quán (present = true);
     // rời quán, ra nền, vào trận thì Tick(…, false) không làm gì nên đếm ngược tạm dừng. Không lưu: tắt app thì khách biến mất, không phạt.
     public sealed class IconicDirector
@@ -59,19 +68,15 @@ namespace BunDauPeo.Restaurant
         private readonly IIconicSeats _seats;
         private readonly AffinityService _affinity;
         private readonly Wallet _wallet;
-        private readonly Random _random;
         private readonly List<IconicGuest> _guests = new();
-        private float _checkTimer;
-        private float _sinceLast;
         private int _nextId;
 
-        public IconicDirector(IconicConfig config, IIconicSeats seats, AffinityService affinity, Wallet wallet, Random random)
+        public IconicDirector(IconicConfig config, IIconicSeats seats, AffinityService affinity, Wallet wallet)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
             _seats = seats ?? throw new ArgumentNullException(nameof(seats));
             _affinity = affinity ?? throw new ArgumentNullException(nameof(affinity));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
-            _random = random ?? throw new ArgumentNullException(nameof(random));
         }
 
         public IReadOnlyList<IconicGuest> Guests => _guests;
@@ -107,16 +112,6 @@ namespace BunDauPeo.Restaurant
                     if (guest.EatRemaining <= Epsilon) Finish(guest);
                 }
             }
-
-            if (_guests.Count == 0) _sinceLast += dt;
-            _checkTimer += dt;
-            while (_checkTimer >= _config.SpawnCheckSeconds - Epsilon)
-            {
-                _checkTimer -= _config.SpawnCheckSeconds;
-                if (_forcedNext == null && _random.NextDouble() < _config.SpawnChance) TrySpawn();
-            }
-
-            if (_guests.Count == 0 && _sinceLast >= _config.MinSpawnSeconds - Epsilon) TrySpawn();
         }
 
         // Người chơi bấm "Chơi": đếm ngược đứng yên tới khi có kết quả.
@@ -162,8 +157,6 @@ namespace BunDauPeo.Restaurant
                 GuestLeft.SafeInvoke(guest);
             }
             _guests.Clear();
-            _checkTimer = 0f;
-            _sinceLast = 0f;
         }
 
         private void Finish(IconicGuest guest)
@@ -178,58 +171,74 @@ namespace BunDauPeo.Restaurant
         {
             _guests.Remove(guest);
             _seats.ReleaseTable(guest.TableIndex);
-            _sinceLast = 0f;
             var change = win || paid ? default : _affinity.Lose(guest.Definition.Id);
             GuestLeft.SafeInvoke(guest);
             return change;
         }
 
-        // Khách iconic kế tiếp là khách `id` (một lần, và tới khi đó không sinh khách ngẫu nhiên); dùng cho test PlayMode và chụp ảnh, không phải luật chơi.
-        public void ForceNext(string id) => _forcedNext = id;
-
-        private string _forcedNext;
-
-        private void TrySpawn()
+        // Xác suất một lượt khách đến là khách iconic (spec 6.2, user chốt 2026-12-10): IconicChance nhân hệ số thân thiết trung bình của những khách
+        // chưa ngồi; 0 khi không còn khách để mời hoặc ngồi xong sẽ hết bàn cho khách thường (luật chống kẹt quán).
+        public double ArrivalChance()
         {
-            // Chống kẹt quán (user chốt): sau khi ngồi phải còn ≥ 1 bàn cho khách thường.
-            if (_seats.FreeTables < 2) return;
-            var definition = Pick();
-            if (definition == null) return;
-            var table = _seats.ReserveTable();
-            var guest = new IconicGuest(_nextId++, definition, table, _config.WaitSeconds);
-            _guests.Add(guest);
-            _sinceLast = 0f;
-            GuestArrived.SafeInvoke(guest);
+            if (_seats.FreeTables < 2) return 0.0;
+            var total = 0.0;
+            var count = 0;
+            foreach (var definition in _config.Customers)
+            {
+                if (definition == null || Sitting(definition)) continue;
+                total += Weight(definition);
+                count++;
+            }
+            return count == 0 ? 0.0 : Math.Min(1.0, _config.IconicChance * total / count);
         }
 
-        // Chưa đang ngồi; thân thiết thấp được ưu tiên nhẹ (trọng số 1 + 0,25 mỗi mức còn thiếu).
-        private IconicCustomerDefinition Pick()
+        // Mời một khách iconic chưa ngồi, chọn theo trọng số thân thiết (`pick` ∈ [0, 1)); null nếu không mời được.
+        public IconicGuest Spawn(double pick)
         {
-            if (_forcedNext != null)
-            {
-                var forced = _config.Find(_forcedNext);
-                _forcedNext = null;
-                if (forced != null && !Sitting(forced)) return forced;
-            }
+            if (_seats.FreeTables < 2) return null;
             var candidates = new List<(IconicCustomerDefinition Def, double Weight)>();
             var total = 0.0;
             foreach (var definition in _config.Customers)
             {
                 if (definition == null || Sitting(definition)) continue;
-                var weight = 1.0 + 0.25 * (_affinity.MaxLevel - _affinity.Level(definition.Id));
+                var weight = Weight(definition);
                 candidates.Add((definition, weight));
                 total += weight;
             }
             if (candidates.Count == 0) return null;
-            var roll = _random.NextDouble() * total;
+            var roll = pick * total;
             var cumulative = 0.0;
+            var chosen = candidates[candidates.Count - 1].Def;
             foreach (var (definition, weight) in candidates)
             {
                 cumulative += weight;
-                if (roll < cumulative) return definition;
+                if (roll < cumulative)
+                {
+                    chosen = definition;
+                    break;
+                }
             }
-            return candidates[candidates.Count - 1].Def;
+            return Seat(chosen);
         }
+
+        // Mời đúng khách `id` (test PlayMode, chụp ảnh); cùng luật bàn như Spawn.
+        public IconicGuest Spawn(string id)
+        {
+            var definition = _config.Find(id);
+            return definition == null || Sitting(definition) || _seats.FreeTables < 2 ? null : Seat(definition);
+        }
+
+        private IconicGuest Seat(IconicCustomerDefinition definition)
+        {
+            var table = _seats.ReserveTable();
+            var guest = new IconicGuest(_nextId++, definition, table, _config.WaitSeconds);
+            _guests.Add(guest);
+            GuestArrived.SafeInvoke(guest);
+            return guest;
+        }
+
+        // Khách thân thiết cao dễ đến hơn: dùng hệ số thưởng của mức (IconicConfig.AffinityMultipliers).
+        private double Weight(IconicCustomerDefinition definition) => _config.AffinityMultipliers[_affinity.Level(definition.Id)];
 
         private bool Sitting(IconicCustomerDefinition definition)
         {

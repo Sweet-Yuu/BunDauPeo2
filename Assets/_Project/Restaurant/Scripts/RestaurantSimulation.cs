@@ -178,6 +178,8 @@ namespace BunDauPeo.Restaurant
             if (index >= 0 && index < _tables.Length && _tables[index] == _reserved) _tables[index] = null;
         }
 
+        public Func<bool> ArrivalHook { get; set; }
+
         public event Action<int, long> CustomerPaid;
 
         // Chờ món / kiên nhẫn gốc, báo khi khách bắt đầu ăn hoặc bỏ đi vì hết kiên nhẫn (=1 trở lên).
@@ -393,7 +395,8 @@ namespace BunDauPeo.Restaurant
                     Abandoned++;
                     TurnedAway++;
                 }
-                else Spawn();
+                // Hook trả true khi lượt khách này thành iconic hoặc sự kiện (RestaurantService.RollArrival): không sinh khách thường.
+                else if (ArrivalHook == null || !ArrivalHook()) Spawn();
                 _arrivalTimer += ArrivalInterval(0.5 + _random.NextDouble());
             }
         }

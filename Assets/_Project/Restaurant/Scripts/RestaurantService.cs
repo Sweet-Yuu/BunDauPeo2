@@ -56,11 +56,12 @@ namespace BunDauPeo.Restaurant
             // Khách quen và sự kiện (spec redesign 6): RNG riêng để không đổi thứ tự bốc của mô phỏng (hợp đồng RNG ở RestaurantSimulation).
             if (config.Iconic != null)
             {
-                var directorRandom = iconicRandom ?? new System.Random();
+                var directorRandom = _directorRandom = iconicRandom ?? new System.Random();
                 Affinity = new AffinityService(save, wallet, config.Iconic, persist);
-                Iconic = new IconicDirector(config.Iconic, Simulation, Affinity, wallet, directorRandom);
+                Iconic = new IconicDirector(config.Iconic, Simulation, Affinity, wallet);
                 Events = new EventDirector(config.Iconic, new EventWorld(this), directorRandom);
                 Iconic.GuestArrived += _ => Events.NotifyIconicSpawned();
+                Simulation.ArrivalHook = RollArrival;
             }
             Simulation.CustomerPaid += OnCustomerPaid;
             Simulation.ServeRated += Quality.RecordServe;
@@ -118,6 +119,20 @@ namespace BunDauPeo.Restaurant
 
         // Sau khi ResetRuntime xoá trạng thái chạy: popup đang mở giữ số cũ (vd. "Đã nhận X Coin") phải tự đóng.
         public event Action RuntimeReset;
+
+        private System.Random _directorRandom;
+
+        // Mỗi khách đến quán bốc một lần: iconic / sự kiện / thường (ArrivalRoll). Chỉ khi người chơi đang nhìn quán; true = lượt này không sinh khách thường.
+        private bool RollArrival()
+        {
+            if (!IsWatching || Iconic == null) return false;
+            switch (ArrivalRoll.Decide(_directorRandom.NextDouble(), Iconic.ArrivalChance(), Events.ArrivalChance()))
+            {
+                case ArrivalKind.Iconic: return Iconic.Spawn(_directorRandom.NextDouble()) != null;
+                case ArrivalKind.Event: return Events.Spawn(_directorRandom.NextDouble());
+                default: return false;
+            }
+        }
 
         public void SetPresent(bool present) => IsPresent = present;
 

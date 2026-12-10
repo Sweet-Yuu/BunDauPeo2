@@ -50,6 +50,7 @@ namespace BunDauPeo.UI
             ("iconic.reward_mult", "Thưởng ×{0:0.0}", "Reward ×{0:0.0}"),
             ("iconic.story_locked", "Mở khi đạt mức {0}", "Unlocks at {0}"),
             ("iconic.story_empty", "(chưa có nội dung)", "(no text yet)"),
+            ("iconic.story_skip", "Bỏ qua", "Skip"),
             ("iconic.game_memory", "Lật hình", "Memory"),
             ("event.title_0", "Chủ nợ đến đòi", "Debt collector"),
             ("event.title_1", "Khách chê quán", "Unhappy customer"),

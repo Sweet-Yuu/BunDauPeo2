@@ -457,20 +457,6 @@ namespace BunDauPeo.EditorTools
                 so.FindProperty("_displayName").stringValue = "Cô Mai";
                 so.FindProperty("_displayNameEn").stringValue = "Co Mai";
                 so.FindProperty("_miniGameId").stringValue = "memory";
-                SetStrings(so.FindProperty("_storyVi"), new[]
-                {
-                    "Ôi, cô để quên ví ở sạp hoa rồi! Cho cô ghi sổ nhé, mai cô trả, cô hứa đấy.",
-                    "Hôm nay cô lại quên mình gọi món gì. Chỉ nhớ mang máng cái mùi mắm tôm hồi nhỏ thôi.",
-                    "Hồi xưa mẹ cô bán bún đậu ngay góc phố này. Ngồi ở đây là cô nhớ mẹ.",
-                    "Cô có chậu hoa nhỏ muốn tặng quán. Cảm ơn con vì lúc nào cũng nhớ giùm cô.",
-                });
-                SetStrings(so.FindProperty("_storyEn"), new[]
-                {
-                    "Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow, I promise.",
-                    "I forgot what I ordered again. I only vaguely remember the smell of shrimp paste from my childhood.",
-                    "My mother used to sell bun dau right on this corner. Sitting here, I miss her.",
-                    "I have a little flower pot for the shop. Thank you for always remembering for me.",
-                });
             }));
             var tu = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ChuTu.asset", asset => Apply(asset, so =>
             {
@@ -478,20 +464,6 @@ namespace BunDauPeo.EditorTools
                 so.FindProperty("_displayName").stringValue = "Chú Tư";
                 so.FindProperty("_displayNameEn").stringValue = "Chu Tu";
                 so.FindProperty("_miniGameId").stringValue = "connect";
-                SetStrings(so.FindProperty("_storyVi"), new[]
-                {
-                    "Quán có mẹt nào to nhất không? Chú thách ăn hết, ăn không hết chú trả gấp đôi!",
-                    "Chạy xe ôm ban đêm thấy đủ chuyện, nhưng chú chỉ kể cho ai nghe tới khuya thôi nhé.",
-                    "Hồi mới tới thành phố, chú chở một đứa nhỏ lạc đường về tận nhà. Nó cứ nhìn quanh như chưa từng thấy phố.",
-                    "Cái mũ bảo hiểm này chú đội mười năm rồi. Tặng quán, coi như chú gửi lại chỗ ngồi quen.",
-                });
-                SetStrings(so.FindProperty("_storyEn"), new[]
-                {
-                    "What's the biggest platter you have? I dare myself to finish it, or I pay double!",
-                    "A night motorbike taxi sees everything, but I only tell it to someone who listens until late.",
-                    "When I was new in the city, I drove a lost kid all the way home. He kept looking around like he had never seen a street.",
-                    "I've worn this helmet for ten years. It's yours now, so I always have my usual seat.",
-                });
             }));
             var khoa = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ThayKhoa.asset", asset => Apply(asset, so =>
             {
@@ -499,21 +471,46 @@ namespace BunDauPeo.EditorTools
                 so.FindProperty("_displayName").stringValue = "Thầy Khoa";
                 so.FindProperty("_displayNameEn").stringValue = "Teacher Khoa";
                 so.FindProperty("_miniGameId").stringValue = "wordle";
-                SetStrings(so.FindProperty("_storyVi"), new[]
-                {
+            }));
+            EnsureStories(mai, "mai", "Cô Mai", "Co Mai", new[]
+            {
+                    "Ôi, cô để quên ví ở sạp hoa rồi! Cho cô ghi sổ nhé, mai cô trả, cô hứa đấy.",
+                    "Hôm nay cô lại quên mình gọi món gì. Chỉ nhớ mang máng cái mùi mắm tôm hồi nhỏ thôi.",
+                    "Hồi xưa mẹ cô bán bún đậu ngay góc phố này. Ngồi ở đây là cô nhớ mẹ.",
+                    "Cô có chậu hoa nhỏ muốn tặng quán. Cảm ơn con vì lúc nào cũng nhớ giùm cô.",
+            }, new[]
+            {
+                    "Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow, I promise.",
+                    "I forgot what I ordered again. I only vaguely remember the smell of shrimp paste from my childhood.",
+                    "My mother used to sell bun dau right on this corner. Sitting here, I miss her.",
+                    "I have a little flower pot for the shop. Thank you for always remembering for me.",
+            });
+            EnsureStories(tu, "tu", "Chú Tư", "Chu Tu", new[]
+            {
+                    "Quán có mẹt nào to nhất không? Chú thách ăn hết, ăn không hết chú trả gấp đôi!",
+                    "Chạy xe ôm ban đêm thấy đủ chuyện, nhưng chú chỉ kể cho ai nghe tới khuya thôi nhé.",
+                    "Hồi mới tới thành phố, chú chở một đứa nhỏ lạc đường về tận nhà. Nó cứ nhìn quanh như chưa từng thấy phố.",
+                    "Cái mũ bảo hiểm này chú đội mười năm rồi. Tặng quán, coi như chú gửi lại chỗ ngồi quen.",
+            }, new[]
+            {
+                    "What's the biggest platter you have? I dare myself to finish it, or I pay double!",
+                    "A night motorbike taxi sees everything, but I only tell it to someone who listens until late.",
+                    "When I was new in the city, I drove a lost kid all the way home. He kept looking around like he had never seen a street.",
+                    "I've worn this helmet for ten years. It's yours now, so I always have my usual seat.",
+            });
+            EnsureStories(khoa, "khoa", "Thầy Khoa", "Teacher Khoa", new[]
+            {
                     "Mỗi lần ăn bún đậu, thầy đố một chữ. Trả lời được thì thầy khao thêm miếng chả.",
                     "Học trò cũ của thầy giờ đi khắp nơi, chẳng ai ghé thăm. Thầy tiếc, nhưng thầy không trách.",
                     "Thầy giữ một cuốn sổ từ vựng từ hồi trẻ. Trang nào cũng có chữ thầy chưa dám đố ai.",
                     "Thầy tặng quán tấm bảng nhỏ này. Hôm nào quán đông, cứ viết món ăn lên đó cho thầy xem.",
-                });
-                SetStrings(so.FindProperty("_storyEn"), new[]
-                {
+            }, new[]
+            {
                     "Every time I eat bun dau, I set a word puzzle. Answer it and I'll treat you to an extra cha slice.",
                     "My old students travel everywhere now and none visit. I miss them, but I don't blame them.",
                     "I've kept a vocabulary notebook since I was young. Every page has a word I never dared to ask anyone.",
                     "I give the shop this little board. When it's busy, write the dishes on it for me to see.",
-                });
-            }));
+            });
             var iconic = GetOrCreateAsset<IconicConfig>($"{RestaurantData}/IconicConfig.asset", null);
             EnsureObjects(iconic, "_customers", new Object[] { mai, tu, khoa });
             // Bộ từ Wordle: 30 đáp án đã duyệt (spec 9). Bộ từ hợp lệ Wordle_Valid.txt (~670 từ tự soạn, tác phẩm gốc của dự án, user duyệt phương án A) nối ở đây.
@@ -538,6 +535,37 @@ namespace BunDauPeo.EditorTools
             }
 
             AssetDatabase.SaveAssets();
+        }
+
+        // 4 kịch bản StoryScript cho một khách (Stories/Story_<khách>_<n>.asset, 1 dòng thoại vi+en, sửa trong Inspector); idempotent: chỉ nối vào ô còn trống.
+        private static void EnsureStories(IconicCustomerDefinition customer, string key, string nameVi, string nameEn, string[] textsVi, string[] textsEn)
+        {
+            if (!AssetDatabase.IsValidFolder($"{RestaurantData}/Stories")) AssetDatabase.CreateFolder(RestaurantData, "Stories");
+            var so = new SerializedObject(customer);
+            var array = so.FindProperty("_stories");
+            if (array.arraySize != textsVi.Length) array.arraySize = textsVi.Length;
+            var changed = false;
+            for (var i = 0; i < textsVi.Length; i++)
+            {
+                var element = array.GetArrayElementAtIndex(i);
+                if (element.objectReferenceValue != null) continue;
+                var vi = textsVi[i];
+                var en = textsEn[i];
+                element.objectReferenceValue = GetOrCreateAsset<StoryScript>($"{RestaurantData}/Stories/Story_{key}_{i + 1}.asset", asset => Apply(asset, s =>
+                {
+                    var lines = s.FindProperty("_lines");
+                    lines.arraySize = 1;
+                    var line = lines.GetArrayElementAtIndex(0);
+                    line.FindPropertyRelative("SpeakerVi").stringValue = nameVi;
+                    line.FindPropertyRelative("SpeakerEn").stringValue = nameEn;
+                    line.FindPropertyRelative("TextVi").stringValue = vi;
+                    line.FindPropertyRelative("TextEn").stringValue = en;
+                }));
+                changed = true;
+            }
+            if (!changed) return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(customer);
         }
 
         private static void SetStrings(SerializedProperty array, string[] values)

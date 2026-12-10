@@ -242,7 +242,7 @@ Giữ 3 loại (Normal, Gourmet, Hurry); kiên nhẫn × hệ số chất lượ
 
 ### 6.2 Khách iconic **[user chốt phần chính]**
 - **Là gì**: khách quen có câu chuyện, một tính cách, một mini game riêng, điểm thân thiết riêng. Có huy hiệu nổi trên đầu (object `IconicBadge_PH_48x48`) và tên.
-- **Xuất hiện**: chỉ khi người chơi ở màn quán (không sinh khi vào trận, ra nền, mở popup toàn màn tính như ở quán; chi tiết dừng đếm ngược ở 6.2.2). Tần suất không quá thấp **[user chốt]**; **[đề xuất]**: xác suất `p = 8%` cho mỗi khách đến + tối thiểu mỗi 5 phút ở quán có một iconic nếu chưa có iconic nào ngồi (số trong config, user chốt). Chọn khách iconic ngẫu nhiên trong những khách chưa đang ngồi; khách có thân thiết thấp được ưu tiên nhẹ **[đề xuất]**.
+- **Xuất hiện**: chỉ khi người chơi ở màn quán (không sinh khi vào trận, ra nền, mở popup toàn màn tính như ở quán; chi tiết dừng đếm ngược ở 6.2.2). **Tỉ lệ theo từng khách đến (user chốt 2026-12-10):** mỗi khách đến quán bốc một lần: 10% iconic, 20% sự kiện, còn lại khách thường (`IconicConfig.IconicChance/EventChance`, thay bộ đếm giờ riêng và mốc 5 phút cũ). 10% iconic nhân hệ số thân thiết (`AffinityMultipliers`, trung bình các khách chưa ngồi; **[TEMP]**), chọn khách theo cùng trọng số; chỉ khi sau khi ngồi còn ≥ 1 bàn trống. Chất lượng phục vụ đã đổi tần suất khách đến chung (`QualityEffect.ArrivalInterval`) nên tự kéo theo cả hai loại.
 - **Chống kẹt quán** **[user chốt]**: chỉ sinh iconic mới nếu sau khi ngồi vẫn còn ≥1 bàn trống cho khách thường (bàn khởi điểm 3 → tối đa 2 iconic cùng lúc; tăng theo số bàn).
 - **Vòng đời**: đến → ngồi bàn (như khách thường, nhưng **không gọi món thường**, chờ người chơi) → hiện bong bóng "Giúp" → người chơi bấm → popup giới thiệu → mini game → kết quả. Khách chiếm bàn đó tới khi giải quyết hoặc hết giờ **[user chốt]**: bàn bị mất và kiên nhẫn của khách thường ngoài hàng chờ vẫn chạy.
 
@@ -269,7 +269,7 @@ Giữ 3 loại (Normal, Gourmet, Hurry); kiên nhẫn × hệ số chất lượ
 - Cốt truyện khách: văn bản ngắn (3–4 câu mỗi đoạn, tiếng Việt, song ngữ theo `Language` của game) trong ScriptableObject khách; xem lại ở **Hồ sơ khách** (màn mới, mục 8). Nội dung 3 khách mẫu: 🎨 đề xuất dàn ý ở Phụ lục A; câu chữ cuối do user duyệt.
 
 ### 6.4 Khách sự kiện **[user chốt cơ chế; 3 loại, ngưỡng 50]**
-Không mini game; **popup 2–3 lựa chọn**, mỗi lựa chọn có chi phí và kết quả; lựa chọn **miễn phí mở khi mục liên quan ≥ 50 điểm** (ngưỡng trong config); **đếm ngược 1–2 phút**, hết giờ thì chọn mặc định (lựa chọn xấu nhất). Không chiếm bàn (đứng ở cửa); cũng chỉ tạm dừng khi rời màn quán như iconic. Tần suất **[đề xuất]**: mỗi 4–8 phút ở quán, tối đa 1 cùng lúc, cách khách iconic ≥ 1 phút.
+Không mini game; **popup 2–3 lựa chọn**, mỗi lựa chọn có chi phí và kết quả; lựa chọn **miễn phí mở khi mục liên quan ≥ 50 điểm** (ngưỡng trong config); **đếm ngược 1–2 phút**, hết giờ thì chọn mặc định (lựa chọn xấu nhất). Không chiếm bàn (đứng ở cửa); cũng chỉ tạm dừng khi rời màn quán như iconic. Tần suất: 20% mỗi khách đến (xem 6.2), tối đa 1 cùng lúc, cách khách iconic ≥ 1 phút. Lựa chọn miễn phí mờ kèm dòng "Cần {mục} đạt {n}" khi chưa đủ điểm; lựa chọn trả phí kiểm Coin.
 
 | Loại | Mục | Lựa chọn (đề xuất) |
 |---|---|---|

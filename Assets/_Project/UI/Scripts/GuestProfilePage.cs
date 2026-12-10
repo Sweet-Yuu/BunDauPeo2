@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace BunDauPeo.UI
 {
     // Hồ sơ khách quen (spec redesign 8, mockup 6), mở từ mục "Khách quen" của Menu quán: cột trái là thẻ từng khách, bên phải là chi tiết khách đang chọn
-    // (5 mức, thanh điểm, hệ số thưởng, 4 đoạn cốt truyện mở theo mức, đoạn chưa mở ghi điều kiện). Khách chưa gặp (0 điểm) hiện dấu hỏi.
+    // (5 mức, thanh điểm, hệ số thưởng, 4 đoạn cốt truyện mở theo mức, bấm đoạn đã mở để xem lại bằng StoryPlayerPopup, đoạn chưa mở ghi điều kiện). Khách chưa gặp (0 điểm) hiện dấu hỏi.
     public class GuestProfilePage : MonoBehaviour, IHubPage
     {
         private static readonly Color ChipOn = new(0.91f, 0.62f, 0.10f);
@@ -33,6 +33,9 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _pointsText;
         [SerializeField] private Image[] _storyBacks;
         [SerializeField] private Text[] _storyTexts;
+        // Mỗi đoạn là nút "Xem lại" phát kịch bản bằng trình phát dùng chung.
+        [SerializeField] private Button[] _storyButtons;
+        [SerializeField] private StoryPlayerPopup _storyPlayer;
 
         private readonly List<GuestProfileRow> _rows = new();
         private readonly List<IconicCustomerDefinition> _shown = new();
@@ -71,7 +74,7 @@ namespace BunDauPeo.UI
         {
             var ok = _openButton != null && _closeButton != null && _root != null && _emptyText != null && _listRoot != null && _rowTemplate != null
                      && _detailRoot != null && _detailTitle != null && _levelChips != null && _levelChipTexts != null && _bar != null && _pointsText != null
-                     && _storyBacks != null && _storyTexts != null && _levelChips.Length == _levelChipTexts.Length && _storyBacks.Length == _storyTexts.Length
+                     && _storyBacks != null && _storyTexts != null && _storyButtons != null && _storyButtons.Length == _storyBacks.Length && _storyPlayer != null && _levelChips.Length == _levelChipTexts.Length && _storyBacks.Length == _storyTexts.Length
                      && Array.TrueForAll(_levelChips, c => c != null) && Array.TrueForAll(_levelChipTexts, c => c != null)
                      && Array.TrueForAll(_storyBacks, c => c != null) && Array.TrueForAll(_storyTexts, c => c != null);
             if (!ok) Debug.LogError($"{nameof(GuestProfilePage)}: a serialized reference is not assigned.", this);
@@ -145,16 +148,20 @@ namespace BunDauPeo.UI
             var unlocked = met ? affinity.StoryUnlocked(customer.Id) : 0;
             for (var i = 0; i < _storyTexts.Length; i++)
             {
+                var script = customer.Story(i);
+                _storyButtons[i].onClick.RemoveAllListeners();
                 if (i < unlocked)
                 {
-                    var text = customer.Story(i);
-                    _storyTexts[i].text = (i + 1) + ". " + (string.IsNullOrEmpty(text) ? UiText.Get("iconic.story_empty") : text);
+                    var preview = script != null && script.Count > 0 ? script[0].Text : "";
+                    _storyTexts[i].text = (i + 1) + ". " + (string.IsNullOrEmpty(preview) ? UiText.Get("iconic.story_empty") : preview);
+                    if (script != null && script.Count > 0) _storyButtons[i].onClick.AddListener(() => _storyPlayer.Play(script));
                 }
                 else
                 {
                     _storyTexts[i].text = (i + 1) + ". " + UiText.Format("iconic.story_locked", IconicText.LevelName(i + 1));
                 }
                 _storyBacks[i].color = i < unlocked ? StoryOpen : StoryLocked;
+                _storyButtons[i].interactable = i < unlocked && script != null && script.Count > 0;
             }
         }
     }
