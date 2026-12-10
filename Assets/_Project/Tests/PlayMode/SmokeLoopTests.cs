@@ -3071,7 +3071,8 @@ namespace BunDauPeo.PlayModeTests
             session.ApplyServerState(server.State);
             yield return ClickWhenReady("NavTabStages_PH_320x120");
             yield return ClickWhenReady("ModeMain_PH_820x560");
-            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            // Demo có 2 chương: chương 2 là chương cuối nên chỉ có ◀.
+            yield return WaitForButtonStep("ChapterPrev_PH_88x88");
             Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("chapter 1 clear: mở chapter 2"));
             for (var i = 0; i < chapters.Stages(1).Count; i++) Assert.IsNotNull(GameObject.Find("Node" + i), Where($"chapter 2 thiếu Node{i}"));
 
@@ -3081,10 +3082,13 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("BackButton");
             yield return ClickWhenReady("ModeMain_PH_820x560");
             yield return null;
-            Assert.AreEqual(chapters.Get(2).Title, ChapterTitleText(), Where("mỗi lần mở tính lại chapter chứa NEXT"));
+            Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("hết chương cuối: mở lại ở chương cuối"));
             yield return ClickWhenReady("ChapterPrev_PH_88x88");
             yield return null;
-            Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("◀ về chapter 2"));
+            Assert.AreEqual(chapters.Get(0).Title, ChapterTitleText(), Where("◀ về chapter 1"));
+            yield return ClickWhenReady("ChapterNext_PH_88x88");
+            yield return null;
+            Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("▶ về chapter 2"));
 
             _step = "D3 vào trận chapter 2";
             var stage1 = chapters.Stages(1).First(st => st.Kind == StageKind.Battle);
@@ -3107,10 +3111,12 @@ namespace BunDauPeo.PlayModeTests
             }
 
             _step = "D4 về Bản đồ";
-            yield return WaitForButtonStep("ConfirmButton");
-            yield return ClickWhenReady("ConfirmButton");
+            // Demo: 2-1 khó với đội khởi đầu nên có thể thua; thắng thì Xác nhận phần thưởng, thua thì Về bản đồ.
+            var won = combat.Current.State == BattleState.Won;
+            yield return new WaitForSecondsRealtime(2f); // bảng kết quả hiện sau khoảnh khắc hoạt ảnh
+            yield return ClickWhenReady(won ? "ConfirmButton" : "BackButton");
             yield return WaitForScene(BattleView.RestaurantScene);
-            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            yield return WaitForButtonStep("ChapterPrev_PH_88x88");
             Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("về từ Trận: Bản đồ ở chapter của màn vừa chơi (không phải chapter mặc định)"));
         }
 

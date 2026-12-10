@@ -51,6 +51,8 @@ Số ô: PA1 150 ô ở Lv15 (to hơn 11×11 = 121 ô một chút, và bằng c�
 Ở 16:9 chiều **cao** là giới hạn nên PA1 không làm quán nhỏ hơn PA3 ở Lv15 và nhỉnh hơn ở Lv20. Kéo/zoom giữ nguyên, mặc định vẫn thu cả sàn.
 
 ## 2. Trận: mỗi chương 10 màn đánh + cốt truyện màn
+> **Trạng thái đợt 3 (🔨, 2026-12-10):** dữ liệu 20 màn + 2 chương + boss `Enemy_RatChief` (3 loại quái cũ + boss mới, số tạm) đã vào `ProjectSetup`; mô phỏng cân bằng ở `Tests/BalanceSimulationTests` (Explicit, ra `shots/balance-demo.txt`); `GameData.json` chờ xuất (cần duyệt lệnh `unity run`), **chưa deploy server**. Cốt truyện màn (2.3) thuộc đợt 4.
+
 ### 2.1 Hiện trạng
 3 chương (`ch0_1..ch0_3`), 7 màn: `st_1_story1`, `st_1_1`, `st_1_2` | `st_1_story2`, `st_1_3`, `st_1_4` | `st_1_5` (boss `Enemy_RatKing`). 4 loại quái (`Fly`, `Rat`, `Roach`, `RatKing`). Dữ liệu sinh từ bảng `StageTable`/`ChapterTable` trong `Editor/ProjectSetup.cs`; server đọc `ServerModule/BunDauPeoServer/GameData.json` (xuất bởi `ServerDataExport`); tiến trình = `ClearedStages` (server giữ, Protected). Màn Story: `StageKind.Story`, `CompleteStoryAsync`, `StoryPlaceholderPopup`. Trong assets mission không thấy tham chiếu id màn (🔨 grep lại `MissionCatalog` và test).
 ### 2.2 Cấu trúc đề xuất

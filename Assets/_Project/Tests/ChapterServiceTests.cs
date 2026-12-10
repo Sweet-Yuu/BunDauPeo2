@@ -25,6 +25,27 @@ namespace BunDauPeo.Tests
             return (rig, new ChapterService(rig.Config, rig.Progress));
         }
 
+        // Save thử nghiệm cũ có id màn đã bỏ/đổi nghĩa (st_1_story1, st_1_5…): đọc được, không làm lỗi tiến trình (D-020).
+        [Test]
+        public void Status_SaveWithRetiredStageIds_DoesNotThrow()
+        {
+            var (rig, chapters) = Rig();
+            foreach (var id in new[] { "st_1_story1", "st_1_story2", "st_1_5", "ch0_3" }) rig.Save.ClearedStages.Add(id);
+            Assert.DoesNotThrow(() =>
+            {
+                for (var i = 0; i < chapters.Count; i++)
+                {
+                    chapters.GetStatus(i);
+                    chapters.ClearedCount(i);
+                    chapters.Stages(i);
+                }
+
+                chapters.DefaultIndex();
+                chapters.MaxReachableIndex();
+            });
+            Assert.AreEqual(ChapterStatus.Available, chapters.GetStatus(0), "id lạ không mở màn nào");
+        }
+
         [Test]
         public void Status_Fresh_FirstAvailableRestLocked()
         {

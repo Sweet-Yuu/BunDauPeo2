@@ -31,6 +31,10 @@
 - Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.
 - Luật từ nay: thanh/vòng dùng `Filled` luôn gán sprite (UISprite/Knob); object hình món của mini game đặt tên `ConnectTile_*_PH_96x96`, không dùng tiền tố `Tile_`.
 
+### L-069 — ProjectSetup chỉ tạo asset còn thiếu: sửa bảng màn/quái không đổi asset đã có (2026-12-10)  #unity-files #script
+- **Sai:** đổi `StageTable`/`EnemyTable` rồi mô phỏng cân bằng, số vẫn là của lần dựng đầu (`GetOrCreateAsset` giữ asset có sẵn, kể cả `st_1_1` đã đổi nghĩa); `ChapterCatalog._items` còn phần tử trống sau khi xoá `ch0_3` làm `SelectMany` ném NullReference.
+- **Luật:** đổi nghĩa id hoặc bỏ asset thì thêm bước migrate xoá bằng `AssetDatabase.DeleteAsset` (có cờ nhận biết, chạy một lần), không `rm` file/`.meta`; `EnsureObjects` gán lại cả khi mảng có phần tử trống. Khi chỉnh số khi mô phỏng, xoá asset sinh bằng `AssetDatabase.DeleteAsset` trong setup của test Explicit.
+
 ### L-068 — Build WebGL đổi target đang bật của Editor: test hành vi theo `UNITY_WEBGL` đỏ giả (2026-12-10)  #build #process
 - **Sai:** sau `unity build --target WebGL` target đang bật của Editor thành WebGL, `WebDemo.IsWeb` = true: `ServerChoiceTests` (1 ca) và 8 PlayMode test UI tài khoản (hồ sơ, Tiêu đề, thư liên kết) đỏ dù code đúng.
 - **Luật:** test dùng tham số `isWeb` tường minh khi có thể; sau mỗi lượt build WebGL đưa target về Android (`unity run . -- -buildTarget Android -executeMethod BunDauPeo.EditorTools.ProjectSetup.ApplyBuildSettings`) rồi mới chạy test đầy đủ. Unity cũng thêm `m_BuildTarget: WebGL` vào `m_BuildTargetBatching` của `ProjectSettings.asset`: gỡ 3 dòng đó trước khi giao 📋.

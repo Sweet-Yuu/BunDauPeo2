@@ -32,13 +32,14 @@ MonoBehaviour:
   - Type: 2
     Amount: 50
   - Type: 1
-    Amount: 200
+    Amount: 150
   - Type: 3
     Amount: 10
   _repeatReward:
   - Type: 2
     Amount: 50
   - Type: 1
-    Amount: 40
+    Amount: 30
   - Type: 3
     Amount: 3
+  _isBoss: 0

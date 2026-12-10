@@ -255,7 +255,7 @@ namespace BunDauPeo.Tests
             var stages = AssetDatabase.FindAssets("t:StageDefinition", new[] { "Assets/_Project/Combat/Data/Stages" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<StageDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
             var battles = stages.Where(s => s.Kind == StageKind.Battle).ToArray();
-            Assert.AreEqual(5, battles.Length);
+            Assert.AreEqual(20, battles.Length);
             foreach (var s in battles)
             {
                 Assert.AreEqual(10, s.FirstClearReward.Single(r => r.Type == CurrencyType.ExpPotion).Amount, s.Id);
@@ -606,26 +606,39 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(config);
             CollectionAssert.IsEmpty(config.Validate());
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<StageCatalog>(ProjectSetup.StageCatalogPath), config.Stages);
-            Assert.AreEqual(7, config.Stages.Items.Count);
+            Assert.AreEqual(20, config.Stages.Items.Count);
         }
 
         [Test]
         public void SampleStages_MatchSpecTable()
         {
-            const string F = "Ruồi Bàn", R = "Chuột Bếp", G = "Gián Kho", K = "Chuột Chúa";
+            const string F = "Ruồi Bàn", R = "Chuột Bếp", G = "Gián Kho", C = "Thủ lĩnh Chuột", S = "Gián Thép", K = "Chuột Chúa";
             CurrencyAmount M(long n) => new CurrencyAmount(CurrencyType.Material, n);
             CurrencyAmount Gem(long n) => new CurrencyAmount(CurrencyType.Gem, n);
             CurrencyAmount P(long n) => new CurrencyAmount(CurrencyType.ExpPotion, n);
             // Viết thẳng theo spec Combat 3.5, theo đúng thứ tự nút.
             var expected = new (string Id, StageKind Kind, string[][] Waves, int Cost, CurrencyAmount[] First, CurrencyAmount[] Repeat)[]
             {
-                ("st_1_story1", StageKind.Story, new string[0][], 0, new CurrencyAmount[0], new CurrencyAmount[0]),
                 ("st_1_1", StageKind.Battle, new[] { new[] { F, F } }, 10, new[] { M(30), Gem(150), P(10) }, new[] { M(30), Gem(30), P(3) }),
                 ("st_1_2", StageKind.Battle, new[] { new[] { F, F }, new[] { F, F, F } }, 10, new[] { M(40), Gem(150), P(10) }, new[] { M(40), Gem(30), P(3) }),
-                ("st_1_story2", StageKind.Story, new string[0][], 0, new CurrencyAmount[0], new CurrencyAmount[0]),
-                ("st_1_3", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R }, new[] { F, R, R } }, 10, new[] { M(50), Gem(200), P(10) }, new[] { M(50), Gem(40), P(3) }),
-                ("st_1_4", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R }, new[] { G, G, R } }, 10, new[] { M(60), Gem(200), P(10) }, new[] { M(60), Gem(40), P(3) }),
-                ("st_1_5", StageKind.Battle, new[] { new[] { R, G }, new[] { G, G, R }, new[] { K } }, 10, new[] { M(100), Gem(500), P(10) }, new[] { M(100), Gem(100), P(3) }),
+                ("st_1_3", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R }, new[] { F, R, R } }, 10, new[] { M(50), Gem(150), P(10) }, new[] { M(50), Gem(30), P(3) }),
+                ("st_1_4", StageKind.Battle, new[] { new[] { F, F, R }, new[] { R, R } }, 10, new[] { M(60), Gem(150), P(10) }, new[] { M(60), Gem(30), P(3) }),
+                ("st_1_5", StageKind.Battle, new[] { new[] { R, R }, new[] { F, R, R } }, 10, new[] { M(70), Gem(200), P(10) }, new[] { M(70), Gem(40), P(3) }),
+                ("st_1_6", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R } }, 10, new[] { M(80), Gem(200), P(10) }, new[] { M(80), Gem(40), P(3) }),
+                ("st_1_7", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R } }, 10, new[] { M(90), Gem(200), P(10) }, new[] { M(90), Gem(40), P(3) }),
+                ("st_1_8", StageKind.Battle, new[] { new[] { G, R }, new[] { R, R, R } }, 10, new[] { M(100), Gem(200), P(10) }, new[] { M(100), Gem(40), P(3) }),
+                ("st_1_9", StageKind.Battle, new[] { new[] { G, R }, new[] { G, R, R } }, 10, new[] { M(110), Gem(200), P(10) }, new[] { M(110), Gem(40), P(3) }),
+                ("st_1_10", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R }, new[] { C } }, 10, new[] { M(150), Gem(500), P(10) }, new[] { M(150), Gem(100), P(3) }),
+                ("st_2_1", StageKind.Battle, new[] { new[] { G, S, S }, new[] { S, S, S } }, 10, new[] { M(120), Gem(250), P(10) }, new[] { M(120), Gem(50), P(3) }),
+                ("st_2_2", StageKind.Battle, new[] { new[] { S, S, S, R }, new[] { G, S, S, G } }, 10, new[] { M(130), Gem(250), P(10) }, new[] { M(130), Gem(50), P(3) }),
+                ("st_2_3", StageKind.Battle, new[] { new[] { G, S, S, R }, new[] { S, S, S } }, 10, new[] { M(140), Gem(250), P(10) }, new[] { M(140), Gem(50), P(3) }),
+                ("st_2_4", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { M(150), Gem(250), P(10) }, new[] { M(150), Gem(50), P(3) }),
+                ("st_2_5", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { M(160), Gem(250), P(10) }, new[] { M(160), Gem(50), P(3) }),
+                ("st_2_6", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, G, G, G } }, 10, new[] { M(170), Gem(250), P(10) }, new[] { M(170), Gem(50), P(3) }),
+                ("st_2_7", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, S, G, G } }, 10, new[] { M(180), Gem(250), P(10) }, new[] { M(180), Gem(50), P(3) }),
+                ("st_2_8", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { M(190), Gem(250), P(10) }, new[] { M(190), Gem(50), P(3) }),
+                ("st_2_9", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { M(200), Gem(250), P(10) }, new[] { M(200), Gem(50), P(3) }),
+                ("st_2_10", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, S, S }, new[] { K } }, 10, new[] { M(250), Gem(500), P(10) }, new[] { M(250), Gem(100), P(3) }),
             };
 
             var items = SampleCombatConfig().Stages.Items;

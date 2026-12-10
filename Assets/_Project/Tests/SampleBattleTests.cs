@@ -56,7 +56,7 @@ namespace BunDauPeo.Tests
             var config = Config();
             var teams = new[] { Team(StarterIds), Team(FiveClassIds) };
             var battles = config.Stages.Items.Where(st => st.Kind == StageKind.Battle).ToList();
-            Assert.AreEqual(5, battles.Count);
+            Assert.AreEqual(20, battles.Count);
 
             foreach (var stage in battles)
             foreach (var team in teams)
@@ -83,7 +83,7 @@ namespace BunDauPeo.Tests
         {
             var team = Team(FiveClassIds);
             for (var seed = 0; seed < Seeds; seed++)
-                Assert.AreEqual(BattleState.Won, Auto(team, Stage("st_1_5"), seed).State, $"st_1_5 seed {seed}");
+                Assert.AreEqual(BattleState.Won, Auto(team, Stage("st_1_10"), seed).State, $"st_1_10 seed {seed}");
         }
     }
 }

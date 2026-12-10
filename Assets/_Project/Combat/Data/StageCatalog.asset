@@ -13,10 +13,23 @@ MonoBehaviour:
   m_Name: StageCatalog
   m_EditorClassIdentifier: BunDauPeo.Combat::BunDauPeo.Combat.StageCatalog
   _items:
-  - {fileID: 11400000, guid: 829610a145549624fa4bf6d55665e8fd, type: 2}
   - {fileID: 11400000, guid: ef57a3aaacc9ae74d9218153578005ab, type: 2}
   - {fileID: 11400000, guid: 97f8d7e100b68f244a6aa6314afeb9a2, type: 2}
-  - {fileID: 11400000, guid: 05a33e948ce7fe74d9be098cdcaad14b, type: 2}
   - {fileID: 11400000, guid: e79156688e654a0428f905f912f1e77c, type: 2}
   - {fileID: 11400000, guid: 503a133dd52695147bce5b7f12c87b1a, type: 2}
   - {fileID: 11400000, guid: ef0178a0481601a4fbdd3f6d42d073eb, type: 2}
+  - {fileID: 11400000, guid: 6156532858bac4d40b5446865463ad28, type: 2}
+  - {fileID: 11400000, guid: a70180e597cf1584281a2ba516a741b1, type: 2}
+  - {fileID: 11400000, guid: 02b7a6bd4ef859848815814b41908824, type: 2}
+  - {fileID: 11400000, guid: c2c51de8905e3104f96a9be60b90275a, type: 2}
+  - {fileID: 11400000, guid: 7ba0f2271f1432b4bb62883ddae53b36, type: 2}
+  - {fileID: 11400000, guid: a8c671050f6c8494894b57d3fd2b8629, type: 2}
+  - {fileID: 11400000, guid: a7135821f3a1f8d49bb237d274d5feb6, type: 2}
+  - {fileID: 11400000, guid: a3595368b233e26418a01896d24ca037, type: 2}
+  - {fileID: 11400000, guid: 819d06158904ff5488603cb4430fee08, type: 2}
+  - {fileID: 11400000, guid: 1282dc54fe44983469d97c8017180268, type: 2}
+  - {fileID: 11400000, guid: bec62fe008c4aca4d921d9b3f963158a, type: 2}
+  - {fileID: 11400000, guid: 7a0a11eb57a69334d84bd89a7c0bd4d8, type: 2}
+  - {fileID: 11400000, guid: 368e1dd82a795ee488d96b1412160111, type: 2}
+  - {fileID: 11400000, guid: 8a16df89d2e4d624490523964ebd48f6, type: 2}
+  - {fileID: 11400000, guid: 2b3d119fe92ad754e965d14b6e1fd9d5, type: 2}

@@ -159,31 +159,52 @@ namespace BunDauPeo.EditorTools
             ("Enemy_Fly", "Ruồi Bàn", 500, 60, 30, 90, null, false),
             ("Enemy_Rat", "Chuột Bếp", 900, 85, 45, 100, null, false),
             ("Enemy_Roach", "Gián Kho", 1300, 110, 60, 85, "Claw", false),
+            ("Enemy_RoachElite", "Gián Thép", 2200, 150, 85, 95, "Claw", false),
+            ("Enemy_RatChief", "Thủ lĩnh Chuột", 2600, 110, 50, 100, "Claw", true),
             ("Enemy_RatKing", "Chuột Chúa", 7000, 135, 70, 105, "Roar", true),
         };
 
         // Đợt là danh sách file quái; thưởng theo thứ tự Material rồi Gem.
+        // Demo (D-020, spec demo-stop-points mục 2): 2 chương × 10 màn đánh, màn 10 là thủ lĩnh. Số đợt/quái/thưởng là SỐ TẠM, chốt bằng mô phỏng cân bằng.
         private static readonly (string Id, string Name, StageKind Kind, string[][] Waves, int Stamina, long FirstMaterial, long FirstGem, long RepeatMaterial, long RepeatGem)[] StageTable =
         {
-            ("st_1_story1", "Cốt truyện 1", StageKind.Story, new string[0][], 0, 0, 0, 0, 0),
-            ("st_1_1", "1-1", StageKind.Battle, new[] { new[] { "Enemy_Fly", "Enemy_Fly" } }, 10, 30, 150, 30, 30),
-            ("st_1_2", "1-2", StageKind.Battle, new[] { new[] { "Enemy_Fly", "Enemy_Fly" }, new[] { "Enemy_Fly", "Enemy_Fly", "Enemy_Fly" } }, 10, 40, 150, 40, 30),
-            ("st_1_story2", "Cốt truyện 2", StageKind.Story, new string[0][], 0, 0, 0, 0, 0),
-            ("st_1_3", "1-3", StageKind.Battle, new[] { new[] { "Enemy_Fly", "Enemy_Rat" }, new[] { "Enemy_Rat", "Enemy_Rat" }, new[] { "Enemy_Fly", "Enemy_Rat", "Enemy_Rat" } }, 10, 50, 200, 50, 40),
-            ("st_1_4", "1-4", StageKind.Battle, new[] { new[] { "Enemy_Rat", "Enemy_Rat" }, new[] { "Enemy_Roach", "Enemy_Rat" }, new[] { "Enemy_Roach", "Enemy_Roach", "Enemy_Rat" } }, 10, 60, 200, 60, 40),
-            ("st_1_5", "1-5", StageKind.Battle, new[] { new[] { "Enemy_Rat", "Enemy_Roach" }, new[] { "Enemy_Roach", "Enemy_Roach", "Enemy_Rat" }, new[] { "Enemy_RatKing" } }, 10, 100, 500, 100, 100),
+            Battle("st_1_1", "1-1", 30, 150, "Fly Fly"),
+            Battle("st_1_2", "1-2", 40, 150, "Fly Fly", "Fly Fly Fly"),
+            Battle("st_1_3", "1-3", 50, 150, "Fly Rat", "Rat Rat", "Fly Rat Rat"),
+            Battle("st_1_4", "1-4", 60, 150, "Fly Fly Rat", "Rat Rat"),
+            Battle("st_1_5", "1-5", 70, 200, "Rat Rat", "Fly Rat Rat"),
+            Battle("st_1_6", "1-6", 80, 200, "Fly Rat", "Rat Rat"),
+            Battle("st_1_7", "1-7", 90, 200, "Rat Rat", "Roach Rat"),
+            Battle("st_1_8", "1-8", 100, 200, "Roach Rat", "Rat Rat Rat"),
+            Battle("st_1_9", "1-9", 110, 200, "Roach Rat", "Roach Rat Rat"),
+            Battle("st_1_10", "1-10", 150, 500, "Rat Rat", "Roach Rat", "RatChief"),
+            Battle("st_2_1", "2-1", 120, 250, "Roach RoachElite RoachElite", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_2", "2-2", 130, 250, "RoachElite RoachElite RoachElite Rat", "Roach RoachElite RoachElite Roach"),
+            Battle("st_2_3", "2-3", 140, 250, "Roach RoachElite RoachElite Rat", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_4", "2-4", 150, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_5", "2-5", 160, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_6", "2-6", 170, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite Roach Roach Roach"),
+            Battle("st_2_7", "2-7", 180, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite RoachElite Roach Roach"),
+            Battle("st_2_8", "2-8", 190, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
+            Battle("st_2_9", "2-9", 200, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
+            Battle("st_2_10", "2-10", 250, 500, "RoachElite RoachElite RoachElite", "RoachElite RoachElite RoachElite RoachElite", "RatKing"),
         };
+
+        // "Fly Rat" = một đợt gồm Enemy_Fly và Enemy_Rat. Đánh lại = thưởng gốc, Gem 1/5 (làm tròn lên 30).
+        private static (string, string, StageKind, string[][], int, long, long, long, long) Battle(string id, string name, long material, long gem, params string[] waves) =>
+            (id, name, StageKind.Battle, waves.Select(w => w.Split(' ').Select(e => "Enemy_" + e).ToArray()).ToArray(), 10, material, gem, material, Math.Max(30, gem / 5));
 
         // Bảng chapter tạm (spec Nhiều chương mục 8): thứ tự dòng và thứ tự màn trong dòng ghép thành StageCatalog phẳng, nên
-        // phải khớp thứ tự StageTable (Cốt truyện sửa bảng này, không sửa code). Màn thủ lĩnh: chỉ chapter cuối.
+        // phải khớp thứ tự StageTable (Cốt truyện sửa bảng này, không sửa code). Màn thủ lĩnh: màn đánh cuối của mỗi chương.
         private static readonly (string Id, int Part, int Number, string Title, string TitleEn, Color Tint, string[] Stages)[] ChapterTable =
         {
-            ("ch0_1", 0, 1, "Tỉnh dậy ở Threat City", "Waking up in Threat City", new Color(0.30f, 0.45f, 0.35f), new[] { "st_1_story1", "st_1_1", "st_1_2" }),
-            ("ch0_2", 0, 2, "Kho mắm có khách lạ", "A stranger in the fish-sauce store", new Color(0.45f, 0.38f, 0.28f), new[] { "st_1_story2", "st_1_3", "st_1_4" }),
-            ("ch0_3", 0, 3, "Thủ lĩnh giáp xác", "The shell-armoured boss", new Color(0.42f, 0.28f, 0.30f), new[] { "st_1_5" }),
+            ("ch0_1", 0, 1, "Tỉnh dậy ở Threat City", "Waking up in Threat City", new Color(0.30f, 0.45f, 0.35f), StageIds(1)),
+            ("ch0_2", 0, 2, "Kho mắm có khách lạ", "A stranger in the fish-sauce store", new Color(0.45f, 0.38f, 0.28f), StageIds(2)),
         };
 
-        private static readonly string[] BossStageIds = { "st_1_5" };
+        private static string[] StageIds(int chapter) => Enumerable.Range(1, 10).Select(i => $"st_{chapter}_{i}").ToArray();
+
+        private static readonly string[] BossStageIds = { "st_1_10", "st_2_10" };
 
         private static readonly string[] StarterIds = { "char_nem_chua", "char_cha_com", "char_dau_phu" };
 
@@ -694,12 +715,24 @@ namespace BunDauPeo.EditorTools
             for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).vector2Value = values[i];
         }
 
+        // Demo 2 chương × 10 màn (D-020): id st_1_1..st_1_5 đổi nghĩa và màn Cốt truyện/ch0_3 bị bỏ, nên asset kiểu cũ (còn st_1_story1) xoá để dựng lại theo bảng.
+        // Chạy một lần: sau khi dựng xong không còn st_1_story1 nên lần sau không xoá số user chỉnh.
+        private static void MigrateDemoStages()
+        {
+            if (AssetDatabase.LoadAssetAtPath<StageDefinition>($"{CombatData}/Stages/st_1_story1.asset") == null) return;
+
+            foreach (var id in new[] { "st_1_story1", "st_1_story2", "st_1_1", "st_1_2", "st_1_3", "st_1_4", "st_1_5" })
+                AssetDatabase.DeleteAsset($"{CombatData}/Stages/{id}.asset");
+            AssetDatabase.DeleteAsset($"{CombatData}/Chapters/ch0_3.asset");
+        }
+
         // Chỉ tạo asset còn thiếu; số bạn đã chỉnh trong Inspector được giữ nguyên.
         private static void CreateCombatData()
         {
             EnsureFolder("Assets/_Project/Combat", "Data");
             foreach (var folder in new[] { "Skills", "Enemies", "Stages", "Chapters" }) EnsureFolder(CombatData, folder);
 
+            MigrateDemoStages();
             var basic = AssetDatabase.LoadAssetAtPath<SkillDefinition>($"{SkillsFolder}/Skill_BasicStrike.asset");
             var enemySkills = EnemySkillTable.ToDictionary(row => row.File,
                 row => CreateSkill(row, $"{CombatData}/Skills/EnemySkill_{row.File}.asset"));
@@ -858,7 +891,7 @@ namespace BunDauPeo.EditorTools
             ["Biển hiệu"] = "Signboard", ["Thực đơn"] = "Menu",
             ["Tốc độ nấu"] = "Cook Speed", ["Tốc độ bưng"] = "Serve Speed", ["Tốc độ thu tiền"] = "Cashier Speed",
             ["Khu chờ"] = "Waiting Area", ["Thực đơn mở món"] = "Menu Unlock",
-            ["Ruồi Bàn"] = "Table Fly", ["Chuột Bếp"] = "Kitchen Rat", ["Gián Kho"] = "Storeroom Roach", ["Chuột Chúa"] = "Rat King",
+            ["Ruồi Bàn"] = "Table Fly", ["Chuột Bếp"] = "Kitchen Rat", ["Gián Kho"] = "Storeroom Roach", ["Chuột Chúa"] = "Rat King", ["Thủ lĩnh Chuột"] = "Rat Chief", ["Gián Thép"] = "Steel Roach",
             ["Cốt truyện 1"] = "Story 1", ["Cốt truyện 2"] = "Story 2", ["Banner Thường"] = "Standard Banner",
         };
 
@@ -965,7 +998,8 @@ namespace BunDauPeo.EditorTools
             var array = so.FindProperty(field);
             var have = new HashSet<Object>();
             for (var i = 0; i < array.arraySize; i++) have.Add(array.GetArrayElementAtIndex(i).objectReferenceValue);
-            if (wanted.All(have.Contains)) return false;
+            // Phần tử trống (asset bị xoá, như ch0_3 khi bỏ chương) cũng buộc gán lại theo bảng.
+            if (!have.Contains(null) && wanted.All(have.Contains)) return false;
 
             SetObjects(array, wanted);
             so.ApplyModifiedPropertiesWithoutUndo();

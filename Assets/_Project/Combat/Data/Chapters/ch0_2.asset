@@ -20,9 +20,16 @@ MonoBehaviour:
   _summary: 
   _summaryEn: 
   _stages:
-  - {fileID: 11400000, guid: 05a33e948ce7fe74d9be098cdcaad14b, type: 2}
-  - {fileID: 11400000, guid: e79156688e654a0428f905f912f1e77c, type: 2}
-  - {fileID: 11400000, guid: 503a133dd52695147bce5b7f12c87b1a, type: 2}
+  - {fileID: 11400000, guid: a8c671050f6c8494894b57d3fd2b8629, type: 2}
+  - {fileID: 11400000, guid: a7135821f3a1f8d49bb237d274d5feb6, type: 2}
+  - {fileID: 11400000, guid: a3595368b233e26418a01896d24ca037, type: 2}
+  - {fileID: 11400000, guid: 819d06158904ff5488603cb4430fee08, type: 2}
+  - {fileID: 11400000, guid: 1282dc54fe44983469d97c8017180268, type: 2}
+  - {fileID: 11400000, guid: bec62fe008c4aca4d921d9b3f963158a, type: 2}
+  - {fileID: 11400000, guid: 7a0a11eb57a69334d84bd89a7c0bd4d8, type: 2}
+  - {fileID: 11400000, guid: 368e1dd82a795ee488d96b1412160111, type: 2}
+  - {fileID: 11400000, guid: 8a16df89d2e4d624490523964ebd48f6, type: 2}
+  - {fileID: 11400000, guid: 2b3d119fe92ad754e965d14b6e1fd9d5, type: 2}
   _mapTint: {r: 0.45, g: 0.38, b: 0.28, a: 1}
   _mapSprite: {fileID: 0}
   _nodePositions: []

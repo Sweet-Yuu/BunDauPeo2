@@ -20,9 +20,16 @@ MonoBehaviour:
   _summary: 
   _summaryEn: 
   _stages:
-  - {fileID: 11400000, guid: 829610a145549624fa4bf6d55665e8fd, type: 2}
   - {fileID: 11400000, guid: ef57a3aaacc9ae74d9218153578005ab, type: 2}
   - {fileID: 11400000, guid: 97f8d7e100b68f244a6aa6314afeb9a2, type: 2}
+  - {fileID: 11400000, guid: e79156688e654a0428f905f912f1e77c, type: 2}
+  - {fileID: 11400000, guid: 503a133dd52695147bce5b7f12c87b1a, type: 2}
+  - {fileID: 11400000, guid: ef0178a0481601a4fbdd3f6d42d073eb, type: 2}
+  - {fileID: 11400000, guid: 6156532858bac4d40b5446865463ad28, type: 2}
+  - {fileID: 11400000, guid: a70180e597cf1584281a2ba516a741b1, type: 2}
+  - {fileID: 11400000, guid: 02b7a6bd4ef859848815814b41908824, type: 2}
+  - {fileID: 11400000, guid: c2c51de8905e3104f96a9be60b90275a, type: 2}
+  - {fileID: 11400000, guid: 7ba0f2271f1432b4bb62883ddae53b36, type: 2}
   _mapTint: {r: 0.3, g: 0.45, b: 0.35, a: 1}
   _mapSprite: {fileID: 0}
   _nodePositions: []

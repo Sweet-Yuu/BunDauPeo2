@@ -19,26 +19,24 @@ MonoBehaviour:
   _waves:
   - _enemies:
     - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
-    - {fileID: 11400000, guid: 5a69802aefbf73c4c9824ce0aa3e76c6, type: 2}
-  - _enemies:
-    - {fileID: 11400000, guid: 5a69802aefbf73c4c9824ce0aa3e76c6, type: 2}
-    - {fileID: 11400000, guid: 5a69802aefbf73c4c9824ce0aa3e76c6, type: 2}
     - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
   - _enemies:
-    - {fileID: 11400000, guid: 0cf9c00644feef0419a9b736a7b0afbf, type: 2}
+    - {fileID: 11400000, guid: f209cf2b1f039c14d9e8b2090f37f7a9, type: 2}
+    - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
+    - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
   _staminaCost: 10
   _firstClearReward:
   - Type: 2
-    Amount: 100
+    Amount: 70
   - Type: 1
-    Amount: 500
+    Amount: 200
   - Type: 3
     Amount: 10
   _repeatReward:
   - Type: 2
-    Amount: 100
+    Amount: 70
   - Type: 1
-    Amount: 100
+    Amount: 40
   - Type: 3
     Amount: 3
-  _isBoss: 1
+  _isBoss: 0

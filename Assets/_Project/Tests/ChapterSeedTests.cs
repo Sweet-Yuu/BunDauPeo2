@@ -14,8 +14,9 @@ namespace BunDauPeo.Tests
     // Bảng chapter tạm do ProjectSetup dựng (spec Nhiều chương mục 8) và chữ UiText khu chapter.
     public class ChapterSeedTests
     {
+        // Demo (D-020): 2 chương × 10 màn đánh, màn 10 mỗi chương là thủ lĩnh; không còn màn Cốt truyện.
         private static readonly string[] FlatOrder =
-            { "st_1_story1", "st_1_1", "st_1_2", "st_1_story2", "st_1_3", "st_1_4", "st_1_5" };
+            Enumerable.Range(1, 2).SelectMany(c => Enumerable.Range(1, 10).Select(i => $"st_{c}_{i}")).ToArray();
 
         private static CombatConfig Config() => AssetDatabase.LoadAssetAtPath<CombatConfig>(ProjectSetup.CombatConfigPath);
 
@@ -27,17 +28,18 @@ namespace BunDauPeo.Tests
         public void TearDown() => GameLanguage.Current = Language.Vi;
 
         [Test]
-        public void Seed_CreatesThreeChaptersWithBossLast()
+        public void Seed_CreatesTwoChaptersWithBossLast()
         {
             var config = Config();
             CollectionAssert.IsEmpty(config.Validate());
-            Assert.AreEqual(3, config.Chapters.Items.Count);
-            CollectionAssert.AreEqual(new[] { "ch0_1", "ch0_2", "ch0_3" }, config.Chapters.Items.Select(c => c.Id).ToArray());
-            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, config.Chapters.Items.Select(c => c.Number).ToArray());
+            Assert.AreEqual(2, config.Chapters.Items.Count);
+            CollectionAssert.AreEqual(new[] { "ch0_1", "ch0_2" }, config.Chapters.Items.Select(c => c.Id).ToArray());
+            CollectionAssert.AreEqual(new[] { 1, 2 }, config.Chapters.Items.Select(c => c.Number).ToArray());
 
             var bosses = config.Stages.Items.Where(s => s.IsBoss).Select(s => s.Id).ToArray();
-            CollectionAssert.AreEqual(new[] { "st_1_5" }, bosses);
-            Assert.IsTrue(config.Chapters.Items[2].Stages[0].IsBoss);
+            CollectionAssert.AreEqual(new[] { "st_1_10", "st_2_10" }, bosses);
+            foreach (var chapter in config.Chapters.Items) Assert.IsTrue(chapter.Stages[9].IsBoss, chapter.Id);
+            Assert.IsTrue(config.Stages.Items.All(s => s.Kind == StageKind.Battle), "demo: mọi màn đều đánh quái");
         }
 
         [Test]
@@ -46,7 +48,7 @@ namespace BunDauPeo.Tests
             var config = Config();
             CollectionAssert.AreEqual(FlatOrder, config.Stages.Items.Select(s => s.Id).ToArray());
             CollectionAssert.AreEqual(FlatOrder, config.Chapters.Items.SelectMany(c => c.Stages).Select(s => s.Id).ToArray());
-            CollectionAssert.AreEqual(new[] { 3, 3, 1 }, config.Chapters.Items.Select(c => c.Stages.Count).ToArray());
+            CollectionAssert.AreEqual(new[] { 10, 10 }, config.Chapters.Items.Select(c => c.Stages.Count).ToArray());
         }
 
         [Test]
@@ -59,7 +61,7 @@ namespace BunDauPeo.Tests
                 Assert.IsNull(c.MapSprite, c.Id);
             }
 
-            Assert.AreEqual(3, chapters.Select(c => c.MapTint).Distinct().Count());
+            Assert.AreEqual(2, chapters.Select(c => c.MapTint).Distinct().Count());
         }
 
         // Server không biết chapter: GameData sinh từ asset thật phải đúng danh sách cố định trước khi có chapter (id, thứ tự, thưởng).
@@ -73,19 +75,31 @@ namespace BunDauPeo.Tests
             var data = ServerDataExport.BuildFromProject(out var errors);
             CollectionAssert.IsEmpty(errors);
             var battle = (int)StageKind.Battle;
-            var story = (int)StageKind.Story;
             var potion1 = ProjectSetup.FirstClearExpPotion;
             var potion2 = ProjectSetup.RepeatExpPotion;
             // id | kind | thể lực | thưởng lần đầu (Material, Gem, ExpPotion) | thưởng đánh lại (Material, Gem, ExpPotion): bản trước chapter.
             var expected = new[]
             {
-                $"st_1_story1|{story}|0|0,0,0|0,0,0",
                 $"st_1_1|{battle}|10|30,150,{potion1}|30,30,{potion2}",
                 $"st_1_2|{battle}|10|40,150,{potion1}|40,30,{potion2}",
-                $"st_1_story2|{story}|0|0,0,0|0,0,0",
-                $"st_1_3|{battle}|10|50,200,{potion1}|50,40,{potion2}",
-                $"st_1_4|{battle}|10|60,200,{potion1}|60,40,{potion2}",
-                $"st_1_5|{battle}|10|100,500,{potion1}|100,100,{potion2}",
+                $"st_1_3|{battle}|10|50,150,{potion1}|50,30,{potion2}",
+                $"st_1_4|{battle}|10|60,150,{potion1}|60,30,{potion2}",
+                $"st_1_5|{battle}|10|70,200,{potion1}|70,40,{potion2}",
+                $"st_1_6|{battle}|10|80,200,{potion1}|80,40,{potion2}",
+                $"st_1_7|{battle}|10|90,200,{potion1}|90,40,{potion2}",
+                $"st_1_8|{battle}|10|100,200,{potion1}|100,40,{potion2}",
+                $"st_1_9|{battle}|10|110,200,{potion1}|110,40,{potion2}",
+                $"st_1_10|{battle}|10|150,500,{potion1}|150,100,{potion2}",
+                $"st_2_1|{battle}|10|120,250,{potion1}|120,50,{potion2}",
+                $"st_2_2|{battle}|10|130,250,{potion1}|130,50,{potion2}",
+                $"st_2_3|{battle}|10|140,250,{potion1}|140,50,{potion2}",
+                $"st_2_4|{battle}|10|150,250,{potion1}|150,50,{potion2}",
+                $"st_2_5|{battle}|10|160,250,{potion1}|160,50,{potion2}",
+                $"st_2_6|{battle}|10|170,250,{potion1}|170,50,{potion2}",
+                $"st_2_7|{battle}|10|180,250,{potion1}|180,50,{potion2}",
+                $"st_2_8|{battle}|10|190,250,{potion1}|190,50,{potion2}",
+                $"st_2_9|{battle}|10|200,250,{potion1}|200,50,{potion2}",
+                $"st_2_10|{battle}|10|250,500,{potion1}|250,100,{potion2}",
             };
             var actual = data.Stages.Select(st =>
                 $"{st.Id}|{st.Kind}|{st.StaminaCost}|{st.FirstClear.Material},{st.FirstClear.Gem},{st.FirstClear.ExpPotion}|{st.Repeat.Material},{st.Repeat.Gem},{st.Repeat.ExpPotion}").ToArray();
@@ -147,7 +161,7 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(ProjectSetup.EnsureObjects(catalog, "_items", seeded));
                 CollectionAssert.AreEqual(seeded, catalog.Items);
                 Assert.IsTrue(ProjectSetup.EnsureObjects(catalog, "_items", seeded.Append(extra).ToArray()), "dòng chapter mới trong bảng");
-                Assert.AreEqual(4, catalog.Items.Count);
+                Assert.AreEqual(3, catalog.Items.Count);
                 CollectionAssert.IsEmpty(Config().Validate(), "asset thật không đổi");
             }
             finally
@@ -197,7 +211,7 @@ namespace BunDauPeo.Tests
             var config = Config();
             CollectionAssert.IsEmpty(config.Validate());
             CollectionAssert.AreEqual(FlatOrder, config.Stages.Items.Select(s => s.Id).ToArray());
-            Assert.AreEqual(3, config.Chapters.Items.Count);
+            Assert.AreEqual(2, config.Chapters.Items.Count);
         }
 
         [Test]
