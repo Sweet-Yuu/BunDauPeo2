@@ -19,6 +19,8 @@ Mọi thao tác với Unity đi qua `unity` (bản ghi nhận: 1.0.0-beta.15) tr
 | Chạy test | `unity test . --mode EditMode --output <file>` | phải đóng |
 | Chạy method Editor ở batch mode | `unity run . -- -executeMethod <Class.Method>` | phải đóng |
 | Build APK debug Android | `unity build . --target Android --execute-method BunDauPeo.EditorTools.AndroidBuild.Build --output-path ../../bdp_BunDauPeo/android/BunDauPeo.apk --log-file ../../bdp_BunDauPeo/android/build.log --timeout 3600` (chạy nền, ~7 phút; không cần `--allow-dirty-build` dù git có thay đổi chưa commit). Editor sau đó mở ở target Android | phải đóng |
+| Build WebGL Development | `unity build . --target WebGL --execute-method BunDauPeo.EditorTools.WebGLBuild.Build --output-path ../../bdp_BunDauPeo/web/dev --log-file ../../bdp_BunDauPeo/web/build-dev.log --timeout 5400 --no-tail` (chạy nền, ~10 phút). **WebGL thành công khi** mã thoát 0, log có dòng `BuildWebGL OK`, thư mục ra có `index.html`. Chạy thử: `python -m http.server 8765 --directory ../../bdp_BunDauPeo/web/dev`, mở `http://localhost:8765` | phải đóng |
+| Build WebGL Release (chỉ đo dung lượng) | cùng lệnh, `WebGLBuild.BuildRelease`, `--output-path ../../bdp_BunDauPeo/web/release`; log có `BuildWebGLRelease OK` kèm tổng MB (≤ 50 MB nén). Development không nén | phải đóng |
 
 Quy tắc:
 
