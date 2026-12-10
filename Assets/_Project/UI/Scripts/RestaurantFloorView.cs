@@ -1,5 +1,6 @@
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BunDauPeo.UI
@@ -22,6 +23,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Sprite _gridKitchen;
         [SerializeField] private Sprite _gridEntrance;
 
+        private readonly List<GameObject> _batches = new();
         private FloorPart[] _parts;
         private SpriteRenderer[] _renderers;
         private RestaurantService _service;
@@ -162,6 +164,77 @@ namespace BunDauPeo.UI
                     }
                 }
             }
+
+            RebuildBatches();
+        }
+
+        // Ô sàn/cỏ cùng ảnh và cùng thứ tự vẽ gộp thành một mesh (Phiên 5d: ~285 SpriteRenderer = ~285 draw call trong URP 2D). SpriteRenderer giữ nguyên
+        // (vẫn bật object, chỉ tắt renderer) nên Inspector và test đổi ảnh/ô như cũ; chỉ dựng lại khi cỡ sàn đổi.
+        private void RebuildBatches()
+        {
+            foreach (var go in _batches)
+            {
+                if (go == null) continue;
+                Destroy(go.GetComponent<MeshFilter>().sharedMesh);
+                Destroy(go.GetComponent<MeshRenderer>().sharedMaterial);
+                Destroy(go);
+            }
+
+            _batches.Clear();
+            var groups = new Dictionary<(Sprite, int, int), List<SpriteRenderer>>();
+            for (var i = 0; i < _parts.Length; i++)
+            {
+                if (!IsMergeable(_parts[i].Kind)) continue;
+                var r = _renderers[i];
+                if (r == null) continue;
+                var mergeable = _parts[i].gameObject.activeSelf && r.sprite != null && r.sprite.texture != null && Application.isPlaying;
+                r.enabled = !mergeable;
+                if (!mergeable) continue;
+                var key = (r.sprite, r.sortingOrder, r.sortingLayerID);
+                if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<SpriteRenderer>();
+                list.Add(r);
+            }
+
+            foreach (var group in groups)
+                _batches.Add(BuildBatch(group.Key.Item1, group.Value));
+        }
+
+        // Ô sàn/cỏ và đoạn tường: vị trí cố định, thứ tự vẽ cố định. Trụ rào và đồ sân đổi thứ tự theo chân người nên không gộp.
+        private static bool IsMergeable(FloorPartKind kind) => kind is FloorPartKind.Floor or FloorPartKind.LeftYard or FloorPartKind.WallBack or FloorPartKind.WallBackCap or FloorPartKind.WallLeft or FloorPartKind.WallLeftCap;
+
+        private GameObject BuildBatch(Sprite sprite, List<SpriteRenderer> tiles)
+        {
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var colors = new List<Color>();
+            var triangles = new List<int>();
+            foreach (var tile in tiles)
+            {
+                var offset = vertices.Count;
+                foreach (var v in sprite.vertices) vertices.Add(transform.InverseTransformPoint(tile.transform.TransformPoint(v)));
+                uvs.AddRange(sprite.uv);
+                for (var k = 0; k < sprite.vertices.Length; k++) colors.Add(tile.color);
+                foreach (var tri in sprite.triangles) triangles.Add(offset + tri);
+            }
+
+            var mesh = new Mesh { name = "FloorBatch_" + sprite.name, indexFormat = vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetColors(colors);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+
+            var first = tiles[0];
+            var go = new GameObject("FloorBatch_" + sprite.name);
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = new Material(first.sharedMaterial) { mainTexture = sprite.texture };
+            mr.sortingLayerID = first.sortingLayerID;
+            mr.sortingOrder = first.sortingOrder;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            return go;
         }
 
         private static void Show(FloorPart part, bool visible)

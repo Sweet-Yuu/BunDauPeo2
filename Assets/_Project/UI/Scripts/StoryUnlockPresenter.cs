@@ -17,6 +17,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _bodyText;
         [SerializeField] private Text _lineText;
         [SerializeField] private Text _needText;
+        // Dòng quà nội thất của đoạn 4 (tuỳ chọn); ẩn khi đoạn không có quà.
+        [SerializeField] private Text _giftText;
         [SerializeField] private Button _watchButton;
         [SerializeField] private Button _cancelButton;
         [SerializeField] private StoryPlayerPopup _player;
@@ -79,7 +81,17 @@ namespace BunDauPeo.UI
             _bodyText.text = UiText.Get("story.unlock_body");
             _lineText.text = IconicText.StoryLine(customer, unlock.Index);
             _needText.text = UiText.Format("story.unlock_need", IconicText.LevelName(unlock.Index + 1));
+            ShowGift(customer, unlock.Index);
             _root.SetActive(true);
+        }
+
+        private void ShowGift(IconicCustomerDefinition customer, int index)
+        {
+            if (_giftText == null) return;
+            var has = index == IconicCustomerDefinition.GiftLevel - 1 && !string.IsNullOrEmpty(customer.GiftFurnitureId)
+                && _service.Furniture != null && _service.Furniture.Catalog.TryGet(customer.GiftFurnitureId, out var gift);
+            _giftText.gameObject.SetActive(has);
+            if (has && _service.Furniture.Catalog.TryGet(customer.GiftFurnitureId, out gift)) _giftText.text = UiText.Format("story.unlock_gift", gift.DisplayName);
         }
 
         private void Close() => _root.SetActive(false);

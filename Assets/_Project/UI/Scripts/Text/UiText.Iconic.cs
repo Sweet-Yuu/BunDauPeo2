@@ -35,6 +35,7 @@ namespace BunDauPeo.UI
             ("story.unlock_line", "{0} · Đoạn {1}: {2}", "{0} · Part {1}: {2}"),
             ("story.unlock_need", "Mở khi lên mức {0}", "Unlocked at level {0}"),
             ("story.unlock_cancel", "Huỷ", "Cancel"),
+            ("story.unlock_gift", "Quà tặng: {0} (đã vào Kho)", "Gift: {0} (added to Storage)"),
             ("notify.story_new", "Cốt truyện mới: {0} · Đoạn {1}: {2} (bấm để xem)", "New story: {0} · Part {1}: {2} (tap to watch)"),
             ("iconic.help", "Giúp", "Help"),
             ("iconic.waiting", "Khách quen đang đợi", "A regular is waiting"),

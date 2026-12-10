@@ -2353,6 +2353,58 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsNull(IconicText.StoryNewAlert(service), Where("hết dòng Alerts"));
         }
 
+        // Phiên 5d: lên mức 4 → popup "Cốt truyện mới!" nêu quà, món vào Kho đúng một lần, hiện trong Kho và đặt được ngoài sân/sàn.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Iconic_StoryGift_Level4_PopupNamesGift_StorageShowsIt_PlaceWorks()
+        {
+            _step = "G1 nạp quán";
+            yield return BootToLobby();
+            var service = ServiceLocator.Get<RestaurantService>();
+            service.Simulation.ArrivalHook = null;
+            var presenter = Object.FindFirstObjectByType<StoryUnlockPresenter>(FindObjectsInactive.Include);
+            var mai = service.Config.Iconic.Customers.First(c => c.Id == "co_mai");
+            Assert.AreEqual("gift_flower_pot", mai.GiftFurnitureId);
+
+            _step = "G2 lên mức 4";
+            for (var i = 0; i < 28; i++) service.Affinity.Win(mai);
+            Assert.AreEqual(1, service.Furniture.OwnedCount("gift_flower_pot"), Where("quà vào Kho ngay khi mở đoạn 4"));
+            var giftShown = false;
+            for (var n = 0; n < 4; n++)
+            {
+                yield return null;
+                yield return null;
+                Assert.IsTrue(presenter.IsOpen, Where($"popup đoạn {n + 1}"));
+                var giftLine = FindAny("StoryUnlockGift");
+                if (n == 3)
+                {
+                    giftShown = giftLine.activeSelf;
+                    Assert.IsTrue(giftShown, Where("đoạn 4 nêu quà"));
+                    StringAssert.Contains(service.Furniture.Catalog.Items.First(d => d.Id == "gift_flower_pot").DisplayName, giftLine.GetComponent<Text>().text);
+                    Shot("p5d-gift-unlock-popup"); yield return null; yield return null;
+                }
+                else Assert.IsFalse(giftLine.activeSelf, Where($"đoạn {n + 1} không có quà"));
+                UiDriver.Click(UiDriver.FindButtons("StoryUnlockCancelButton").First());
+            }
+            for (var i = 0; i < 5; i++) service.Affinity.Win(mai);
+            Assert.AreEqual(1, service.Furniture.OwnedCount("gift_flower_pot"), Where("không nhận hai lần"));
+
+            _step = "G3 Kho";
+            yield return EnterBuildMode();
+            yield return ClickWhenReady("FurnitureStorageButton");
+            yield return null;
+            yield return null;
+            Shot("p5d-gift-storage"); yield return null; yield return null;
+            Assert.IsTrue(FurnitureViewText.StorageItems(service.Furniture.Catalog, service.Furniture.OwnedCount).Any(d => d.Id == "gift_flower_pot"));
+            Assert.IsFalse(FurnitureViewText.ShopItems(service.Furniture.Catalog).Any(d => d.Id == "gift_flower_pot"), Where("Cửa hàng không bán quà"));
+
+            _step = "G4 đặt";
+            Assert.AreEqual(FurnitureStatus.Success, service.Furniture.Place("gift_flower_pot").Status);
+            yield return null;
+            yield return null;
+            Shot("p5d-gift-placed"); yield return null; yield return null;
+            Assert.AreEqual(1, service.Furniture.PlacedCount("gift_flower_pot"));
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator Iconic_Phase5_Screenshots_16x9()
         {

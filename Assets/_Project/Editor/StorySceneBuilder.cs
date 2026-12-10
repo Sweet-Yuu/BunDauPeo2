@@ -309,6 +309,13 @@ namespace BunDauPeo.EditorTools
             line.resizeTextMaxSize = 30;
             var need = NewText("StoryUnlockNeed", box, font, "", 24, TextAnchor.MiddleLeft, Muted);
             Place(need.rectTransform, TopLeft, TopLeft, new Vector2(230, -270), new Vector2(550, 40));
+            var gift = NewText("StoryUnlockGift", box, font, "", 26, TextAnchor.MiddleLeft, Green);
+            gift.fontStyle = FontStyle.Bold;
+            Place(gift.rectTransform, TopLeft, TopLeft, new Vector2(230, -320), new Vector2(550, 44));
+            gift.resizeTextForBestFit = true;
+            gift.resizeTextMinSize = 16;
+            gift.resizeTextMaxSize = 26;
+            gift.gameObject.SetActive(false);
             var watch = RestaurantSceneBuilder.LabelButton("StoryUnlockWatchButton", box, sprite, font, "story.watch", Green, TopLeft, new Vector2(60, -390), new Vector2(320, 90));
             var cancel = RestaurantSceneBuilder.LabelButton("StoryUnlockCancelButton", box, sprite, font, "story.unlock_cancel", new Color(0.45f, 0.47f, 0.55f), TopLeft, new Vector2(420, -390), new Vector2(320, 90));
             NavBarBuilder.OverBar(root);
@@ -322,6 +329,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_bodyText").objectReferenceValue = body;
             so.FindProperty("_lineText").objectReferenceValue = line;
             so.FindProperty("_needText").objectReferenceValue = need;
+            so.FindProperty("_giftText").objectReferenceValue = gift;
             so.FindProperty("_watchButton").objectReferenceValue = watch;
             so.FindProperty("_cancelButton").objectReferenceValue = cancel;
             so.FindProperty("_player").objectReferenceValue = player;

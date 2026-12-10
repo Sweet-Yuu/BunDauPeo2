@@ -25,6 +25,7 @@ MonoBehaviour:
   _rewardCoin: 100
   _rewardPotion: 1
   _payCoin: 60
+  _giftFurnitureId: gift_flower_pot
   _levelGifts:
   - Type: 0
     Amount: 100

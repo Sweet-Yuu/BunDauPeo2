@@ -137,6 +137,14 @@ namespace BunDauPeo.EditorTools
             ("towel_tray", "Khay lau khăn", "Towel tray", QualityCategory.BadWeather, 50, 350L, 4, 0f, 1, 1, new Color(0.9f, 0.9f, 0.8f)),
         };
 
+        // Quà nội thất mức 4 của khách quen (Phiên 5d): không bán, MaxOwned 1, vào Kho khi mở đoạn 4. Điểm Trang trí 8 là số TẠM chờ user duyệt; hình tạm là khối màu (đổi qua FurnitureArt).
+        private static readonly (string Id, string Name, string NameEn, int Points, Color Tint, string Customer)[] StoryGiftTable =
+        {
+            ("gift_flower_pot", "Chậu hoa của Cô Mai", "Co Mai's flower pot", 8, new Color(0.95f, 0.55f, 0.65f), "Iconic_CoMai"),
+            ("gift_helmet", "Mũ bảo hiểm của Chú Tư", "Chu Tu's helmet", 8, new Color(0.85f, 0.35f, 0.25f), "Iconic_ChuTu"),
+            ("gift_word_board", "Bảng chữ của Thầy Khoa", "Teacher Khoa's word board", 8, new Color(0.35f, 0.45f, 0.35f), "Iconic_ThayKhoa"),
+        };
+
         private const string CombatData = "Assets/_Project/Combat/Data";
 
         // Số mẫu của spec Combat 3.5. Đánh thường của quái dùng lại Skill_BasicStrike của nhân vật.
@@ -445,6 +453,7 @@ namespace BunDauPeo.EditorTools
             EnsureFurnitureConfig(config, furnitureCatalog, furniture);
             EnsureRedesignData(config, catalog, dishes, upgrades);
             EnsureIconicData(config);
+            EnsureStoryGifts(furnitureCatalog);
         }
 
         // Khách quen (spec redesign 6, Phụ lục A): Cô Mai (Lật hình), Chú Tư (Nối cặp), Thầy Khoa (Wordle). Câu chữ cốt truyện là NHÁP 🎨/🔨 chờ user duyệt (Phụ lục A còn "nháp").
@@ -606,6 +615,39 @@ namespace BunDauPeo.EditorTools
                     levels.GetArrayElementAtIndex(i).FindPropertyRelative("RequiredPlayerLevel").intValue = gates[i];
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(upgrades[u]);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        // Idempotent (L-047): tạo 3 món quà còn thiếu, nối vào catalog và gán id vào khách quen còn trống.
+        internal static void EnsureStoryGifts(FurnitureCatalog catalog)
+        {
+            var gifts = StoryGiftTable.Select(row => GetOrCreateAsset<FurnitureDefinition>($"{RestaurantData}/Furniture_{row.Id}.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = row.Id;
+                so.FindProperty("_displayName").stringValue = row.Name;
+                so.FindProperty("_displayNameEn").stringValue = row.NameEn;
+                so.FindProperty("_kind").enumValueIndex = (int)FurnitureKind.Decor;
+                so.FindProperty("_width").intValue = 1;
+                so.FindProperty("_height").intValue = 1;
+                so.FindProperty("_decorPoints").intValue = row.Points;
+                so.FindProperty("_coinCost").longValue = 0;
+                so.FindProperty("_maxOwned").intValue = 1;
+                so.FindProperty("_storyGift").boolValue = true;
+                so.FindProperty("_tint").colorValue = row.Tint;
+            }))).ToArray();
+            EnsureObjects(catalog, "_items", catalog.Items.Where(item => item != null).Concat(gifts).Distinct().ToArray());
+            for (var i = 0; i < StoryGiftTable.Length; i++)
+            {
+                var customer = AssetDatabase.LoadAssetAtPath<IconicCustomerDefinition>($"{RestaurantData}/{StoryGiftTable[i].Customer}.asset");
+                if (customer == null) continue;
+                var so = new SerializedObject(customer);
+                var id = so.FindProperty("_giftFurnitureId");
+                if (!string.IsNullOrEmpty(id.stringValue)) continue;
+                id.stringValue = StoryGiftTable[i].Id;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(customer);
             }
 
             AssetDatabase.SaveAssets();

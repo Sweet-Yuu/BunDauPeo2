@@ -10,6 +10,8 @@ namespace BunDauPeo.Restaurant
     public class IconicCustomerDefinition : ScriptableObject
     {
         public const int StoryCount = 4;
+        // Mức mở đoạn 4 (và quà nội thất).
+        public const int GiftLevel = StoryCount;
 
         [SerializeField] private string _id;
         [SerializeField] private string _displayName = "Khách quen";
@@ -23,6 +25,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private long _rewardCoin = 100;
         [SerializeField] private int _rewardPotion = 1;
         [SerializeField] private long _payCoin = 60;
+        // Id món nội thất tặng khi lên mức 4 (FurnitureDefinition.StoryGift); trống = không tặng.
+        [SerializeField] private string _giftFurnitureId;
         // Quà một lần khi lên mức 1..4 (chỉ số 0 = mức 1); mức 4 còn nội thất trang trí độc quyền (chưa có, Phiên 5). Không dùng Gem.
         [SerializeField] private CurrencyAmount[] _levelGifts =
         {
@@ -36,6 +40,7 @@ namespace BunDauPeo.Restaurant
         public long RewardCoin => _rewardCoin;
         public int RewardPotion => _rewardPotion;
         public long PayCoin => _payCoin;
+        public string GiftFurnitureId => _giftFurnitureId;
 
         // Đoạn truyện 0..3; null khi thiếu.
         public StoryScript Story(int index) => _stories != null && index >= 0 && index < _stories.Length ? _stories[index] : null;

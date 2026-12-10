@@ -263,7 +263,7 @@ Giữ 3 loại (Normal, Gourmet, Hurry); kiên nhẫn × hệ số chất lượ
 | 1 | Quen | 30 | ×1,2 | cốt truyện đoạn 1 + quà một lần (Coin) |
 | 2 | Thân | 80 | ×1,5 | đoạn 2 + quà một lần (Material) |
 | 3 | Thân thiết | 160 | ×2,0 | đoạn 3 + quà một lần (thuốc EXP) |
-| 4 | Tri kỷ | 280 | ×2,5 | đoạn 4 (kết) + nội thất trang trí độc quyền (cộng điểm Trang trí) |
+| 4 | Tri kỷ | 280 | ×2,5 | đoạn 4 (kết) + nội thất trang trí độc quyền (đã làm Phiên 5d: Cô Mai chậu hoa, Chú Tư mũ bảo hiểm, Thầy Khoa bảng chữ; `FurnitureDefinition.StoryGift`, không bán, vào Kho khi mở đoạn 4, cờ `AffinityEntry.GiftGranted`, nêu trong popup "Cốt truyện mới!"; điểm Trang trí 8 là số TẠM chờ user duyệt) |
 - Thắng `+10`, thua/bỏ đi `−8`; điểm không tụt dưới ngưỡng của **mức đã đạt** (sàn mức). 3 trận thắng liên tiếp lên Quen; về Tri kỷ cần ~28 thắng, dùng để cân thời gian chơi.
 - Độ khó theo thân thiết **[user chốt hướng, số đề xuất]**: mức cao hơn thì thêm giờ/lượt: Lật hình +2 lượt lật mỗi mức; Nối cặp +6 giây mỗi mức; Wordle +10 giây mỗi mức (6 lượt cố định theo luật Wordle).
 - Cốt truyện khách: văn bản ngắn (3–4 câu mỗi đoạn, tiếng Việt, song ngữ theo `Language` của game) trong ScriptableObject khách; xem lại ở **Hồ sơ khách** (màn mới, mục 8). Nội dung 3 khách mẫu: 🎨 đề xuất dàn ý ở Phụ lục A; câu chữ cuối do user duyệt.

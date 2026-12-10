@@ -14,6 +14,14 @@ namespace BunDauPeo.UI
             return result;
         }
 
+        // Cửa hàng: món trang trí có bán (không gồm quà cốt truyện).
+        public static System.Collections.Generic.List<FurnitureDefinition> ShopItems(FurnitureCatalog catalog)
+        {
+            var result = DecorItems(catalog);
+            result.RemoveAll(item => item.StoryGift);
+            return result;
+        }
+
         // Kho: chỉ món đã sở hữu (kể cả đã đặt hết), theo thứ tự catalog.
         public static System.Collections.Generic.List<FurnitureDefinition> StorageItems(FurnitureCatalog catalog, System.Func<string, int> ownedCount)
         {

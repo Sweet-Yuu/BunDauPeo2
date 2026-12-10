@@ -44,6 +44,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _cleaningPerSecond;
         [SerializeField] private long _coinCost;
         [SerializeField] private int _maxOwned = 5;
+        // Quà cốt truyện khách quen (Phiên 5d): không bán ở Cửa hàng, chỉ nhận khi mở đoạn 4; MaxOwned thường là 1, CoinCost 0.
+        [SerializeField] private bool _storyGift;
         [SerializeField] private Color _tint = Color.white;
         // Chiều cao tạm để vẽ khối (đơn vị thế giới); chỉ để nhìn.
         [SerializeField] private float _blockHeight = 0.3f;
@@ -66,6 +68,7 @@ namespace BunDauPeo.Restaurant
         public float CleaningPerSecond => _cleaningPerSecond;
         public long CoinCost => _coinCost;
         public int MaxOwned => _maxOwned;
+        public bool StoryGift => _storyGift;
         public Color Tint => _tint;
         public float BlockHeight => _blockHeight;
         public IReadOnlyList<Vector2> Spots => _spots;
@@ -85,7 +88,7 @@ namespace BunDauPeo.Restaurant
             if (_cleaningPerSecond < 0f) errors.Add("CleaningPerSecond: must be >= 0");
             if (_coinCost < 0) errors.Add("CoinCost: must be >= 0");
             if (_maxOwned < 0) errors.Add("MaxOwned: must be >= 0");
-            if (_kind == FurnitureKind.Decor && _maxOwned > 0 && _coinCost < 1) errors.Add("CoinCost: a decor item for sale must cost >= 1");
+            if (_kind == FurnitureKind.Decor && !_storyGift && _maxOwned > 0 && _coinCost < 1) errors.Add("CoinCost: a decor item for sale must cost >= 1");
             return errors;
         }
     }

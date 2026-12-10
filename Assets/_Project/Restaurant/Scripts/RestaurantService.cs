@@ -57,7 +57,7 @@ namespace BunDauPeo.Restaurant
             if (config.Iconic != null)
             {
                 var directorRandom = _directorRandom = iconicRandom ?? new System.Random();
-                Affinity = new AffinityService(save, wallet, config.Iconic, persist);
+                Affinity = new AffinityService(save, wallet, config.Iconic, persist, Furniture != null ? Furniture.Grant : null);
                 Iconic = new IconicDirector(config.Iconic, Simulation, Affinity, wallet);
                 Events = new EventDirector(config.Iconic, new EventWorld(this), directorRandom);
                 Iconic.GuestArrived += _ => Events.NotifyIconicSpawned();
@@ -144,9 +144,17 @@ namespace BunDauPeo.Restaurant
         public void SetAttention(bool attention) => _attention = attention;
         public bool IsWatching => IsPresent && _attention;
 
+        private bool _giftsClaimed;
+
         public void Update(float unscaledDt)
         {
             if (!IsRunning) return;
+
+            if (!_giftsClaimed)
+            {
+                _giftsClaimed = true;
+                Affinity?.ClaimPendingGifts(); // save cũ đã ở mức 4 trước khi có quà: nhận bù một lần
+            }
 
             Weather.Update(unscaledDt);
             Simulation.ArrivalSlowdown = Weather.ArrivalSlowdown;

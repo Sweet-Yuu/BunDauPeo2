@@ -112,7 +112,7 @@ namespace BunDauPeo.UI
         protected abstract void HookCard(int index, FurnitureCard card);
 
         // Món hiện trong hộp; Cửa hàng liệt kê mọi món trang trí, Kho chỉ món đã có.
-        protected virtual List<FurnitureDefinition> SourceItems() => FurnitureViewText.DecorItems(Service.Furniture.Catalog);
+        protected virtual List<FurnitureDefinition> SourceItems() => FurnitureViewText.ShopItems(Service.Furniture.Catalog);
 
         // Cấp người chơi để làm mờ món chưa mở; cửa hàng dùng.
         protected int PlayerLevel => Service.PlayerLevel.Level;

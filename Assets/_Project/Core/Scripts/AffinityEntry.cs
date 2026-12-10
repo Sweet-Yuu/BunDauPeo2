@@ -11,5 +11,7 @@ namespace BunDauPeo.Core
         public int Points;
         public int HighestLevel;
         public int StorySeen;
+        // Quà nội thất mức 4 đã vào Kho (Phiên 5d). Trước đó luôn false, nên save cũ đọc được; Reset xoá cả mục này cùng save.
+        public bool GiftGranted;
     }
 }

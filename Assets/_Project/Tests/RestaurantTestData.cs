@@ -101,7 +101,7 @@ namespace BunDauPeo.Tests
 
         public static FurnitureDefinition Furniture(string id, FurnitureKind kind, int w, int h, int points = 0, long cost = 0, int max = 0,
             Vector2[] spots = null, Vector2[] serveSpots = null, QualityCategory category = QualityCategory.Decor, int qualityPoints = 0,
-            int requiredLevel = 0, float cleaning = 0f)
+            int requiredLevel = 0, float cleaning = 0f, bool storyGift = false)
         {
             var def = ScriptableObject.CreateInstance<FurnitureDefinition>();
             TestData.Edit(def, so =>
@@ -117,6 +117,7 @@ namespace BunDauPeo.Tests
                 so.FindProperty("_cleaningPerSecond").floatValue = cleaning;
                 so.FindProperty("_coinCost").longValue = cost;
                 so.FindProperty("_maxOwned").intValue = max;
+                so.FindProperty("_storyGift").boolValue = storyGift;
                 SetVectors(so.FindProperty("_spots"), spots ?? new Vector2[0]);
                 SetVectors(so.FindProperty("_serveSpots"), serveSpots ?? new Vector2[0]);
             });

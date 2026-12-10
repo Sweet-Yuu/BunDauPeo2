@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 063010fbba4ffd341b1d3bb6b11fe926, type: 3}
+  m_Name: Furniture_gift_helmet
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
+  _id: gift_helmet
+  _displayName: "M\u0169 b\u1EA3o hi\u1EC3m c\u1EE7a Ch\xFA T\u01B0"
+  _displayNameEn: Chu Tu's helmet
+  _kind: 3
+  _width: 1
+  _height: 1
+  _decorPoints: 8
+  _category: 8
+  _qualityPoints: 0
+  _requiredPlayerLevel: 0
+  _cleaningPerSecond: 0
+  _coinCost: 0
+  _maxOwned: 1
+  _storyGift: 1
+  _tint: {r: 0.85, g: 0.35, b: 0.25, a: 1}
+  _blockHeight: 0.3
+  _spots: []
+  _serveSpots: []

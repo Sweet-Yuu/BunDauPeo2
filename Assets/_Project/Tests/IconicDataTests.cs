@@ -57,6 +57,22 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void Every_Customer_Has_A_Level4_Story_Gift_In_The_Furniture_Catalog()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<FurnitureCatalog>("Assets/_Project/Restaurant/Data/FurnitureCatalog.asset");
+            Assert.IsNotNull(catalog);
+            var ids = new System.Collections.Generic.HashSet<string>();
+            foreach (var customer in Config().Customers)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(customer.GiftFurnitureId), customer.Id + " gift id");
+                Assert.IsTrue(ids.Add(customer.GiftFurnitureId), customer.Id + " gift id is unique");
+                Assert.IsTrue(catalog.TryGet(customer.GiftFurnitureId, out var gift), customer.Id + " gift in catalog");
+                Assert.IsTrue(gift.StoryGift && gift.MaxOwned == 1 && gift.CoinCost == 0 && !gift.IsFunctional);
+                Assert.IsEmpty(gift.Validate(), customer.Id + " gift valid");
+            }
+        }
+
+        [Test]
         public void Wordle_Answers_Are_The_Thirty_Approved_Words()
         {
             var asset = Config().WordleAnswers;

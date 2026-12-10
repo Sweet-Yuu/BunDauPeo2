@@ -146,3 +146,8 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 - [x] Ô Cốt truyện mở; hub (Battle lớn + Characters/Regulars/Events), trang rỗng, trang Khách quen 3 cột × 4 đoạn (Xem/Xem lại, Mới, "???" + "Mở ở <mức>"); Hồ sơ khách giữ nguyên, thêm nhãn Mới.
 - [x] Popup "Cốt truyện mới!" mọi mức (xếp sau popup Kết quả); Huỷ giữ Mới + chấm đỏ + 1 dòng Alerts; "đã xem" = phát hết hoặc Skip, lưu bitmask `AffinityEntry.StorySeen` (D-005, save cũ đọc được).
 - [x] EditMode 1886 + PlayMode 87 xanh; ảnh 16:9 `D:/bdp_BunDauPeo/shots/p5c-*.png`. Chưa kiểm 4:3, 16:10.
+
+## Phiên 5d. Hiệu năng quán (web) + quà nội thất mức 4
+- [x] Đo: Editor Play qua `unity command script eval` (`UnityStats`): Lv20 12×12 **~420 batch**, hầu hết là ~285 SpriteRenderer ô sàn/cỏ + tường (URP 2D không gộp sprite, mỗi cái một draw call). Cách rẻ nhất: `RestaurantFloorView` gộp ô sàn/cỏ/tường cùng ảnh và cùng thứ tự vẽ thành mesh (`FloorBatch_*`); SpriteRenderer giữ nguyên, chỉ tắt renderer. Sau: Lv20 **~104**, 10×10 118, 16×16 128 (draw call). Trụ rào (48+) và đồ sân đổi thứ tự theo chân người nên chưa gộp.
+- [x] GC: mọi `Update` của script dự án 0 B/lần gọi (`PerfRestaurantTests`); ~800 B/khung còn lại là nền Editor + test runner (cảnh rỗng 822 B), build thật chưa đo.
+- [x] Quà nội thất mức 4 (3 món `Furniture_gift_*`, không bán, MaxOwned 1, vào Kho khi mở đoạn 4 hoặc nhận bù khi nạp save cũ ở mức 4, `GiftGranted` chống nhận hai lần, popup nêu quà). Số điểm Trang trí 8 TẠM.

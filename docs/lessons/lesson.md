@@ -5,7 +5,7 @@
 
 ## Tag dùng chung
 
-`#unity-files` `#scene-prefab` `#script` `#physics` `#input` `#ui` `#art-import` `#build` `#git` `#docs` `#process`
+`#unity-files` `#scene-prefab` `#script` `#physics` `#input` `#ui` `#art-import` `#build` `#git` `#docs` `#process` `#performance`
 (Thêm tag mới ở đây trước khi dùng.)
 
 ## Cách ghi
@@ -30,6 +30,10 @@
 - Triệu chứng: thanh thân thiết ở Hồ sơ khách luôn đầy dù điểm thấp; EditMode đỏ `FloorIsTilesCoveringTheLargestFloor` sau khi thêm mẫu hình `Tile_*_PH` cho Nối cặp.
 - Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.
 - Luật từ nay: thanh/vòng dùng `Filled` luôn gán sprite (UISprite/Knob); object hình món của mini game đặt tên `ConnectTile_*_PH_96x96`, không dùng tiền tố `Tile_`.
+
+### L-066 — Đo batch quán: batch mode không render, URP 2D mỗi SpriteRenderer một draw call (2026-12-10)  #performance #process
+- **Sai:** đo batch/GC bằng test batch mode: `UnityStats`, `ProfilerRecorder` Render và Frame Debugger đều ra 0 vì không vẽ; GC ~800 B/khung gần như toàn là nền Editor (cảnh rỗng 822 B) nên suýt đi tìm rác không có.
+- **Luật:** đo batch bằng Editor mở (`unity open .`, rồi `unity command script eval_file` đọc `UnityEditor.UnityStats.batches`, đo xong `unity close .`); đo rác từng `Update` bằng `GC.GetAllocatedBytesForCurrentThread` (`PerfRestaurantTests`). Nhiều SpriteRenderer rời trong URP 2D = ngần ấy draw call: gom ô cố định cùng ảnh/thứ tự vẽ thành mesh (`RestaurantFloorView.RebuildBatches`).
 
 ### L-065 — Cắt cụt file khi sửa bằng one-liner python; chữ do View ghi không được gắn LocalizedText (2026-12-10)  #process #script
 - **Sai:** ghi đè file bằng `open(p,'w').write(open(p).read()...)` làm file rỗng/cụt (phải `git checkout` dựng lại); đặt `LocalizedText` lên Text mà View ghi lúc chạy (test `LocalizedTexts_KeysExist` đỏ); khung panel kín màn không dùng `FitWidthScale` nên thẻ nằm ngoài vùng bấm.

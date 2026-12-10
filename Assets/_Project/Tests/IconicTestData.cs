@@ -8,7 +8,7 @@ namespace BunDauPeo.Tests
     // Dựng SO khách quen cho test; số cân bằng của IconicConfig lấy từ field initializer (đúng bảng spec redesign 6.3, 6.4).
     internal static class IconicTestData
     {
-        public static IconicCustomerDefinition Def(string id, long rewardCoin = 100, int rewardPotion = 1, long payCoin = 60, string game = "memory")
+        public static IconicCustomerDefinition Def(string id, long rewardCoin = 100, int rewardPotion = 1, long payCoin = 60, string game = "memory", string giftId = null)
         {
             var def = ScriptableObject.CreateInstance<IconicCustomerDefinition>();
             TestData.Edit(def, so =>
@@ -18,6 +18,7 @@ namespace BunDauPeo.Tests
                 so.FindProperty("_rewardCoin").longValue = rewardCoin;
                 so.FindProperty("_rewardPotion").intValue = rewardPotion;
                 so.FindProperty("_payCoin").longValue = payCoin;
+                so.FindProperty("_giftFurnitureId").stringValue = giftId;
             });
             return def;
         }

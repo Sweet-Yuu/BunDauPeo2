@@ -20,6 +20,8 @@ namespace BunDauPeo.Restaurant
         NothingToStore,
         // Chưa đủ cấp người chơi để mua món (FurnitureDefinition.RequiredPlayerLevel).
         LevelTooLow,
+        // Quà cốt truyện: không mua được (chỉ nhận qua Grant).
+        NotForSale,
     }
 
     public sealed class FurnitureResult
@@ -87,6 +89,7 @@ namespace BunDauPeo.Restaurant
         {
             if (!Catalog.TryGet(id, out var def)) return Failure(FurnitureStatus.UnknownFurniture);
             if (def.IsFunctional) return Failure(FurnitureStatus.Functional);
+            if (def.StoryGift) return Failure(FurnitureStatus.NotForSale);
             if (OwnedCount(id) >= def.MaxOwned) return Failure(FurnitureStatus.MaxOwned);
             if (_playerLevel != null && def.RequiredPlayerLevel > _playerLevel()) return Failure(FurnitureStatus.LevelTooLow);
 
@@ -107,6 +110,16 @@ namespace BunDauPeo.Restaurant
             }
 
             return Done(status);
+        }
+
+        // Tặng một món (quà cốt truyện): vào Kho, không tốn gì; false nếu id lạ, món chức năng hoặc đã đủ MaxOwned.
+        public bool Grant(string id)
+        {
+            if (!Catalog.TryGet(id, out var def) || def.IsFunctional || OwnedCount(id) >= Math.Max(1, def.MaxOwned)) return false;
+
+            SetOwned(id, OwnedCount(id) + 1);
+            Done(FurnitureStatus.Success);
+            return true;
         }
 
         // Thử hướng gốc rồi xoay 90° trước khi báo hết chỗ (kệ 2×1 có thể vừa khi đứng dọc).

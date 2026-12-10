@@ -40,9 +40,12 @@ namespace BunDauPeo.Restaurant
         private readonly Wallet _wallet;
         private readonly IconicConfig _config;
         private readonly Func<bool> _persist;
+        // Tặng món nội thất theo id (FurnitureService.Grant); null = không có quà.
+        private readonly Func<string, bool> _grantGift;
 
-        public AffinityService(PlayerSave save, Wallet wallet, IconicConfig config, Func<bool> persist)
+        public AffinityService(PlayerSave save, Wallet wallet, IconicConfig config, Func<bool> persist, Func<string, bool> grantGift = null)
         {
+            _grantGift = grantGift;
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _config = config ?? throw new ArgumentNullException(nameof(config));
@@ -91,9 +94,33 @@ namespace BunDauPeo.Restaurant
                 var gift = customer.LevelGift(reached);
                 if (gift.Amount > 0 && gift.Type != CurrencyType.Gem) _wallet.Add(gift.Type, gift.Amount);
             }
-            var change = Done(new AffinityChange(oldLevel, level, entry.Points));
+            if (oldLevel < IconicCustomerDefinition.GiftLevel && level >= IconicCustomerDefinition.GiftLevel) GrantGift(customer);
+            var change = Done(new AffinityChange(oldLevel, level, _save.Affinity[index].Points));
             for (var reached = oldLevel + 1; reached <= level; reached++) StoryOpened.SafeInvoke(new StoryUnlock(customer.Id, reached - 1));
             return change;
+        }
+
+        public bool IsGiftGranted(string id)
+        {
+            var entry = IndexOf(id);
+            return entry >= 0 && _save.Affinity[entry].GiftGranted;
+        }
+
+        // Save cũ đã ở mức 4 trước khi có quà: nhận bù một lần khi nạp.
+        public void ClaimPendingGifts()
+        {
+            foreach (var customer in _config.Customers)
+                if (customer != null && Level(customer.Id) >= IconicCustomerDefinition.GiftLevel) GrantGift(customer);
+        }
+
+        private void GrantGift(IconicCustomerDefinition customer)
+        {
+            if (_grantGift == null || string.IsNullOrEmpty(customer.GiftFurnitureId)) return;
+            var index = IndexOf(customer.Id);
+            if (index < 0 || _save.Affinity[index].GiftGranted || !_grantGift(customer.GiftFurnitureId)) return;
+            var entry = _save.Affinity[index];
+            entry.GiftGranted = true;
+            _save.Affinity[index] = entry;
         }
 
         // Đoạn `index` (0..3) đã xem: phát hết hoặc bấm Bỏ qua.
