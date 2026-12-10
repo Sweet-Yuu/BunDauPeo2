@@ -22,6 +22,7 @@
 
 ## Nhật ký
 
+- 2026-12-10 — User chốt D-019: KHÔNG đăng bản web test hiện tại. Demo itch.io chỉ đăng khi đủ hình, âm thanh, nội dung theo Chỉ tiêu demo; demo vẫn offline (D-018). Bản online điện thoại (UGS, CH Play) là tinh chỉnh sau góp ý người chơi demo. Luồng web nghỉ tới khi 🧭 Nội dung game báo đủ chỉ tiêu; lúc đó xin khoá qua 👑 để build bản demo.
 - 2026-12-10 — User chốt BỎ việc sửa chữ hộp Reset trên web ("không cần thiết"); xoá khỏi việc treo. Nhánh web đã merge (`b9d4b62`). Luồng web hết việc cần khoá Unity; chờ user quyết bước kế (đăng itch.io hay làm tiếp nội dung).
 - 2026-12-10 — User chốt test web xong, ổn; "Bỏ qua, merge luôn": 📋 merge `feature/web-demo` vào `feature/restaurant-tilemap`. **Việc treo trước khi đăng itch.io:** sửa chữ hộp Reset trên web (bỏ nhắc server/tài khoản); cần khoá Unity + 1 phiên 🔨.
 - 2026-12-10 — 🔨 build web xong (`d8a0ab2`, nhánh `feature/web-demo`, Release 21,0 MB ≤ 50 MB). Leader tự đo trong trình duyệt app: ~150 fps, save giữ sau F5, menu ẩn tài khoản, console sạch. **User tự test trên Chrome: fps ~144 gần như không tụt (đạt ≥ 30), chuột OK, AFK tab nền OK và hiện phần nhận.** Còn treo: chiến đấu, Reset + F5, chữ hộp Reset còn nhắc server/tài khoản (sửa ở đợt sau test).
