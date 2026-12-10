@@ -15,6 +15,12 @@
 
 ## Danh sách
 
+### D-018 — Bản web test chạy offline bằng `LocalGameServer`, chưa nối UGS (2026-12-10)
+- Bối cảnh: user chốt 2026-12-10 (kênh 👑, đề nghị qua 🧭 Nội dung game #1) test trên web itch.io thay cho APK; chỉ khi bản web đạt đủ chỉ tiêu demo mới chuyển dần sang bản online. [D-014](#d-014--online-bằng-unity-gaming-services-phải-có-mạng-mới-chơi-2026-11-13) bắt bản build luôn dùng UGS.
+- Quyết định: bản build WebGL dùng `LocalGameServer` (cùng `ServerHandlers` với server thật, save trong bộ nhớ trình duyệt qua `persistentDataPath`), không đăng nhập, không Cloud Save/Cloud Code. Android giữ D-014. Chuyển sang online (UGS `development` rồi `production`) chỉ sau khi bản web đạt chỉ tiêu và user chơi thử duyệt.
+- Lý do / đánh đổi: test sớm toàn bộ lối chơi không cần merge PR #27, không deploy server, tránh rủi ro UGS trên WebGL chưa thử. Đổi lại: người chơi sửa được save và đồng hồ máy (chấp nhận cho bản test); chưa kiểm được UGS trên web cho tới bước online; save trong trình duyệt có thể mất khi xoá dữ liệu trang.
+- Trạng thái: Accepted. Ngoại lệ của D-014 chỉ cho bản web.
+
 ### D-017 — Sàn quán đổi từ hình thoi isometric sang hình bình hành đáy ngang (2026-12-09)
 - Bối cảnh: spec [tilemap + nội thất](../superpowers/specs/2026-11-23-restaurant-tilemap-furniture-design.md) mục 6 chọn sàn **hình thoi** dựng bằng Tilemap `Grid` Isometric (user sửa 2026-11-21). Khi duyệt [thiết kế lại quán](../superpowers/specs/2026-12-09-restaurant-redesign-design.md) (mục 5.5), user chốt 2026-12-09 (qua 🧭 Nội dung game #1) đổi sang sàn bình hành theo ảnh `ReferenceImages/restaurant-layout-*-en.webp`.
 - Quyết định: sàn là **hình bình hành đáy ngang**, ô `(c, r)` → `x = c·CellWidth − r·Shear`, `y = −r·CellHeight`, `CellWidth = 1`, `CellHeight = 0,5`, `Shear = 0,25` (xiên dx/dy = 0,5). Tường kiểu garden, khu ngoài trời garden là object `_PH`. Mọi phép đổi ô ↔ thế giới vẫn chỉ qua `GridMath`. Lưới Build bỏ Tilemap `Grid` Isometric (không biểu diễn được bình hành xiên), thay bằng ô `IsoShapes.Face` hiện/ẩn theo chế độ Xây dựng.
