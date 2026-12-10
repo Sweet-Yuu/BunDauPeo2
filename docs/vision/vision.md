@@ -37,10 +37,17 @@ Người vắng mặt vẫn có thu nhập AFK nhưng thấp hơn người chơi
 - Cấp người chơi và cấp nhân vật (trần 20 ở bản 31/12, user chốt 2026-11-21, [D-016](../decisions/decisions.md)).
 - Nhân vật trùng thành mảnh để nâng sao (tối đa 5★); nâng sao tăng HP, Tấn công, Thủ (user chốt 2026-11-08, [spec Nâng sao](../superpowers/specs/2026-11-08-star-up-design.md)).
 
+## Bản demo itch.io (user chốt 2026-12-10, [D-019](../decisions/decisions.md), [D-020](../decisions/decisions.md))
+
+- Đăng khi đủ hình, âm thanh, nội dung theo Chỉ tiêu demo; mọi bản (web và điện thoại) đều online theo D-014 nếu online không cản trở. Bản điện thoại phát hành sau, mở rộng và cập nhật theo từng phiên bản.
+- Điểm dừng: quán dừng ở cấp người chơi 20; trận mỗi chương 10 màn, cả 10 đều đánh quái (bỏ màn truyện); đánh xong mỗi màn mở 1 chapter cốt truyện, hiện popup hỏi Xem hay Huỷ. Số chương: chờ user.
+- Chững ở điểm dừng: vẫn chơi, vẫn nhận Coin và vật phẩm; chỉ khoá lên cấp, nâng cấp mới, màn mới. Nhân vật gacha, khách quen, cốt truyện dừng đúng số có trong demo.
+- Quán: lên cấp 15 sàn mở rộng từ 10×10 thành 10×15, phần thêm nằm bên phải.
+
 ## Ngoài phạm vi (chưa làm)
 
 - Hệ nguyên tố, trang bị.
-- Cốt truyện và hội thoại (sẽ làm sau MVP).
+- Cốt truyện dài: đang dùng cốt truyện ngắn tạm; user sẽ thay hoàn toàn, khi tính năng game hoàn thiện thì hỏi user để đưa cốt truyện mới vào ([D-020](../decisions/decisions.md)).
 
 ## Tiêu chí "xong" của MVP
 
