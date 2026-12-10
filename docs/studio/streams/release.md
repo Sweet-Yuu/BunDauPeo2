@@ -22,6 +22,7 @@
 
 ## Nhật ký
 
+- 2026-12-10 — User chốt test web xong, ổn; "Bỏ qua, merge luôn": 📋 merge `feature/web-demo` vào `feature/restaurant-tilemap`. **Việc treo trước khi đăng itch.io:** sửa chữ hộp Reset trên web (bỏ nhắc server/tài khoản); cần khoá Unity + 1 phiên 🔨.
 - 2026-12-10 — 🔨 build web xong (`d8a0ab2`, nhánh `feature/web-demo`, Release 21,0 MB ≤ 50 MB). Leader tự đo trong trình duyệt app: ~150 fps, save giữ sau F5, menu ẩn tài khoản, console sạch. **User tự test trên Chrome: fps ~144 gần như không tụt (đạt ≥ 30), chuột OK, AFK tab nền OK và hiện phần nhận.** Còn treo: chiến đấu, Reset + F5, chữ hộp Reset còn nhắc server/tài khoản (sửa ở đợt sau test).
 - 2026-12-10 — User duyệt spec web test offline; xin 👑 khoá Unity cho 🔨 build.
 - 2026-12-10 — Mở lại luồng web theo D-018 (offline trước); giao 🎨 sửa spec + kế hoạch.
