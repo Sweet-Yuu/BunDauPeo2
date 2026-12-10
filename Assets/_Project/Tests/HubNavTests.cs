@@ -17,7 +17,7 @@ namespace BunDauPeo.Tests
         private GameObject _root;
         private HubNav _hub;
         private RestaurantService _service;
-        private GameObject _characters, _stages, _gacha, _menu, _bar, _toast;
+        private GameObject _characters, _stages, _gacha, _menu, _bar, _toast, _story;
 
         [SetUp]
         public void SetUp()
@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
             HubPending.TryTake(out _, out _);
             var save = new PlayerSave();
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
-            _service = new RestaurantService(RestaurantTestData.Config(null, RestaurantTestData.Incident(StaffRole.Cook)), save, new Wallet(save),
+            _service = new RestaurantService(RestaurantTestData.Config(), save, new Wallet(save),
                 new Roster(save, catalog), new ScriptedRandom(0.0), new FakeClock(), ScriptableObject.CreateInstance<LevelConfig>(), () => true);
             ServiceLocator.Register(_service);
 
@@ -40,6 +40,7 @@ namespace BunDauPeo.Tests
 
             _characters = Child("c", false);
             _stages = Child("s", false);
+            _story = Child("story", false);
             _gacha = Child("g", false);
             _menu = Child("m", false);
             _bar = Child("bar", true);
@@ -56,6 +57,7 @@ namespace BunDauPeo.Tests
             var so = new SerializedObject(_hub);
             so.FindProperty("_charactersPanel").objectReferenceValue = _characters;
             so.FindProperty("_stagesPanel").objectReferenceValue = _stages;
+            so.FindProperty("_storyPanel").objectReferenceValue = _story;
             so.FindProperty("_gachaPanel").objectReferenceValue = _gacha;
             so.FindProperty("_menuPanel").objectReferenceValue = _menu;
             so.FindProperty("_bar").objectReferenceValue = _bar;
@@ -81,7 +83,7 @@ namespace BunDauPeo.Tests
 
         private void AssertOnly(GameObject open, string message)
         {
-            foreach (var panel in new[] { _characters, _stages, _gacha })
+            foreach (var panel in new[] { _characters, _stages, _gacha, _story })
                 Assert.AreEqual(panel == open, panel.activeSelf, $"{message}: {panel.name}");
         }
 
@@ -101,9 +103,9 @@ namespace BunDauPeo.Tests
             AssertOnly(_stages, "Menu keeps the panel below");
 
             _hub.Select(HubTab.Story);
-            Assert.IsTrue(_toast.activeSelf, "Story says coming soon");
-            AssertOnly(_stages, "Story changes nothing");
-            Assert.IsTrue(_menu.activeSelf);
+            AssertOnly(_story, "Story opens its own panel");
+            Assert.IsFalse(_menu.activeSelf, "a tab closes the Menu");
+            Assert.IsFalse(_toast.activeSelf, "Story is no longer coming soon");
 
             _hub.Select(HubTab.Characters);
             AssertOnly(_characters, "Characters");
@@ -161,38 +163,6 @@ namespace BunDauPeo.Tests
                 Open = false;
                 Closed++;
             }
-        }
-
-        [Test]
-        public void ClockPaused_FollowsTabAndMenu_AndReleasedOnDisable()
-        {
-            var incidents = _service.Incidents;
-            incidents.SetPresent(true);
-            incidents.Update(60f);
-            Assert.IsTrue(incidents.Active.HasValue, "setup: an incident is running");
-            incidents.Update(3f);
-            Assert.AreEqual(3f, incidents.Active.Value.Elapsed, 1e-4f);
-
-            _hub.Select(HubTab.Gacha);
-            incidents.Update(10f);
-            Assert.AreEqual(3f, incidents.Active.Value.Elapsed, 1e-4f, "a panel is open");
-
-            _hub.Select(HubTab.Restaurant);
-            incidents.Update(1f);
-            Assert.AreEqual(4f, incidents.Active.Value.Elapsed, 1e-4f, "the restaurant is showing");
-
-            _hub.Select(HubTab.Menu);
-            incidents.Update(5f);
-            Assert.AreEqual(4f, incidents.Active.Value.Elapsed, 1e-4f, "the Menu covers the restaurant");
-
-            _hub.CloseMenu();
-            incidents.Update(1f);
-            Assert.AreEqual(5f, incidents.Active.Value.Elapsed, 1e-4f, "the Menu closed");
-
-            _hub.Select(HubTab.Characters);
-            Call("OnDisable");
-            incidents.Update(1f);
-            Assert.AreEqual(6f, incidents.Active.Value.Elapsed, 1e-4f, "leaving the scene gives the clock back");
         }
 
         [Test]

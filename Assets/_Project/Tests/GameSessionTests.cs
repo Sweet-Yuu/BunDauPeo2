@@ -104,25 +104,31 @@ namespace BunDauPeo.Tests
         [Test]
         public void ResetToDefaults_ClearsEveryFieldOfTheSave()
         {
-            // Dữ liệu mà NewGameConfig không cấp (Gem, Id lạ, nhân viên) cũng phải biến mất: reset ghi đè cả PlayerSave chứ không xoá từng field.
+            // Dữ liệu mà NewGameConfig không cấp (Gem, Id lạ, cast) cũng phải biến mất: reset ghi đè cả PlayerSave chứ không xoá từng field.
             var session = new GameSession(_service, _catalog, _config);
             session.Save.Balances.Add(new CurrencyAmount(CurrencyType.Gem, 99));
             session.Save.OwnedCharacterIds.Add("ghost");
             session.Save.BattleTeam.Add("ghost");
-            session.Save.Staff.Add(new StaffAssignment { CharacterId = "ghost", Role = StaffRole.Cook });
+            session.Save.RestaurantCast.Add("ghost");
+            session.Save.RestaurantCastCustomized = true;
             session.Save.Fragments.Add(new FragmentCount { CharacterId = "a", Count = 3 });
             session.Save.GachaPity.Add(new PityEntry { BannerId = "b", Pulls = 7 });
             session.Save.GachaHistory.Add(new GachaHistoryEntry { BannerId = "b", Count = 1, CharacterIds = new[] { "a" } });
             session.Save.Language = "en";
             session.Save.StarUps.Add(new StarUpEntry { CharacterId = "a", Count = 3 });
+            session.Save.CharacterListPrefs = new CharacterListPrefs { SortKey = CharacterSortKey.Name, Descending = true, RarityMask = 4, UpgradableOnly = true, IconInfo = CharacterIconInfo.Stars };
 
             Assert.IsTrue(session.ResetToDefaults());
 
+            var prefs = session.Save.CharacterListPrefs;
+            Assert.AreEqual((CharacterSortKey.Acquired, false, CharacterListPrefs.AllRarities, false, CharacterIconInfo.Name),
+                (prefs.SortKey, prefs.Descending, prefs.RarityMask, prefs.UpgradableOnly, prefs.IconInfo), "list prefs reset (D-005)");
             Assert.AreEqual(0, session.Save.StarUps.Count);
             Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Gem));
             Assert.IsFalse(session.Roster.IsOwned("ghost"));
             Assert.AreEqual(0, session.Save.BattleTeam.Count);
-            Assert.AreEqual(0, session.Save.Staff.Count);
+            Assert.AreEqual(0, session.Save.RestaurantCast.Count);
+            Assert.IsFalse(session.Save.RestaurantCastCustomized);
             Assert.AreEqual(0, session.Save.Fragments.Count);
             Assert.AreEqual(0, session.Save.GachaPity.Count);
             Assert.AreEqual(0, session.Save.GachaHistory.Count);
@@ -136,21 +142,21 @@ namespace BunDauPeo.Tests
             var session = new GameSession(_service, _catalog, _config);
             session.Save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_tables", Level = 2 });
             session.Save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = 7300, Seconds = 120.5 });
-            session.Save.IncidentScores.Add(2);
+            session.Save.RecentServe.Add(0.2f);
+            session.Save.Affinity.Add(new AffinityEntry { CustomerId = "mai", Points = 90, HighestLevel = 2, StorySeen = 1 });
             session.Save.Afk.LastActiveUtcTicks = 99;
             session.Save.Afk.RatePerSecond = 1.5;
-            session.Save.Afk.AccumulatedSeconds = 60;
             session.Save.Afk.PendingTheoretical = 90;
 
             Assert.IsTrue(session.ResetToDefaults());
 
             Assert.AreEqual(0, session.Save.Upgrades.Count);
             Assert.AreEqual(0, session.Save.DailyPresence.Count);
-            Assert.AreEqual(0, session.Save.IncidentScores.Count);
+            Assert.AreEqual(0, session.Save.RecentServe.Count);
+            Assert.AreEqual(0, session.Save.Affinity.Count, "Reset clears affinity (D-005)");
             Assert.IsNotNull(session.Save.Afk);
             Assert.AreEqual(0, session.Save.Afk.LastActiveUtcTicks);
             Assert.AreEqual(0, session.Save.Afk.RatePerSecond);
-            Assert.AreEqual(0, session.Save.Afk.AccumulatedSeconds);
             Assert.AreEqual(0, session.Save.Afk.PendingTheoretical);
         }
 

@@ -49,14 +49,15 @@ namespace BunDauPeo.UI
 
         public static string StarsText(int stars) => new string('★', stars);
 
-        // Ví dụ: "14:02 31/10 · Quay 10 · Nem Chua, Lòng Dồi, ..."
-        public static string HistoryLine(GachaHistoryEntry entry, Func<string, string> nameOf)
-        {
-            var time = new DateTime(entry.Utc, DateTimeKind.Utc).ToLocalTime().ToString("HH:mm dd/MM");
-            var names = new List<string>(entry.CharacterIds.Length);
-            foreach (var id in entry.CharacterIds) names.Add(nameOf(id));
-            return UiText.Format("gacha.history_line", time, entry.Count, string.Join(", ", names));
-        }
+        // Giờ máy (địa phương); Utc là ticks server ghi, đợt 1 đã được ServerStateApplier đổi từ giây Unix.
+        public static string HistoryTime(long utcTicks) => new DateTime(utcTicks, DateTimeKind.Utc).ToLocalTime().ToString("HH:mm dd/MM/yyyy");
+
+        public static string RarityLabel(Rarity? rarity) => rarity.HasValue ? rarity.Value.ToString() : "-";
+
+        // Id lạ (rarity null) xám như R.
+        public static Color HistoryRarityColor(Rarity? rarity) => RarityColor(rarity ?? Rarity.R);
+
+        public static string PageText(int page, int pages) => UiText.Format("gacha.history_page", page, pages);
 
         private static string CostText(IReadOnlyList<CurrencyAmount> cost)
         {

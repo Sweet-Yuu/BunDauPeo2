@@ -18,6 +18,8 @@ namespace BunDauPeo.Restaurant
         NoneInStorage,
         InvalidPlacement,
         NothingToStore,
+        // Chưa đủ cấp người chơi để mua món (FurnitureDefinition.RequiredPlayerLevel).
+        LevelTooLow,
     }
 
     public sealed class FurnitureResult
@@ -35,11 +37,15 @@ namespace BunDauPeo.Restaurant
         private readonly RestaurantConfig _config;
         private readonly Func<int> _tableCount;
         private readonly Func<bool> _persist;
+        // null = sàn cũ cố định Size/YardDepth và không đòi cấp (test cũ).
+        private readonly Func<int> _playerLevel;
 
         public event Action Changed;
 
-        public FurnitureService(PlayerSave save, Wallet wallet, RestaurantConfig config, Func<int> tableCount, Func<bool> persist)
+        public FurnitureService(PlayerSave save, Wallet wallet, RestaurantConfig config, Func<int> tableCount, Func<bool> persist,
+            Func<int> playerLevel = null)
         {
+            _playerLevel = playerLevel;
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _config = config ?? throw new ArgumentNullException(nameof(config));
@@ -51,9 +57,15 @@ namespace BunDauPeo.Restaurant
         public FurnitureCatalog Catalog => _config.Furniture;
 
         // Cấp phát danh sách mới mỗi lần; view giữ bản chụp và gọi lại sau Changed.
-        public List<PlacedFurniture> Layout() => FurnitureLayout.Resolve(_save, _config, Catalog, _tableCount());
+        public List<PlacedFurniture> Layout() => FurnitureLayout.Resolve(_save, _config, Catalog, _tableCount(), MainSize, YardDepth);
 
-        public float DecorPoints => FurnitureLayout.DecorPoints(_save, _config);
+        // Cạnh sàn chính và độ sâu sân theo cấp người chơi hiện tại (spec 5.3 / 5.6.1).
+        public int MainSize => _playerLevel == null ? FurnitureLayout.Size : FurnitureLayout.MainSizeForLevel(_playerLevel());
+        public int YardDepth => _playerLevel == null ? FurnitureLayout.YardDepth : FurnitureLayout.YardDepthForLevel(_playerLevel());
+
+        public float DecorPoints => PlacedPoints(QualityCategory.Decor);
+        public double CleaningPerSecond => FurnitureLayout.PlacedCleaning(_save, _config);
+        public float PlacedPoints(QualityCategory category) => FurnitureLayout.PlacedPoints(_save, _config, category);
 
         public int OwnedCount(string id) => FurnitureLayout.OwnedCount(_save, id);
 
@@ -76,6 +88,7 @@ namespace BunDauPeo.Restaurant
             if (!Catalog.TryGet(id, out var def)) return Failure(FurnitureStatus.UnknownFurniture);
             if (def.IsFunctional) return Failure(FurnitureStatus.Functional);
             if (OwnedCount(id) >= def.MaxOwned) return Failure(FurnitureStatus.MaxOwned);
+            if (_playerLevel != null && def.RequiredPlayerLevel > _playerLevel()) return Failure(FurnitureStatus.LevelTooLow);
 
             var cost = new CurrencyAmount(CurrencyType.Coin, def.CoinCost);
             if (!_wallet.CanAfford(cost) || !_wallet.TrySpend(cost)) return Failure(FurnitureStatus.NotEnoughCurrency);
@@ -100,9 +113,9 @@ namespace BunDauPeo.Restaurant
         private bool TryFirstFree(IReadOnlyList<PlacedFurniture> layout, FurnitureDefinition def, out Vector2Int cell, out int rotation)
         {
             rotation = 0;
-            if (FurnitureLayout.TryFirstFreeNear(layout, _config, def, 0, out cell)) return true;
+            if (FurnitureLayout.TryFirstFreeNear(layout, _config, def, 0, out cell, MainSize, YardDepth)) return true;
             rotation = 1;
-            return FurnitureLayout.TryFirstFreeNear(layout, _config, def, 1, out cell);
+            return FurnitureLayout.TryFirstFreeNear(layout, _config, def, 1, out cell, MainSize, YardDepth);
         }
 
         public FurnitureResult Place(string id)
@@ -127,9 +140,22 @@ namespace BunDauPeo.Restaurant
             var layout = Layout();
             if (index < 0 || index >= layout.Count) return Failure(FurnitureStatus.UnknownFurniture);
             var p = layout[index];
-            if (!FurnitureLayout.CanPlace(layout, _config, p.Def, col, row, p.Rotation, index)) return Failure(FurnitureStatus.InvalidPlacement);
+            if (!FurnitureLayout.CanPlace(layout, _config, p.Def, col, row, p.Rotation, index, MainSize, YardDepth)) return Failure(FurnitureStatus.InvalidPlacement);
 
             layout[index] = p.At(col, row, p.Rotation);
+            Commit(layout);
+            return Done(FurnitureStatus.Success);
+        }
+
+        // Lưu một lần vị trí + hướng của nháp (Xong ở món): hợp lệ cả hai cùng lúc, nên không tách thành Move rồi Rotate.
+        public FurnitureResult Reposition(int index, int col, int row, int rotation)
+        {
+            var layout = Layout();
+            if (index < 0 || index >= layout.Count) return Failure(FurnitureStatus.UnknownFurniture);
+            var p = layout[index];
+            if (!FurnitureLayout.CanPlace(layout, _config, p.Def, col, row, rotation & 1, index, MainSize, YardDepth)) return Failure(FurnitureStatus.InvalidPlacement);
+
+            layout[index] = p.At(col, row, rotation);
             Commit(layout);
             return Done(FurnitureStatus.Success);
         }
@@ -138,7 +164,7 @@ namespace BunDauPeo.Restaurant
         {
             var layout = Layout();
             if (index < 0 || index >= layout.Count) return Failure(FurnitureStatus.UnknownFurniture);
-            if (!FurnitureLayout.TryRotate(layout, _config, index)) return Failure(FurnitureStatus.InvalidPlacement);
+            if (!FurnitureLayout.TryRotate(layout, _config, index, MainSize, YardDepth)) return Failure(FurnitureStatus.InvalidPlacement);
 
             Commit(layout);
             return Done(FurnitureStatus.Success);

@@ -15,6 +15,18 @@
 
 ## Danh sách
 
+### D-018 — Bản web test chạy offline bằng `LocalGameServer`, chưa nối UGS (2026-12-10)
+- Bối cảnh: user chốt 2026-12-10 (kênh 👑, đề nghị qua 🧭 Nội dung game #1) test trên web itch.io thay cho APK; chỉ khi bản web đạt đủ chỉ tiêu demo mới chuyển dần sang bản online. [D-014](#d-014--online-bằng-unity-gaming-services-phải-có-mạng-mới-chơi-2026-11-13) bắt bản build luôn dùng UGS.
+- Quyết định: bản build WebGL dùng `LocalGameServer` (cùng `ServerHandlers` với server thật, save trong bộ nhớ trình duyệt qua `persistentDataPath`), không đăng nhập, không Cloud Save/Cloud Code. Android giữ D-014. Chuyển sang online (UGS `development` rồi `production`) chỉ sau khi bản web đạt chỉ tiêu và user chơi thử duyệt.
+- Lý do / đánh đổi: test sớm toàn bộ lối chơi không cần merge PR #27, không deploy server, tránh rủi ro UGS trên WebGL chưa thử. Đổi lại: người chơi sửa được save và đồng hồ máy (chấp nhận cho bản test); chưa kiểm được UGS trên web cho tới bước online; save trong trình duyệt có thể mất khi xoá dữ liệu trang.
+- Trạng thái: Accepted. Ngoại lệ của D-014 chỉ cho bản web.
+
+### D-017 — Sàn quán đổi từ hình thoi isometric sang hình bình hành đáy ngang (2026-12-09)
+- Bối cảnh: spec [tilemap + nội thất](../superpowers/specs/2026-11-23-restaurant-tilemap-furniture-design.md) mục 6 chọn sàn **hình thoi** dựng bằng Tilemap `Grid` Isometric (user sửa 2026-11-21). Khi duyệt [thiết kế lại quán](../superpowers/specs/2026-12-09-restaurant-redesign-design.md) (mục 5.5), user chốt 2026-12-09 (qua 🧭 Nội dung game #1) đổi sang sàn bình hành theo ảnh `ReferenceImages/restaurant-layout-*-en.webp`.
+- Quyết định: sàn là **hình bình hành đáy ngang**, ô `(c, r)` → `x = c·CellWidth − r·Shear`, `y = −r·CellHeight`, `CellWidth = 1`, `CellHeight = 0,5`, `Shear = 0,25` (xiên dx/dy = 0,5). Tường kiểu garden, khu ngoài trời garden là object `_PH`. Mọi phép đổi ô ↔ thế giới vẫn chỉ qua `GridMath`. Lưới Build bỏ Tilemap `Grid` Isometric (không biểu diễn được bình hành xiên), thay bằng ô `IsoShapes.Face` hiện/ẩn theo chế độ Xây dựng.
+- Lý do / đánh đổi: user chọn theo ảnh tham khảo. Mất Tilemap của Unity cho lưới (tối đa 256 object, gom một mesh nếu đo performance không đạt); viết lại test `GridMath`, vẽ lại sàn, tường, hộp nội thất, spot và camera (🔨 Phiên 2b). Hình sàn thoi cũ cất `_Old/` bằng Unity.
+- Trạng thái: Accepted. Thay hình sàn ở mục 6 spec tilemap 2026-11-23 (phần lưới, nội thất, kho giữ nguyên).
+
 ### D-016 — Cấp nhân vật, EXP người chơi và thuốc EXP lưu phía máy cho bản 31/12; chuyển lên server là việc bắt buộc sau 31/12 (2026-11-21)
 - Bối cảnh: user chốt 2026-11-21 đưa cấp nhân vật vào bản 31/12. Spec: [character-level-design](../superpowers/specs/2026-11-21-character-level-design.md), kế hoạch: [character-level](../superpowers/plans/2026-11-21-character-level.md).
 - Quyết định: `PlayerExp`, `CharacterLevels`, thuốc EXP (dòng ví `ExpPotion`) và `AfkPotionRemainderCoin` nằm trong `PlayerSave` qua `PlayerLevelService`/`CharacterLevelService`; trần cấp nhân vật = cấp người chơi, EXP người chơi = thể lực đã trừ khi vào trận. Server chỉ thêm trường `ExpPotion` vào thưởng màn (như Material); không nâng `ProtocolVersion` (giữ 3), nhưng **nâng `MinProtocolVersion` từ 2 lên 3 (user chốt 2026-11-25)**: bản đợt 2 tải save Cloud, `JsonUtility` bỏ các trường cấp rồi đẩy lại sẽ làm mất cấp/EXP đã mua, nên bị chặn bằng hộp "Cần cập nhật". Sau 31/12 **phải** chuyển cấp, EXP và thuốc lên server trước khi có xếp hạng, đấu người chơi hay gói bán liên quan cấp.

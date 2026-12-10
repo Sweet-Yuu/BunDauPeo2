@@ -37,7 +37,20 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(3, _rig.Furniture.OwnedCount("plant"));
             Assert.AreEqual(UiText.Format("furniture.storage_card", 3, 2), _cards[0].Info.text, "3 owned - 1 placed");
-            Assert.AreEqual(UiText.Format("furniture.storage_card", 5, 0), _cards[1].Info.text);
+            Assert.IsFalse(_cards[1].Root.activeSelf, "shelf not owned: no card");
+        }
+
+        [Test]
+        public void Empty_ShowsNoticeAndNoCards()
+        {
+            _panel.Open();
+
+            Assert.IsTrue(_rig.Root.transform.Find("Empty").gameObject.activeSelf);
+            foreach (var card in _cards) Assert.IsFalse(card.Root.activeSelf);
+
+            _rig.Furniture.Buy("plant", place: false);
+            Assert.IsFalse(_rig.Root.transform.Find("Empty").gameObject.activeSelf, "Refresh follows the layout events");
+            Assert.IsTrue(_cards[0].Root.activeSelf);
         }
 
         [Test]
@@ -46,11 +59,11 @@ namespace BunDauPeo.Tests
             _rig.Furniture.Buy("plant", place: true);
             _panel.Open();
 
+            Assert.IsTrue(_cards[0].Root.activeSelf, "fully placed still listed");
             Assert.IsFalse(_cards[0].Primary.interactable, "the only plant is on the floor");
-            Assert.IsFalse(_cards[1].Primary.interactable, "no shelf owned");
 
-            _rig.Furniture.Buy("shelf", place: false);
-            Assert.IsTrue(_cards[1].Primary.interactable, "Refresh follows the layout and wallet events");
+            _rig.Furniture.Buy("plant", place: false);
+            Assert.IsTrue(_cards[0].Primary.interactable, "Refresh follows the layout and wallet events");
         }
 
         [Test]
@@ -59,7 +72,7 @@ namespace BunDauPeo.Tests
             _rig.Furniture.Buy("shelf", place: false);
             _panel.Open();
 
-            _cards[1].Primary.onClick.Invoke();
+            _cards[0].Primary.onClick.Invoke();
 
             Assert.IsFalse(_panel.IsOpen);
             Assert.IsTrue(_place.Active);
@@ -75,7 +88,7 @@ namespace BunDauPeo.Tests
             _panel.Open();
 
             var footer = (Text)new UnityEditor.SerializedObject(_panel).FindProperty("_footerText").objectReferenceValue;
-            Assert.AreEqual(FurnitureViewText.Footer(1, 5f, 20), footer.text);
+            Assert.AreEqual(FurnitureViewText.Footer(1, 5f, 100), footer.text);
         }
 
         [Test]

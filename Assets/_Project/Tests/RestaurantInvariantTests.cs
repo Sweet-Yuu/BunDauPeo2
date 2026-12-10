@@ -2,10 +2,11 @@ using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace BunDauPeo.Tests
 {
-    // Bất biến nền của AFK (spec 4.2): thu nhập thật không vượt công thức lý thuyết, và không thấp hơn lý thuyết × hệ số AFK tối đa.
+    // Bất biến nền của AFK (spec 4.2): thu nhập thật không vượt công thức lý thuyết, và không thấp hơn lý thuyết × hệ số AFK cố định. Có hệ số chất lượng (0/50/100) thì cả mô phỏng lẫn lý thuyết dùng cùng hệ số khách đến.
     // Đỏ nghĩa là thuật toán mô phỏng hoặc công thức đã đổi; không đổi seed hay dung sai để xanh.
     public class RestaurantInvariantTests
     {
@@ -33,15 +34,16 @@ namespace BunDauPeo.Tests
             for (var i = 0; i < characters.Length; i++)
             {
                 roster.Add(characters[i].Id);
-                roster.AssignStaff(characters[i].Id, (StaffRole)(i / perRole));
+                roster.AddToCast(characters[i].Id);
             }
 
             return RestaurantProfile.Build(config, save, roster);
         }
 
-        private static void AssertRealIncomeWithinBounds(RestaurantConfig config, RestaurantProfile profile)
+        private static void AssertRealIncomeWithinBounds(RestaurantConfig config, RestaurantProfile profile, QualityEffect? effect = null)
         {
-            var theory = IncomeCalculator.Estimate(config, profile).CoinsPerSecond;
+            var applied = effect ?? QualityEffect.Neutral;
+            var theory = IncomeCalculator.Estimate(config, profile, effect).CoinsPerSecond;
             Assert.Greater(theory, 0, "state must have all three roles staffed");
 
             var sum = 0.0;
@@ -50,15 +52,19 @@ namespace BunDauPeo.Tests
                 var sim = new RestaurantSimulation(config, new System.Random(seed));
                 var coins = 0L;
                 sim.CustomerPaid += (_, paid) => coins += paid;
+                sim.ArrivalQuality = applied.ArrivalInterval;
+                sim.PatienceQuality = applied.Patience;
+                sim.CoinBonus = applied.CoinBonus;
                 sim.SetProfile(profile);
                 for (var t = 0f; t < Seconds; t += TickStep) sim.Tick(TickStep);
                 sum += coins / (double)Seconds;
             }
 
             var real = sum / Seeds.Length;
-            Assert.LessOrEqual(real, theory * 1.10, $"real {real:F4}/s must not exceed theory {theory:F4}/s by more than 10%");
-            Assert.GreaterOrEqual(real, theory * config.AfkFactorMax,
-                $"real {real:F4}/s must be at least theory {theory:F4}/s x {config.AfkFactorMax}");
+            // Bonus Coin chỉ có ở chơi thật nên được cộng vào trần.
+            Assert.LessOrEqual(real, theory * (1 + applied.CoinBonus) * 1.10, $"real {real:F4}/s must not exceed theory {theory:F4}/s by more than 10% (+bonus)");
+            Assert.GreaterOrEqual(real, theory * config.AfkFixedFactor,
+                $"real {real:F4}/s must be at least theory {theory:F4}/s x {config.AfkFixedFactor}");
         }
 
         [Test]
@@ -91,7 +97,7 @@ namespace BunDauPeo.Tests
 
             var profile = Staffed(config, save, 2, 50);
             Assert.AreEqual(8, profile.Tables);
-            Assert.AreEqual(2, profile.Workers(StaffRole.Cook).Count);
+            Assert.AreEqual(2, profile.Workers(StationRole.Cook).Count);
             AssertRealIncomeWithinBounds(config, profile);
         }
 
@@ -101,6 +107,63 @@ namespace BunDauPeo.Tests
             // Khách đến mỗi 3 giây trên 3 bàn: hàng chờ luôn đầy, một phần khách bỏ về.
             var config = Sample(arrivalInterval: 3f);
             AssertRealIncomeWithinBounds(config, Staffed(config, new PlayerSave(), 1, 30));
+        }
+
+        // Ba mức chất lượng của spec 4.3: AFK < chơi thật vẫn đúng ở 0, 50 và 100.
+        [TestCase(0)]
+        [TestCase(50)]
+        [TestCase(100)]
+        public void QualityScores_RealIncomeIsWithinTheoryBounds(double score)
+        {
+            var config = Sample();
+            RestaurantTestData.SetTiers(config, RestaurantTestData.SpecTiers());
+            AssertRealIncomeWithinBounds(config, Staffed(config, new PlayerSave(), 1, 30), QualityEffect.At(config.QualityTiers, score));
+        }
+
+        // Mô phỏng 240 phút × 4 seed ở ba mức chất lượng (kế hoạch Task 1/2): khách tới khớp bảng ×1,4 / ×1,0 / ×0,7 (khoảng cách), và ghi bảng số vào log để báo user duyệt.
+        [Test]
+        public void QualityScores_FourHours_FourSeeds_ArrivalsMatchTable_AndReportNumbers()
+        {
+            const int minutes = 240;
+            var seeds = new[] { 1, 2, 3, 4 };
+            var config = Sample();
+            RestaurantTestData.SetTiers(config, RestaurantTestData.SpecTiers());
+            var profile = Staffed(config, new PlayerSave(), 1, 30);
+            var arrivals = new double[3];
+            var lines = new System.Text.StringBuilder("Mô phỏng 240 phút, 4 seed (1-4), quán mới (3 bàn, 1 người mỗi vai, chỉ số 30), cấu hình mẫu spec 3.2\n");
+            lines.AppendLine("điểm | khách tới | phục vụ | bỏ về | Coin thật | Coin/giờ thật | Coin/giờ lý thuyết | AFK/giờ (×hệ số cố định)");
+            var scores = new[] { 0.0, 50.0, 100.0 };
+            for (var s = 0; s < scores.Length; s++)
+            {
+                var effect = QualityEffect.At(config.QualityTiers, scores[s]);
+                double came = 0, served = 0, gone = 0, coins = 0;
+                foreach (var seed in seeds)
+                {
+                    var sim = new RestaurantSimulation(config, new System.Random(seed))
+                    {
+                        ArrivalQuality = effect.ArrivalInterval,
+                        PatienceQuality = effect.Patience,
+                        CoinBonus = effect.CoinBonus,
+                    };
+                    var paid = 0L;
+                    sim.CustomerPaid += (_, c) => paid += c;
+                    sim.SetProfile(profile);
+                    for (var t = 0f; t < minutes * 60; t += TickStep) sim.Tick(TickStep);
+                    came += sim.Served + sim.Abandoned + sim.Customers.Count;
+                    served += sim.Served;
+                    gone += sim.Abandoned;
+                    coins += paid;
+                }
+
+                arrivals[s] = came / seeds.Length;
+                var perHour = coins / seeds.Length / (minutes / 60.0);
+                var theory = IncomeCalculator.Estimate(config, profile, effect).CoinsPerSecond * 3600;
+                lines.AppendLine($"{scores[s]:0} | {arrivals[s]:0} | {served / seeds.Length:0} | {gone / seeds.Length:0} | {coins / seeds.Length:0} | {perHour:0} | {theory:0} | {theory * config.AfkFixedFactor:0}");
+            }
+
+            Debug.Log(lines.ToString());
+            Assert.AreEqual(1.0 / 1.4, arrivals[0] / arrivals[1], 0.05, "điểm 0: khoảng cách ×1,4");
+            Assert.AreEqual(1.0 / 0.7, arrivals[2] / arrivals[1], 0.08, "điểm 100: khoảng cách ×0,7");
         }
     }
 }

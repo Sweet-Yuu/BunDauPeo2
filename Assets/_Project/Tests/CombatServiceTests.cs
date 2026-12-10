@@ -244,10 +244,10 @@ namespace BunDauPeo.Tests
         public void DevFillTeam_EmptyTeam_AddsUpToFiveOwned()
         {
             var three = RosterWith(Hero("a"), Hero("b"), Hero("c"));
-            three.AssignStaff("c", StaffRole.Cook);
+            three.AddToCast("c");
             Assert.AreEqual(3, DevOverlay.FillTeamIfEmpty(three));
             CollectionAssert.AreEqual(new[] { "a", "b", "c" }, TeamIds(three));
-            Assert.AreEqual("c", three.GetStaff().Single().Id, "c is in the team and still works at the restaurant");
+            Assert.AreEqual("c", three.GetCast(int.MaxValue).Single().Id, "c is in the team and still works at the restaurant");
 
             var seven = RosterWith(Enumerable.Range(1, 7).Select(i => Hero($"h{i}")).ToArray());
             Assert.AreEqual(5, DevOverlay.FillTeamIfEmpty(seven));

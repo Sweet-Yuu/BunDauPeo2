@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
@@ -52,21 +53,10 @@ namespace BunDauPeo.Tests
             return customer;
         }
 
-        public static IncidentDefinition Incident(StaffRole role, float weight = 1, string name = null)
-        {
-            var incident = ScriptableObject.CreateInstance<IncidentDefinition>();
-            TestData.Edit(incident, so =>
-            {
-                so.FindProperty("_role").enumValueIndex = (int)role;
-                so.FindProperty("_weight").floatValue = weight;
-                if (name != null) so.FindProperty("_displayName").stringValue = name;
-            });
-            return incident;
-        }
-
-        public static UpgradeLevelDef Level(float value, long coin, long material) => new UpgradeLevelDef
+        public static UpgradeLevelDef Level(float value, long coin, long material, int requiredPlayerLevel = 0) => new UpgradeLevelDef
         {
             Value = value,
+            RequiredPlayerLevel = requiredPlayerLevel,
             Cost = new[]
             {
                 new CurrencyAmount(CurrencyType.Coin, coin),
@@ -87,6 +77,7 @@ namespace BunDauPeo.Tests
                 {
                     var element = array.GetArrayElementAtIndex(i);
                     element.FindPropertyRelative("Value").floatValue = levels[i].Value;
+                    element.FindPropertyRelative("RequiredPlayerLevel").intValue = levels[i].RequiredPlayerLevel;
                     var cost = element.FindPropertyRelative("Cost");
                     var lines = levels[i].Cost ?? new CurrencyAmount[0];
                     cost.arraySize = lines.Length;
@@ -109,7 +100,8 @@ namespace BunDauPeo.Tests
         }
 
         public static FurnitureDefinition Furniture(string id, FurnitureKind kind, int w, int h, int points = 0, long cost = 0, int max = 0,
-            Vector2[] spots = null, Vector2[] serveSpots = null)
+            Vector2[] spots = null, Vector2[] serveSpots = null, QualityCategory category = QualityCategory.Decor, int qualityPoints = 0,
+            int requiredLevel = 0, float cleaning = 0f)
         {
             var def = ScriptableObject.CreateInstance<FurnitureDefinition>();
             TestData.Edit(def, so =>
@@ -119,6 +111,10 @@ namespace BunDauPeo.Tests
                 so.FindProperty("_width").intValue = w;
                 so.FindProperty("_height").intValue = h;
                 so.FindProperty("_decorPoints").intValue = points;
+                so.FindProperty("_category").enumValueIndex = (int)category;
+                so.FindProperty("_qualityPoints").intValue = qualityPoints;
+                so.FindProperty("_requiredPlayerLevel").intValue = requiredLevel;
+                so.FindProperty("_cleaningPerSecond").floatValue = cleaning;
                 so.FindProperty("_coinCost").longValue = cost;
                 so.FindProperty("_maxOwned").intValue = max;
                 SetVectors(so.FindProperty("_spots"), spots ?? new Vector2[0]);
@@ -134,32 +130,70 @@ namespace BunDauPeo.Tests
         }
 
         // Bàn 2×1, bếp 3×1, thu ngân 2×1 (điểm đứng theo spec Nội thất 3), chậu 1×1 (3 điểm, 200 Coin), kệ 2×1 (5 điểm, 450 Coin), mỗi món mua tối đa 5.
-        public static FurnitureCatalog FurnitureCatalog()
+        public static FurnitureCatalog FurnitureCatalog(params FurnitureDefinition[] extra)
         {
             var catalog = ScriptableObject.CreateInstance<FurnitureCatalog>();
-            SetList(catalog, "_items",
+            var items = new List<FurnitureDefinition>
+            {
                 Furniture("table", FurnitureKind.Table, 2, 1),
                 Furniture("kitchen", FurnitureKind.Kitchen, 3, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(2.5f, 1.5f) },
-                    serveSpots: new[] { new Vector2(3.5f, 0.5f), new Vector2(3.5f, 1.5f), new Vector2(4.5f, 0.5f) }),
+                    serveSpots: new[] { new Vector2(1.5f, 2.5f), new Vector2(2.5f, 2.5f), new Vector2(0.5f, 2.5f) }),
                 Furniture("cashier", FurnitureKind.Cashier, 2, 1, spots: new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }),
                 Furniture("plant", FurnitureKind.Decor, 1, 1, 3, 200, 5),
-                Furniture("shelf", FurnitureKind.Decor, 2, 1, 5, 450, 5));
+                Furniture("shelf", FurnitureKind.Decor, 2, 1, 5, 450, 5),
+            };
+            items.AddRange(extra);
+            SetList(catalog, "_items", items.ToArray());
             return catalog;
         }
 
-        // Một món 20 Coin nấu 5 giây, một khách ×1, ba sự cố mỗi vai một cái, catalog nâng cấp rỗng nếu không truyền; còn lại là số của spec.
-        public static RestaurantConfig Config(UpgradeCatalog upgrades = null, params IncidentDefinition[] incidents)
+        // Một món 20 Coin nấu 5 giây, một khách ×1, catalog nâng cấp rỗng nếu không truyền, bảng chất lượng trung tính; còn lại là số của spec.
+        public static RestaurantConfig Config(UpgradeCatalog upgrades = null, params FurnitureDefinition[] extraFurniture)
         {
             var config = ScriptableObject.CreateInstance<RestaurantConfig>();
             SetList(config, "_dishes", Dish());
             SetList(config, "_customers", Customer());
-            if (incidents == null || incidents.Length == 0)
-                incidents = new[] { Incident(StaffRole.Cook), Incident(StaffRole.Server), Incident(StaffRole.Cashier) };
-            SetList(config, "_incidents", incidents);
             TestData.SetRef(config, "_upgrades", upgrades != null ? upgrades : UpgradeCatalog());
-            TestData.SetRef(config, "_furniture", FurnitureCatalog());
+            TestData.SetRef(config, "_furniture", FurnitureCatalog(extraFurniture));
+            SetTiers(config, NeutralTiers());
             return config;
         }
+
+        // Bảng tác dụng trung tính: mọi điểm cho hệ số ×1, +0%. Config() dùng bảng này để các test cũ giữ nguyên thời điểm khách đến.
+        public static QualityTier[] NeutralTiers() => new[] { Tier(0), Tier(50), Tier(100) };
+
+        // Bảng của spec redesign 4.3 (chờ user duyệt).
+        public static QualityTier[] SpecTiers() => new[]
+        {
+            Tier(0, 1.4f, 0.7f, 0f, 1f),
+            Tier(50, 1f, 1f, 0.10f, 1.1f),
+            Tier(100, 0.7f, 1.3f, 0.25f, 1.25f),
+        };
+
+        public static QualityTier Tier(float score, float arrival = 1f, float patience = 1f, float bonus = 0f, float potion = 1f) => new QualityTier
+        {
+            Score = score,
+            ArrivalIntervalMultiplier = arrival,
+            PatienceMultiplier = patience,
+            CoinBonus = bonus,
+            PotionChanceMultiplier = potion,
+        };
+
+        public static void SetTiers(RestaurantConfig config, params QualityTier[] tiers) =>
+            TestData.Edit(config, so =>
+            {
+                var array = so.FindProperty("_qualityTiers");
+                array.arraySize = tiers.Length;
+                for (var i = 0; i < tiers.Length; i++)
+                {
+                    var element = array.GetArrayElementAtIndex(i);
+                    element.FindPropertyRelative("Score").floatValue = tiers[i].Score;
+                    element.FindPropertyRelative("ArrivalIntervalMultiplier").floatValue = tiers[i].ArrivalIntervalMultiplier;
+                    element.FindPropertyRelative("PatienceMultiplier").floatValue = tiers[i].PatienceMultiplier;
+                    element.FindPropertyRelative("CoinBonus").floatValue = tiers[i].CoinBonus;
+                    element.FindPropertyRelative("PotionChanceMultiplier").floatValue = tiers[i].PotionChanceMultiplier;
+                }
+            });
 
         public static CharacterDefinition Worker(string id, int cook, int serve, int cashier)
         {
@@ -180,9 +214,9 @@ namespace BunDauPeo.Tests
             save ??= new PlayerSave();
             var roster = new Roster(save, TestData.Catalog());
             return RestaurantProfile.Build(config, save, roster)
-                .WithWorkers(StaffRole.Cook, Crew("cook", cook))
-                .WithWorkers(StaffRole.Server, Crew("serve", serve))
-                .WithWorkers(StaffRole.Cashier, Crew("cashier", cashier));
+                .WithWorkers(StationRole.Cook, Crew("cook", cook))
+                .WithWorkers(StationRole.Server, Crew("serve", serve))
+                .WithWorkers(StationRole.Cashier, Crew("cashier", cashier));
         }
 
         private static WorkerInfo[] Crew(string prefix, int[] stats)

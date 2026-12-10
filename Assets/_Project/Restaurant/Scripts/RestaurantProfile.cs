@@ -24,11 +24,14 @@ namespace BunDauPeo.Restaurant
         // Trạm không có ai chạy ở tốc độ gốc: một "người" chỉ số 0, không phải nhân vật (CharacterId null; view bỏ qua).
         private static readonly IReadOnlyList<WorkerInfo> None = new[] { new WorkerInfo(null, 0) };
 
-        // Chỉ số theo StaffRole; null khi là default(RestaurantProfile).
+        // Chỉ số theo StationRole; null khi là default(RestaurantProfile).
         private readonly IReadOnlyList<WorkerInfo>[] _workers;
+        // Hệ số nhân thời gian gốc theo StationRole (Tốc độ nấu/bưng/thu); null = ×1.
+        private readonly float[] _timeMultipliers;
 
         private RestaurantProfile(int tables, int cookSlots, int serveSlots, int cashierSlots,
-            float arrivalIntervalMultiplier, float priceMultiplier, IReadOnlyList<WorkerInfo>[] workers)
+            float arrivalIntervalMultiplier, float priceMultiplier, float[] timeMultipliers, int maxWaitingLine, int menuDishes,
+            IReadOnlyList<WorkerInfo>[] workers)
         {
             Tables = tables;
             CookSlots = cookSlots;
@@ -36,6 +39,9 @@ namespace BunDauPeo.Restaurant
             CashierSlots = cashierSlots;
             ArrivalIntervalMultiplier = arrivalIntervalMultiplier;
             PriceMultiplier = priceMultiplier;
+            _timeMultipliers = timeMultipliers;
+            MaxWaitingLine = maxWaitingLine;
+            MenuDishes = menuDishes;
             _workers = workers;
         }
 
@@ -45,18 +51,23 @@ namespace BunDauPeo.Restaurant
         public int CashierSlots { get; }
         public float ArrivalIntervalMultiplier { get; }
         public float PriceMultiplier { get; }
+        public int MaxWaitingLine { get; }
+        // Số món đang mở: lấy từ đầu RestaurantConfig.Dishes (người dùng nên kẹp theo số món thực có).
+        public int MenuDishes { get; }
 
-        public IReadOnlyList<WorkerInfo> Workers(StaffRole role)
+        public float TimeMultiplier(StationRole role) => _timeMultipliers?[(int)role] ?? 1f;
+
+        public IReadOnlyList<WorkerInfo> Workers(StationRole role)
         {
             var list = _workers?[(int)role];
             return list == null || list.Count == 0 ? None : list;
         }
 
 
-        public int Slots(StaffRole role) => role switch
+        public int Slots(StationRole role) => role switch
         {
-            StaffRole.Cook => CookSlots,
-            StaffRole.Server => ServeSlots,
+            StationRole.Cook => CookSlots,
+            StationRole.Server => ServeSlots,
             _ => CashierSlots,
         };
 
@@ -69,15 +80,23 @@ namespace BunDauPeo.Restaurant
                 (int)ValueOf(config, save, UpgradeEffect.CashierSlots, config.BaseCashierSlots),
                 ValueOf(config, save, UpgradeEffect.ArrivalInterval, 1f),
                 ValueOf(config, save, UpgradeEffect.DishPrice, 1f),
+                new[]
+                {
+                    ValueOf(config, save, UpgradeEffect.CookSpeed, 1f),
+                    ValueOf(config, save, UpgradeEffect.ServeSpeed, 1f),
+                    ValueOf(config, save, UpgradeEffect.CashierSpeed, 1f),
+                },
+                (int)ValueOf(config, save, UpgradeEffect.WaitingLine, config.MaxWaitingLine),
+                (int)ValueOf(config, save, UpgradeEffect.MenuDishes, config.BaseMenuDishes),
                 null);
 
             var workers = new IReadOnlyList<WorkerInfo>[3];
-            var staff = roster.GetStaff();
-            foreach (var role in new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier })
+            var staff = roster.GetCast(config.MaxCast);
+            foreach (var role in new[] { StationRole.Cook, StationRole.Server, StationRole.Cashier })
             {
                 var list = new List<WorkerInfo>();
                 var slots = profile.Slots(role);
-                // Mỗi trạm lấy những nhân viên hợp nhất theo chỉ số của trạm, tới số ô (một người có thể phụ nhiều trạm).
+                // Mỗi trạm lấy những nhân vật hợp nhất theo chỉ số của trạm, tới số ô (một người có thể phụ nhiều trạm).
                 // Người thừa không bị gỡ khỏi save: nâng cấp ô sau này sẽ dùng lại họ. Sắp ổn định: bằng điểm giữ thứ tự thêm.
                 foreach (var character in staff.OrderByDescending(c => StatOf(c, role)))
                 {
@@ -92,7 +111,7 @@ namespace BunDauPeo.Restaurant
         }
 
         // Bản giả định (UI tính "→ ±X Coin/giây" khi chọn nhân viên); không cắt theo số ô.
-        public RestaurantProfile WithWorkers(StaffRole role, IReadOnlyList<WorkerInfo> workers)
+        public RestaurantProfile WithWorkers(StationRole role, IReadOnlyList<WorkerInfo> workers)
         {
             var copy = new IReadOnlyList<WorkerInfo>[3];
             for (var i = 0; i < copy.Length; i++) copy[i] = _workers?[i] ?? Array.Empty<WorkerInfo>();
@@ -101,12 +120,13 @@ namespace BunDauPeo.Restaurant
         }
 
         private RestaurantProfile WithWorkersArray(IReadOnlyList<WorkerInfo>[] workers) =>
-            new RestaurantProfile(Tables, CookSlots, ServeSlots, CashierSlots, ArrivalIntervalMultiplier, PriceMultiplier, workers);
+            new RestaurantProfile(Tables, CookSlots, ServeSlots, CashierSlots, ArrivalIntervalMultiplier, PriceMultiplier,
+                _timeMultipliers, MaxWaitingLine, MenuDishes, workers);
 
-        public static int StatOf(CharacterDefinition character, StaffRole role) => role switch
+        public static int StatOf(CharacterDefinition character, StationRole role) => role switch
         {
-            StaffRole.Cook => character.RestaurantStats.Cooking,
-            StaffRole.Server => character.RestaurantStats.Serving,
+            StationRole.Cook => character.RestaurantStats.Cooking,
+            StationRole.Server => character.RestaurantStats.Serving,
             _ => character.RestaurantStats.Cashier,
         };
 

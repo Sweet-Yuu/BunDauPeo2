@@ -1,7 +1,4 @@
 using System;
-using System.Linq;
-using BunDauPeo.Characters;
-using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
@@ -10,8 +7,8 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Nút Thông báo (spec UI hub C 5.3): chấm đỏ khi có việc, bấm mở hộp, bấm dòng thì tới đúng chỗ. Đọc service mỗi 0,5 giây
-    // (thể lực hồi theo đồng hồ, không có event); luật nằm ở NotifyRule.
+    // Nút Thông báo (spec UI hub C 5.3): chấm đỏ khi còn thưởng chưa nhận (thưởng nhiệm vụ, quà), bấm mở hộp, bấm dòng thì tới
+    // trang nhận. Đọc service mỗi 0,5 giây (thưởng đổi qua nhiều service, không gom được event); luật nằm ở NotifyRule.
     public class NotifyView : MonoBehaviour
     {
         private const float PollSeconds = 0.5f;
@@ -21,20 +18,15 @@ namespace BunDauPeo.UI
         [SerializeField] private GameObject _dot;
         [SerializeField] private NotifyPopup _popup;
         // Các đích của dòng.
-        [SerializeField] private RestaurantCamera _worldCamera;
-        [SerializeField] private RectTransform _incidentBubble;
-        [SerializeField] private StaffPanel _staffPanel;
-        [SerializeField] private AfkPopup _afkPopup;
-        [SerializeField] private CharactersView _characters;
         [SerializeField] private MissionsPage _missionsPage;
         [SerializeField] private MailPage _mailPage;
+        // Dòng "Cốt truyện mới" mở trang Khách quen của màn Cốt truyện; tuỳ chọn.
+        [SerializeField] private StoryHubView _storyHub;
 
-        private RestaurantService _restaurant;
-        private CombatService _combat;
-        private StarService _stars;
-        private Roster _roster;
         private MissionService _missions;
         private GiftService _gifts;
+        // Không bắt buộc: Alerts vẫn chạy khi mở không qua Boot hay quán không có khách quen.
+        private RestaurantService _restaurant;
         private NotifySnapshot _shown;
         private float _pollLeft;
 
@@ -44,18 +36,16 @@ namespace BunDauPeo.UI
 
             try
             {
-                _restaurant = ServiceLocator.Get<RestaurantService>();
-                _combat = ServiceLocator.Get<CombatService>();
-                _stars = ServiceLocator.Get<StarService>();
-                _roster = ServiceLocator.Get<Roster>();
                 _missions = ServiceLocator.Get<MissionService>();
                 _gifts = ServiceLocator.Get<GiftService>();
+                _restaurant = ServiceLocator.Get<RestaurantService>();
             }
             catch (InvalidOperationException e)
             {
                 // Mở không qua Boot: chấm tắt, hộp mở ra trống.
                 Debug.LogError($"{nameof(NotifyView)}: {e.Message}", this);
-                _restaurant = null;
+                _missions = null;
+                _gifts = null;
             }
 
             _button.onClick.AddListener(OpenBox);
@@ -67,13 +57,14 @@ namespace BunDauPeo.UI
         {
             if (_button != null) _button.onClick.RemoveListener(OpenBox);
             if (_popup != null) _popup.RowClicked -= Go;
+            _missions = null;
+            _gifts = null;
             _restaurant = null;
         }
 
         private bool HasAllReferences()
         {
             var ok = _hub != null && _button != null && _dot != null && _popup != null
-                     && _worldCamera != null && _incidentBubble != null && _staffPanel != null && _afkPopup != null && _characters != null
                      && _missionsPage != null && _mailPage != null;
             if (!ok) Debug.LogError($"{nameof(NotifyView)}: references are not assigned.", this);
             return ok;
@@ -81,7 +72,7 @@ namespace BunDauPeo.UI
 
         private void Update()
         {
-            if (_restaurant == null) return;
+            if (_missions == null) return;
 
             _pollLeft -= Time.unscaledDeltaTime;
             if (_pollLeft <= 0f) Refresh();
@@ -97,14 +88,10 @@ namespace BunDauPeo.UI
 
         private NotifySnapshot Capture()
         {
-            if (_restaurant == null) return default;
+            if (_missions == null) return default;
 
-            var stamina = _combat.Stamina;
-            var ready = NotifyRule.StarUpReady(CharacterListRows.Build(_roster, _stars).Select(r => r.Character.Id), _stars.GetNextCost,
-                id => (int)Math.Min(int.MaxValue, _roster.GetFragments(id)));
-            return new NotifySnapshot(_restaurant.Incidents.Active.HasValue, _restaurant.Afk.PreviewCollect(),
-                stamina.Current, stamina.Max, ready, _missions.ClaimableCount(MissionService.TabDaily) > 0,
-                _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0);
+            return new NotifySnapshot(_missions.ClaimableCount(MissionService.TabDaily) > 0,
+                _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, _restaurant?.Iconic?.HasWaiting ?? false, IconicText.StoryNewAlert(_restaurant));
         }
 
         private void OpenBox()
@@ -113,41 +100,31 @@ namespace BunDauPeo.UI
             _popup.Open(_shown);
         }
 
-        // Hộp đã đóng. Việc đã hết ngay trước khi bấm (sự cố tự huỷ, AFK vừa thu) vẫn tới đích, không báo gì.
+        // Hộp đã đóng. Thưởng đã nhận ngay trước khi bấm vẫn tới trang, trang tự báo rỗng.
         public void Go(NotifyKind kind)
         {
-            _hub.Select(kind switch
+            if (kind == NotifyKind.StoryNew)
             {
-                NotifyKind.StaminaFull => HubTab.Stages,
-                NotifyKind.StarUp => HubTab.Characters,
-                _ => HubTab.Restaurant,
-            });
+                _hub.Select(HubTab.Story);
+                if (_storyHub != null) _storyHub.OpenRegulars();
+                return;
+            }
+
+            _hub.Select(HubTab.Restaurant);
 
             switch (kind)
             {
-                case NotifyKind.Incident:
-                    FocusIncident();
-                    break;
-                case NotifyKind.AfkCoins:
-                    if (_restaurant != null) _afkPopup.Show(_restaurant.Afk.AccumulatedSeconds);
-                    break;
-                case NotifyKind.StarUp:
-                    if (_shown.StarUpReadyIds != null && _shown.StarUpReadyIds.Count > 0) _characters.SelectById(_shown.StarUpReadyIds[0]);
-                    break;
                 case NotifyKind.MissionReward:
                     _missionsPage.Open(NotifyRule.MissionTab(_shown));
                     break;
                 case NotifyKind.GiftReward:
                     _mailPage.Open(true);
                     break;
+                // Chỉ đưa về màn quán: huy hiệu và bong bóng "Giúp" nằm ở đó.
+                case NotifyKind.IconicWaiting:
+                case NotifyKind.StoryNew:
+                    break;
             }
-        }
-
-        // Đưa camera quán tới chỗ "!" đang hiện (kẹp trong hộp kéo).
-        private void FocusIncident()
-        {
-            var world = _worldCamera.Camera.ScreenToWorldPoint(_incidentBubble.position);
-            _worldCamera.FocusOn(world);
         }
     }
 }

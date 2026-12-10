@@ -4,11 +4,30 @@ using BunDauPeo.Core;
 using NUnit.Framework;
 using UnityEngine;
 
+// IncidentScores đã xoá khỏi PlayerSave (Phiên 5): JsonUtility bỏ qua field lạ nên save cũ vẫn đọc được.
+#pragma warning disable CS0618
 namespace BunDauPeo.Tests
 {
     // JsonUtility lưu enum dưới dạng số, nên chèn một giá trị vào giữa sẽ làm save cũ lệch sang giá trị khác.
     public class SaveCompatibilityTests
     {
+        [Test]
+        public void PlayerSave_JsonRoundTrip_KeepsStorySeenBitmask()
+        {
+            var save = new PlayerSave();
+            save.Affinity.Add(new AffinityEntry { CustomerId = "mai", Points = 90, HighestLevel = 2, StorySeen = 0b0101 });
+            var loaded = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(save));
+            Assert.AreEqual(0b0101, loaded.Affinity[0].StorySeen);
+        }
+
+        [Test]
+        public void PlayerSave_OldAffinityWithoutStorySeen_LoadsAsNothingSeen()
+        {
+            var loaded = JsonUtility.FromJson<PlayerSave>("{\"Version\":1,\"Affinity\":[{\"CustomerId\":\"mai\",\"Points\":90,\"HighestLevel\":2}]}");
+            Assert.AreEqual(0, loaded.Affinity[0].StorySeen);
+            Assert.AreEqual(2, loaded.Affinity[0].HighestLevel);
+        }
+
         [Test]
         public void PlayerSave_NewGame_FurnitureIsEmpty()
         {
@@ -61,11 +80,32 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void StaffRole_Values_ArePinned()
+        public void StationRole_Values_ArePinned()
         {
-            Assert.AreEqual(0, (int)StaffRole.Cook);
-            Assert.AreEqual(1, (int)StaffRole.Server);
-            Assert.AreEqual(2, (int)StaffRole.Cashier);
+            Assert.AreEqual(0, (int)StationRole.Cook);
+            Assert.AreEqual(1, (int)StationRole.Server);
+            Assert.AreEqual(2, (int)StationRole.Cashier);
+        }
+
+        // Save cũ không có field cast: đọc được, chưa tuỳ chỉnh, cast rỗng (Roster tự lấy theo thứ tự nhận).
+        [Test]
+        public void OldSave_WithoutCastFields_LoadsNotCustomized()
+        {
+            var loaded = JsonUtility.FromJson<PlayerSave>("{\"Version\":1,\"OwnedCharacterIds\":[\"a\"]}");
+            Assert.IsNotNull(loaded.RestaurantCast);
+            Assert.AreEqual(0, loaded.RestaurantCast.Count);
+            Assert.IsFalse(loaded.RestaurantCastCustomized);
+        }
+
+        // Save cũ còn "Staff": JsonUtility vẫn đọc được (struct Obsolete chỉ để di trú), Roster chép sang RestaurantCast.
+        [Test]
+        public void OldSave_WithStaff_IsReadable()
+        {
+            var loaded = JsonUtility.FromJson<PlayerSave>("{\"Staff\":[{\"CharacterId\":\"a\",\"Role\":2}]}");
+#pragma warning disable CS0618
+            Assert.AreEqual("a", loaded.Staff[0].CharacterId);
+            Assert.AreEqual((int)StationRole.Cashier, (int)loaded.Staff[0].Role);
+#pragma warning restore CS0618
         }
 
         [Test]
@@ -156,10 +196,10 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(5, loaded.Balances[0].Amount);
             Assert.IsNotNull(loaded.Upgrades);
             Assert.IsNotNull(loaded.DailyPresence);
-            Assert.IsNotNull(loaded.IncidentScores);
+            Assert.IsNotNull(loaded.RecentServe);
+            Assert.IsEmpty(loaded.RecentServe);
             Assert.IsEmpty(loaded.Upgrades);
             Assert.IsEmpty(loaded.DailyPresence);
-            Assert.IsEmpty(loaded.IncidentScores);
             Assert.IsNotNull(loaded.Afk);
             Assert.AreEqual(0, loaded.Afk.LastActiveUtcTicks);
             Assert.AreEqual(0, loaded.Afk.PendingTheoretical);
@@ -176,12 +216,11 @@ namespace BunDauPeo.Tests
                 var save = new PlayerSave();
                 save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_tables", Level = 2 });
                 save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = 7300, Seconds = 120.5 });
-                save.IncidentScores.AddRange(new[] { 2, 0, 1 });
+                save.RecentServe.AddRange(new[] { 0.25f, 1f });
                 save.Afk = new AfkState
                 {
                     LastActiveUtcTicks = 123456789012345L,
                     RatePerSecond = 1.56,
-                    AccumulatedSeconds = 3600.25,
                     PendingTheoretical = 5614.5,
                 };
                 Assert.IsTrue(service.Save(save));
@@ -192,10 +231,9 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(2, loaded.Upgrades[0].Level);
                 Assert.AreEqual(7300, loaded.DailyPresence[0].DayIndex);
                 Assert.AreEqual(120.5, loaded.DailyPresence[0].Seconds);
-                CollectionAssert.AreEqual(new[] { 2, 0, 1 }, loaded.IncidentScores);
+                CollectionAssert.AreEqual(new[] { 0.25f, 1f }, loaded.RecentServe);
                 Assert.AreEqual(123456789012345L, loaded.Afk.LastActiveUtcTicks);
                 Assert.AreEqual(1.56, loaded.Afk.RatePerSecond);
-                Assert.AreEqual(3600.25, loaded.Afk.AccumulatedSeconds);
                 Assert.AreEqual(5614.5, loaded.Afk.PendingTheoretical);
             }
             finally
@@ -237,7 +275,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0L, loaded.Stamina.AnchorUtcTicks, "anchor 0 means a full bar");
             Assert.AreEqual(7, loaded.Balances[0].Amount);
             Assert.AreEqual("a", loaded.OwnedCharacterIds[0]);
-            CollectionAssert.AreEqual(new[] { 2, 1 }, loaded.IncidentScores);
         }
 
         [Test]

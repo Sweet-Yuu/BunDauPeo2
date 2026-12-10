@@ -53,6 +53,18 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2, table.Count);
         }
 
+        // Spec UI đợt 2 Việc 5: khoá lọc/sắp xếp chỉ còn nghĩa "nâng sao" (enum Upgradable giữ nguyên).
+        [Test]
+        public void CharacterUpgradableLabels_MeanStarUp_BothLanguages()
+        {
+            GameLanguage.Current = Language.Vi;
+            Assert.AreEqual("Nâng sao được", UiText.Get("characters.sort_upgradable"));
+            Assert.AreEqual("Chỉ nâng sao được", UiText.Get("characters.filter_upgradable"));
+            GameLanguage.Current = Language.En;
+            Assert.AreEqual("Star-up ready", UiText.Get("characters.sort_upgradable"));
+            Assert.AreEqual("Star-up ready only", UiText.Get("characters.filter_upgradable"));
+        }
+
         [Test]
         public void Get_FollowsCurrentLanguage_AndUnknownKeyShowsHash()
         {
@@ -80,7 +92,7 @@ namespace BunDauPeo.Tests
             "missions.title", "missions.tab_daily", "missions.tab_newbie", "missions.progress", "missions.reward", "missions.goto", "missions.claim",
             "missions.claimed", "missions.claim_all", "missions.remaining", "missions.completed", "missions.not_yet", "missions.missed", "missions.locked",
             "missions.daily_win_5", "missions.daily_pull_1", "missions.daily_level_1", "missions.daily_login_am", "missions.daily_login_pm",
-            "missions.new_link", "missions.new_name", "missions.new_staff", "missions.new_first_win", "missions.new_first_pull", "missions.new_upgrade",
+            "missions.new_link", "missions.new_name", "missions.new_first_win", "missions.new_first_pull", "missions.new_upgrade",
             "missions.new_afk", "missions.new_star_up", "missions.new_win_10", "stamina.cap_title", "stamina.cap_body", "gacha.free_pull", "gacha.free_left",
         };
 

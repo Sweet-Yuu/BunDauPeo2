@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: Story_mai_3
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "G\xF3c ph\u1ED1 c\u1EE7a m\u1EB9"
+  _titleEn: Mother's street corner
+  _lines:
+  - SpeakerVi: "C\xF4 Mai"
+    SpeakerEn: Co Mai
+    TextVi: "H\u1ED3i x\u01B0a m\u1EB9 c\xF4 b\xE1n b\xFAn \u0111\u1EADu ngay g\xF3c
+      ph\u1ED1 n\xE0y. Ng\u1ED3i \u1EDF \u0111\xE2y l\xE0 c\xF4 nh\u1EDB m\u1EB9."
+    TextEn: My mother used to sell bun dau right on this corner. Sitting here, I
+      miss her.
+    Portrait: {fileID: 0}

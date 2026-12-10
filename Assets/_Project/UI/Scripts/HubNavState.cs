@@ -15,8 +15,6 @@ namespace BunDauPeo.UI
         {
             switch (tab)
             {
-                case HubTab.Story:
-                    return HubNavResult.ComingSoon;
                 case HubTab.Menu:
                     MenuOpen = true;
                     return HubNavResult.MenuOpened;
@@ -29,10 +27,10 @@ namespace BunDauPeo.UI
 
         public void CloseMenu() => MenuOpen = false;
 
-        // Ô lạ (Story, Menu, ngoài enum) làm ô chờ thì về Restaurant; cờ Menu vẫn giữ.
+        // Ô lạ (Menu, ngoài enum) làm ô chờ thì về Restaurant; cờ Menu vẫn giữ.
         public static HubNavState FromPending(HubTab tab, bool menu)
         {
-            var valid = tab == HubTab.Restaurant || tab == HubTab.Characters || tab == HubTab.Stages || tab == HubTab.Gacha;
+            var valid = tab == HubTab.Restaurant || tab == HubTab.Characters || tab == HubTab.Story || tab == HubTab.Stages || tab == HubTab.Gacha;
             return new HubNavState { Current = valid ? tab : HubTab.Restaurant, MenuOpen = menu };
         }
     }

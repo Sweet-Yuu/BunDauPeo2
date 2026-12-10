@@ -7,15 +7,17 @@ using UnityEngine;
 
 namespace BunDauPeo.Tests
 {
-    // Đồng hồ giả bắt đầu 12:00 UTC ngày 2026-11-10. Cấu hình mẫu: trần 12 giờ, hệ số 0,1 (0 điểm) đến 0,5 (100 điểm), popup từ 300 giây.
+    // AFK mới (spec redesign 7). Đồng hồ giả bắt đầu 12:00 UTC ngày 2026-11-10. Cấu hình mẫu: trần 12 giờ, hệ số cố định 0,3, popup từ 300 giây.
     public class AfkServiceTests
     {
         private const double MaxSeconds = 12 * 3600;
+        // Cùng giá trị float với _afkFixedFactor, để tính double khớp từng bit.
+        private const double Factor = 0.3f;
 
         private PlayerSave _save;
         private Wallet _wallet;
         private FakeClock _clock;
-        private RestaurantQuality _quality;
+        private RestaurantConfig _config;
         private AfkService _afk;
         private LevelConfig _levelConfig;
         private double _rate;
@@ -31,70 +33,81 @@ namespace BunDauPeo.Tests
             _rate = 1;
             _persists = 0;
             _persistResult = true;
-            var config = RestaurantTestData.Config();
-            _quality = new RestaurantQuality(_save, config, _clock);
+            _config = RestaurantTestData.Config();
             _levelConfig = ScriptableObject.CreateInstance<LevelConfig>();
-            _afk = new AfkService(_save, _wallet, config, _clock, _quality, () => _rate, _levelConfig, () => { _persists++; return _persistResult; });
+            _afk = new AfkService(_save, _wallet, _config, _clock, () => _rate, _levelConfig, () => { _persists++; return _persistResult; });
         }
 
-        [Test]
-        public void Collect_ConvertsCoinToPotionByAfkCoinPerPotion()
-        {
-            CollectCoins(1250);
-            Assert.AreEqual(1250, _wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(2, _wallet.Get(CurrencyType.ExpPotion));
-            Assert.AreEqual(250, _save.AfkPotionRemainderCoin);
-        }
-
-        [Test]
-        public void Collect_KeepsRemainderAcrossCollects()
-        {
-            CollectCoins(1250);
-            CollectCoins(300);
-            Assert.AreEqual(3, _wallet.Get(CurrencyType.ExpPotion));
-            Assert.AreEqual(50, _save.AfkPotionRemainderCoin);
-        }
-
-        [Test]
-        public void Collect_RemainderSurvivesSaveAndLoad()
-        {
-            CollectCoins(1250);
-            var loaded = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(_save));
-            Assert.AreEqual(250, loaded.AfkPotionRemainderCoin);
-        }
-
-        [Test]
-        public void Collect_ZeroCoin_NoPotionNoChange()
-        {
-            Assert.AreEqual(0, _afk.Collect().Coins);
-            Assert.AreEqual((0L, 0L), (_wallet.Get(CurrencyType.ExpPotion), _save.AfkPotionRemainderCoin));
-        }
-
-        // Hệ số chất lượng 0,1 ở điểm 0: đặt PendingTheoretical = coins / 0,1 để thu đúng `coins`.
-        private void CollectCoins(long coins)
-        {
-            _save.Afk.PendingTheoretical = (coins + 0.5) / _quality.AfkFactor;   // +0,5 để sai số double không làm tròn xuống
-            Assert.AreEqual(coins, _afk.PreviewCollect(), "setup: preview must equal the intended coins");
-            _afk.Collect();
-        }
-
-        // Giống một lần thoát app rồi mở lại sau `span`: Heartbeat lúc thoát, CatchUp lúc mở.
-        private void Away(TimeSpan span)
+        // Giống một lần thoát app rồi mở lại sau `span`: Heartbeat lúc thoát, ApplyOfflineReport lúc mở.
+        private AfkReport? Away(TimeSpan span)
         {
             _afk.Heartbeat();
             _clock.Advance(span);
-            _afk.CatchUp();
+            return _afk.ApplyOfflineReport();
         }
 
         private static TimeSpan Hours(double h) => TimeSpan.FromHours(h);
 
-        // Hệ số 0,30: Chuyên cần 10 (hôm qua đủ, hôm kia 3/4) cộng Sự cố 40 = 50.
-        private void SetQualityTo62Point5()
+        [Test]
+        public void Report_CoinsAreRateTimesElapsedTimesFixedFactor_AndGoStraightToWallet()
         {
-            var yesterday = (int)(_clock.LocalNow.Date.AddDays(-1) - new DateTime(2000, 1, 1)).TotalDays;
-            _save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = yesterday, Seconds = 300 });
-            _save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = yesterday - 1, Seconds = 225 });
-            for (var i = 0; i < 10; i++) _quality.RecordIncident(IncidentOutcome.Fast);
+            _rate = 2;
+
+            var report = Away(Hours(1));
+
+            Assert.IsTrue(report.HasValue);
+            var expected = (long)Math.Floor(2 * 3600 * Factor);
+            Assert.AreEqual(expected, report.Value.Coins);
+            Assert.AreEqual(expected, _wallet.Get(CurrencyType.Coin), "tự cộng ví, không có bước Thu");
+            Assert.AreEqual(3600, report.Value.AbsenceSeconds, 1e-6);
+            Assert.IsFalse(report.Value.Capped);
+            Assert.IsTrue(report.Value.Saved);
+        }
+
+        [Test]
+        public void Report_IsTakenOnce()
+        {
+            Away(Hours(1));
+
+            Assert.IsTrue(_afk.TakePendingReport().HasValue);
+            Assert.IsNull(_afk.TakePendingReport());
+        }
+
+        [Test]
+        public void Report_ConvertsCoinToPotionByAfkCoinPerPotion()
+        {
+            _rate = 1250 / (Factor * 3600) + 1e-9;
+
+            var report = Away(Hours(1));
+
+            Assert.AreEqual(1250, _wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(2, _wallet.Get(CurrencyType.ExpPotion));
+            Assert.AreEqual(2, report.Value.Potions);
+            Assert.AreEqual(250, _save.AfkPotionRemainderCoin);
+        }
+
+        [Test]
+        public void Report_KeepsPotionRemainderAcrossReports_AndSurvivesSaveAndLoad()
+        {
+            _rate = 1250 / (Factor * 3600) + 1e-9;
+            Away(Hours(1));
+            _rate = 300 / (Factor * 3600) + 1e-9;
+            Away(Hours(1));
+
+            Assert.AreEqual(3, _wallet.Get(CurrencyType.ExpPotion));
+            Assert.AreEqual(50, _save.AfkPotionRemainderCoin);
+            var loaded = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(_save));
+            Assert.AreEqual(50, loaded.AfkPotionRemainderCoin);
+        }
+
+        [Test]
+        public void Report_SetsAfkCollectedForTheNewbieMission()
+        {
+            Assert.IsFalse(_save.AfkCollected);
+
+            Away(Hours(1));
+
+            Assert.IsTrue(_save.AfkCollected);
         }
 
         [Test]
@@ -113,244 +126,156 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CatchUp_Accumulates_RateTimesElapsed()
+        public void Rate_IsFrozenAtHeartbeat_NotReadAtReturn()
+        {
+            _rate = 1;
+            _afk.Heartbeat();
+            _rate = 100;
+            _clock.Advance(Hours(1));
+
+            var report = _afk.ApplyOfflineReport();
+
+            Assert.AreEqual((long)Math.Floor(3600 * Factor), report.Value.Coins);
+        }
+
+        [Test]
+        public void Absence_BelowPopupMinimum_PaysNothing_ButMovesTheAnchor()
+        {
+            var report = Away(TimeSpan.FromSeconds(299));
+
+            Assert.IsNull(report);
+            Assert.AreEqual(0, _wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(0, _persists);
+            Assert.AreEqual(_clock.UtcNow.Ticks, _save.Afk.LastActiveUtcTicks);
+        }
+
+        [Test]
+        public void Absence_AtPopupMinimum_Pays()
         {
             _rate = 2;
 
-            Away(TimeSpan.FromSeconds(100));
+            var report = Away(TimeSpan.FromSeconds(300));
 
-            Assert.AreEqual(200, _afk.PendingTheoretical, 1e-9);
-            Assert.AreEqual(100, _afk.AccumulatedSeconds, 1e-9);
-            Assert.AreEqual(_clock.UtcNow.Ticks, _save.Afk.LastActiveUtcTicks);
+            Assert.AreEqual((long)Math.Floor(2 * 300 * Factor), report.Value.Coins);
         }
 
         [Test]
-        public void Cap_IsTotalAcrossTwoExits()
+        public void Cap_TwelveHours_ExtraIsLost_AndReportSaysCapped()
         {
-            Away(Hours(8));
-            Assert.AreEqual(8 * 3600, _afk.AccumulatedSeconds, 1e-6);
+            _rate = 1;
 
-            Away(Hours(8));
+            var report = Away(Hours(20));
 
-            Assert.AreEqual(MaxSeconds, _afk.AccumulatedSeconds, 1e-6);
-            Assert.AreEqual(MaxSeconds, _afk.PendingTheoretical, 1e-6);
-            Assert.IsTrue(_afk.IsFull);
+            Assert.AreEqual((long)Math.Floor(MaxSeconds * Factor), report.Value.Coins);
+            Assert.IsTrue(report.Value.Capped);
+            Assert.AreEqual(20 * 3600, report.Value.AbsenceSeconds, 1e-6);
         }
 
         [Test]
-        public void Full_AccumulatesNothingMoreUntilCollect()
+        public void Cap_ExactlyTwelveHours_IsNotCapped()
         {
-            Away(Hours(13));
-            Assert.IsTrue(_afk.IsFull);
+            var report = Away(Hours(12));
 
-            Away(Hours(1));
-            Assert.AreEqual(MaxSeconds, _afk.AccumulatedSeconds, 1e-6);
-            Assert.AreEqual(MaxSeconds, _afk.PendingTheoretical, 1e-6);
-
-            _afk.Collect();
-            Assert.IsFalse(_afk.IsFull);
-            Away(Hours(1));
-            Assert.AreEqual(3600, _afk.AccumulatedSeconds, 1e-6);
-            Assert.AreEqual(3600, _afk.PendingTheoretical, 1e-6);
+            Assert.IsFalse(report.Value.Capped);
         }
 
         [Test]
-        public void ClockBackwards_AddsZero_AndResetsAnchor()
+        public void ClockBackwards_PaysNothing_AndResetsAnchor()
         {
             _afk.Heartbeat();
-            _clock.Advance(-Hours(2));
+            _clock.Advance(TimeSpan.FromHours(-2));
 
-            _afk.CatchUp();
+            var report = _afk.ApplyOfflineReport();
 
-            Assert.AreEqual(0, _afk.PendingTheoretical, 1e-9);
+            Assert.IsNull(report);
+            Assert.AreEqual(0, _wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(_clock.UtcNow.Ticks, _save.Afk.LastActiveUtcTicks);
-
-            // Mốc đã về đồng hồ mới nên khoảng đi tiếp tính được; giữ mốc cũ thì vẫn âm và cộng 0.
-            _clock.Advance(TimeSpan.FromSeconds(100));
-            _afk.CatchUp();
-            Assert.AreEqual(100, _afk.PendingTheoretical, 1e-9);
         }
 
         [Test]
-        public void ClockForwardTwentyHours_CapsAtMax()
-        {
-            Away(Hours(20));
-
-            Assert.AreEqual(MaxSeconds, _afk.AccumulatedSeconds, 1e-6);
-            Assert.AreEqual(MaxSeconds, _afk.PendingTheoretical, 1e-6);
-        }
-
-        [Test]
-        public void TwoConsecutiveCatchUps_SecondAddsZero()
+        public void TwoConsecutiveApplies_SecondPaysNothing()
         {
             Away(Hours(1));
-            Assert.AreEqual(3600, _afk.PendingTheoretical, 1e-6);
+            var coins = _wallet.Get(CurrencyType.Coin);
 
-            _afk.CatchUp();
-
-            Assert.AreEqual(3600, _afk.PendingTheoretical, 1e-6);
-            Assert.AreEqual(3600, _afk.AccumulatedSeconds, 1e-6);
+            Assert.IsNull(_afk.ApplyOfflineReport());
+            Assert.AreEqual(coins, _wallet.Get(CurrencyType.Coin));
         }
 
         [Test]
-        public void NewGame_ZeroTicks_OnlyAnchorsNothingAdded()
+        public void NewGame_ZeroTicks_OnlyAnchors()
         {
-            // Tick = 0 mà cộng thì "now - 0" là cả thế kỷ, ra ngay trần.
-            _save.Afk.RatePerSecond = 5;
+            _clock.Advance(Hours(5));
 
-            _afk.CatchUp();
-
-            Assert.AreEqual(0, _afk.PendingTheoretical, 1e-9);
-            Assert.AreEqual(0, _afk.AccumulatedSeconds, 1e-9);
+            Assert.IsNull(_afk.ApplyOfflineReport());
             Assert.AreEqual(_clock.UtcNow.Ticks, _save.Afk.LastActiveUtcTicks);
-            Assert.AreEqual(0, _afk.TakePendingAbsence());
+            Assert.AreEqual(0, _wallet.Get(CurrencyType.Coin));
         }
 
         [Test]
-        public void ZeroRate_TwelveHourAbsence_DoesNotEatTheCap()
+        public void ZeroRate_PaysNothing_AndStaysQuiet()
         {
             _rate = 0;
-            Away(Hours(12));
-            Assert.AreEqual(0, _afk.AccumulatedSeconds, 1e-9);
-            Assert.AreEqual(0, _afk.PendingTheoretical, 1e-9);
-            Assert.IsFalse(_afk.IsFull);
 
-            _rate = 1;
-            Away(Hours(12));
+            var report = Away(Hours(12));
 
-            Assert.AreEqual(MaxSeconds, _afk.AccumulatedSeconds, 1e-6);
-            Assert.AreEqual(MaxSeconds, _afk.PendingTheoretical, 1e-6);
-        }
-
-        [Test]
-        public void TakePendingAbsence_ReturnsSecondsThenZero()
-        {
-            Away(Hours(1));
-
-            Assert.AreEqual(3600, _afk.TakePendingAbsence(), 1e-6);
-            Assert.AreEqual(0, _afk.TakePendingAbsence());
-        }
-
-        [Test]
-        public void ShortCatchUp_AfterLongAbsence_DoesNotOverwritePendingAbsence()
-        {
-            Away(Hours(1));
-
-            // OnApplicationPause(false) lúc khởi động chạy CatchUp lần hai ngay sau lần đầu.
-            _afk.CatchUp();
-
-            Assert.AreEqual(3600, _afk.TakePendingAbsence(), 1e-6);
-        }
-
-        [Test]
-        public void AbsenceBelowPopupMin_NoPendingAbsence()
-        {
-            Away(TimeSpan.FromSeconds(299));
-            Assert.AreEqual(0, _afk.TakePendingAbsence());
-
-            // Đúng ngưỡng 300 giây thì có.
-            Away(TimeSpan.FromSeconds(300));
-            Assert.AreEqual(300, _afk.TakePendingAbsence(), 1e-9);
-        }
-
-        [Test]
-        public void StaleHeartbeat_FiftyNineSecondsOld_CountsOnlyThatGap()
-        {
-            // Lần lưu định kỳ cuối cách lúc app bị kill 59 giây; mở lại ngay thì chỉ tính khoảng đó (nghiêng về người chơi, dưới trần).
-            _rate = 3;
-            _afk.Heartbeat();
-            _clock.Advance(TimeSpan.FromSeconds(59));
-
-            _afk.CatchUp();
-
-            Assert.AreEqual(3 * 59, _afk.PendingTheoretical, 1e-9);
-            Assert.AreEqual(59, _afk.AccumulatedSeconds, 1e-9);
-            Assert.AreEqual(0, _afk.TakePendingAbsence());
-        }
-
-        [Test]
-        public void PreviewCollect_UsesFactorAtCollectTime()
-        {
-            // 1005 × 0,1 = 100,5 → 100; 1005 × 0,26 = 261,3 → 261.
-            Away(TimeSpan.FromSeconds(1005));
-            Assert.AreEqual(100, _afk.PreviewCollect());
-
-            for (var i = 0; i < 10; i++) _quality.RecordIncident(IncidentOutcome.Fast);
-
-            Assert.AreEqual(261, _afk.PreviewCollect());
-        }
-
-        [Test]
-        public void Collect_AddsFlooredCoins_ZeroesPendingAndSeconds_PersistsOnce()
-        {
-            // Vắng 5 giờ 12 phút ở 1,57 Coin/giây: chờ 29 390,4; hệ số 0,30 → 8 817,12 → 8 817.
-            _rate = 1.57;
-            SetQualityTo62Point5();
-            Away(TimeSpan.FromSeconds(18720));
-            Assert.AreEqual(29390.4, _afk.PendingTheoretical, 1e-6);
-
-            var result = _afk.Collect();
-
-            Assert.AreEqual(8817, result.Coins);
-            Assert.IsTrue(result.Saved);
-            Assert.AreEqual(8817, _wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(0, _afk.PendingTheoretical);
-            Assert.AreEqual(0, _afk.AccumulatedSeconds);
-            Assert.AreEqual(1, _persists);
-        }
-
-        [Test]
-        public void Collect_PersistFails_SavedFalse_KeepsState()
-        {
-            Away(TimeSpan.FromSeconds(1005));
-            _persistResult = false;
-
-            var result = _afk.Collect();
-
-            Assert.IsFalse(result.Saved);
-            Assert.AreEqual(100, result.Coins);
-            Assert.AreEqual(100, _wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(0, _afk.PendingTheoretical);
-            Assert.AreEqual(1, _persists);
-        }
-
-        [Test]
-        public void Collect_NothingPending_ReturnsZero_NoPersist()
-        {
-            var result = _afk.Collect();
-
-            Assert.AreEqual(0, result.Coins);
-            Assert.AreEqual(0, _wallet.Get(CurrencyType.Coin));
+            Assert.IsNull(report);
             Assert.AreEqual(0, _persists);
         }
 
         [Test]
-        public void Rate_FrozenAtHeartbeat_ChangesOnNextHeartbeat()
+        public void PersistFails_CoinsStillPaid_AndReportSaysNotSaved()
         {
-            _rate = 2;
-            _afk.Heartbeat();
-            _rate = 5;
-            Assert.AreEqual(2, _save.Afk.RatePerSecond);
+            _persistResult = false;
 
-            _clock.Advance(TimeSpan.FromSeconds(100));
-            _afk.CatchUp();
-            Assert.AreEqual(200, _afk.PendingTheoretical, 1e-9);
+            var report = Away(Hours(1));
 
-            _afk.Heartbeat();
-            Assert.AreEqual(5, _save.Afk.RatePerSecond);
+            Assert.IsFalse(report.Value.Saved);
+            Assert.AreEqual(report.Value.Coins, _wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(1, _persists);
         }
 
         [Test]
-        public void Rewind_MovesAnchorBack_ThenCatchUpAccumulates()
+        public void Report_PersistsOnce()
         {
+            Away(Hours(1));
+
+            Assert.AreEqual(1, _persists);
+        }
+
+        [Test]
+        public void LegacyPendingTheoretical_IsFoldedIntoTheNextReportOnce()
+        {
+            _rate = 0;
+            _save.Afk.PendingTheoretical = 1000;
+
+            var report = Away(Hours(1));
+
+            Assert.AreEqual((long)Math.Floor(1000 * Factor), report.Value.Coins);
+            Assert.AreEqual(0, _save.Afk.PendingTheoretical);
+        }
+
+        [Test]
+        public void Rewind_MovesAnchorBack_ThenReportPays()
+        {
+            _rate = 1;
             _afk.Heartbeat();
 
-            _afk.Rewind(Hours(1));
-            Assert.AreEqual(_clock.UtcNow.Ticks - Hours(1).Ticks, _save.Afk.LastActiveUtcTicks);
-            _afk.CatchUp();
+            _afk.Rewind(Hours(2));
+            var report = _afk.ApplyOfflineReport();
 
-            Assert.AreEqual(3600, _afk.PendingTheoretical, 1e-6);
-            Assert.AreEqual(_clock.UtcNow.Ticks, _save.Afk.LastActiveUtcTicks);
+            Assert.AreEqual((long)Math.Floor(2 * 3600 * Factor), report.Value.Coins);
+        }
+
+        [Test]
+        public void FixedFactor_ComesFromConfig()
+        {
+            TestData.Edit(_config, so => so.FindProperty("_afkFixedFactor").floatValue = 0.5f);
+            _rate = 1;
+
+            var report = Away(Hours(1));
+
+            Assert.AreEqual(1800, report.Value.Coins);
         }
     }
 }

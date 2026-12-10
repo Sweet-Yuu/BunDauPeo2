@@ -27,9 +27,9 @@ namespace BunDauPeo.Tests
             save ??= new PlayerSave();
             var roster = new Roster(save, TestData.Catalog());
             return RestaurantProfile.Build(config, save, roster)
-                .WithWorkers(StaffRole.Cook, Workers(cook))
-                .WithWorkers(StaffRole.Server, Workers(serve))
-                .WithWorkers(StaffRole.Cashier, Workers(cashier));
+                .WithWorkers(StationRole.Cook, Workers(cook))
+                .WithWorkers(StationRole.Server, Workers(serve))
+                .WithWorkers(StationRole.Cashier, Workers(cashier));
         }
 
         private static WorkerInfo[] Workers(int[] stats) => stats.Select((stat, i) => new WorkerInfo($"w{i}", stat)).ToArray();
@@ -81,16 +81,16 @@ namespace BunDauPeo.Tests
         }
 
         // Trạm trống chạy tốc độ gốc (như một người chỉ số 0), không dừng thu nhập (user 2026-12-03).
-        [TestCase(StaffRole.Cook)]
-        [TestCase(StaffRole.Server)]
-        [TestCase(StaffRole.Cashier)]
-        public void EmptyStation_RunsAtBaseSpeed(StaffRole empty)
+        [TestCase(StationRole.Cook)]
+        [TestCase(StationRole.Server)]
+        [TestCase(StationRole.Cashier)]
+        public void EmptyStation_RunsAtBaseSpeed(StationRole empty)
         {
             var config = Config(arrival: 1, tables: 8);
-            int[] Crew(StaffRole role) => role == empty ? new int[0] : new[] { 50 };
-            var withNobody = Staffed(config, Crew(StaffRole.Cook), Crew(StaffRole.Server), Crew(StaffRole.Cashier));
-            int[] Base(StaffRole role) => role == empty ? new[] { 0 } : new[] { 50 };
-            var withBase = Staffed(config, Base(StaffRole.Cook), Base(StaffRole.Server), Base(StaffRole.Cashier));
+            int[] Crew(StationRole role) => role == empty ? new int[0] : new[] { 50 };
+            var withNobody = Staffed(config, Crew(StationRole.Cook), Crew(StationRole.Server), Crew(StationRole.Cashier));
+            int[] Base(StationRole role) => role == empty ? new[] { 0 } : new[] { 50 };
+            var withBase = Staffed(config, Base(StationRole.Cook), Base(StationRole.Server), Base(StationRole.Cashier));
 
             Assert.Greater(Income(config, withNobody), 0.0);
             Assert.AreEqual(Income(config, withBase), Income(config, withNobody), Delta);
@@ -160,6 +160,31 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(20.0 / 15.0, before, Delta);
             Assert.AreEqual(before * 2, after, Delta);
+        }
+
+        // Hệ số khách đến theo điểm chất lượng (spec redesign 4.3): khoảng cách ×1,4 thì thu nhập chia 1,4; ×0,7 thì nhân 1/0,7 khi khách đến là nút cổ chai.
+        [TestCase(0, 1.4)]
+        [TestCase(50, 1.0)]
+        [TestCase(100, 0.7)]
+        public void QualityEffect_ScalesArrival_AtZeroFiftyAndHundred(double score, double interval)
+        {
+            var config = Config(tables: 100);
+            RestaurantTestData.SetTiers(config, RestaurantTestData.SpecTiers());
+            var profile = Staffed(config, new[] { 100 }, new[] { 100 }, new[] { 100 });
+            var effect = QualityEffect.At(config.QualityTiers, score);
+
+            var income = IncomeCalculator.Estimate(config, profile, effect).CoinsPerSecond;
+
+            Assert.AreEqual(20.0 / 15.0 / interval, income, Delta);
+        }
+
+        [Test]
+        public void NoEffect_IsNeutral()
+        {
+            var config = Config();
+            var profile = Staffed(config, new[] { 0 }, new[] { 0 }, new[] { 0 });
+
+            Assert.AreEqual(Income(config, profile), IncomeCalculator.Estimate(config, profile, QualityEffect.Neutral).CoinsPerSecond, 1e-12);
         }
 
         [Test]

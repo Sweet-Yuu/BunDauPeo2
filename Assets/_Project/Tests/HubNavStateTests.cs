@@ -34,13 +34,13 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Select_Story_ComingSoon_NoChange()
+        public void Select_Story_OpensTheStoryTab()
         {
             var state = new HubNavState();
             state.Select(HubTab.Characters);
 
-            Assert.AreEqual(HubNavResult.ComingSoon, state.Select(HubTab.Story));
-            Assert.AreEqual(HubTab.Characters, state.Current);
+            Assert.AreEqual(HubNavResult.Changed, state.Select(HubTab.Story));
+            Assert.AreEqual(HubTab.Story, state.Current);
             Assert.IsFalse(state.MenuOpen);
         }
 
@@ -98,7 +98,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void FromPending_InvalidTab_IsRestaurant()
         {
-            Assert.AreEqual(HubTab.Restaurant, HubNavState.FromPending(HubTab.Story, false).Current);
+            Assert.AreEqual(HubTab.Story, HubNavState.FromPending(HubTab.Story, false).Current);
             Assert.AreEqual(HubTab.Restaurant, HubNavState.FromPending(HubTab.Menu, false).Current);
 
             var invalid = HubNavState.FromPending((HubTab)99, true);

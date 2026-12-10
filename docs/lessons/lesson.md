@@ -26,6 +26,44 @@
 
 ## Đang hiệu lực
 
+### L-059 — Image kiểu Filled không có sprite thì thanh luôn đầy; tên object `Tile_*` bị test sàn cấm (2026-12-09)  #ui #scene-prefab
+- Triệu chứng: thanh thân thiết ở Hồ sơ khách luôn đầy dù điểm thấp; EditMode đỏ `FloorIsTilesCoveringTheLargestFloor` sau khi thêm mẫu hình `Tile_*_PH` cho Nối cặp.
+- Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.
+- Luật từ nay: thanh/vòng dùng `Filled` luôn gán sprite (UISprite/Knob); object hình món của mini game đặt tên `ConnectTile_*_PH_96x96`, không dùng tiền tố `Tile_`.
+
+### L-065 — Cắt cụt file khi sửa bằng one-liner python; chữ do View ghi không được gắn LocalizedText (2026-12-10)  #process #script
+- **Sai:** ghi đè file bằng `open(p,'w').write(open(p).read()...)` làm file rỗng/cụt (phải `git checkout` dựng lại); đặt `LocalizedText` lên Text mà View ghi lúc chạy (test `LocalizedTexts_KeysExist` đỏ); khung panel kín màn không dùng `FitWidthScale` nên thẻ nằm ngoài vùng bấm.
+- **Luật:** sửa file bằng Edit hoặc đọc hết rồi ghi, không mở 'w' trước khi đọc xong; Text do View ghi dựng bằng `NewText` (không NewLabel); panel kín màn bọc khung 1920 trong `FitWidthScale`.
+
+### L-064 — Khách đến quán bốc ngẫu nhiên mở popup sự kiện chặn test UI (2026-12-10)  #process #script
+- **Sai:** chuyển sinh iconic/sự kiện sang lượt khách đến (20% sự kiện) làm Hub test PlayMode vấp popup ngẫu nhiên; đặt tên nút "SkipButton" trùng nút của Gacha nên test tìm theo tên báo nhiều kết quả.
+- **Luật:** test hub tắt lượt bốc (`Simulation.ArrivalHook = null`, đã gắn ở `WaitForNewHub`); test iconic/sự kiện tự gọi `Iconic.Spawn(id)` / `Events.Spawn(pick)`. Tên object UI phải duy nhất trong scene (`StorySkipButton`).
+
+### L-060 — Test PlayMode gọi Tick lớn sinh nhiều khách iconic ngẫu nhiên (2026-12-09)  #process #script
+- Triệu chứng: sau khi có 3 khách quen, test "Cô Mai" lúc xanh lúc đỏ (hai khách ngồi, nút Giúp đầu tiên là của khách khác).
+- Nguyên nhân gốc: `Tick(301)` chạy 20 lần kiểm xác suất; trước đây chỉ có một khách nên `Sitting` chặn trùng.
+- Luật từ nay: test cần đúng một khách gọi `Iconic.ForceNext(id)` trước khi `Tick` (khi đó không sinh khách ngẫu nhiên tới khi khách ép xuất hiện).
+
+### L-058 — View popup giữ `_root` riêng nên `GetComponentInParent` không tìm được nút; chụp ảnh xong cần 1–2 frame mới bấm được (2026-12-09)  #ui #process
+- Triệu chứng: test PlayMode `FindButtons("PlayButton").First(b => b.GetComponentInParent<IconicIntroPopup>() != null)` ném "no matching element"; sau `ScreenCapture1080.Capture` nút trả `Blocked`.
+- Nguyên nhân gốc: script popup nằm trên object anh em của `_root`, không phải cha của nút; `Capture` đổi thứ tự Canvas tạm nên raycast chưa khôi phục trong frame đó.
+- Luật từ nay: lấy nút theo `_root` của view (`b.transform.IsChildOf(root)`), và `yield return null` hai lần sau mỗi `Capture` trước khi bấm. Tên object mới không được bắt đầu bằng `Tile_` (test sàn quán cấm), và `Text` mà view ghi lúc chạy không được gắn `LocalizedText`.
+
+### L-057 — Test "cân hai bên" đo rect của Text rộng hơn chữ nên không bắt được nội dung lệch (2026-12-04)  #ui #process
+- Triệu chứng: user báo màn kết quả Gacha và info nhân vật căn lệch, trong khi `PageFitTests` cân hai bên xanh. Info nhân vật: chữ cột phải dừng ở x ≈ 1520 trong khung 1920 vì rect `Text` rộng 1120; thẻ reveal có ảnh trái, tên phải-dưới; khung Total neo trên nên thừa 120 px dưới (thanh dưới ẩn lúc quay).
+- Nguyên nhân gốc: test đo bao của mọi `Graphic` (gồm rect Text rỗng hay rộng) và chỉ cân trái/phải, không có tâm dọc; vùng khả dụng không tính việc thanh dưới ẩn.
+- Luật từ nay: rect `Text` đặt đúng bề rộng chữ cần (không để 1120 cho dòng ngắn) để bao đo được là bao nhìn thấy; test căn giữa đo cả tâm ngang lẫn tâm dọc so với vùng khả dụng thật (`FitWidthScale.FrameWidth`, `CenterVertically`, `VerticalOffsetFor`) ở 4 tỉ lệ (`FrameContent_Centered_InAvailableArea_AtFourAspects`).
+
+### L-056 — Toạ độ hai nút đặt ngược luật đã ghi trong game-design (Cancel/Pull again, 2026-12-04)  #ui #process
+- Triệu chứng: game-design (user chốt 2026-12-03) ghi "Cancel trái, Pull again phải"; `GachaSceneBuilder` đặt Cancel x=+250 (phải), Pull again x=−250 (trái); user thấy ngược và phải nhờ đổi.
+- Nguyên nhân gốc: neo `BottomCenter` có x dương = phải; code không kiểm đối chiếu luật, test chỉ kiểm không chồng/không tràn.
+- Luật từ nay: nút có vị trí trái/phải đã chốt trong game-design thì test phải assert thứ tự (`a.center.x < b.center.x`), không chỉ không-chồng.
+
+### L-055 — `git commit` không đường dẫn cuốn theo file phiên khác đã stage trong index chung (2026-12-04)  #git #process
+- Triệu chứng: 7b45ecb (spec C/D lẫn vào commit luật hình tạm) và 98d3a6d (4 file xoá của việc bỏ nhân viên lẫn vào commit board.md, làm HEAD remote không biên dịch). Cả hai: `git add` đúng file được nhờ nhưng `git commit` lấy cả index, mà index chung còn file phiên khác stage sẵn.
+- Nguyên nhân gốc: checkout dùng chung, index là của chung; `git add` chỉ thêm vào, không loại phần người khác để lại.
+- Luật từ nay: 📋 luôn `git commit -F <msg> -- <các file được nhờ>`; trước commit chạy `git diff --cached --name-only` và báo nếu index có file ngoài danh sách.
+
 ### L-054 — `IsPointerOverGameObject` luôn true trên lớp kéo phủ kín màn, nên chặn zoom bằng nó giết luôn zoom (2026-12-03)  #input #ui #process
 - Triệu chứng: review phát hiện zoom lăn chuột/chụm ngón của quán chết hẳn ở Lobby và Xây dựng sau khi thêm điều kiện "con trỏ không nằm trên UI"; test chỉ kiểm hàm `!a && !b` nên xanh.
 - Nguyên nhân gốc: `WorldDrag` (Image raycast phủ kín Canvas, chính `RestaurantCamera` gắn trên đó) luôn trúng raycast, nên `EventSystem.IsPointerOverGameObject` luôn true.
@@ -100,6 +138,11 @@
 - Triệu chứng: sau `BuildRelease` thật, `AndroidKeystoreName` trong `ProjectSettings.asset` thành `'{inproject}: '` dù `Restore()` đã gán lại giá trị cũ (rỗng, kể cả `null`); test đọc file đỏ.
 - Nguyên nhân gốc: setter `PlayerSettings.Android.keystoreName` luôn chuẩn hoá đường dẫn, không giữ được chuỗi rỗng.
 - Luật từ nay: trả lại cài đặt Android mà setter chuẩn hoá bằng `SerializedObject` của `PlayerSettings`; test kiểm giá trị `SerializedObject` sau `Apply`/`Restore`, và `git diff ProjectSettings` sau build chỉ có dòng định đổi.
+
+### L-063 — Sửa hàng loạt file bằng regex cắt "đến hết" làm mất cả phần đuôi file (2026-12-09)  #process #script
+- Triệu chứng: một lệnh Python cắt khối mã trong `SmokeLoopTests.cs` bằng mẫu không có điểm dừng đóng, xoá luôn mọi thứ tới cuối file; tương tự một hàm phụ `AttendanceLine`/`DecorLine` bị cắt nhầm, chỉ lộ ra khi biên dịch.
+- Nguyên nhân gốc: cắt theo mẫu mở rộng không giới hạn điểm kết thúc, và không đếm số lần khớp trước khi ghi.
+- Luật từ nay: sửa file bằng script thì `assert` số lần khớp đúng 1, cắt giữa hai mốc rõ ràng, in số dòng trước/sau; mất đuôi file thì khôi phục từ `git show HEAD:<file>` rồi làm lại.
 
 ### L-039 — Dòng chữ dài thay đổi (ID người chơi) dựng đúng ảnh mô phỏng nhưng co chữ không đọc được (2026-11-15)  #ui #process
 - Triệu chứng: Hồ sơ đặt ID và nút Sao chép cùng hàng như ảnh mô phỏng; ô ID còn 260 px nên ID 38 ký tự co về ~14 px, chỉ thấy khi xem ảnh chụp. User chọn cho ID một dòng riêng.

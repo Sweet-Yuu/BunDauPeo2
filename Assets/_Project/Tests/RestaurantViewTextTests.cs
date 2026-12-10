@@ -9,9 +9,6 @@ namespace BunDauPeo.Tests
 {
     public class RestaurantViewTextTests
     {
-        private static ActiveIncident Incident(StaffRole role, string name) =>
-            new ActiveIncident(RestaurantTestData.Incident(role, 1, name), role, 0f);
-
         [TearDown]
         public void TearDown() => GameLanguage.Current = Language.Vi;
 
@@ -21,46 +18,6 @@ namespace BunDauPeo.Tests
             GameLanguage.Current = Language.En;
 
             Assert.AreEqual("≈ 1.5 Coin/s", RestaurantViewText.IncomeLine(new IncomeEstimate(1.5)));
-        }
-
-        [Test]
-        public void AfkButton_English_KeepsTwoLines()
-        {
-            GameLanguage.Current = Language.En;
-
-            var text = RestaurantViewText.AfkButton(10286);
-
-            Assert.AreEqual(1, text.Count(c => c == '\n'));
-            StringAssert.Contains("10286 Coin", text);
-            StringAssert.DoesNotContain("Thu", text);
-        }
-
-        [Test]
-        public void AfkButton_ShowsPreviewCoins()
-        {
-            var big = RestaurantViewText.AfkButton(10286);
-            var small = RestaurantViewText.AfkButton(5);
-
-            StringAssert.Contains("Thu AFK", big);
-            StringAssert.Contains("10286 Coin", big);
-            StringAssert.Contains("5 Coin", small);
-            Assert.AreNotEqual(big, small);
-        }
-
-        [Test]
-        public void IncidentLabel_NamesDefinition()
-        {
-            Assert.AreEqual("Bếp tắc ga", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cook, "Bếp tắc ga")));
-            Assert.AreEqual("Máy tính tiền treo", RestaurantViewText.IncidentLabel(Incident(StaffRole.Cashier, "Máy tính tiền treo")));
-        }
-
-        [Test]
-        public void IncidentHint_OnlyWhenThereIsStaff()
-        {
-            Assert.AreEqual("", RestaurantViewText.IncidentHint(0));
-            Assert.AreEqual("Nhân viên đang xử lý", RestaurantViewText.IncidentHint(1));
-            GameLanguage.Current = Language.En;
-            Assert.AreEqual("Staff are on it", RestaurantViewText.IncidentHint(3));
         }
 
         [Test]
@@ -88,10 +45,6 @@ namespace BunDauPeo.Tests
         [Test]
         public void IncomeLine_NoStaff_ShowsRateNotMissing() =>
             StringAssert.Contains("Coin/giây", RestaurantViewText.IncomeLine(new IncomeEstimate(1.5)));
-
-        [Test]
-        public void CounterLine_ShowsServedAndAbandoned() =>
-            Assert.AreEqual("Phục vụ 12 · Bỏ về 2", RestaurantViewText.CounterLine(12, 2));
 
         [Test]
         public void InvalidConfigLine_NotEmpty() =>
@@ -183,14 +136,6 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void FullCapLine_OnlyWhenFull()
-        {
-            Assert.AreEqual("", RestaurantViewText.FullCapLine(false));
-            StringAssert.Contains("Đã đầy", RestaurantViewText.FullCapLine(true));
-            StringAssert.Contains("thu thập", RestaurantViewText.FullCapLine(true));
-        }
-
-        [Test]
         public void DayCellFill_IsCredit()
         {
             Assert.AreEqual(0.4f, RestaurantViewText.DayCellFill(0.4f), 1e-5f);
@@ -212,18 +157,6 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void IncidentBreakdown_CountsKindLateMissedAndEmpty() =>
-            Assert.AreEqual("Kịp 2 · Trễ 1 · Bỏ lỡ 1 · Chưa có 6", RestaurantViewText.IncidentBreakdown(new[] { 2, 2, 1, 0 }));
-
-        [Test]
-        public void IncidentBreakdown_OnlyLatestTenCount()
-        {
-            // Mười hai mục: hai mục cũ nhất (Kịp) rơi ngoài cửa sổ 10, nên không còn "Chưa có".
-            var scores = new[] { 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 };
-            Assert.AreEqual("Kịp 0 · Trễ 2 · Bỏ lỡ 8 · Chưa có 0", RestaurantViewText.IncidentBreakdown(scores));
-        }
-
-        [Test]
         public void SaveWarning_OnlyWhenNotSaved()
         {
             Assert.AreEqual("", RestaurantViewText.SaveWarning(true));
@@ -233,36 +166,20 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void AfkSummary_ShowsAbsenceTheoreticalQualityFactorAndCoins()
+        public void AfkSummary_ShowsAbsenceCoinsAndPotions()
         {
-            var saved = CultureInfo.CurrentCulture;
-            try
-            {
-                foreach (var name in new[] { "en-US", "de-DE" })
-                {
-                    CultureInfo.CurrentCulture = new CultureInfo(name);
-                    // 29203,7 Coin lý thuyết: bỏ phần lẻ chứ không làm tròn lên 29204.
-                    var text = RestaurantViewText.AfkSummary(18720, 29203.7, 62, 0.35, 10221);
-                    StringAssert.Contains("5 giờ 12 phút", text, name);
-                    StringAssert.Contains("29203 Coin", text, name);
-                    StringAssert.Contains("62/100", text, name);
-                    StringAssert.Contains("3,1 sao", text, name);
-                    StringAssert.Contains("0,35", text, name);
-                    StringAssert.Contains("10221 Coin", text, name);
-                }
-            }
-            finally
-            {
-                CultureInfo.CurrentCulture = saved;
-            }
+            var report = new AfkReport(18720, 10221, 20, false, true);
+            var text = RestaurantViewText.AfkSummary(report);
+            StringAssert.Contains("5 giờ 12 phút", text);
+            StringAssert.Contains("10221 Coin", text);
+            StringAssert.Contains("+20 thuốc EXP", text);
         }
 
         [Test]
-        public void AfkCollectedLine_ShowsCoinsReceived()
+        public void FullCapLine_OnlyWhenCapped()
         {
-            StringAssert.Contains("10221 Coin", RestaurantViewText.AfkCollectedLine(10221));
-            StringAssert.Contains("5 Coin", RestaurantViewText.AfkCollectedLine(5));
-            Assert.AreNotEqual(RestaurantViewText.AfkCollectedLine(10221), RestaurantViewText.AfkCollectedLine(5));
+            Assert.AreEqual("", RestaurantViewText.FullCapLine(false, 12));
+            StringAssert.Contains("12 giờ", RestaurantViewText.FullCapLine(true, 12));
         }
 
         [Test]
@@ -275,12 +192,11 @@ namespace BunDauPeo.Tests
         [Test]
         public void QualityPopupLines_RoundPointsAndNameDays()
         {
-            Assert.AreEqual("Chuyên cần 31/50", RestaurantViewText.AttendanceLine(31.4, 50));
-            // 19,6 làm tròn lên 20; cắt bỏ phần lẻ sẽ ra 19.
-            Assert.AreEqual("Xử lý sự cố 20/50", RestaurantViewText.IncidentPointsLine(19.6, 50));
-            Assert.AreEqual("Trang trí 12/20", RestaurantViewText.DecorLine(11.6, 20));
-            Assert.AreEqual("Hệ số AFK ×0,35", RestaurantViewText.FactorLine(0.35));
-            Assert.AreEqual("Hệ số AFK ×0,50", RestaurantViewText.FactorLine(0.5));
+            // 31,6 làm tròn lên 32; cắt bỏ phần lẻ sẽ ra 31.
+            Assert.AreEqual("Chuyên cần 32/100", RestaurantViewText.AttendanceLine(31.6));
+            Assert.AreEqual("Trang trí 12/100", RestaurantViewText.DecorLine(11.6));
+            Assert.AreEqual("Phục vụ nhanh 80/100", RestaurantViewText.FastServiceLine(80));
+            Assert.AreEqual("Khách đến ×1,25 · Kiên nhẫn ×1,00 · Coin +10%", RestaurantViewText.EffectLine(new QualityEffect(0.8, 1, 0.1, 1.1)));
             Assert.AreEqual("Hôm qua", RestaurantViewText.DayCellLabel(1));
             Assert.AreEqual("7 ngày", RestaurantViewText.DayCellLabel(7));
         }

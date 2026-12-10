@@ -127,7 +127,7 @@ namespace BunDauPeo.PlayModeTests
             var tabClick = UiDriver.Click(tabs[1]);
             Assert.AreEqual(ClickStatus.Clicked, tabClick.Status, tabClick.ToString());
             yield return null;
-            Assert.AreEqual(9, ShownRows().Length, "newbie tab: 9 rows");
+            Assert.AreEqual(8, ShownRows().Length, "newbie tab: 8 rows (no new_staff)");
             Assert.AreEqual(0, ShownRows().Count(r => r.State == MissionButtonState.Locked));
             ScreenCapture1080.Capture("o3b-missions-newbie-en.png");
 
@@ -180,7 +180,8 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
 
             Assert.IsTrue(WaitOverlay.IsBlocking, "lớp chờ bật ngay khi gửi lệnh nhận");
-            Assert.AreEqual(ClickStatus.Blocked, UiDriver.Click("NavTabStages_PH_320x120").Status);
+            // Trang Nhiệm vụ che kín cả thanh dưới: ô Màn chơi không còn để bấm (NavBarCovered); lớp chờ vẫn chặn nút Quay lại.
+            Assert.AreEqual(ClickStatus.NotFound, UiDriver.Click("NavTabStages_PH_320x120").Status);
 
             open.SetResult(true);
             var deadline = Time.realtimeSinceStartup + SceneTimeout;

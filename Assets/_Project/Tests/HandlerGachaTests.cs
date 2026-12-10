@@ -194,16 +194,85 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Pull_HistoryCappedAt50()
+        public void Pull_HistoryCappedAt100Pulls_NewestKept()
         {
-            var s = State(10000);
+            var s = State(20000);
             var ctx = Ctx(new ScriptedRandom());
-            for (var i = 0; i < 51; i++) ServerHandlers.GachaPull(s, _data, ctx, "b", 1);
+            var drawn = new List<string>();
+            for (var i = 0; i < 101; i++) drawn.AddRange(Payload(ServerHandlers.GachaPull(s, _data, ctx, "b", 1)).Pulls.Select(p => p.CharacterId));
 
-            // Lượt thứ 50 ép SSR (x0). Nếu không bỏ mục cũ nhất thì x0 nằm ở chỉ số 49, không phải 48.
-            Assert.AreEqual(50, s.GachaHistory.Count);
-            Assert.AreEqual("x0", s.GachaHistory[48].CharacterIds[0]);
-            Assert.AreEqual("r0", s.GachaHistory[49].CharacterIds[0]);
+            // Giữ đúng 100 lượt mới nhất theo thứ tự rút; lượt đầu bị bỏ. Giữ 50 mục hay không bỏ gì đều lệch.
+            Assert.AreEqual(100, s.GachaHistory.Count);
+            CollectionAssert.AreEqual(drawn.Skip(1).ToList(), s.GachaHistory.Select(e => e.CharacterIds[0]).ToList());
+            Assert.IsTrue(drawn.Contains("x0"), "the run includes a forced SSR, so the order check is not trivial");
+        }
+
+        [Test]
+        public void Pull_TenWhenAlreadyFull_KeepsExactly100_NewestTenLast()
+        {
+            var s = State(20000);
+            var ctx = Ctx(new ScriptedRandom());
+            for (var i = 0; i < 10; i++) ServerHandlers.GachaPull(s, _data, ctx, "b", 10);
+            var before = s.GachaHistory.SelectMany(e => e.CharacterIds).ToList();
+            Assert.AreEqual(100, before.Count);
+
+            var payload = Payload(ServerHandlers.GachaPull(s, _data, ctx, "b", 10));
+
+            var after = s.GachaHistory.SelectMany(e => e.CharacterIds).ToList();
+            Assert.AreEqual(100, after.Count);
+            Assert.AreEqual(10, s.GachaHistory.Count, "the oldest entry went whole, the new one came in");
+            CollectionAssert.AreEqual(payload.Pulls.Select(p => p.CharacterId), s.GachaHistory[9].CharacterIds);
+            CollectionAssert.AreEqual(before.Skip(10).ToList(), after.Take(90).ToList());
+        }
+
+        [Test]
+        public void TrimHistory_AtOrUnderLimit_ChangesNothing()
+        {
+            var h = new List<GachaHistoryEntry>
+            {
+                new GachaHistoryEntry { Utc = 1, BannerId = "b", Count = 1 },
+                Entry(1, 99),
+            };
+            ServerHandlers.TrimHistory(h);
+            Assert.AreEqual(2, h.Count, "a legacy entry without ids is kept while under the limit");
+            Assert.AreEqual(99, h[1].CharacterIds.Length);
+        }
+
+        [Test]
+        public void TrimHistory_CutsOldestIds_FixesCount_DropsEmptiedEntries()
+        {
+            var h = new List<GachaHistoryEntry> { Entry(1, 4), Entry(2, 10), Entry(3, 95) };
+
+            ServerHandlers.TrimHistory(h);
+
+            // 109 ids: 9 too many. Entry 1 (4 ids) goes whole, entry 2 loses its first 5.
+            Assert.AreEqual(2, h.Count);
+            Assert.AreEqual(5, h[0].CharacterIds.Length);
+            Assert.AreEqual(5, h[0].Count);
+            Assert.AreEqual("2-5", h[0].CharacterIds[0], "the oldest ids go first");
+            Assert.AreEqual("2-9", h[0].CharacterIds[4]);
+            Assert.AreEqual(95, h[1].CharacterIds.Length);
+            Assert.AreEqual(100, h.Sum(e => e.CharacterIds.Length));
+        }
+
+        [Test]
+        public void TrimHistory_LegacyFiftyTens_KeepsNewest100()
+        {
+            var h = new List<GachaHistoryEntry>();
+            for (var i = 0; i < 50; i++) h.Add(Entry(i, 10));
+
+            ServerHandlers.TrimHistory(h);
+
+            Assert.AreEqual(10, h.Count);
+            Assert.AreEqual(40L, h[0].Utc);
+            Assert.AreEqual(49L, h[9].Utc);
+        }
+
+        static GachaHistoryEntry Entry(long utc, int ids)
+        {
+            var list = new string[ids];
+            for (var i = 0; i < ids; i++) list[i] = utc + "-" + i;
+            return new GachaHistoryEntry { Utc = utc, BannerId = "b", Count = ids, CharacterIds = list };
         }
 
         // Từ chối thì state truyền vào không đổi một byte (L-003).

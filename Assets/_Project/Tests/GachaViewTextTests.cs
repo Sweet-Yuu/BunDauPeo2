@@ -19,8 +19,7 @@ namespace BunDauPeo.Tests
         public void Describe_Duplicate_ShowsFragments()
         {
             var text = GachaViewText.Describe(new GachaPullEntry(TestData.Character("c"), false, 3));
-            StringAssert.Contains("TRÙNG", text);
-            StringAssert.Contains("+3", text);
+            Assert.AreEqual("+3 mảnh", text, "short and on one line so the total grid cell does not overflow");
         }
 
         [Test]
@@ -78,16 +77,6 @@ namespace BunDauPeo.Tests
         [Test]
         public void StatusMessage_Offline_IsEmpty() => Assert.AreEqual("", GachaViewText.StatusMessage(GachaPullStatus.Offline, true));
 
-        // Utc là ticks (server ghi DateTime.Ticks), không phải giây Unix.
-        [Test]
-        public void HistoryLine_TimeIsServerTicksInLocalTime()
-        {
-            var when = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
-            var entry = new GachaHistoryEntry { Utc = when.Ticks, BannerId = "b", Count = 1, CharacterIds = new[] { "a" } };
-
-            StringAssert.Contains(when.ToLocalTime().ToString("HH:mm dd/MM"), GachaViewText.HistoryLine(entry, id => id));
-        }
-
         private static CurrencyAmount[] Gem(long amount) => new[] { new CurrencyAmount(CurrencyType.Gem, amount) };
 
         [Test]
@@ -110,23 +99,6 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(GachaViewText.CanRollAgain(wallet, Gem(900)));
             ServerStateApplier.Apply(save, new ServerState { Gem = 900 });
             Assert.IsTrue(GachaViewText.CanRollAgain(wallet, Gem(900)));
-        }
-
-        [Test]
-        public void HistoryLine_ListsCountAndNames()
-        {
-            var entry = new GachaHistoryEntry { Utc = 0, BannerId = "b", Count = 10, CharacterIds = new[] { "a", "b" } };
-            var line = GachaViewText.HistoryLine(entry, id => "N" + id);
-            StringAssert.Contains("Quay 10", line);
-            StringAssert.Contains("Na", line);
-            StringAssert.Contains("Nb", line);
-        }
-
-        [Test]
-        public void HistoryLine_SingleRoll_SaysQuay1()
-        {
-            var entry = new GachaHistoryEntry { Utc = 0, BannerId = "b", Count = 1, CharacterIds = new[] { "a" } };
-            StringAssert.Contains("Quay 1 ", GachaViewText.HistoryLine(entry, id => id) + " ");
         }
 
         [Test]

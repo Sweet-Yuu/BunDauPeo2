@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng Menu quán, Build gọn, sàn liền (2026-12-05, nháp chờ duyệt)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.fw{font-size:12px;color:#9ab}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;font-size:10px;color:#fff;margin-top:2px}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap}
+.hud{background:#e336;color:#fff;justify-content:flex-start;padding-left:6px}
+.bar{background:#f2f2f0;color:#333;justify-content:flex-start;padding:0 6px}
+.btn{background:#3a6fd8;border-radius:4px}
+.menu{background:#6a4fd8;border-radius:50%;font-weight:bold}
+.item{background:#f2f2f0;color:#223;border:2px solid #6a4fd8;border-radius:6px;justify-content:flex-start;padding-left:8px;font-weight:bold}
+.afk{background:#3a9a4a;border-radius:50%}
+.bdone{background:#2d8a3a;border:2px solid #fff;font-weight:bold}
+.nav{background:#2b3248}
+.circ{border-radius:50%}
+</style></head><body>
+<h1>Ảnh mô phỏng: Menu quán, thanh Build chỉ Kho + Cửa hàng, sàn liền — NHÁP, chưa duyệt</h1>
+<p class="n">Khung thu nhỏ 0,3 của canvas 1080 cao. Hình vuông/tròn tạm của Unity, chữ là nhãn tạm. Nút Menu (tím) thế chỗ nút Build trong cột phải (dưới Alerts, trên Thu AFK); danh sách mở sang <b>bên trái</b> cột, bắt đầu dưới nút mắt nên không đè Alerts, mắt, Thu AFK. Nhãn mục "Nhân viên" là chữ user dùng; docs hiện gọi "Xếp nhân vật" (xem câu hỏi trong spec).</p>
+<h2>1. Lobby, Menu đóng (trái) và mở (phải), 4 tỉ lệ. Sàn là MỘT mặt liền, có mép dày, không còn ô xen màu</h2>
+<div class="wrap" id="lobby"></div>
+<h2>2. Chế độ Build: hàng dưới chỉ Cửa hàng · Kho · Xong; lưới ô chỉ hiện ở đây, đè lên mặt sàn liền; nút Menu ẩn</h2>
+<div class="wrap" id="build"></div>
+<h2>3. Sàn cũ (ô xen hai màu, đường khe) và sàn mới (một mặt), 16:9, cắt phóng to</h2>
+<div class="wrap" id="floor"></div>
+<script>
+const S=0.3;
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;${st||''}`;d.textContent=txt||'';p.appendChild(d);return d}
+// sàn thoi 10x10, ô 128x64 (1280x640), đỉnh trên (cx,cy)
+function floorSvg(W,cy,mode){
+ const cx=W/2,P=(c,r)=>[cx+(c-r)*64,cy+(c+r)*32],q=a=>a.map(p=>[p[0]*S,p[1]*S].join(',')).join(' ');
+ const T=P(0,0),R=P(10,0),B=P(10,10),L=P(0,10),H=140,E=22;
+ let s=`<svg width="${W*S}" height="${1080*S}" style="position:absolute;left:0;top:0">`;
+ s+=`<polygon points="${q([T,R,[R[0],R[1]-H],[T[0],T[1]-H]])}" fill="#aed5bd"/><polygon points="${q([T,L,[L[0],L[1]-H],[T[0],T[1]-H]])}" fill="#bfe0cb"/>`;
+ if(mode==='old'){
+  for(let c=0;c<10;c++)for(let r=0;r<10;r++)s+=`<polygon points="${q([P(c,r),P(c+1,r),P(c+1,r+1),P(c,r+1)])}" fill="${(c+r)&1?'#f5dcae':'#ffedc7'}" stroke="#d9b87c" stroke-width="2"/>`;
+ }else{
+  s+=`<polygon points="${q([L,B,[B[0],B[1]+E],[L[0],L[1]+E]])}" fill="#b98f55"/><polygon points="${q([B,R,[R[0],R[1]+E],[B[0],B[1]+E]])}" fill="#a07a45"/>`;
+  s+=`<polygon points="${q([T,R,B,L])}" fill="#f0dcb2" stroke="#c9a96f" stroke-width="3"/>`;
+ }
+ if(mode==='grid'){for(let i=0;i<=10;i++){s+=`<line x1="${P(i,0)[0]*S}" y1="${P(i,0)[1]*S}" x2="${P(i,10)[0]*S}" y2="${P(i,10)[1]*S}" stroke="rgba(90,56,20,.35)" stroke-width="2"/><line x1="${P(0,i)[0]*S}" y1="${P(0,i)[1]*S}" x2="${P(10,i)[0]*S}" y2="${P(10,i)[1]*S}" stroke="rgba(90,56,20,.35)" stroke-width="2"/>`}
+  const pc=[P(4,4),P(6,4),P(6,6),P(4,6)];s+=`<polygon points="${q(pc)}" fill="#a6724a" stroke="#fc3" stroke-width="3"/>`}
+ return s+'</svg>'}
+function hud(f,W,open){
+ el(f,'circ',20,20,150,150,'Avatar','background:#778');
+ el(f,'bar',180,20,260,76,'Lv 7 ▮▮▮▯');
+ for(let i=0;i<4;i++)el(f,'bar',460+i*175,20,167,76,'● 1.500 [+]');
+ el(f,'bar',180,108,460,68,'★★★☆☆  ⚠  ≈ 1,6 Coin/s');
+ el(f,'circ',W-20-110-20-90,20,90,90,'👁','background:#3a6fd8');
+ el(f,'btn',W-130,20,110,100,'Alerts');
+ el(f,'menu',W-130,140,110,110,'Menu quán','color:#fff');
+ el(f,'afk',W-130,270,110,110,'Thu AFK');
+ el(f,'nav',0,960,W,120,'thanh nav');
+ if(open){const x=W-130-20-300;['Build (Xây dựng)','Nhân viên','Nâng cấp'].forEach((t,i)=>el(f,'item',x,140+i*108,300,96,t));
+  el(f,'',x+300,140,20,96,'◂','color:#6a4fd8;font-size:14px')}
+}
+function frame(W,kind,open){
+ const f=document.createElement('div');f.className='f';f.style.cssText=`width:${W*S}px;height:${1080*S}px`;
+ f.innerHTML=floorSvg(W,270,kind==='build'?'grid':'new');
+ if(kind==='lobby')hud(f,W,open);
+ else{
+  el(f,'hud',0,0,W,176,'Trang trí 12/20 · thanh trên');el(f,'circ',W-20-110-20-90,20,90,90,'👁','background:#3a6fd8');
+  const bx=(W-660)/2,by=1080-110-20;
+  el(f,'btn',bx,by+10,200,90,'Cửa hàng');el(f,'btn',bx+220,by+10,200,90,'Kho');el(f,'bdone',bx+440,by+10,200,90,'Xong (chốt, thoát)');
+ }
+ return f}
+const R=[['4:3',1440],['16:10',1728],['16:9',1920],['20:9',2160]];
+R.forEach(([n,W])=>[false,true].forEach(o=>{const b=document.createElement('div');b.innerHTML=`<div class="fw">${n} (${W}×1080) · Menu ${o?'mở':'đóng'}</div>`;b.appendChild(frame(W,'lobby',o));document.getElementById('lobby').appendChild(b)}));
+R.forEach(([n,W])=>{const b=document.createElement('div');b.innerHTML=`<div class="fw">${n} (${W}×1080)</div>`;b.appendChild(frame(W,'build',false));document.getElementById('build').appendChild(b)});
+[['Cũ: 100 ô xen màu',0],['Mới: một mặt liền + mép',1]].forEach(([t,k])=>{const b=document.createElement('div');b.innerHTML=`<div class="fw">${t}</div>`;
+ const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${760*S}px`;
+ f.innerHTML=floorSvg(1920,200,k?'new':'old').replace(/height="\d+(\.\d+)?"/,`height="${760*S}"`);b.appendChild(f);document.getElementById('floor').appendChild(b)});
+</script></body></html>

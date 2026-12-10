@@ -8,8 +8,8 @@ namespace BunDauPeo.UI
     {
         protected override void HookCard(int index, FurnitureCard card)
         {
-            card.Primary.onClick.AddListener(() => Buy(index, false));
-            card.Secondary.onClick.AddListener(() => Buy(index, true));
+            card.Primary.onClick.AddListener(() => Buy(PageOffset + index, false));
+            card.Secondary.onClick.AddListener(() => Buy(PageOffset + index, true));
         }
 
         protected override void BindCard(FurnitureDefinition def, FurnitureCard card)
@@ -18,7 +18,15 @@ namespace BunDauPeo.UI
             card.Name.text = def.DisplayName;
             card.Info.text = FurnitureViewText.ShopCard(def, owned);
             card.Cost.text = UiText.Format("furniture.coin", def.CoinCost);
-            var canBuy = owned < def.MaxOwned && Wallet.CanAfford(new CurrencyAmount(CurrencyType.Coin, def.CoinCost));
+            // Món chưa đủ cấp: mờ, ghi "Cần Lv X" thay giá, nút tắt.
+            var locked = def.RequiredPlayerLevel > PlayerLevel;
+            if (locked)
+            {
+                card.Cost.text = UiText.Format("furniture.need_level", def.RequiredPlayerLevel);
+                if (card.Icon != null) card.Icon.color = new UnityEngine.Color(def.Tint.r, def.Tint.g, def.Tint.b, 0.35f);
+            }
+
+            var canBuy = !locked && owned < def.MaxOwned && Wallet.CanAfford(new CurrencyAmount(CurrencyType.Coin, def.CoinCost));
             card.Primary.interactable = canBuy;
             card.Secondary.interactable = canBuy;
         }

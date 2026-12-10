@@ -190,7 +190,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ClientDone_FromSave_NameAndStaff()
+        public void ClientDone_FromSave_Name()
         {
             var save = new PlayerSave();
             CollectionAssert.IsEmpty(MissionService.ClientDoneFromSave(save), "a fresh save has done nothing");
@@ -198,8 +198,9 @@ namespace BunDauPeo.Tests
             save.PlayerName = "Bun";
             Assert.AreEqual(new[] { "new_name" }, MissionService.ClientDoneFromSave(save));
 
-            save.Staff.Add(new StaffAssignment { CharacterId = "r0", Role = StaffRole.Cook });
-            CollectionAssert.AreEquivalent(new[] { "new_name", "new_staff" }, MissionService.ClientDoneFromSave(save));
+            // Chọn nhân vật vào quán không còn là nhiệm vụ (new_staff đã bỏ).
+            save.RestaurantCast.Add("r0");
+            Assert.AreEqual(new[] { "new_name" }, MissionService.ClientDoneFromSave(save));
         }
 
         [Test]

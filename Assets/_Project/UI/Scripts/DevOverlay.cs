@@ -274,14 +274,14 @@ namespace BunDauPeo.UI
             return true;
         }
 
-        // Heartbeat trước để chốt rate hiện tại (game mới chưa có Heartbeat nào thì rate là 0); sau Rewind phải CatchUp ngay,
-        // nếu không lần lưu định kỳ kế tiếp sẽ đè mốc.
+        // Heartbeat trước để chốt rate hiện tại (game mới chưa có Heartbeat nào thì rate là 0); sau Rewind phải ApplyOfflineReport ngay
+        // (tự cộng ví, báo cáo hiện ở màn quán), nếu không lần lưu định kỳ kế tiếp sẽ đè mốc.
         private static void RewindAfk()
         {
             var afk = ServiceLocator.Get<RestaurantService>().Afk;
             afk.Heartbeat();
             afk.Rewind(TimeSpan.FromHours(AfkRewindHours));
-            afk.CatchUp();
+            afk.ApplyOfflineReport();
         }
 
         // Mục Thời tiết (spec Thời tiết 5): dòng trạng thái cập nhật khi mở panel và mỗi giây, bốn nút thử. Lấy service lúc bấm (panel sống qua Về Tiêu đề).

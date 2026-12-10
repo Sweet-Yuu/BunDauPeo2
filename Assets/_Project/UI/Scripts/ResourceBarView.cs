@@ -10,7 +10,7 @@ namespace BunDauPeo.UI
     // màn khác neo trên-phải. View nằm ngoài thanh để còn chạy khi thanh tắt; chỉ ghi Text khi số đổi.
     public class ResourceBarView : MonoBehaviour
     {
-        private const float SlotWidth = 280f, BarHeight = 76f, Margin = 20f, LobbyLeft = 180f;
+        private const float SlotWidth = 175f, BarHeight = 76f, Margin = 20f, LobbyLeft = 460f;
         // Ngoài Lobby thanh dời trái nhường nút Thông báo: 20 lề + 110 nút + 10 cách (spec UI hub C 5.3).
         public const float RightMargin = 140f;
 
@@ -90,12 +90,12 @@ namespace BunDauPeo.UI
             if (!_layoutDone || slots != _shownSlots || lobby != _shownLobby) ApplyLayout(slots, lobby);
 
             if (((slots & ResourceSlots.Stamina) != 0)) RedrawStamina();
-            RedrawAmount(1, slots, ResourceSlots.Coin, "Coin", CurrencyType.Coin);
-            RedrawAmount(2, slots, ResourceSlots.Material, "Material", CurrencyType.Material);
-            RedrawAmount(3, slots, ResourceSlots.Gem, "Gem", CurrencyType.Gem);
+            RedrawAmount(1, slots, ResourceSlots.Coin, CurrencyType.Coin);
+            RedrawAmount(2, slots, ResourceSlots.Material, CurrencyType.Material);
+            RedrawAmount(3, slots, ResourceSlots.Gem, CurrencyType.Gem);
         }
 
-        // Lobby: bốn ô liền nhau từ (180, 20). Màn khác: chỉ ô cần, dồn sát góc trên-phải.
+        // Lobby: ba ô (Thể lực, Coin, Gem) liền nhau từ (460, 20); ô Vật liệu chỉ hiện ở trang Nâng cấp. Màn khác: chỉ ô cần, dồn sát góc trên-phải.
         private void ApplyLayout(ResourceSlots slots, bool lobby)
         {
             _layoutDone = true;
@@ -129,7 +129,7 @@ namespace BunDauPeo.UI
             {
                 _shownCurrent = current;
                 _shownMax = max;
-                _slotTexts[0].text = UiText.Format("combat.stamina_full", current, max);
+                _slotTexts[0].text = $"{current}/{max}"; // nhãn đã thành icon
                 _shownNextKey = long.MinValue;
             }
 
@@ -140,14 +140,14 @@ namespace BunDauPeo.UI
             _staminaNextText.text = ResourceBarRule.StaminaNext(current, max, _stamina.SecondsToNext);
         }
 
-        private void RedrawAmount(int index, ResourceSlots slots, ResourceSlots flag, string name, CurrencyType type)
+        private void RedrawAmount(int index, ResourceSlots slots, ResourceSlots flag, CurrencyType type)
         {
             if ((slots & flag) == 0) return;
 
             var amount = _wallet.Get(type);
             if (amount == _shownAmounts[index]) return;
             _shownAmounts[index] = amount;
-            _slotTexts[index].text = $"{name} {amount}";
+            _slotTexts[index].text = amount.ToString();
         }
     }
 }

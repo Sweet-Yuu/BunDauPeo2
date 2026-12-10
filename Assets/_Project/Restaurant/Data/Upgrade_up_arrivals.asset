@@ -24,27 +24,32 @@ MonoBehaviour:
     - Type: 2
       Amount: 5
     Value: 0.9
+    RequiredPlayerLevel: 2
   - Cost:
     - Type: 0
       Amount: 600
     - Type: 2
       Amount: 10
     Value: 0.81
+    RequiredPlayerLevel: 6
   - Cost:
     - Type: 0
       Amount: 1200
     - Type: 2
       Amount: 15
     Value: 0.73
+    RequiredPlayerLevel: 10
   - Cost:
     - Type: 0
       Amount: 2400
     - Type: 2
       Amount: 20
     Value: 0.66
+    RequiredPlayerLevel: 14
   - Cost:
     - Type: 0
       Amount: 4800
     - Type: 2
       Amount: 25
     Value: 0.59
+    RequiredPlayerLevel: 18

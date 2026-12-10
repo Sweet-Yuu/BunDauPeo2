@@ -9,7 +9,7 @@
 
 - **Thiếu ảnh thì hỏi user:** cần tham khảo một màn mà bảng dưới không có thì nói rõ cần ảnh gì. User sẽ gửi.
 - **Đặt tên:** `<nhóm>-<màn>[-chi-tiết].<đuôi>`, chữ thường, tiếng Anh, nối bằng `-`. Thêm `-en` nếu chữ trong ảnh là tiếng Anh. Agent được đổi tên cho dễ tìm; đổi tên hoặc thêm ảnh thì cập nhật bảng dưới.
-- **Chỉ tham khảo:** học bố cục và luồng màn hình. Không đưa ảnh vào `Assets/` hay build, không sao chép art; UI vẫn theo mục "UI và hình tạm" của [unity-workflow.md](../guides/unity-workflow.md).
+- **Chỉ tham khảo:** học bố cục và luồng màn hình. Không đưa ảnh vào `Assets/` hay build, không sao chép art. **Ngoại lệ (user nới riêng 2026-12-09):** các chú mèo trong `restaurant-layout-catmart-en.webp` được cắt làm hình tạm của nhân vật/khách trong quán (`Cat_<Tên>_PH_<w>x<h>`, script `tools/gen_cats.py`); bản thật do user thay sau. UI vẫn theo mục "UI và hình tạm" của [unity-workflow.md](../guides/unity-workflow.md).
 - **Luật chơi không lấy từ ảnh:** ảnh có nhiều thứ game này chưa có hoặc không làm (hệ nguyên tố, trang bị, EXP người chơi, clan, nạp tiền). Phạm vi theo [vision](../vision/vision.md), luật theo [game-design](../design/game-design.md).
 
 ## Danh sách
@@ -38,17 +38,16 @@
 | Gacha | `gacha-result-10.jpg` | Kết quả 10 lượt: lưới 2 × 5, nút OK |
 | Nhân vật | `character-list-en.png` | Danh sách nhân vật: thẻ artwork có sao, lọc Front/Middle/Back, sắp xếp |
 | Nhân vật | `character-upgrade.png` | Nâng cấp nhân vật: nhân vật ở giữa, tab chức năng, chỉ số |
-| Quán | `restaurant-layout-garden-en.webp` | **Bố cục màn quán cần theo** (user chốt 2026-11-01), cùng hai ảnh dưới: phòng chữ nhật nghiêng lấp gần hết màn, tường ở cạnh sau và cạnh trái, cảnh quanh phòng, thẻ tiền trên-trái, cột nút phải. Mô tả và phần không lấy: [spec Restaurant mục 5.1](../superpowers/specs/2026-11-01-restaurant-design.md#51-màn-quán-restaurantunity) |
-| Quán | `restaurant-layout-farm-en.webp` | Như trên, bối cảnh nông trại: có quầy thu ngân và lối vào rõ hơn |
-| Quán | `restaurant-layout-sea-en.webp` | Như trên, bối cảnh biển: dãy dài dọc tường sau, hai hàng đồ giữa phòng |
-| Quán | `restaurant-room-isometric-en.jpg` | Phòng isometric có nhân vật đi lại. **Lại là mẫu cho hình thoi của sàn** (user chốt 2026-11-21, thay quyết định 2026-11-01 ở dòng này); vẫn lấy vườn, HUD, cột nút từ ba ảnh trên. Trong game gốc đây là Guildhouse |
+| Quán | `restaurant-layout-catmart-en.webp` | **Ảnh tham khảo chính cho màn quán và phong cách vẽ** (user gửi 2026-12-09, thay ba ảnh `restaurant-layout-garden/farm/sea-en.webp` đã xoá): sàn bình hành đáy ngang, tường sau + tường trái, khu ngoài trời bao quanh (vườn, hàng rào), nội thất vẽ 3/4 từ trên xuống, màu pastel phẳng, viền mảnh, đổ bóng nhẹ, nhân vật dễ thương. Bố cục HUD cũ (thẻ tiền trên-trái, cột nút phải): [spec Restaurant mục 5.1](../superpowers/specs/2026-11-01-restaurant-design.md#51-màn-quán-restaurantunity) |
+| Quán | `restaurant-layout-catmart-shell-en.webp` | **Khung tường + sàn mới cần vẽ theo (user gửi 2026-12-09, ĐANG HOLD chờ hồi usage)**: sàn là **hình chữ nhật** nghiêng kiểu isometric (không còn hình bình hành đáy ngang; user nhận sàn bình hành khiến hình vẽ không đều), tường sau + tường trái gỗ có gờ, cổng Catmart ở tường sau. Hướng: cổng vào ở phía TRÊN, khu nấu ăn ở phía TRÁI, phía DƯỚI và PHẢI là sân sau. Thay D-017 khi user chốt; cần 🎨 đổi `GridMath` (hình chữ nhật nghiêng) trước khi vẽ lại |
+| Quán | `restaurant-room-isometric-en.jpg` | **(2026-12-09, user: sàn theo ảnh `restaurant-layout-catmart-en.webp`, hình bình hành đáy ngang, không còn hình thoi; ảnh này chỉ còn tham khảo phong cách nội thất, chờ user duyệt cuối)** Phòng isometric có nhân vật đi lại. ~~Lại là mẫu cho hình thoi của sàn~~ (user chốt 2026-11-21, thay quyết định 2026-11-01 ở dòng này); vẫn lấy vườn, HUD, cột nút từ ảnh Catmart. Trong game gốc đây là Guildhouse |
 | Quán · Nội thất | `restaurant-furniture-menu.jpg` | **Xem trước.** Phòng isometric có tường sau-trái và sau-phải; menu nổi lưới 3 cột (Cửa hàng, Kho, Hiệu ứng, Bộ cài sẵn, Cất tất cả, Xếp nhân vật…) mở từ nút MENU; nút chọn tầng bên trái. User chốt 2026-11-22: lấy cách mở menu nội thất và các popup dưới đây (user chốt 2026-11-21: sàn hình thoi). Không lấy tầng, BGM, Game table, quà, hiệu ứng sản xuất |
 | Quán · Nội thất | `restaurant-furniture-shop.jpg` | Cửa hàng nội thất: tab loại, thẻ món (tên, hình, giá Coin), hai nút **Mua cất kho** / **Mua và đặt**; đếm "đã đặt / chỗ kho" ở góc dưới. Không lấy món giới hạn thời gian |
 | Quán · Nội thất | `restaurant-furniture-storage.jpg` | Kho: thẻ món có số lượng ×N, nút **Bán** / **Đặt**, tab loại, sắp xếp, đếm "đã đặt / chỗ kho". Bán không có ở món đặc biệt |
 | Quán · Nội thất | `restaurant-furniture-bulk-store.jpg` | Hộp xác nhận cất tất cả: số đã đặt, số trong kho, ô chọn loại, cảnh báo đỏ không hoàn tác |
 | Quán · Nội thất | `restaurant-furniture-myset.jpg` | Bộ cài sẵn: nhiều ô lưu bố cục (xoá, đổi tên, lưu bố cục hiện tại, áp dụng). Có thể để sau |
 | Quán · Nội thất | `restaurant-furniture-effects.jpg` | Danh sách nội thất có hiệu ứng (sản xuất vật phẩm theo giờ). Chỉ tham khảo bố cục danh sách; hiệu ứng của game này là điểm trang trí |
-| Quán · Nội thất | `restaurant-character-placement.jpg` | Chọn nhân vật đứng trong phòng theo tầng. Game này không làm (nhân viên theo vai ở màn Nhân viên) |
+| Quán · Nội thất | `restaurant-character-placement.jpg` | Chọn nhân vật đứng trong phòng theo tầng. **Mẫu cho popup "Xếp nhân vật vào quán"** (user chốt 2026-12-04, [spec](../superpowers/specs/2026-12-04-staff-removal-alerts-list-gacha-design.md)): lưới icon + dấu tick + hàng "đang ở quán" + Cancel/Done; không lấy tab tầng |
 | Hub | `hub-missions.png` | **Màn Nhiệm vụ cần theo** (user gửi 2026-11-21, Princess Connect): tab Daily/Normal, mỗi dòng có nhãn loại, mô tả, thanh Status, ô thưởng, nút Challenge; dưới có Deadline (giờ còn lại), Completion Status 0/9, nút Receive All. Nhân vật lớn bên trái không lấy. Đã nhận: nút xám, không bấm được (user nói) |
 | Hub | `hub-missions-daily.jpg` | Nhiệm vụ, tab Daily (user gửi 2026-11-21): dòng Quest 0/10 nút Challenge, dòng đã đủ nút Receive sáng; dưới có Deadline (giờ còn lại) và Completion Status 0/5, nút Receive All |
 | Hub | `hub-missions-normal.jpg` | Nhiệm vụ, tab Normal (tân thủ): dòng đã đủ nút Receive sáng, dòng chưa đủ nút Challenge trắng; Completion Status 2/12 |
@@ -60,5 +59,8 @@
 | Nhân vật | `character-upgrade-memory-piece.jpg` | Tab "tài năng": thanh mảnh 0/30, Mana tốn, nút bật. Cùng loại với nâng sao bằng mảnh |
 | Nhân vật | `character-upgrade-confirm.jpg` | Hộp xác nhận nâng nhanh: **lắp sẵn trang bị đã có để nâng cùng lúc** (user giải thích 2026-11-21); chưa làm |
 | Cốt truyện | `story-dialogue-en.webp` | Hội thoại: nhân vật lớn, khung thoại, nút Skip. Cốt truyện sẽ làm sau MVP ([vision](../vision/vision.md)) |
+| Cốt truyện | `story-hub-en.png` | **Bố cục màn Cốt truyện cần theo** (user gửi 2026-12-10, Princess Connect): tiêu đề trên-trái, MỘT thẻ lớn nằm ngang ở trên, BA thẻ nhỏ cùng hàng bên dưới (ảnh nhân vật + tên + mô tả ngắn), nền mờ, thanh tab dưới. Chỉ lấy bố cục, không lấy chữ Nhật/art. Mô phỏng: [story-hub-mockup](../superpowers/specs/2026-12-10-story-hub-mockup.html) |
 
-User đã gửi đủ ảnh cho các màn hiện biết (2026-11-01). Các phần khác của quán (xếp nhân viên, nâng cấp, AFK) không có ảnh: agent đề xuất phương án tối ưu trong spec Restaurant, user duyệt.
+User đã gửi đủ ảnh cho các màn hiện biết (2026-11-01). Các phần khác của quán (xếp nhân vật, nâng cấp, AFK) không có ảnh: agent đề xuất phương án tối ưu trong spec Restaurant, user duyệt.
+
+HUD quán đợt 2 (thanh Lv cạnh avatar, tài nguyên icon + số, sao chất lượng, nút mắt cạnh Alerts), Kho, zoom, danh sách 4 cột, chấm đỏ và nút Gacha Total chưa có ảnh tham khảo riêng: dùng mô phỏng [2026-12-04-ui-round2-mockup.html](../superpowers/specs/2026-12-04-ui-round2-mockup.html). User thấy sai ý thì xin ảnh một lần (gợi ý tên `restaurant-hud-<nhóm>-en.jpg`), không đoán lần hai.

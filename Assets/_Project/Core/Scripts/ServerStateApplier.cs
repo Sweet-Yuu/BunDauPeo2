@@ -17,6 +17,7 @@ namespace BunDauPeo.Core
             save.StarUps = new List<StarUpEntry>(state.StarUps);
             save.GachaPity = new List<PityEntry>(state.GachaPity);
             save.GachaHistory = new List<GachaHistoryEntry>(state.Clone().GachaHistory);
+            ServerHandlers.TrimHistory(save.GachaHistory);
             save.Stamina = new StaminaState { Current = state.Stamina.Current, AnchorUtcTicks = state.Stamina.AnchorUtcTicks };
             save.ClearedStages = new List<string>(state.ClearedStages);
             save.Missions = (state.Missions ?? new MissionState()).Clone();
@@ -40,6 +41,7 @@ namespace BunDauPeo.Core
                 ClearedStages = new List<string>(save.ClearedStages),
                 Missions = (save.Missions ?? new MissionState()).Clone(),
             };
+            ServerHandlers.TrimHistory(state.GachaHistory);
             return state.Clone();
         }
 
@@ -68,12 +70,12 @@ namespace BunDauPeo.Core
             return JsonUtility.ToJson(copy);
         }
 
-        // Bỏ khỏi đội, nhân viên, avatar mọi id không còn sở hữu (save đợt 1 có nhân vật gacha mà server không biết). Trả có đổi gì không.
+        // Bỏ khỏi đội, quán, avatar mọi id không còn sở hữu (save đợt 1 có nhân vật gacha mà server không biết). Trả có đổi gì không.
         public static bool PruneUnowned(PlayerSave save)
         {
             var owned = new HashSet<string>(save.OwnedCharacterIds);
             var changed = save.BattleTeam.RemoveAll(id => !owned.Contains(id)) > 0;
-            changed |= save.Staff.RemoveAll(s => !owned.Contains(s.CharacterId)) > 0;
+            changed |= save.RestaurantCast.RemoveAll(id => !owned.Contains(id)) > 0;
             changed |= save.CharacterLevels.RemoveAll(e => !owned.Contains(e.CharacterId)) > 0;
             if (!string.IsNullOrEmpty(save.AvatarCharacterId) && !owned.Contains(save.AvatarCharacterId))
             {

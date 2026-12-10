@@ -40,7 +40,9 @@ namespace BunDauPeo.EditorTools
         private static readonly Color ResourceBarColor = new(1f, 1f, 1f, 0.92f);
         private static readonly Color ResourceTextColor = new(0.20f, 0.22f, 0.30f);
         private static readonly Color ResourceSubTextColor = new(0.36f, 0.38f, 0.46f);
-        private const float ResourceSlotWidth = 280f;
+        private const float ResourceSlotWidth = 175f;
+        // Tâm dọc chung của icon, số và nút + ở mọi ô: 30 px dưới đỉnh thanh (ô Thể lực còn chỗ dòng đếm ngược 26 px bên dưới).
+        private const float ResourceRowCenter = 30f, ResourceBarHeight = 76f;
 
         // Khớp tên ResetConfirm_PH_800x420; test đọc lại hằng này.
         internal static readonly Vector2 ResetConfirmSize = new(800, 420);
@@ -106,18 +108,21 @@ namespace BunDauPeo.EditorTools
             gachaSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // Thanh tài nguyên chung (spec UI hub B 5.3, lớp 3b): 4 ô 280×76 liền nhau, bố cục Lobby (neo trái cạnh avatar); ResourceBarView đổi bố cục
+        // Thanh tài nguyên chung (UI đợt 2): 4 ô 175×76 liền nhau (icon tạm + số + nút +), bố cục Lobby (neo trái, sau thanh Lv); ResourceBarView đổi bố cục
         // và bật/tắt ô lúc chạy. Dựng sau ba panel, trước Menu. View nằm ngoài thanh để còn chạy khi thanh tắt; HubNav nối ở WireLobby.
         public static ResourceBarView BuildResourceBar(RectTransform canvas, Font font, Sprite sprite, Sprite knob)
         {
             var viewRect = NewRect("ResourceBarView", canvas);
             var view = viewRect.gameObject.AddComponent<ResourceBarView>();
 
-            var bar = NewRect("ResourceBar_PH_1120x76", canvas);
-            Place(bar, TopLeft, TopLeft, new Vector2(180, -20), new Vector2(4 * ResourceSlotWidth, 76));
+            var bar = NewRect("ResourceBar_PH_700x76", canvas);
+            Place(bar, TopLeft, TopLeft, new Vector2(460, -20), new Vector2(4 * ResourceSlotWidth, 76));
             AddImage(bar, sprite, ResourceBarColor, raycast: false);
 
-            var slotNames = new[] { "ResStamina_PH_280x76", "ResCoin_PH_280x76", "ResMaterial_PH_280x76", "ResGem_PH_280x76" };
+            var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" };
+            // Icon tạm (hình có sẵn: tròn/vuông), thay qua Inspector: Thể lực tròn xanh lá, Coin tròn vàng, Vật liệu vuông nâu, Gem vuông xoay xanh dương.
+            var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Material_PH_36x36", "ResIcon_Gem_PH_36x36" };
+            var iconColors = new[] { new Color(0.35f, 0.75f, 0.35f), new Color(0.95f, 0.78f, 0.15f), new Color(0.55f, 0.37f, 0.20f), new Color(0.25f, 0.55f, 0.95f) };
             var slots = new GameObject[slotNames.Length];
             var texts = new Text[slotNames.Length];
             var plus = new System.Collections.Generic.List<Button>();
@@ -128,30 +133,46 @@ namespace BunDauPeo.EditorTools
                 Place(slot, TopLeft, TopLeft, new Vector2(i * ResourceSlotWidth, 0), new Vector2(ResourceSlotWidth, 76));
                 slots[i] = slot.gameObject;
                 var hasPlus = i != 2;
+                // Thể lực: icon + số ở dòng trên, "+1 sau m:ss" nhỏ ở dòng dưới (chỉ rộng tới trước nút +).
+                var icon = NewRect(iconNames[i], slot);
+                Place(icon, TopLeft, TopLeft, new Vector2(10, -(ResourceRowCenter - 18)), new Vector2(36, 36));
+                AddImage(icon, i < 2 ? knob : sprite, iconColors[i], raycast: false).type = Image.Type.Simple;
+                if (i == 3)
+                {
+                    // Xoay quanh tâm (pivot mặc định ở góc trên-trái làm kim cương trôi lên trên thanh) và co 1/√2 để khung bao 36×36 bằng các icon khác.
+                    icon.pivot = new Vector2(0.5f, 0.5f);
+                    icon.anchoredPosition += new Vector2(18, -18);
+                    icon.localRotation = Quaternion.Euler(0, 0, 45);
+                    icon.localScale = new Vector3(0.7071f, 0.7071f, 1f);
+                }
                 var value = NewText("ValueText", slot, font, "", 32, TextAnchor.MiddleLeft, ResourceTextColor);
+                var valueWidth = hasPlus ? 69f : 115f;
                 if (i == 0)
                 {
-                    // Thể lực: số ở dòng trên, "+1 sau m:ss" nhỏ ở dòng dưới.
-                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(24, -4), new Vector2(190, 42));
+                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, -(ResourceRowCenter - 21)), new Vector2(valueWidth, 42));
                     next = NewText("NextText", slot, font, "", 22, TextAnchor.MiddleLeft, ResourceSubTextColor);
-                    Place(next.rectTransform, TopLeft, TopLeft, new Vector2(24, -44), new Vector2(190, 28));
+                    Place(next.rectTransform, TopLeft, TopLeft, new Vector2(10, -49), new Vector2(110, 26));
+                    next.resizeTextForBestFit = true;
+                    next.resizeTextMinSize = 12;
+                    next.resizeTextMaxSize = 22;
+                    next.horizontalOverflow = HorizontalWrapMode.Wrap;
                 }
                 else
                 {
-                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(24, 0), new Vector2(hasPlus ? 190 : 244, 76));
+                    Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, -(ResourceRowCenter - 21)), new Vector2(valueWidth, 42));
                 }
 
                 value.resizeTextForBestFit = true;
-                value.resizeTextMinSize = 18;
+                value.resizeTextMinSize = 14;
                 value.resizeTextMaxSize = 32;
                 value.horizontalOverflow = HorizontalWrapMode.Wrap;
                 texts[i] = value;
 
                 if (!hasPlus) continue;
-                var button = NewButton("ResPlus_PH_56x56", slot, knob, font, "+", ButtonColor, new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(56, 56));
+                var button = NewButton("ResPlus_PH_44x44", slot, knob, font, "+", ButtonColor, new Vector2(1, 0.5f), new Vector2(-6, ResourceBarHeight / 2 - ResourceRowCenter), new Vector2(44, 44));
                 ((Image)button.targetGraphic).type = Image.Type.Simple;
                 var label = button.GetComponentInChildren<Text>();
-                label.fontSize = 44;
+                label.fontSize = 36;
                 label.fontStyle = FontStyle.Bold;
                 plus.Add(button);
             }
@@ -191,7 +212,7 @@ namespace BunDauPeo.EditorTools
         public static NotifyView BuildNotifyButton(RectTransform canvas, Font font, Sprite sprite, Sprite knob)
         {
             var rect = NewRect("NotifyBtn_PH_110x100", canvas);
-            Place(rect, TopRight, TopRight, new Vector2(-20, -20), new Vector2(110, 100));
+            Place(rect, TopRight, TopRight, new Vector2(-RestaurantSceneBuilder.ColumnEdge, -RestaurantSceneBuilder.ColumnEdge), RestaurantSceneBuilder.AlertsSize);
             var image = AddImage(rect, sprite, NotifyColor, raycast: true);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
@@ -214,7 +235,7 @@ namespace BunDauPeo.EditorTools
             return view;
         }
 
-        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×880 dưới nút, 7 dòng 600×100. Vẽ trên thanh qua OverBar; lúc đầu tắt.
+        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×450 dưới nút, 4 dòng 600×100 (thưởng nhiệm vụ, quà, khách quen, cốt truyện mới). Vẽ trên thanh qua OverBar; lúc đầu tắt.
         public static NotifyPopup BuildNotifyPopup(RectTransform canvas, Font font, Sprite sprite)
         {
             var root = NewRect("NotifyPopup", canvas);
@@ -228,8 +249,8 @@ namespace BunDauPeo.EditorTools
             dim.targetGraphic = dimImage;
             dim.transition = Selectable.Transition.None;
 
-            var box = NewRect("NotifyBox_PH_640x880", root);
-            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 880));
+            var box = NewRect("NotifyBox_PH_640x560", root);
+            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 560));
             AddImage(box, sprite, NotifyBoxColor, raycast: true);
             var outline = box.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.75f, 0.78f, 0.88f, 0.9f);
@@ -274,20 +295,15 @@ namespace BunDauPeo.EditorTools
             return popup;
         }
 
-        // Nối nút Thông báo với HubNav, hộp và các đích (dựng sau cả thanh lẫn hộp AFK).
-        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, RestaurantCamera worldCamera, RectTransform incidentBubble,
-            StaffPanel staffPanel, AfkPopup afkPopup, CharactersView characters, MissionsPage missionsPage, MailPage mailPage)
+        // Nối nút Thông báo với HubNav, hộp và các trang nhận thưởng.
+        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, MissionsPage missionsPage, MailPage mailPage, StoryHubView storyHub = null)
         {
             var so = new SerializedObject(view);
             so.FindProperty("_hub").objectReferenceValue = hub;
             so.FindProperty("_popup").objectReferenceValue = popup;
-            so.FindProperty("_worldCamera").objectReferenceValue = worldCamera;
-            so.FindProperty("_incidentBubble").objectReferenceValue = incidentBubble;
-            so.FindProperty("_staffPanel").objectReferenceValue = staffPanel;
-            so.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
-            so.FindProperty("_characters").objectReferenceValue = characters;
             so.FindProperty("_missionsPage").objectReferenceValue = missionsPage;
             so.FindProperty("_mailPage").objectReferenceValue = mailPage;
+            so.FindProperty("_storyHub").objectReferenceValue = storyHub;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var hubSo = new SerializedObject(hub);
@@ -647,7 +663,7 @@ namespace BunDauPeo.EditorTools
 
         private static Button BuildTab(RectTransform bar, Font font, Sprite sprite, int index)
         {
-            var locked = index == (int)HubTab.Story;
+            const bool locked = false; // Cốt truyện đã mở khoá (Phiên 5c)
             var tab = NewRect(TabNames[index], bar);
             tab.anchorMin = new Vector2(index / 6f, 0);
             tab.anchorMax = new Vector2((index + 1) / 6f, 1);
@@ -665,6 +681,28 @@ namespace BunDauPeo.EditorTools
             label.resizeTextMaxSize = 36;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             if (locked) BuildLock(tab, "Lock_PH_40x48", new Vector2(125, 0));
+            if (index == (int)HubTab.Story)
+            {
+                // Chấm đỏ còn đoạn cốt truyện chưa xem (spec redesign 8.1); StoryTabDot bật theo AffinityService.Changed.
+                var dot = NewRect("StoryTabDot_PH_22x22", tab);
+                Place(dot, TopRight, TopRight, new Vector2(-10, -10), new Vector2(22, 22));
+                AddImage(dot, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"), NotifyDotColor, raycast: false);
+                dot.gameObject.SetActive(false);
+                var dotSo = new SerializedObject(tab.gameObject.AddComponent<StoryTabDot>());
+                dotSo.FindProperty("_dot").objectReferenceValue = dot.gameObject;
+                dotSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            if (index == (int)HubTab.Characters)
+            {
+                // Chấm đỏ nâng sao (spec UI đợt 2 Việc 5): góc trên-phải ô, lúc đầu tắt, CharactersTabDot bật theo Roster.
+                var dot = NewRect("TabDot_PH_22x22", tab);
+                Place(dot, TopRight, TopRight, new Vector2(-10, -10), new Vector2(22, 22));
+                AddImage(dot, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"), NotifyDotColor, raycast: false);
+                dot.gameObject.SetActive(false);
+                var so = new SerializedObject(tab.gameObject.AddComponent<CharactersTabDot>());
+                so.FindProperty("_dot").objectReferenceValue = dot.gameObject;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
             return button;
         }
 

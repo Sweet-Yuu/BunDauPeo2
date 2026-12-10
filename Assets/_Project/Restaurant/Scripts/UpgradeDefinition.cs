@@ -14,14 +14,21 @@ namespace BunDauPeo.Restaurant
         CashierSlots = 3,
         ArrivalInterval = 4,
         DishPrice = 5,
+        CookSpeed = 6,
+        ServeSpeed = 7,
+        CashierSpeed = 8,
+        WaitingLine = 9,
+        MenuDishes = 10,
     }
 
-    // Value là giá trị tuyệt đối tại cấp đó: số bàn/ô cho loại đếm, hệ số nhân cho ArrivalInterval và DishPrice.
+    // Value là giá trị tuyệt đối tại cấp đó: số bàn/ô/chỗ chờ/món cho loại đếm, hệ số nhân thời gian cho ArrivalInterval, DishPrice và ba Tốc độ.
+    // RequiredPlayerLevel: cấp người chơi tối thiểu để mua cấp này (0 = không đòi).
     [Serializable]
     public struct UpgradeLevelDef
     {
         public CurrencyAmount[] Cost;
         public float Value;
+        public int RequiredPlayerLevel;
     }
 
     [CreateAssetMenu(menuName = "BunDauPeo/Restaurant/Upgrade")]
@@ -51,10 +58,12 @@ namespace BunDauPeo.Restaurant
             }
 
             var isCount = _effect is UpgradeEffect.Tables or UpgradeEffect.CookSlots
-                or UpgradeEffect.ServeSlots or UpgradeEffect.CashierSlots;
+                or UpgradeEffect.ServeSlots or UpgradeEffect.CashierSlots
+                or UpgradeEffect.WaitingLine or UpgradeEffect.MenuDishes;
             for (var i = 0; i < _levels.Length; i++)
             {
                 CheckCost(errors, $"Levels[{i}].Cost", _levels[i].Cost);
+                if (_levels[i].RequiredPlayerLevel < 0) errors.Add($"Levels[{i}].RequiredPlayerLevel: must be >= 0");
                 var value = _levels[i].Value;
                 if (!(value > 0f)) errors.Add($"Levels[{i}].Value: must be > 0");
                 else if (isCount && value != Mathf.Floor(value)) errors.Add($"Levels[{i}].Value: {_effect} needs a whole number");

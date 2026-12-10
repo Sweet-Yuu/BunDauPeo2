@@ -30,9 +30,9 @@ namespace BunDauPeo.Tests
             roster.Add("cook0");
             roster.Add("serve0");
             roster.Add("cashier0");
-            roster.AssignStaff("cook0", StaffRole.Cook);
-            roster.AssignStaff("serve0", StaffRole.Server);
-            roster.AssignStaff("cashier0", StaffRole.Cashier);
+            roster.AddToCast("cook0");
+            roster.AddToCast("serve0");
+            roster.AddToCast("cashier0");
             var levels = ScriptableObject.CreateInstance<LevelConfig>();
             edit?.Invoke(levels);
             var wallet = new Wallet(save);
@@ -45,7 +45,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void CustomerPaid_ChanceHit_AddsOnePotion()
         {
-            var (service, wallet) = Make(roll: 2);   // 2 < 3%
+            var (service, wallet) = Make(roll: 2);   // 2 < 3% (scale 10000)
             Assert.AreEqual(1, service.Simulation.Served);
             Assert.AreEqual(1, wallet.Get(CurrencyType.ExpPotion));
         }
@@ -53,7 +53,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void CustomerPaid_ChanceMiss_AddsNone()
         {
-            var (_, wallet) = Make(roll: 3);
+            var (_, wallet) = Make(roll: 9999);
             Assert.AreEqual(0, wallet.Get(CurrencyType.ExpPotion));
             Assert.AreEqual(20, wallet.Get(CurrencyType.Coin));
         }

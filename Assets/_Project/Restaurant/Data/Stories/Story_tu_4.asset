@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: Story_tu_4
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\u0169 b\u1EA3o hi\u1EC3m"
+  _titleEn: The helmet
+  _lines:
+  - SpeakerVi: "Ch\xFA T\u01B0"
+    SpeakerEn: Chu Tu
+    TextVi: "C\xE1i m\u0169 b\u1EA3o hi\u1EC3m n\xE0y ch\xFA \u0111\u1ED9i m\u01B0\u1EDDi
+      n\u0103m r\u1ED3i. T\u1EB7ng qu\xE1n, coi nh\u01B0 ch\xFA g\u1EEDi l\u1EA1i
+      ch\u1ED7 ng\u1ED3i quen."
+    TextEn: I've worn this helmet for ten years. It's yours now, so I always have
+      my usual seat.
+    Portrait: {fileID: 0}

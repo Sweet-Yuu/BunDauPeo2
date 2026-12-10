@@ -117,7 +117,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void BuyAndPlace_PlacesAtFreeCell_InStorageWhenFloorFull()
         {
-            var f = Make(coin: 1000000, plantMax: 100);
+            var f = Make(coin: 1000000, plantMax: 200);
             var result = f.Service.Buy("plant", place: true);
             Assert.AreEqual(FurnitureStatus.Success, result.Status);
             var plant = f.Service.Layout().Find(p => p.Def.Id == "plant");
@@ -127,8 +127,8 @@ namespace BunDauPeo.Tests
             // Lấp mọi ô còn trống bằng chậu cây (đã mua đủ), rồi mua thêm một chậu.
             var layout = f.Service.Layout();
             f.Config.Furniture.TryGet("plant", out var def);
-            for (var row = 0; row < FurnitureLayout.Size; row++)
-                for (var col = 0; col < FurnitureLayout.Size; col++)
+            for (var row = 0; row < FurnitureLayout.Size + FurnitureLayout.YardDepth; row++)
+                for (var col = -FurnitureLayout.KitchenCols; col < FurnitureLayout.Size + FurnitureLayout.YardDepth; col++)
                     if (FurnitureLayout.CanPlace(layout, f.Config, def, col, row, 0)) layout.Add(new PlacedFurniture(def, 0, col, row, 0));
             var plants = 0;
             f.Save.Furniture.Placed.Clear();
@@ -200,10 +200,10 @@ namespace BunDauPeo.Tests
             var f = Make();
 
             var kitchen = IndexOf(f, "kitchen");
-            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(kitchen, 4, 4).Status);
+            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(kitchen, -3, 2).Status); // vẫn trong phòng bếp
 
             var moved = f.Service.Layout().Find(p => p.Def.Id == "kitchen");
-            Assert.AreEqual((4, 4), (moved.Col, moved.Row));
+            Assert.AreEqual((-3, 2), (moved.Col, moved.Row));
         }
 
         [Test]
@@ -215,9 +215,9 @@ namespace BunDauPeo.Tests
             var persists = f.Persists;
             var changes = f.Changes;
 
-            var onTable = f.Service.Move(IndexOf(f, "plant"), 3, 3); // bàn 1
-            var outside = f.Service.Move(IndexOf(f, "plant"), FurnitureLayout.Size, 0);
-            var door = f.Service.Move(IndexOf(f, "plant"), 0, 5);
+            var onTable = f.Service.Move(IndexOf(f, "plant"), 4, 3); // bàn 1
+            var outside = f.Service.Move(IndexOf(f, "plant"), FurnitureLayout.Size + FurnitureLayout.YardDepth, 0);
+            var door = f.Service.Move(IndexOf(f, "plant"), 3, 0); // lối vào
 
             Assert.AreEqual(FurnitureStatus.InvalidPlacement, onTable.Status);
             Assert.AreEqual(FurnitureStatus.InvalidPlacement, outside.Status);
@@ -232,7 +232,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
             f.Service.Buy("shelf", true);
-            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 4, 1).Status); // chỗ trống, xoay không chạm gì
+            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 7, 1).Status); // chỗ trống, xoay không chạm gì
             var index = IndexOf(f, "shelf");
 
             Assert.AreEqual(FurnitureStatus.Success, f.Service.Rotate(index).Status);
@@ -246,7 +246,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
             f.Service.Buy("shelf", true);
-            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 4, 9).Status);
+            Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 4, FurnitureLayout.Size + FurnitureLayout.YardDepth - 1).Status);
             var persists = f.Persists;
 
             var result = f.Service.Rotate(IndexOf(f, "shelf")); // 1×2 tràn hàng 10
@@ -306,7 +306,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void DecorPoints_SumsPlaced_CappedAt20()
+        public void DecorPoints_SumsPlaced_SumsAll()
         {
             var f = Make(coin: 100000);
             for (var i = 0; i < 5; i++) f.Service.Buy("plant", true);
@@ -314,7 +314,7 @@ namespace BunDauPeo.Tests
 
             for (var i = 0; i < 5; i++) f.Service.Buy("shelf", true);
 
-            Assert.AreEqual(20, f.Service.DecorPoints, "5 chậu + 5 kệ = 40 → trần 20");
+            Assert.AreEqual(40, f.Service.DecorPoints, "5 chậu + 5 kệ = 40, dưới trần 100");
         }
 
         [Test]
@@ -372,7 +372,7 @@ namespace BunDauPeo.Tests
 
             var tables = f.Service.Layout().FindAll(p => p.Def.Id == "table");
             Assert.AreEqual(5, tables.Count);
-            Assert.IsTrue(tables.Exists(t => t.Index == 4 && (t.Col, t.Row) == (3, 7)));
+            Assert.IsTrue(tables.Exists(t => t.Index == 4 && (t.Col, t.Row) == (3, 6)));
         }
     
 

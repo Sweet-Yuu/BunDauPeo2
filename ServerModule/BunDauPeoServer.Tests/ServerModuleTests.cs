@@ -388,7 +388,7 @@ public class ServerModuleTests
     [Test]
     public void GameData_Embedded_HasMissionsAndRewardCap()
     {
-        Assert.That(GameDataSource.Data.Missions, Has.Count.EqualTo(14));
+        Assert.That(GameDataSource.Data.Missions, Has.Count.EqualTo(13));
         Assert.That(GameDataSource.Data.Missions.First().Id, Is.EqualTo("daily_win_5"));
         Assert.That(GameDataSource.Data.Stamina.RewardCap, Is.EqualTo(999));
         Assert.That(GameDataSource.Data.Banners.Any(b => b.FreePullDaily), Is.True);

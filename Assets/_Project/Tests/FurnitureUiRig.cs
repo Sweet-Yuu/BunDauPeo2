@@ -30,12 +30,12 @@ namespace BunDauPeo.Tests
         public PlaceController Place;
         public Button BuildButton;
 
-        public FurnitureUiRig(long coin = 10000)
+        public FurnitureUiRig(long coin = 10000, params FurnitureDefinition[] extraFurniture)
         {
             Wallet = new Wallet(Save);
             Wallet.Add(CurrencyType.Coin, coin);
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
-            Service = new RestaurantService(RestaurantTestData.Config(), Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
+            Service = new RestaurantService(RestaurantTestData.Config(null, extraFurniture), Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
                 ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return PersistOk; });
             ServiceLocator.Register(Service);
             ServiceLocator.Register(Wallet);
@@ -112,6 +112,8 @@ namespace BunDauPeo.Tests
             Set(Place, "_rotateButton", NewButton("Rotate", controls));
             Set(Place, "_storeButton", NewButton("Store", controls));
             Set(Place, "_doneButton", NewButton("Done", controls));
+            Set(Place, "_cancelButton", NewButton("Cancel", controls));
+            Set(Place, "_floatDoneButton", NewButton("FloatDone", controls));
             Set(Place, "_ghostRoot", Child("Ghost").transform);
             Set(Place, "_sprite", sprite);
             BuildButton = NewButton("Build");
@@ -134,6 +136,7 @@ namespace BunDauPeo.Tests
             so.FindProperty("_footerText").objectReferenceValue = NewText("Footer");
             so.FindProperty("_coinText").objectReferenceValue = NewText("Coin");
             so.FindProperty("_place").objectReferenceValue = place;
+            if (!shop) so.FindProperty("_emptyNotice").objectReferenceValue = Child("Empty", active: false);
             cards = new FurnitureCard[cardCount];
             var property = so.FindProperty("_cards");
             property.arraySize = cardCount;
