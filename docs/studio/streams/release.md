@@ -15,13 +15,14 @@
 ## Bản web itch.io (user chốt 2026-12-04)
 
 - **Luật:** demo, không cập nhật, chơi được bằng chuột; ẩn trên web Liên kết tài khoản (kể cả thư nhắc liên kết) và Xoá tài khoản; giữ "Sắp có", đổi tên, Reset Save Data; hộp "Cần cập nhật" thành "Bản demo đã kết thúc" (UiText hai ngôn ngữ). Chi tiết ở [board.md](../board.md) mục "Bản web itch.io".
-- **Điều kiện bắt đầu build (user đổi 2026-12-04, qua 👑):** chỉ build lên web khi game đã đủ tính năng cần thiết ban đầu, chạy được, có đủ hình ảnh, âm thanh, hiệu ứng yêu cầu (bản web là bản test để có dữ liệu trước khi lên CH Play). Trừ khi user yêu cầu build, còn không thì hoàn thành tiến độ trước. **Không giao 🔨, không giữ khoá Unity cho tới lúc đó.** Luồng Phát hành nghỉ.
-- **Bước 1 (chờ điều kiện trên):** phiên 🔨 "build thử web" ngắn trên `development` để biết UGS (Auth, Cloud Save, Cloud Code) và chuột chạy trên trình duyệt. 🎨 viết spec + kế hoạch (`docs/web-demo-spec`) rồi để đó.
+- **User đổi 2026-12-10 (qua 👑, D-018, board "Bản web test"):** test trên web thay APK; bản web chạy **offline** bằng `LocalGameServer` (`ServerChoice` trả null khi `UNITY_WEBGL`). Chỉ khi web đạt chỉ tiêu demo và user chơi thử duyệt mới chuyển online. Điều kiện "chỉ build khi đủ tính năng" (2026-12-04) bị thay: user đã yêu cầu build bản test. Bản test không đăng công khai (itch.io để riêng tư nếu tải lên).
+- **Bước 1 (đang làm):** 🎨 `design-web-demo` sửa spec + kế hoạch `2026-12-04-web-demo-trial` theo luật offline (bỏ kiểm UGS; thêm kiểm save F5/đóng tab/Reset, AFK khi tab ở nền, mục "Chỉ tiêu demo", đo khung/batch, ≤ 50 MB nén). Xong thì user duyệt spec, rồi xin 👑 khoá Unity cho 1 phiên 🔨 build.
 - **Bước 2:** bản demo cuối, chỉ sau khi PR #27 + Vẽ lại quán merge vào `main` và user cho phép deploy `production`. Sổ đo ghi dung lượng (≤ 50 MB nén).
-- **Dừng hỏi user:** UGS không chạy trên WebGL, thêm package, ẩn/bỏ thêm phần nào, deploy server.
+- **Dừng hỏi user (khi chuyển online):** UGS không chạy trên WebGL, thêm package, ẩn/bỏ thêm phần nào, deploy server.
 
 ## Nhật ký
 
+- 2026-12-10 — Mở lại luồng web theo D-018 (offline trước); giao 🎨 sửa spec + kế hoạch.
 - 2026-12-04 — 🧭 Phát hành #1 mở (bản web itch.io), giao 🎨 spec + kế hoạch build thử web. User đổi: chỉ build khi game đủ tiến độ hoặc user yêu cầu; khoá Unity đã trả; luồng nghỉ.
 
 - 2026-11-16 — Chuyển sang luồng của mô hình mới. R1 đã merge. Chưa mở Leader: chờ U3/U7.
