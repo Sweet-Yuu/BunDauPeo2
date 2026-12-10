@@ -5,7 +5,7 @@ namespace BunDauPeo.UI
         private static readonly (string Key, string Vi, string En)[] Gacha =
         {
             ("gacha.new", "MỚI", "NEW"),
-            ("gacha.duplicate", "TRÙNG +{0} mảnh", "DUPLICATE +{0} fragments"),
+            ("gacha.duplicate", "+{0} mảnh", "+{0} frag."),
             ("gacha.pity_off", "Đảm bảo SSR: tắt", "SSR guarantee: off"),
             ("gacha.pity_left", "SSR đảm bảo sau: {0} lượt", "SSR guaranteed in: {0} pulls"),
             ("gacha.status_unsaved", "Cảnh báo: chưa lưu được dữ liệu, game sẽ thử lưu lại sau.", "Warning: could not save your data, the game will try again later."),
@@ -15,7 +15,7 @@ namespace BunDauPeo.UI
             ("gacha.pull_label", "Quay {0}\n{1}", "Pull {0}\n{1}"),
             ("gacha.roll_again_cost", "Quay tiếp ({0})", "Pull again ({0})"),
             ("gacha.need_gem", "Không đủ Gem (cần {0})", "Not enough Gem (need {0})"),
-            ("gacha.history_line", "{0} · Quay {1} · {2}", "{0} · Pull {1} · {2}"),
+            ("gacha.history_page", "Trang {0}/{1}", "Page {0}/{1}"),
             ("gacha.history_empty", "Chưa có lượt quay nào.", "No pulls yet."),
             ("gacha.history", "Lịch sử", "History"),
             ("gacha.total_title", "Kết quả quay", "Pull results"),

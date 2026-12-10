@@ -43,14 +43,16 @@ namespace BunDauPeo.Tests
             save.Balances.Add(new CurrencyAmount(CurrencyType.Gem, 5));
             save.OwnedCharacterIds.Add("a");
             save.BattleTeam.Add("a");
-            save.Staff.Add(new StaffAssignment { CharacterId = "b", Role = StaffRole.Cashier });
+            save.RestaurantCast.Add("b");
+            save.RestaurantCastCustomized = true;
             Assert.IsTrue(_service.Save(save));
             var loaded = _service.Load();
             Assert.AreEqual(5, loaded.Balances[0].Amount);
             Assert.AreEqual(CurrencyType.Gem, loaded.Balances[0].Type);
             Assert.AreEqual("a", loaded.OwnedCharacterIds[0]);
             Assert.AreEqual("a", loaded.BattleTeam[0]);
-            Assert.AreEqual(StaffRole.Cashier, loaded.Staff[0].Role);
+            Assert.AreEqual("b", loaded.RestaurantCast[0]);
+            Assert.IsTrue(loaded.RestaurantCastCustomized);
         }
 
         [Test]

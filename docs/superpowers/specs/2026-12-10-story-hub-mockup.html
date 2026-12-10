@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng màn Cốt truyện + popup mở khoá (2026-12-10, nháp chờ duyệt)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.cap{font-size:12px;color:#9ab;margin-top:2px}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;color:#fff}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap;line-height:1.1}
+.dim{background:#000a}.pan{background:#f2f2f0;color:#223;border:2px solid #6a4fd8}
+.hud{background:#3a4366;color:#fff;justify-content:flex-start;padding-left:8px}
+.nav{background:#2b3248}.btn{background:#3a6fd8;color:#fff}.ok{background:#2d8a3a;color:#fff}.bad{background:#b83a3a;color:#fff}
+.row{background:#fff;color:#223;border:1px solid #bbb;justify-content:flex-start;padding-left:10px}
+.bar{background:#ddd}.fill{background:#3a9a4a}
+.gray{background:#9aa;color:#eee}.card{background:#fff;color:#223;border:2px solid #6a4fd8}
+.fade{opacity:.4}.circ{border-radius:50%}.cust{background:#e8b04a;border-radius:50%;border:2px solid #fff}
+.badge{background:#d83a3a;border:2px solid #fff;color:#fff;font-weight:bold}
+.art{background:#c9d6e8;border:1px solid #8a9ab8;color:#456}
+.tab{background:#3a4366;color:#fff;border-right:2px solid #2b3248}.tabon{background:#6a4fd8;color:#fff;border-right:2px solid #2b3248}
+</style></head><body>
+<h1>Ảnh mô phỏng: màn Cốt truyện (Story hub) + popup mở khoá cốt truyện khách quen — NHÁP, chưa duyệt</h1>
+<p class="n">Khung 1920×1080 thu nhỏ 0,42, <b>không bo góc</b> (trừ khách/nút tròn). Bố cục theo <code>ReferenceImages/story-hub-en.png</code> (một thẻ lớn nằm ngang ở trên, ba thẻ nhỏ cùng hàng bên dưới, tiêu đề trên-trái, nền mờ, thanh tab dưới). Hình tạm <code>_PH</code>, chữ là nhãn tạm. Số liệu minh hoạ. Spec: <code>2026-12-09-restaurant-redesign-design.md</code> mục 8.1.</p>
+<div id="root"></div>
+<script>
+const S=0.42, root=document.getElementById('root');
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;font-size:${(st&&st.fs||26)*S}px;`+(st&&st.css||'');d.textContent=txt||'';p.appendChild(d);return d}
+function sec(title,note){const h=document.createElement('h2');h.textContent=title;root.appendChild(h);if(note){const p=document.createElement('p');p.className='n';p.textContent=note;root.appendChild(p)}const w=document.createElement('div');w.className='wrap';root.appendChild(w);return w}
+function frame(w,cap,bg){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${1080*S}px;`+(bg?`background:${bg}`:'');c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c);return f}
+const TABS=['Quán','Nhân vật','Cốt truyện','Màn chơi','Gacha','Menu'];
+function nav(f,on,dot){TABS.forEach((t,i)=>el(f,i==on?'tabon':'tab',i*320,960,320,120,t,{fs:32}));if(dot)el(f,'badge circ',i3x(),968,36,36,'',{});}
+function i3x(){return 2*320+230}
+function res(f,x){el(f,'hud',x,20,300,60,'Thể lực 80/100',{fs:26});el(f,'hud',x+320,20,300,60,'Coin 6,57A',{fs:26});el(f,'hud',x+640,20,300,60,'Gem 550',{fs:26})}
+function lobbyBg(f){el(f,'a',0,0,1920,960,'',{css:'background:#cfe8b8'});el(f,'a',500,260,900,520,'Quán đang chạy (nền)',{fs:40,css:'background:#e6d3ac;color:#876'});res(f,20);el(f,'hud',20,100,360,56,'★★★☆☆  62',{fs:30,css:'background:#f2f2f0;color:#a60'});el(f,'btn',1740,170,150,110,'Alerts',{fs:28})}
+const ST=['Chưa có nội dung','1 đoạn mới','Sắp có'];
+
+// 10. Story hub
+let w=sec('10. Màn Cốt truyện (mở từ ô "Cốt truyện" của thanh dưới)','Panel kín màn như Nhân vật/Màn chơi. Thẻ lớn = Màn đánh; ba thẻ nhỏ = Nhân vật (spin-off), Khách quen, Sự kiện (khoá). Bên trái là chỗ trống cho ảnh nhân vật lớn (StoryBG_PH). Thẻ Khách quen có dấu đỏ "Mới" và đếm 3/12 đoạn đã mở; Màn đánh và Nhân vật báo "Chưa có nội dung" (lần này chưa có dữ liệu); Sự kiện khoá "Sắp có". Ô Cốt truyện của thanh dưới có chấm đỏ khi còn đoạn Mới.');
+let f=frame(w,'Story hub: 1 thẻ lớn + 3 thẻ nhỏ','#9bb7d4');
+el(f,'art',0,0,1920,960,'',{css:'background:linear-gradient(90deg,#7f9bbd,#b9cce2)'});el(f,'cust',60,300,420,420,'StoryBG_PH_1920x1080',{fs:24,css:'background:#9fb5d0;color:#fff'});
+el(f,'hud',20,20,440,80,'Cốt truyện',{fs:44,css:'font-weight:bold;justify-content:center;background:#5a4fa8'});res(f,500);
+el(f,'card',600,150,1240,400,'');el(f,'art',620,170,520,360,'Màn đánh_PH_520x360',{fs:30});
+el(f,'a',1170,200,640,90,'Màn đánh',{fs:60,css:'color:#223;font-weight:bold;justify-content:flex-start'});
+el(f,'a',1170,300,640,110,'Cốt truyện các chương và màn chơi chính.',{fs:30,css:'color:#456;justify-content:flex-start;white-space:normal;text-align:left'});
+el(f,'gray',1170,460,300,60,ST[0],{fs:26});
+[['Nhân vật','Spin-off của từng nhân vật.',ST[0],0],['Khách quen','3 khách, mỗi khách 4 đoạn.','3 / 12 đoạn đã mở',1],['Sự kiện','Cốt truyện các sự kiện.',ST[2],2]].forEach((c,i)=>{const x=600+i*420;el(f,'card',x,590,400,330,'');el(f,'art',x+10,600,380,170,c[0]+'_PH_380x170',{fs:24});el(f,'a',x+15,780,370,60,c[0],{fs:42,css:'color:#223;font-weight:bold;justify-content:flex-start'});el(f,'a',x+15,840,370,36,c[1],{fs:24,css:'color:#456;justify-content:flex-start'});
+ if(c[3]==2){el(f,'dim',x,590,400,330,'Sắp có',{fs:44,css:'color:#fff'});}else if(c[3]==1){el(f,'ok',x+15,878,260,36,c[2],{fs:22});el(f,'badge',x+300,600,90,50,'Mới',{fs:28});}else el(f,'gray',x+15,878,260,36,c[2],{fs:22});});
+nav(f,2,true);
+
+// 11. Khách quen
+w=sec('11. Mục "Khách quen" (bấm thẻ Khách quen ở màn Cốt truyện)','3 cột, mỗi khách: chân dung, tên, mức thân thiết hiện tại, 4 đoạn. Đoạn đã mở: nút Xem lại (chưa xem thì nút Xem + dấu "Mới"). Đoạn khoá: mờ, ghi mức cần đạt, tên đoạn hiện ???. Khách chưa gặp: dấu hỏi, tất cả khoá. Nút Quay lại về màn Cốt truyện.');
+f=frame(w,'Mục Khách quen (Cô Mai mức Thân: đoạn 2 chưa xem; Chú Tư mức Quen; Thầy Khoa chưa gặp)','#b9cce2');
+el(f,'art',0,0,1920,960,'',{css:'background:linear-gradient(90deg,#7f9bbd,#b9cce2)'});
+el(f,'hud',20,20,200,80,'‹ Quay lại',{fs:30,css:'justify-content:center;background:#3a6fd8'});el(f,'hud',240,20,520,80,'Cốt truyện · Khách quen',{fs:38,css:'font-weight:bold;background:#5a4fa8'});res(f,800);
+const G=[['Cô Mai','Thân',['Quên ví','Mùi mắm tôm','Góc phố của mẹ','Chậu hoa tặng quán'],[1,2,0,0],1],['Chú Tư','Quen',['Thách ăn hết mẹt','Chuyện chở khách đêm','Chuyến xe đầu tiên','Mũ bảo hiểm'],[2,0,0,0],0],['Thầy Khoa','Chưa gặp',['Chữ đố mỗi bữa','Tiếc học trò cũ','Cuốn sổ từ vựng','Bảng chữ'],[0,0,0,0],-1]];
+const NEED=['Quen','Thân','Thân thiết','Tri kỷ'];
+G.forEach((g,i)=>{const x=60+i*610;el(f,'card',x,130,580,810,'');
+ el(f,g[4]<0?'gray circ':'cust',x+20,150,140,140,g[4]<0?'?':'',{fs:70});
+ el(f,'a',x+180,155,380,60,g[0],{fs:40,css:'color:#223;font-weight:bold;justify-content:flex-start'});el(f,'a',x+180,220,380,50,'Mức: '+g[1],{fs:28,css:'color:#a60;justify-content:flex-start'});
+ el(f,'bar',x+20,305,540,22,'');if(g[4]>=0)el(f,'fill',x+20,305,[300,210,0][i]*1.0,22,'');
+ g[2].forEach((t,k)=>{const y=350+k*145,st=g[3][k];const open=st>0;
+  el(f,open?'row':'row fade',x+20,y,540,125,'');
+  el(f,'a',x+30,y+10,360,50,'Đoạn '+(k+1),{fs:24,css:'color:#789;justify-content:flex-start'});
+  el(f,'a',x+30,y+60,370,50,open?t:'???',{fs:30,css:'color:#223;font-weight:bold;justify-content:flex-start'});
+  if(open){el(f,st==1?'btn':'btn',x+410,y+30,140,65,st==1?'Xem lại':'Xem',{fs:26,css:st==2?'background:#2d8a3a':''});if(st==2)el(f,'badge',x+300,y+12,80,40,'Mới',{fs:22});}
+  else el(f,'a',x+395,y+30,165,65,'Mở ở '+NEED[k],{fs:20,css:'color:#789'});});});
+nav(f,2,true);
+
+// 12. Mục chưa có nội dung
+w=sec('12. Mục chưa có nội dung (Màn đánh, Nhân vật) và Sự kiện khoá','Lần này chỉ có thẻ và trạng thái rỗng: bấm Màn đánh/Nhân vật mở trang trống "Chưa có nội dung" (kèm nút Quay lại); bấm Sự kiện chỉ hiện toast "Sắp có". Khi có dữ liệu sau này, trang liệt kê chương/nhân vật bằng cùng khung với mục Khách quen.');
+f=frame(w,'Trang rỗng: Màn đánh','#b9cce2');
+el(f,'art',0,0,1920,960,'',{css:'background:linear-gradient(90deg,#7f9bbd,#b9cce2)'});
+el(f,'hud',20,20,200,80,'‹ Quay lại',{fs:30,css:'justify-content:center;background:#3a6fd8'});el(f,'hud',240,20,520,80,'Cốt truyện · Màn đánh',{fs:38,css:'font-weight:bold;background:#5a4fa8'});res(f,800);
+el(f,'card',460,300,1000,380,'');el(f,'a',500,360,920,90,'Chưa có nội dung',{fs:56,css:'color:#223;font-weight:bold'});el(f,'a',500,470,920,80,'Cốt truyện các màn chơi sẽ hiện ở đây khi có.',{fs:30,css:'color:#456'});
+nav(f,2,false);
+
+// 13. Popup mở khoá
+w=sec('13. Popup "Mở khoá cốt truyện mới" (hiện khi khách iconic lên mức thân thiết mở một đoạn)','Hiện ngay trên màn quán, sau khi đóng popup Kết quả của ván (không chồng hai popup). Hai nút: Xem (phát đoạn bằng StoryPlayerPopup; xong thì đóng và về quán) hoặc Huỷ (đóng; đoạn vẫn được lưu ở mục Khách quen với dấu "Mới", chấm đỏ trên ô Cốt truyện). Đoạn đã mở luôn được lưu dù chọn gì.');
+f=frame(w,'Popup mở khoá (Cô Mai lên Thân → đoạn 2)');lobbyBg(f);nav(f,0,false);el(f,'dim',0,0,1920,1080);
+el(f,'pan',560,250,800,540,'');el(f,'a',560,250,800,90,'Cốt truyện mới!',{fs:44,css:'background:#6a4fd8;color:#fff;font-weight:bold'});
+el(f,'cust',600,380,170,170,'');el(f,'a',790,375,550,80,'Bạn vừa mở khoá một cốt truyện mới',{fs:30,css:'color:#223;justify-content:flex-start;white-space:normal;text-align:left'});
+el(f,'a',790,465,550,50,'Cô Mai · Đoạn 2: Mùi mắm tôm',{fs:30,css:'color:#a60;font-weight:bold;justify-content:flex-start'});el(f,'a',790,520,550,40,'Mở khi lên mức Thân',{fs:24,css:'color:#789;justify-content:flex-start'});
+el(f,'ok',620,640,320,90,'Xem',{fs:40});el(f,'gray',980,640,320,90,'Huỷ',{fs:40});
+f=frame(w,'Sau khi bấm Huỷ: dấu "Mới" ở ô Cốt truyện và dòng trong Alerts');lobbyBg(f);nav(f,0,true);
+el(f,'pan',1300,170,430,150,'');el(f,'a',1310,180,410,130,'Cốt truyện mới: Cô Mai · Đoạn 2 (bấm để xem)',{fs:26,css:'color:#223;white-space:normal;text-align:left;justify-content:flex-start'});
+</script></body></html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng thiết kế lại quán (2026-12-09, nháp chờ duyệt)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.cap{font-size:12px;color:#9ab;margin-top:2px}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;color:#fff}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap;line-height:1.1}
+.dim{background:#000a}.pan{background:#f2f2f0;color:#223;border:2px solid #6a4fd8}
+.hud{background:#3a4366;color:#fff;justify-content:flex-start;padding-left:8px}
+.nav{background:#2b3248}.btn{background:#3a6fd8;color:#fff}.ok{background:#2d8a3a;color:#fff}.bad{background:#b83a3a;color:#fff}
+.row{background:#fff;color:#223;border:1px solid #bbb;justify-content:flex-start;padding-left:10px}
+.bar{background:#ddd}.fill{background:#3a9a4a}.fillw{background:#d8a33a}.fillr{background:#c0463a}
+.gray{background:#9aa;color:#eee}.card{background:#fff;color:#223;border:2px solid #6a4fd8}
+.fade{opacity:.35}.circ{border-radius:50%}.cust{background:#e8b04a;border-radius:50%;border:2px solid #fff}
+.badge{background:#8a3ad8;border:2px solid #fff;color:#fff;font-weight:bold}
+.tile{background:#f4d8a0;border:1px solid #b08a40;color:#432}
+</style></head><body>
+<h1>Ảnh mô phỏng: thiết kế lại quán — NHÁP, chưa duyệt</h1>
+<p class="n">Khung 1920×1080 thu nhỏ 0,42. Hình vuông/tròn tạm, chữ là nhãn tạm, <b>không bo góc</b> (trừ khách/nút tròn là hình tròn có sẵn). Quán vẽ theo <code>restaurant-layout-catmart-shell-en.webp</code> (bản 3, 2026-12-09): sàn <b>hình chữ nhật nghiêng</b> (cạnh trên nghiêng xuống phải, cạnh trái nghiêng lên phải), tường sau + tường trái gỗ, cổng ở tường sau, ngoài trời có cây, hàng rào; cột nút phải, thẻ tài nguyên trên-trái. Số liệu trong hình là ví dụ minh hoạ, chưa phải số chốt. Spec: <code>2026-12-09-restaurant-redesign-design.md</code>.</p>
+<div id="root"></div>
+<script>
+const S=0.42, root=document.getElementById('root');
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;font-size:${(st&&st.fs||26)*S}px;`+(st&&st.css||'');d.textContent=txt||'';p.appendChild(d);return d}
+function sec(title,note){const h=document.createElement('h2');h.textContent=title;root.appendChild(h);if(note){const p=document.createElement('p');p.className='n';p.textContent=note;root.appendChild(p)}const w=document.createElement('div');w.className='wrap';root.appendChild(w);return w}
+function frame(w,cap,bg){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${1080*S}px;`+(bg?`background:${bg}`:'');c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c);return f}
+function lobby(f,n,op,Dd){ // sàn chữ nhật nghiêng (yaw ≈14,7°, co dọc p ≈0,585) + PHÒNG BẾP ngoài sàn (c −3..0) + SÂN SAU ngoài sàn (chữ L, sâu D)
+ // CellToWorld(c,r) = (c − 0,26·r , −0,153·c − 0,585·r); màn hình y xuống
+ const D=Dd||(2+Math.floor((n-8)/2)),M=n+D,WH=120,KC=3,KR=6;
+ const Wd=M+KC+0.26*KR,Hd=0.735*M+0.45,K=Math.min(1590/Wd,650/Hd),sx=0.26*K,ty=0.15*K,rd=0.585*K,x0=60+(KC+0.26*KR)*K,top=170+WH+0.45*K;
+ const P=(c,r)=>({x:x0+c*K-r*sx,y:top+c*ty+r*rd});
+ const poly=(pts,col,o)=>{const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const l=Math.min(...xs),tt=Math.min(...ys),w=Math.max(...xs)-l,h=Math.max(...ys)-tt;const d=document.createElement('div');d.className='a';d.style.cssText=`left:${l*S}px;top:${tt*S}px;width:${w*S}px;height:${h*S}px;background:${col};clip-path:polygon(${pts.map(p=>((p.x-l)/w*100)+'% '+((p.y-tt)/h*100)+'%').join(',')});`+(o?'opacity:'+o:'');f.appendChild(d)};
+ const up=(p,h)=>({x:p.x,y:p.y-(h||WH)});
+ const quad=(c0,r0,c1,r1)=>[P(c0,r0),P(c1,r0),P(c1,r1),P(c0,r1)];
+ const lo=op?op*.5:.4;
+ for(let i=0;i<7;i++)el(f,'circ',930+i*120,150+(i%2)*30,110,100,'',{css:'background:#7fb77a;border:2px solid #5f9a5a'});
+ // SÂN SAU: chữ L ngoài sàn (dưới + phải), lưới riêng
+ poly(quad(0,n,M,M),'#a9d98c',op);poly(quad(n,0,M,n),'#a9d98c',op);
+ for(let i=1;i<M;i++){if(i>=n)poly(quad(i,0,i+0.04,n),'#86b96a',lo);poly(quad(i,n,i+0.04,M),'#86b96a',lo);if(i>=n)poly(quad(n,i,M,i+0.04),'#86b96a',lo);if(i>=n)poly(quad(0,i,n,i+0.04),'#86b96a',lo);}
+ for(let i=1;i<n;i++)poly(quad(n,i,M,i+0.04),'#86b96a',lo);
+ // sàn chính
+ const TL=P(0,0),TR=P(n,0),BL=P(0,n),BR=P(n,n);
+ poly([TL,TR,BR,BL],'#e6d3ac',op);
+ for(let i=1;i<n;i++){poly(quad(i,0,i+0.04,n),'#c9b48a',lo);poly(quad(0,i,n,i+0.04),'#c9b48a',lo)}
+ // PHÒNG BẾP: ngoài sàn, c −3..0, r 0..6 (nhô ra bên trái)
+ poly(quad(-KC,0,0,KR),'#c9d3bf',op);
+ for(let i=1;i<KC;i++)poly(quad(-i,0,-i+0.04,KR),'#a7b59a',lo);for(let i=1;i<KR;i++)poly(quad(-KC,i,0,i+0.04),'#a7b59a',lo);
+ // tường: sau (liền mạch qua phòng bếp), trái phòng bếp, tường trái sàn chính (thấp ở đoạn phòng bếp, hở cửa r 2..4)
+ poly([up(P(-KC,0)),up(P(n,0)),P(n,0),P(-KC,0)],'#cfa070');
+ poly([up(P(-KC,0)),up(P(-KC,KR)),P(-KC,KR),P(-KC,0)],'#a97b52');
+ poly([up(P(0,KR)),up(P(0,n)),P(0,n),P(0,KR)],'#b98a5e');
+ poly([up(P(0,0),62),up(P(0,2),62),P(0,2),P(0,0)],'#c79a6a');poly([up(P(0,4),62),up(P(0,KR),62),P(0,KR),P(0,4)],'#c79a6a');
+ poly([up(P(-KC,KR),62),up(P(0,KR),62),P(0,KR),P(-KC,KR)],'#b98a5e');
+ const dp=P(0,3);el(f,'a',dp.x-34,dp.y-86,68,26,'CỬA',{fs:18,css:'color:#fff;background:#8a5a30'});
+ // cổng (tường sau, c 3..5) và cửa hông (tường trái, r 6..8)
+ const g0=3,g1=5;poly([up(P(g0,0)),up(P(g1,0)),P(g1,0),P(g0,0)],'#bfe3a6');
+ poly([up(P(g0,0),WH+30),up(P(g1,0),WH+30),up(P(g1,0),WH-10),up(P(g0,0),WH-10)],'#8a5a30');
+ const gp=P(g0,0);el(f,'a',gp.x,gp.y-WH-30,2*K,26,'CỔNG',{fs:20,css:'color:#fff;background:#8a5a30'});
+ poly([up(P(0,6)),up(P(0,8)),P(0,8),P(0,6)],'#bfe3a6');
+ const hp=P(0,7);el(f,'tile',hp.x-170,hp.y-40,140,50,'ván_PH',{fs:20});
+ // hàng rào sân: chỉ có trụ, dọc mép ngoài sân sau
+ const post=(c,r)=>{const q=P(c,r);el(f,'a',q.x-7,q.y-46,14,46,'',{css:'background:#a9743f'})};
+ for(let i=0;i<=M;i++){post(M,i);if(i>0)post(i,M)}for(let i=n;i<M;i++)post(0,i);
+ el(f,'hud',20,20,300,60,'6,57A',{fs:28});el(f,'hud',340,20,300,60,'550 +',{fs:28});el(f,'hud',660,20,240,60,'Lv 12',{fs:28});
+ el(f,'hud',20,100,360,56,'★★★☆☆  62',{fs:30,css:'background:#f2f2f0;color:#a60'});
+ el(f,'nav',0,960,1920,120,'Nhân vật · Màn chơi · Quán · Gacha · Nhiệm vụ · Cửa hàng',{fs:30});
+ el(f,'a',1730,150,170,770,'',{css:'background:#fff8;border:2px solid #fff'});
+ el(f,'btn',1740,170,150,110,'Alerts',{fs:28});el(f,'btn circ',1740,300,150,110,'Menu',{fs:28,css:'background:#6a4fd8'});
+ return {P,K,n,D,M,poly,quad,up,g0,g1}}
+function zones(f,L){const {P,poly,quad,n,M}=L;const lab=(c0,r0,c1,r1,txt,col,fs)=>{poly(quad(c0,r0,c1,r1),col,.6);const m=P((c0+c1)/2,(r0+r1)/2);el(f,'a',m.x-110,m.y-22,220,44,txt,{fs:fs||22,css:'color:#223;font-weight:bold'})};
+ lab(-3,0,0,6,'PHÒNG BẾP (ngoài sàn)','#f0a050');lab(5,0,7,1,'THU NGÂN','#5a8ad8');lab(3,2,6,6,'KHÁCH ĂN (bàn)','#f2e48a');
+ lab(0,n,M,M,'SÂN SAU (dưới)','#6fc24a',20);lab(n,0,M,n,'SÂN SAU (phải)','#6fc24a',20);
+ const g=P(L.g0+1,0);el(f,'a',g.x-120,g.y-215,240,40,'↓ khách vào',{fs:20,css:'color:#fff;font-weight:bold'});const b=P(-2.5,2);el(f,'tile',b.x-55,b.y-26,110,52,'Bếp',{fs:20});const s=P(-0.5,3);el(f,'a',s.x-60,s.y+14,120,30,'ô bưng → cửa',{fs:16,css:'color:#223'});}
+function table(f,x,y,t){el(f,'tile',x,y,170,90,t||'Bàn',{fs:24});}
+// 1
+let w=sec('0. Bố cục quán MỚI: sàn chữ nhật nghiêng, PHÒNG BẾP và SÂN SAU nằm NGOÀI khung sàn, mỗi nơi có lưới riêng','Sàn chính N×N (8×8 khởi điểm) chỉ có cổng, thu ngân, bàn khách. PHÒNG BẾP 3×6 nhô ra TRÁI sàn (cột −3..−1), có tường riêng, cửa nối sang sàn chính ở r 2..4. SÂN SAU là chữ L bao DƯỚI và PHẢI sàn, sâu D ô (D=2 ở 8×8), không tường, hàng rào chỉ có trụ, mép sàn mở thẳng ra sân; đặt được bàn ngoài trời và đồ trang trí. Bản nháp chờ user duyệt.');
+let f0=frame(w,'8×8 khởi điểm + phòng bếp + sân sau D=2 (ô tô màu = khu)');{const L0=lobby(f0,8);zones(f0,L0);[[4,3],[6,3],[4,5]].forEach(([c,r])=>{const q=L0.P(c+1,r+0.5);el(f0,'tile',q.x-55,q.y-28,110,56,'Bàn',{fs:20})});[[8.6,2.5],[8.6,5.5],[6,8.6]].forEach(([c,r])=>{const q=L0.P(c+0.5,r+0.5);el(f0,'tile',q.x-55,q.y-28,110,56,'Bàn sân',{fs:18})})}
+let f1=frame(w,'8×8 sạch (không tô khu): cổng, cửa hông, phòng bếp, sân sau');lobby(f1,8);
+w=sec('1. Màn Chất lượng (bấm thẻ sao); 9 mục thang 100, điểm chung = trung bình, nút Mua/Nâng cấp từng mục','Mục Chuyên cần không có nút; Phục vụ nhanh có nút sang Nâng cấp; Thời tiết xấu mờ khi nắng (trong hình đang NẮNG). Bảng tác dụng bên phải đọc từ điểm chung.');
+let f=frame(w,'Chất lượng · 9 mục');lobby(f,10,.4);el(f,'dim',0,0,1920,1080);
+el(f,'pan',120,60,1680,960,'');el(f,'pan',120,60,1680,90,'Chất lượng quán   ★★★☆☆   62 / 100   (trung bình 8 mục đang áp dụng)',{fs:36,css:'background:#6a4fd8;color:#fff;border:0'});
+const rows=[['Chuyên cần',80,'7 ngày; hôm nay chưa tính',null],['Phục vụ nhanh',70,'20 khách gần nhất','Nâng cấp'],['Vệ sinh',45,'Độ bẩn 55 (robot −)','Mua'],['An toàn',35,'camera 35','Mua'],['Khu chờ / Tiện nghi',30,'ghế chờ 30','Mua'],['Nước uống',40,'tủ nước 40','Mua'],['Giải trí',0,'chưa có','Mua'],['Thời tiết xấu',null,'Chỉ tính khi mưa','Mua'],['Trang trí',80,'chậu cây, kệ','Mua']];
+rows.forEach((r,i)=>{const y=170+i*92;const dim=r[1]===null;el(f,'row'+(dim?' fade':''),150,y,1000,80,r[0],{fs:30});el(f,'bar'+(dim?' fade':''),480,y+30,360,22,'');if(!dim)el(f,r[1]<40?'fillr':r[1]<60?'fillw':'fill',480,y+30,360*r[1]/100,22,'');el(f,'a',860,y,100,80,dim?'—':r[1],{fs:30,css:'color:#223'});el(f,'a',960,y,200,80,r[2],{fs:20,css:'color:#567'});if(r[3])el(f,'btn',1000+170,y+10,0,0,'');});
+rows.forEach((r,i)=>{const y=170+i*92;if(r[3])el(f,'btn',1180,y+10,230,60,r[3]==='Mua'?'Mua →':'Nâng cấp →',{fs:26})});
+el(f,'pan',1440,170,330,500,'',{css:'border-color:#bbb'});el(f,'a',1450,180,310,70,'Tác dụng hiện tại',{fs:28,css:'color:#223;font-weight:bold'});
+['Khách đến  ×0,87','Kiên nhẫn (khách thường)  ×1,12','Bonus Coin  +14%','Thuốc EXP  3,5%'].forEach((t,i)=>el(f,'a',1450,260+i*90,310,80,t,{fs:24,css:'color:#223;white-space:normal'}));
+el(f,'btn',1470,700,280,70,'Đóng',{fs:30});
+// 2
+w=sec('2. Cửa hàng lọc theo mục (từ nút Mua ở Vệ sinh)','Vào Build, mở Cửa hàng đã lọc, có chip "Mục: Vệ sinh ✕" để bỏ lọc. Món chưa đủ cấp mờ kèm "Cần Lv X" và nút Mua tắt. Khung theo restaurant-furniture-shop.jpg.');
+f=frame(w,'Cửa hàng · lọc Vệ sinh');lobby(f,10,.4);el(f,'dim',0,0,1920,1080);
+el(f,'pan',200,80,1520,880,'');el(f,'a',220,90,500,70,'Cửa hàng nội thất',{fs:36,css:'color:#223;font-weight:bold'});
+el(f,'badge',760,100,330,50,'Mục: Vệ sinh  ✕',{fs:26});
+[['Chổi + thùng rác','Vệ sinh +40','200 Coin',0],['Robot hút bụi','Vệ sinh +60','Cần Lv10',1],['Máy rửa bát','Vệ sinh +25','Cần Lv20',1]].forEach((c,i)=>{const x=240+i*460;el(f,'card'+(c[3]?' fade':''),x,200,420,520,'');el(f,'a'+(c[3]?' fade':''),x+110,230,200,200,'Hình_PH',{fs:26,css:'background:#cde'});el(f,'a',x,450,420,60,c[0],{fs:32,css:'color:#223'});el(f,'a',x,510,420,50,c[1],{fs:26,css:'color:#a60'});el(f,'a',x,560,420,50,c[2],{fs:26,css:'color:#223'});el(f,c[3]?'gray':'btn',x+30,630,170,60,'Mua cất',{fs:24});el(f,c[3]?'gray':'ok',x+220,630,170,60,'Mua và đặt',{fs:24})});
+el(f,'a',240,760,1000,60,'Đã đặt 6 / chỗ kho 20',{fs:26,css:'color:#223'});el(f,'btn',1450,860,240,70,'Đóng',{fs:30});
+// 3
+w=sec('3. Khách iconic ngồi bàn (quán đang chạy)','Huy hiệu tím trên đầu khách + vòng đếm ngược 5 phút (tạm dừng khi rời quán); bong bóng "Giúp"; Alerts có dòng "Khách quen đang đợi" (không dấu "!"). Khách thường vẫn xếp hàng bên ngoài, kiên nhẫn chạy.');
+f=frame(w,'Quán có khách iconic');let L=lobby(f,8);const tb=(c,r)=>{const q=L.P(c+1,r+0.5);el(f,'tile',q.x-85,q.y-45,170,90,'Bàn',{fs:24})};tb(4,3);tb(6,3);tb(4,5);
+{const q=L.P(5,3.5);el(f,'cust',q.x-45,q.y-135,90,90,'');el(f,'badge circ',q.x+5,q.y-190,70,70,'4:12',{fs:22});el(f,'btn',q.x-100,q.y-260,200,70,'Giúp',{fs:30});}
+{const g=L.P(L.g0+1,0);el(f,'cust',g.x-110,g.y-290,70,70,'');el(f,'cust',g.x-20,g.y-280,70,70,'');el(f,'cust',g.x+70,g.y-290,70,70,'');el(f,'a',g.x-200,g.y-215,400,36,'Hàng chờ phía trước cổng (kiên nhẫn chạy)',{fs:20,css:'color:#223'});}
+el(f,'a',1380,170,320,110,'Khách quen đang đợi: Cô Mai',{fs:22,css:'background:#6a4fd8;color:#fff;white-space:normal'});
+// 4
+w=sec('4. Giới thiệu ván (trái) và Kết quả (phải: thắng / thua)','Để sau = không phạt, đếm ngược vẫn chạy. Thoát giữa ván hiện hộp xác nhận (thoát = thua). Thanh thân thiết thể hiện mức và điểm tới mức kế.');
+f=frame(w,'Giới thiệu ván');lobby(f,8,.4);el(f,'dim',0,0,1920,1080);el(f,'pan',460,150,1000,780,'');
+el(f,'cust',500,200,200,200,'');el(f,'a',740,200,680,70,'Cô Mai · bán hoa hay quên món',{fs:34,css:'color:#223;font-weight:bold;justify-content:flex-start'});
+el(f,'a',740,280,680,50,'Mức: Quen   ▮▮▮▯▯  54 / 80',{fs:26,css:'color:#a60;justify-content:flex-start'});
+el(f,'a',500,430,920,160,'Lật hình: ghép đủ 6 cặp món trong 16 lượt (đã +2 nhờ mức Quen), tối đa 40 giây. Thua = khách bỏ đi, giảm thân thiết.',{fs:28,css:'color:#223;white-space:normal'});
+el(f,'a',500,610,920,60,'Thưởng khi thắng: Coin ×1,2 · +1 thuốc EXP · +10 thân thiết',{fs:26,css:'color:#2a6a2a'});
+el(f,'ok',560,750,360,90,'Chơi',{fs:38});el(f,'gray',1000,750,360,90,'Để sau',{fs:38});
+f=frame(w,'Kết quả: thắng');lobby(f,8,.4);el(f,'dim',0,0,1920,1080);el(f,'pan',560,200,800,680,'');el(f,'a',560,230,800,90,'THẮNG!',{fs:60,css:'color:#2a8a2a;font-weight:bold'});
+el(f,'a',600,340,720,200,'Thưởng: 240 Coin · 1 thuốc EXP\nThân thiết +10',{fs:34,css:'color:#223;white-space:pre'});el(f,'bar',620,560,680,36,'');el(f,'fill',620,560,520,36,'');el(f,'a',620,610,680,60,'Quen → còn 26 điểm tới Thân',{fs:26,css:'color:#a60'});el(f,'btn',760,740,400,90,'Đóng',{fs:38});
+f=frame(w,'Kết quả: thua');lobby(f,8,.4);el(f,'dim',0,0,1920,1080);el(f,'pan',560,200,800,680,'');el(f,'a',560,230,800,90,'THUA',{fs:60,css:'color:#b83a3a;font-weight:bold'});
+el(f,'a',600,340,720,200,'Cô Mai bỏ đi.\nThân thiết −8 (không tụt dưới sàn mức Quen)',{fs:34,css:'color:#223;white-space:pre'});el(f,'bar',620,560,680,36,'');el(f,'fillw',620,560,300,36,'');el(f,'btn',760,740,400,90,'Đóng',{fs:38});
+// 5
+w=sec('5. Ba mini game bản 31/12','Lật hình (Cô Mai) · Nối cặp (Chú Tư) · Wordle tiếng Anh (Thầy Khoa). Thanh trên: tên khách, đồng hồ, lượt; nút Thoát có xác nhận. Hình tạm: ô vuông + chữ.');
+function topbar(f,t,sub){el(f,'hud',0,0,1920,110,t,{fs:36});el(f,'a',1300,10,420,90,sub,{fs:34,css:'color:#fff'});el(f,'bad',1740,20,160,70,'Thoát',{fs:28})}
+f=frame(w,'Lật hình',"#5a6a7a");topbar(f,'Cô Mai · Lật hình','⏱ 0:31   Lượt 9/16');
+const IC=[['🍜','#f4e3b0'],['🟨','#f6e58d'],['🍖','#f2b8a0'],['🌿','#bfe3a6'],['🫙','#d9c0e8'],['🥬','#cfe8c0']];
+function ic(f,k,x,y,w,h,st){el(f,'a',x,y,w,h,IC[k][0],{fs:st||52,css:`background:${IC[k][1]};border:2px solid #8a7a4a`})}
+let idx=[0,1,2,3,4,5,0,1,2,3,4,5];
+for(let i=0;i<12;i++){const c=i%4,r=(i/4)|0;const open=[0,5,9].includes(i);if(open)ic(f,idx[i],520+c*230,180+r*250,200,220,72);else el(f,'card',520+c*230,180+r*250,200,220,'',{css:'background:#6a4fd8'})}
+el(f,'a',520,950,880,40,'Ô là Image (hình món _PH), không có chữ',{fs:20,css:'color:#fff'});
+f=frame(w,'Nối cặp (Pikachu): ô là hình',"#5a6a7a");topbar(f,'Chú Tư · Nối cặp','⏱ 0:44   Xáo còn 2');
+for(let i=0;i<48;i++){const c=i%8,r=(i/4+i*3|0)%6;const g=((i*7+((i/8)|0))%6);if([5,12,13,20,27].includes(i))continue;ic(f,g,360+(i%8)*150,150+((i/8)|0)*130,130,110,56)}
+el(f,'a',360,925,1200,40,'Ô là Image (icon bún, đậu, chả, rau, mắm…, mỗi loại một hình + màu), không có chữ; đường nối ≤3 đoạn gấp khúc',{fs:20,css:'color:#fff'});
+f=frame(w,'Wordle (EN, 6 lượt)',"#5a6a7a");topbar(f,'Thầy Khoa · Wordle','⏱ 1:12   Lượt 3/6');
+const guess=[['S','A','U','C','E'],['S','P','I','C','Y'],['S','P','O','O','N']];
+const col=['#3a9a4a','#d8a33a','#777'];const cc=[[0,2,2,2,2],[0,1,2,2,2],[0,1,2,2,2]];
+for(let r=0;r<6;r++)for(let c=0;c<5;c++){const g=guess[r]&&guess[r][c];const x=640+c*120,y=140+r*105;el(f,g?'a':'a',x,y,100,92,g||'',{fs:48,css:g?`background:${col[cc[r][c]]};color:#fff;font-weight:bold`:'background:#eee;border:2px solid #aaa;color:#223'})}
+'QWERTYUIOP'.split('').forEach((k,i)=>el(f,'tile',360+i*120,800,100,80,k,{fs:30}));'ASDFGHJKL'.split('').forEach((k,i)=>el(f,'tile',420+i*120,890,100,80,k,{fs:30}));
+// 6
+w=sec('6. Hồ sơ khách (mục "Khách quen" trong Menu quán)','Lưới 3 khách; chọn một để xem mức, thanh thân thiết, 4 đoạn cốt truyện (mở theo mức; đã mở không khoá lại khi tụt điểm). Khách chưa gặp hiện dấu hỏi.');
+f=frame(w,'Hồ sơ khách');lobby(f,8,.4);el(f,'dim',0,0,1920,1080);el(f,'pan',100,80,1720,920,'');el(f,'a',120,90,800,70,'Khách quen',{fs:38,css:'color:#223;font-weight:bold;justify-content:flex-start'});
+[['Cô Mai','Quen',1],['Chú Tư','Lạ',0],['Thầy Khoa','?',2]].forEach((c,i)=>{el(f,'card',130,180+i*250,420,220,'',{css:i==0?'border-color:#d8a33a':''});el(f,'cust',150,210+i*250,130,130,'');el(f,'a',300,220+i*250,240,60,c[0],{fs:32,css:'color:#223;font-weight:bold'});el(f,'a',300,290+i*250,240,50,'Mức: '+c[1],{fs:26,css:'color:#a60'})});
+el(f,'a',620,190,1100,70,'Cô Mai · bán hoa hay quên món · Lật hình',{fs:34,css:'color:#223;justify-content:flex-start'});
+['Lạ','Quen','Thân','Thân thiết','Tri kỷ'].forEach((t,i)=>el(f,i<=1?'ok':'gray',620+i*220,290,200,60,t,{fs:24}));
+el(f,'bar',620,380,1080,30,'');el(f,'fill',620,380,380,30,'');el(f,'a',620,415,1080,40,'54 / 80 điểm tới Thân · Thưởng ×1,2',{fs:22,css:'color:#a60;justify-content:flex-start'});
+['Đoạn 1: Cô quên ví, hứa trả sau… (đã mở)','Đoạn 2: Quen mùi mắm tôm hồi nhỏ… (mở ở Thân)','Đoạn 3: (khoá, mở ở Thân thiết)','Đoạn 4: (khoá, mở ở Tri kỷ + quà trang trí)'].forEach((t,i)=>el(f,i==0?'row':'row fade',620,480+i*110,1080,90,t,{fs:26}));
+el(f,'btn',1500,900,220,70,'Đóng',{fs:30});
+// 7
+w=sec('7. Popup khách sự kiện (Đòi nợ → mục An toàn)','2–3 lựa chọn, mỗi lựa chọn nêu chi phí/kết quả; lựa chọn miễn phí chỉ bật khi mục liên quan ≥ 50 điểm (trong hình An toàn đang 35 nên "Nhờ bảo vệ" tắt kèm lý do). Đếm ngược 2 phút; hết giờ chọn mặc định (Lờ đi). Không chiếm bàn.');
+f=frame(w,'Sự kiện: Đòi nợ');{const L=lobby(f,8);const g=L.P(L.g0+1,0);el(f,'cust',g.x-40,g.y-290,80,80,'');el(f,'a',g.x-100,g.y-205,200,36,'Khách ở cổng',{fs:20,css:'color:#223'});}
+el(f,'dim',0,0,1920,1080);el(f,'pan',460,150,1000,780,'');el(f,'a',460,170,1000,80,'Bọn đòi nợ đến quán!   ⏱ 1:38',{fs:38,css:'color:#b83a3a;font-weight:bold'});
+el(f,'a',500,260,920,100,'"Chủ quán nợ bọn tôi từ hồi mở hàng…"  (mục An toàn: 35)',{fs:26,css:'color:#223;white-space:normal'});
+[['1. Trả tiền','Tốn 3 phút thu nhập (~540 Coin); khách đi',0],['2. Nhờ bảo vệ','Miễn phí. Cần An toàn ≥ 50 (đang 35)',1],['3. Lờ đi','Miễn phí; khách quậy: độ bẩn +10, kiên nhẫn khách ×0,8 trong 3 phút',0]].forEach((c,i)=>{el(f,'row'+(c[2]?' fade':''),500,380+i*150,920,130,'');el(f,'a',520,390+i*150,420,50,c[0],{fs:30,css:'color:#223;font-weight:bold;justify-content:flex-start'});el(f,'a',520,440+i*150,600,70,c[1],{fs:22,css:'color:#567;white-space:normal;justify-content:flex-start'});el(f,c[2]?'gray':'btn',1180,410+i*150,220,70,'Chọn',{fs:28})});
+// 8
+w=sec('8. Popup báo cáo AFK (mở game sau vắng ≥ 5 phút)','Tự cộng vào ví, chỉ bấm OK. Không còn nút "Thu AFK" ở cột phải. Quá trần 12 giờ thì ghi chú. Lưu lỗi thì dòng đỏ "chưa lưu được".');
+f=frame(w,'Báo cáo AFK');lobby(f,8);el(f,'dim',0,0,1920,1080);el(f,'pan',560,220,800,640,'');el(f,'a',560,240,800,90,'Trong lúc bạn rời quán',{fs:40,css:'color:#223;font-weight:bold'});
+el(f,'a',600,350,720,260,'Rời 12 giờ 0 phút (đã đạt tối đa)\nThu 8.640 Coin\n+17 thuốc EXP',{fs:36,css:'color:#223;white-space:pre'});el(f,'a',600,630,720,60,'Đã tự cộng vào ví',{fs:26,css:'color:#2a6a2a'});el(f,'ok',760,740,400,90,'OK',{fs:40});
+f=frame(w,'Cột phải sau khi bỏ Thu AFK');lobby(f,8);el(f,'a',1380,420,360,60,'← không còn nút Thu AFK',{fs:24,css:'color:#a30'});
+// 9
+w=sec('9. Sàn mở rộng theo cấp người chơi (ví dụ Lv20 = 12×12, sân sâu D=4; phần sắp mở hiện mờ)','Mỗi 5 cấp thêm 1 hàng (dưới) + 1 cột (phải) cho SÀN CHÍNH; hàng/cột mới lấy từ sân sau nên đồ đã đặt trong sân vẫn hợp lệ (sân lùi ra thêm 1). Sân sâu D = 2 + một ô mỗi 10 cấp. Phòng bếp cố định 3×6. Hình tạm `FloorExpand_PH`, thay được qua Inspector.');
+f=frame(w,'Lv20: sàn 12×12 + sân D=4; phần mờ = Lv25 (13×13) lấn vào sân sau');
+{const L=lobby(f,12);const n=12,P=L.P;
+ L.poly([P(0,n),P(n,n),P(n,0),P(n+1,0),P(n+1,n+1),P(0,n+1)],'#fff',.45);
+ const a1=P(n+0.5,n/2);el(f,'a',a1.x-120,a1.y-30,240,60,'Lv25 → 13×13',{fs:26,css:'background:#6a4fd8;color:#fff'});
+ const a2=P(n/2,n+0.5);el(f,'a',a2.x-120,a2.y-30,240,60,'Lv25 → 13×13',{fs:26,css:'background:#6a4fd8;color:#fff'});
+ const a3=P(3,3);el(f,'a',a3.x-140,a3.y-30,280,60,'Đã mở: 12×12 (Lv20)',{fs:26,css:'background:#2d8a3a;color:#fff'});}
+</script></body></html>

@@ -40,7 +40,7 @@ namespace BunDauPeo.Restaurant
 
     public readonly struct WorkerSnapshot
     {
-        public WorkerSnapshot(string characterId, StaffRole role, int customerId)
+        public WorkerSnapshot(string characterId, StationRole role, int customerId)
         {
             CharacterId = characterId;
             Role = role;
@@ -48,15 +48,18 @@ namespace BunDauPeo.Restaurant
         }
 
         public string CharacterId { get; }
-        public StaffRole Role { get; }
+        public StationRole Role { get; }
         // -1 khi rảnh.
         public int CustomerId { get; }
     }
 
     // Mô phỏng thuần: không biết Wallet, không biết tọa độ. View đọc Customers và Workers mỗi khung.
     // Thứ tự gọi RNG là hợp đồng (spec 4.3): constructor 1 lần; mỗi lần khách đến còn chỗ: loại, món, khoảng đến kế; hàng đầy: chỉ khoảng đến kế.
-    public sealed class RestaurantSimulation
+    public sealed class RestaurantSimulation : IIconicSeats
     {
+        // Giữ chỗ cho khách iconic: một bàn mang đối tượng này không nhận khách thường (SeatWaiting tìm ô null).
+        private readonly Customer _reserved = new();
+
         private const double Step = 0.1;
         // Dung sai so sánh thời gian: cộng dồn 0,1 nhiều lần không đúng tuyệt đối.
         private const double Epsilon = 1e-9;
@@ -71,12 +74,15 @@ namespace BunDauPeo.Restaurant
             public double EatRemaining;
             // Đồng hồ kiên nhẫn đang chạy; khi bắt đầu ăn nó đặt lại đầy và đứng yên, nên đây cũng là đồng hồ 2.
             public double Patience;
+            // Giây đã chờ từ lúc đến tới lúc bắt đầu ăn (không tính lúc ăn); để chấm Phục vụ nhanh.
+            public double Waited;
+            public bool Rated;
         }
 
         private sealed class Worker
         {
             public string CharacterId;
-            public StaffRole Role;
+            public StationRole Role;
             public int Stat;
             public Customer Current;
             public double Remaining;
@@ -102,7 +108,9 @@ namespace BunDauPeo.Restaurant
         // Khoảng đến đầu tiên bốc ở constructor, khi chưa có hồ sơ nên chưa biết hệ số; tính ở SetProfile đầu tiên.
         private double? _firstArrivalFraction;
         private int _nextCustomerId;
-        private readonly bool[] _blocked = new bool[3];
+        private double _arrivalQuality = 1;
+        private double _patienceQuality = 1;
+        private double _coinBonus;
 
         public RestaurantSimulation(RestaurantConfig config, Random random)
         {
@@ -115,6 +123,8 @@ namespace BunDauPeo.Restaurant
         public IReadOnlyList<WorkerSnapshot> Workers => _workerSnapshots;
         public int Served { get; private set; }
         public int Abandoned { get; private set; }
+        // Khách bị từ chối ở cửa vì hàng chờ bàn đầy (đã tính trong Abandoned).
+        public int TurnedAway { get; private set; }
 
         // Thời tiết: khoảng cách giữa hai khách nhân lên ngần này (>= 1), có hiệu lực ngay giữa một khoảng chờ.
         public double ArrivalSlowdown
@@ -123,7 +133,57 @@ namespace BunDauPeo.Restaurant
             set => _arrivalSlowdown = Math.Max(1, value);
         }
 
+        // Hệ số theo điểm chất lượng (QualityEffect): nhân khoảng cách khách đến và kiên nhẫn của khách MỚI đến. Áp ngay cho khách đến kế tiếp.
+        public double ArrivalQuality
+        {
+            get => _arrivalQuality;
+            set => _arrivalQuality = value > 0 ? value : 1;
+        }
+
+        public double PatienceQuality
+        {
+            get => _patienceQuality;
+            set => _patienceQuality = value > 0 ? value : 1;
+        }
+
+        // Bonus Coin mỗi khách theo chất lượng (0,10 = +10%); CustomerPaid báo số đã gồm bonus.
+        public double CoinBonus
+        {
+            get => _coinBonus;
+            set => _coinBonus = value > 0 ? value : 0;
+        }
+
+        public int FreeTables
+        {
+            get
+            {
+                if (!_hasProfile) return 0;
+                var free = 0;
+                for (var i = 0; i < Math.Min(_tables.Length, _profile.Tables); i++) if (_tables[i] == null) free++;
+                return free;
+            }
+        }
+
+        // Bàn trống đầu tiên cho khách iconic; -1 nếu hết. Khách thường đang xếp hàng sẽ không được ngồi vào bàn này.
+        public int ReserveTable()
+        {
+            if (!_hasProfile) return -1;
+            var free = Array.IndexOf(_tables, null, 0, Math.Min(_tables.Length, _profile.Tables));
+            if (free >= 0) _tables[free] = _reserved;
+            return free;
+        }
+
+        public void ReleaseTable(int index)
+        {
+            if (index >= 0 && index < _tables.Length && _tables[index] == _reserved) _tables[index] = null;
+        }
+
+        public Func<bool> ArrivalHook { get; set; }
+
         public event Action<int, long> CustomerPaid;
+
+        // Chờ món / kiên nhẫn gốc, báo khi khách bắt đầu ăn hoặc bỏ đi vì hết kiên nhẫn (=1 trở lên).
+        public event Action<double> ServeRated;
 
         public void SetProfile(RestaurantProfile profile)
         {
@@ -154,7 +214,7 @@ namespace BunDauPeo.Restaurant
         {
             var previous = new List<Worker>(_workers);
             _workers.Clear();
-            foreach (var role in new[] { StaffRole.Cook, StaffRole.Server, StaffRole.Cashier })
+            foreach (var role in new[] { StationRole.Cook, StationRole.Server, StationRole.Cashier })
             {
                 foreach (var info in profile.Workers(role))
                 {
@@ -179,16 +239,14 @@ namespace BunDauPeo.Restaurant
                 QueueOf(gone.Role).Insert(insertAt[(int)gone.Role]++, gone.Current);
                 gone.Current.State = gone.Role switch
                 {
-                    StaffRole.Cook => CustomerState.WaitingForCook,
-                    StaffRole.Server => CustomerState.WaitingForServer,
+                    StationRole.Cook => CustomerState.WaitingForCook,
+                    StationRole.Server => CustomerState.WaitingForServer,
                     _ => CustomerState.WaitingForCashier,
                 };
             }
         }
 
         // Sự cố: người của vai ngừng nhận việc mới và việc đang làm đóng băng tiến độ.
-        public void SetStationBlocked(StaffRole role, bool blocked) => _blocked[(int)role] = blocked;
-
         public void Reset()
         {
             _customers.Clear();
@@ -200,6 +258,7 @@ namespace BunDauPeo.Restaurant
             foreach (var worker in _workers) worker.Current = null;
             Served = 0;
             Abandoned = 0;
+            TurnedAway = 0;
             _accumulated = 0;
             _arrivalSlowdown = 1;
             DrawFirstArrival();
@@ -246,6 +305,7 @@ namespace BunDauPeo.Restaurant
             {
                 if (customer.State == CustomerState.Eating) continue;
                 customer.Patience -= Step;
+                customer.Waited += Step;
                 if (customer.Patience <= Epsilon) (expired ??= new List<Customer>()).Add(customer);
             }
 
@@ -264,13 +324,14 @@ namespace BunDauPeo.Restaurant
                 if (worker.Current == customer) worker.Current = null;
             Remove(customer);
             Abandoned++;
+            if (!customer.Rated) ServeRated.SafeInvoke(Math.Max(1.0, customer.Waited / customer.Definition.PatienceSeconds));
         }
 
         private void AdvanceWorkers()
         {
             foreach (var worker in _workers)
             {
-                if (worker.Current == null || _blocked[(int)worker.Role]) continue;
+                if (worker.Current == null) continue;
                 worker.Remaining -= Step;
                 if (worker.Remaining > Epsilon) continue;
 
@@ -278,14 +339,16 @@ namespace BunDauPeo.Restaurant
                 worker.Current = null;
                 switch (worker.Role)
                 {
-                    case StaffRole.Cook:
+                    case StationRole.Cook:
                         customer.State = CustomerState.WaitingForServer;
                         _serveQueue.Add(customer);
                         break;
-                    case StaffRole.Server:
+                    case StationRole.Server:
                         customer.State = CustomerState.Eating;
                         customer.EatRemaining = _config.EatSeconds;
-                        customer.Patience = customer.Definition.PatienceSeconds;
+                        customer.Patience = customer.Definition.PatienceSeconds * _patienceQuality;
+                        customer.Rated = true;
+                        ServeRated.SafeInvoke(customer.Waited / customer.Definition.PatienceSeconds);
                         break;
                     default:
                         Pay(customer);
@@ -308,7 +371,7 @@ namespace BunDauPeo.Restaurant
 
         private void Pay(Customer customer)
         {
-            var price = Math.Round(customer.Dish.BasePrice * (double)customer.Definition.PayMultiplier * _profile.PriceMultiplier,
+            var price = Math.Round(customer.Dish.BasePrice * (double)customer.Definition.PayMultiplier * _profile.PriceMultiplier * (1 + _coinBonus),
                 MidpointRounding.AwayFromZero);
             var coins = Math.Max(1L, (long)price);
             Remove(customer);
@@ -324,11 +387,16 @@ namespace BunDauPeo.Restaurant
 
         private void AdvanceArrivals()
         {
-            _arrivalTimer -= Step / _arrivalSlowdown;
+            _arrivalTimer -= Step / (_arrivalSlowdown * _arrivalQuality);
             while (_arrivalTimer <= Epsilon)
             {
-                if (_tableQueue.Count >= _config.MaxWaitingLine) Abandoned++;
-                else Spawn();
+                if (_tableQueue.Count >= _profile.MaxWaitingLine)
+                {
+                    Abandoned++;
+                    TurnedAway++;
+                }
+                // Hook trả true khi lượt khách này thành iconic hoặc sự kiện (RestaurantService.RollArrival): không sinh khách thường.
+                else if (ArrivalHook == null || !ArrivalHook()) Spawn();
                 _arrivalTimer += ArrivalInterval(0.5 + _random.NextDouble());
             }
         }
@@ -341,9 +409,10 @@ namespace BunDauPeo.Restaurant
                 Definition = PickCustomer(),
                 State = CustomerState.WaitingForTable,
             };
-            customer.Patience = customer.Definition.PatienceSeconds;
+            customer.Patience = customer.Definition.PatienceSeconds * _patienceQuality;
             var dishes = _config.Dishes;
-            customer.Dish = dishes[Math.Min((int)(_random.NextDouble() * dishes.Count), dishes.Count - 1)];
+            var menu = Math.Clamp(_profile.MenuDishes, 1, dishes.Count);
+            customer.Dish = dishes[Math.Min((int)(_random.NextDouble() * menu), menu - 1)];
             _customers.Add(customer);
             _tableQueue.Add(customer);
         }
@@ -376,6 +445,9 @@ namespace BunDauPeo.Restaurant
                 _tableQueue.RemoveAt(0);
                 _tables[free] = customer;
                 customer.Table = free;
+                // Hàng chờ chỉ tiêu thời gian chờ bàn: được xếp bàn thì kiên nhẫn và đồng hồ "chờ món" làm lại từ đầu (user chốt 2026-12-09).
+                customer.Patience = customer.Definition.PatienceSeconds * _patienceQuality;
+                customer.Waited = 0;
                 // Đặt món tự động ngay khi ngồi xuống.
                 customer.State = CustomerState.WaitingForCook;
                 _cookQueue.Add(customer);
@@ -386,7 +458,7 @@ namespace BunDauPeo.Restaurant
         {
             foreach (var worker in _workers)
             {
-                if (worker.Current != null || _blocked[(int)worker.Role]) continue;
+                if (worker.Current != null) continue;
                 var queue = QueueOf(worker.Role);
                 if (queue.Count == 0) continue;
 
@@ -396,26 +468,26 @@ namespace BunDauPeo.Restaurant
                 worker.Remaining = BaseSeconds(worker.Role, customer) * 100.0 / (100.0 + worker.Stat);
                 customer.State = worker.Role switch
                 {
-                    StaffRole.Cook => CustomerState.Cooking,
-                    StaffRole.Server => CustomerState.Serving,
+                    StationRole.Cook => CustomerState.Cooking,
+                    StationRole.Server => CustomerState.Serving,
                     _ => CustomerState.Paying,
                 };
             }
         }
 
-        private List<Customer> QueueOf(StaffRole role) => role switch
+        private List<Customer> QueueOf(StationRole role) => role switch
         {
-            StaffRole.Cook => _cookQueue,
-            StaffRole.Server => _serveQueue,
+            StationRole.Cook => _cookQueue,
+            StationRole.Server => _serveQueue,
             _ => _cashierQueue,
         };
 
-        private double BaseSeconds(StaffRole role, Customer customer) => role switch
+        private double BaseSeconds(StationRole role, Customer customer) => role switch
         {
-            StaffRole.Cook => customer.Dish.CookSeconds,
-            StaffRole.Server => _config.ServeSeconds,
+            StationRole.Cook => customer.Dish.CookSeconds,
+            StationRole.Server => _config.ServeSeconds,
             _ => _config.CashierSeconds,
-        };
+        } * _profile.TimeMultiplier(role);
 
         private void RefreshSnapshots()
         {

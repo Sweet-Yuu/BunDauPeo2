@@ -76,6 +76,10 @@ namespace BunDauPeo.EditorTools
             ("Dish_BunDauMamTom", "Bún đậu mắm tôm", 20, 6f),
             ("Dish_ChaCom", "Chả cốm", 15, 4f),
             ("Dish_NemChuaRan", "Nem chua rán", 25, 5f),
+            // Ba món mở bằng nâng cấp Thực đơn mở món ở Lv6/12/18 (spec redesign 5.1; giá và giây nấu CHỜ USER DUYỆT).
+            ("Dish_DoiSun", "Dồi sụn", 30, 7f),
+            ("Dish_ThitChanGioLuoc", "Thịt chân giò luộc", 40, 8f),
+            ("Dish_LongLuoc", "Lòng luộc", 35, 6f),
         };
 
         private static readonly (string File, string Name, float Weight, float Patience, float Pay)[] CustomerTable =
@@ -85,21 +89,21 @@ namespace BunDauPeo.EditorTools
             ("Customer_Hurry", "Khách vội", 1f, 20f, 1.2f),
         };
 
-        private static readonly (string File, string Name, StaffRole Role)[] IncidentTable =
+        private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials, int[] Gates)[] UpgradeTable =
         {
-            ("Incident_GasBlocked", "Bếp tắc ga", StaffRole.Cook),
-            ("Incident_SpilledFood", "Khách làm đổ đồ", StaffRole.Server),
-            ("Incident_RegisterFrozen", "Máy tính tiền treo", StaffRole.Cashier),
-        };
-
-        private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials)[] UpgradeTable =
-        {
-            ("up_tables", "Bàn", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
-            ("up_cook_slots", "Số trạm bếp", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_serve_slots", "Số trạm phục vụ", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_cashier_slots", "Số trạm thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }),
-            ("up_arrivals", "Biển hiệu", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }),
-            ("up_prices", "Thực đơn", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }),
+            ("up_tables", "Bàn", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_slots", "Số trạm bếp", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_serve_slots", "Số trạm phục vụ", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_cashier_slots", "Số trạm thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_arrivals", "Biển hiệu", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_prices", "Thực đơn", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            // Spec redesign 5.1: chi phí Coin ≈ 300 × 2^(n−1), Material ≈ 5n; cổng cấp người chơi Lv 2/6/10/14/18.
+            ("up_cook_speed", "Tốc độ nấu", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_serve_speed", "Tốc độ bưng", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cashier_speed", "Tốc độ thu tiền", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_waiting_line", "Khu chờ", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            // Thực đơn mở món: món 4, 5, 6 ở Lv6/12/18; chi phí CHỜ USER DUYỆT.
+            ("up_menu_dishes", "Thực đơn mở món", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 10L, 20, 30 }, new[] { 6, 12, 18 }),
         };
 
         // Số khởi điểm nội thất (spec Nội thất 2, 3): mua tối đa 5 lần, chậu 3 điểm 200 Coin, kệ 5 điểm 450 Coin; món chức năng không bán.
@@ -108,11 +112,29 @@ namespace BunDauPeo.EditorTools
             ("table", "Bàn", "Table", FurnitureKind.Table, 2, 1, 0, 0L, 0, new Color(0.65f, 0.45f, 0.25f), new Vector2[0], new Vector2[0]),
             ("kitchen", "Bếp", "Kitchen", FurnitureKind.Kitchen, 3, 1, 0, 0L, 0, new Color(0.55f, 0.55f, 0.6f),
                 new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(2.5f, 1.5f) },
-                new[] { new Vector2(3.5f, 0.5f), new Vector2(3.5f, 1.5f), new Vector2(4.5f, 0.5f) }),
+                new[] { new Vector2(1.5f, 2.5f), new Vector2(2.5f, 2.5f), new Vector2(0.5f, 2.5f) }),
             ("cashier", "Thu ngân", "Cashier", FurnitureKind.Cashier, 2, 1, 0, 0L, 0, new Color(0.8f, 0.65f, 0.2f),
                 new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }, new Vector2[0]),
             ("plant", "Chậu cây", "Plant", FurnitureKind.Decor, 1, 1, 3, 200L, 5, new Color(0.3f, 0.7f, 0.35f), new Vector2[0], new Vector2[0]),
             ("shelf", "Kệ", "Shelf", FurnitureKind.Decor, 2, 1, 5, 450L, 5, new Color(0.6f, 0.4f, 0.3f), new Vector2[0], new Vector2[0]),
+        };
+
+        // Nội thất chất lượng (spec redesign 4.2): mỗi mục 2 món rẻ nhất, điểm 40/60 (Thời tiết xấu 50/50). Giá Coin CHỜ USER DUYỆT.
+        // Cleaning: độ bẩn giảm mỗi giây (spec 4.4). Mua tối đa 1 mỗi món; hình tạm là khối màu (_PH sau).
+        private static readonly (string Id, string Name, string NameEn, QualityCategory Category, int Points, long Cost, int Level, float Cleaning, int W, int H, Color Tint)[] QualityFurnitureTable =
+        {
+            ("broom", "Chổi và thùng rác", "Broom and bin", QualityCategory.Hygiene, 40, 200L, 2, 0.05f, 1, 1, new Color(0.55f, 0.75f, 0.85f)),
+            ("robot_vacuum", "Robot hút bụi", "Robot vacuum", QualityCategory.Hygiene, 60, 3000L, 10, 0.15f, 1, 1, new Color(0.7f, 0.85f, 0.95f)),
+            ("alarm_bell", "Chuông báo động", "Alarm bell", QualityCategory.Safety, 40, 400L, 4, 0f, 1, 1, new Color(0.85f, 0.35f, 0.3f)),
+            ("camera", "Camera an ninh", "Security camera", QualityCategory.Safety, 60, 900L, 5, 0f, 1, 1, new Color(0.45f, 0.45f, 0.5f)),
+            ("waiting_chairs", "Ghế chờ", "Waiting chairs", QualityCategory.Waiting, 40, 500L, 5, 0f, 2, 1, new Color(0.75f, 0.55f, 0.35f)),
+            ("toilet", "Nhà vệ sinh", "Restroom", QualityCategory.Waiting, 60, 2000L, 10, 0f, 2, 1, new Color(0.85f, 0.85f, 0.9f)),
+            ("water_cooler", "Tủ nước", "Water cooler", QualityCategory.Drinks, 40, 300L, 2, 0f, 1, 1, new Color(0.4f, 0.65f, 0.9f)),
+            ("cold_bar", "Quầy nước lạnh", "Cold drinks bar", QualityCategory.Drinks, 60, 3500L, 14, 0f, 2, 1, new Color(0.3f, 0.55f, 0.8f)),
+            ("tv_speaker", "Loa và TV", "Speaker and TV", QualityCategory.Entertainment, 40, 1000L, 7, 0f, 1, 1, new Color(0.25f, 0.25f, 0.3f)),
+            ("karaoke", "Karaoke", "Karaoke", QualityCategory.Entertainment, 60, 4000L, 12, 0f, 2, 1, new Color(0.7f, 0.35f, 0.7f)),
+            ("umbrella_stand", "Chỗ để ô", "Umbrella stand", QualityCategory.BadWeather, 50, 250L, 3, 0f, 1, 1, new Color(0.35f, 0.5f, 0.75f)),
+            ("towel_tray", "Khay lau khăn", "Towel tray", QualityCategory.BadWeather, 50, 350L, 4, 0f, 1, 1, new Color(0.9f, 0.9f, 0.8f)),
         };
 
         private const string CombatData = "Assets/_Project/Combat/Data";
@@ -214,6 +236,13 @@ namespace BunDauPeo.EditorTools
         }
 
         // Run giữ scene Restaurant đã có; lệnh này dựng lại từ builder (ghi đè cùng đường dẫn nên GUID và Build Settings không đổi).
+        // Chỉ tạo/vá dữ liệu quán (không đụng scene): `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.ApplyRestaurantData`.
+        public static void ApplyRestaurantData()
+        {
+            CreateRestaurantData();
+            FillEnglishNames();
+        }
+
         [MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]
         public static void RebuildRestaurantScene() => RestaurantSceneBuilder.Create(RestaurantScenePath);
 
@@ -349,13 +378,6 @@ namespace BunDauPeo.EditorTools
                 so.FindProperty("_payMultiplier").floatValue = row.Pay;
             }))).ToArray();
 
-            var incidents = IncidentTable.Select(row => GetOrCreateAsset<IncidentDefinition>($"{RestaurantData}/{row.File}.asset", asset => Apply(asset, so =>
-            {
-                so.FindProperty("_displayName").stringValue = row.Name;
-                so.FindProperty("_role").enumValueIndex = (int)row.Role;
-                so.FindProperty("_weight").floatValue = 1f;
-            }))).ToArray();
-
             var upgrades = UpgradeTable.Select(row => GetOrCreateAsset<UpgradeDefinition>($"{RestaurantData}/Upgrade_{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
@@ -368,6 +390,7 @@ namespace BunDauPeo.EditorTools
                 {
                     var level = levels.GetArrayElementAtIndex(i);
                     level.FindPropertyRelative("Value").floatValue = row.Values[i];
+                    level.FindPropertyRelative("RequiredPlayerLevel").intValue = row.Gates[i];
                     var cost = level.FindPropertyRelative("Cost");
                     cost.arraySize = 2;
                     SetCost(cost.GetArrayElementAtIndex(0), CurrencyType.Coin, row.Coins[i]);
@@ -393,6 +416,23 @@ namespace BunDauPeo.EditorTools
                 SetVectors(so.FindProperty("_spots"), row.Spots);
                 SetVectors(so.FindProperty("_serveSpots"), row.ServeSpots);
             }))).ToArray();
+            var qualityFurniture = QualityFurnitureTable.Select(row => GetOrCreateAsset<FurnitureDefinition>($"{RestaurantData}/Furniture_{row.Id}.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = row.Id;
+                so.FindProperty("_displayName").stringValue = row.Name;
+                so.FindProperty("_displayNameEn").stringValue = row.NameEn;
+                so.FindProperty("_kind").enumValueIndex = (int)FurnitureKind.Decor;
+                so.FindProperty("_width").intValue = row.W;
+                so.FindProperty("_height").intValue = row.H;
+                so.FindProperty("_category").enumValueIndex = (int)row.Category;
+                so.FindProperty("_qualityPoints").intValue = row.Points;
+                so.FindProperty("_requiredPlayerLevel").intValue = row.Level;
+                so.FindProperty("_cleaningPerSecond").floatValue = row.Cleaning;
+                so.FindProperty("_coinCost").longValue = row.Cost;
+                so.FindProperty("_maxOwned").intValue = 1;
+                so.FindProperty("_tint").colorValue = row.Tint;
+            }))).ToArray();
+            furniture = furniture.Concat(qualityFurniture).ToArray();
             var furnitureCatalog = GetOrCreateAsset<FurnitureCatalog>(FurnitureCatalogPath, asset =>
                 Apply(asset, so => SetObjects(so.FindProperty("_items"), furniture)));
 
@@ -400,14 +440,178 @@ namespace BunDauPeo.EditorTools
             {
                 SetObjects(so.FindProperty("_dishes"), dishes);
                 SetObjects(so.FindProperty("_customers"), customers);
-                SetObjects(so.FindProperty("_incidents"), incidents);
                 so.FindProperty("_upgrades").objectReferenceValue = catalog;
             }));
             EnsureFurnitureConfig(config, furnitureCatalog, furniture);
+            EnsureRedesignData(config, catalog, dishes, upgrades);
+            EnsureIconicData(config);
+        }
+
+        // Khách quen (spec redesign 6, Phụ lục A): Cô Mai (Lật hình), Chú Tư (Nối cặp), Thầy Khoa (Wordle). Câu chữ cốt truyện là NHÁP 🎨/🔨 chờ user duyệt (Phụ lục A còn "nháp").
+        // Idempotent (L-047): asset có sẵn không bị ghi đè, chỉ nối vào danh sách và vào RestaurantConfig còn trống.
+        internal static void EnsureIconicData(RestaurantConfig config)
+        {
+            var mai = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_CoMai.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = "co_mai";
+                so.FindProperty("_displayName").stringValue = "Cô Mai";
+                so.FindProperty("_displayNameEn").stringValue = "Co Mai";
+                so.FindProperty("_miniGameId").stringValue = "memory";
+            }));
+            var tu = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ChuTu.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = "chu_tu";
+                so.FindProperty("_displayName").stringValue = "Chú Tư";
+                so.FindProperty("_displayNameEn").stringValue = "Chu Tu";
+                so.FindProperty("_miniGameId").stringValue = "connect";
+            }));
+            var khoa = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ThayKhoa.asset", asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = "thay_khoa";
+                so.FindProperty("_displayName").stringValue = "Thầy Khoa";
+                so.FindProperty("_displayNameEn").stringValue = "Teacher Khoa";
+                so.FindProperty("_miniGameId").stringValue = "wordle";
+            }));
+            EnsureStories(mai, "mai", "Cô Mai", "Co Mai", new[]
+            {
+                    "Ôi, cô để quên ví ở sạp hoa rồi! Cho cô ghi sổ nhé, mai cô trả, cô hứa đấy.",
+                    "Hôm nay cô lại quên mình gọi món gì. Chỉ nhớ mang máng cái mùi mắm tôm hồi nhỏ thôi.",
+                    "Hồi xưa mẹ cô bán bún đậu ngay góc phố này. Ngồi ở đây là cô nhớ mẹ.",
+                    "Cô có chậu hoa nhỏ muốn tặng quán. Cảm ơn con vì lúc nào cũng nhớ giùm cô.",
+            }, new[]
+            {
+                    "Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow, I promise.",
+                    "I forgot what I ordered again. I only vaguely remember the smell of shrimp paste from my childhood.",
+                    "My mother used to sell bun dau right on this corner. Sitting here, I miss her.",
+                    "I have a little flower pot for the shop. Thank you for always remembering for me.",
+            }, new[] { "Quên ví", "Mùi mắm tôm", "Góc phố của mẹ", "Chậu hoa tặng quán" }, new[] { "Forgotten purse", "Smell of shrimp paste", "Mother's street corner", "A flower pot for the shop" });
+            EnsureStories(tu, "tu", "Chú Tư", "Chu Tu", new[]
+            {
+                    "Quán có mẹt nào to nhất không? Chú thách ăn hết, ăn không hết chú trả gấp đôi!",
+                    "Chạy xe ôm ban đêm thấy đủ chuyện, nhưng chú chỉ kể cho ai nghe tới khuya thôi nhé.",
+                    "Hồi mới tới thành phố, chú chở một đứa nhỏ lạc đường về tận nhà. Nó cứ nhìn quanh như chưa từng thấy phố.",
+                    "Cái mũ bảo hiểm này chú đội mười năm rồi. Tặng quán, coi như chú gửi lại chỗ ngồi quen.",
+            }, new[]
+            {
+                    "What's the biggest platter you have? I dare myself to finish it, or I pay double!",
+                    "A night motorbike taxi sees everything, but I only tell it to someone who listens until late.",
+                    "When I was new in the city, I drove a lost kid all the way home. He kept looking around like he had never seen a street.",
+                    "I've worn this helmet for ten years. It's yours now, so I always have my usual seat.",
+            }, new[] { "Thách ăn hết mẹt", "Chuyện chở khách đêm", "Chuyến xe đầu tiên", "Mũ bảo hiểm" }, new[] { "Eat the whole platter", "Night rides", "The first ride", "The helmet" });
+            EnsureStories(khoa, "khoa", "Thầy Khoa", "Teacher Khoa", new[]
+            {
+                    "Mỗi lần ăn bún đậu, thầy đố một chữ. Trả lời được thì thầy khao thêm miếng chả.",
+                    "Học trò cũ của thầy giờ đi khắp nơi, chẳng ai ghé thăm. Thầy tiếc, nhưng thầy không trách.",
+                    "Thầy giữ một cuốn sổ từ vựng từ hồi trẻ. Trang nào cũng có chữ thầy chưa dám đố ai.",
+                    "Thầy tặng quán tấm bảng nhỏ này. Hôm nào quán đông, cứ viết món ăn lên đó cho thầy xem.",
+            }, new[]
+            {
+                    "Every time I eat bun dau, I set a word puzzle. Answer it and I'll treat you to an extra cha slice.",
+                    "My old students travel everywhere now and none visit. I miss them, but I don't blame them.",
+                    "I've kept a vocabulary notebook since I was young. Every page has a word I never dared to ask anyone.",
+                    "I give the shop this little board. When it's busy, write the dishes on it for me to see.",
+            }, new[] { "Chữ đố mỗi bữa", "Tiếc học trò cũ", "Cuốn sổ từ vựng", "Bảng chữ" }, new[] { "A word each meal", "Missing old students", "The vocabulary notebook", "The word board" });
+            var iconic = GetOrCreateAsset<IconicConfig>($"{RestaurantData}/IconicConfig.asset", null);
+            EnsureObjects(iconic, "_customers", new Object[] { mai, tu, khoa });
+            // Bộ từ Wordle: 30 đáp án đã duyệt (spec 9). Bộ từ hợp lệ Wordle_Valid.txt (~670 từ tự soạn, tác phẩm gốc của dự án, user duyệt phương án A) nối ở đây.
+            var answers = AssetDatabase.LoadAssetAtPath<TextAsset>($"{RestaurantData}/Wordle_Answers.txt");
+            var valid = AssetDatabase.LoadAssetAtPath<TextAsset>($"{RestaurantData}/Wordle_Valid.txt");
+            var iconicSo = new SerializedObject(iconic);
+            foreach (var (field, asset) in new[] { ("_wordleAnswers", answers), ("_wordleValid", valid) })
+            {
+                var prop = iconicSo.FindProperty(field);
+                if (prop.objectReferenceValue != null || asset == null) continue;
+                prop.objectReferenceValue = asset;
+                iconicSo.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(iconic);
+            }
+            var so2 = new SerializedObject(config);
+            var link = so2.FindProperty("_iconic");
+            if (link.objectReferenceValue == null)
+            {
+                link.objectReferenceValue = iconic;
+                so2.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(config);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        // 4 kịch bản StoryScript cho một khách (Stories/Story_<khách>_<n>.asset, 1 dòng thoại vi+en, sửa trong Inspector); idempotent: chỉ nối vào ô còn trống.
+        private static void EnsureStories(IconicCustomerDefinition customer, string key, string nameVi, string nameEn, string[] textsVi, string[] textsEn, string[] titlesVi, string[] titlesEn)
+        {
+            if (!AssetDatabase.IsValidFolder($"{RestaurantData}/Stories")) AssetDatabase.CreateFolder(RestaurantData, "Stories");
+            var so = new SerializedObject(customer);
+            var array = so.FindProperty("_stories");
+            if (array.arraySize != textsVi.Length) array.arraySize = textsVi.Length;
+            var changed = false;
+            for (var i = 0; i < textsVi.Length; i++)
+            {
+                var element = array.GetArrayElementAtIndex(i);
+                if (element.objectReferenceValue != null) continue;
+                var vi = textsVi[i];
+                var en = textsEn[i];
+                element.objectReferenceValue = GetOrCreateAsset<StoryScript>($"{RestaurantData}/Stories/Story_{key}_{i + 1}.asset", asset => Apply(asset, s =>
+                {
+                    var lines = s.FindProperty("_lines");
+                    lines.arraySize = 1;
+                    var line = lines.GetArrayElementAtIndex(0);
+                    line.FindPropertyRelative("SpeakerVi").stringValue = nameVi;
+                    line.FindPropertyRelative("SpeakerEn").stringValue = nameEn;
+                    line.FindPropertyRelative("TextVi").stringValue = vi;
+                    line.FindPropertyRelative("TextEn").stringValue = en;
+                }));
+                changed = true;
+            }
+            if (changed)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(customer);
+            }
+            // Tên đoạn (Phiên 5c): chỉ điền khi còn trống, không ghi đè bản user sửa.
+            for (var i = 0; i < titlesVi.Length; i++)
+            {
+                if (array.GetArrayElementAtIndex(i).objectReferenceValue is not StoryScript script) continue;
+                var scriptSo = new SerializedObject(script);
+                var titleVi = scriptSo.FindProperty("_titleVi");
+                if (!string.IsNullOrEmpty(titleVi.stringValue)) continue;
+                titleVi.stringValue = titlesVi[i];
+                scriptSo.FindProperty("_titleEn").stringValue = titlesEn[i];
+                scriptSo.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(script);
+            }
+        }
+
+        private static void SetStrings(SerializedProperty array, string[] values)
+        {
+            array.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).stringValue = values[i];
+        }
+
+        // Asset đã có thì GetOrCreateAsset không đổi (L-047): thêm món/nâng cấp mới vào danh sách và đặt cổng cấp cho nâng cấp cũ, idempotent.
+        internal static void EnsureRedesignData(RestaurantConfig config, UpgradeCatalog catalog, DishDefinition[] dishes, UpgradeDefinition[] upgrades)
+        {
+            EnsureObjects(config, "_dishes", dishes);
+            EnsureObjects(catalog, "_items", upgrades);
+            for (var u = 0; u < upgrades.Length; u++)
+            {
+                var gates = UpgradeTable[u].Gates;
+                var so = new SerializedObject(upgrades[u]);
+                var levels = so.FindProperty("_levels");
+                var anySet = false;
+                for (var i = 0; i < levels.arraySize; i++)
+                    anySet |= levels.GetArrayElementAtIndex(i).FindPropertyRelative("RequiredPlayerLevel").intValue != 0;
+                if (anySet || levels.arraySize != gates.Length) continue;
+                for (var i = 0; i < gates.Length; i++)
+                    levels.GetArrayElementAtIndex(i).FindPropertyRelative("RequiredPlayerLevel").intValue = gates[i];
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(upgrades[u]);
+            }
+
+            AssetDatabase.SaveAssets();
         }
 
         // L-047: GetOrCreateAsset không áp init lên asset đã có, nên RestaurantConfig cũ cần bước vá riêng, idempotent.
-        // L-016: asset còn 50/50 cùng DecorMax 20 (tổng 120) làm Validate lỗi và tắt cả quán, nên bước này chạy trong cùng lần Run.
         internal static void EnsureFurnitureConfig(RestaurantConfig config, FurnitureCatalog catalog, FurnitureDefinition[] definitions)
         {
             EnsureObjects(catalog, "_items", definitions);
@@ -419,21 +623,6 @@ namespace BunDauPeo.EditorTools
             {
                 furniture.objectReferenceValue = catalog;
                 changed = true;
-            }
-
-            var attendance = so.FindProperty("_attendanceMax");
-            var incident = so.FindProperty("_incidentMax");
-            // Chỉ vá 50/50 khi tổng ≠ 100 (asset cũ, decor 20); 50/50/0 là số user đã chỉnh, giữ nguyên.
-            var sumOff = Mathf.Abs(attendance.floatValue + incident.floatValue + so.FindProperty("_decorMax").floatValue - 100f) > 0.0001f;
-            if (attendance.floatValue == 50f && incident.floatValue == 50f && sumOff)
-            {
-                attendance.floatValue = 40f;
-                incident.floatValue = 40f;
-                changed = true;
-            }
-            else if (sumOff)
-            {
-                Debug.LogWarning($"ProjectSetup: {config.name} quality parts do not add up to 100; left as the user set them.");
             }
 
             // Lưới 8→10: cỡ camera mặc định cũ 3,4 lên 3,9; số user đã chỉnh khác 3,4 giữ nguyên.
@@ -564,7 +753,6 @@ namespace BunDauPeo.EditorTools
             ("daily_login_pm", MissionTab.Daily, MissionCounter.LoginWindow, 1, false, 0, 100, 12, 24),
             ("new_link", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 100, 0, 0, 0),
             ("new_name", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
-            ("new_staff", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
             ("new_first_win", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 1, false, 100, 0, 0, 0),
             ("new_first_pull", MissionTab.Newbie, MissionCounter.GachaEver, 1, false, 50, 0, 0, 0),
             ("new_upgrade", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
@@ -573,7 +761,7 @@ namespace BunDauPeo.EditorTools
             ("new_win_10", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 10, false, 200, 0, 0, 0),
         };
 
-        // Tạo MissionCatalog + 14 MissionDefinition nếu chưa có; asset đã có thì giữ số user đã chỉnh.
+        // Tạo MissionCatalog + 13 MissionDefinition nếu chưa có; asset đã có thì giữ số user đã chỉnh.
         // Lần tạo catalog đầu tiên cũng đặt banner hiện tại thành "quay miễn phí mỗi ngày" (spec 5.3).
         public static void CreateMissionData()
         {
@@ -598,8 +786,11 @@ namespace BunDauPeo.EditorTools
                     so.FindProperty("_windowEndHour").intValue = row.To;
                 }));
             }
-            GetOrCreateAsset<MissionCatalog>(MissionCatalogPath, asset =>
+            var catalogAsset = GetOrCreateAsset<MissionCatalog>(MissionCatalogPath, asset =>
                 Apply(asset, so => SetObjects(so.FindProperty("_items"), items)));
+            // Nhiệm vụ đã bỏ (new_staff, 2026-12-04): GetOrCreateAsset không áp lại init lên catalog cũ (L-047), nên ghi lại danh sách và xoá asset thừa bằng Unity.
+            Apply(catalogAsset, so => SetObjects(so.FindProperty("_items"), items));
+            AssetDatabase.DeleteAsset($"{MissionsFolder}/new_staff.asset");
 
             var banner = AssetDatabase.LoadAssetAtPath<GachaBannerDefinition>(BannerPath);
             if (firstTime && banner != null)
@@ -617,12 +808,14 @@ namespace BunDauPeo.EditorTools
         {
             ["Nem Chua"] = "Nem Chua", ["Chả Cốm"] = "Cha Com", ["Đậu Phụ"] = "Dau Phu", ["Mắm Tôm"] = "Mam Tom",
             ["Lòng Dồi"] = "Long Doi", ["Bún Lá"] = "Bun La",
-            ["Bún đậu mắm tôm"] = "Bun Dau Mam Tom", ["Chả cốm"] = "Cha Com", ["Nem chua rán"] = "Nem Chua Ran",
+            ["Bún đậu mắm tôm"] = "Bun Dau Mam Tom", ["Chả cốm"] = "Cha Com", ["Nem chua rán"] = "Nem Chua Ran", ["Dồi sụn"] = "Doi Sun", ["Thịt chân giò luộc"] = "Boiled Pork Knuckle", ["Lòng luộc"] = "Boiled Offal",
             ["Cào mạnh"] = "Savage Claw", ["Gầm"] = "Roar",
             ["Khách thường"] = "Regular Customer", ["Khách sành ăn"] = "Gourmet Customer", ["Khách vội"] = "Hurried Customer",
             ["Bếp tắc ga"] = "Blocked Stove", ["Khách làm đổ đồ"] = "Spilled Food", ["Máy tính tiền treo"] = "Frozen Register",
             ["Bàn"] = "Tables", ["Số trạm bếp"] = "Cook Stations", ["Số trạm phục vụ"] = "Server Stations", ["Số trạm thu ngân"] = "Cashier Stations",
             ["Biển hiệu"] = "Signboard", ["Thực đơn"] = "Menu",
+            ["Tốc độ nấu"] = "Cook Speed", ["Tốc độ bưng"] = "Serve Speed", ["Tốc độ thu tiền"] = "Cashier Speed",
+            ["Khu chờ"] = "Waiting Area", ["Thực đơn mở món"] = "Menu Unlock",
             ["Ruồi Bàn"] = "Table Fly", ["Chuột Bếp"] = "Kitchen Rat", ["Gián Kho"] = "Storeroom Roach", ["Chuột Chúa"] = "Rat King",
             ["Cốt truyện 1"] = "Story 1", ["Cốt truyện 2"] = "Story 2", ["Banner Thường"] = "Standard Banner",
         };
@@ -630,7 +823,7 @@ namespace BunDauPeo.EditorTools
         private static readonly Type[] NamedTypes =
         {
             typeof(CharacterDefinition), typeof(SkillDefinition), typeof(GachaBannerDefinition), typeof(DishDefinition),
-            typeof(CustomerDefinition), typeof(IncidentDefinition), typeof(UpgradeDefinition), typeof(EnemyDefinition), typeof(StageDefinition),
+            typeof(CustomerDefinition), typeof(UpgradeDefinition), typeof(EnemyDefinition), typeof(StageDefinition),
         };
 
         // Ba nâng cấp "Ô ..." nay là số TRẠM (nhân viên tự xếp, không còn ô theo vai; user 2026-12-03). Asset đã sinh không bị Setup ghi đè nên đổi riêng,
@@ -935,6 +1128,24 @@ namespace BunDauPeo.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            // Xoay theo cảm biến kể cả khi công tắc Auto-rotate của OS tắt (ImmersiveMode ép thêm SENSOR_LANDSCAPE lúc chạy).
+            SetUseOsAutorotation(false);
+        }
+
+        // PlayerSettings không có API công khai cho "Use OS Auto-rotation": ghi qua SerializedObject của ProjectSettings.asset.
+        internal static bool GetUseOsAutorotation() => OsAutorotationProperty(out _).boolValue;
+
+        private static void SetUseOsAutorotation(bool value)
+        {
+            var property = OsAutorotationProperty(out var so);
+            property.boolValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static SerializedProperty OsAutorotationProperty(out SerializedObject so)
+        {
+            so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            return so.FindProperty("useOSAutorotation");
         }
 
         // Số sao khởi điểm: R = 1, SR = 2, SSR = 3. Chỉ là giá trị mẫu, user chỉnh riêng từng nhân vật.

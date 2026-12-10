@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng nháp + Xong/Huỷ ở món, Xong ở thanh Build (phương án B, đã duyệt 2026-12-05)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.fw{font-size:12px;color:#9ab;max-width:600px}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;font-size:10px;color:#fff;margin-top:2px}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap}
+.hud{background:#e336;color:#fff;justify-content:flex-start;padding-left:6px}
+.btn{background:#3a6fd8;border-radius:4px}
+.cancel{background:#6b7280;border-radius:4px}
+.fdone{background:#8fd18f;color:#173;border:2px solid #fff;border-radius:50%}
+.lock{background:#9aa;color:#566;border:2px dashed #667;border-radius:50%}
+.bdone{background:#2d8a3a;border:2px solid #fff;font-weight:bold}
+.bdlock{background:#9aa;color:#566;border:2px dashed #667;font-weight:bold}
+</style></head><body>
+<h1>Ảnh mô phỏng (phương án B, user chốt 2026-12-05): nháp, Xong/Huỷ ở món, Xong chốt cuối ở thanh Build — user duyệt 2026-12-05</h1>
+<p class="n">Khung thu nhỏ 0,3 của canvas 1080 cao. Hàng dưới là Cửa hàng · Kho · Xong (sau đợt Menu/Build gọn). Chọn món = bắt đầu nháp, chưa lưu. <b>Xong tròn xanh nhạt</b> (lưu nháp, bỏ chọn) và <b>Huỷ xám</b> (về chỗ cũ) nằm trên món; <b>Xong chữ nhật xanh đậm</b> ở hàng dưới = chốt cuối, thoát Build. Chạm món khác khi đang chọn thì món đang chọn bay tới chỗ chạm (đè lên món kia nếu có), ô đỏ, Xong nổi xám khoá. Khi món đỏ, <b>Xong hàng dưới cũng xám khoá</b> (user chốt 2026-12-05: không cho thoát tới khi Huỷ hoặc dời hết đỏ). Viền nét đứt = chỗ cũ, mũi tên = hướng bay.</p>
+<h2>1. Luồng chạm (16:9): chọn món → chạm món khác → chạm ô trống</h2>
+<div class="wrap" id="flow"></div>
+<h2>2. Đang chọn, nháp hợp lệ: thanh Xoay · Cất kho · Huỷ · Xong nổi trên món (4 tỉ lệ)</h2>
+<div class="wrap" id="sel"></div>
+<h2>3. Món sát đỉnh khung: thanh lật xuống dưới món (16:9, nháp chèn nên Xong khoá)</h2>
+<div class="wrap" id="flip"></div>
+<script>
+const S=0.3;
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;${st||''}`;d.textContent=txt||'';p.appendChild(d);return d}
+// opts: W, cy, orig[c,r] (chỗ cũ của món chọn, null nếu không chọn), draft[c,r], other[c,r], state 'none'|'ok'|'bad', flip
+function frame(o){
+ const W=o.W,cy=o.cy,f=document.createElement('div');f.className='f';f.style.cssText=`width:${W*S}px;height:${1080*S}px`;
+ const cx=W/2,P=(c,r)=>[cx+(c-r)*64,cy+(c+r)*32],q=a=>a.map(p=>[p[0]*S,p[1]*S].join(',')).join(' ');
+ const sz=2,quad=(c,r)=>q([P(c,r),P(c+sz,r),P(c+sz,r+sz),P(c,r+sz)]);
+ let s=`<svg width="${W*S}" height="${1080*S}" style="position:absolute;left:0;top:0"><polygon points="${q([P(0,0),P(10,0),P(10,10),P(0,10)])}" fill="#f0dcb2" stroke="#c9a96f"/>`;
+ s+=`<polygon points="${quad(...o.other)}" fill="#7d8fa6" stroke="#456"/>`;
+ if(o.state!=='none'){
+  if(o.orig[0]!==o.draft[0]||o.orig[1]!==o.draft[1]){
+   s+=`<polygon points="${quad(...o.orig)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`;
+   const a=P(o.orig[0]+1,o.orig[1]+1),b=P(o.draft[0]+1,o.draft[1]+1);
+   s+=`<line x1="${a[0]*S}" y1="${a[1]*S}" x2="${b[0]*S}" y2="${b[1]*S}" stroke="#fff" stroke-width="3" marker-end="url(#ar)"/>`}
+  s+=`<polygon points="${quad(...o.draft)}" fill="${o.state==='bad'?'rgba(230,50,50,.55)':'rgba(60,200,90,.45)'}" stroke="#fc3" stroke-width="3"/>`;
+  s+=`<polygon points="${quad(...o.draft)}" fill="#a6724a" fill-opacity=".6"/>`}
+ s+=`<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0L6,3L0,6z" fill="#fff"/></marker></defs></svg>`;
+ f.innerHTML=s;
+ el(f,'hud',0,0,W,176,'Trang trí 12/20 · thanh trên');
+ const bx=(W-660)/2,by=1080-110-20;
+ el(f,'btn',bx,by+10,200,90,'Cửa hàng');el(f,'btn',bx+220,by+10,200,90,'Kho');el(f,o.state==='bad'?'bdlock':'bdone',bx+440,by+10,200,90,o.state==='bad'?'Xong (khoá)':'Xong (chốt, thoát)');
+ if(o.state!=='none'){
+  const mid=P(o.draft[0]+1,o.draft[1]+1),w=4*120+3*12;
+  const y=o.flip?P(o.draft[0]+sz,o.draft[1]+sz)[1]+30:P(o.draft[0],o.draft[1])[1]-70-90,x=mid[0]-w/2;
+  el(f,'btn',x,y,120,90,'Xoay');el(f,'btn',x+132,y,120,90,'Cất kho');el(f,'cancel',x+264,y,120,90,'Huỷ');
+  el(f,o.state==='bad'?'lock':'fdone',x+396,y,120,90,o.state==='bad'?'Xong (khoá)':'Xong')}
+ return f}
+function put(id,label,o){const b=document.createElement('div');b.innerHTML=`<div class="fw">${label}</div>`;b.appendChild(frame(o));document.getElementById(id).appendChild(b)}
+const base={W:1920,cy:260,other:[6,6]};
+put('flow','① Vừa chọn món (nháp = chỗ cũ, chưa đổi gì): Xong sáng, Huỷ/Xoay/Cất kho',{...base,orig:[2,2],draft:[2,2],state:'ok'});
+put('flow','② Chạm MÓN KHÁC (xám): không đổi chọn; món đang chọn bay tới đó, chèn lên → đỏ, Xong khoá',{...base,orig:[2,2],draft:[5,5],state:'bad'});
+put('flow','③ Chạm ô trống: món bay tới, xanh, Xong sáng (Xong lưu, Huỷ về chỗ cũ nét đứt)',{...base,orig:[2,2],draft:[2,6],state:'ok'});
+[['4:3',1440],['16:10',1728],['16:9',1920],['20:9',2160]].forEach(([n,W])=>put('sel',`${n} (${W}×1080)`,{W,cy:260,other:[6,6],orig:[3,3],draft:[3,3],state:'ok'}));
+put('flip','16:9, món sát đỉnh: thanh dưới món',{W:1920,cy:200,other:[6,6],orig:[4,0],draft:[4,0],state:'bad',flip:true});
+</script></body></html>

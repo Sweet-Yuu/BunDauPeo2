@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: Story_khoa_4
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "B\u1EA3ng ch\u1EEF"
+  _titleEn: The word board
+  _lines:
+  - SpeakerVi: "Th\u1EA7y Khoa"
+    SpeakerEn: Teacher Khoa
+    TextVi: "Th\u1EA7y t\u1EB7ng qu\xE1n t\u1EA5m b\u1EA3ng nh\u1ECF n\xE0y. H\xF4m
+      n\xE0o qu\xE1n \u0111\xF4ng, c\u1EE9 vi\u1EBFt m\xF3n \u0103n l\xEAn \u0111\xF3
+      cho th\u1EA7y xem."
+    TextEn: I give the shop this little board. When it's busy, write the dishes on
+      it for me to see.
+    Portrait: {fileID: 0}

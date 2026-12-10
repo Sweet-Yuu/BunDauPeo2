@@ -53,7 +53,7 @@ namespace BunDauPeo.Tests
 
         // Validate() còn báo thiếu món/khách/catalog của config trống; chỉ xét lỗi thời tiết.
         private static List<string> WeatherErrors(RestaurantConfig config) =>
-            config.Validate().FindAll(e => !e.StartsWith("Dishes") && !e.StartsWith("Customers") && !e.StartsWith("Incidents") && !e.StartsWith("Upgrades"));
+            config.Validate().FindAll(e => !e.StartsWith("Dishes") && !e.StartsWith("Customers") && !e.StartsWith("Upgrades"));
 
         [Test]
         public void Config_Defaults_AreValid() => Assert.IsEmpty(WeatherErrors(RestaurantTestData.Config()));

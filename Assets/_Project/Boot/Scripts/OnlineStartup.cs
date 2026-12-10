@@ -258,11 +258,10 @@ namespace BunDauPeo.Boot
             // Server là bản chính của Gem, nhân vật, mảnh… (spec con 4.3); save đợt 1 còn đội/nhân viên/avatar trỏ tới nhân vật server không biết.
             session.ApplyServerState(_bootstrap.State);
             var pruned = ServerStateApplier.PruneUnowned(session.Save);
-            // Save cũ có thể có hơn MaxStaff nhân viên (ô nâng cấp tới 3 mỗi vai): cắt ở đây để cờ pruned đẩy bản đã cắt lên server ngay (RestaurantService cũng cắt nhưng quá muộn để đánh dấu đồng bộ).
-            if (_restaurantConfig != null && _restaurantConfig.Validate().Count == 0 && session.Roster.TrimStaff(_restaurantConfig.MaxStaff) > 0) pruned = true;
             if (pruned) session.Persist();
             ServiceLocator.Register(session.Wallet);
             ServiceLocator.Register(session.Roster);
+            ServiceLocator.Register(new CharacterListSettings(session.Save, session.Persist));
             session.ApplyLanguage();
             ServiceLocator.Register(new LanguageSwitcher(session.SetLanguage));
             ServiceLocator.Register(new PlayerProfile(() => session.Save.PlayerName, () => session.Save.AvatarCharacterId,
@@ -281,8 +280,9 @@ namespace BunDauPeo.Boot
             _mail = new MailService(session.Save, session.Persist,
                 new IMailSource[] { new LinkAccountMailSource(_account), new GiftMailSource(gifts, session.Save) }, _account, gifts);
             ServiceLocator.Register(_mail);
+            var playerLevel = new PlayerLevelService(session.Save, session.Wallet, _levelConfig, session.Persist);
             var restaurant = new RestaurantService(_restaurantConfig, session.Save, session.Wallet, session.Roster,
-                new System.Random(), new ServerClock(_time), _levelConfig, session.Persist);
+                new System.Random(), new ServerClock(_time), _levelConfig, session.Persist, playerLevel);
             _runner = _host.AddComponent<RestaurantRunner>();
             _runner.Init(restaurant);
             ServiceLocator.Register(restaurant);
@@ -292,7 +292,6 @@ namespace BunDauPeo.Boot
                 _server, _gate, session.ApplyServerState);
             ServiceLocator.Register(stars);
 
-            var playerLevel = new PlayerLevelService(session.Save, session.Wallet, _levelConfig, session.Persist);
             var characterLevels = new CharacterLevelService(session.Save, session.Roster, session.Wallet, _catalog, _levelConfig,
                 playerLevel, session.Persist);
             ServiceLocator.Register(_starConfig);

@@ -11,33 +11,117 @@ namespace BunDauPeo.Tests
 {
     public class RosterTests
     {
-        [Test]
-        public void StaffCount_MatchesGetStaff_IgnoringUnknownIds()
+        private static Roster Owning(PlayerSave save, params string[] ids)
         {
-            var save = new PlayerSave();
-            var roster = new Roster(save, TestData.Catalog(TestData.Character("a"), TestData.Character("b")));
-            roster.Add("a");
-            roster.Add("b");
-            roster.AssignStaff("a", StaffRole.Cook);
-            roster.AssignStaff("b", StaffRole.Server);
-            save.Staff.Add(new StaffAssignment { CharacterId = "ghost", Role = StaffRole.Cashier });
-
-            Assert.AreEqual(2, roster.StaffCount);
-            Assert.AreEqual(roster.GetStaff().Count, roster.StaffCount);
+            var roster = new Roster(save, TestData.Catalog(ids.Concat(new[] { "x" }).Distinct().Select(id => TestData.Character(id)).ToArray()));
+            foreach (var id in ids) roster.Add(id);
+            return roster;
         }
 
         [Test]
-        public void TrimStaff_KeepsFirstN_KeepsCharactersOwned()
+        public void CastCount_MatchesGetCast_IgnoringUnknownAndUnownedIds()
         {
             var save = new PlayerSave();
-            var roster = new Roster(save, TestData.Catalog(TestData.Character("a"), TestData.Character("b"), TestData.Character("c"), TestData.Character("d")));
-            foreach (var id in new[] { "a", "b", "c", "d" }) { roster.Add(id); roster.AssignStaff(id, StaffRole.Cook); }
+            var roster = Owning(save, "a", "b");
+            roster.AddToCast("a");
+            roster.AddToCast("b");
+            save.RestaurantCast.Add("ghost");
+            save.RestaurantCast.Add("x");
 
-            Assert.AreEqual(2, roster.TrimStaff(2));
+            Assert.AreEqual(2, roster.CastCount(5));
+            Assert.AreEqual(roster.GetCast(5).Count, roster.CastCount(5));
+        }
 
-            CollectionAssert.AreEqual(new[] { "a", "b" }, roster.GetStaff().Select(c => c.Id).ToArray());
-            Assert.AreEqual(4, roster.GetOwned().Count, "gỡ khỏi quán không làm mất nhân vật");
-            Assert.AreEqual(0, roster.TrimStaff(2), "đủ rồi thì không đổi gì");
+        [Test]
+        public void GetCast_CutsAtMax_KeepsOwnedCharacters()
+        {
+            var save = new PlayerSave();
+            var roster = Owning(save, "a", "b", "c", "d");
+            foreach (var id in new[] { "a", "b", "c", "d" }) roster.AddToCast(id);
+
+            CollectionAssert.AreEqual(new[] { "a", "b" }, roster.GetCast(2).Select(c => c.Id).ToArray());
+            Assert.AreEqual(2, roster.CastCount(2));
+            Assert.AreEqual(4, roster.GetOwned().Count, "cắt cast không làm mất nhân vật");
+        }
+
+        // Chưa từng chọn (save cũ Staff rỗng hoặc game mới): tự lấy tối đa max nhân vật sở hữu đầu tiên theo thứ tự nhận.
+        [Test]
+        public void GetCast_NeverCustomized_TakesFirstOwnedInReceiveOrder()
+        {
+            var save = new PlayerSave();
+            var roster = Owning(save, "a", "b", "c", "d", "e", "f", "g");
+
+            CollectionAssert.AreEqual(new[] { "a", "b", "c", "d", "e" }, roster.GetCast(5).Select(c => c.Id).ToArray());
+            Assert.IsFalse(save.RestaurantCastCustomized);
+        }
+
+        [Test]
+        public void GetCast_Customized_EmptyMeansNobody()
+        {
+            var save = new PlayerSave();
+            var roster = Owning(save, "a", "b");
+            roster.SetCast(new string[0]);
+
+            Assert.AreEqual(0, roster.GetCast(5).Count);
+            Assert.IsTrue(save.RestaurantCastCustomized);
+        }
+
+        [Test]
+        public void SetCast_DropsUnownedUnknownAndDuplicates_RaisesChanged()
+        {
+            var save = new PlayerSave();
+            var roster = Owning(save, "a", "b");
+            var raised = 0;
+            roster.Changed += () => raised++;
+
+            roster.SetCast(new[] { "b", "x", "ghost", "b", "a" });
+
+            CollectionAssert.AreEqual(new[] { "b", "a" }, save.RestaurantCast);
+            Assert.AreEqual(1, raised);
+        }
+
+        // Di trú một lần: save cũ có Staff → RestaurantCast theo thứ tự cũ, Customized, Staff rỗng; id lạ được giữ.
+        [Test]
+        public void Migration_OldSaveWithStaff_CopiesToCast_ClearsStaff_KeepsUnknownIds()
+        {
+            var save = JsonUtility.FromJson<PlayerSave>(
+                "{\"OwnedCharacterIds\":[\"a\",\"b\",\"c\"],\"Staff\":[{\"CharacterId\":\"c\",\"Role\":1},{\"CharacterId\":\"ghost\",\"Role\":0},{\"CharacterId\":\"a\",\"Role\":2}]}");
+            LogAssert.Expect(LogType.Warning, new Regex("ghost"));
+            var roster = new Roster(save, TestData.Catalog(TestData.Character("a"), TestData.Character("b"), TestData.Character("c")));
+
+            CollectionAssert.AreEqual(new[] { "c", "ghost", "a" }, save.RestaurantCast);
+            Assert.IsTrue(save.RestaurantCastCustomized);
+            Assert.AreEqual(0, save.Staff.Count);
+            CollectionAssert.AreEqual(new[] { "c", "a" }, roster.GetCast(5).Select(d => d.Id).ToArray(), "id lạ giữ trong save nhưng không hiện");
+
+            LogAssert.Expect(LogType.Warning, new Regex("ghost"));
+            var again = new Roster(save, TestData.Catalog(TestData.Character("a"), TestData.Character("b"), TestData.Character("c")));
+            CollectionAssert.AreEqual(new[] { "c", "ghost", "a" }, save.RestaurantCast, "chạy lần hai không đổi gì");
+            Assert.IsNotNull(again);
+        }
+
+        [Test]
+        public void Migration_OldSaveWithoutStaff_StaysNotCustomized()
+        {
+            var save = JsonUtility.FromJson<PlayerSave>("{\"OwnedCharacterIds\":[\"a\",\"b\"]}");
+            var roster = new Roster(save, TestData.Catalog(TestData.Character("a"), TestData.Character("b")));
+
+            Assert.IsFalse(save.RestaurantCastCustomized);
+            CollectionAssert.AreEqual(new[] { "a", "b" }, roster.GetCast(5).Select(d => d.Id).ToArray());
+        }
+
+        // D-005: Reset ghi đè bằng save mới; cast và cờ về mặc định.
+        [Test]
+        public void Reset_OverwritingSave_ClearsCastAndCustomized()
+        {
+            var save = new PlayerSave();
+            var roster = Owning(save, "a");
+            roster.AddToCast("a");
+
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new PlayerSave()), save);
+
+            Assert.AreEqual(0, save.RestaurantCast.Count);
+            Assert.IsFalse(save.RestaurantCastCustomized);
         }
 
         private CharacterCatalog _catalog;
@@ -67,41 +151,41 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void AddToTeam_KeepsStaff()
+        public void AddToTeam_KeepsCast()
         {
-            _roster.AssignStaff("c0", StaffRole.Cook);
+            _roster.AddToCast("c0");
             Assert.IsTrue(_roster.AddToTeam("c0"));
-            Assert.AreEqual("c0", _roster.GetStaff()[0].Id);
+            Assert.AreEqual("c0", _roster.GetCast(int.MaxValue)[0].Id);
             Assert.AreEqual("c0", _roster.GetBattleTeam()[0].Id);
         }
 
         [Test]
-        public void AssignStaff_KeepsTeam()
+        public void AddToCast_KeepsTeam()
         {
             _roster.AddToTeam("c0");
-            Assert.IsTrue(_roster.AssignStaff("c0", StaffRole.Cook));
+            Assert.IsTrue(_roster.AddToCast("c0"));
             Assert.AreEqual("c0", _roster.GetBattleTeam()[0].Id);
-            Assert.AreEqual("c0", _roster.GetStaff()[0].Id);
+            Assert.AreEqual("c0", _roster.GetCast(int.MaxValue)[0].Id);
         }
 
         [Test]
-        public void GetStaff_NoRole_ReturnsEveryoneInAddOrder_OldRolesIgnored()
+        public void GetCast_ReturnsEveryoneInChosenOrder()
         {
-            _roster.AssignStaff("c1", StaffRole.Cashier);
-            _roster.AssignStaff("c0", StaffRole.Cook);
-            _roster.AssignStaff("c2", StaffRole.Server);
+            _roster.AddToCast("c1");
+            _roster.AddToCast("c0");
+            _roster.AddToCast("c2");
 
-            CollectionAssert.AreEqual(new[] { "c1", "c0", "c2" }, _roster.GetStaff().Select(c => c.Id).ToArray());
+            CollectionAssert.AreEqual(new[] { "c1", "c0", "c2" }, _roster.GetCast(int.MaxValue).Select(c => c.Id).ToArray());
         }
 
         [Test]
         public void AddToTeam_Full_RejectedAndStaysAtRestaurant()
         {
             for (var i = 1; i <= 5; i++) _roster.AddToTeam("c" + i);
-            _roster.AssignStaff("c0", StaffRole.Cook);
+            _roster.AddToCast("c0");
             Assert.IsFalse(_roster.AddToTeam("c0"));
             Assert.AreEqual(5, _roster.GetBattleTeam().Count);
-            Assert.AreEqual("c0", _roster.GetStaff()[0].Id);
+            Assert.AreEqual("c0", _roster.GetCast(int.MaxValue)[0].Id);
         }
 
         [Test]
@@ -113,23 +197,14 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void AssignStaff_NewRole_ReplacesOldRole()
+        public void AddToCast_Duplicate_ReturnsFalse_WithoutChanged()
         {
-            _roster.AssignStaff("c0", StaffRole.Cook);
-            Assert.IsTrue(_roster.AssignStaff("c0", StaffRole.Cashier));
-            Assert.AreEqual(StaffRole.Cashier, _save.Staff[0].Role);
-            Assert.AreEqual(1, _roster.GetStaff().Count);
-            Assert.AreEqual(1, _save.Staff.Count);
-        }
-
-        [Test]
-        public void AssignStaff_SameRole_ReturnsFalse_WithoutChanged()
-        {
-            _roster.AssignStaff("c0", StaffRole.Cook);
+            _roster.AddToCast("c0");
             var raised = 0;
             _roster.Changed += () => raised++;
-            Assert.IsFalse(_roster.AssignStaff("c0", StaffRole.Cook));
+            Assert.IsFalse(_roster.AddToCast("c0"));
             Assert.AreEqual(0, raised);
+            Assert.AreEqual(1, _roster.GetCast(int.MaxValue).Count);
         }
 
         [Test]
@@ -285,8 +360,8 @@ namespace BunDauPeo.Tests
         {
             _roster.AddToTeam("c0");
             _roster.AddToTeam("c1");
-            _roster.AssignStaff("c2", StaffRole.Cook);
-            _roster.AssignStaff("c3", StaffRole.Cook);
+            _roster.AddToCast("c2");
+            _roster.AddToCast("c3");
             var snapshot = _roster.SnapshotTeam();
 
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new PlayerSave()), _save);
@@ -295,7 +370,6 @@ namespace BunDauPeo.Tests
             _roster.RestoreTeam(snapshot);
 
             CollectionAssert.AreEqual(new[] { "c0" }, _save.BattleTeam, "c1 is no longer owned");
-            CollectionAssert.AreEqual(new[] { "c2" }, _save.Staff.Select(s => s.CharacterId).ToArray(), "c3 is no longer owned");
             Assert.IsFalse(_roster.IsOwned("c1"));
         }
 
@@ -303,13 +377,13 @@ namespace BunDauPeo.Tests
         public void RestoreTeam_NothingChanged_DoesNotRaiseChanged()
         {
             _roster.AddToTeam("c0");
-            _roster.AssignStaff("c1", StaffRole.Cook);
+            _roster.AddToCast("c1");
             var snapshot = _roster.SnapshotTeam();
             var raised = 0;
             _roster.Changed += () => raised++;
 
             _roster.RestoreTeam(snapshot);
-            Assert.AreEqual(0, raised, "same team and staff as the snapshot");
+            Assert.AreEqual(0, raised, "same team as the snapshot");
 
             _roster.AddToTeam("c2");
             raised = 0;

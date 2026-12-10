@@ -4,11 +4,13 @@ using BunDauPeo.Rules;
 
 namespace BunDauPeo.Core
 {
+    // Chỉ để JsonUtility đọc save cũ; Roster di trú sang RestaurantCast rồi để rỗng. Xoá sau khi user xác nhận không còn save cũ.
+    [Obsolete("Khái niệm nhân viên đã bỏ; dùng PlayerSave.RestaurantCast.")]
     [Serializable]
     public struct StaffAssignment
     {
         public string CharacterId;
-        public StaffRole Role;
+        public StationRole Role;
     }
 
     // JsonUtility không đọc được Dictionary nên mọi tập hợp là List; field mới phải có giá trị khởi tạo để save cũ vẫn đọc được.
@@ -19,15 +21,25 @@ namespace BunDauPeo.Core
         public List<CurrencyAmount> Balances = new();
         public List<string> OwnedCharacterIds = new();
         public List<string> BattleTeam = new();
+#pragma warning disable CS0618
+        // Obsolete: chỉ đọc save cũ, Roster di trú sang RestaurantCast ngay khi dựng.
         public List<StaffAssignment> Staff = new();
+#pragma warning restore CS0618
+        // Nhân vật trong quán (người chơi chọn ở popup Xếp nhân vật). Customized = false thì tự lấy theo thứ tự nhận. Reset ghi đè về mặc định.
+        public List<string> RestaurantCast = new();
+        public bool RestaurantCastCustomized = false;
         public List<FragmentCount> Fragments = new();
         public List<PityEntry> GachaPity = new();
         public List<GachaHistoryEntry> GachaHistory = new();
         public List<UpgradeLevel> Upgrades = new();
         // Tối đa 8 mục: 7 ngày trọn vẹn và hôm nay.
         public List<DailyPresenceEntry> DailyPresence = new();
-        // Tối đa 10 mục, giá trị 0 bỏ lỡ, 1 trễ, 2 kịp.
-        public List<int> IncidentScores = new();
+        // Phục vụ nhanh (spec redesign 4.5): tối đa 20 số gần nhất, mỗi số = chờ món / kiên nhẫn gốc của một khách (cũ → mới). Reset ghi đè rỗng.
+        public List<float> RecentServe = new();
+        // Độ bẩn D ∈ [0, 100] (spec redesign 4.4); 0 là sạch. Khởi đầu 20; Reset về 20.
+        public float RestaurantDirt = 20f;
+        // Thân thiết khách quen (spec redesign 6.3, 13); khách đang ngồi, đếm ngược, sự kiện, ván mini game không lưu. Reset ghi đè rỗng.
+        public List<AffinityEntry> Affinity = new();
         public AfkState Afk = new();
         // Id các màn đã thắng lần đầu; id lạ (màn đã bị xoá khỏi catalog) được giữ nguyên.
         public List<string> ClearedStages = new();
@@ -62,5 +74,7 @@ namespace BunDauPeo.Core
         public WeatherState Weather = new();
         // Nội thất đã mua và vị trí (spec Nội thất 7.2); do máy giữ. Save cũ thiếu field = bố cục mặc định, kho trống.
         public FurnitureState Furniture = new();
+        // Sắp xếp/lọc/thông tin hiện trên icon ở danh sách nhân vật (spec 2026-12-04 Việc 3); do máy giữ. Save cũ thiếu field = mặc định.
+        public CharacterListPrefs CharacterListPrefs = new();
     }
 }

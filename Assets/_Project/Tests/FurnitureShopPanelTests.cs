@@ -113,12 +113,12 @@ namespace BunDauPeo.Tests
         {
             Make();
             _panel.Open();
-            Assert.AreEqual(FurnitureViewText.Footer(0, 0f, 20), _footer());
+            Assert.AreEqual(FurnitureViewText.Footer(0, 0f, 100), _footer());
 
             _panel.Buy(0, place: true);
             _panel.Open();
 
-            Assert.AreEqual(FurnitureViewText.Footer(1, 3f, 20), _footer());
+            Assert.AreEqual(FurnitureViewText.Footer(1, 3f, 100), _footer());
             Assert.AreEqual(UiText.Format("furniture.coin", _rig.Wallet.Get(CurrencyType.Coin)), _coin());
         }
 

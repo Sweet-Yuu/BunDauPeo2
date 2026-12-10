@@ -59,7 +59,6 @@ namespace BunDauPeo.Missions
         {
             var done = new List<string>(5);
             if (!string.IsNullOrEmpty(save.PlayerName)) done.Add("new_name");
-            if (save.Staff.Count > 0) done.Add("new_staff");
             if (save.Upgrades.Exists(u => u.Level > 0)) done.Add("new_upgrade");
             if (save.AfkCollected) done.Add("new_afk");
             if (linked) done.Add("new_link");

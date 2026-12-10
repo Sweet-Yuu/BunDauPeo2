@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace BunDauPeo.UI
 {
     // Nối PlaceMode với màn: nhận chạm/kéo từ RestaurantCamera, vẽ ô xanh/đỏ + viền vàng, ba nút nổi (Xoay, Cất kho, Xong) neo trên món chọn,
-    // thanh trên "Trang trí x/20" thay InfoBar, hàng nút dưới màn (Cửa hàng, Kho, Nâng cấp, Xong) và lưới ô hiện lúc đặt, ẩn dấu "!" bằng trạng thái view. Nằm trong LobbyHud:
+    // thanh trên "Trang trí x/20" thay InfoBar, hàng nút dưới màn (Cửa hàng, Kho, Xong) và lưới ô hiện lúc đặt, ẩn dấu "!" bằng trạng thái view. Nằm trong LobbyHud:
     // hub tắt LobbyHud (mở trang khác) thì OnDisable thoát chế độ đặt.
     public class PlaceController : MonoBehaviour, RestaurantCamera.IWorldPointer
     {
@@ -29,13 +29,19 @@ namespace BunDauPeo.UI
         [SerializeField] private RectTransform _controls;
         [SerializeField] private Button _rotateButton;
         [SerializeField] private Button _storeButton;
+        // Xong ở thanh Build (hàng dưới): chốt cuối, thoát; xám khoá khi món đang chọn bị đỏ.
         [SerializeField] private Button _doneButton;
+        // Hai nút nổi mới (phương án B): Huỷ vứt nháp, Xong lưu nháp (xám khoá khi đỏ) nhưng ở lại Xây dựng.
+        [SerializeField] private Button _cancelButton;
+        [SerializeField] private Button _floatDoneButton;
         [SerializeField] private Transform _ghostRoot;
         [SerializeField] private Sprite _sprite;
         // Nút Xây dựng ngoài Lobby (không bắt buộc): vào chế độ đặt không chọn món nào.
         [SerializeField] private Button _buildButton;
         // Cả HUD (Lobby, thanh tài nguyên, thanh dưới, nút Thông báo) mờ hẳn lúc xây dựng để dễ trang trí; không bắt buộc.
         [SerializeField] private CanvasGroup[] _hud;
+        // Nút mắt góc dưới-trái (không bắt buộc): ẩn/hiện cả HUD để ngắm quán, bằng đúng cơ chế _hud của xây dựng. Không lưu; tắt lúc xây dựng.
+        [SerializeField] private Button _hudToggle;
 
         private RestaurantService _service;
         private PlaceMode _mode;
@@ -43,11 +49,11 @@ namespace BunDauPeo.UI
         private GameObject _outline;
         private Vector2Int _drawnCell;
         private Vector2Int _drawnSize;
-        private int _drawnOutlineCol = -1;
-        private int _drawnOutlineRow;
         private bool _drawnValid;
         private Vector2 _controlsWorld;
+        private Vector2 _controlsBelowWorld;
         private bool _hasControlsAnchor;
+        private bool _userHidden;
 
         public bool Active => _mode != null && _mode.Active;
         public PlaceMode Mode => _mode;
@@ -72,12 +78,21 @@ namespace BunDauPeo.UI
             _mode = new PlaceMode(_service.Furniture, _service.Config);
             _mode.Changed += Refresh;
             _service.Furniture.Changed += Refresh;
-            _service.RuntimeReset += Exit;
+            _service.RuntimeReset += Abandon;
             _camera.Pointer = this;
             _rotateButton.onClick.AddListener(OnRotate);
             _storeButton.onClick.AddListener(OnStore);
-            _doneButton.onClick.AddListener(Exit);
+            _doneButton.onClick.AddListener(OnDone);
+            _cancelButton.onClick.AddListener(OnCancel);
+            _floatDoneButton.onClick.AddListener(OnConfirm);
             if (_buildButton != null) _buildButton.onClick.AddListener(OnBuild);
+            if (_hudToggle != null)
+            {
+                _hudToggle.onClick.AddListener(OnHudToggle);
+                // Tint của Button sẽ ghi đè alpha 60% khi bấm thật.
+                _hudToggle.transition = Selectable.Transition.None;
+            }
+
             Refresh();
         }
 
@@ -85,16 +100,27 @@ namespace BunDauPeo.UI
         {
             if (_mode == null) return;
 
-            _mode.Exit();
+            _mode.Abandon();
+            // Đổi màn hay tắt view thì HUD hiện lại.
+            _userHidden = false;
             ApplyHud(false);
             _mode.Changed -= Refresh;
             _service.Furniture.Changed -= Refresh;
-            _service.RuntimeReset -= Exit;
+            _service.RuntimeReset -= Abandon;
             if (_camera.Pointer == (RestaurantCamera.IWorldPointer)this) _camera.Pointer = null;
             _rotateButton.onClick.RemoveListener(OnRotate);
             _storeButton.onClick.RemoveListener(OnStore);
-            _doneButton.onClick.RemoveListener(Exit);
+            _doneButton.onClick.RemoveListener(OnDone);
+            _cancelButton.onClick.RemoveListener(OnCancel);
+            _floatDoneButton.onClick.RemoveListener(OnConfirm);
             if (_buildButton != null) _buildButton.onClick.RemoveListener(OnBuild);
+            if (_hudToggle != null)
+            {
+                _hudToggle.onClick.RemoveListener(OnHudToggle);
+                // Nút nằm ngoài LobbyHud: trang kín màn mở thì không để nút chết nổi đè lên.
+                _hudToggle.gameObject.SetActive(false);
+            }
+
             ClearGhost();
             _mode = null;
             _service = null;
@@ -103,7 +129,7 @@ namespace BunDauPeo.UI
         private bool HasAllReferences()
         {
             var ok = _camera != null && _view != null && _buildRow != null && _grid != null && _hudInfoBar != null && _infoRoot != null && _infoText != null
-                     && _controls != null && _rotateButton != null && _storeButton != null && _doneButton != null && _ghostRoot != null && _sprite != null;
+                     && _controls != null && _rotateButton != null && _storeButton != null && _doneButton != null && _cancelButton != null && _floatDoneButton != null && _ghostRoot != null && _sprite != null;
             if (!ok) Debug.LogError($"{nameof(PlaceController)}: a serialized reference is not assigned.", this);
             return ok;
         }
@@ -111,11 +137,14 @@ namespace BunDauPeo.UI
         // Cửa hàng "Mua và đặt" / Kho "Đặt": món vừa thêm vào bố cục được chọn sẵn.
         public void BeginPlace(string defId) => _mode?.EnterSelectingNewest(defId);
 
-        public void Exit() => _mode?.Exit();
+        // Xong ở thanh Build: bị chặn (trả false) khi món đang chọn đỏ.
+        public bool Exit() => _mode == null || _mode.Exit();
+
+        // Thoát bắt buộc, bỏ nháp (Reset save).
+        public void Abandon() => _mode?.Abandon();
 
         public void Tap(Vector2 world) => _mode?.Tap(world);
 
-        public void LongPress(Vector2 world) => _mode?.LongPress(world);
 
         public bool BeginDrag(Vector2 world) => _mode != null && _mode.BeginDrag(world);
 
@@ -125,16 +154,43 @@ namespace BunDauPeo.UI
 
         private void OnBuild() => _mode.Enter();
 
+        // Nút Mua ở màn Chất lượng: vào chế độ Xây dựng (nếu chưa) để mua rồi đặt ngay.
+        public void EnterBuild()
+        {
+            if (_mode != null && !_mode.Active) _mode.Enter();
+        }
+
+        private void OnDone() => _mode.Exit();
+
+        private void OnCancel() => _mode.Cancel();
+
+        private void OnConfirm() => _mode.Confirm();
+
         private void OnRotate() => _mode.Rotate();
 
         private void OnStore() => _mode.Store();
 
-        // Nút nổi bám món khi camera dời; không cấp phát: neo thế giới đã tính ở Refresh.
+        // Thanh nổi mặc định nằm trên món; đỉnh chạm vùng HUD trên (176 đơn vị canvas) thì lật xuống dưới, trừ khi đáy lại chạm hàng nút dưới (230 từ đáy): khi đó ở lại trên.
+        public const float HudTopLimit = 176f;
+        public const float BuildRowLimit = 230f;
+
+        public static bool FlipBelow(float aboveTopFromTop, float belowBottomFromBottom) =>
+            aboveTopFromTop < HudTopLimit && belowBottomFromBottom >= BuildRowLimit;
+
+        // Nút nổi bám món (nháp) khi camera dời; không cấp phát: neo thế giới đã tính ở Refresh.
         private void LateUpdate()
         {
             if (!_hasControlsAnchor) return;
-            var screen = _camera.Camera.WorldToScreenPoint(new Vector3(_controlsWorld.x, _controlsWorld.y, 0f));
-            _controls.position = new Vector3(screen.x, screen.y, 0f);
+            var camera = _camera.Camera;
+            var above = camera.WorldToScreenPoint(new Vector3(_controlsWorld.x, _controlsWorld.y, 0f));
+            var below = camera.WorldToScreenPoint(new Vector3(_controlsBelowWorld.x, _controlsBelowWorld.y, 0f));
+            var scale = Mathf.Max(_controls.lossyScale.y, 0.0001f);
+            var height = _controls.rect.height * scale;
+            var flip = FlipBelow((Screen.height - (above.y + height)) / scale, (below.y - height) / scale);
+            var pivot = new Vector2(0.5f, flip ? 1f : 0f);
+            if (_controls.pivot != pivot) _controls.pivot = pivot;
+            var at = flip ? below : above;
+            _controls.position = new Vector3(at.x, at.y, 0f);
         }
 
         private void Refresh()
@@ -152,7 +208,7 @@ namespace BunDauPeo.UI
                 return;
             }
 
-            var max = Mathf.RoundToInt(_service.Config.DecorMax);
+            var max = (int)QualityScore.Max;
             var selected = _mode.TryGetSelected(out var piece, out _);
             _infoText.text = selected
                 ? FurnitureViewText.PlacePiece(piece.Def, piece.Size, _service.Furniture.DecorPoints, max)
@@ -160,85 +216,138 @@ namespace BunDauPeo.UI
 
             _controls.gameObject.SetActive(selected);
             _hasControlsAnchor = selected;
+            // Xong ở thanh Build bị khoá khi món đang chọn đỏ; Xong nổi khoá theo nháp.
+            _doneButton.interactable = !selected || _mode.DraftValid;
             if (!selected)
             {
                 ClearGhost();
                 return;
             }
 
+            _floatDoneButton.interactable = _mode.DraftValid;
             _storeButton.gameObject.SetActive(!piece.Def.IsFunctional);
-            var size = piece.Size;
-            _controlsWorld = GridMath.CellToWorld(piece.Col + size.x / 2f, piece.Row + size.y / 2f) + new Vector2(0f, piece.Def.BlockHeight + 0.45f);
+            var size = FurnitureLayout.Footprint(piece.Def, _mode.DraftRotation);
+            var cell = _mode.DraftCell;
+            _controlsWorld = GridMath.CellToWorld(cell.x + size.x / 2f, cell.y + size.y / 2f) + new Vector2(0f, piece.Def.BlockHeight + 0.45f);
+            _controlsBelowWorld = GridMath.CellToWorld(cell.x + size.x, cell.y + size.y) + new Vector2(0f, -0.2f);
             DrawGhost(piece);
+        }
+
+        private void OnHudToggle()
+        {
+            _userHidden = !_userHidden;
+            ApplyHud(_mode != null && _mode.Active);
+        }
+
+        // Ra nền rồi quay lại: HUD luôn hiện.
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused || !_userHidden || _mode == null) return;
+            _userHidden = false;
+            ApplyHud(_mode.Active);
         }
 
         private void ApplyHud(bool active)
         {
+            var hide = active || _userHidden;
             // Lúc dỡ scene các object này có thể đã bị huỷ trước OnDisable của ta.
             if (_buildRow != null) _buildRow.SetActive(active);
             if (_grid != null) _grid.SetActive(active);
-            if (_view != null) _view.IncidentHidden = active;
             if (_view != null) _view.ActorsHidden = active;
             if (_hud != null)
                 foreach (var group in _hud)
                 {
                     if (group == null) continue;
-                    group.alpha = active ? 0f : 1f;
-                    group.interactable = !active;
-                    group.blocksRaycasts = !active;
+                    group.alpha = hide ? 0f : 1f;
+                    group.interactable = !hide;
+                    group.blocksRaycasts = !hide;
                 }
 
-            // Như trang Nhân viên: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
-            _service?.Incidents.SetSpawnBlocked(this, active);
-            // Sự cố đang chạy cũng đứng đồng hồ (kể cả khi có nhân viên, như HubNav khi panel che quán; trang Nhân viên chỉ chặn sinh mới để nhân viên vẫn tự xử lý): "!" bị ẩn thì không thể kịp xử lý, bỏ lỡ là phạt oan.
-            _service?.Incidents.SetClockPaused(this, active);
+            if (_hudToggle != null)
+            {
+                _hudToggle.gameObject.SetActive(!active);
+                // Mờ 60% khi HUD đang ẩn.
+                _hudToggle.targetGraphic.canvasRenderer.SetAlpha(_userHidden ? 0.6f : 1f);
+            }
+
+            // Như popup Xếp nhân vật: dấu "!" ẩn thì không sinh sự cố, kẻo hết hạn ghi Missed oan.
+            // Sự cố đang chạy cũng đứng đồng hồ (kể cả khi có nhân vật trong quán, như HubNav khi panel che quán; popup Xếp nhân vật chỉ chặn sinh mới để họ vẫn tự xử lý): "!" bị ẩn thì không thể kịp xử lý, bỏ lỡ là phạt oan.
             if (_hudInfoBar != null) _hudInfoBar.SetActive(!active);
             if (_infoRoot != null) _infoRoot.SetActive(active);
         }
 
-        // Lúc kéo, chính món hiện ở ô đang kéo tới (kể cả ô đỏ); thả xong dựng lại theo bố cục đã lưu.
+        // Món đang chọn hiện ở chỗ nháp (kể cả ô đỏ) và trượt ~0,15 giây tới đó mỗi lần nháp đổi; Huỷ (hay bỏ chọn khi nháp lệch chỗ đã lưu) trượt về chỗ đã lưu.
+        // Chỉ dựng lại thế giới khi nháp đổi. Trạng thái nháp đổi ngay, trượt chỉ là hình.
         private void SyncWorld()
         {
             var world = _view.World;
             if (world == null) return;
 
-            if (_mode.Active && _mode.Dragging && _mode.TryGetSelected(out var piece, out var index))
+            var layout = _service.Furniture.Layout();
+            if (_mode.Active && _mode.TryGetSelected(out var piece, out var index))
             {
-                if (_previewShown && _previewCell == _mode.PreviewCell) return;
-                var layout = _service.Furniture.Layout();
-                layout[index] = piece.At(_mode.PreviewCell.x, _mode.PreviewCell.y, piece.Rotation);
+                var cell = _mode.DraftCell;
+                var rotation = _mode.DraftRotation;
+                var dirty = cell.x != piece.Col || cell.y != piece.Row || rotation != piece.Rotation;
+                if (!dirty && !_previewShown) return;
+                if (_previewShown && _previewCell == cell && _previewRotation == rotation && _previewId == piece.Def.Id && _previewIndex == piece.Index) return;
+                var from = _previewShown ? _previewCenter : CenterOf(piece);
+                var shown = piece.At(cell.x, cell.y, rotation);
+                layout[index] = shown;
                 world.Sync(layout);
-                _previewShown = true;
-                _previewCell = _mode.PreviewCell;
+                world.Slide(index, from - CenterOf(shown), SlideSeconds);
+                _previewShown = dirty;
+                _previewCell = cell;
+                _previewRotation = rotation;
+                _previewId = piece.Def.Id;
+                _previewIndex = piece.Index;
+                _previewCenter = CenterOf(shown);
             }
             else if (_previewShown)
             {
-                world.Sync(_service.Furniture.Layout());
+                // Bỏ chọn: về bố cục đã lưu; món vừa Huỷ trượt từ chỗ nháp về chỗ cũ.
+                world.Sync(layout);
+                for (var i = 0; i < layout.Count; i++)
+                    if (layout[i].Def.Id == _previewId && layout[i].Index == _previewIndex)
+                    {
+                        world.Slide(i, _previewCenter - CenterOf(layout[i]), SlideSeconds);
+                        break;
+                    }
+
                 _previewShown = false;
             }
         }
 
+        private const float SlideSeconds = 0.15f;
         private bool _previewShown;
         private Vector2Int _previewCell;
+        private int _previewRotation;
+        private string _previewId;
+        private int _previewIndex;
+        private Vector2 _previewCenter;
+
+        private static Vector2 CenterOf(in PlacedFurniture piece)
+        {
+            var size = piece.Size;
+            return GridMath.CellToWorld(piece.Col + size.x / 2f, piece.Row + size.y / 2f);
+        }
 
         private void DrawGhost(in PlacedFurniture piece)
         {
-            var size = piece.Size;
-            var cell = _mode.PreviewCell; // ô thật của món khi không kéo; ô xem trước khi kéo hoặc khi chạm ô bị chặn
-            var valid = _mode.PreviewValid;
-            if (_fill != null && cell == _drawnCell && size == _drawnSize && valid == _drawnValid && piece.Col == _drawnOutlineCol && piece.Row == _drawnOutlineRow) return;
+            var size = FurnitureLayout.Footprint(piece.Def, _mode.DraftRotation);
+            var cell = _mode.DraftCell; // ô nháp: món, viền vàng và ô xanh/đỏ đều ở đó (không còn ô thật khác ô xem trước)
+            var valid = _mode.DraftValid;
+            if (_fill != null && cell == _drawnCell && size == _drawnSize && valid == _drawnValid) return;
 
             ClearGhost();
             _drawnCell = cell;
             _drawnSize = size;
             _drawnValid = valid;
-            _drawnOutlineCol = piece.Col;
-            _drawnOutlineRow = piece.Row;
-            var cAxis = new Vector2(0.5f, -0.25f);
-            var rAxis = new Vector2(-0.5f, -0.25f);
-            // Viền vàng ở ô thật của món (to hơn dấu chân một chút), ô xanh/đỏ ở ô xem trước.
+            var cAxis = GridMath.CAxis;
+            var rAxis = GridMath.RAxis;
+            // Viền vàng quanh nháp (to hơn dấu chân một chút), ô xanh/đỏ phủ nháp.
             var pad = 0.08f;
-            var outline = IsoShapes.Face(_ghostRoot, "Outline_PH", _sprite, GridMath.CellToWorld(piece.Col - pad, piece.Row - pad),
+            var outline = IsoShapes.Face(_ghostRoot, "Outline_PH", _sprite, GridMath.CellToWorld(cell.x - pad, cell.y - pad),
                 cAxis * (size.x + pad * 2f), rAxis * (size.y + pad * 2f), Outline, OutlineOrder);
             _outline = outline.transform.parent.gameObject;
             var fill = IsoShapes.Face(_ghostRoot, "Cells_PH", _sprite, GridMath.CellToWorld(cell.x, cell.y), cAxis * size.x, rAxis * size.y, valid ? Valid : Invalid, FillOrder);
@@ -249,7 +358,6 @@ namespace BunDauPeo.UI
         {
             Kill(ref _fill);
             Kill(ref _outline);
-            _drawnOutlineCol = -1;
         }
 
         private static void Kill(ref GameObject go)

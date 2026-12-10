@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: Story_mai_4
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "Ch\u1EADu hoa t\u1EB7ng qu\xE1n"
+  _titleEn: A flower pot for the shop
+  _lines:
+  - SpeakerVi: "C\xF4 Mai"
+    SpeakerEn: Co Mai
+    TextVi: "C\xF4 c\xF3 ch\u1EADu hoa nh\u1ECF mu\u1ED1n t\u1EB7ng qu\xE1n. C\u1EA3m
+      \u01A1n con v\xEC l\xFAc n\xE0o c\u0169ng nh\u1EDB gi\xF9m c\xF4."
+    TextEn: I have a little flower pot for the shop. Thank you for always remembering
+      for me.
+    Portrait: {fileID: 0}

@@ -3,7 +3,7 @@ using BunDauPeo.Core;
 
 namespace BunDauPeo.Restaurant
 {
-    public enum UpgradeBuyStatus { Success, UnknownUpgrade, InvalidUpgrade, MaxLevel, NotEnoughCurrency }
+    public enum UpgradeBuyStatus { Success, UnknownUpgrade, InvalidUpgrade, MaxLevel, NotEnoughCurrency, LevelTooLow }
 
     // NewLevel là cấp sau lần mua; khi thất bại là cấp hiện tại.
     public sealed class UpgradeBuyResult
@@ -19,15 +19,18 @@ namespace BunDauPeo.Restaurant
         private readonly Wallet _wallet;
         private readonly UpgradeCatalog _catalog;
         private readonly Func<bool> _persist;
+        // null = không đòi cấp người chơi (test cũ, màn không có hệ cấp).
+        private readonly Func<int> _playerLevel;
 
         public event Action Changed;
 
-        public UpgradeService(PlayerSave save, Wallet wallet, UpgradeCatalog catalog, Func<bool> persist)
+        public UpgradeService(PlayerSave save, Wallet wallet, UpgradeCatalog catalog, Func<bool> persist, Func<int> playerLevel = null)
         {
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _persist = persist ?? throw new ArgumentNullException(nameof(persist));
+            _playerLevel = playerLevel;
         }
 
         // Lấy dòng cao nhất như RestaurantProfile, để hai nơi không bao giờ lệch nhau khi save có dòng trùng.
@@ -39,7 +42,7 @@ namespace BunDauPeo.Restaurant
             return level;
         }
 
-        // Thứ tự là hợp đồng (spec 4.8): tra id, Validate, MaxLevel, đủ tiền, trừ tiền, tăng cấp, Changed, lưu.
+        // Thứ tự là hợp đồng (spec 4.8): tra id, Validate, MaxLevel, đủ cấp người chơi, đủ tiền, trừ tiền, tăng cấp, Changed, lưu.
         // Mọi bước có thể thất bại đứng trước bước đầu tiên đổi trạng thái (TrySpend).
         public UpgradeBuyResult TryBuy(string id)
         {
@@ -47,6 +50,8 @@ namespace BunDauPeo.Restaurant
             var level = GetLevel(id);
             if (upgrade.Validate().Count > 0) return Failure(UpgradeBuyStatus.InvalidUpgrade, level);
             if (level >= upgrade.MaxLevel) return Failure(UpgradeBuyStatus.MaxLevel, level);
+
+            if (_playerLevel != null && upgrade.Levels[level].RequiredPlayerLevel > _playerLevel()) return Failure(UpgradeBuyStatus.LevelTooLow, level);
 
             var cost = upgrade.Levels[level].Cost;
             if (!_wallet.CanAfford(cost)) return Failure(UpgradeBuyStatus.NotEnoughCurrency, level);

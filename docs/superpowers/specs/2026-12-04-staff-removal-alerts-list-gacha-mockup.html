@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng UI 2026-12-04: Quán, Alerts, Danh sách nhân vật, Gacha</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1000px}
+.wrap{display:flex;flex-wrap:wrap;gap:20px}
+/* khung 1920x1080 thu 0.4 */
+.f{width:768px;height:432px;position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;font-size:11px;color:#fff}
+.a{position:absolute;box-sizing:border-box}
+.btn{border-radius:50%;background:#3a6fd8;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px}
+.bar{background:#f2f2f0;color:#333;display:flex;align-items:center;padding:0 8px}
+.nav{left:0;right:0;bottom:0;height:48px;background:#2b3248;display:flex}
+.nav div{flex:1;display:flex;align-items:center;justify-content:center;border-right:1px solid #1b2030}
+.nav .on{background:#3f6fd8}
+.dot{width:14px;height:14px;border-radius:50%;background:#e33;position:absolute}
+.floor{left:130px;top:100px;width:500px;height:250px;background:#e8d3a8;transform:scaleY(.55) rotate(45deg) scale(.7);transform-origin:50% 50%}
+.dark{background:#1b1d26}.pop{background:#2b3248;border:1px solid #556}
+.card{width:64px;height:72px;background:#8a8f9c;border:2px solid #3c4;display:flex;align-items:flex-end;justify-content:center;position:relative;font-size:10px;text-align:center}
+.card.sr{border-color:#a5d}.card.ssr{border-color:#fb3}.card.r{border-color:#58f}
+.tick{position:absolute;right:-2px;top:-2px;background:#fc3;color:#000;width:16px;height:16px;border-radius:50%;text-align:center;line-height:16px;font-weight:bold}
+.tab{padding:3px 10px;border-radius:10px;background:#556;display:inline-block}.tab.on{background:#fc3;color:#000}
+.chk{display:inline-block;padding:3px 8px;margin:2px;background:#445;border-radius:4px}.chk.on{background:#3f6fd8}
+.row{height:26px;border-bottom:1px solid #445;display:flex;align-items:center;padding:0 8px;gap:12px}
+.R{color:#6af}.SR{color:#c8f}.SSR{color:#fc4}
+</style></head><body>
+<h1 style="font-size:18px">Ảnh mô phỏng: 4 yêu cầu 2026-12-04 (chờ user duyệt)</h1>
+<p class="n">Khung 16:9 thu nhỏ. Chữ trong ô là nhãn tạm. Hình tạm dùng hình vuông/tròn có sẵn của Unity, tên object ghi dưới mỗi ảnh. Bản duyệt cuối vẫn kiểm bằng ảnh chụp thật ở 4 tỉ lệ (16:10, 16:9, 20:9, 4:3).</p>
+
+<h2>A. Quán: HUD không còn Alerts đè nút (việc 1 + 2)</h2>
+<p class="n">Cột phải xếp từ trên xuống một dòng duy nhất: Alerts, Build, Thu AFK; nút Staff bị bỏ. Vị trí các nút suy ra từ chiều cao nút trên nó (không hằng số rời), nên không thể đè nhau ở mọi tỉ lệ. Nhân vật của người chơi đi lại trong quán. Alerts chỉ còn chấm đỏ khi có quà chưa nhận. Nút mắt góc dưới-trái ẩn toàn bộ HUD (khung A2).</p>
+<div class="wrap"><div class="f">
+ <div class="a bar" style="left:72px;top:8px;width:450px;height:30px">Stamina 100/100 &nbsp; Coin 100500 &nbsp; Material 0 &nbsp; Gem 1500</div>
+ <div class="a bar" style="left:72px;top:44px;width:320px;height:26px">≈ 1.6 Coin/s</div>
+ <div class="a btn" style="left:10px;top:10px;width:50px;height:50px;background:#778">Avatar</div>
+ <div class="a floor"></div>
+ <div class="a" style="left:300px;top:160px;width:18px;height:30px;background:#c63;border-radius:8px">&nbsp;</div>
+ <div class="a" style="left:420px;top:200px;width:18px;height:30px;background:#36c;border-radius:8px">&nbsp;</div>
+ <div class="a" style="left:360px;top:250px;width:18px;height:30px;background:#c36;border-radius:8px">&nbsp;</div>
+ <div class="a" style="left:560px;top:190px;color:#000">Nhân vật (_PH) đi lại tự động</div>
+ <div class="a" style="left:690px;top:8px;width:68px;height:40px;background:#f6b26b;color:#000;display:flex;align-items:center;justify-content:center">Alerts<div class="dot" style="right:-3px;top:-3px"></div></div>
+ <div class="a btn" style="left:700px;top:60px;width:52px;height:52px">Build</div>
+ <div class="a btn" style="left:700px;top:120px;width:52px;height:52px;background:#2a9a4a">AFK</div>
+ <div class="a btn" style="left:700px;top:270px;width:52px;height:52px">Missions</div>
+ <div class="a btn" style="left:700px;top:330px;width:52px;height:52px">Mail<div class="dot" style="right:-3px;top:-3px"></div></div>
+ <div class="a btn" style="left:10px;top:332px;width:40px;height:40px;background:#556">👁</div>
+ <div class="a" style="left:8px;top:140px;width:130px;height:78px;background:#8a5fc8;display:flex;align-items:center;justify-content:center">Gacha Pull now</div>
+ <div class="a nav"><div class="on">Restaurant</div><div>Characters</div><div>Story</div><div>Quests</div><div>Gacha</div><div>Menu</div></div>
+</div></div>
+
+<h2>A2. Quán khi đã ẩn HUD (nút mắt còn lại, mờ)</h2>
+<div class="wrap"><div class="f">
+ <div class="a floor"></div>
+ <div class="a" style="left:300px;top:160px;width:18px;height:30px;background:#c63;border-radius:8px">&nbsp;</div>
+ <div class="a" style="left:420px;top:200px;width:18px;height:30px;background:#36c;border-radius:8px">&nbsp;</div>
+ <div class="a" style="left:360px;top:250px;width:18px;height:30px;background:#c36;border-radius:8px">&nbsp;</div>
+ <div class="a btn" style="left:10px;top:372px;width:40px;height:40px;background:#556;opacity:.6">👁</div>
+</div></div>
+
+<h2>B. Xếp nhân vật vào quán (theo ảnh Princess Connect, việc 1)</h2>
+<p class="n">Mở bằng nút "Xếp nhân vật" trong thanh chế độ Xây dựng (không có nút ngoài màn). Lưới nhân vật đã sở hữu, chạm để chọn (dấu tick), hàng dưới là người đang ở quán, Cancel / Done. Không có tab tầng, không có vai. Tối đa 5 người cùng lúc (user chốt).</p>
+<div class="wrap"><div class="f dark">
+ <div class="a pop" style="left:70px;top:40px;width:630px;height:350px">
+  <div class="a" style="left:0;right:0;top:0;height:30px;background:#2f58b0;text-align:center;line-height:30px;font-size:14px">Xếp nhân vật vào quán</div>
+  <div class="a" style="left:12px;top:40px;right:12px"><span class="tab on">Tất cả</span> <span class="tab">Lọc ▾</span> <span style="float:right" class="tab">Level ⇅</span></div>
+  <div class="a" style="left:14px;top:78px;display:flex;gap:8px;flex-wrap:wrap;width:600px">
+   <div class="card ssr">Mina<span class="tick">✓</span></div><div class="card sr">Rin</div><div class="card r">Tom<span class="tick">✓</span></div><div class="card r">Kai</div><div class="card sr">Lyn<span class="tick">✓</span></div><div class="card r">Bo</div><div class="card ssr">Zed</div><div class="card r">Pip</div>
+  </div>
+  <div class="a" style="left:14px;top:240px;color:#9bf">Đang ở quán (3/5)</div>
+  <div class="a" style="left:14px;top:260px;display:flex;gap:8px"><div class="card ssr">Mina</div><div class="card r">Tom</div><div class="card sr">Lyn</div></div>
+  <div class="a" style="right:150px;bottom:12px;width:110px;height:34px;background:#778;text-align:center;line-height:34px">Cancel</div>
+  <div class="a" style="right:14px;bottom:12px;width:120px;height:34px;background:#3f6fd8;text-align:center;line-height:34px">Done</div>
+ </div>
+</div></div>
+
+<h2>C. Danh sách nhân vật: chấm đỏ nâng cấp + nút lọc (việc 2, 3)</h2>
+<p class="n">Icon mặc định chỉ hiện tên. Chấm đỏ góc icon = nâng cấp được (đủ mảnh nâng sao hoặc nâng lv được). Nút "Lọc" ở góc trên-phải mở hộp bên dưới.</p>
+<div class="wrap"><div class="f dark">
+ <div class="a" style="left:20px;top:12px;font-size:14px">Characters (24)</div>
+ <div class="a" style="right:20px;top:10px;width:90px;height:28px;background:#3f6fd8;text-align:center;line-height:28px">Lọc / Sắp xếp</div>
+ <div class="a" style="left:20px;top:50px;display:flex;gap:10px;flex-wrap:wrap;width:720px">
+  <div class="card ssr" style="width:84px;height:92px">Mina<div class="dot" style="right:-4px;top:-4px"></div></div><div class="card sr" style="width:84px;height:92px">Rin</div><div class="card r" style="width:84px;height:92px">Tom<div class="dot" style="right:-4px;top:-4px"></div></div><div class="card r" style="width:84px;height:92px">Kai</div><div class="card sr" style="width:84px;height:92px">Lyn</div><div class="card r" style="width:84px;height:92px">Bo</div><div class="card ssr" style="width:84px;height:92px">Zed</div><div class="card r" style="width:84px;height:92px">Pip</div>
+  <div class="card sr" style="width:84px;height:92px">Ana<div class="dot" style="right:-4px;top:-4px"></div></div><div class="card r" style="width:84px;height:92px">Joe</div>
+ </div>
+ <div class="a nav"><div>Restaurant</div><div class="on">Characters</div><div>Story</div><div>Quests</div><div>Gacha</div><div>Menu</div></div>
+</div>
+<div class="f dark">
+ <div class="a pop" style="left:150px;top:40px;width:470px;height:330px">
+  <div class="a" style="left:12px;top:10px"><span class="tab on">Sắp xếp / Lọc</span> <span class="tab">Hiển thị trên icon</span></div>
+  <div class="a" style="left:12px;top:48px">Sắp xếp theo (chọn 1):<br><span class="chk on">Rarity</span><span class="chk">Ngày nhận</span><span class="chk">Tên</span><span class="chk">Level</span><span class="chk">Nâng cấp được</span><br><span class="chk on">Giảm dần ▼</span><span class="chk">Tăng dần ▲</span></div>
+  <div class="a" style="left:12px;top:150px">Lọc:<br><span class="chk on">R</span><span class="chk on">SR</span><span class="chk on">SSR</span> &nbsp;<span class="chk">Chỉ nâng cấp được</span></div>
+  <div class="a" style="left:12px;bottom:12px;width:90px;height:30px;background:#778;text-align:center;line-height:30px">Đặt lại</div>
+  <div class="a" style="right:12px;bottom:12px;width:100px;height:30px;background:#3f6fd8;text-align:center;line-height:30px">Xong</div>
+ </div>
+</div>
+<div class="f dark">
+ <div class="a pop" style="left:150px;top:40px;width:470px;height:330px">
+  <div class="a" style="left:12px;top:10px"><span class="tab">Sắp xếp / Lọc</span> <span class="tab on">Hiển thị trên icon</span></div>
+  <div class="a" style="left:12px;top:48px">Thông tin hiện trên icon (chọn 1):<br><span class="chk on">Tên</span><span class="chk">Level</span><span class="chk">Sao</span></div>
+  <div class="a" style="left:12px;top:130px;color:#9ab">Xem trước:</div>
+  <div class="a" style="left:12px;top:150px;display:flex;gap:8px"><div class="card ssr">Mina</div><div class="card sr">Lv 12</div><div class="card r">★★★</div></div>
+  <div class="a" style="right:12px;bottom:12px;width:100px;height:30px;background:#3f6fd8;text-align:center;line-height:30px">Xong</div>
+ </div>
+</div></div>
+
+<h2>D. Gacha tổng: nội dung không tràn che nút (việc 4)</h2>
+<p class="n">Hai nút neo cố định đáy (cách đáy vùng an toàn 24 px, trên thanh dưới). Khung kết quả chiếm phần còn lại, lưới 5×2 tự co theo chiều cao còn lại. Chữ "DUPLICATE +1 fragments" rút ngắn thành "+1 mảnh".</p>
+<div class="wrap"><div class="f dark">
+ <div class="a pop" style="left:110px;top:20px;width:550px;height:300px">
+  <div class="a" style="left:14px;top:8px;font-size:14px">Pull results</div>
+  <div class="a" style="left:20px;top:40px;display:grid;grid-template-columns:repeat(5,92px);gap:10px">
+   <div class="card sr" style="width:92px;height:100px">+1 mảnh</div><div class="card r" style="width:92px;height:100px">+1 mảnh</div><div class="card r" style="width:92px;height:100px">+1 mảnh</div><div class="card r" style="width:92px;height:100px">+1 mảnh</div><div class="card r" style="width:92px;height:100px">+1 mảnh</div>
+   <div class="card r" style="width:92px;height:100px">+1 mảnh</div><div class="card r" style="width:92px;height:100px">+1 mảnh</div><div class="card ssr" style="width:92px;height:100px;background:#4b9bff">NEW</div><div class="card r" style="width:92px;height:100px;background:#4b9bff">NEW</div><div class="card r" style="width:92px;height:100px">+1 mảnh</div>
+  </div></div>
+ <div class="a" style="left:150px;bottom:62px;width:200px;height:38px;background:#778;text-align:center;line-height:38px">Cancel</div>
+ <div class="a" style="left:420px;bottom:62px;width:220px;height:38px;background:#3f6fd8;text-align:center;line-height:38px">Pull again (900 Gem)</div>
+ <div class="a nav" style="height:48px"><div>Restaurant</div><div>Characters</div><div>Story</div><div>Quests</div><div class="on">Gacha</div><div>Menu</div></div>
+</div></div>
+
+<h2>E. Lịch sử quay: 10 lượt/trang, 10 trang (việc 4)</h2>
+<p class="n">Mỗi dòng một lượt: giờ + ngày, rarity (màu rarity), tên nhân vật. Mới nhất ở trang 1. Quá 100 lượt thì lượt cũ nhất bị xoá. Nút ◀ ▶ đổi trang, hiển thị "Trang 1/10".</p>
+<div class="wrap"><div class="f dark">
+ <div class="a pop" style="left:150px;top:14px;width:470px;height:404px">
+  <div class="a" style="left:12px;top:6px;font-size:14px">Lịch sử quay</div>
+  <div class="a" style="left:0;right:0;top:34px">
+   <div class="row"><span>21:05 04/12/2026</span><b class="SSR">SSR</b><span>Mina</span></div>
+   <div class="row"><span>21:05 04/12/2026</span><b class="R">R</b><span>Tom</span></div>
+   <div class="row"><span>21:05 04/12/2026</span><b class="SR">SR</b><span>Rin</span></div>
+   <div class="row"><span>21:05 04/12/2026</span><b class="R">R</b><span>Kai</span></div>
+   <div class="row"><span>21:05 04/12/2026</span><b class="R">R</b><span>Bo</span></div>
+   <div class="row"><span>20:58 04/12/2026</span><b class="SR">SR</b><span>Lyn</span></div>
+   <div class="row"><span>20:58 04/12/2026</span><b class="R">R</b><span>Pip</span></div>
+   <div class="row"><span>20:58 04/12/2026</span><b class="R">R</b><span>Joe</span></div>
+   <div class="row"><span>20:58 04/12/2026</span><b class="R">R</b><span>Kai</span></div>
+   <div class="row"><span>20:58 04/12/2026</span><b class="SR">SR</b><span>Ana</span></div>
+  </div>
+  <div class="a" style="left:0;right:0;bottom:8px;text-align:center">◀ &nbsp; Trang 1/10 &nbsp; ▶ &nbsp;&nbsp;&nbsp; <span class="tab">Đóng</span></div>
+ </div>
+</div></div>
+</body></html>

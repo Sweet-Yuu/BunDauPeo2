@@ -27,10 +27,52 @@ namespace BunDauPeo.Restaurant
         public PlacedFurniture At(int col, int row, int rotation) => new(Def, Index, col, row, rotation);
     }
 
-    // Luật lưới 10×10 (spec Nội thất 3; 8→10 theo spec Xây dựng, mở về phía người xem nên ô cũ giữ nguyên): thuần, không giữ trạng thái, không ghi save.
+    // Các vùng của một hệ toạ độ ô chung (spec Thiết kế lại quán 5.6.1): gốc (0,0) là góc trên-trái sàn chính, phòng bếp dùng cột âm.
+    public enum Zone { None, Main, Kitchen, YardBottom, YardRight, Entrance }
+
+    // Luật lưới (spec Nội thất 3 + Thiết kế lại quán 5.6.1): thuần, không giữ trạng thái, không ghi save.
+    // Sàn chính Size×Size (10 hiện hành; N tăng theo cấp là việc Task 6), phòng bếp 3×6 nhô ra trái (cột âm), sân chữ L sâu YardDepth ngoài sàn.
+    // N và D chỉ tăng nên hợp Main ∪ Yard chỉ lớn lên: đồ đã đặt không thành sai vùng khi lên cấp.
     public static class FurnitureLayout
     {
         public const int Size = 10;
+        public const int YardDepth = 2;
+        // Phòng bếp riêng ngoài sàn, c ∈ [−KitchenCols, 0), r ∈ [0, KitchenRows), cố định (user chốt Q-X).
+        public const int KitchenCols = 3;
+        public const int KitchenRows = 6;
+        // Cửa thông phòng bếp ở tường trái sàn chính (c = 0), hàng r ∈ [KitchenDoorRow, KitchenDoorRow + 2).
+        public const int KitchenDoorRow = 2;
+
+        // Sàn chính: 8 + ⌊Lv/5⌋ (Lv5 9×9, Lv10 10×10), tối đa 16; sân sâu 2 + ⌊Lv/10⌋ (tối đa 6 ở Lv40) (user chốt Q-Y).
+        public static int MainSizeForLevel(int level) => Math.Min(16, 8 + Math.Max(0, level) / 5);
+        public static int YardDepthForLevel(int level) => 2 + Math.Min(40, Math.Max(0, level)) / 10;
+
+        public static bool InKitchen(int col, int row) => col >= -KitchenCols && col < 0 && row >= 0 && row < KitchenRows;
+
+        // Lối vào cấm đặt: hai ô sau cổng + hai ô kế + hai ô trước cửa bếp (khớp RestaurantConfig.DoorLobby mặc định; CanPlace dùng cấu hình).
+        public static bool InEntrance(int col, int row) =>
+            (col >= 3 && col < 5 && row >= 0 && row < 2) || (col == 0 && row >= KitchenDoorRow && row < KitchenDoorRow + 2);
+
+        public static Zone ZoneOf(int col, int row, int n, int d)
+        {
+            if (InEntrance(col, row)) return Zone.Entrance;
+            if (InKitchen(col, row)) return Zone.Kitchen;
+            if (col >= 0 && row >= 0 && col < n && row < n) return Zone.Main;
+            if (row >= n && row < n + d && col >= 0 && col < n + d) return Zone.YardBottom;
+            if (col >= n && col < n + d && row >= 0 && row < n) return Zone.YardRight;
+            return Zone.None;
+        }
+
+        public static Zone ZoneOf(int col, int row) => ZoneOf(col, row, Size, YardDepth);
+
+        // Món chỉ nhận ô thuộc vùng cho phép; bếp chỉ trong phòng bếp, phòng bếp chỉ nhận bếp (và nội thất nấu về sau, user chốt Q-W).
+        // shortcut: theo loại món thay vì dữ liệu từng món, chuyển sang trường dữ liệu khi có nội thất chất lượng cần vùng riêng.
+        public static bool AllowedIn(FurnitureDefinition def, Zone zone) => def.Kind switch
+        {
+            FurnitureKind.Kitchen => zone == Zone.Kitchen,
+            FurnitureKind.Cashier => zone == Zone.Main,
+            _ => zone == Zone.Main || zone == Zone.YardBottom || zone == Zone.YardRight,
+        };
 
         public static Vector2Int Footprint(FurnitureDefinition def, int rotation) =>
             (rotation & 1) == 0 ? new Vector2Int(def.Width, def.Height) : new Vector2Int(def.Height, def.Width);
@@ -47,11 +89,14 @@ namespace BunDauPeo.Restaurant
         }
 
         // `ignore` = vị trí trong `layout` của món đang dời/xoay (không tính là chồng với chính nó).
+        // n, d: cạnh sàn chính và độ sâu sân theo cấp (mặc định = hằng thế hệ cũ Size/YardDepth).
         public static bool CanPlace(IReadOnlyList<PlacedFurniture> layout, RestaurantConfig config, FurnitureDefinition def,
-            int col, int row, int rotation, int ignore = -1)
+            int col, int row, int rotation, int ignore = -1, int n = Size, int d = YardDepth)
         {
             var size = Footprint(def, rotation);
-            if (col < 0 || row < 0 || col > Size - size.x || row > Size - size.y) return false;
+            for (var c = col; c < col + size.x; c++)
+                for (var r = row; r < row + size.y; r++)
+                    if (!AllowedIn(def, ZoneOf(c, r, n, d))) return false;
             foreach (var cell in config.DoorLobby)
                 if (cell.x >= col && cell.x < col + size.x && cell.y >= row && cell.y < row + size.y) return false;
 
@@ -67,29 +112,29 @@ namespace BunDauPeo.Restaurant
         }
 
         // Xoay quanh neo; không hợp lệ thì giữ nguyên và trả false.
-        public static bool TryRotate(List<PlacedFurniture> layout, RestaurantConfig config, int index)
+        public static bool TryRotate(List<PlacedFurniture> layout, RestaurantConfig config, int index, int n = Size, int d = YardDepth)
         {
             var p = layout[index];
             var rotation = 1 - p.Rotation;
-            if (!CanPlace(layout, config, p.Def, p.Col, p.Row, rotation, index)) return false;
+            if (!CanPlace(layout, config, p.Def, p.Col, p.Row, rotation, index, n, d)) return false;
             layout[index] = p.At(p.Col, p.Row, rotation);
             return true;
         }
 
         // Ô hợp lệ gần tâm sàn nhất cho món mới đặt (hoà thì hàng nhỏ rồi cột nhỏ); false khi hết chỗ.
         public static bool TryFirstFreeNear(IReadOnlyList<PlacedFurniture> layout, RestaurantConfig config, FurnitureDefinition def,
-            int rotation, out Vector2Int cell)
+            int rotation, out Vector2Int cell, int n = Size, int d = YardDepth)
         {
             cell = default;
             var size = Footprint(def, rotation);
             var found = false;
             var best = float.MaxValue;
-            const float centre = Size * 0.5f;
-            for (var row = 0; row < Size; row++)
+            var centre = n * 0.5f;
+            for (var row = 0; row < n + d; row++)
             {
-                for (var col = 0; col < Size; col++)
+                for (var col = -KitchenCols; col < n + d; col++)
                 {
-                    if (!CanPlace(layout, config, def, col, row, rotation)) continue;
+                    if (!CanPlace(layout, config, def, col, row, rotation, -1, n, d)) continue;
                     var dx = col + size.x * 0.5f - centre;
                     var dy = row + size.y * 0.5f - centre;
                     var distance = dx * dx + dy * dy;
@@ -105,13 +150,13 @@ namespace BunDauPeo.Restaurant
 
         // Ô trống đầu tiên quét theo hàng (r, rồi c).
         public static bool TryFirstFree(IReadOnlyList<PlacedFurniture> layout, RestaurantConfig config, FurnitureDefinition def,
-            int rotation, out Vector2Int cell)
+            int rotation, out Vector2Int cell, int n = Size, int d = YardDepth)
         {
-            for (var row = 0; row < Size; row++)
+            for (var row = 0; row < n + d; row++)
             {
-                for (var col = 0; col < Size; col++)
+                for (var col = -KitchenCols; col < n + d; col++)
                 {
-                    if (!CanPlace(layout, config, def, col, row, rotation)) continue;
+                    if (!CanPlace(layout, config, def, col, row, rotation, -1, n, d)) continue;
                     cell = new Vector2Int(col, row);
                     return true;
                 }
@@ -131,7 +176,9 @@ namespace BunDauPeo.Restaurant
         // Bố cục dùng được từ save (spec 3 "Khi dữ liệu không hợp lệ"): không ghi save.
         // Thứ tự: món chức năng có vị trí lưu hợp lệ → món trang trí hợp lệ (không bị bàn mới đuổi) → món chức năng còn lại
         // (ô mặc định, rồi ô trống đầu tiên; hết chỗ thì cất bớt món trang trí đặt sau cùng). Id lạ giữ trong save, không đặt.
-        public static List<PlacedFurniture> Resolve(PlayerSave save, RestaurantConfig config, FurnitureCatalog catalog, int tableCount)
+        // Đồ nằm ngoài sàn/sân (n, d) coi như không hợp lệ: về kho, vẫn thuộc sở hữu (spec 5.3).
+        public static List<PlacedFurniture> Resolve(PlayerSave save, RestaurantConfig config, FurnitureCatalog catalog, int tableCount,
+            int n = Size, int d = YardDepth)
         {
             var result = new List<PlacedFurniture>();
             var kitchen = catalog.OfKind(FurnitureKind.Kitchen);
@@ -149,7 +196,7 @@ namespace BunDauPeo.Restaurant
             foreach (var (def, index) in wanted)
             {
                 var found = saved.FindIndex(p => p.DefId == def.Id && p.Index == index);
-                if (found >= 0 && CanPlace(result, config, def, saved[found].Col, saved[found].Row, saved[found].Rotation & 1))
+                if (found >= 0 && CanPlace(result, config, def, saved[found].Col, saved[found].Row, saved[found].Rotation & 1, -1, n, d))
                     result.Add(new PlacedFurniture(def, index, saved[found].Col, saved[found].Row, saved[found].Rotation));
                 else pending.Add((def, index));
             }
@@ -159,12 +206,12 @@ namespace BunDauPeo.Restaurant
             {
                 if (!catalog.TryGet(p.DefId, out var def) || def.IsFunctional) continue;
                 placedCount.TryGetValue(def.Id, out var count);
-                if (count >= OwnedCount(save, def.Id) || !CanPlace(result, config, def, p.Col, p.Row, p.Rotation & 1)) continue;
+                if (count >= OwnedCount(save, def.Id) || !CanPlace(result, config, def, p.Col, p.Row, p.Rotation & 1, -1, n, d)) continue;
                 placedCount[def.Id] = count + 1;
                 result.Add(new PlacedFurniture(def, count, p.Col, p.Row, p.Rotation));
             }
 
-            foreach (var (def, index) in pending) result.Add(PlaceFunctional(result, config, def, index));
+            foreach (var (def, index) in pending) result.Add(PlaceFunctional(result, config, def, index, n, d));
             return result;
         }
 
@@ -176,32 +223,50 @@ namespace BunDauPeo.Restaurant
             return count;
         }
 
-        // Σ điểm của món trang trí đang đặt (mỗi loại tối đa số đã mua), trần DecorMax. Không cấp phát: chất lượng được hỏi mỗi khung.
+        // Σ điểm của món nội thất đang đặt thuộc một mục chất lượng (mỗi loại tối đa số đã mua), trần 100. Không cấp phát: chất lượng được hỏi mỗi khung.
         // shortcut: không kiểm vị trí hợp lệ như Resolve (chỉ khác khi file save bị sửa tay), nâng lên Resolve nếu cần chính xác tuyệt đối.
-        public static float DecorPoints(PlayerSave save, RestaurantConfig config)
+        public static float PlacedPoints(PlayerSave save, RestaurantConfig config, QualityCategory category)
         {
             var placed = save.Furniture.Placed;
             var sum = 0;
             for (var i = 0; i < placed.Count; i++)
             {
-                if (!config.Furniture.TryGet(placed[i].DefId, out var def) || def.IsFunctional) continue;
+                if (!config.Furniture.TryGet(placed[i].DefId, out var def) || def.IsFunctional || def.Category != category) continue;
                 var earlier = 0;
                 for (var j = 0; j < i; j++)
                     if (placed[j].DefId == placed[i].DefId) earlier++;
-                if (earlier < OwnedCount(save, def.Id)) sum += def.DecorPoints;
+                if (earlier < OwnedCount(save, def.Id)) sum += def.PointsForCategory;
             }
 
-            return Math.Min(config.DecorMax, sum);
+            return Math.Min(100, sum);
         }
 
-        private static PlacedFurniture PlaceFunctional(List<PlacedFurniture> result, RestaurantConfig config, FurnitureDefinition def, int index)
+        // Σ CleaningPerSecond của món đang đặt (mỗi loại tối đa số đã mua). Không cấp phát; cùng giới hạn như PlacedPoints.
+        public static double PlacedCleaning(PlayerSave save, RestaurantConfig config)
+        {
+            var placed = save.Furniture.Placed;
+            var sum = 0.0;
+            for (var i = 0; i < placed.Count; i++)
+            {
+                if (!config.Furniture.TryGet(placed[i].DefId, out var def) || def.IsFunctional || def.CleaningPerSecond <= 0f) continue;
+                var earlier = 0;
+                for (var j = 0; j < i; j++)
+                    if (placed[j].DefId == placed[i].DefId) earlier++;
+                if (earlier < OwnedCount(save, def.Id)) sum += def.CleaningPerSecond;
+            }
+
+            return sum;
+        }
+
+        private static PlacedFurniture PlaceFunctional(List<PlacedFurniture> result, RestaurantConfig config, FurnitureDefinition def, int index,
+            int n, int d)
         {
             var slot = DefaultSlot(config, def, index);
             while (true)
             {
-                if (CanPlace(result, config, def, slot.Col, slot.Row, slot.Rotation & 1))
+                if (CanPlace(result, config, def, slot.Col, slot.Row, slot.Rotation & 1, -1, n, d))
                     return new PlacedFurniture(def, index, slot.Col, slot.Row, slot.Rotation);
-                if (TryFirstFree(result, config, def, slot.Rotation & 1, out var cell))
+                if (TryFirstFree(result, config, def, slot.Rotation & 1, out var cell, n, d))
                     return new PlacedFurniture(def, index, cell.x, cell.y, slot.Rotation);
 
                 var lastDecor = result.FindLastIndex(p => !p.Def.IsFunctional);

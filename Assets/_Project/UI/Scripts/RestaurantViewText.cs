@@ -13,16 +13,8 @@ namespace BunDauPeo.UI
         public static string IncomeLine(IncomeEstimate estimate) =>
             UiText.Format("restaurant.income_rate", UiText.Decimal(estimate.CoinsPerSecond, "0.0"));
 
-        public static string CounterLine(int served, int abandoned) => UiText.Format("restaurant.counter", served, abandoned);
-
-        public static string AfkButton(long coins) => UiText.Format("restaurant.afk_button", Whole(coins));
 
         public static string QualityLine(double total) => UiText.Format("restaurant.quality_line", Points(total));
-
-        public static string IncidentLabel(ActiveIncident incident) => incident.Definition.DisplayName;
-
-        // Có nhân viên thì sự cố tự xử lý; bấm vẫn xử lý ngay được.
-        public static string IncidentHint(int staff) => staff > 0 ? UiText.Get("restaurant.incident_auto") : "";
 
         public static string InvalidConfigLine() => UiText.Get("restaurant.invalid_config");
 
@@ -54,6 +46,7 @@ namespace BunDauPeo.UI
             UpgradeBuyStatus.InvalidUpgrade => UiText.Get("restaurant.upgrade_invalid"),
             UpgradeBuyStatus.MaxLevel => UiText.Get("restaurant.upgrade_max_level"),
             UpgradeBuyStatus.NotEnoughCurrency => UiText.Get("restaurant.upgrade_not_enough"),
+            UpgradeBuyStatus.LevelTooLow => UiText.Get("restaurant.upgrade_level_too_low"),
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
         };
 
@@ -67,29 +60,37 @@ namespace BunDauPeo.UI
             return minutes >= 60 ? UiText.Format("restaurant.absence_hours", minutes / 60, minutes % 60) : UiText.Format("restaurant.absence_minutes", minutes);
         }
 
-        public static string FullCapLine(bool isFull) => isFull ? UiText.Get("restaurant.full_cap") : "";
+        public static string FullCapLine(bool capped, double maxHours) => capped ? UiText.Format("restaurant.full_cap", (long)maxHours) : "";
+
+        // Báo cáo AFK (spec redesign 7): vắng bao lâu và đã nhận gì (Coin đã tự cộng ví).
+        public static string AfkSummary(AfkReport report) =>
+            UiText.Format("restaurant.afk_absent", AbsenceText(report.AbsenceSeconds)) + "\n"
+            + UiText.Format("restaurant.afk_report", Whole(report.Coins), Whole(report.Potions));
+
+        public static string AttendanceLine(double points) => UiText.Format("restaurant.attendance", Points(points), Points(100));
+
+        public static string DecorLine(double points) => UiText.Format("restaurant.decor", Points(points), Points(100));
+
+        public static string FastServiceLine(double points) => UiText.Format("restaurant.fast_service", Points(points), Points(100));
+
+        // Điểm các mục còn lại của popup Chất lượng cũ (Phiên 3 thay bằng màn 9 hàng).
+        public static string OtherCategoriesLine(RestaurantQuality quality) => UiText.Format("restaurant.quality_others",
+            Points(quality.Score(QualityCategory.Hygiene)), Points(quality.Score(QualityCategory.Safety)),
+            Points(quality.Score(QualityCategory.Waiting)), Points(quality.Score(QualityCategory.Drinks)),
+            Points(quality.Score(QualityCategory.Entertainment)));
+
+        // Tác dụng của điểm chung lên chơi thật (spec 4.3).
+        public static string CategoryName(QualityCategory category) => UiText.Get($"quality.cat_{(int)category}");
+
+        public static string EffectBody(QualityEffect effect, double potionPercent) => UiText.Format("quality.effect_body",
+            UiText.Decimal(1.0 / effect.ArrivalInterval, "0.##"), UiText.Decimal(effect.Patience, "0.##"),
+            UiText.Decimal(effect.CoinBonus * 100.0, "0.#"), UiText.Decimal(potionPercent, "0.##"));
+
+        public static string EffectLine(QualityEffect effect) => UiText.Format("restaurant.quality_effect",
+            UiText.Decimal(1.0 / effect.ArrivalInterval, "0.00"), UiText.Decimal(effect.Patience, "0.00"), Points(effect.CoinBonus * 100.0));
 
         public static string TipLine(double dailyGoalSeconds) =>
             UiText.Format("restaurant.tip", (long)(dailyGoalSeconds / 60.0));
-
-        // Năm dòng của AfkPopup; số Coin lý thuyết bỏ phần lẻ như PreviewCollect.
-        public static string AfkSummary(double absenceSeconds, double theoreticalCoins, double quality, double factor, long coins) =>
-            UiText.Format("restaurant.afk_absent", AbsenceText(absenceSeconds)) + "\n"
-            + UiText.Format("restaurant.afk_pending", Whole((long)Math.Floor(theoreticalCoins))) + "\n"
-            + UiText.Format("restaurant.afk_quality", Points(quality), UiText.Decimal(quality / 20.0, "0.0")) + "\n"
-            + FactorLine(factor) + "\n"
-            + UiText.Format("restaurant.afk_receive", Whole(coins));
-
-        // Thay phần tóm tắt khi thu xong mà chưa lưu được: Coin đã vào ví, popup ở lại để báo.
-        public static string AfkCollectedLine(long coins) => UiText.Format("restaurant.afk_collected", Whole(coins));
-
-        public static string FactorLine(double factor) => UiText.Format("restaurant.afk_factor", UiText.Decimal(factor, "0.00"));
-
-        public static string AttendanceLine(double points, double max) => UiText.Format("restaurant.attendance", Points(points), Points(max));
-
-        public static string DecorLine(double points, double max) => UiText.Format("restaurant.decor", Points(points), Points(max));
-
-        public static string IncidentPointsLine(double points, double max) => UiText.Format("restaurant.incident_points", Points(points), Points(max));
 
         // Nhãn dưới ô ngày; daysAgo = 1 là hôm qua.
         public static string DayCellLabel(int daysAgo) => daysAgo == 1 ? UiText.Get("restaurant.day_yesterday") : UiText.Format("restaurant.day_ago", daysAgo);
@@ -99,24 +100,6 @@ namespace BunDauPeo.UI
 
         public static string TodayLine(double seconds, double goalSeconds) =>
             UiText.Format("restaurant.today", (long)(Math.Max(0.0, seconds) / 60.0), (long)(goalSeconds / 60.0));
-
-        // Chỉ 10 sự cố mới nhất; ô còn thiếu tính "Chưa có". Điểm 0/1/2 = Bỏ lỡ/Trễ/Kịp (IncidentOutcome).
-        public static string IncidentBreakdown(IReadOnlyList<int> scores)
-        {
-            const int window = 10;
-            int fast = 0, late = 0, missed = 0;
-            for (var i = Math.Max(0, scores.Count - window); i < scores.Count; i++)
-            {
-                switch (scores[i])
-                {
-                    case (int)IncidentOutcome.Fast: fast++; break;
-                    case (int)IncidentOutcome.Late: late++; break;
-                    default: missed++; break;
-                }
-            }
-
-            return UiText.Format("restaurant.incident_breakdown", fast, late, missed, window - fast - late - missed);
-        }
 
         private static string Points(double value) => Math.Round(value).ToString(CultureInfo.InvariantCulture);
 

@@ -26,7 +26,7 @@ Nghĩ và đọc ý tưởng, viết spec + kế hoạch, làm ảnh mô phỏng
 ## Hình placeholder và thay ảnh
 
 - Ảnh mô phỏng (mockup) phải được user duyệt trước khi Kỹ thuật dựng UI.
-- Hình tạm chỉ dùng hình có sẵn của Unity (vuông, tròn, tam giác…), component `Image` trên Canvas. Object chưa có hình đặt tên `<Tên>_PH_<rộng>x<cao>`. Không tự thêm file ảnh; chỉ dùng file user gửi và cho phép.
+- Hình tạm ưu tiên hình có sẵn của Unity (vuông, tròn, tam giác…), component `Image` trên Canvas. Object chưa có hình đặt tên `<Tên>_PH_<rộng>x<cao>`. Được thêm file ảnh tạm (PNG) khi cần cho hình nét (user cho phép 2026-12-09; luật ở `guides/unity-workflow.md` mục hình tạm); ảnh tạm cũ xoá sau khi user thay ảnh chính.
 - Được giao thay ảnh thật vào scene/prefab: xin Leader khoá Unity trước, theo [unity-workflow.md](../../guides/unity-workflow.md) mục "UI và hình tạm".
 - **User bảo sửa hình theo ảnh tham khảo khác thì cất hình cũ rồi vẽ lại từ đầu**, không sửa trên hình cũ (user chốt 2026-11-21):
   - file hình, prefab, ảnh mô phỏng cũ: chuyển vào thư mục `_Old/` nằm cạnh nó (vd. `Assets/_Project/Restaurant/Art/_Old/`). Trong `Assets/` chuyển bằng Unity (`AssetDatabase.MoveAsset` qua CLI hoặc MCP) để `.meta` đi theo, không chuyển tay;

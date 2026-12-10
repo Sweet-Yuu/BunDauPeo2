@@ -82,8 +82,8 @@ namespace BunDauPeo.Tests
             });
 
         [Test]
-        public void RestaurantScene_StaffPanelWired() =>
-            WithScene(ProjectSetup.RestaurantScenePath, scene => AssertAllReferencesAssigned(All<StaffPanel>(scene).Single()));
+        public void RestaurantScene_CastPanelWired() =>
+            WithScene(ProjectSetup.RestaurantScenePath, scene => AssertAllReferencesAssigned(All<CastPanel>(scene).Single()));
 
         [Test]
         public void RestaurantScene_UpgradePanelWired() =>
@@ -96,7 +96,7 @@ namespace BunDauPeo.Tests
                 var shop = All<FurnitureShopPanel>(scene).Single();
                 var storage = All<FurnitureStoragePanel>(scene).Single();
                 var place = All<PlaceController>(scene).Single();
-                AssertAllReferencesAssigned(shop, "_cards");
+                AssertAllReferencesAssigned(shop, "_cards", "_emptyNotice");
                 AssertAllReferencesAssigned(storage, "_cards");
                 AssertAllReferencesAssigned(place);
                 // Thẻ là class lồng nên đọc từng trường: Cửa hàng có Cost + Secondary, Kho không cần.
@@ -115,6 +115,10 @@ namespace BunDauPeo.Tests
                     }
                 }
 
+                Assert.IsNull(new SerializedObject(shop).FindProperty("_emptyNotice").objectReferenceValue, "the Shop lists every item: no empty notice");
+                var notice = (GameObject)new SerializedObject(storage).FindProperty("_emptyNotice").objectReferenceValue;
+                Assert.AreEqual(UiText.Get("furniture.storage_empty"), notice.GetComponent<Text>().text, "storage empty notice text");
+                Assert.IsTrue(notice.transform.IsChildOf(Named(scene, "FurnitureStorageRoot")), "the notice sits inside the Storage box");
                 Assert.AreSame(place, new SerializedObject(shop).FindProperty("_place").objectReferenceValue);
                 Assert.AreSame(place, new SerializedObject(storage).FindProperty("_place").objectReferenceValue);
 
@@ -122,10 +126,10 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(place.transform.IsChildOf(Named(scene, "LobbyHud")), "PlaceController lives in LobbyHud");
                 // Hàng nút dưới màn và lưới ô: PlaceController bật khi xây dựng, tắt khi thoát.
                 var placeSo = new SerializedObject(place);
-                Assert.AreSame(Named(scene, "BuildRow_PH_880x110").gameObject, placeSo.FindProperty("_buildRow").objectReferenceValue);
-                var gridLayer = All<Transform>(scene).Single(t => t.name == "BuildGrid_PH_10x10");
+                Assert.AreSame(Named(scene, "BuildRow_PH_660x110").gameObject, placeSo.FindProperty("_buildRow").objectReferenceValue);
+                var gridLayer = All<Transform>(scene).Single(t => t.name.StartsWith("BuildGrid_PH_"));
                 Assert.AreSame(gridLayer.gameObject, placeSo.FindProperty("_grid").objectReferenceValue);
-                Assert.IsFalse(Named(scene, "BuildRow_PH_880x110").gameObject.activeSelf, "the build row starts hidden");
+                Assert.IsFalse(Named(scene, "BuildRow_PH_660x110").gameObject.activeSelf, "the build row starts hidden");
                 Assert.IsFalse(gridLayer.gameObject.activeSelf, "the grid starts hidden");
 
                 // Hai hộp đóng lúc mở scene, là hộp giữa 1200×800 và chặn bấm phía sau.
@@ -148,7 +152,8 @@ namespace BunDauPeo.Tests
                 var afk = All<AfkPopup>(scene).Single();
                 var quality = All<QualityPopup>(scene).Single();
                 AssertAllReferencesAssigned(afk);
-                AssertAllReferencesAssigned(quality);
+                AssertAllReferencesAssigned(quality, "_rows");
+                Assert.AreEqual(BunDauPeo.Restaurant.QualityScore.CategoryCount, new SerializedObject(quality).FindProperty("_rows").arraySize, "nine rows");
 
                 // Mở scene là đóng: popup chỉ hiện khi view gọi Show hoặc người chơi bấm thẻ sao.
                 foreach (var popup in new Component[] { afk, quality })
@@ -200,64 +205,58 @@ namespace BunDauPeo.Tests
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var canvas = new Rect(0, 0, 1920, 1080);
-                foreach (var name in new[] { "LobbyHud", "BuildButton", "StaffButton", "AfkButton", "BuildRow_PH_880x110" })
+                foreach (var name in new[] { "LobbyHud", "MenuButton", "MenuList_PH_300x420", "BuildRow_PH_660x110" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.IsTrue(canvas.Contains(rect.min) && canvas.Contains(rect.max - Vector2.one), $"{name} {rect} leaves the 1920x1080 canvas");
                 }
 
-                // Cột phải: Xây dựng, Nhân viên, Thu AFK (cỡ chạm ≥ 110); hàng dưới màn lúc xây dựng: Cửa hàng, Kho, Nâng cấp, Xong.
-                foreach (var name in new[] { "BuildButton", "StaffButton", "AfkButton", "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
+                // Cột phải: Menu, Thu AFK (cỡ chạm ≥ 110); danh sách Menu: Xây dựng, Xếp nhân vật, Nâng cấp (cao ≥ 90); hàng dưới màn lúc xây dựng: Cửa hàng, Kho, Xong.
+                foreach (var name in new[] { "MenuButton", "BuildButton", "CastButton", "UpgradeButton", "FurnitureShopButton", "FurnitureStorageButton", "PlaceDoneButton" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.GreaterOrEqual(Mathf.Min(rect.width, rect.height), 90f, name + " touch size");
                 }
 
-                var rowRect = InReferenceCanvas(Named(scene, "BuildRow_PH_880x110"));
+                var rowRect = InReferenceCanvas(Named(scene, "BuildRow_PH_660x110"));
                 Assert.AreEqual(960f, rowRect.center.x, 0.5f, "row is centred");
-                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "UpgradeButton", "PlaceDoneButton" })
+                foreach (var name in new[] { "FurnitureShopButton", "FurnitureStorageButton", "PlaceDoneButton" })
                 {
                     var rect = InReferenceCanvas(Named(scene, name));
                     Assert.IsTrue(rowRect.Contains(rect.min) && rowRect.Contains(rect.max - Vector2.one), name + " leaves the build row");
                 }
             });
 
-        // R1 (đợt B): thanh chất lượng một hàng 800×68 ngay dưới thanh tài nguyên, bên phải avatar; thông báo AFK ngay dưới nó; không đè thanh quán.
+        // R1 (UI đợt 2): thanh chất lượng một hàng 460×68 ngay dưới thanh Lv, bên phải avatar; thông báo AFK ngay dưới nó; không đè thanh quán.
         // N1: banner Gacha nằm ngoài sàn (ở 16:9), như ảnh mô phỏng.
         [Test]
         public void RestaurantScene_InfoBarAndBannerClearOfFloorAndColumn() =>
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 var bar = InReferenceCanvas(Named(scene, "InfoBar"));
-                var message = InReferenceCanvas(Named(scene, "AfkMessage"));
                 var avatar = InReferenceCanvas(Named(scene, "Avatar_PH_140x140"));
-                var resources = InReferenceCanvas(Named(scene, "ResourceBar_PH_1120x76"));
-                var column = InReferenceCanvas(Named(scene, "BuildButton"));
-                Assert.AreEqual(new Vector2(800, 68), bar.size, "InfoBar is one row");
+                var resources = InReferenceCanvas(Named(scene, "PlayerLevelBar_PH_260x76"));
+                var column = InReferenceCanvas(Named(scene, "MenuButton"));
+                Assert.AreEqual(new Vector2(460, 68), bar.size, "InfoBar is one row");
                 Assert.GreaterOrEqual(bar.xMin, avatar.xMax, "InfoBar is right of the avatar");
-                Assert.LessOrEqual(bar.yMax, resources.yMin, "InfoBar sits under the resource bar");
+                Assert.LessOrEqual(bar.yMax, resources.yMin, "InfoBar sits under the level bar");
                 Assert.Less(bar.xMax, column.xMin, "InfoBar stops before the right button column");
-                Assert.AreEqual(bar.xMin, message.xMin, 1f);
-                Assert.AreEqual(bar.width, message.width, 1f);
-                Assert.GreaterOrEqual(bar.yMin, message.yMax, "AfkMessage sits right under InfoBar");
-                Assert.Less(bar.yMin - message.yMax, 20f);
 
                 // Sàn nằm trong thế giới (camera), không còn trong hệ Canvas: sàn không bị thanh phủ được kiểm bằng ảnh chụp và test camera.
                 Assert.IsFalse(bar.Overlaps(column));
-                Assert.IsFalse(message.Overlaps(column));
             });
 
-        // Spec 5.6: người = bóng + thân + đầu, chân là gốc; chỉ khách có bóng trạng thái với hai biểu tượng.
+        // Spec 5.6: người = bóng + hình mèo (Figure/Body), chân là gốc; chỉ khách có bóng trạng thái với hai biểu tượng.
         [Test]
         public void ActorTemplates_HaveShadowFigureBubble() =>
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
                 Transform Find(string name) => All<Transform>(scene).First(t => t.name == name);
-                foreach (var name in new[] { "CustomerTemplate", "StaffWalker_PH_69x119" })
+                foreach (var name in new[] { "CustomerTemplate", "CastWalker_PH_69x119" })
                 {
                     var template = Find(name);
                     Assert.IsNotNull(template.GetComponent<UnityEngine.Rendering.SortingGroup>(), name + " sorts as one group");
-                    foreach (var path in new[] { "Shadow", "Figure/Body", "Figure/Head" })
+                    foreach (var path in new[] { "Shadow", "Figure/Body" })
                         Assert.IsNotNull(template.Find(path)?.GetComponent<SpriteRenderer>(), $"{name}/{path}");
                     Assert.AreEqual(Vector3.zero, template.Find("Figure").localPosition, name + "/Figure sways around the feet");
                 }
@@ -267,22 +266,8 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(bubble.gameObject.activeSelf, "bubble starts hidden");
                 Assert.IsNotNull(bubble.Find("FoodDots"));
                 Assert.IsNotNull(bubble.Find("PayCoin"));
-                Assert.IsNull(Find("StaffWalker_PH_69x119").Find("StatusBubble_PH_64x44"), "only customers wear a bubble");
-                Assert.IsNotNull(Find("StaffWalker_PH_69x119").Find("NameText"), "the worker keeps a name label");
-            });
-
-        // Chỗ tạm của nhân viên tự động (spec staff-auto, mục _PH): object trong scene thay được qua Inspector, không sinh lúc chạy.
-        [Test]
-        public void IncidentAutoPlaceholders_AreSceneObjects() =>
-            WithScene(ProjectSetup.RestaurantScenePath, scene =>
-            {
-                var mark = All<RectTransform>(scene).First(t => t.name == "IncidentAutoBubble_PH_48x48");
-                Assert.AreEqual(new Vector2(48, 48), mark.sizeDelta);
-                Assert.IsNotNull(mark.GetComponent<UnityEngine.UI.Image>());
-                Assert.IsFalse(mark.gameObject.activeSelf, "hidden until staff handle an incident");
-
-                var effect = All<Transform>(scene).First(t => t.name == "IncidentAutoResolve_PH");
-                Assert.IsNotNull(effect.GetComponent<ParticleSystem>());
+                Assert.IsNull(Find("CastWalker_PH_69x119").Find("StatusBubble_PH_64x44"), "only customers wear a bubble");
+                Assert.IsNotNull(Find("CastWalker_PH_69x119").Find("NameText"), "the worker keeps a name label");
             });
 
         [Test]

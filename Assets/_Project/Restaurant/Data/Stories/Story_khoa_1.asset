@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: Story_khoa_1
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "Ch\u1EEF \u0111\u1ED1 m\u1ED7i b\u1EEFa"
+  _titleEn: A word each meal
+  _lines:
+  - SpeakerVi: "Th\u1EA7y Khoa"
+    SpeakerEn: Teacher Khoa
+    TextVi: "M\u1ED7i l\u1EA7n \u0103n b\xFAn \u0111\u1EADu, th\u1EA7y \u0111\u1ED1
+      m\u1ED9t ch\u1EEF. Tr\u1EA3 l\u1EDDi \u0111\u01B0\u1EE3c th\xEC th\u1EA7y khao
+      th\xEAm mi\u1EBFng ch\u1EA3."
+    TextEn: Every time I eat bun dau, I set a word puzzle. Answer it and I'll treat
+      you to an extra cha slice.
+    Portrait: {fileID: 0}

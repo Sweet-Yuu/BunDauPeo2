@@ -71,13 +71,14 @@ namespace BunDauPeo.EditorTools
 
         internal static MissionsPage BuildPage(RectTransform canvas, Button open, Font font, Sprite sprite, Sprite knob)
         {
-            var (root, outer) = RestaurantSceneBuilder.PageFrame(canvas, "MissionsPageRoot", "Box", PanelColor);
+            var (root, outer) = RestaurantSceneBuilder.PageFrame(canvas, "MissionsPageRoot", "Box", PanelColor, coverBar: true);
             // Khung 1920×960 neo trên-trái; FitWidthScale (trên Box) co đều khi màn hẹp hơn 16:9 (như panel Màn chơi).
             var box = NewRect("Frame", outer);
             box.anchorMin = box.anchorMax = box.pivot = TopLeft;
             box.anchoredPosition = Vector2.zero;
-            box.sizeDelta = new Vector2(1920, 960);
+            box.sizeDelta = new Vector2(1920, 1080);
             outer.gameObject.AddComponent<FitWidthScale>().Content = box;
+            outer.GetComponent<FitWidthScale>().FillHeight = true;
             var title = NewLabel("TitleText", box, font, "missions.title", 52, TextAnchor.MiddleLeft, Color.white);
             title.fontStyle = FontStyle.Bold;
             Place(title.rectTransform, TopLeft, TopLeft, new Vector2(250, -25), new Vector2(340, 70));
@@ -103,7 +104,7 @@ namespace BunDauPeo.EditorTools
 
             // Danh sách cuộn 1500×700, hàng 1500×170.
             var scrollRoot = NewRect("ScrollView", box);
-            Place(scrollRoot, TopCenter, TopCenter, new Vector2(0, -215), new Vector2(1500, 615));
+            PlaceTall(scrollRoot, 0.5f, 0, 1500, 215, 130); // 16:9: cao 735, cách chân trang 20; màn cao hơn thì giãn tới trên chân trang
             var viewport = NewRect("Viewport", scrollRoot);
             Stretch(viewport);
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -162,11 +163,10 @@ namespace BunDauPeo.EditorTools
         }
 
         // Đích của "Đi tới": nối sau khi mọi trang đã dựng.
-        internal static void WireTargets(MissionsPage page, HubNav hub, StaffPanel staff, UpgradeTestPanel upgrade, AfkPopup afk, ProfilePopup profile)
+        internal static void WireTargets(MissionsPage page, HubNav hub, UpgradeTestPanel upgrade, AfkPopup afk, ProfilePopup profile)
         {
             var so = new SerializedObject(page);
             so.FindProperty("_hub").objectReferenceValue = hub;
-            so.FindProperty("_staffPanel").objectReferenceValue = staff;
             so.FindProperty("_upgradePanel").objectReferenceValue = upgrade;
             so.FindProperty("_afkPopup").objectReferenceValue = afk;
             so.FindProperty("_profilePopup").objectReferenceValue = profile;

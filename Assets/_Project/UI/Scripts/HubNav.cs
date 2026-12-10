@@ -24,6 +24,8 @@ namespace BunDauPeo.UI
         [SerializeField] private GameObject _bar;
         [SerializeField] private GameObject _charactersPanel;
         [SerializeField] private GameObject _stagesPanel;
+        // Panel Cốt truyện (Phiên 5c); tuỳ chọn để HubNav dựng tay trong test cũ vẫn chạy.
+        [SerializeField] private GameObject _storyPanel;
         [SerializeField] private GameObject _gachaPanel;
         [SerializeField] private GameObject _menuPanel;
         [SerializeField] private GameObject _comingSoonToast;
@@ -60,6 +62,29 @@ namespace BunDauPeo.UI
                     if (_pages[i] is IHubPage page && page.IsOpen && page is not IHubOverlay) return true;
                 return false;
             }
+        }
+
+        public static bool CoversBar(IEnumerable<IHubPage> pages) => pages.Any(p => p.IsOpen && p is IHubFullScreen);
+
+        private bool FullPageOpen
+        {
+            get
+            {
+                if (_pages == null) return false;
+                // Vòng lặp thường, không LINQ: gọi mỗi khung.
+                for (var i = 0; i < _pages.Length; i++)
+                    if (_pages[i] is IHubFullScreen page && page.IsOpen) return true;
+                return false;
+            }
+        }
+
+        private void ApplyBar()
+        {
+            // Rời scene thì _bar có thể đã bị huỷ trước OnDisable của người gọi.
+            if (_bar == null) return;
+            var show = _barHiders.Count == 0 && !FullPageOpen;
+            if (_bar.activeSelf != show) _bar.SetActive(show);
+            if (_notifyButton != null && _notifyButton.activeSelf != show) _notifyButton.SetActive(show);
         }
 
         // Trang đang mở quyết định bố cục và đồng hồ quán; hộp nổi (IHubOverlay) không tính.
@@ -137,7 +162,6 @@ namespace BunDauPeo.UI
             if (_bannerButton != null) _bannerButton.onClick.RemoveListener(OpenGacha);
             if (_profileButton != null) _profileButton.onClick.RemoveListener(OpenProfile);
             // Rời scene (vào trận) thì trả chủ dừng, để sự cố của lần sau không kẹt.
-            _service?.Incidents.SetClockPaused(this, false);
             _service = null;
         }
 
@@ -145,6 +169,7 @@ namespace BunDauPeo.UI
         {
             // Trang của quán mở từ nút trong thanh quán nên không có event: xét lại mỗi khung (rẻ).
             ApplyLobbyHud();
+            ApplyBar();
             if (_toastLeft <= 0f) return;
 
             _toastLeft -= Time.unscaledDeltaTime;
@@ -182,7 +207,7 @@ namespace BunDauPeo.UI
             Refresh();
         }
 
-        // Dòng "Sắp có" tự tắt sau vài giây; dùng chung cho ô Cốt truyện, avatar, Shop và các nút + của thanh tài nguyên.
+        // Dòng "Sắp có" tự tắt sau vài giây; dùng chung cho thẻ Sự kiện, avatar, Shop và các nút + của thanh tài nguyên.
         public void ShowComingSoon()
         {
             _comingSoonToast.SetActive(true);
@@ -207,9 +232,7 @@ namespace BunDauPeo.UI
             if (owner == null) throw new ArgumentNullException(nameof(owner));
             if (hidden) _barHiders.Add(owner);
             else _barHiders.Remove(owner);
-            // Rời scene thì _bar có thể đã bị huỷ trước OnDisable của người gọi.
-            if (_bar != null) _bar.SetActive(_barHiders.Count == 0);
-            if (_notifyButton != null) _notifyButton.SetActive(_barHiders.Count == 0);
+            ApplyBar();
         }
 
         // Bấm ô khác: trang kín màn đang mở đóng qua đúng đường nút Quay lại của nó (trả SetSpawnBlocked...).
@@ -225,9 +248,11 @@ namespace BunDauPeo.UI
         {
             _charactersPanel.SetActive(State.Current == HubTab.Characters);
             _stagesPanel.SetActive(State.Current == HubTab.Stages);
+            if (_storyPanel != null) _storyPanel.SetActive(State.Current == HubTab.Story);
             _gachaPanel.SetActive(State.Current == HubTab.Gacha);
             _menuPanel.SetActive(State.MenuOpen);
             ApplyLobbyHud();
+            ApplyBar();
         }
 
         private void ApplyLobbyHud()
@@ -242,7 +267,6 @@ namespace BunDauPeo.UI
         {
             for (var i = 0; i < _tabButtons.Length; i++)
                 _tabButtons[i].targetGraphic.color = (HubTab)i == State.Highlighted ? TabHighlight : TabColor;
-            _service?.Incidents.SetClockPaused(this, State.Current != HubTab.Restaurant || State.MenuOpen);
         }
     }
 }

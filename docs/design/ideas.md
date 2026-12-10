@@ -9,11 +9,16 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 
 ## Đang bàn
 
+- **Thiết kế lại quán** (user, 2026-12-09; 🎨 viết [spec nháp](../superpowers/specs/2026-12-09-restaurant-redesign-design.md), [kế hoạch](../superpowers/plans/2026-12-09-restaurant-redesign.md), [mô phỏng](../superpowers/specs/2026-12-09-restaurant-redesign-mockup.html)). Chất lượng 9 mục nhỏ, bỏ "!", khách iconic + mini game + thân thiết, khách sự kiện, nâng cấp theo cấp người chơi, sàn mở rộng. Đợi user duyệt spec và ảnh; **để sau**: Tìm điểm khác, Nối màu, cổng nguyên liệu Lv21–40, két tiền kiểu chiến thuật, art isometric thật. Đề xuất sửa `vision.md` hai chỗ (spec mục 12).
+
+- **Menu quán, Build gọn, sàn liền** (user, 2026-12-05; 🎨 viết [spec nháp](../superpowers/specs/2026-12-05-restaurant-menu-floor-design.md)). Một nút Menu quán mở Xây dựng / Nhân viên (Xếp nhân vật) / Nâng cấp; Build chỉ Cửa hàng + Kho; bỏ "giữ nội thất"; sàn một mặt liền, lưới chỉ ở Build. `TODO(user)`: nhãn "Nhân viên" hay "Xếp nhân vật"?
+- **Xong ở món và Xong ở thanh Build** (user, 2026-12-04; 🎨 viết [spec nháp](../superpowers/specs/2026-12-04-build-done-design.md)). Xong nổi cạnh món = xong món này (bỏ chọn, ở lại Xây dựng); Xong hàng dưới = chốt cuối, thoát. Hiện cả hai cùng thoát. `TODO(user)`: Xong ở món chỉ bỏ chọn (A, đề xuất) hay có nháp + Huỷ (B)?
 - **Mua thể lực trong Shop** (user, 2026-11-09). Ngược luật hiện tại ([D-008](../decisions/decisions.md), [Thể lực](game-design.md#thể-lực)). `TODO(user)`: mua bằng Gem hay tiền thật, giá, giới hạn mỗi ngày.
 - **Mua Coin trong Shop** (user, 2026-11-09): nút + ở Coin. `TODO(user)`: giá, có làm lệch vòng lặp "quán kiếm Coin" không.
 - **Đổi giá nâng cấp quán sang chỉ Material** (user, 2026-11-11: "nâng cấp nhân vật bằng Coin, quán bằng Material"): việc cân bằng riêng, chưa làm. Phần "nâng cấp nhân vật bằng Coin" đã chuyển thành **Đã làm** (xem dòng đầu mục này): Coin là chi phí phụ của cấp nhân vật ([spec](../superpowers/specs/2026-11-21-character-level-design.md)). Giá quán hiện vẫn Coin + Material ([spec đợt B mục 11](../superpowers/specs/2026-11-11-ui-hub-b-design.md)).
 
 ## Để sau
+- **Cuộn/trang danh sách nhân vật khi catalog > 12** (🎨 Designer, 2026-12-04): lưới 4×3 giữ 12 ô cố định, hôm nay catalog có 6 nhân vật; làm khi số nhân vật sở hữu vượt 12.
 - **Trang bị** (🎨 Nhân vật, 2026-11-21): sau 31/12. Ô trang bị trên panel nhân vật (có trong `character-upgrade.png`, đợt cấp nhân vật không lấy). Dùng quy tắc chi phí chung "chi phí chính + Coin phụ" ([spec Cấp nhân vật mục 2.4](../superpowers/specs/2026-11-21-character-level-design.md)). `TODO(user)`: nguồn trang bị, số ô, có cần server giữ không.
 - **Nâng skill** (🎨 Nhân vật, 2026-11-21): sau 31/12. Chi phí chính là nguyên liệu skill, Coin là phụ (cùng quy tắc), trần có thể theo cấp nhân vật. `TODO(user)`: nguyên liệu lấy từ đâu, số bậc skill.
 - **"Nâng tối đa" nhiều cấp một lần và chỗ tiêu mảnh dư ở 5★** (🎨 Nhân vật, 2026-11-21): ngoài phạm vi đợt cấp nhân vật.
@@ -40,4 +45,4 @@ Mỗi ý ghi ngày và người đề xuất. Luồng màn ở [screen-flow.md](
 - **Cấp và EXP người chơi** trên thanh trên (🎨, user đồng ý 2026-11-09): game không có cấp người chơi.
 - **Nhân vật lớn và bong bóng thoại ở Lobby** (🎨, 2026-11-09, suy ra từ việc user chọn Quán là nền Lobby): chỗ đó là quán.
 - **Nội thất có hiệu ứng sản xuất vật phẩm theo giờ** (🎨, 2026-11-22, từ ảnh `restaurant-furniture-effects.jpg`): game này dùng điểm trang trí cho Chất lượng quán, không có sản xuất vật phẩm. Bỏ để không trùng AFK.
-- **Xếp nhân vật đứng trong phòng theo tầng** (🎨, 2026-11-22, từ ảnh `restaurant-character-placement.jpg`): nhân viên đứng theo vai ở màn Nhân viên. Bỏ.
+- **Xếp nhân vật đứng trong phòng theo tầng** (🎨, 2026-11-22, từ ảnh `restaurant-character-placement.jpg`): nhân vật đứng theo vai ở màn Nhân viên cũ. Bỏ; thay bằng popup Xếp nhân vật (2026-12-04).

@@ -49,7 +49,7 @@ namespace BunDauPeo.Tests
         public void Build_StaffMember_CanStillJoinTeam()
         {
             var roster = RosterWith(CombatTestData.Hero("a"), CombatTestData.Hero("b"), CombatTestData.Hero("c"));
-            roster.AssignStaff("b", StaffRole.Cook);
+            roster.AddToCast("b");
             roster.AddToTeam("a");
 
             Assert.IsFalse(TeamSelectRows.Build(roster, _stars)[1].InTeam);
@@ -57,7 +57,7 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(roster.AddToTeam("b"));
             var after = TeamSelectRows.Build(roster, _stars);
             Assert.IsTrue(after[1].InTeam);
-            Assert.AreEqual(1, roster.GetStaff().Count, "joining the team keeps the character in the restaurant");
+            Assert.AreEqual(1, roster.GetCast(int.MaxValue).Count, "joining the team keeps the character in the restaurant");
         }
     }
 }
