@@ -15,6 +15,12 @@
 
 ## Danh sách
 
+### D-019 — Thứ tự phát hành: demo itch.io đầy đủ trước, bản online điện thoại là bản chỉnh sau góp ý demo (2026-12-10)
+- Bối cảnh: bản web test (D-018) user test xong và merge vào `feature/restaurant-tilemap` (`b9d4b62`). User chốt 2026-12-10 (kênh 👑) bước kế là làm tiếp nội dung game và nói rõ thứ tự phát hành.
+- Quyết định: bản demo đăng itch.io phải **đủ hình, âm thanh và nội dung theo Chỉ tiêu demo** (spec web test, `6c5f50f`); bản web test hiện tại (hình `_PH`, chưa âm thanh) không đăng. Bản online trên điện thoại (Android, UGS theo D-014) là **các tinh chỉnh sau khi người chơi test bản demo** và báo lại cho user; user quyết yêu cầu chỉnh sửa. Bản demo itch.io vẫn chạy offline theo D-018.
+- Lý do / đánh đổi: lấy góp ý thật trên một bản chơi trọn trước khi đầu tư bản điện thoại. Đổi lại: online (merge PR #27, deploy `development`/`production`), Combat 2-S và CH Play thử kín đi sau bản demo đầy đủ; ngày cụ thể chưa chốt.
+- Trạng thái: Accepted. Bổ sung D-018 (thời điểm chuyển online).
+
 ### D-018 — Bản web test chạy offline bằng `LocalGameServer`, chưa nối UGS (2026-12-10)
 - Bối cảnh: user chốt 2026-12-10 (kênh 👑, đề nghị qua 🧭 Nội dung game #1) test trên web itch.io thay cho APK; chỉ khi bản web đạt đủ chỉ tiêu demo mới chuyển dần sang bản online. [D-014](#d-014--online-bằng-unity-gaming-services-phải-có-mạng-mới-chơi-2026-11-13) bắt bản build luôn dùng UGS.
 - Quyết định: bản build WebGL dùng `LocalGameServer` (cùng `ServerHandlers` với server thật, save trong bộ nhớ trình duyệt qua `persistentDataPath`), không đăng nhập, không Cloud Save/Cloud Code. Android giữ D-014. Chuyển sang online (UGS `development` rồi `production`) chỉ sau khi bản web đạt chỉ tiêu và user chơi thử duyệt.
