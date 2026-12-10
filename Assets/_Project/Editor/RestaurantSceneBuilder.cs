@@ -457,10 +457,12 @@ namespace BunDauPeo.EditorTools
             var colStep = GridMath.CellToWorld(1f, 0f) - GridMath.CellToWorld(0f, 0f);
             void Anchor(SpriteRenderer renderer, Vector2 step)
             {
+                var alongRows = step == rowStep;
                 var part = renderer.gameObject.AddComponent<FloorPart>();
                 part.Kind = FloorPartKind.Decor;
                 part.BasePos = renderer.transform.localPosition;
                 part.ShiftPerEdge = step;
+                part.AlongRows = alongRows;
                 part.BaseOrder = renderer.sortingOrder;
             }
 

@@ -118,14 +118,15 @@ namespace BunDauPeo.Tests
             bool Open(Zone z) => z == Zone.Main || z == Zone.YardBottom || z == Zone.YardRight;
             for (var level = 1; level < 40; level++)
             {
-                int n = FurnitureLayout.MainSizeForLevel(level), d = FurnitureLayout.YardDepthForLevel(level);
-                int n2 = FurnitureLayout.MainSizeForLevel(level + 1), d2 = FurnitureLayout.YardDepthForLevel(level + 1);
-                Assert.GreaterOrEqual(n2, n, $"N at {level}");
+                int n = FurnitureLayout.MainSizeForLevel(level), d = FurnitureLayout.YardDepthForLevel(level), rows = FurnitureLayout.MainRowsForLevel(level);
+                int n2 = FurnitureLayout.MainSizeForLevel(level + 1), d2 = FurnitureLayout.YardDepthForLevel(level + 1), rows2 = FurnitureLayout.MainRowsForLevel(level + 1);
+                Assert.GreaterOrEqual(n2, n, $"cols at {level}");
+                Assert.GreaterOrEqual(rows2, rows, $"rows at {level}");
                 Assert.GreaterOrEqual(d2, d, $"D at {level}");
-                for (var r = 0; r < n + d; r++)
+                for (var r = 0; r < rows + d; r++)
                     for (var c = -FurnitureLayout.KitchenCols; c < n + d; c++)
-                        if (Open(FurnitureLayout.ZoneOf(c, r, n, d)))
-                            Assert.IsTrue(Open(FurnitureLayout.ZoneOf(c, r, n2, d2)), $"({c},{r}) valid at Lv{level} but not at Lv{level + 1}");
+                        if (Open(FurnitureLayout.ZoneOf(c, r, n, d, rows)))
+                            Assert.IsTrue(Open(FurnitureLayout.ZoneOf(c, r, n2, d2, rows2)), $"({c},{r}) valid at Lv{level} but not at Lv{level + 1}");
             }
         }
 
@@ -134,7 +135,38 @@ namespace BunDauPeo.Tests
         {
             Assert.AreEqual((8, 2), (FurnitureLayout.MainSizeForLevel(1), FurnitureLayout.YardDepthForLevel(1)));
             Assert.AreEqual((10, 3), (FurnitureLayout.MainSizeForLevel(10), FurnitureLayout.YardDepthForLevel(10)));
-            Assert.AreEqual((16, 6), (FurnitureLayout.MainSizeForLevel(40), FurnitureLayout.YardDepthForLevel(40)));
+            Assert.AreEqual((15, 6), (FurnitureLayout.MainSizeForLevel(40), FurnitureLayout.YardDepthForLevel(40)));
+        }
+
+        // Sàn 15×10 từ Lv15 (user chốt 2026-12-10, D-020): dưới Lv15 vẫn vuông; tới Lv20 và hơn không mở thêm.
+        [TestCase(1, 8, 8)]
+        [TestCase(10, 10, 10)]
+        [TestCase(14, 10, 10)]
+        [TestCase(15, 15, 10)]
+        [TestCase(20, 15, 10)]
+        [TestCase(40, 15, 10)]
+        public void FloorForLevel_Is15x10FromLevel15(int level, int cols, int rows) =>
+            Assert.AreEqual((cols, rows), (FurnitureLayout.MainSizeForLevel(level), FurnitureLayout.MainRowsForLevel(level)));
+
+        [Test]
+        public void ZoneOf_RectangularFloor_RowsAndColsAreIndependent()
+        {
+            Assert.AreEqual(Zone.Main, FurnitureLayout.ZoneOf(14, 9, 15, 3, 10));
+            Assert.AreEqual(Zone.YardBottom, FurnitureLayout.ZoneOf(14, 10, 15, 3, 10), "row 10 is yard when rows = 10");
+            Assert.AreEqual(Zone.YardRight, FurnitureLayout.ZoneOf(15, 9, 15, 3, 10));
+            Assert.AreEqual(Zone.YardBottom, FurnitureLayout.ZoneOf(17, 12, 15, 3, 10), "bottom-right corner");
+            Assert.AreEqual(Zone.None, FurnitureLayout.ZoneOf(14, 13, 15, 3, 10), "below the yard");
+            Assert.AreEqual(Zone.Main, FurnitureLayout.ZoneOf(9, 9, 10, 3), "rows default to n");
+        }
+
+        // Đồ đặt ở sân phải Lv14 (c ∈ [10,13)) thành sàn chính ở Lv15: vẫn hợp lệ, không văng về kho.
+        [Test]
+        public void Resolve_FurniturePlacedInOldRightYard_StaysAfterLevel15()
+        {
+            var catalog = RestaurantTestData.Config().Furniture;
+            Assert.IsTrue(FurnitureLayout.CanPlace(new List<PlacedFurniture>(), RestaurantTestData.Config(), catalog.OfKind(FurnitureKind.Table), 11, 4, 0, -1, 15, 3, 10));
+            Assert.IsFalse(FurnitureLayout.CanPlace(new List<PlacedFurniture>(), RestaurantTestData.Config(), catalog.OfKind(FurnitureKind.Cashier), 11, 4, 0, -1, 10, 3, 10), "cashier is not allowed in the Lv14 yard");
+            Assert.IsTrue(FurnitureLayout.CanPlace(new List<PlacedFurniture>(), RestaurantTestData.Config(), catalog.OfKind(FurnitureKind.Cashier), 11, 4, 0, -1, 15, 3, 10), "…but is on the Lv15 floor");
         }
 
         [TestCase(8, 8, 0)]

@@ -151,3 +151,9 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 - [x] Đo: Editor Play qua `unity command script eval` (`UnityStats`): Lv20 12×12 **~420 batch**, hầu hết là ~285 SpriteRenderer ô sàn/cỏ + tường (URP 2D không gộp sprite, mỗi cái một draw call). Cách rẻ nhất: `RestaurantFloorView` gộp ô sàn/cỏ/tường cùng ảnh và cùng thứ tự vẽ thành mesh (`FloorBatch_*`); SpriteRenderer giữ nguyên, chỉ tắt renderer. Sau: Lv20 **~104**, 10×10 118, 16×16 128 (draw call). Trụ rào (48+) và đồ sân đổi thứ tự theo chân người nên chưa gộp.
 - [x] GC: mọi `Update` của script dự án 0 B/lần gọi (`PerfRestaurantTests`); ~800 B/khung còn lại là nền Editor + test runner (cảnh rỗng 822 B), build thật chưa đo.
 - [x] Quà nội thất mức 4 (3 món `Furniture_gift_*`, không bán, MaxOwned 1, vào Kho khi mở đoạn 4 hoặc nhận bù khi nạp save cũ ở mức 4, `GiftGranted` chống nhận hai lần, popup nêu quà). Số điểm Trang trí 8 TẠM.
+
+## Phiên 6 (🔨, 2026-12-10): sàn 15×10 từ Lv15 (D-020, PA1)
+- [x] `FurnitureLayout`: `MainSizeForLevel` (cột: Lv<15 vuông, từ Lv15 = 15), `MainRowsForLevel` (hàng: 10 từ Lv15); `ZoneOf/CanPlace/TryRotate/TryFirstFree(Near)/Resolve` thêm tham số cuối `rows = 0` (0 = vuông, chữ ký cũ chạy nguyên); `FurnitureService.MainRows`; `GridMath.RestaurantBoundsFor(n, d, rows = 0)`; `RestaurantSpots.Rebuild(..., rows)`; `RestaurantCamera.HomeFor/DefaultSize(..., floorRows)`; `RestaurantFloorView.Apply(n, d, rows)` (ô, tường sau theo cột, tường trái theo hàng, trụ rào, đồ sân theo `FloorPart.AlongRows`); `PlaceMode`, `VacuumRobotView`, `FurnitureWorldView`.
+- [x] Test: `FloorForLevel`, `ZoneOf` chữ nhật, đồ ở sân phải Lv14 giữ nguyên sau Lv15, bất biến tăng trưởng 1..40 theo cả hàng, `GridMath`, `CellKind`, camera 16:9 vừa 15×10 (sân 3 và 4), `RestaurantSpots` 234 ô.
+- [x] Dựng lại scene Restaurant (đồ sân gắn cờ `AlongRows`), ảnh Lv14/15/20 (`shots/p7-*.png`), batch 15×10: 10 mesh `FloorBatch_*`. EditMode 1937/1937, PlayMode 88 xanh/0 đỏ/11 bỏ qua.
+

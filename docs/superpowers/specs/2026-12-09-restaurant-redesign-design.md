@@ -125,15 +125,15 @@ Bấm thẻ sao (như hôm nay) mở màn: 9 hàng (tên, thanh 0–100, điểm
 | 10 | Robot hút bụi; nhà vệ sinh; nâng cấp 5 cấp: cấp 3; **sàn 10×10** |
 | 12 | Karaoke; món mới 2 (Thịt chân giò luộc) |
 | 14 | Quầy nước lạnh; nâng cấp 5 cấp: cấp 4; ô trạm cấp 2 |
-| 15 | **sàn 11×11** |
+| 15 | **sàn 15 cột × 10 hàng** (phần thêm bên phải; D-020, 2026-12-10) |
 | 16 | Robot bảo vệ |
 | 18 | Khu chờ lớn; món mới 3 (Lòng luộc); nâng cấp 5 cấp: cấp 5 |
-| 20 | Máy rửa bát tự động; **sàn 12×12 (mốc 31/12)** |
+| 20 | Máy rửa bát tự động; sàn vẫn 15×10 (demo dừng Lv20) |
 Các mốc chưa ghi (Lv9, 11, 13, 17, 19) chỉ có mở rộng cấp nhân vật; có thể dồn thêm nội thất sau, **[đã chốt Q-E 2026-12-09 theo đề xuất; câu gốc: có muốn mỗi cấp đều mở gì đó không?]** (đề xuất: không bắt buộc ở 31/12).
 
 ### 5.3 Sàn mở rộng **[user chốt]**
 `Kích thước = 8 + floor(cấp người chơi / 5)` mỗi cạnh, từ Lv0..: Lv1–4 8×8, Lv5–9 9×9, Lv10–14 10×10, Lv15–19 11×11, Lv20–24 12×12, …, Lv40 16×16. Ô chưa mở hiện **mờ** (một lớp trong suốt phủ phần sàn/tường chưa mở) kèm nhãn "Lv X" trên mép. Hằng `FurnitureLayout.Size` thành hàm theo cấp.
-> **Đổi bởi D-020 (2026-12-10, chờ user chọn phương án):** từ Lv15 sàn chính thành 10×15 thay vì 11×11; xem [demo-stop-points](2026-12-10-demo-stop-points-design.md) mục 1.
+> **Đổi bởi D-020 (2026-12-10, user chốt phương án 1, 🔨 đã làm):** Lv1–14 vuông như trên; **từ Lv15 sàn 15 cột × 10 hàng** (`FurnitureLayout.MainSizeForLevel` = cột, `MainRowsForLevel` = hàng; Lv20 và sau đó không mở thêm). Cột/hàng/sân chỉ tăng nên đồ đã đặt vẫn hợp lệ; ô sân phải Lv14 (c ∈ [10,13)) thành sàn chính. Cổng `c ∈ [3,5)`, bếp, cửa hông, tường trái không đổi; tường sau dài ra theo cột. Save không đổi định dạng. Chi tiết: [demo-stop-points](2026-12-10-demo-stop-points-design.md) mục 1.
 
 ### 5.4 Rủi ro khi đổi 10×10 → 8×8 (làm sau Phiên 2b)
 - Save hiện có nội thất ngoài 8×8: `Resolve` đưa về **kho**, không mất; game chưa phát hành nên chấp nhận. Người chơi đã ≥Lv10 thì 10×10 vẫn đúng như cũ.

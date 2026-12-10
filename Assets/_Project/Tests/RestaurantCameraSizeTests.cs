@@ -23,6 +23,22 @@ namespace BunDauPeo.Tests
             Assert.AreEqual((floor.height + RestaurantCamera.ContentBelowFloor + RestaurantCamera.ContentAboveFloor) / 1.73f, size, 1e-4f, "10×10 ở 16:9 bị chiều cao quyết định");
         }
 
+        // Sàn 15×10 (Lv15, Lv20): vừa cả bề ngang 16:9, trên thanh nav, thấy hàng chờ.
+        [Test]
+        public void WideFloor_15x10_FitsAt16x9([Values(3, 4)] int yardDepth)
+        {
+            var config = Config();
+            var floor = GridMath.RestaurantBoundsFor(15, yardDepth, 10);
+            var home = RestaurantCamera.HomeFor(15, yardDepth, 10);
+            var size = RestaurantCamera.DefaultSize(Aspect, config, 15, yardDepth, 10);
+            var pixelsPerUnit = 540f / size;
+            var halfWidth = 540f * Aspect;
+            Assert.LessOrEqual((floor.xMax - home.x) * pixelsPerUnit, halfWidth + 1f, "right corner");
+            Assert.LessOrEqual((home.x - floor.xMin) * pixelsPerUnit, halfWidth + 1f, "left corner");
+            Assert.Less(540f + (home.y - floor.yMin) * pixelsPerUnit, 960f, "floor bottom must clear the nav bar");
+            Assert.Greater(540f - (floor.yMax + RestaurantCamera.ContentAboveFloor - home.y) * pixelsPerUnit, 0f, "queue above the gate stays on screen");
+        }
+
         [Test]
         public void FloorStaysOnScreen_AboveNav_AndQueueVisible_At16x9([Values(8, 10, 12, 16)] int floorSize, [Values(2, 6)] int yardDepth)
         {

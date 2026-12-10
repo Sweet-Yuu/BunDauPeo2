@@ -37,12 +37,13 @@ namespace BunDauPeo.Restaurant
 
         // Hộp bao của cả quán (spec Thiết kế lại quán 5.6.1): hợp sàn chính N×N, phòng bếp (cột −3..−1, hàng 0..5) và sân chữ L sâu D (tạo thành hình vuông (N+D)²).
         // Hợp các hình lồi nên hộp bao là hộp bao của mọi đỉnh.
-        public static Rect RestaurantBoundsFor(int n, int d)
+        public static Rect RestaurantBoundsFor(int n, int d, int rows = 0)
         {
+            if (rows <= 0) rows = n; // n = số cột; rows = số hàng (0 = vuông)
             var corners = new[]
             {
                 CellToWorld(-FurnitureLayout.KitchenCols, 0f), CellToWorld(-FurnitureLayout.KitchenCols, FurnitureLayout.KitchenRows), CellToWorld(0f, FurnitureLayout.KitchenRows),
-                CellToWorld(0f, 0f), CellToWorld(n + d, 0f), CellToWorld(0f, n + d), CellToWorld(n + d, n + d),
+                CellToWorld(0f, 0f), CellToWorld(n + d, 0f), CellToWorld(0f, rows + d), CellToWorld(n + d, rows + d),
             };
             var min = corners[0];
             var max = corners[0];

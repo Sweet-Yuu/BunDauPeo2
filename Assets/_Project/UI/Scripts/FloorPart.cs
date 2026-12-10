@@ -14,6 +14,8 @@ namespace BunDauPeo.UI
         // Decor: vị trí và thứ tự vẽ lúc dựng (sân 12 = 10 + 2), mỗi ô sân thêm dời theo Shift.
         public Vector2 BasePos;
         public Vector2 ShiftPerEdge;
+        // true = đồ sân dời theo số hàng (mép dưới); false = theo số cột (mép phải).
+        public bool AlongRows;
         public int BaseOrder;
     }
 }

@@ -50,6 +50,7 @@
 ### L-064 — Khách đến quán bốc ngẫu nhiên mở popup sự kiện chặn test UI (2026-12-10)  #process #script
 - **Sai:** chuyển sinh iconic/sự kiện sang lượt khách đến (20% sự kiện) làm Hub test PlayMode vấp popup ngẫu nhiên; đặt tên nút "SkipButton" trùng nút của Gacha nên test tìm theo tên báo nhiều kết quả.
 - **Luật:** test hub tắt lượt bốc (`Simulation.ArrivalHook = null`, đã gắn ở `WaitForNewHub`); test iconic/sự kiện tự gọi `Iconic.Spawn(id)` / `Events.Spawn(pick)`. Tên object UI phải duy nhất trong scene (`StorySkipButton`).
+- **Bổ sung (2026-12-10):** `WaitForNewHub` chỉ tắt hook sau khi nạp lại scene; đoạn chờ khách ăn (`SeedRestaurantForShots`, tới 45 giây) chạy trước đó nên vẫn có thể bốc popup sự kiện (`Hub_Screenshots…` đỏ lúc xanh lúc đỏ tuỳ thời gian scene). Test nào chờ lâu trong quán phải gán `ArrivalHook = null` ngay sau khi nạp scene.
 
 ### L-060 — Test PlayMode gọi Tick lớn sinh nhiều khách iconic ngẫu nhiên (2026-12-09)  #process #script
 - Triệu chứng: sau khi có 3 khách quen, test "Cô Mai" lúc xanh lúc đỏ (hai khách ngồi, nút Giúp đầu tiên là của khách khác).

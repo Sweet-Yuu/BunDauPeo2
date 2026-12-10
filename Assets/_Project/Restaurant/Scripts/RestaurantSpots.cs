@@ -34,33 +34,37 @@ namespace BunDauPeo.Restaurant
         public int WanderCount => _wander.Length;
 
         private int _n = FurnitureLayout.Size;
+        private int _rows = FurnitureLayout.Size;
 
         // n, d: sàn chính và sân theo cấp người chơi (mặc định = cỡ cũ): điểm đi loanh quanh và điểm đứng không vào ô chưa mở.
-        public void Rebuild(IReadOnlyList<PlacedFurniture> layout, int n = FurnitureLayout.Size, int d = FurnitureLayout.YardDepth)
+        public void Rebuild(IReadOnlyList<PlacedFurniture> layout, int n = FurnitureLayout.Size, int d = FurnitureLayout.YardDepth, int rows = 0)
         {
+            if (rows <= 0) rows = n; // n = cột, rows = hàng (0 = vuông)
             _n = n;
+            _rows = rows;
             var cook = new List<Vector2>();
             var serve = new List<Vector2>();
             var cashier = new List<Vector2>();
             var tables = new List<(int Index, Vector2 Spot)>();
             var extent = n + d;
+            var rowExtent = rows + d;
             var left = -FurnitureLayout.KitchenCols;
-            var taken = new bool[extent - left, extent];
+            var taken = new bool[extent - left, rowExtent];
             for (var i = 0; i < layout.Count; i++)
             {
                 var placed = layout[i];
                 var footprint = placed.Size;
                 for (var c = placed.Col; c < placed.Col + footprint.x; c++)
                     for (var r = placed.Row; r < placed.Row + footprint.y; r++)
-                        if (c >= left && r >= 0 && c < extent && r < extent) taken[c - left, r] = true;
+                        if (c >= left && r >= 0 && c < extent && r < rowExtent) taken[c - left, r] = true;
                 switch (placed.Def.Kind)
                 {
                     case FurnitureKind.Kitchen:
-                        AddSpots(cook, placed, placed.Def.Spots, extent);
-                        AddSpots(serve, placed, placed.Def.ServeSpots, extent);
+                        AddSpots(cook, placed, placed.Def.Spots, extent, rowExtent);
+                        AddSpots(serve, placed, placed.Def.ServeSpots, extent, rowExtent);
                         break;
                     case FurnitureKind.Cashier:
-                        AddSpots(cashier, placed, placed.Def.Spots, extent);
+                        AddSpots(cashier, placed, placed.Def.Spots, extent, rowExtent);
                         break;
                     case FurnitureKind.Table:
                         var size = placed.Size;
@@ -72,9 +76,9 @@ namespace BunDauPeo.Restaurant
             var wander = new List<Vector2>();
             // Đi loanh quanh ở sàn chính, lối vào và sân; không vào phòng bếp (không cắt tường ngăn).
             for (var c = left; c < extent; c++)
-                for (var r = 0; r < extent; r++)
+                for (var r = 0; r < rowExtent; r++)
                 {
-                    var zone = FurnitureLayout.ZoneOf(c, r, n, d);
+                    var zone = FurnitureLayout.ZoneOf(c, r, n, d, rows);
                     if (zone != Zone.None && zone != Zone.Kitchen && !taken[c - left, r]) wander.Add(GridMath.CellToWorld(c + 0.5f, r + 0.5f));
                 }
 
@@ -96,9 +100,9 @@ namespace BunDauPeo.Restaurant
         public Vector2 Wander(int index) => Pick(_wander, index);
 
         private Vector2 Pick(Vector2[] spots, int index) =>
-            spots.Length == 0 ? GridMath.CellToWorld(_n / 2f, _n / 2f) : spots[Mathf.Clamp(index, 0, spots.Length - 1)];
+            spots.Length == 0 ? GridMath.CellToWorld(_n / 2f, _rows / 2f) : spots[Mathf.Clamp(index, 0, spots.Length - 1)];
 
-        private static void AddSpots(List<Vector2> into, in PlacedFurniture placed, IReadOnlyList<Vector2> locals, int extent)
+        private static void AddSpots(List<Vector2> into, in PlacedFurniture placed, IReadOnlyList<Vector2> locals, int extent, int rowExtent)
         {
             if (locals.Count == 0) return;
             var cells = new Vector2[locals.Count];
@@ -114,9 +118,10 @@ namespace BunDauPeo.Restaurant
             var loC = -FurnitureLayout.KitchenCols + 0.5f;
             var loR = 0.5f;
             var hi = extent - 0.5f;
-            var shift = new Vector2(Shift(min.x, max.x, loC, hi), Shift(min.y, max.y, loR, hi));
+            var hiR = rowExtent - 0.5f;
+            var shift = new Vector2(Shift(min.x, max.x, loC, hi), Shift(min.y, max.y, loR, hiR));
             foreach (var cell in cells)
-                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x + shift.x, loC, hi), Mathf.Clamp(cell.y + shift.y, loR, hi)));
+                into.Add(GridMath.CellToWorld(Mathf.Clamp(cell.x + shift.x, loC, hi), Mathf.Clamp(cell.y + shift.y, loR, hiR)));
         }
 
         private static float Shift(float min, float max, float lo, float hi) => min < lo ? lo - min : max > hi ? hi - max : 0f;

@@ -196,7 +196,7 @@ namespace BunDauPeo.UI
         {
             if (!TryGetSelected(out var piece, out var index)) return;
             DraftValid = FurnitureLayout.CanPlace(_service.Layout(), _config, piece.Def, DraftCell.x, DraftCell.y, DraftRotation, index,
-                _service.MainSize, _service.YardDepth);
+                _service.MainSize, _service.YardDepth, _service.MainRows);
         }
 
         private bool DraftContains(Vector2Int cell)
@@ -235,12 +235,13 @@ namespace BunDauPeo.UI
         }
 
         // Chạm ngoài mọi vùng (cột âm dưới phòng bếp, góc ngoài sân, ngoài quán) thì bỏ qua.
-        private bool InsideFloor(Vector2Int cell) => FurnitureLayout.ZoneOf(cell.x, cell.y, _service.MainSize, _service.YardDepth) != Zone.None;
+        private bool InsideFloor(Vector2Int cell) => FurnitureLayout.ZoneOf(cell.x, cell.y, _service.MainSize, _service.YardDepth, _service.MainRows) != Zone.None;
 
         private Vector2Int ClampAnchor(Vector2Int anchor, Vector2Int size)
         {
             var edge = _service.MainSize + _service.YardDepth;
-            return new(Mathf.Clamp(anchor.x, -FurnitureLayout.KitchenCols, edge - size.x), Mathf.Clamp(anchor.y, 0, edge - size.y));
+            var edgeRow = _service.MainRows + _service.YardDepth;
+            return new(Mathf.Clamp(anchor.x, -FurnitureLayout.KitchenCols, edge - size.x), Mathf.Clamp(anchor.y, 0, edgeRow - size.y));
         }
 
         private static Vector2Int CellAt(Vector2 world)

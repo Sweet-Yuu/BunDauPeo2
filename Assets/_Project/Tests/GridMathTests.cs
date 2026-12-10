@@ -82,6 +82,16 @@ namespace BunDauPeo.Tests
 
         // Hộp bao cả quán 8×8 D=2: bếp nhô trái 3 cột, sân thêm 2 ô dưới và phải (spec 5.6.1).
         [Test]
+        public void RestaurantBoundsFor_RectangularFloor_WiderThanTallerThanSquare()
+        {
+            var square = GridMath.RestaurantBoundsFor(10, 3);
+            var wide = GridMath.RestaurantBoundsFor(15, 3, 10);
+            Assert.Greater(wide.width, square.width, "five more columns");
+            Assert.Less(wide.height, GridMath.RestaurantBoundsFor(15, 3, 15).height, "fewer rows than a 15×15 floor");
+            Assert.AreEqual(GridMath.RestaurantBoundsFor(10, 3).size, GridMath.RestaurantBoundsFor(10, 3, 10).size, "rows = 0 means square");
+        }
+
+        [Test]
         public void RestaurantBoundsFor_UnionsKitchenFloorAndYard()
         {
             var b = GridMath.RestaurantBoundsFor(8, 2);

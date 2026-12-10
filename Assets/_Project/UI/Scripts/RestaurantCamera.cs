@@ -37,9 +37,9 @@ namespace BunDauPeo.UI
         private const float UsableCentreLiftPerSize = 0.095f;
 
         // Tâm mặc định: giữa nội dung (sàn + tường + hàng chờ), dời xuống nửa phần lệch của vùng dùng được; ngang là giữa hộp bao sàn (hình nghiêng nên lệch gốc).
-        public static Vector2 HomeFor(int floorSize, int yardDepth = FurnitureLayout.YardDepth)
+        public static Vector2 HomeFor(int floorSize, int yardDepth = FurnitureLayout.YardDepth, int floorRows = 0)
         {
-            var floor = GridMath.RestaurantBoundsFor(floorSize, yardDepth);
+            var floor = GridMath.RestaurantBoundsFor(floorSize, yardDepth, floorRows);
             var middle = (floor.yMin - ContentBelowFloor + floor.yMax + ContentAboveFloor) * 0.5f;
             return new Vector2(floor.center.x, middle - UsableCentreLiftPerSize * FitHeight(floor));
         }
@@ -53,9 +53,9 @@ namespace BunDauPeo.UI
 
         // Cỡ camera mặc định theo tỉ lệ màn: đủ rộng để thấy cả bề ngang sàn (FloorFitWidth = nửa bề ngang cần thấy của sàn mặc định, tỉ lệ theo hộp bao khi sàn khác cỡ)
         // và đủ cao để thấy tường, sàn và hàng chờ trên thanh nav; không nhỏ hơn MinCameraSize.
-        public static float DefaultSize(float aspect, RestaurantConfig config, int floorSize = FurnitureLayout.Size, int yardDepth = FurnitureLayout.YardDepth)
+        public static float DefaultSize(float aspect, RestaurantConfig config, int floorSize = FurnitureLayout.Size, int yardDepth = FurnitureLayout.YardDepth, int floorRows = 0)
         {
-            var floor = GridMath.RestaurantBoundsFor(floorSize, yardDepth);
+            var floor = GridMath.RestaurantBoundsFor(floorSize, yardDepth, floorRows);
             var fitWidth = config.FloorFitWidth * floor.width / GridMath.RestaurantBounds.width / Mathf.Max(aspect, 0.01f);
             return Mathf.Max(config.MinCameraSize, fitWidth, FitHeight(floor));
         }
@@ -93,6 +93,7 @@ namespace BunDauPeo.UI
         private FurnitureService _floorSource;
         private int _floorN = -1;
         private int _floorD = -1;
+        private int _floorRows = -1;
 
         private void SubscribeFloor()
         {
@@ -118,7 +119,7 @@ namespace BunDauPeo.UI
         // Lên cấp làm sàn/sân lớn thêm: đặt lại cỡ và tâm mặc định cho vừa sàn mới.
         private void OnFloorChanged()
         {
-            if (_floorSource == null || (_floorSource.MainSize == _floorN && _floorSource.YardDepth == _floorD)) return;
+            if (_floorSource == null || (_floorSource.MainSize == _floorN && _floorSource.YardDepth == _floorD && _floorSource.MainRows == _floorRows)) return;
 
             ApplyDefaultSize();
             MoveTo(_home);
@@ -134,24 +135,25 @@ namespace BunDauPeo.UI
             var floor = ServiceFloor();
             _floorN = floor.x;
             _floorD = floor.y;
-            _home = HomeFor(_floorN, _floorD);
-            _baseSize = DefaultSize(_appliedAspect, _config, _floorN, _floorD);
+            _floorRows = floor.z;
+            _home = HomeFor(_floorN, _floorD, _floorRows);
+            _baseSize = DefaultSize(_appliedAspect, _config, _floorN, _floorD, _floorRows);
             _camera.orthographicSize = _baseSize;
         }
 
-        // (N, D) của sàn theo cấp người chơi; không có dịch vụ thì sàn mặc định.
-        private static Vector2Int ServiceFloor()
+        // (cột, độ sâu sân, hàng) của sàn theo cấp người chơi; không có dịch vụ thì sàn mặc định.
+        private static Vector3Int ServiceFloor()
         {
             try
             {
                 var furniture = ServiceLocator.Get<RestaurantService>().Furniture;
-                if (furniture != null) return new Vector2Int(furniture.MainSize, furniture.YardDepth);
+                if (furniture != null) return new Vector3Int(furniture.MainSize, furniture.YardDepth, furniture.MainRows);
             }
             catch (System.InvalidOperationException)
             {
             }
 
-            return new Vector2Int(FurnitureLayout.Size, FurnitureLayout.YardDepth);
+            return new Vector3Int(FurnitureLayout.Size, FurnitureLayout.YardDepth, FurnitureLayout.Size);
         }
 
         private IWorldPointer _pointer;

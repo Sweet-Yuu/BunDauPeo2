@@ -34,8 +34,10 @@ namespace BunDauPeo.Tests
         [TestCase(4, 8, 2)]
         [TestCase(5, 9, 2)]
         [TestCase(10, 10, 3)]
-        [TestCase(20, 12, 4)]
-        [TestCase(40, 16, 6)]
+        [TestCase(14, 10, 3)]
+        [TestCase(15, 15, 3)]
+        [TestCase(20, 15, 4)]
+        [TestCase(40, 15, 6)]
         public void SizeFollowsPlayerLevel(int level, int main, int yard)
         {
             var f = Make();
@@ -43,6 +45,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(main, f.Service.MainSize);
             Assert.AreEqual(yard, f.Service.YardDepth);
+            Assert.AreEqual(level >= 15 ? 10 : main, f.Service.MainRows, "rows: 10 from Lv15, else square");
         }
 
         [Test]

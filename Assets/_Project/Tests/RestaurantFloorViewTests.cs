@@ -26,6 +26,16 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void CellKind_RectangularFloor_15x10()
+        {
+            Assert.AreEqual(1, RestaurantFloorView.CellKind(14, 9, 15, 3, 10));
+            Assert.AreEqual(2, RestaurantFloorView.CellKind(14, 10, 15, 3, 10), "bottom yard");
+            Assert.AreEqual(2, RestaurantFloorView.CellKind(15, 4, 15, 3, 10), "right yard");
+            Assert.AreEqual(0, RestaurantFloorView.CellKind(14, 13, 15, 3, 10));
+            Assert.AreEqual(1, RestaurantFloorView.CellKind(12, 4, 15, 3, 10), "former right yard is floor from Lv15");
+        }
+
+        [Test]
         public void CellKind_FloorGrowsWithN_AndYardIsLShaped()
         {
             Assert.AreEqual(1, RestaurantFloorView.CellKind(7, 7, 8, 2));

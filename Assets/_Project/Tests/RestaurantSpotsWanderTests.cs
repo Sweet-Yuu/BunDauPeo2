@@ -24,6 +24,20 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(WalkCells, spots.WanderCount);
         }
 
+        // Sàn 15×10 + sân sâu 3: 150 + 3 hàng × 18 cột + 3 cột × 10 hàng = 234 ô đi được.
+        [Test]
+        public void WideFloor_15x10_WanderCoversTheRectangle()
+        {
+            var spots = new RestaurantSpots();
+            spots.Rebuild(new List<PlacedFurniture>(), 15, 3, 10);
+
+            Assert.AreEqual(234, spots.WanderCount);
+            var farRight = GridMath.CellToWorld(16.5f, 4.5f);
+            Assert.IsTrue(Enumerable.Range(0, spots.WanderCount).Any(i => Vector2.Distance(spots.Wander(i), farRight) < 1e-3f), "right yard cell is walkable");
+            var belowRows = GridMath.CellToWorld(5.5f, 14.5f);
+            Assert.IsFalse(Enumerable.Range(0, spots.WanderCount).Any(i => Vector2.Distance(spots.Wander(i), belowRows) < 1e-3f), "row 14 is outside");
+        }
+
         [Test]
         public void Furniture_RemovesItsCellsFromWander()
         {

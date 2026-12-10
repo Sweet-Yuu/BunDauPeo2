@@ -103,7 +103,7 @@ namespace BunDauPeo.UI
             _slide = null;
             System.Array.Clear(_dishes, 0, _dishes.Length);
             for (var i = 0; i < layout.Count; i++) Build(layout[i]);
-            if (_service != null) _spots.Rebuild(layout, _service.MainSize, _service.YardDepth);
+            if (_service != null) _spots.Rebuild(layout, _service.MainSize, _service.YardDepth, _service.MainRows);
             else _spots.Rebuild(layout);
         }
 

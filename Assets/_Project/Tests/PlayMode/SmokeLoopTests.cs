@@ -1807,6 +1807,8 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("TapArea");
             yield return WaitForScene("Restaurant");
             var session = bootstrap.Session;
+            // L-064: lượt khách tới có thể bốc popup sự kiện ngẫu nhiên trong 45 giây chờ khách ăn; tắt trước khi chờ.
+            ServiceLocator.Get<RestaurantService>().Simulation.ArrivalHook = null;
             yield return SeedRestaurantForShots(bootstrap);
             Assert.IsTrue(session.SetLanguage(Language.Vi), Where("SetLanguage(Vi)"));
             var oldHub = Object.FindFirstObjectByType<HubNav>();

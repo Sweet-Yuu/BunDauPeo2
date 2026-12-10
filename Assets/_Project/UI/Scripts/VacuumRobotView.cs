@@ -67,7 +67,8 @@ namespace BunDauPeo.UI
             if (position == _target)
             {
                 var n = _service.Furniture.MainSize;
-                _target = GridMath.CellToWorld(0.5f + (float)_random.NextDouble() * (n - 1), 0.5f + (float)_random.NextDouble() * (n - 1));
+                var rows = _service.Furniture.MainRows;
+                _target = GridMath.CellToWorld(0.5f + (float)_random.NextDouble() * (n - 1), 0.5f + (float)_random.NextDouble() * (rows - 1));
             }
 
             position = Vector2.MoveTowards(position, _target, Speed * Time.deltaTime);
