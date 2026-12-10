@@ -11,7 +11,8 @@ namespace BunDauPeo.UI
     // Chỉ hiện khi người chơi ở màn quán (đúng lúc EventDirector chạy); mở trang khác thì ẩn, giờ đứng yên.
     public class EventPopup : MonoBehaviour
     {
-        private const float LockedAlpha = 0.45f;
+        private static readonly Color OpenColor = new(0.30f, 0.50f, 0.90f);
+        private static readonly Color LockedColor = new(0.55f, 0.58f, 0.66f);
 
         [SerializeField] private GameObject _root;
         [SerializeField] private Text _titleText;
@@ -108,7 +109,8 @@ namespace BunDauPeo.UI
                 if (!available)
                     text += "\n" + UiText.Format("event.locked", UiText.Get($"quality.cat_{(int)active.Definition.Category}"), _service.Config.Iconic.FreeChoiceThreshold);
                 _choiceTexts[i].text = text;
-                ((Image)_choiceButtons[i].targetGraphic).color = new Color(1f, 1f, 1f, available ? 1f : LockedAlpha);
+                // Mở: màu nút của builder (xanh, chữ trắng); khoá: xám đục để chữ trắng vẫn đọc được trên nền popup sáng.
+                ((Image)_choiceButtons[i].targetGraphic).color = available ? OpenColor : LockedColor;
             }
         }
 
