@@ -19,11 +19,12 @@
 - Bối cảnh: user chốt 2026-12-10 (kênh 👑) sau D-019. Online hiện chỉ để giữ tiến trình khi đổi máy, chưa có chế độ chú trọng online.
 - Quyết định:
   - **Online:** nếu online không cản trở việc hiện tại thì mọi bản (web demo và điện thoại) đều online theo D-014. Bản web chuyển từ `LocalGameServer` (D-018) sang UGS sau khi kiểm UGS trên WebGL đạt; kiểm không đạt thì báo user, không tự giữ offline.
-  - **Điểm dừng demo:** quán dừng ở **cấp người chơi 20**. Trận: **mỗi chương 10 màn, cả 10 đều đánh quái** (bỏ màn truyện); đánh xong mỗi màn mở 1 chapter cốt truyện, hiện popup báo cốt truyện mở, hỏi Xem hay Huỷ. Số chương trong demo: hỏi user.
+  - **Điểm dừng demo:** quán dừng ở **cấp người chơi 20**. Trận: **mỗi chương 10 màn, cả 10 đều đánh quái** (bỏ màn truyện); đánh xong mỗi màn mở 1 chapter cốt truyện, hiện popup báo cốt truyện mở, hỏi Xem hay Huỷ. Demo có **2 chương = 20 màn** (user chốt cùng ngày).
   - **Chững:** tới điểm dừng người chơi vẫn chơi, vẫn nhận Coin và vật phẩm; chỉ khoá lên cấp, nâng cấp mới và màn mới. Nhân vật gacha, khách quen, cốt truyện: demo có bao nhiêu thì dừng ở đúng số đó.
   - **Đổi quán:** lên cấp 15 sàn mở rộng từ 10×10 thành **10×15, phần thêm nằm bên phải**.
   - **Cốt truyện:** sẽ thay hoàn toàn; giờ dùng cốt truyện ngắn tạm. Khi tính năng game hoàn thiện thì hỏi user để đưa cốt truyện mới vào.
   - **Bản điện thoại** phát hành sau, mở rộng và cập nhật theo từng phiên bản.
+  - **Dữ liệu demo tách hẳn bản chính thức** (user chốt cùng ngày): ai chơi demo cũng bắt đầu từ đầu; bản điện thoại chính thức cũng bắt đầu từ đầu, không chuyển dữ liệu demo sang. Demo không dùng môi trường `production`. Web online chấp nhận đánh đổi: phải có mạng; tài khoản ẩn danh mất khi xoá dữ liệu trình duyệt. Web hiện lại liên kết tên đăng nhập + mật khẩu và nút Xoá tài khoản (Google vẫn ẩn).
 - Lý do / đánh đổi: demo cho người chơi thử trọn hai lối chơi chính mà không lộ phần sau; giữ một kiểu server cho mọi bản. Đổi lại: bản web cần mạng và cần deploy server trước khi đăng; UGS trên WebGL chưa thử.
 - Trạng thái: Accepted. Thay phần "demo offline" của D-019; D-018 còn hiệu lực cho tới khi kiểm UGS trên WebGL đạt.
 
