@@ -22,6 +22,7 @@
 
 ## Nhật ký
 
+- 2026-12-10 — 🔨 build web xong (`d8a0ab2`, nhánh `feature/web-demo`, Release 21,0 MB ≤ 50 MB). Leader tự đo trong trình duyệt app: ~150 fps, save giữ sau F5, menu ẩn tài khoản, console sạch. **User tự test trên Chrome: fps ~144 gần như không tụt (đạt ≥ 30), chuột OK, AFK tab nền OK và hiện phần nhận.** Còn treo: chiến đấu, Reset + F5, chữ hộp Reset còn nhắc server/tài khoản (sửa ở đợt sau test).
 - 2026-12-10 — User duyệt spec web test offline; xin 👑 khoá Unity cho 🔨 build.
 - 2026-12-10 — Mở lại luồng web theo D-018 (offline trước); giao 🎨 sửa spec + kế hoạch.
 - 2026-12-04 — 🧭 Phát hành #1 mở (bản web itch.io), giao 🎨 spec + kế hoạch build thử web. User đổi: chỉ build khi game đủ tiến độ hoặc user yêu cầu; khoá Unity đã trả; luồng nghỉ.
