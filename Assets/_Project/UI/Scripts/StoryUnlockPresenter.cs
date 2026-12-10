@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using BunDauPeo.Characters;
+using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
@@ -26,6 +29,9 @@ namespace BunDauPeo.UI
 
         private RestaurantService _service;
         private StoryUnlock _current;
+        private string _currentStage;
+        private bool _notice;
+        private Text _watchLabel;
 
         public bool IsOpen => _root != null && _root.activeSelf;
 
@@ -52,6 +58,7 @@ namespace BunDauPeo.UI
                 enabled = false;
                 return;
             }
+            _watchLabel = _watchButton.GetComponentInChildren<Text>();
             _watchButton.onClick.AddListener(Watch);
             _cancelButton.onClick.AddListener(Close);
             _root.SetActive(false);
@@ -66,13 +73,74 @@ namespace BunDauPeo.UI
 
         private void Update()
         {
-            if (_service == null || _service.StoryUnlocks.Count == 0) return;
+            if (_service == null) return;
+            // Truyện màn và thông báo cấp tối đa hiện ở mọi tab của hub (không cần đang xem quán), chỉ nhường popup khác.
+            var other = _service.Events?.Active != null || (_intro != null && _intro.IsOpen) || _player.IsOpen || IsOpen;
+            if (!other && TryShowDemoPopup()) return;
+            if (_service.StoryUnlocks.Count == 0) return;
             var blocked = Blocked(_service.IsWatching, _service.Events?.Active != null, _intro != null && _intro.IsOpen, _player.IsOpen, IsOpen);
             if (_service.StoryUnlocks.TryTake(blocked, out var unlock)) Show(unlock);
         }
 
+        private bool TryShowDemoPopup()
+        {
+            if (ServiceLocator.TryGet<CombatService>(out var combat) && combat.Progress.TryTakePendingStory(false, out var stageId))
+            {
+                ShowStage(combat.Progress, stageId);
+                return true;
+            }
+            if (ServiceLocator.TryGet<PlayerLevelService>(out var level) && level.DemoCapNoticePending)
+            {
+                level.MarkDemoCapNoticeSeen();
+                ShowNotice(level.Level);
+                return true;
+            }
+            return false;
+        }
+
+        // Id màn "st_1_3" → nhãn "1-3" và số chương.
+        public static string StageLabel(string stageId) => stageId.StartsWith("st_") ? stageId.Substring(3).Replace('_', '-') : stageId;
+
+        public static string ChapterOf(string stageId) => StageLabel(stageId).Split('-')[0];
+
+        private void ShowStage(StageProgressService progress, string stageId)
+        {
+            _notice = false;
+            _currentStage = stageId;
+            var label = StageLabel(stageId);
+            _titleText.text = UiText.Get("story.unlock_title");
+            _bodyText.text = UiText.Get("story.unlock_body");
+            _lineText.text = UiText.Format("story.stage_popup_line", ChapterOf(stageId), label);
+            _needText.text = UiText.Format("story.stage_need", label);
+            if (_giftText != null) _giftText.gameObject.SetActive(false);
+            SetButtons(watch: "story.watch", cancel: true);
+            _root.SetActive(true);
+        }
+
+        private void ShowNotice(int level)
+        {
+            _notice = true;
+            _currentStage = null;
+            _titleText.text = UiText.Get("level.cap_title");
+            _bodyText.text = UiText.Format("level.cap_body", level);
+            _lineText.text = "";
+            _needText.text = "";
+            if (_giftText != null) _giftText.gameObject.SetActive(false);
+            SetButtons(watch: "level.cap_ok", cancel: false);
+            _root.SetActive(true);
+        }
+
+        private void SetButtons(string watch, bool cancel)
+        {
+            if (_watchLabel != null) _watchLabel.text = UiText.Get(watch);
+            _cancelButton.gameObject.SetActive(cancel);
+        }
+
         private void Show(StoryUnlock unlock)
         {
+            _notice = false;
+            _currentStage = null;
+            SetButtons("story.watch", cancel: true);
             var customer = _service.Config.Iconic?.Find(unlock.CustomerId);
             if (customer == null) return;
             _current = unlock;
@@ -96,8 +164,28 @@ namespace BunDauPeo.UI
 
         private void Close() => _root.SetActive(false);
 
+        private void WatchStage()
+        {
+            var stageId = _currentStage;
+            Close();
+            if (!ServiceLocator.TryGet<CombatService>(out var combat)) return;
+            var stage = combat.Config.Stages.Items.FirstOrDefault(s => s != null && s.Id == stageId);
+            if (stage == null || stage.Story == null || stage.Story.Count == 0) return;
+            _player.Play(stage.Story, () => combat.Progress.MarkStorySeen(stageId));
+        }
+
         private void Watch()
         {
+            if (_notice)
+            {
+                Close();
+                return;
+            }
+            if (_currentStage != null)
+            {
+                WatchStage();
+                return;
+            }
             var customer = _service.Config.Iconic?.Find(_current.CustomerId);
             var script = customer?.Story(_current.Index);
             var unlock = _current;

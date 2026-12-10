@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_1_5
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 1-5"
+  _titleEn: Stage 1-5
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "Ch\u1EE7 qu\xE1n \u1EDF l\u1EA1i m\u1ED9t m\xECnh v\xE0 nh\u1EDD b\u1EA1n
+      \u0111u\u1ED5i l\u0169 chu\u1ED9t kh\u1ECFi b\u1EBFp."
+    TextEn: The owner is all alone and asks you to drive the rats out of the kitchen.
+    Portrait: {fileID: 0}

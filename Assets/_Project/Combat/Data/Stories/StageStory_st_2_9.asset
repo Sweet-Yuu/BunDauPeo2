@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_2_9
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 2-9"
+  _titleEn: Stage 2-9
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "C\u1EEDa t\u1EA7ng h\u1EA7m h\xE9 m\u1EDF, h\u01A1i l\u1EA1nh ph\u1EA3
+      ra m\xF9i gi\xE1p x\xE1c."
+    TextEn: The cellar door creaks open and a cold breath smelling of shells drifts
+      out.
+    Portrait: {fileID: 0}

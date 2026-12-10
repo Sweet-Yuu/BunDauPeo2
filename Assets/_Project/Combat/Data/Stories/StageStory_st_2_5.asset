@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_2_5
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 2-5"
+  _titleEn: Stage 2-5
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "Chu\u1ED9t trong kho kh\xF4ng gi\u1ED1ng chu\u1ED9t ngo\xE0i ph\u1ED1:
+      ch\xFAng canh gi\u1EEF th\u1EE9 g\xEC \u0111\xF3."
+    TextEn: 'The rats in the store are not like the ones outside: they guard something.'
+    Portrait: {fileID: 0}

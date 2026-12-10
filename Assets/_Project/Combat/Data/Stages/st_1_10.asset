@@ -41,3 +41,4 @@ MonoBehaviour:
   - Type: 3
     Amount: 3
   _isBoss: 1
+  _story: {fileID: 11400000, guid: 01b4da2e155e3954a9403b8d84a79393, type: 2}

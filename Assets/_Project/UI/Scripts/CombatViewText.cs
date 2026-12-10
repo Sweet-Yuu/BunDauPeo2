@@ -142,7 +142,11 @@ namespace BunDauPeo.UI
         public static string ExpGained(int exp) => UiText.Format("level.exp_gained", exp);
 
         // Thể lực đã dùng cũng là EXP người chơi nhận (1 thể lực = 1 EXP).
-        public static string WithExp(string staminaLine, int cost) => $"{staminaLine}   {ExpGained(cost)}";
+        // Cấp tối đa (demo): bỏ dòng EXP, ghi chú lý do.
+        public static string WithExp(string staminaLine, int cost) =>
+            ServiceLocator.TryGet<PlayerLevelService>(out var level) && level.IsMaxLevel
+                ? $"{staminaLine}   {UiText.Get("level.exp_capped")}"
+                : $"{staminaLine}   {ExpGained(cost)}";
 
         public static string EndBanner(BattleState state) => state switch
         {

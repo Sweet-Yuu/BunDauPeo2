@@ -2326,12 +2326,34 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             Assert.IsTrue(FindAny("ComingSoonToast").activeSelf, Where("thẻ Sự kiện khoá báo Sắp có"));
 
-            _step = "S4 trang rỗng";
+            _step = "S4 trang Màn đánh";
+            var progress = ServiceLocator.Get<CombatService>().Progress;
             UiDriver.Click(UiDriver.FindButtons("StoryBattleCard").First());
             yield return null;
-            Assert.IsTrue(FindAny("StoryEmptyRoot").activeSelf, Where("Màn đánh mở trang rỗng"));
-            Shot("p5c-3-story-empty-battle"); yield return null; yield return null;
-            UiDriver.Click(UiDriver.FindButtons("StoryEmptyBackButton").First());
+            Assert.IsTrue(FindAny("StoryBattleRoot").activeSelf, Where("Màn đánh mở trang truyện màn"));
+            Assert.IsFalse(UiDriver.FindButtons("StoryBattlePlay0").Any(b => b.gameObject.activeInHierarchy), Where("chưa thắng màn nào: mọi dòng khoá"));
+            Shot("d4-b1-story-battle-locked"); yield return null; yield return null;
+            UiDriver.Click(UiDriver.FindButtons("StoryBattleBackButton").First());
+            yield return null;
+            // Thắng màn 1-1 lần đầu: popup "Cốt truyện mới!" (Huỷ giữ Mới), rồi xem ở trang Màn đánh.
+            Object.FindFirstObjectByType<GameBootstrap>().Session.Save.ClearedStages.Add("st_1_1");
+            Assert.AreEqual(1, progress.StoryUnseen(), Where("1 truyện màn chưa xem"));
+            Assert.IsTrue(storyDot.activeSelf, Where("truyện màn chưa xem bật chấm đỏ"));
+            UiDriver.Click(UiDriver.FindButtons("StoryBattleCard").First());
+            yield return null;
+            yield return null;
+            var battleWatch = UiDriver.FindButtons("StoryBattlePlay0").First();
+            Assert.IsTrue(battleWatch.gameObject.activeInHierarchy, Where("dòng 1-1 mở"));
+            Assert.IsFalse(UiDriver.FindButtons("StoryBattlePlay1").Any(b => b.gameObject.activeInHierarchy), Where("dòng 1-2 còn khoá"));
+            Shot("d4-b1-story-battle-open"); yield return null; yield return null;
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(battleWatch).Status, Where("bấm Xem truyện màn"));
+            yield return null;
+            Assert.IsTrue(player.IsOpen, Where("trang phát truyện màn"));
+            UiDriver.Click(UiDriver.FindButtons("StoryPlayerRoot").First());
+            yield return null;
+            Assert.IsFalse(player.IsOpen);
+            Assert.AreEqual(0, progress.StoryUnseen(), Where("xem xong = đã xem"));
+            UiDriver.Click(UiDriver.FindButtons("StoryBattleBackButton").First());
             yield return null;
             Assert.IsTrue(FindAny("StoryHubRoot").activeSelf, Where("Quay lại về hub"));
 
@@ -2353,6 +2375,67 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(0, service.Affinity.UnseenCount("co_mai"), Where("xem hết = đã xem"));
             Assert.IsFalse(storyDot.activeSelf, Where("hết đoạn mới thì tắt chấm đỏ"));
             Assert.IsNull(IconicText.StoryNewAlert(service), Where("hết dòng Alerts"));
+        }
+
+        // Đợt 4 (D-020): popup truyện màn khi về quán sau lần thắng đầu (Huỷ giữ Mới), chững Lv20 (popup một lần, Lv 20 MAX), thẻ Chương 3 Sắp có.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Demo_StageStoryPopup_LevelCap_And_ComingSoonCard()
+        {
+            _step = "T1 nạp quán";
+            yield return BootToLobby();
+            var service = ServiceLocator.Get<RestaurantService>();
+            service.Simulation.ArrivalHook = null;
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var progress = ServiceLocator.Get<CombatService>().Progress;
+            var presenter = Object.FindFirstObjectByType<StoryUnlockPresenter>(FindObjectsInactive.Include);
+
+            _step = "T2 popup truyện màn";
+            session.Save.ClearedStages.Add("st_1_1");
+            progress.QueueStoryPopup("st_1_1");
+            yield return null;
+            yield return null;
+            Assert.IsTrue(presenter.IsOpen, Where("thắng lần đầu: hiện popup Cốt truyện mới"));
+            Shot("d4-b2-stage-unlock-popup"); yield return null; yield return null;
+            UiDriver.Click(UiDriver.FindButtons("StoryUnlockCancelButton").First());
+            yield return null;
+            Assert.IsFalse(presenter.IsOpen);
+            Assert.IsTrue(progress.IsStoryNew("st_1_1"), Where("Huỷ vẫn giữ Mới"));
+            progress.QueueStoryPopup("st_1_1");
+            yield return null;
+            yield return null;
+            Assert.IsTrue(presenter.IsOpen);
+            UiDriver.Click(UiDriver.FindButtons("StoryUnlockCancelButton").First());
+            yield return null;
+
+            _step = "T3 Lv20";
+            var level = ServiceLocator.Get<PlayerLevelService>();
+            var guard = 0;
+            while (!level.IsMaxLevel && guard++ < 100) level.AddExp(Math.Max(1, level.ExpToNext), persist: false);
+            for (var i = 0; i < 4; i++) yield return null;
+            yield return DismissLevelUp();
+            for (var i = 0; i < 4; i++) yield return null;
+            Assert.IsTrue(presenter.IsOpen, Where("đạt Lv20: popup cấp tối đa"));
+            Shot("d4-c-level-cap-popup"); yield return null; yield return null;
+            UiDriver.Click(UiDriver.FindButtons("StoryUnlockWatchButton").First());
+            yield return null;
+            Assert.IsFalse(presenter.IsOpen);
+            Assert.IsTrue(session.Save.DemoCapNoticeSeen);
+            for (var i = 0; i < 10; i++) yield return null;
+            Assert.IsFalse(presenter.IsOpen, Where("popup cấp tối đa chỉ một lần"));
+            var maxText = Object.FindObjectsByType<UnityEngine.UI.Text>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Any(x => x.gameObject.activeInHierarchy && x.text == "Lv 20 MAX");
+            Assert.IsTrue(maxText, Where("thanh cấp ghi Lv 20 MAX"));
+            Shot("d4-c-lv-max"); yield return null; yield return null;
+
+            _step = "T4 bản đồ chương cuối";
+            foreach (var s in ServiceLocator.Get<CombatService>().Config.Stages.Items.Where(s => s != null && s.Id.StartsWith("st_1_"))) 
+                if (!session.Save.ClearedStages.Contains(s.Id)) session.Save.ClearedStages.Add(s.Id);
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            for (var i = 0; i < 6; i++) yield return null;
+            // Mở bản đồ ở chương đang chơi: xong chương 1 thì vào thẳng chương 2 (chương cuối).
+            Assert.IsTrue(FindAny("DemoEndCard_PH_620x120").activeSelf, Where("chương cuối hiện thẻ Chương 3 Sắp có"));
+            Shot("d4-c-map-coming-soon"); yield return null; yield return null;
         }
 
         // Phiên 5d: lên mức 4 → popup "Cốt truyện mới!" nêu quà, món vào Kho đúng một lần, hiện trong Kho và đặt được ngoài sân/sàn.

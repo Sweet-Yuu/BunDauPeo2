@@ -312,7 +312,7 @@ namespace BunDauPeo.Boot
 
             var stamina = new StaminaService(session.Save, _combatConfig, () => _time.UtcNow);
             var progress = new StageProgressService(session.Save, session.Wallet, _combatConfig.Stages, stamina,
-                _server, _gate, session.ApplyServerState);
+                _server, _gate, session.ApplyServerState, session.Persist);
             var combat = new CombatService(_combatConfig, session.Roster, stars, characterLevels, playerLevel, _levelConfig, _starConfig,
                 stamina, progress, new System.Random(),
                 session.Persist, _server, _gate, session.ApplyServerState);

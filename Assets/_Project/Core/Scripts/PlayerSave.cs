@@ -43,6 +43,10 @@ namespace BunDauPeo.Core
         public AfkState Afk = new();
         // Id các màn đã thắng lần đầu; id lạ (màn đã bị xoá khỏi catalog) được giữ nguyên.
         public List<string> ClearedStages = new();
+        // Id màn đã xem đoạn cốt truyện (client giữ, D-020); id lạ giữ nguyên. Reset xoá cùng cả save.
+        public List<string> StageStorySeen = new();
+        // Đã hiện popup cấp tối đa của bản demo một lần.
+        public bool DemoCapNoticeSeen;
         public StaminaState Stamina = new();
         // "vi" / "en"; "" = chưa chọn, tiếng Anh.
         public string Language = "";

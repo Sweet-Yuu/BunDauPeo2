@@ -48,7 +48,7 @@ namespace BunDauPeo.UI
         private void Redraw()
         {
             if (_service == null) return;
-            _levelText.text = UiText.Format("level.player", _service.Level);
+            _levelText.text = UiText.Format(_service.IsMaxLevel ? "level.player_max_lv" : "level.player", _service.Level);
             _expText.text = _service.IsMaxLevel ? UiText.Get("level.player_max") : UiText.Format("level.player_exp", _service.Exp, _service.ExpToNext);
             var anchor = _fill.anchorMax;
             anchor.x = PlayerLevelBarRule.Fill(_service.Exp, _service.ExpToNext, _service.IsMaxLevel);

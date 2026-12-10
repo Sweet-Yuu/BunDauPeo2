@@ -200,6 +200,7 @@ namespace BunDauPeo.Combat
         public void ResetRuntime()
         {
             Current = null;
+            Progress.ResetRuntime();
             AutoEnabled = false;
             FastEnabled = false;
         }

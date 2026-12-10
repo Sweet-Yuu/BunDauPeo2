@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_1_7
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 1-7"
+  _titleEn: Stage 1-7
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "M\u1ED7i m\xF3n \u0103n gi\u1EEF m\u1ED9t k\xFD \u1EE9c, v\xE0 b\u1EA1n
+      b\u1EAFt \u0111\u1EA7u nh\u1EDB m\xECnh t\u1EEBng l\xE0 ai."
+    TextEn: Every dish holds a memory, and you begin to remember who you were.
+    Portrait: {fileID: 0}

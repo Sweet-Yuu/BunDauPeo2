@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_1_2
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 1-2"
+  _titleEn: Stage 1-2
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "L\u0169 ru\u1ED3i vo ve quanh con h\u1EBBm, ch\xFAng kh\xF4ng mu\u1ED1n
+      b\u1EA1n \u0111i ti\u1EBFp."
+    TextEn: Flies buzz around the alley, as if they do not want you to go on.
+    Portrait: {fileID: 0}

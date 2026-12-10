@@ -1,4 +1,5 @@
 using System;
+using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
@@ -44,6 +45,13 @@ namespace BunDauPeo.UI
             _affinity = null;
         }
 
-        private void Refresh() => _dot.SetActive(_affinity.UnseenTotal() > 0);
+        private void Update()
+        {
+            if (_affinity != null) Refresh();
+        }
+
+        // Cả đoạn khách quen lẫn đoạn màn đánh chưa xem; truyện màn đổi không qua AffinityService nên dò mỗi khung (đếm 20 màn, rẻ).
+        private void Refresh() =>
+            _dot.SetActive(_affinity.UnseenTotal() > 0 || (ServiceLocator.TryGet<CombatService>(out var combat) && combat.Progress.StoryUnseen() > 0));
     }
 }

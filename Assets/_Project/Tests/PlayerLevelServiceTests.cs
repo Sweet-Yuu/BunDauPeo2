@@ -37,6 +37,26 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void DemoCapNotice_PendingOnlyAtMaxLevel_AndShownOnce()
+        {
+            var s = Make();
+            Assert.IsFalse(s.DemoCapNoticePending);
+
+            s.AddExp(10_000_000);
+            Assert.IsTrue(s.IsMaxLevel);
+            Assert.IsTrue(s.DemoCapNoticePending);
+
+            var before = _persists;
+            s.MarkDemoCapNoticeSeen();
+            Assert.IsFalse(s.DemoCapNoticePending);
+            Assert.IsTrue(_save.DemoCapNoticeSeen);
+            Assert.Greater(_persists, before);
+
+            s.MarkDemoCapNoticeSeen();
+            Assert.AreEqual(before + 1, _persists, "second mark does not save again");
+        }
+
+        [Test]
         public void NewSave_IsLevel1WithZeroExp()
         {
             var s = Make();

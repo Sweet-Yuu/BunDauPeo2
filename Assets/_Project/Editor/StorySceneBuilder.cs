@@ -53,7 +53,7 @@ namespace BunDauPeo.EditorTools
             AddImage(character, knob, new Color(0.62f, 0.71f, 0.82f), raycast: false);
             var title = HeaderChip(hub, "StoryTitleChip", font, "story.hub_title", new Vector2(20, -20), new Vector2(440, 80));
 
-            var battle = BigCard(hub, font, sprite);
+            var battle = BigCard(hub, font, sprite, out var battleChip, out var battleBadge);
             var chars = SmallCard(hub, 0, "StoryCharsCard", "story.card_chars", "story.card_chars_desc", font, sprite, locked: false, new Color(0.65f, 0.67f, 0.72f), out _, out _, out _);
             var regulars = SmallCard(hub, 1, "StoryRegularsCard", "story.card_regulars", "story.card_regulars_desc", font, sprite, locked: false, Green, out var regDesc, out var regChip, out var regBadge);
             var events = SmallCard(hub, 2, "StoryEventsCard", "story.card_events", "story.card_events_desc", font, sprite, locked: true, Grey, out _, out _, out _);
@@ -83,8 +83,15 @@ namespace BunDauPeo.EditorTools
             Place(emptyHeading.rectTransform, TopLeft, TopLeft, new Vector2(40, -60), new Vector2(920, 90));
             var emptyMessage = NewText("StoryEmptyMessage", emptyCard, font, "", 30, TextAnchor.MiddleCenter, Soft);
             Place(emptyMessage.rectTransform, TopLeft, TopLeft, new Vector2(40, -170), new Vector2(920, 80));
+
+            // --- Màn đánh (mockup B1) ---
+            var battleRoot = NewRect("StoryBattleRoot", frame);
+            Stretch(battleRoot);
+            var battleBack = BackAndTitle(battleRoot, "StoryBattleBackButton", "story.page_battle", font, sprite);
+            var battlePage = BuildBattlePage(battleRoot, font, sprite, player);
             regularsRoot.gameObject.SetActive(false);
             emptyRoot.gameObject.SetActive(false);
+            battleRoot.gameObject.SetActive(false);
 
             var view = root.gameObject.AddComponent<StoryHubView>();
             var so = new SerializedObject(view);
@@ -103,6 +110,11 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_emptyPageTitle").objectReferenceValue = emptyTitle;
             so.FindProperty("_emptyMessage").objectReferenceValue = emptyMessage;
             so.FindProperty("_regularsPage").objectReferenceValue = regularsPage;
+            so.FindProperty("_battleRoot").objectReferenceValue = battleRoot.gameObject;
+            so.FindProperty("_battleBack").objectReferenceValue = battleBack;
+            so.FindProperty("_battlePage").objectReferenceValue = battlePage;
+            so.FindProperty("_battleChipText").objectReferenceValue = battleChip;
+            so.FindProperty("_battleBadge").objectReferenceValue = battleBadge;
             so.ApplyModifiedPropertiesWithoutUndo();
             root.gameObject.SetActive(false);
             return (root, view);
@@ -133,7 +145,7 @@ namespace BunDauPeo.EditorTools
             return back;
         }
 
-        private static Button BigCard(RectTransform parent, Font font, Sprite sprite)
+        private static Button BigCard(RectTransform parent, Font font, Sprite sprite, out Text chipText, out GameObject badge)
         {
             var card = NewRect("StoryBattleCard", parent);
             Place(card, TopLeft, TopLeft, new Vector2(600, -150), new Vector2(1240, 400));
@@ -148,7 +160,10 @@ namespace BunDauPeo.EditorTools
             Place(heading.rectTransform, TopLeft, TopLeft, new Vector2(570, -50), new Vector2(640, 90));
             var desc = NewLabel("StoryBattleDesc", card, font, "story.card_battle_desc", 30, TextAnchor.UpperLeft, Soft);
             Place(desc.rectTransform, TopLeft, TopLeft, new Vector2(570, -150), new Vector2(640, 110));
-            Chip(card, "StoryBattleChip", "story.chip_empty", font, sprite, new Vector2(570, -310), new Vector2(300, 60), 26, Grey);
+            chipText = Chip(card, "StoryBattleChip", null, font, sprite, new Vector2(570, -310), new Vector2(300, 60), 26, Green);
+            var badgeRect = IconicSceneBuilder.BuildNewBadge("StoryBattleNewBadge_PH_90x50", card, font, sprite, new Vector2(-10, -10), new Vector2(90, 50), 28);
+            badge = badgeRect.gameObject;
+            badge.SetActive(false);
             return button;
         }
 
@@ -202,6 +217,70 @@ namespace BunDauPeo.EditorTools
             label.resizeTextMinSize = 14;
             label.resizeTextMaxSize = fontSize;
             return label;
+        }
+
+        // Trang Màn đánh: cột trái 2 tab chương, phải 10 dòng đoạn truyện chia 2 cột (mỗi cột 5 dòng).
+        private static StoryBattlePage BuildBattlePage(RectTransform parent, Font font, Sprite sprite, StoryPlayerPopup player)
+        {
+            var tabs = new Button[2];
+            var tabTexts = new Text[2];
+            for (var c = 0; c < tabs.Length; c++)
+            {
+                tabs[c] = NewButton($"StoryChapterTab{c}", parent, sprite, font, "", new Color(0.45f, 0.47f, 0.55f), TopLeft, new Vector2(40, -140 - c * 130), new Vector2(380, 110));
+                tabTexts[c] = tabs[c].GetComponentInChildren<Text>();
+                tabTexts[c].fontSize = 32;
+                tabTexts[c].resizeTextForBestFit = true;
+                tabTexts[c].resizeTextMinSize = 18;
+                tabTexts[c].resizeTextMaxSize = 32;
+            }
+
+            var rows = new StoryRowView[10];
+            for (var i = 0; i < rows.Length; i++) rows[i] = BuildBattleRow(parent, i, font, sprite);
+            var page = parent.gameObject.AddComponent<StoryBattlePage>();
+            var so = new SerializedObject(page);
+            SetRefs(so.FindProperty("_chapterTabs"), tabs);
+            SetRefs(so.FindProperty("_chapterTabTexts"), tabTexts);
+            SetRefs(so.FindProperty("_rows"), rows);
+            so.FindProperty("_player").objectReferenceValue = player;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return page;
+        }
+
+        private static StoryRowView BuildBattleRow(RectTransform parent, int k, Font font, Sprite sprite)
+        {
+            var col = k / 5;
+            var line = k % 5;
+            var row = NewRect($"StoryBattleRow{k}", parent);
+            Place(row, TopLeft, TopLeft, new Vector2(450 + col * 735, -140 - line * 160), new Vector2(715, 145));
+            var back = AddImage(row, sprite, new Color(0.93f, 0.95f, 0.99f), raycast: false);
+            var part = NewText("PartText", row, font, "", 26, TextAnchor.MiddleLeft, Muted);
+            part.fontStyle = FontStyle.Bold;
+            Place(part.rectTransform, TopLeft, TopLeft, new Vector2(15, -8), new Vector2(300, 36));
+            var title = NewText("TitleText", row, font, "", 28, TextAnchor.UpperLeft, Dark);
+            Place(title.rectTransform, TopLeft, TopLeft, new Vector2(15, -48), new Vector2(520, 88));
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 16;
+            title.resizeTextMaxSize = 28;
+            var status = NewText("StatusText", row, font, "", 22, TextAnchor.MiddleCenter, Muted);
+            Place(status.rectTransform, TopLeft, TopLeft, new Vector2(545, -40), new Vector2(160, 70));
+            var play = NewButton($"StoryBattlePlay{k}", row, sprite, font, "", Blue, TopLeft, new Vector2(550, -40), new Vector2(150, 70));
+            var playLabel = play.GetComponentInChildren<Text>();
+            playLabel.fontSize = 28;
+            playLabel.resizeTextForBestFit = true;
+            playLabel.resizeTextMinSize = 16;
+            playLabel.resizeTextMaxSize = 28;
+            var badge = IconicSceneBuilder.BuildNewBadge($"StoryBattleRowNew{k}_PH_90x50", row, font, sprite, new Vector2(-170, -6), new Vector2(80, 40), 22);
+            var view = row.gameObject.AddComponent<StoryRowView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("_back").objectReferenceValue = back;
+            so.FindProperty("_partText").objectReferenceValue = part;
+            so.FindProperty("_titleText").objectReferenceValue = title;
+            so.FindProperty("_statusText").objectReferenceValue = status;
+            so.FindProperty("_playButton").objectReferenceValue = play;
+            so.FindProperty("_playLabel").objectReferenceValue = playLabel;
+            so.FindProperty("_newBadge").objectReferenceValue = badge.gameObject;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return view;
         }
 
         private static StoryGuestColumn BuildColumn(RectTransform parent, int index, Font font, Sprite sprite, Sprite knob)

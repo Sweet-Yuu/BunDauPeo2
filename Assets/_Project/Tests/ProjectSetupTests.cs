@@ -141,6 +141,22 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void Stages_AllTwentyHaveOneStoryLine_ViAndEn()
+        {
+            ProjectSetup.Run();
+            var stages = AssetDatabase.FindAssets("t:StageDefinition", new[] { "Assets/_Project/Combat/Data/Stages" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<StageDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
+
+            Assert.AreEqual(20, stages.Count(s => s.Story != null));
+            foreach (var stage in stages.Where(s => s.Story != null))
+            {
+                Assert.AreEqual(1, stage.Story.Count, stage.Id);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(stage.Story[0].TextVi), stage.Id);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(stage.Story[0].TextEn), stage.Id);
+            }
+        }
+
+        [Test]
         public void BuildSettings_BootTitleRestaurantBattle_OldScenesGone()
         {
             ProjectSetup.Run();

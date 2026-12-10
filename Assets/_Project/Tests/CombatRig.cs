@@ -67,7 +67,7 @@ namespace BunDauPeo.Tests
             Server.Seed(JsonUtility.ToJson(Save));
             Server.BootstrapAsync().Sync();
             Stamina = new StaminaService(Save, Config, () => Now);
-            Progress = new StageProgressService(Save, Wallet, Config.Stages, Stamina, Server, Gate, Apply);
+            Progress = new StageProgressService(Save, Wallet, Config.Stages, Stamina, Server, Gate, Apply, Persist);
             Stars = ServerRig.IdleStars(Save, Roster, catalog, ScriptableObject.CreateInstance<StarConfig>());
             LevelConfig = ScriptableObject.CreateInstance<LevelConfig>();
             StarConfig = ScriptableObject.CreateInstance<StarConfig>();

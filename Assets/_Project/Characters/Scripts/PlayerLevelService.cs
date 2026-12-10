@@ -39,6 +39,16 @@ namespace BunDauPeo.Characters
         }
 
         public bool IsMaxLevel => IsConfigValid && Level >= _config.MaxPlayerLevel;
+        // Popup "cấp tối đa của bản demo" hiện đúng một lần (cờ lưu trong PlayerSave, Reset xoá).
+        public bool DemoCapNoticePending => IsMaxLevel && !_save.DemoCapNoticeSeen;
+
+        public void MarkDemoCapNoticeSeen()
+        {
+            if (_save.DemoCapNoticeSeen) return;
+            _save.DemoCapNoticeSeen = true;
+            _persist();
+        }
+
         public long ExpToNext => !IsConfigValid || IsMaxLevel ? 0 : _config.ExpToNext(Level);
 
         // amount <= 0 hoặc config lỗi: bỏ qua. Lên nhiều cấp được; EXP dư ở cấp tối đa bị bỏ.

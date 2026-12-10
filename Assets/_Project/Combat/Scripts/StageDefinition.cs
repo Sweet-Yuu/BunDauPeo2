@@ -21,6 +21,8 @@ namespace BunDauPeo.Combat
         [SerializeField] private CurrencyAmount[] _repeatReward = Array.Empty<CurrencyAmount>();
         // Cờ trên màn đánh, không phải loại màn mới; chỉ để Bản đồ vẽ nút thủ lĩnh (server không biết).
         [SerializeField] private bool _isBoss;
+        // Đoạn cốt truyện mở khi thắng màn lần đầu (demo, dữ liệu tạm); trống = màn không có truyện.
+        [SerializeField] private StoryScript _story;
 
         public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
         public StageKind Kind => _kind;
@@ -29,6 +31,7 @@ namespace BunDauPeo.Combat
         public IReadOnlyList<CurrencyAmount> FirstClearReward => _firstClearReward;
         public IReadOnlyList<CurrencyAmount> RepeatReward => _repeatReward;
         public bool IsBoss => _isBoss;
+        public StoryScript Story => _story;
 
         // Mỗi lỗi bắt đầu bằng tên field ("Waves[0].Enemies[1]: ...", "FirstClearReward[1]: ...").
         public List<string> Validate()

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_1_1
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 1-1"
+  _titleEn: Stage 1-1
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "B\u1EA1n t\u1EC9nh d\u1EADy gi\u1EEFa m\u1ED9t th\xE0nh ph\u1ED1 l\u1EA1,
+      m\xF9i b\xFAn \u0111\u1EADu m\u1EAFm t\xF4m thoang tho\u1EA3ng \u0111\xE2u
+      \u0111\xE2y."
+    TextEn: You wake up in a strange city, the smell of bun dau mam tom drifting
+      in the air.
+    Portrait: {fileID: 0}

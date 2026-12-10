@@ -715,6 +715,47 @@ namespace BunDauPeo.EditorTools
             for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).vector2Value = values[i];
         }
 
+        // 20 đoạn cốt truyện màn tạm (D-020), nguồn chữ: docs/superpowers/specs/2026-12-10-battle-story-lines-draft.md. Sẽ thay hoàn toàn bằng cốt truyện thật.
+        // Chỉ tạo asset còn thiếu: chữ user đã sửa trong Inspector được giữ.
+        private static readonly (string StageId, string Vi, string En)[] StageStoryTable =
+        {
+            ("st_1_1", "Bạn tỉnh dậy giữa một thành phố lạ, mùi bún đậu mắm tôm thoang thoảng đâu đây.", "You wake up in a strange city, the smell of bun dau mam tom drifting in the air."),
+            ("st_1_2", "Lũ ruồi vo ve quanh con hẻm, chúng không muốn bạn đi tiếp.", "Flies buzz around the alley, as if they do not want you to go on."),
+            ("st_1_3", "Một tấm bảng cũ ghi \"Threat City\": nơi bữa ăn nào cũng phải giành lấy.", "An old sign reads \"Threat City\": a place where every meal has to be fought for."),
+            ("st_1_4", "Tiếng bụng réo dẫn bạn tới quán ăn ở cuối phố.", "A rumbling stomach leads you to the eatery at the end of the street."),
+            ("st_1_5", "Chủ quán ở lại một mình và nhờ bạn đuổi lũ chuột khỏi bếp.", "The owner is all alone and asks you to drive the rats out of the kitchen."),
+            ("st_1_6", "Trong bếp, bạn gặp những người bạn đầu tiên, cũng lạc tới thành phố này.", "In the kitchen you meet your first friends, who also got lost in this city."),
+            ("st_1_7", "Mỗi món ăn giữ một ký ức, và bạn bắt đầu nhớ mình từng là ai.", "Every dish holds a memory, and you begin to remember who you were."),
+            ("st_1_8", "Gián kéo đến theo mùi mắm, nhưng cả nhóm đứng vững.", "Roaches follow the smell of fish sauce, but the group holds its ground."),
+            ("st_1_9", "Có ai đó phía sau đang điều khiển lũ quái, chúng ngày một đông.", "Someone behind the scenes is steering the pests, and there are more every day."),
+            ("st_1_10", "Thủ lĩnh của lũ chuột chặn đường; hạ nó thì con hẻm mới yên.", "The rats' leader blocks the way; beat it and the alley will finally be quiet."),
+            ("st_2_1", "Quán đã yên, nhưng kho mắm cuối phố bỗng sáng đèn giữa đêm.", "The eatery is calm again, but the fish-sauce store down the street lights up at night."),
+            ("st_2_2", "Bạn lần theo mùi mắm nồng tới cánh cửa kho khép hờ.", "You follow the strong smell of fish sauce to the half-open door of the store."),
+            ("st_2_3", "Bên trong có một vị khách lạ, không ăn gì mà chỉ nhìn bạn.", "Inside sits a stranger who eats nothing and only watches you."),
+            ("st_2_4", "Vị khách nói kho mắm giữ một bí mật của cả thành phố.", "The stranger says the store keeps a secret of the whole city."),
+            ("st_2_5", "Chuột trong kho không giống chuột ngoài phố: chúng canh giữ thứ gì đó.", "The rats in the store are not like the ones outside: they guard something."),
+            ("st_2_6", "Mỗi thùng mắm mở ra lại thêm một manh mối nhỏ.", "Every barrel you open gives one more small clue."),
+            ("st_2_7", "Gián và chuột bắt tay nhau, hẳn có kẻ đã dạy chúng phối hợp.", "Roaches and rats team up; someone must have taught them to work together."),
+            ("st_2_8", "Người bạn đồng hành nhớ ra giọng nói đã gọi mình tới đây.", "A companion remembers the voice that called them here."),
+            ("st_2_9", "Cửa tầng hầm hé mở, hơi lạnh phả ra mùi giáp xác.", "The cellar door creaks open and a cold breath smelling of shells drifts out."),
+            ("st_2_10", "Chuột Chúa chắn lối; thắng nó thì kho mắm mới chịu nói ra bí mật.", "The Rat King bars the way; beat it and the store will give up its secret."),
+        };
+
+        private const string StoriesFolder = CombatData + "/Stories";
+
+        private static StoryScript[] CreateStageStories() =>
+            StageStoryTable.Select(row => GetOrCreateAsset<StoryScript>($"{StoriesFolder}/StageStory_{row.StageId}.asset", asset => Apply(asset, so =>
+            {
+                var label = row.StageId.Substring(3).Replace('_', '-');
+                so.FindProperty("_titleVi").stringValue = "Màn " + label;
+                so.FindProperty("_titleEn").stringValue = "Stage " + label;
+                var lines = so.FindProperty("_lines");
+                lines.arraySize = 1;
+                var line = lines.GetArrayElementAtIndex(0);
+                line.FindPropertyRelative("TextVi").stringValue = row.Vi;
+                line.FindPropertyRelative("TextEn").stringValue = row.En;
+            }))).ToArray();
+
         // Demo 2 chương × 10 màn (D-020): id st_1_1..st_1_5 đổi nghĩa và màn Cốt truyện/ch0_3 bị bỏ, nên asset kiểu cũ (còn st_1_story1) xoá để dựng lại theo bảng.
         // Chạy một lần: sau khi dựng xong không còn st_1_story1 nên lần sau không xoá số user chỉnh.
         private static void MigrateDemoStages()
@@ -730,7 +771,7 @@ namespace BunDauPeo.EditorTools
         private static void CreateCombatData()
         {
             EnsureFolder("Assets/_Project/Combat", "Data");
-            foreach (var folder in new[] { "Skills", "Enemies", "Stages", "Chapters" }) EnsureFolder(CombatData, folder);
+            foreach (var folder in new[] { "Skills", "Enemies", "Stages", "Chapters", "Stories" }) EnsureFolder(CombatData, folder);
 
             MigrateDemoStages();
             var basic = AssetDatabase.LoadAssetAtPath<SkillDefinition>($"{SkillsFolder}/Skill_BasicStrike.asset");
@@ -769,6 +810,18 @@ namespace BunDauPeo.EditorTools
                     SetRewards(so.FindProperty("_firstClearReward"), row.FirstMaterial, row.FirstGem);
                     SetRewards(so.FindProperty("_repeatReward"), row.RepeatMaterial, row.RepeatGem);
                 }))).ToArray();
+
+            // Mỗi màn đánh một đoạn truyện; chỉ gán khi trống (không đè bản user đã đổi).
+            var stories = CreateStageStories();
+            foreach (var story in stories)
+            {
+                var stage = stages.Single(s => s.Id == story.name.Substring("StageStory_".Length));
+                var so = new SerializedObject(stage);
+                if (so.FindProperty("_story").objectReferenceValue != null) continue;
+                so.FindProperty("_story").objectReferenceValue = story;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(stage);
+            }
 
             EnsureExpPotionRewards(stages);
 

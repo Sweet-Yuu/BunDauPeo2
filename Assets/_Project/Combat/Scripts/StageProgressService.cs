@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
@@ -46,11 +47,15 @@ namespace BunDauPeo.Combat
         private readonly IGameServer _server;
         private readonly CommandGate _gate;
         private readonly Func<ServerState, bool> _apply;
+        private readonly Func<bool> _persist;
+        // Đoạn truyện vừa mở (thắng lần đầu) chờ popup khi về Bản đồ; chỉ trong bộ nhớ, dấu "chưa xem" mới bền.
+        private readonly Queue<string> _pendingStories = new();
 
         // apply chép state server vào PlayerSave và báo view; trả false khi lưu bản đệm thất bại.
         public StageProgressService(PlayerSave save, Wallet wallet, StageCatalog catalog, StaminaService stamina,
-            IGameServer server, CommandGate gate, Func<ServerState, bool> apply)
+            IGameServer server, CommandGate gate, Func<ServerState, bool> apply, Func<bool> persist = null)
         {
+            _persist = persist ?? (() => true);
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _catalog = catalog;
@@ -61,6 +66,51 @@ namespace BunDauPeo.Combat
         }
 
         public event Action Changed;
+
+        // ---- Cốt truyện màn (demo, D-020): mở khi màn nằm trong ClearedStages; "đã xem" = PlayerSave.StageStorySeen ----
+        public bool HasStory(string id) => TryGetStage(id, out var stage) && stage.Story != null && stage.Story.Count > 0;
+
+        public bool IsStoryOpen(string id) => HasStory(id) && _save.ClearedStages.Contains(id);
+
+        public bool IsStorySeen(string id) => _save.StageStorySeen.Contains(id);
+
+        // Đoạn đã mở mà chưa xem: chấm đỏ, dấu Mới.
+        public bool IsStoryNew(string id) => IsStoryOpen(id) && !IsStorySeen(id);
+
+        public int StoryTotal() => _catalog == null ? 0 : _catalog.Items.Count(s => s != null && HasStory(s.Id));
+
+        public int StoryOpened() => _catalog == null ? 0 : _catalog.Items.Count(s => s != null && IsStoryOpen(s.Id));
+
+        public int StoryUnseen() => _catalog == null ? 0 : _catalog.Items.Count(s => s != null && IsStoryNew(s.Id));
+
+        // Đánh dấu đã xem; chỉ đoạn đã mở mới nhận. Trả true khi đổi (và lưu được).
+        public bool MarkStorySeen(string id)
+        {
+            if (!IsStoryNew(id)) return false;
+            _save.StageStorySeen.Add(id);
+            var saved = _persist();
+            Changed.SafeInvoke();
+            return saved;
+        }
+
+        // Lấy một đoạn vừa mở khi không có popup nào chặn (cùng luật hàng chờ khách quen).
+        public bool TryTakePendingStory(bool blocked, out string stageId)
+        {
+            stageId = null;
+            if (blocked || _pendingStories.Count == 0) return false;
+            stageId = _pendingStories.Dequeue();
+            return true;
+        }
+
+        // Xếp popup "Cốt truyện mới!" cho màn đã mở truyện (gọi khi thắng lần đầu; test UI gọi trực tiếp).
+        public void QueueStoryPopup(string id)
+        {
+            if (HasStory(id) && !_pendingStories.Contains(id)) _pendingStories.Enqueue(id);
+        }
+
+        public int PendingStoryCount => _pendingStories.Count;
+
+        public void ResetRuntime() => _pendingStories.Clear();
 
         // Màn thứ i mở khi i = 0, màn i-1 đã clear, hoặc chính nó đã clear (chèn màn vào giữa không khoá lại người đã đi qua).
         public StageStatus GetStatus(string id)
@@ -138,6 +188,7 @@ namespace BunDauPeo.Combat
             if (payload.Material > 0) rewards.Add(new CurrencyAmount(CurrencyType.Material, payload.Material));
             if (payload.Gem > 0) rewards.Add(new CurrencyAmount(CurrencyType.Gem, payload.Gem));
             if (payload.ExpPotion > 0) rewards.Add(new CurrencyAmount(CurrencyType.ExpPotion, payload.ExpPotion));
+            if (payload.FirstClear) QueueStoryPopup(id);
             Changed.SafeInvoke();
             return new StageCompleteResult(StageCompleteStatus.Success, payload.FirstClear, rewards, stage.StaminaCost, saved);
         }

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_2_3
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 2-3"
+  _titleEn: Stage 2-3
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "B\xEAn trong c\xF3 m\u1ED9t v\u1ECB kh\xE1ch l\u1EA1, kh\xF4ng \u0103n
+      g\xEC m\xE0 ch\u1EC9 nh\xECn b\u1EA1n."
+    TextEn: Inside sits a stranger who eats nothing and only watches you.
+    Portrait: {fileID: 0}

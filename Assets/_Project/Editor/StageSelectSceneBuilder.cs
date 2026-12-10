@@ -139,6 +139,7 @@ namespace BunDauPeo.EditorTools
 
             var banner = BuildBanner(canvas, sprite, font, out var prev, out var next2, out var chapterLabel, out var chapterTitle, out var chapterProgress);
             var lockedPanel = BuildLockedPanel(canvas, sprite, font, out var lockedText);
+            var demoEnd = BuildDemoEndCard(canvas, sprite, font, out var demoEndTitle, out var demoEndLine);
 
             var hint = NewText("HintText", canvas, font, "", 44, TextAnchor.MiddleCenter, Warning);
             Place(hint.rectTransform, Center, Center, new Vector2(0, -320), new Vector2(1000, 70));
@@ -173,6 +174,9 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_chapterProgress").objectReferenceValue = chapterProgress;
             so.FindProperty("_lockedPanel").objectReferenceValue = lockedPanel.gameObject;
             so.FindProperty("_lockedText").objectReferenceValue = lockedText;
+            so.FindProperty("_demoEndCard").objectReferenceValue = demoEnd.gameObject;
+            so.FindProperty("_demoEndTitle").objectReferenceValue = demoEndTitle;
+            so.FindProperty("_demoEndLine").objectReferenceValue = demoEndLine;
             so.FindProperty("_scroll").objectReferenceValue = scroll;
             so.FindProperty("_mapBackground").objectReferenceValue = mapImage;
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -215,6 +219,27 @@ namespace BunDauPeo.EditorTools
             text.raycastTarget = false;
             Stretch(text.rectTransform);
             return button;
+        }
+
+        // Thẻ xám "Chương kế · Sắp có" góc dưới phải ở chương cuối của bản demo (mockup C): chữ sáng trên nền tối.
+        private static RectTransform BuildDemoEndCard(RectTransform parent, Sprite sprite, Font font, out Text title, out Text line)
+        {
+            var card = NewRect("DemoEndCard_PH_620x120", parent);
+            Place(card, BottomRight, BottomRight, new Vector2(-24, HubNav.BarHeight + 24), new Vector2(620, 120));
+            AddImage(card, sprite, new Color(0.30f, 0.32f, 0.38f, 0.92f), raycast: false);
+            title = NewText("DemoEndTitle", card, font, "", 36, TextAnchor.MiddleCenter, Color.white);
+            title.fontStyle = FontStyle.Bold;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 20;
+            title.resizeTextMaxSize = 36;
+            Place(title.rectTransform, Center, Center, new Vector2(0, 24), new Vector2(580, 48));
+            line = NewText("DemoEndLine", card, font, "", 26, TextAnchor.MiddleCenter, new Color(0.88f, 0.90f, 0.95f));
+            line.resizeTextForBestFit = true;
+            line.resizeTextMinSize = 16;
+            line.resizeTextMaxSize = 26;
+            Place(line.rectTransform, Center, Center, new Vector2(0, -28), new Vector2(580, 40));
+            card.gameObject.SetActive(false);
+            return card;
         }
 
         // Ô giữa map khi chapter khoá: chỉ nói cần clear chapter nào, không lộ tên màn hay truyện.

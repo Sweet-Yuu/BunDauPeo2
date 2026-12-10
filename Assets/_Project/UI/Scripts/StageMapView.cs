@@ -37,6 +37,10 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _chapterProgress;
         [SerializeField] private GameObject _lockedPanel;
         [SerializeField] private Text _lockedText;
+        // Thẻ "Chương kế · Sắp có" ở chương cuối của bản demo (tuỳ chọn: thiếu thì không hiện).
+        [SerializeField] private GameObject _demoEndCard;
+        [SerializeField] private Text _demoEndTitle;
+        [SerializeField] private Text _demoEndLine;
         [SerializeField] private ScrollRect _scroll;
         [SerializeField] private Image _mapBackground;
 
@@ -275,6 +279,16 @@ namespace BunDauPeo.UI
             }
 
             _lockedPanel.SetActive(locked);
+            if (_demoEndCard != null)
+            {
+                var last = !locked && _chapter == chapters.Count - 1;
+                _demoEndCard.SetActive(last);
+                if (last)
+                {
+                    _demoEndTitle.text = UiText.Format("map.coming_soon", chapters.Count + 1);
+                    _demoEndLine.text = UiText.Get("map.demo_end");
+                }
+            }
 
             _scroll.enabled = !locked && width > 1920f;
             _nodesRoot.sizeDelta = new Vector2(width, _nodesRoot.sizeDelta.y);

@@ -124,3 +124,5 @@ Giới hạn do **client** giữ (🔨 kiểm: nếu server có tính EXP/cấp 
 | T3 Cốt truyện màn | `StageStorySeen`, `_story`, hàng chờ + popup, trang B1, thẻ Màn đánh, chấm đỏ, nhập 20 đoạn | sau T1; user duyệt ảnh B1/B2 và **chữ 20 đoạn** |
 | T4 Chững | chữ MAX, ẩn dòng EXP, thẻ "Sắp có", popup cấp tối đa | sau T1, nhỏ; gộp với T3 nếu tiện |
 Chạy tuần tự vì chung builder scene. Âm thanh/FX và thay hình thật (hai spec trước) chạy song song được ở các phần không đụng builder.
+
+> **Đợt 4 (code xong, chưa commit):** 20 `StageStory_*` (chữ nháp), `StageDefinition.Story`, `PlayerSave.StageStorySeen` + `DemoCapNoticeSeen`, `StageProgressService` (HasStory/IsStoryNew/MarkStorySeen/QueueStoryPopup), popup qua `StoryUnlockPresenter`, `StoryBattlePage`, thẻ `DemoEndCard` trên bản đồ, chữ "Lv 20 MAX", bỏ dòng EXP ở kết quả khi đủ cấp. Ảnh: `D:/bdp_BunDauPeo/shots/d4-*.png`.

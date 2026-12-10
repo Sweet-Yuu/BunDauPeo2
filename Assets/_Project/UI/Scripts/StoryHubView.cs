@@ -1,4 +1,5 @@
 using System;
+using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
@@ -27,6 +28,11 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _emptyPageTitle;
         [SerializeField] private Text _emptyMessage;
         [SerializeField] private StoryRegularsPage _regularsPage;
+        [SerializeField] private GameObject _battleRoot;
+        [SerializeField] private Button _battleBack;
+        [SerializeField] private StoryBattlePage _battlePage;
+        [SerializeField] private Text _battleChipText;
+        [SerializeField] private GameObject _battleBadge;
 
         private RestaurantService _service;
 
@@ -35,7 +41,8 @@ namespace BunDauPeo.UI
         private bool HasAllReferences() =>
             _hub != null && _hubRoot != null && _regularsRoot != null && _emptyRoot != null && _battleCard != null && _charsCard != null && _regularsCard != null
             && _eventsCard != null && _regularsDescText != null && _regularsChipText != null && _regularsBadge != null && _regularsBack != null
-            && _emptyBack != null && _emptyPageTitle != null && _emptyMessage != null && _regularsPage != null;
+            && _emptyBack != null && _emptyPageTitle != null && _emptyMessage != null && _regularsPage != null
+            && _battleRoot != null && _battleBack != null && _battlePage != null && _battleChipText != null && _battleBadge != null;
 
         private void OnEnable()
         {
@@ -59,6 +66,7 @@ namespace BunDauPeo.UI
             _eventsCard.onClick.AddListener(_hub.ShowComingSoon);
             _regularsBack.onClick.AddListener(ShowHub);
             _emptyBack.onClick.AddListener(ShowHub);
+            _battleBack.onClick.AddListener(ShowHub);
             ShowHub();
         }
 
@@ -71,13 +79,18 @@ namespace BunDauPeo.UI
             _eventsCard.onClick.RemoveListener(_hub.ShowComingSoon);
             _regularsBack.onClick.RemoveListener(ShowHub);
             _emptyBack.onClick.RemoveListener(ShowHub);
+            _battleBack.onClick.RemoveListener(ShowHub);
             _service = null;
         }
 
         private void Update()
         {
             // Chấm "Mới" của thẻ Khách quen theo dõi cờ đã xem (đổi khi xem xong ở trang con rồi quay lại).
-            if (InHub) RefreshRegularsCard();
+            if (InHub)
+            {
+                RefreshRegularsCard();
+                RefreshBattleCard();
+            }
         }
 
         public void ShowHub()
@@ -85,18 +98,33 @@ namespace BunDauPeo.UI
             _hubRoot.SetActive(true);
             _regularsRoot.SetActive(false);
             _emptyRoot.SetActive(false);
+            _battleRoot.SetActive(false);
             RefreshRegularsCard();
+            RefreshBattleCard();
         }
 
         public void OpenRegulars()
         {
             _hubRoot.SetActive(false);
             _emptyRoot.SetActive(false);
+            _battleRoot.SetActive(false);
             _regularsRoot.SetActive(true);
             _regularsPage.Refresh();
         }
 
-        private void OpenBattle() => ShowEmpty("story.page_battle", "story.empty_battle");
+        private void OpenBattle()
+        {
+            if (!ServiceLocator.TryGet<CombatService>(out _))
+            {
+                ShowEmpty("story.page_battle", "story.empty_battle");
+                return;
+            }
+            _hubRoot.SetActive(false);
+            _regularsRoot.SetActive(false);
+            _emptyRoot.SetActive(false);
+            _battleRoot.SetActive(true);
+            _battlePage.Refresh();
+        }
 
         private void OpenCharacters() => ShowEmpty("story.page_chars", "story.empty_chars");
 
@@ -106,7 +134,16 @@ namespace BunDauPeo.UI
             _emptyMessage.text = UiText.Get(messageKey);
             _hubRoot.SetActive(false);
             _regularsRoot.SetActive(false);
+            _battleRoot.SetActive(false);
             _emptyRoot.SetActive(true);
+        }
+
+        private void RefreshBattleCard()
+        {
+            var has = ServiceLocator.TryGet<CombatService>(out var combat);
+            var total = has ? combat.Progress.StoryTotal() : 0;
+            _battleChipText.text = UiText.Format("story.stage_chip", has ? combat.Progress.StoryOpened() : 0, total);
+            _battleBadge.SetActive(has && combat.Progress.StoryUnseen() > 0);
         }
 
         private void RefreshRegularsCard()

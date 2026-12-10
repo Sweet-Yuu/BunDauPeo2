@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
+  m_Name: StageStory_st_1_3
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xE0n 1-3"
+  _titleEn: Stage 1-3
+  _lines:
+  - SpeakerVi: 
+    SpeakerEn: 
+    TextVi: "M\u1ED9t t\u1EA5m b\u1EA3ng c\u0169 ghi \"Threat City\": n\u01A1i b\u1EEFa
+      \u0103n n\xE0o c\u0169ng ph\u1EA3i gi\xE0nh l\u1EA5y."
+    TextEn: 'An old sign reads "Threat City": a place where every meal has to be
+      fought for.'
+    Portrait: {fileID: 0}
