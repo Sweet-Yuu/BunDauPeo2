@@ -59,6 +59,7 @@
 | Nhân vật | `character-upgrade-memory-piece.jpg` | Tab "tài năng": thanh mảnh 0/30, Mana tốn, nút bật. Cùng loại với nâng sao bằng mảnh |
 | Nhân vật | `character-upgrade-confirm.jpg` | Hộp xác nhận nâng nhanh: **lắp sẵn trang bị đã có để nâng cùng lúc** (user giải thích 2026-11-21); chưa làm |
 | Cốt truyện | `story-dialogue-en.webp` | Hội thoại: nhân vật lớn, khung thoại, nút Skip. Cốt truyện sẽ làm sau MVP ([vision](../vision/vision.md)) |
+| Cốt truyện | `story-hub-en.png` | **Bố cục màn Cốt truyện cần theo** (user gửi 2026-12-10, Princess Connect): tiêu đề trên-trái, MỘT thẻ lớn nằm ngang ở trên, BA thẻ nhỏ cùng hàng bên dưới (ảnh nhân vật + tên + mô tả ngắn), nền mờ, thanh tab dưới. Chỉ lấy bố cục, không lấy chữ Nhật/art. Mô phỏng: [story-hub-mockup](../superpowers/specs/2026-12-10-story-hub-mockup.html) |
 
 User đã gửi đủ ảnh cho các màn hiện biết (2026-11-01). Các phần khác của quán (xếp nhân vật, nâng cấp, AFK) không có ảnh: agent đề xuất phương án tối ưu trong spec Restaurant, user duyệt.
 

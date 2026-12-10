@@ -302,8 +302,19 @@ Hình tạm theo luật dự án (mục 10). Thanh nút phải hiện nay: Alert
 | **Popup sự kiện** | tự (khách ở cửa) | tên sự kiện, 2–3 lựa chọn (chi phí/kết quả), đồng hồ 1–2 phút |
 | **Popup báo cáo AFK** | mở game sau ≥5 phút | báo cáo + OK (mục 7) |
 | **Sàn mở rộng** | luôn | ô chưa mở hiện mờ + nhãn "Lv X" |
-Các số mục của ảnh mô phỏng: 1 Chất lượng, 2 Cửa hàng lọc, 3 Khách iconic, 4 Giới thiệu/Kết quả, 5 Ba mini game, 6 Hồ sơ khách, 7 Sự kiện, 8 Báo cáo AFK, 9 Sàn mở rộng.
+Các số mục của ảnh mô phỏng (file mockup quán): 1 Chất lượng, 2 Cửa hàng lọc, 3 Khách iconic, 4 Giới thiệu/Kết quả, 5 Ba mini game, 6 Hồ sơ khách, 7 Sự kiện, 8 Báo cáo AFK, 9 Sàn mở rộng.
 Menu quán thêm mục **Khách quen**; thứ tự **[đề xuất]**: Xây dựng, Xếp nhân vật, Nâng cấp, Khách quen. Cập nhật [screen-flow.md](../../design/screen-flow.md) (đã sửa trong lượt này). Ảnh tham khảo sẵn dùng cho khung popup/danh sách: `restaurant-furniture-shop.jpg`, `restaurant-character-placement.jpg`; mini game không có ảnh tham khảo, dùng mô phỏng HTML; user thấy sai ý thì xin ảnh một lần.
+
+### 8.1 Màn Cốt truyện và popup mở khoá **[đề xuất 2026-12-10, user duyệt ảnh trước khi 🔨 làm]**
+Ảnh mô phỏng: [2026-12-10-story-hub-mockup.html](2026-12-10-story-hub-mockup.html) (mục 10–13); bố cục theo `ReferenceImages/story-hub-en.png` (user gửi 2026-12-10).
+- **Vào từ đâu**: ô **Cốt truyện** của thanh dưới (ô thứ 3, đang khoá "Sắp có"; đề xuất mở khoá khi dựng màn này). Panel kín màn như Nhân vật/Màn chơi; đổi tab thanh dưới thì thoát. Trang con có nút **Quay lại** về màn Cốt truyện.
+- **Màn Cốt truyện**: tiêu đề trên-trái, thanh tài nguyên giống các panel khác, MỘT thẻ lớn **Màn đánh** + BA thẻ nhỏ **Nhân vật** (spin-off), **Khách quen**, **Sự kiện** (khoá "Sắp có"). Mỗi thẻ: ảnh `_PH`, tên, mô tả ngắn, chip trạng thái. Nền mờ + chỗ cho ảnh nhân vật lớn (`StoryBG_PH_1920x1080`).
+- **Trạng thái các thẻ**: Màn đánh và Nhân vật: chip "Chưa có nội dung", bấm mở trang rỗng (lần này chưa có dữ liệu; stage kind Story vẫn dùng `StoryPlaceholderPopup`). Sự kiện: khoá, bấm hiện "Sắp có". Khách quen: "n / 12 đoạn đã mở" + dấu đỏ **Mới** khi còn đoạn chưa xem.
+- **Trang Khách quen**: 3 cột (Cô Mai, Chú Tư, Thầy Khoa), mỗi cột: chân dung, tên, mức thân thiết, thanh, 4 đoạn (tên đoạn đề xuất ở Phụ lục A: Cô Mai: Quên ví / Mùi mắm tôm / Góc phố của mẹ / Chậu hoa tặng quán; Chú Tư: Thách ăn hết mẹt / Chuyện chở khách đêm / Chuyến xe đầu tiên / Mũ bảo hiểm; Thầy Khoa: Chữ đố mỗi bữa / Tiếc học trò cũ / Cuốn sổ từ vựng / Bảng chữ; tên chữ cuối do user duyệt). Đoạn mở: nút **Xem lại** (đã xem) hoặc **Xem** + dấu **Mới** (chưa xem); đoạn khoá: mờ, "???", ghi "Mở ở <mức>"; khách chưa gặp: dấu hỏi, cả 4 khoá. Xem = `StoryPlayerPopup.Play(StoryScript)`.
+- **Popup "Cốt truyện mới!"**: khi khách iconic **lên mức** có mở đoạn (Quen, Thân, Thân thiết, Tri kỷ theo 6.3), hiện trên màn quán **sau khi đóng popup Kết quả** (không chồng hai popup; nhiều đoạn cùng lúc thì lần lượt). Nội dung: chân dung, "Bạn vừa mở khoá một cốt truyện mới", "<Khách> · Đoạn n: <tên>", hai nút **Xem** (phát bằng `StoryPlayerPopup`, xong về quán) và **Huỷ** (đóng, xem sau). Đoạn mở **luôn lưu** (ở `PlayerSave`, dữ liệu mức/đoạn đã mở như đã làm Phiên 5) dù chọn gì; Huỷ thì đoạn vẫn "chưa xem" → dấu **Mới** ở thẻ Khách quen và chấm đỏ trên ô Cốt truyện, kèm một dòng trong Alerts ("Cốt truyện mới: … bấm để xem").
+- **Đã xem**: phát hết hoặc bấm Bỏ qua trong `StoryPlayerPopup` = đã xem (bỏ dấu Mới); Xem lại không đổi gì. Cần thêm cờ "đã xem" mỗi đoạn trong save (int bitmask mỗi khách).
+- **Hồ sơ khách** (Menu quán → Khách quen, đã làm Phiên 5) **giữ nguyên**, dùng chung dữ liệu; hai nơi cùng gọi `StoryPlayerPopup`.
+- **Hình tạm** `_PH`, không bo góc (trừ hình tròn chân dung): `StoryBG_PH_1920x1080`, `StoryCardBig_PH_520x360`, `StoryCardSmall_PH_380x170`, `StoryNewBadge_PH_90x50`.
 
 ## 9. Mini game (bản 31/12 làm 3)
 Mọi trò: màn kín, thanh trên có tên khách + đồng hồ/lượt, nút Thoát (xác nhận), kết quả Thắng/Thua; dữ liệu màn trong ScriptableObject; logic thuần tách khỏi view (`IMiniGame` trả `Win/Lose/Running`), có thể test EditMode.
