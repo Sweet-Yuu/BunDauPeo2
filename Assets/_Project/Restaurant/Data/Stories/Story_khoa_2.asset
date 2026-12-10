@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_khoa_2
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "Ti\u1EBFc h\u1ECDc tr\xF2 c\u0169"
+  _titleEn: Missing old students
   _lines:
   - SpeakerVi: "Th\u1EA7y Khoa"
     SpeakerEn: Teacher Khoa

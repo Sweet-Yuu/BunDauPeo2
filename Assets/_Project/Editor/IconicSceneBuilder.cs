@@ -44,7 +44,7 @@ namespace BunDauPeo.EditorTools
         };
 
         // Hồ sơ khách (mockup 6): cột trái là thẻ từng khách (420×230), bên phải là chi tiết khách đang chọn: 5 chip mức, thanh điểm, 4 đoạn truyện.
-        internal static (GuestProfilePage Page, GuestProfileRow Template) BuildProfile(RectTransform canvas, Button open, Font font, Sprite sprite)
+        internal static (GuestProfilePage Page, GuestProfileRow Template) BuildProfile(RectTransform canvas, Button open, Font font, Sprite sprite, StoryPlayerPopup player)
         {
             var (root, box) = RestaurantSceneBuilder.PageFrame(canvas, "GuestProfileRoot", "Box", PanelColor);
             var title = NewLabel("TitleText", box, font, "iconic.profile_title", 52, TextAnchor.MiddleCenter, Color.white);
@@ -122,6 +122,7 @@ namespace BunDauPeo.EditorTools
             var storyBacks = new Image[IconicCustomerDefinition.StoryCount];
             var storyTexts = new Text[IconicCustomerDefinition.StoryCount];
             var storyButtons = new Button[IconicCustomerDefinition.StoryCount];
+            var storyBadges = new GameObject[IconicCustomerDefinition.StoryCount];
             for (var i = 0; i < storyBacks.Length; i++)
             {
                 var story = NewRect($"Story{i}", detail);
@@ -134,9 +135,9 @@ namespace BunDauPeo.EditorTools
                 storyTexts[i].resizeTextForBestFit = true;
                 storyTexts[i].resizeTextMinSize = 16;
                 storyTexts[i].resizeTextMaxSize = 26;
+                storyBadges[i] = BuildNewBadge($"ProfileNewBadge{i}_PH_90x50", story, font, sprite, new Vector2(-10, -8), new Vector2(90, 50), 28).gameObject;
             }
             root.gameObject.SetActive(false);
-            var player = BuildStoryPlayer(canvas, font, sprite);
 
             var page = NewRect("GuestProfilePage", canvas).gameObject.AddComponent<GuestProfilePage>();
             var so = new SerializedObject(page);
@@ -156,6 +157,7 @@ namespace BunDauPeo.EditorTools
             SetRefs(so.FindProperty("_storyTexts"), storyTexts);
             SetRefs(so.FindProperty("_storyButtons"), storyButtons);
             so.FindProperty("_storyPlayer").objectReferenceValue = player;
+            SetRefs(so.FindProperty("_storyNewBadges"), storyBadges);
             so.ApplyModifiedPropertiesWithoutUndo();
             return (page, row);
         }
@@ -574,6 +576,17 @@ namespace BunDauPeo.EditorTools
             return frame;
         }
 
+        // Dấu đỏ "Mới" góc trên-phải của một dòng/thẻ (hình tạm `StoryNewBadge_PH_90x50`).
+        internal static RectTransform BuildNewBadge(string name, RectTransform parent, Font font, Sprite sprite, Vector2 position, Vector2 size, int fontSize)
+        {
+            var badge = NewRect(name, parent);
+            Place(badge, TopRight, TopRight, position, size);
+            AddImage(badge, sprite, new Color(0.85f, 0.15f, 0.15f), raycast: false);
+            var label = NewLabel("Text", badge, font, "story.badge_new", fontSize, TextAnchor.MiddleCenter, Color.white);
+            Stretch(label.rectTransform);
+            return badge;
+        }
+
         // Trình phát visual novel dùng chung: nền mờ chạm để sang dòng, chân dung trái (_PH), hộp thoại dưới, nút Bỏ qua. Vẽ trên mọi trang (cuối canvas).
         internal static StoryPlayerPopup BuildStoryPlayer(RectTransform canvas, Font font, Sprite sprite)
         {
@@ -598,7 +611,6 @@ namespace BunDauPeo.EditorTools
             body.resizeTextMinSize = 22;
             body.resizeTextMaxSize = 38;
             var skip = NewButton("StorySkipButton", root, sprite, font, UiText.Get("iconic.story_skip"), GreyButton, TopRight, new Vector2(-40, -30), new Vector2(220, 80));
-            CenterOnAnchor(skip);
             NavBarBuilder.OverBar(root);
             root.gameObject.SetActive(false);
 

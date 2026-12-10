@@ -17,7 +17,7 @@ namespace BunDauPeo.Tests
         private GameObject _root;
         private HubNav _hub;
         private RestaurantService _service;
-        private GameObject _characters, _stages, _gacha, _menu, _bar, _toast;
+        private GameObject _characters, _stages, _gacha, _menu, _bar, _toast, _story;
 
         [SetUp]
         public void SetUp()
@@ -40,6 +40,7 @@ namespace BunDauPeo.Tests
 
             _characters = Child("c", false);
             _stages = Child("s", false);
+            _story = Child("story", false);
             _gacha = Child("g", false);
             _menu = Child("m", false);
             _bar = Child("bar", true);
@@ -56,6 +57,7 @@ namespace BunDauPeo.Tests
             var so = new SerializedObject(_hub);
             so.FindProperty("_charactersPanel").objectReferenceValue = _characters;
             so.FindProperty("_stagesPanel").objectReferenceValue = _stages;
+            so.FindProperty("_storyPanel").objectReferenceValue = _story;
             so.FindProperty("_gachaPanel").objectReferenceValue = _gacha;
             so.FindProperty("_menuPanel").objectReferenceValue = _menu;
             so.FindProperty("_bar").objectReferenceValue = _bar;
@@ -81,7 +83,7 @@ namespace BunDauPeo.Tests
 
         private void AssertOnly(GameObject open, string message)
         {
-            foreach (var panel in new[] { _characters, _stages, _gacha })
+            foreach (var panel in new[] { _characters, _stages, _gacha, _story })
                 Assert.AreEqual(panel == open, panel.activeSelf, $"{message}: {panel.name}");
         }
 
@@ -101,9 +103,9 @@ namespace BunDauPeo.Tests
             AssertOnly(_stages, "Menu keeps the panel below");
 
             _hub.Select(HubTab.Story);
-            Assert.IsTrue(_toast.activeSelf, "Story says coming soon");
-            AssertOnly(_stages, "Story changes nothing");
-            Assert.IsTrue(_menu.activeSelf);
+            AssertOnly(_story, "Story opens its own panel");
+            Assert.IsFalse(_menu.activeSelf, "a tab closes the Menu");
+            Assert.IsFalse(_toast.activeSelf, "Story is no longer coming soon");
 
             _hub.Select(HubTab.Characters);
             AssertOnly(_characters, "Characters");

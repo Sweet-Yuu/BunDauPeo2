@@ -44,6 +44,9 @@ namespace BunDauPeo.Tests
                     var script = customer.Story(i);
                     Assert.IsNotNull(script, $"{customer.Id}.story[{i}]");
                     Assert.That(script.Count, Is.InRange(1, 3), $"{customer.Id}.story[{i}] lines");
+                    var titles = new SerializedObject(script);
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(titles.FindProperty("_titleVi").stringValue), $"{customer.Id}.story[{i}] title vi");
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(titles.FindProperty("_titleEn").stringValue), $"{customer.Id}.story[{i}] title en");
                     for (var j = 0; j < script.Count; j++)
                     {
                         Assert.IsFalse(string.IsNullOrWhiteSpace(script[j].TextVi), $"{customer.Id}[{i}][{j}] vi");

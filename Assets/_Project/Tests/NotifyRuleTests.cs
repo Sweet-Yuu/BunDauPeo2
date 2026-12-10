@@ -12,11 +12,21 @@ namespace BunDauPeo.Tests
         [TearDown]
         public void ResetLanguage() => GameLanguage.Current = Language.Vi;
 
-        private static NotifySnapshot Snap(bool daily = false, bool newbie = false, bool gift = false, bool iconic = false) => new NotifySnapshot(daily, newbie, gift, iconic);
+        private static NotifySnapshot Snap(bool daily = false, bool newbie = false, bool gift = false, bool iconic = false, string story = null) => new NotifySnapshot(daily, newbie, gift, iconic, story);
 
         [Test]
         public void Kinds_RewardsThenIconicWaiting_InOrder() =>
-            CollectionAssert.AreEqual(new[] { NotifyKind.MissionReward, NotifyKind.GiftReward, NotifyKind.IconicWaiting }, System.Enum.GetValues(typeof(NotifyKind)));
+            CollectionAssert.AreEqual(new[] { NotifyKind.MissionReward, NotifyKind.GiftReward, NotifyKind.IconicWaiting, NotifyKind.StoryNew }, System.Enum.GetValues(typeof(NotifyKind)));
+
+        [Test]
+        public void Rows_StoryNew_LastRow_LightsTheDot_AndShowsItsLabel()
+        {
+            var snap = Snap(gift: true, story: "Cốt truyện mới: Cô Mai · Đoạn 2");
+            CollectionAssert.AreEqual(new[] { NotifyKind.GiftReward, NotifyKind.StoryNew }, NotifyRule.Rows(snap));
+            Assert.IsTrue(NotifyRule.HasAny(Snap(story: "x")));
+            Assert.AreEqual("Cốt truyện mới: Cô Mai · Đoạn 2", NotifyRule.Text(NotifyKind.StoryNew, snap));
+            Assert.IsFalse(NotifyRule.HasAny(Snap(story: "")), "empty label = no row");
+        }
 
         [Test]
         public void Rows_BothRewards_MissionThenGift()

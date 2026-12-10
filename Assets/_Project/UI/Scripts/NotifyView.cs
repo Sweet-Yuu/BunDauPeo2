@@ -20,6 +20,8 @@ namespace BunDauPeo.UI
         // Các đích của dòng.
         [SerializeField] private MissionsPage _missionsPage;
         [SerializeField] private MailPage _mailPage;
+        // Dòng "Cốt truyện mới" mở trang Khách quen của màn Cốt truyện; tuỳ chọn.
+        [SerializeField] private StoryHubView _storyHub;
 
         private MissionService _missions;
         private GiftService _gifts;
@@ -89,7 +91,7 @@ namespace BunDauPeo.UI
             if (_missions == null) return default;
 
             return new NotifySnapshot(_missions.ClaimableCount(MissionService.TabDaily) > 0,
-                _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, _restaurant?.Iconic?.HasWaiting ?? false);
+                _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, _restaurant?.Iconic?.HasWaiting ?? false, IconicText.StoryNewAlert(_restaurant));
         }
 
         private void OpenBox()
@@ -101,6 +103,13 @@ namespace BunDauPeo.UI
         // Hộp đã đóng. Thưởng đã nhận ngay trước khi bấm vẫn tới trang, trang tự báo rỗng.
         public void Go(NotifyKind kind)
         {
+            if (kind == NotifyKind.StoryNew)
+            {
+                _hub.Select(HubTab.Story);
+                if (_storyHub != null) _storyHub.OpenRegulars();
+                return;
+            }
+
             _hub.Select(HubTab.Restaurant);
 
             switch (kind)
@@ -113,6 +122,7 @@ namespace BunDauPeo.UI
                     break;
                 // Chỉ đưa về màn quán: huy hiệu và bong bóng "Giúp" nằm ở đó.
                 case NotifyKind.IconicWaiting:
+                case NotifyKind.StoryNew:
                     break;
             }
         }

@@ -127,6 +127,8 @@ namespace BunDauPeo.PlayModeTests
             yield return WaitForScene(TitleView.TitleScene);
             yield return Click("TapArea");
             yield return WaitForScene("Restaurant");
+            // Sự kiện ngẫu nhiên (20% mỗi khách đến) mở popup chặn nút của test: tắt lượt bốc.
+            ServiceLocator.Get<BunDauPeo.Restaurant.RestaurantService>().Simulation.ArrivalHook = null;
             yield return Sample("Restaurant idle", 300);
             // Đợt 3: trang Nhiệm vụ và Hộp thư (đứng yên, đã mở).
             yield return Click("HubRoundBtnMissions_PH_110x110");

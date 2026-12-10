@@ -31,6 +31,10 @@
 - Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.
 - Luật từ nay: thanh/vòng dùng `Filled` luôn gán sprite (UISprite/Knob); object hình món của mini game đặt tên `ConnectTile_*_PH_96x96`, không dùng tiền tố `Tile_`.
 
+### L-065 — Cắt cụt file khi sửa bằng one-liner python; chữ do View ghi không được gắn LocalizedText (2026-12-10)  #process #script
+- **Sai:** ghi đè file bằng `open(p,'w').write(open(p).read()...)` làm file rỗng/cụt (phải `git checkout` dựng lại); đặt `LocalizedText` lên Text mà View ghi lúc chạy (test `LocalizedTexts_KeysExist` đỏ); khung panel kín màn không dùng `FitWidthScale` nên thẻ nằm ngoài vùng bấm.
+- **Luật:** sửa file bằng Edit hoặc đọc hết rồi ghi, không mở 'w' trước khi đọc xong; Text do View ghi dựng bằng `NewText` (không NewLabel); panel kín màn bọc khung 1920 trong `FitWidthScale`.
+
 ### L-064 — Khách đến quán bốc ngẫu nhiên mở popup sự kiện chặn test UI (2026-12-10)  #process #script
 - **Sai:** chuyển sinh iconic/sự kiện sang lượt khách đến (20% sự kiện) làm Hub test PlayMode vấp popup ngẫu nhiên; đặt tên nút "SkipButton" trùng nút của Gacha nên test tìm theo tên báo nhiều kết quả.
 - **Luật:** test hub tắt lượt bốc (`Simulation.ArrivalHook = null`, đã gắn ở `WaitForNewHub`); test iconic/sự kiện tự gọi `Iconic.Spawn(id)` / `Events.Spawn(pick)`. Tên object UI phải duy nhất trong scene (`StorySkipButton`).

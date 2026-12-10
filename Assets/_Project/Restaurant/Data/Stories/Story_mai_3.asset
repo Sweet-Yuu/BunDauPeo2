@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_mai_3
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "G\xF3c ph\u1ED1 c\u1EE7a m\u1EB9"
+  _titleEn: Mother's street corner
   _lines:
   - SpeakerVi: "C\xF4 Mai"
     SpeakerEn: Co Mai

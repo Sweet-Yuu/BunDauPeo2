@@ -19,6 +19,19 @@ namespace BunDauPeo.Restaurant
         public bool LeveledUp => NewLevel > OldLevel;
     }
 
+    // Một đoạn cốt truyện vừa mở khoá khi khách lên mức (Index 0..3).
+    public readonly struct StoryUnlock
+    {
+        public StoryUnlock(string customerId, int index)
+        {
+            CustomerId = customerId;
+            Index = index;
+        }
+
+        public string CustomerId { get; }
+        public int Index { get; }
+    }
+
     // Thân thiết khách quen (spec redesign 6.3). Đọc ghi thẳng PlayerSave.Affinity (D-005); số liệu trong IconicConfig.
     // Mức đã đạt là sàn: điểm không tụt dưới ngưỡng của HighestLevel, nên quà lên mức chỉ trả một lần.
     public sealed class AffinityService
@@ -37,6 +50,9 @@ namespace BunDauPeo.Restaurant
         }
 
         public event Action Changed;
+
+        // Mỗi mức mới đạt bắn một lần cho đoạn tương ứng (đoạn luôn được lưu ở mức đã đạt; "đã xem" là cờ riêng).
+        public event Action<StoryUnlock> StoryOpened;
 
         public int MaxLevel => _config.MaxLevel;
 
@@ -75,8 +91,58 @@ namespace BunDauPeo.Restaurant
                 var gift = customer.LevelGift(reached);
                 if (gift.Amount > 0 && gift.Type != CurrencyType.Gem) _wallet.Add(gift.Type, gift.Amount);
             }
-            return Done(new AffinityChange(oldLevel, level, entry.Points));
+            var change = Done(new AffinityChange(oldLevel, level, entry.Points));
+            for (var reached = oldLevel + 1; reached <= level; reached++) StoryOpened.SafeInvoke(new StoryUnlock(customer.Id, reached - 1));
+            return change;
         }
+
+        // Đoạn `index` (0..3) đã xem: phát hết hoặc bấm Bỏ qua.
+        public bool IsStorySeen(string id, int index)
+        {
+            var entry = IndexOf(id);
+            return entry >= 0 && index >= 0 && index < IconicCustomerDefinition.StoryCount && (_save.Affinity[entry].StorySeen & (1 << index)) != 0;
+        }
+
+        // Đánh dấu đã xem; chỉ đoạn đã mở khoá mới nhận.
+        public void MarkStorySeen(string id, int index)
+        {
+            if (index < 0 || index >= UnlockedCount(id) || IsStorySeen(id, index)) return;
+            var entry = IndexOf(id);
+            var value = _save.Affinity[entry];
+            value.StorySeen |= 1 << index;
+            _save.Affinity[entry] = value;
+            Done(new AffinityChange(Level(id), Level(id), value.Points));
+        }
+
+        // Số đoạn đã mở mà chưa xem của một khách.
+        public int UnseenCount(string id)
+        {
+            var count = 0;
+            for (var i = 0; i < UnlockedCount(id); i++) if (!IsStorySeen(id, i)) count++;
+            return count;
+        }
+
+        // Tổng số đoạn mở chưa xem của mọi khách trong cấu hình (chấm đỏ ô Cốt truyện).
+        public int UnseenTotal()
+        {
+            var total = 0;
+            foreach (var customer in _config.Customers) if (customer != null) total += UnseenCount(customer.Id);
+            return total;
+        }
+
+        // Đoạn mở chưa xem đầu tiên (dòng Alerts); null nếu không còn.
+        public StoryUnlock? FirstUnseen()
+        {
+            foreach (var customer in _config.Customers)
+            {
+                if (customer == null) continue;
+                for (var i = 0; i < UnlockedCount(customer.Id); i++)
+                    if (!IsStorySeen(customer.Id, i)) return new StoryUnlock(customer.Id, i);
+            }
+            return null;
+        }
+
+        private int UnlockedCount(string id) => Math.Min(StoryUnlocked(id), IconicCustomerDefinition.StoryCount);
 
         public AffinityChange Lose(string id)
         {

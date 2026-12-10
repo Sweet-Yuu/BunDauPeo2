@@ -21,7 +21,12 @@ namespace BunDauPeo.Core
             public string Text => GameLanguage.Pick(TextVi, TextEn);
         }
 
+        // Tên đoạn hiện ở danh sách (Hồ sơ, màn Cốt truyện, popup mở khoá).
+        [SerializeField] private string _titleVi;
+        [SerializeField] private string _titleEn;
         [SerializeField] private Line[] _lines = Array.Empty<Line>();
+
+        public string Title => GameLanguage.Pick(_titleVi, _titleEn);
 
         public int Count => _lines?.Length ?? 0;
         public Line this[int index] => _lines[index];

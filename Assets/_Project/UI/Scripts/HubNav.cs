@@ -24,6 +24,8 @@ namespace BunDauPeo.UI
         [SerializeField] private GameObject _bar;
         [SerializeField] private GameObject _charactersPanel;
         [SerializeField] private GameObject _stagesPanel;
+        // Panel Cốt truyện (Phiên 5c); tuỳ chọn để HubNav dựng tay trong test cũ vẫn chạy.
+        [SerializeField] private GameObject _storyPanel;
         [SerializeField] private GameObject _gachaPanel;
         [SerializeField] private GameObject _menuPanel;
         [SerializeField] private GameObject _comingSoonToast;
@@ -205,7 +207,7 @@ namespace BunDauPeo.UI
             Refresh();
         }
 
-        // Dòng "Sắp có" tự tắt sau vài giây; dùng chung cho ô Cốt truyện, avatar, Shop và các nút + của thanh tài nguyên.
+        // Dòng "Sắp có" tự tắt sau vài giây; dùng chung cho thẻ Sự kiện, avatar, Shop và các nút + của thanh tài nguyên.
         public void ShowComingSoon()
         {
             _comingSoonToast.SetActive(true);
@@ -246,6 +248,7 @@ namespace BunDauPeo.UI
         {
             _charactersPanel.SetActive(State.Current == HubTab.Characters);
             _stagesPanel.SetActive(State.Current == HubTab.Stages);
+            if (_storyPanel != null) _storyPanel.SetActive(State.Current == HubTab.Story);
             _gachaPanel.SetActive(State.Current == HubTab.Gacha);
             _menuPanel.SetActive(State.MenuOpen);
             ApplyLobbyHud();

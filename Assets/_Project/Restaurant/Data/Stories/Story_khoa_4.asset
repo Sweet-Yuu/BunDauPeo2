@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_khoa_4
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "B\u1EA3ng ch\u1EEF"
+  _titleEn: The word board
   _lines:
   - SpeakerVi: "Th\u1EA7y Khoa"
     SpeakerEn: Teacher Khoa

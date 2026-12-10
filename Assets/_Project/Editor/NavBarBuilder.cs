@@ -235,7 +235,7 @@ namespace BunDauPeo.EditorTools
             return view;
         }
 
-        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×450 dưới nút, 3 dòng 600×100 (thưởng nhiệm vụ, quà, khách quen). Vẽ trên thanh qua OverBar; lúc đầu tắt.
+        // Hộp thả xuống (spec 5.3): nền mờ bấm đóng, hộp 640×450 dưới nút, 4 dòng 600×100 (thưởng nhiệm vụ, quà, khách quen, cốt truyện mới). Vẽ trên thanh qua OverBar; lúc đầu tắt.
         public static NotifyPopup BuildNotifyPopup(RectTransform canvas, Font font, Sprite sprite)
         {
             var root = NewRect("NotifyPopup", canvas);
@@ -249,8 +249,8 @@ namespace BunDauPeo.EditorTools
             dim.targetGraphic = dimImage;
             dim.transition = Selectable.Transition.None;
 
-            var box = NewRect("NotifyBox_PH_640x450", root);
-            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 450));
+            var box = NewRect("NotifyBox_PH_640x560", root);
+            Place(box, TopRight, TopRight, new Vector2(-20, -180), new Vector2(640, 560));
             AddImage(box, sprite, NotifyBoxColor, raycast: true);
             var outline = box.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(0.75f, 0.78f, 0.88f, 0.9f);
@@ -296,13 +296,14 @@ namespace BunDauPeo.EditorTools
         }
 
         // Nối nút Thông báo với HubNav, hộp và các trang nhận thưởng.
-        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, MissionsPage missionsPage, MailPage mailPage)
+        public static void WireNotify(NotifyView view, HubNav hub, NotifyPopup popup, MissionsPage missionsPage, MailPage mailPage, StoryHubView storyHub = null)
         {
             var so = new SerializedObject(view);
             so.FindProperty("_hub").objectReferenceValue = hub;
             so.FindProperty("_popup").objectReferenceValue = popup;
             so.FindProperty("_missionsPage").objectReferenceValue = missionsPage;
             so.FindProperty("_mailPage").objectReferenceValue = mailPage;
+            so.FindProperty("_storyHub").objectReferenceValue = storyHub;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var hubSo = new SerializedObject(hub);
@@ -662,7 +663,7 @@ namespace BunDauPeo.EditorTools
 
         private static Button BuildTab(RectTransform bar, Font font, Sprite sprite, int index)
         {
-            var locked = index == (int)HubTab.Story;
+            const bool locked = false; // Cốt truyện đã mở khoá (Phiên 5c)
             var tab = NewRect(TabNames[index], bar);
             tab.anchorMin = new Vector2(index / 6f, 0);
             tab.anchorMax = new Vector2((index + 1) / 6f, 1);
@@ -680,6 +681,17 @@ namespace BunDauPeo.EditorTools
             label.resizeTextMaxSize = 36;
             label.horizontalOverflow = HorizontalWrapMode.Wrap;
             if (locked) BuildLock(tab, "Lock_PH_40x48", new Vector2(125, 0));
+            if (index == (int)HubTab.Story)
+            {
+                // Chấm đỏ còn đoạn cốt truyện chưa xem (spec redesign 8.1); StoryTabDot bật theo AffinityService.Changed.
+                var dot = NewRect("StoryTabDot_PH_22x22", tab);
+                Place(dot, TopRight, TopRight, new Vector2(-10, -10), new Vector2(22, 22));
+                AddImage(dot, AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"), NotifyDotColor, raycast: false);
+                dot.gameObject.SetActive(false);
+                var dotSo = new SerializedObject(tab.gameObject.AddComponent<StoryTabDot>());
+                dotSo.FindProperty("_dot").objectReferenceValue = dot.gameObject;
+                dotSo.ApplyModifiedPropertiesWithoutUndo();
+            }
             if (index == (int)HubTab.Characters)
             {
                 // Chấm đỏ nâng sao (spec UI đợt 2 Việc 5): góc trên-phải ô, lúc đầu tắt, CharactersTabDot bật theo Roster.

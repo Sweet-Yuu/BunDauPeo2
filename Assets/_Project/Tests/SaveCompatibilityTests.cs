@@ -12,6 +12,23 @@ namespace BunDauPeo.Tests
     public class SaveCompatibilityTests
     {
         [Test]
+        public void PlayerSave_JsonRoundTrip_KeepsStorySeenBitmask()
+        {
+            var save = new PlayerSave();
+            save.Affinity.Add(new AffinityEntry { CustomerId = "mai", Points = 90, HighestLevel = 2, StorySeen = 0b0101 });
+            var loaded = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(save));
+            Assert.AreEqual(0b0101, loaded.Affinity[0].StorySeen);
+        }
+
+        [Test]
+        public void PlayerSave_OldAffinityWithoutStorySeen_LoadsAsNothingSeen()
+        {
+            var loaded = JsonUtility.FromJson<PlayerSave>("{\"Version\":1,\"Affinity\":[{\"CustomerId\":\"mai\",\"Points\":90,\"HighestLevel\":2}]}");
+            Assert.AreEqual(0, loaded.Affinity[0].StorySeen);
+            Assert.AreEqual(2, loaded.Affinity[0].HighestLevel);
+        }
+
+        [Test]
         public void PlayerSave_NewGame_FurnitureIsEmpty()
         {
             var save = new PlayerSave();

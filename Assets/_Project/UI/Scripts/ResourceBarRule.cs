@@ -59,6 +59,7 @@ namespace BunDauPeo.UI
             // Vật liệu chỉ hiện ở trang Nâng cấp (user 2026-12-05), không ở Quán.
             HubTab.Restaurant => ResourceSlots.Stamina | ResourceSlots.Coin | ResourceSlots.Gem,
             HubTab.Characters => ResourceSlots.Coin,
+            HubTab.Story => ResourceSlots.Stamina | ResourceSlots.Coin | ResourceSlots.Gem,
             HubTab.Stages => ResourceSlots.Stamina,
             HubTab.Gacha => ResourceSlots.Gem,
             _ => ResourceSlots.None,

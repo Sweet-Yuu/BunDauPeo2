@@ -1035,10 +1035,13 @@ namespace BunDauPeo.PlayModeTests
             AssertOnlyPanelOpen(null);
             yield return ClickWhenReady("NavTabStages_PH_320x120");
 
-            _step = "T3 Cốt truyện (khoá) → Sắp có, không đổi ô";
+            _step = "T3 Cốt truyện mở panel riêng, rồi về Màn chơi";
             yield return ClickWhenReady("NavTabStory_PH_320x120");
-            Assert.IsTrue(FindAny("ComingSoonToast").activeSelf, Where("ô Cốt truyện phải hiện dòng Sắp có"));
-            Assert.AreEqual(HubTab.Stages, hub.State.Current, Where("ô Cốt truyện không được đổi ô hiện tại"));
+            Assert.AreEqual(HubTab.Story, hub.State.Current, Where("ô Cốt truyện đổi ô hiện tại"));
+            Assert.IsTrue(FindAny("StoryPanel").activeSelf, Where("panel Cốt truyện mở"));
+            AssertOnlyPanelOpen(null);
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            Assert.IsFalse(FindAny("StoryPanel").activeSelf, Where("đổi ô thì panel Cốt truyện đóng"));
             AssertOnlyPanelOpen(HubPanels[1]);
 
             _step = "T4 Menu mở rồi Quán";
@@ -2281,6 +2284,75 @@ namespace BunDauPeo.PlayModeTests
         }
 
         // Ảnh 16:9 Phiên 5 (D:/bdp_BunDauPeo/shots/p5-*.png): Nối cặp, Wordle, hồ sơ 3 khách, đoạn cốt truyện.
+        // Phiên 5c: popup "Cốt truyện mới!" (Huỷ giữ Mới, chấm đỏ, Alerts), màn Cốt truyện (hub, trang Khách quen, trang rỗng), Xem đánh dấu đã xem.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Iconic_StoryHub_UnlockPopup_Pages_And_Seen_Flag()
+        {
+            _step = "S1 nạp quán";
+            yield return BootToLobby();
+            var service = ServiceLocator.Get<RestaurantService>();
+            service.Simulation.ArrivalHook = null;
+            var hub = Object.FindFirstObjectByType<HubNav>();
+            var presenter = Object.FindFirstObjectByType<StoryUnlockPresenter>(FindObjectsInactive.Include);
+            var player = Object.FindFirstObjectByType<StoryPlayerPopup>(FindObjectsInactive.Include);
+            var mai = service.Config.Iconic.Customers.First(c => c.Id == "co_mai");
+            var storyDot = FindAny("StoryTabDot_PH_22x22");
+            Assert.IsFalse(storyDot.activeSelf, Where("chưa có đoạn mới thì không chấm đỏ"));
+
+            _step = "S2 popup mở khoá";
+            for (var i = 0; i < 3; i++) service.Affinity.Win(mai);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(presenter.IsOpen, Where("lên mức Quen thì hiện popup Cốt truyện mới"));
+            Shot("p5c-4-unlock-popup"); yield return null; yield return null;
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(UiDriver.FindButtons("StoryUnlockCancelButton").First()).Status, Where("bấm Huỷ"));
+            yield return null;
+            Assert.IsFalse(presenter.IsOpen, Where("Huỷ đóng popup"));
+            Assert.AreEqual(1, service.Affinity.UnseenCount("co_mai"), Where("Huỷ vẫn giữ đoạn chưa xem"));
+            Assert.IsTrue(storyDot.activeSelf, Where("chấm đỏ ở ô Cốt truyện"));
+            Assert.IsNotNull(IconicText.StoryNewAlert(service), Where("có dòng Alerts"));
+
+            _step = "S3 hub";
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(UiDriver.FindButtons("NavTabStory_PH_320x120").First()).Status, Where("ô Cốt truyện mở khoá"));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(HubTab.Story, hub.State.Current);
+            Assert.IsFalse(FindAny("ComingSoonToast").activeSelf, Where("không còn Sắp có"));
+            Shot("p5c-1-story-hub"); yield return null; yield return null;
+            var eventsClick = UiDriver.Click(UiDriver.FindButtons("StoryEventsCard").First());
+            Assert.AreEqual(ClickStatus.Clicked, eventsClick.Status, Where(eventsClick.ToString()));
+            yield return null;
+            Assert.IsTrue(FindAny("ComingSoonToast").activeSelf, Where("thẻ Sự kiện khoá báo Sắp có"));
+
+            _step = "S4 trang rỗng";
+            UiDriver.Click(UiDriver.FindButtons("StoryBattleCard").First());
+            yield return null;
+            Assert.IsTrue(FindAny("StoryEmptyRoot").activeSelf, Where("Màn đánh mở trang rỗng"));
+            Shot("p5c-3-story-empty-battle"); yield return null; yield return null;
+            UiDriver.Click(UiDriver.FindButtons("StoryEmptyBackButton").First());
+            yield return null;
+            Assert.IsTrue(FindAny("StoryHubRoot").activeSelf, Where("Quay lại về hub"));
+
+            _step = "S5 trang Khách quen";
+            UiDriver.Click(UiDriver.FindButtons("StoryRegularsCard").First());
+            yield return null;
+            yield return null;
+            Assert.IsTrue(FindAny("StoryRegularsRoot").activeSelf);
+            var watch = UiDriver.FindButtons("StoryPlay0_0").First();
+            Assert.IsTrue(watch.gameObject.activeInHierarchy, Where("đoạn 1 của Cô Mai đã mở"));
+            Assert.IsFalse(UiDriver.FindButtons("StoryPlay0_1").Any(b => b.gameObject.activeInHierarchy), Where("đoạn 2 còn khoá"));
+            Shot("p5c-2-story-regulars"); yield return null; yield return null;
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(watch).Status, Where("bấm Xem"));
+            yield return null;
+            Assert.IsTrue(player.IsOpen, Where("trang phát visual novel"));
+            UiDriver.Click(UiDriver.FindButtons("StoryPlayerRoot").First());
+            yield return null;
+            Assert.IsFalse(player.IsOpen);
+            Assert.AreEqual(0, service.Affinity.UnseenCount("co_mai"), Where("xem hết = đã xem"));
+            Assert.IsFalse(storyDot.activeSelf, Where("hết đoạn mới thì tắt chấm đỏ"));
+            Assert.IsNull(IconicText.StoryNewAlert(service), Where("hết dòng Alerts"));
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator Iconic_Phase5_Screenshots_16x9()
         {
@@ -2349,6 +2421,7 @@ namespace BunDauPeo.PlayModeTests
             var customers = service.Config.Iconic.Customers;
             for (var i = 0; i < 9; i++) service.Affinity.Win(customers.First(c => c.Id == "co_mai"));
             for (var i = 0; i < 4; i++) service.Affinity.Win(customers.First(c => c.Id == "chu_tu"));
+            service.StoryUnlocks.Clear(); // popup mở khoá có test riêng; ở đây chỉ chụp Hồ sơ
             yield return OpenMenuItem("RegularsButton");
             yield return null;
             var rows = Object.FindObjectsByType<GuestProfileRow>(FindObjectsSortMode.None).Where(r => r.gameObject.activeInHierarchy).OrderByDescending(r => ((RectTransform)r.transform).anchoredPosition.y).ToArray();

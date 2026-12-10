@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_tu_3
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "Chuy\u1EBFn xe \u0111\u1EA7u ti\xEAn"
+  _titleEn: The first ride
   _lines:
   - SpeakerVi: "Ch\xFA T\u01B0"
     SpeakerEn: Chu Tu

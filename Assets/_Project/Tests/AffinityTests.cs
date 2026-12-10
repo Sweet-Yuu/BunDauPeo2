@@ -138,5 +138,70 @@ namespace BunDauPeo.Tests
             var again = new AffinityService(copy, new Wallet(copy), IconicTestData.Config(_def), () => true);
             Assert.AreEqual(20, again.Points("mai"));
         }
+
+        // --- Cốt truyện: cờ đã xem + đoạn mở khoá (spec redesign 8.1) ---
+
+        [Test]
+        public void StoryOpened_FiresOncePerLevelReached_WithTheMatchingSegment()
+        {
+            var seen = new System.Collections.Generic.List<(string, int)>();
+            _service.StoryOpened += u => seen.Add((u.CustomerId, u.Index));
+            for (var i = 0; i < 3; i++) _service.Win(_def);
+            CollectionAssert.AreEqual(new[] { ("mai", 0) }, seen, "3 wins = Quen opens segment 1");
+            for (var i = 0; i < 5; i++) _service.Win(_def);
+            CollectionAssert.AreEqual(new[] { ("mai", 0), ("mai", 1) }, seen, "8 wins = Than opens segment 2");
+        }
+
+        [Test]
+        public void StoryOpened_DoesNotFireWithoutALevelUp()
+        {
+            var fired = 0;
+            _service.StoryOpened += _ => fired++;
+            _service.Win(_def);
+            _service.Win(_def);
+            Assert.AreEqual(0, fired);
+            _service.Lose("mai");
+            Assert.AreEqual(0, fired);
+        }
+
+        [Test]
+        public void MarkStorySeen_SetsOneBit_PersistsAndOnlyForUnlockedSegments()
+        {
+            Seed(80, 2);
+            Assert.IsFalse(_service.IsStorySeen("mai", 1));
+            var before = _persisted;
+            _service.MarkStorySeen("mai", 1);
+            Assert.IsTrue(_service.IsStorySeen("mai", 1));
+            Assert.IsFalse(_service.IsStorySeen("mai", 0));
+            Assert.AreEqual(2, _save.Affinity[0].StorySeen, "bit 1");
+            Assert.Greater(_persisted, before);
+            _service.MarkStorySeen("mai", 3);
+            Assert.IsFalse(_service.IsStorySeen("mai", 3), "segment 4 is still locked");
+            _service.MarkStorySeen("nobody", 0);
+            Assert.AreEqual(1, _save.Affinity.Count, "unknown guest creates no entry");
+        }
+
+        [Test]
+        public void Unseen_CountsOpenSegmentsNotYetSeen_AndFirstUnseenPointsAtTheEarliest()
+        {
+            Seed(160, 3);
+            Assert.AreEqual(3, _service.UnseenCount("mai"));
+            Assert.AreEqual(3, _service.UnseenTotal());
+            _service.MarkStorySeen("mai", 0);
+            Assert.AreEqual(2, _service.UnseenCount("mai"));
+            var first = _service.FirstUnseen();
+            Assert.AreEqual(("mai", 1), (first.Value.CustomerId, first.Value.Index));
+            _service.MarkStorySeen("mai", 1);
+            _service.MarkStorySeen("mai", 2);
+            Assert.AreEqual(0, _service.UnseenTotal());
+            Assert.IsNull(_service.FirstUnseen());
+        }
+
+        [Test]
+        public void StrangerHasNothingUnseen()
+        {
+            Assert.AreEqual(0, _service.UnseenTotal());
+            Assert.IsNull(_service.FirstUnseen());
+        }
     }
 }

@@ -83,7 +83,7 @@ namespace BunDauPeo.Tests
                     Assert.AreEqual(0f, tab.anchorMin.y, TabNames[i]);
                     Assert.AreEqual(1f, tab.anchorMax.y, TabNames[i]);
                     Assert.AreSame(tab.GetComponent<Button>(), buttons.GetArrayElementAtIndex(i).objectReferenceValue, $"HubTab {i} wires {TabNames[i]}");
-                    Assert.AreEqual(i == (int)HubTab.Story, tab.Find("Lock_PH_40x48") != null, $"{TabNames[i]} lock");
+                    Assert.IsNull(tab.Find("Lock_PH_40x48"), $"{TabNames[i]} lock (Story unlocked in Phase 5c)");
                 }
             });
 
@@ -666,13 +666,13 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(dim.GetComponent<Image>().raycastTarget);
                 Assert.AreEqual(0.45f, dim.GetComponent<Image>().color.a, 0.01f);
 
-                var box = Named(scene, "NotifyBox_PH_640x450");
+                var box = Named(scene, "NotifyBox_PH_640x560");
                 Assert.IsTrue(box.IsChildOf(root));
-                AssertRect(1260, 180, 640, 450, FromTop(scene, "NotifyBox_PH_640x450"), "NotifyBox");
+                AssertRect(1260, 180, 640, 560, FromTop(scene, "NotifyBox_PH_640x560"), "NotifyBox");
                 Assert.AreEqual(Vector2.one, box.anchorMin, "top-right anchor");
-                var boxTop = FromTop(scene, "NotifyBox_PH_640x450");
+                var boxTop = FromTop(scene, "NotifyBox_PH_640x560");
                 var rows = box.GetComponentsInChildren<Button>(true).Where(b => b.name == "NotifyRow_PH_600x100").ToArray();
-                Assert.AreEqual(3, rows.Length, "MissionReward, GiftReward and IconicWaiting rows");
+                Assert.AreEqual(4, rows.Length, "MissionReward, GiftReward, IconicWaiting and StoryNew rows");
                 for (var i = 0; i < rows.Length; i++)
                 {
                     var row = FromTop(RestaurantSceneTests.InReferenceCanvas((RectTransform)rows[i].transform));

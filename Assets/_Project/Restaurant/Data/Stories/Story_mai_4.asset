@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_mai_4
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "Ch\u1EADu hoa t\u1EB7ng qu\xE1n"
+  _titleEn: A flower pot for the shop
   _lines:
   - SpeakerVi: "C\xF4 Mai"
     SpeakerEn: Co Mai

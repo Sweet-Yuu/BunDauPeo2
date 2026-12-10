@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_tu_1
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "Th\xE1ch \u0103n h\u1EBFt m\u1EB9t"
+  _titleEn: Eat the whole platter
   _lines:
   - SpeakerVi: "Ch\xFA T\u01B0"
     SpeakerEn: Chu Tu

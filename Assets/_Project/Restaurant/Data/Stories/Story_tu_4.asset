@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_tu_4
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\u0169 b\u1EA3o hi\u1EC3m"
+  _titleEn: The helmet
   _lines:
   - SpeakerVi: "Ch\xFA T\u01B0"
     SpeakerEn: Chu Tu

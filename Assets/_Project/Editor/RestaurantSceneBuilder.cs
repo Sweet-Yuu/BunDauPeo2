@@ -180,7 +180,8 @@ namespace BunDauPeo.EditorTools
             var menu = BuildMenu(lobbyHud, drag, font, sprite, knob);
             var castPanel = BuildCastPanel(canvas, menu.Cast, font, sprite, knob);
             var upgradePanel = BuildUpgradePanel(canvas, menu.Upgrade, font, sprite, knob);
-            var (profilePage, _) = IconicSceneBuilder.BuildProfile(canvas, menu.Regulars, font, sprite);
+            var storyPlayer = IconicSceneBuilder.BuildStoryPlayer(canvas, font, sprite);
+            var (profilePage, _) = IconicSceneBuilder.BuildProfile(canvas, menu.Regulars, font, sprite, storyPlayer);
             var (missionsButton, mailButton) = MissionsPageBuilder.BuildLobbyButtons(lobbyHud, font, knob);
             var missionsPage = MissionsPageBuilder.BuildPage(canvas, missionsButton, font, sprite, knob);
             var mailPage = MailPageBuilder.BuildPage(canvas, mailButton, mailButton.transform.Find("MailDot_PH_28x28").gameObject, font, sprite, knob);
@@ -196,6 +197,7 @@ namespace BunDauPeo.EditorTools
             var stagesPanel = StageSelectSceneBuilder.BuildModePanel(canvas, sprite, font);
             var stageMapPanel = StageSelectSceneBuilder.BuildPanel(canvas, sprite, knob, font);
             var gachaPanel = GachaSceneBuilder.BuildPanel(canvas, sprite, font);
+            var (storyPanel, storyView) = StorySceneBuilder.BuildHub(canvas, font, sprite, knob, storyPlayer);
             var resourceBar = NavBarBuilder.BuildResourceBar(canvas, font, sprite, knob);
             var menuPanel = NavBarBuilder.BuildMenu(canvas, font, sprite, out var menuView);
             var notifyView = NavBarBuilder.BuildNotifyButton(canvas, font, sprite, knob);
@@ -214,6 +216,10 @@ namespace BunDauPeo.EditorTools
             StageSelectSceneBuilder.WireModePanel(stagesPanel, hub, stageMap);
             var hubSo = new SerializedObject(hub);
             hubSo.FindProperty("_stageMap").objectReferenceValue = stageMap;
+            hubSo.FindProperty("_storyPanel").objectReferenceValue = storyPanel.gameObject;
+            var storySo = new SerializedObject(storyView);
+            storySo.FindProperty("_hub").objectReferenceValue = hub;
+            storySo.ApplyModifiedPropertiesWithoutUndo();
             hubSo.ApplyModifiedPropertiesWithoutUndo();
 
             // Hộp Thu AFK dựng sau thanh và có Canvas con (OverBar) nên vẽ đè lên thanh.
@@ -221,10 +227,11 @@ namespace BunDauPeo.EditorTools
             CharactersSceneBuilder.BuildLevelUpPopup(canvas, sprite, font);
             // Khách quen, popup giới thiệu, màn Lật hình, popup sự kiện (Phiên 4): chip nổi nằm trong FloatLayer, dưới HUD.
             IconicSceneBuilder.BuildPlay(canvas, floatLayer, camera, furniture, actors, customerTemplate, font, sprite, knob);
+            StorySceneBuilder.BuildUnlockPopup(canvas, font, sprite, knob, storyPlayer, canvas.GetComponentInChildren<IconicIntroPopup>(true));
             viewSo.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
             MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, afkPopup, profilePopup);
-            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, missionsPage, mailPage);
+            NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, missionsPage, mailPage, storyView);
 
             // Danh sách Menu và lớp chặn chạm ngoài phải nằm trên mọi nút khác của LobbyHud.
             menu.Root.SetAsLastSibling();

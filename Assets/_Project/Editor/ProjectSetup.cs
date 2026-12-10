@@ -484,7 +484,7 @@ namespace BunDauPeo.EditorTools
                     "I forgot what I ordered again. I only vaguely remember the smell of shrimp paste from my childhood.",
                     "My mother used to sell bun dau right on this corner. Sitting here, I miss her.",
                     "I have a little flower pot for the shop. Thank you for always remembering for me.",
-            });
+            }, new[] { "Quên ví", "Mùi mắm tôm", "Góc phố của mẹ", "Chậu hoa tặng quán" }, new[] { "Forgotten purse", "Smell of shrimp paste", "Mother's street corner", "A flower pot for the shop" });
             EnsureStories(tu, "tu", "Chú Tư", "Chu Tu", new[]
             {
                     "Quán có mẹt nào to nhất không? Chú thách ăn hết, ăn không hết chú trả gấp đôi!",
@@ -497,7 +497,7 @@ namespace BunDauPeo.EditorTools
                     "A night motorbike taxi sees everything, but I only tell it to someone who listens until late.",
                     "When I was new in the city, I drove a lost kid all the way home. He kept looking around like he had never seen a street.",
                     "I've worn this helmet for ten years. It's yours now, so I always have my usual seat.",
-            });
+            }, new[] { "Thách ăn hết mẹt", "Chuyện chở khách đêm", "Chuyến xe đầu tiên", "Mũ bảo hiểm" }, new[] { "Eat the whole platter", "Night rides", "The first ride", "The helmet" });
             EnsureStories(khoa, "khoa", "Thầy Khoa", "Teacher Khoa", new[]
             {
                     "Mỗi lần ăn bún đậu, thầy đố một chữ. Trả lời được thì thầy khao thêm miếng chả.",
@@ -510,7 +510,7 @@ namespace BunDauPeo.EditorTools
                     "My old students travel everywhere now and none visit. I miss them, but I don't blame them.",
                     "I've kept a vocabulary notebook since I was young. Every page has a word I never dared to ask anyone.",
                     "I give the shop this little board. When it's busy, write the dishes on it for me to see.",
-            });
+            }, new[] { "Chữ đố mỗi bữa", "Tiếc học trò cũ", "Cuốn sổ từ vựng", "Bảng chữ" }, new[] { "A word each meal", "Missing old students", "The vocabulary notebook", "The word board" });
             var iconic = GetOrCreateAsset<IconicConfig>($"{RestaurantData}/IconicConfig.asset", null);
             EnsureObjects(iconic, "_customers", new Object[] { mai, tu, khoa });
             // Bộ từ Wordle: 30 đáp án đã duyệt (spec 9). Bộ từ hợp lệ Wordle_Valid.txt (~670 từ tự soạn, tác phẩm gốc của dự án, user duyệt phương án A) nối ở đây.
@@ -538,7 +538,7 @@ namespace BunDauPeo.EditorTools
         }
 
         // 4 kịch bản StoryScript cho một khách (Stories/Story_<khách>_<n>.asset, 1 dòng thoại vi+en, sửa trong Inspector); idempotent: chỉ nối vào ô còn trống.
-        private static void EnsureStories(IconicCustomerDefinition customer, string key, string nameVi, string nameEn, string[] textsVi, string[] textsEn)
+        private static void EnsureStories(IconicCustomerDefinition customer, string key, string nameVi, string nameEn, string[] textsVi, string[] textsEn, string[] titlesVi, string[] titlesEn)
         {
             if (!AssetDatabase.IsValidFolder($"{RestaurantData}/Stories")) AssetDatabase.CreateFolder(RestaurantData, "Stories");
             var so = new SerializedObject(customer);
@@ -563,9 +563,23 @@ namespace BunDauPeo.EditorTools
                 }));
                 changed = true;
             }
-            if (!changed) return;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(customer);
+            if (changed)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(customer);
+            }
+            // Tên đoạn (Phiên 5c): chỉ điền khi còn trống, không ghi đè bản user sửa.
+            for (var i = 0; i < titlesVi.Length; i++)
+            {
+                if (array.GetArrayElementAtIndex(i).objectReferenceValue is not StoryScript script) continue;
+                var scriptSo = new SerializedObject(script);
+                var titleVi = scriptSo.FindProperty("_titleVi");
+                if (!string.IsNullOrEmpty(titleVi.stringValue)) continue;
+                titleVi.stringValue = titlesVi[i];
+                scriptSo.FindProperty("_titleEn").stringValue = titlesEn[i];
+                scriptSo.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(script);
+            }
         }
 
         private static void SetStrings(SerializedProperty array, string[] values)

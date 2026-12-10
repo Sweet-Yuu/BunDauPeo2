@@ -62,6 +62,7 @@ namespace BunDauPeo.Restaurant
                 Events = new EventDirector(config.Iconic, new EventWorld(this), directorRandom);
                 Iconic.GuestArrived += _ => Events.NotifyIconicSpawned();
                 Simulation.ArrivalHook = RollArrival;
+                Affinity.StoryOpened += StoryUnlocks.Enqueue;
             }
             Simulation.CustomerPaid += OnCustomerPaid;
             Simulation.ServeRated += Quality.RecordServe;
@@ -92,6 +93,8 @@ namespace BunDauPeo.Restaurant
         public AfkService Afk { get; }
         // Null khi RestaurantConfig không có IconicConfig.
         public AffinityService Affinity { get; }
+        // Đoạn cốt truyện vừa mở khoá chờ popup "Cốt truyện mới!" (StoryUnlockPresenter lấy ra khi không popup nào chặn).
+        public StoryUnlockQueue StoryUnlocks { get; } = new();
         public IconicDirector Iconic { get; }
         public EventDirector Events { get; }
         public WeatherService Weather { get; }

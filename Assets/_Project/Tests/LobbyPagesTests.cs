@@ -129,7 +129,7 @@ namespace BunDauPeo.Tests
                              ("ResetConfirmRoot", "ResetConfirm_PH_800x420", NavBarBuilder.ResetConfirmSize),
                              ("SmallConfirmRoot", "SmallConfirmBox", StageSelectSceneBuilder.ConfirmSize),
                              ("HistoryPopup", "GachaHistoryBox_PH_1200x800", GachaSceneBuilder.HistoryBoxSize),
-                             ("NotifyPopup", "NotifyBox_PH_640x450", new Vector2(640, 450)),
+                             ("NotifyPopup", "NotifyBox_PH_640x560", new Vector2(640, 560)),
                          })
                 {
                     var root = Named(scene, rootName);

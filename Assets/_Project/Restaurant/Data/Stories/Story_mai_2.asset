@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: Story_mai_2
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
+  _titleVi: "M\xF9i m\u1EAFm t\xF4m"
+  _titleEn: Smell of shrimp paste
   _lines:
   - SpeakerVi: "C\xF4 Mai"
     SpeakerEn: Co Mai

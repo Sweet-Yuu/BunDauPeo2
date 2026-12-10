@@ -34,7 +34,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(ResourceSlots.Coin, ResourceBarRule.For(HubTab.Characters, false, none));
             Assert.AreEqual(ResourceSlots.Stamina, ResourceBarRule.For(HubTab.Stages, false, none));
             Assert.AreEqual(ResourceSlots.Gem, ResourceBarRule.For(HubTab.Gacha, false, none));
-            Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(HubTab.Story, false, none));
+            Assert.AreEqual(ResourceSlots.Stamina | ResourceSlots.Coin | ResourceSlots.Gem, ResourceBarRule.For(HubTab.Story, false, none));
         }
 
         [Test]

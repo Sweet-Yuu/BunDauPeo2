@@ -36,6 +36,8 @@ namespace BunDauPeo.UI
         // Mỗi đoạn là nút "Xem lại" phát kịch bản bằng trình phát dùng chung.
         [SerializeField] private Button[] _storyButtons;
         [SerializeField] private StoryPlayerPopup _storyPlayer;
+        // Dấu "Mới" của đoạn đã mở mà chưa xem (cùng cờ với trang Khách quen của màn Cốt truyện).
+        [SerializeField] private GameObject[] _storyNewBadges;
 
         private readonly List<GuestProfileRow> _rows = new();
         private readonly List<IconicCustomerDefinition> _shown = new();
@@ -74,7 +76,7 @@ namespace BunDauPeo.UI
         {
             var ok = _openButton != null && _closeButton != null && _root != null && _emptyText != null && _listRoot != null && _rowTemplate != null
                      && _detailRoot != null && _detailTitle != null && _levelChips != null && _levelChipTexts != null && _bar != null && _pointsText != null
-                     && _storyBacks != null && _storyTexts != null && _storyButtons != null && _storyButtons.Length == _storyBacks.Length && _storyPlayer != null && _levelChips.Length == _levelChipTexts.Length && _storyBacks.Length == _storyTexts.Length
+                     && _storyBacks != null && _storyTexts != null && _storyButtons != null && _storyButtons.Length == _storyBacks.Length && _storyPlayer != null && _storyNewBadges != null && _storyNewBadges.Length == _storyBacks.Length && Array.TrueForAll(_storyNewBadges, b => b != null) && _levelChips.Length == _levelChipTexts.Length && _storyBacks.Length == _storyTexts.Length
                      && Array.TrueForAll(_levelChips, c => c != null) && Array.TrueForAll(_levelChipTexts, c => c != null)
                      && Array.TrueForAll(_storyBacks, c => c != null) && Array.TrueForAll(_storyTexts, c => c != null);
             if (!ok) Debug.LogError($"{nameof(GuestProfilePage)}: a serialized reference is not assigned.", this);
@@ -154,10 +156,18 @@ namespace BunDauPeo.UI
                 {
                     var preview = script != null && script.Count > 0 ? script[0].Text : "";
                     _storyTexts[i].text = (i + 1) + ". " + (string.IsNullOrEmpty(preview) ? UiText.Get("iconic.story_empty") : preview);
-                    if (script != null && script.Count > 0) _storyButtons[i].onClick.AddListener(() => _storyPlayer.Play(script));
+                    _storyNewBadges[i].SetActive(!affinity.IsStorySeen(customer.Id, i));
+                    var index = i;
+                    if (script != null && script.Count > 0)
+                        _storyButtons[i].onClick.AddListener(() => _storyPlayer.Play(script, () =>
+                        {
+                            affinity.MarkStorySeen(customer.Id, index);
+                            FillDetail(customer);
+                        }));
                 }
                 else
                 {
+                    _storyNewBadges[i].SetActive(false);
                     _storyTexts[i].text = (i + 1) + ". " + UiText.Format("iconic.story_locked", IconicText.LevelName(i + 1));
                 }
                 _storyBacks[i].color = i < unlocked ? StoryOpen : StoryLocked;

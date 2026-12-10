@@ -13,6 +13,25 @@ namespace BunDauPeo.UI
             _ => UiText.Format("iconic.rule_memory", config.MemoryBaseTurns + config.MemoryTurnsPerLevel * level),
         };
 
+        // Tên đoạn cốt truyện (rỗng nếu thiếu dữ liệu).
+        public static string StoryTitle(IconicCustomerDefinition customer, int index)
+        {
+            var script = customer.Story(index);
+            return script == null ? "" : script.Title;
+        }
+
+        // "Cô Mai · Đoạn 2: Mùi mắm tôm" (popup mở khoá).
+        public static string StoryLine(IconicCustomerDefinition customer, int index) =>
+            UiText.Format("story.unlock_line", customer.DisplayName, index + 1, StoryTitle(customer, index));
+
+        // Dòng Alerts của đoạn mới chưa xem; null nếu không có.
+        public static string StoryNewAlert(RestaurantService service)
+        {
+            var first = service?.Affinity?.FirstUnseen();
+            var customer = first == null ? null : service.Config.Iconic?.Find(first.Value.CustomerId);
+            return customer == null ? null : UiText.Format("notify.story_new", customer.DisplayName, first.Value.Index + 1, StoryTitle(customer, first.Value.Index));
+        }
+
         public static string LevelName(int level) => UiText.Get($"iconic.level_{level}");
 
         public static string LevelLine(int level) => UiText.Format("iconic.level_line", LevelName(level));

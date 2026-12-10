@@ -141,3 +141,8 @@ Phiên 2c, rồi 2d **đứng trước** mọi phiên làm hình/sàn (Task 6 s�
 - [x] Màn Hồ sơ khách (mockup 6): lưới 3 khách, mức, thanh, đoạn cốt truyện khoá/mở.
 - [x] Dọn: xoá phần sự cố đã `[Obsolete]` nếu an toàn, kiểm `_Old/` không bị scene trỏ tới; EditMode toàn bộ + PlayMode đường chính xanh; đo dung lượng/hiệu năng theo performance.md.
 - [x] Cập nhật `game-design.md` (bỏ nhãn NHÁP, ghi "đã làm"), `screen-flow.md`, `roadmap.md`, ghi lesson nếu sai; báo cáo cuối kênh liệt kê chỗ tạm mới (hình `_PH`, số khởi điểm).
+
+## Phiên 5c. Màn Cốt truyện
+- [x] Ô Cốt truyện mở; hub (Battle lớn + Characters/Regulars/Events), trang rỗng, trang Khách quen 3 cột × 4 đoạn (Xem/Xem lại, Mới, "???" + "Mở ở <mức>"); Hồ sơ khách giữ nguyên, thêm nhãn Mới.
+- [x] Popup "Cốt truyện mới!" mọi mức (xếp sau popup Kết quả); Huỷ giữ Mới + chấm đỏ + 1 dòng Alerts; "đã xem" = phát hết hoặc Skip, lưu bitmask `AffinityEntry.StorySeen` (D-005, save cũ đọc được).
+- [x] EditMode 1886 + PlayMode 87 xanh; ảnh 16:9 `D:/bdp_BunDauPeo/shots/p5c-*.png`. Chưa kiểm 4:3, 16:10.
