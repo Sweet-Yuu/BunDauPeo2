@@ -24,6 +24,8 @@ namespace BunDauPeo.Restaurant
         NotForSale,
     }
 
+    public enum FurnitureAction { Bought, Placed, PickedUp }
+
     public sealed class FurnitureResult
     {
         public FurnitureStatus Status;
@@ -43,6 +45,9 @@ namespace BunDauPeo.Restaurant
         private readonly Func<int> _playerLevel;
 
         public event Action Changed;
+
+        // Một việc người chơi vừa làm thành công (cho âm/hiệu ứng); Changed gộp cả mua, đặt, nhấc, làm tươi nên không dùng được.
+        public event Action<FurnitureAction> Acted;
 
         public FurnitureService(PlayerSave save, Wallet wallet, RestaurantConfig config, Func<int> tableCount, Func<bool> persist,
             Func<int> playerLevel = null)
@@ -111,7 +116,7 @@ namespace BunDauPeo.Restaurant
                 else status = FurnitureStatus.NoRoom;
             }
 
-            return Done(status);
+            return Acted_(FurnitureAction.Bought, Done(status));
         }
 
         // Tặng một món (quà cốt truyện): vào Kho, không tốn gì; false nếu id lạ, món chức năng hoặc đã đủ MaxOwned.
@@ -147,7 +152,7 @@ namespace BunDauPeo.Restaurant
 
             layout.Add(new PlacedFurniture(def, 0, cell.x, cell.y, rotation));
             Commit(layout);
-            return Done(FurnitureStatus.Success);
+            return Acted_(FurnitureAction.Placed, Done(FurnitureStatus.Success));
         }
 
         public FurnitureResult Move(int index, int col, int row)
@@ -159,7 +164,7 @@ namespace BunDauPeo.Restaurant
 
             layout[index] = p.At(col, row, p.Rotation);
             Commit(layout);
-            return Done(FurnitureStatus.Success);
+            return Acted_(FurnitureAction.Placed, Done(FurnitureStatus.Success));
         }
 
         // Lưu một lần vị trí + hướng của nháp (Xong ở món): hợp lệ cả hai cùng lúc, nên không tách thành Move rồi Rotate.
@@ -172,7 +177,7 @@ namespace BunDauPeo.Restaurant
 
             layout[index] = p.At(col, row, rotation);
             Commit(layout);
-            return Done(FurnitureStatus.Success);
+            return Acted_(FurnitureAction.Placed, Done(FurnitureStatus.Success));
         }
 
         public FurnitureResult Rotate(int index)
@@ -194,7 +199,7 @@ namespace BunDauPeo.Restaurant
 
             layout.RemoveAt(index);
             Commit(layout);
-            return Done(FurnitureStatus.Success);
+            return Acted_(FurnitureAction.PickedUp, Done(FurnitureStatus.Success));
         }
 
         public FurnitureResult StoreAllDecor()
@@ -203,7 +208,14 @@ namespace BunDauPeo.Restaurant
             if (layout.RemoveAll(p => !p.Def.IsFunctional) == 0) return Failure(FurnitureStatus.NothingToStore);
 
             Commit(layout);
-            return Done(FurnitureStatus.Success);
+            return Acted_(FurnitureAction.PickedUp, Done(FurnitureStatus.Success));
+        }
+
+        private FurnitureResult Acted_(FurnitureAction action, FurnitureResult result)
+        {
+            // Mua xong nhưng hết chỗ đặt vẫn là đã mua (món vào Kho).
+            if (result.Status == FurnitureStatus.Success || (action == FurnitureAction.Bought && result.Status == FurnitureStatus.NoRoom)) Acted.SafeInvoke(action);
+            return result;
         }
 
         // Ghi bố cục vào save: món trang trí đánh lại số thứ tự theo loại; vị trí của id lạ (catalog đã đổi) được giữ nguyên.

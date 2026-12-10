@@ -84,6 +84,8 @@ namespace BunDauPeo.UI
             return ok;
         }
 
+        private readonly TimerWarning _timerWarning = new();
+
         private void OnApplicationPause(bool paused) => _backgrounded = paused;
 
         // Mở ván cho khách; màn con đã dựng xong ván và vẽ lần đầu sau khi gọi.
@@ -96,6 +98,7 @@ namespace BunDauPeo.UI
             _quitConfirm.SetActive(false);
             _resultRoot.SetActive(false);
             _root.SetActive(true);
+            _timerWarning.Reset();
             AudioPlayer.Sound.PlayMusic(MusicTrack.MiniGame);
             AudioPlayer.Sound.Play(SoundCue.MgStart);
             UpdateTime();
@@ -106,6 +109,7 @@ namespace BunDauPeo.UI
             if (_session == null || _finished || !IsOpen) return;
             _session.Paused = _quitConfirm.activeSelf || _backgrounded;
             _session.Tick(Mathf.Min(Time.unscaledDeltaTime, MaxDelta));
+            if (_timerWarning.Step(_session.Game.TimeLeft)) AudioPlayer.Sound.Play(SoundCue.MgTimerWarn);
             UpdateTime();
             Refresh?.Invoke();
             CheckResult();
@@ -152,6 +156,7 @@ namespace BunDauPeo.UI
             if (up) _resultLevelUp.text = UiText.Format("iconic.level_up", IconicText.LevelName(reward.Change.NewLevel));
             _resultRoot.SetActive(true);
             AudioPlayer.Sound.Play(win ? SoundCue.MgWin : SoundCue.MgLose);
+            if (win) Fx.BurstScreenCenter(FxId.Confetti);
             if (up) AudioPlayer.Sound.Play(SoundCue.AffinityUp);
         }
 

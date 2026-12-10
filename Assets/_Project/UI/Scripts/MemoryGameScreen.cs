@@ -42,6 +42,7 @@ namespace BunDauPeo.UI
         private MiniGameSession _session;
         private MemoryGame _game;
         private bool _finished;
+        private readonly TimerWarning _timerWarning = new();
         private bool _backgrounded;
 
         public override bool IsOpen => _root != null && _root.activeSelf;
@@ -122,6 +123,9 @@ namespace BunDauPeo.UI
             _quitConfirm.SetActive(false);
             _resultRoot.SetActive(false);
             _root.SetActive(true);
+            _timerWarning.Reset();
+            AudioPlayer.Sound.PlayMusic(MusicTrack.MiniGame);
+            AudioPlayer.Sound.Play(SoundCue.MgStart);
             Refresh();
         }
 
@@ -131,6 +135,7 @@ namespace BunDauPeo.UI
             // Dừng khi hộp xác nhận thoát đang mở: đang nghĩ có nên bỏ không thì giờ không chạy.
             _session.Paused = _quitConfirm.activeSelf || _backgrounded;
             _session.Tick(Mathf.Min(Time.unscaledDeltaTime, MaxDelta));
+            if (_timerWarning.Step(_game.TimeLeft)) AudioPlayer.Sound.Play(SoundCue.MgTimerWarn);
             Refresh();
             if (_session.Result.HasValue) Finish(_session.Result.Value.Win);
         }
@@ -138,7 +143,11 @@ namespace BunDauPeo.UI
         private void OnCard(int index)
         {
             if (_session == null || _finished || _quitConfirm.activeSelf) return;
+            var wasUp = _game.IsFaceUp(index);
+            var turns = _game.TurnsLeft;
             _game.Tap(index);
+            var cue = MiniGameCues.Memory(wasUp, _game.IsFaceUp(index), turns, _game.TurnsLeft, _game.IsMatched(index));
+            if (cue.HasValue) AudioPlayer.Sound.Play(cue.Value);
             Refresh();
             if (_session.Result.HasValue) Finish(_session.Result.Value.Win);
         }
@@ -176,6 +185,7 @@ namespace BunDauPeo.UI
         {
             if (_finished) return;
             _finished = true;
+            if (win) Fx.BurstScreenCenter(FxId.Confetti);
             var definition = _guest.Definition;
             var affinity = _service.Affinity;
             var before = affinity.Points(definition.Id);
@@ -188,10 +198,13 @@ namespace BunDauPeo.UI
             _resultLevelUp.gameObject.SetActive(up);
             if (up) _resultLevelUp.text = UiText.Format("iconic.level_up", IconicText.LevelName(reward.Change.NewLevel));
             _resultRoot.SetActive(true);
+            AudioPlayer.Sound.Play(win ? SoundCue.MgWin : SoundCue.MgLose);
+            if (up) AudioPlayer.Sound.Play(SoundCue.AffinityUp);
         }
 
         private void CloseResult()
         {
+            AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
             _resultRoot.SetActive(false);
             _root.SetActive(false);
             _session = null;
@@ -202,6 +215,7 @@ namespace BunDauPeo.UI
         // Reset Save Data giữa ván: khách đã bị dọn, đóng hết không trao thưởng.
         private void Abort()
         {
+            AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
             if (_resultRoot != null) _resultRoot.SetActive(false);
             if (_quitConfirm != null) _quitConfirm.SetActive(false);
             if (_root != null) _root.SetActive(false);

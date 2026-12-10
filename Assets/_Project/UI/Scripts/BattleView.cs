@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using UnityEngine;
@@ -346,16 +347,29 @@ namespace BunDauPeo.UI
         private void Impact(BattleActionResult result)
         {
             _impacted = true;
+            // Đòn kỹ năng/tuyệt chiêu = nặng; boss (phe địch) đánh cả đội = gầm kèm rung màn.
+            var heavy = result.Skill != null && result.Skill.Kind != SkillKind.Basic;
+            if (heavy && result.Actor != null && !result.Actor.IsAlly && result.Skill.Target == SkillTarget.AllEnemies)
+            {
+                AudioPlayer.Sound.Play(SoundCue.BossRoar);
+                if (_allies.Length > 0 && _allies[0].transform.parent is RectTransform field) Fx.Shake(field, 14f, 0.3f);
+            }
+
             foreach (var hit in result.Hits)
             {
                 var view = ViewOf(hit.Target);
                 if (view == null) continue;
-                AudioPlayer.Sound.Play(hit.IsHeal ? SoundCue.Heal : SoundCue.HitLight);
+                AudioPlayer.Sound.Play(hit.IsHeal ? SoundCue.Heal : heavy ? SoundCue.HitHeavy : SoundCue.HitLight);
+                Fx.BurstAt(hit.IsHeal ? FxId.Heal : FxId.Hit, (RectTransform)view.transform);
 
                 view.ApplyDelta(hit.IsHeal ? hit.Amount : -hit.Amount);
                 var color = hit.IsHeal ? HealColor : hit.Target.IsAlly ? DamageOnAlly : DamageOnEnemy;
                 SpawnFloat(view.Home, (hit.IsHeal ? "+" : "-") + hit.Amount, color);
-                if (!hit.IsHeal && !hit.Target.IsAlive) AudioPlayer.Sound.Play(SoundCue.UnitDown);
+                if (!hit.IsHeal && !hit.Target.IsAlive)
+                {
+                    AudioPlayer.Sound.Play(SoundCue.UnitDown);
+                    Fx.BurstAt(FxId.Down, (RectTransform)view.transform);
+                }
             }
         }
 

@@ -2377,6 +2377,39 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsNull(IconicText.StoryNewAlert(service), Where("hết dòng Alerts"));
         }
 
+        // Âm-3 (Đợt 5): FxLayer có trong scene Quán, hạt chạy rồi tự tắt, hộp có PopupSound, ảnh hiệu ứng vào shots/d5-*.png.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Fx_Layer_Bursts_Run_And_Expire()
+        {
+            _step = "F1 nạp quán";
+            yield return BootToLobby();
+            ServiceLocator.Get<RestaurantService>().Simulation.ArrivalHook = null;
+            var layer = FxLayer.Current;
+            Assert.IsNotNull(layer, Where("FxLayer có trong scene Quán"));
+            Assert.Greater(Object.FindObjectsByType<PopupSound>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length, 0, Where("hộp OverBar có PopupSound"));
+
+            _step = "F2 hạt";
+            Assert.IsTrue(layer.PlayAtScreen(FxId.Confetti, new Vector2(Screen.width / 2f, Screen.height * 0.7f)));
+            Assert.IsTrue(layer.PlayAtScreen(FxId.LevelUp, new Vector2(Screen.width / 2f, Screen.height / 2f)));
+            Assert.IsTrue(layer.PlayAtScreen(FxId.CoinBurst, new Vector2(Screen.width * 0.25f, Screen.height * 0.8f)));
+            Assert.IsTrue(layer.PlayAtScreen(FxId.PlacePuff, new Vector2(Screen.width * 0.7f, Screen.height * 0.4f)));
+            for (var i = 0; i < 12; i++) yield return null;
+            Assert.AreEqual(4, layer.ActiveCount, Where("bốn vụ đang chạy"));
+            Shot("d5-fx-bursts"); yield return null; yield return null;
+
+            _step = "F3 hết đời";
+            yield return new WaitForSecondsRealtime(3f);
+            Assert.AreEqual(0, layer.ActiveCount, Where("hết đời thì tự tắt"));
+
+            _step = "F4 mưa lặp rồi tạnh";
+            Assert.IsTrue(layer.PlayAtScreen(FxId.Rain, new Vector2(Screen.width / 2f, Screen.height)));
+            for (var i = 0; i < 30; i++) yield return null;
+            Assert.AreEqual(1, layer.ActiveCount);
+            Shot("d5-fx-rain"); yield return null; yield return null;
+            layer.StopAll(FxId.Rain);
+            Assert.AreEqual(0, layer.ActiveCount);
+        }
+
         // Đợt 4 (D-020): popup truyện màn khi về quán sau lần thắng đầu (Huỷ giữ Mới), chững Lv20 (popup một lần, Lv 20 MAX), thẻ Chương 3 Sắp có.
         [UnityTest, Timeout(240000)]
         public IEnumerator Demo_StageStoryPopup_LevelCap_And_ComingSoonCard()

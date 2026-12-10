@@ -109,6 +109,7 @@ namespace BunDauPeo.UI
         {
             var character = entry.Character;
             AudioPlayer.Sound.Play(character.Rarity == Characters.Rarity.SSR ? SoundCue.GachaRevealTop : character.Rarity == Characters.Rarity.SR ? SoundCue.GachaRevealMid : SoundCue.GachaRevealLow);
+            Fx.BurstScreenCenter(character.Rarity == Characters.Rarity.SSR ? FxId.GachaRevealTop : character.Rarity == Characters.Rarity.SR ? FxId.GachaRevealMid : FxId.GachaRevealLow);
             _portrait.sprite = character.Portrait;
             _nameText.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;
             _starsText.text = GachaViewText.StarsText(_starsOf?.Invoke(character.Id) ?? character.Stars);

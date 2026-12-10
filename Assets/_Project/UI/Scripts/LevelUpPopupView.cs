@@ -78,6 +78,7 @@ namespace BunDauPeo.UI
             var (coin, potion) = Reward(_config, _shownLevel, level);
             _bodyText.text = UiText.Format("level.up_body", level, coin, potion);
             _root.SetActive(true);
+            Fx.BurstScreenCenter(FxId.LevelUp);
         }
 
         // Thưởng cộng dồn cho các cấp (from, to].

@@ -107,6 +107,7 @@ namespace BunDauPeo.UI
         {
             _notice = false;
             _currentStage = stageId;
+            Fx.BurstScreenCenter(FxId.StoryUnlock);
             var label = StageLabel(stageId);
             _titleText.text = UiText.Get("story.unlock_title");
             _bodyText.text = UiText.Get("story.unlock_body");
@@ -144,6 +145,7 @@ namespace BunDauPeo.UI
             var customer = _service.Config.Iconic?.Find(unlock.CustomerId);
             if (customer == null) return;
             _current = unlock;
+            Fx.BurstScreenCenter(FxId.StoryUnlock);
             if (customer.Sprite != null) _portrait.sprite = customer.Sprite;
             _titleText.text = UiText.Get("story.unlock_title");
             _bodyText.text = UiText.Get("story.unlock_body");

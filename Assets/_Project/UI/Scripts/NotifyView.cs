@@ -50,7 +50,7 @@ namespace BunDauPeo.UI
 
             _button.onClick.AddListener(OpenBox);
             _popup.RowClicked += Go;
-            Refresh();
+            Refresh(announce: false);
         }
 
         private void OnDisable()
@@ -78,12 +78,17 @@ namespace BunDauPeo.UI
             if (_pollLeft <= 0f) Refresh();
         }
 
-        private void Refresh()
+        // announce: chấm đỏ vừa bật thì báo âm (lần dựng đầu của scene không báo).
+        private void Refresh(bool announce = true)
         {
             _pollLeft = PollSeconds;
             _shown = Capture();
             var any = NotifyRule.HasAny(_shown);
-            if (_dot.activeSelf != any) _dot.SetActive(any);
+            if (_dot.activeSelf != any)
+            {
+                _dot.SetActive(any);
+                if (any && announce) AudioPlayer.Sound.Play(SoundCue.NotifyNew);
+            }
         }
 
         private NotifySnapshot Capture()

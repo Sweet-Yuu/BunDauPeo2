@@ -109,7 +109,7 @@ namespace BunDauPeo.UI
             UpdateMusic();
         }
 
-        // Một bộ định tuyến chung cho mọi Button (không sửa tay từng nút): bấm lên Button bật = ui_click, Button tắt = ui_deny.
+        // Một bộ định tuyến chung cho mọi Button (không sửa tay từng nút): cue theo tên nút (SoundRoute), Button tắt = ui_deny kèm rung nút.
         private void RouteButtonSound()
         {
             var pointer = Pointer.current;
@@ -121,7 +121,9 @@ namespace BunDauPeo.UI
             {
                 var b = hit.gameObject.GetComponentInParent<Button>();
                 if (b == null) continue;
-                Play(b.IsInteractable() ? SoundCue.UiClick : SoundCue.UiDeny);
+                var cue = SoundRoute.ForButton(b.gameObject.name, b.IsInteractable());
+                Play(cue);
+                if (cue == SoundCue.UiDeny) Fx.Shake((RectTransform)b.transform, 8f, 0.2f);
                 return;
             }
         }

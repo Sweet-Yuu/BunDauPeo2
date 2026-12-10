@@ -42,6 +42,18 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void CustomerArrived_FiresOncePerSpawnedCustomer()
+        {
+            var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());
+            var arrived = 0;
+            sim.CustomerArrived += () => arrived++;
+
+            Run(sim, 30f);
+
+            Assert.GreaterOrEqual(arrived, 1);
+        }
+
+        [Test]
         public void OneCustomer_FullPipeline_PaysAtExpectedTimeAndAmount()
         {
             var sim = Make(RestaurantTestData.Config(), OneCustomerOnly());

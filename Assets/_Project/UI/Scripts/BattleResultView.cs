@@ -57,6 +57,8 @@ namespace BunDauPeo.UI
 
             var won = session.State == BattleState.Won;
             AudioPlayer.Sound.Play(won ? SoundCue.BattleWin : SoundCue.BattleLose);
+            if (won) Fx.BurstScreenCenter(FxId.Confetti);
+            else Fx.Shake((RectTransform)_root.transform, 12f, 0.3f);
             // Thắng canh giữa quanh hàng ô thưởng; thua canh trái như ảnh mẫu.
             _rewardText.alignment = won ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             _staminaText.alignment = _rewardText.alignment;

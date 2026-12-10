@@ -182,6 +182,9 @@ namespace BunDauPeo.Restaurant
 
         public event Action<int, long> CustomerPaid;
 
+        // Một khách thường vừa vào hàng chờ bàn (không gồm iconic, sự kiện).
+        public event Action CustomerArrived;
+
         // Chờ món / kiên nhẫn gốc, báo khi khách bắt đầu ăn hoặc bỏ đi vì hết kiên nhẫn (=1 trở lên).
         public event Action<double> ServeRated;
 
@@ -415,6 +418,7 @@ namespace BunDauPeo.Restaurant
             customer.Dish = dishes[Math.Min((int)(_random.NextDouble() * menu), menu - 1)];
             _customers.Add(customer);
             _tableQueue.Add(customer);
+            CustomerArrived.SafeInvoke();
         }
 
         private CustomerDefinition PickCustomer()

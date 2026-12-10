@@ -156,3 +156,28 @@ Chưa tải bất kỳ file nào; mọi nguồn dưới đây chờ user duyệt
   | `afk_report`, `notify_new`, `rain_loop` | `rain_loop` nối `WeatherService.Changed`; `afk_report`, `notify_new` chưa nối. |
 - **Dựng lại scene:** `TitleSceneBuilder`/`NavBarBuilder` dựng lại **từ đầu**: sprite hay chỉnh tay gán trong scene Title/Restaurant bị ghi đè. Clip âm **không** bị ghi đè vì nằm trong asset `SoundBank_PH` (builder chỉ thêm slot thiếu, giữ clip).
 
+
+## 13. Âm-3 / Đợt 5 (🔨, 2026-12-10): FX và nối cue còn thiếu
+**FX** (`UI/Scripts/UiFxBurst.cs`, `FxBank.cs`, `FxLayer.cs`, `FxHooks.cs`, `Editor/FxBuilder.cs`):
+- Canvas của game là **Screen Space Overlay** nên `ParticleSystem` không hiện trên UI; hạt dựng bằng **Image con trong prefab** `Assets/_Project/Art/Fx/Fx<Tên>_PH.prefab` (≤ 30 hạt, tối đa `FxLayer.MaxActive` = 6 vụ cùng lúc, hồ chứa tái dùng, bỏ vụ thừa). Sprite tạm = `Square_PH_64x64`, `Coin_PH_38x38`. `FxBank_PH.asset` giữ id → prefab; thay prefab thật bằng cách kéo vào slot (dựng lại scene không đè slot đã gán).
+- `FxLayer` là Canvas con `sortingOrder 20` (trên mọi hộp, không nhận chạm), có ở scene Quán (kèm `FxHooks`) và scene Trận. `Fx.BurstAt/BurstWorld/BurstScreenCenter/Shake` là cổng gọi, không có layer thì im.
+- Đã gắn: `FxCoinBurst` (khách trả tiền, tại ô Coin HUD; chữ nổi `+N` đã có sẵn ở `RestaurantHud` nên không làm `FxFloatText` thứ hai), `FxLevelUp`, `FxStoryUnlock` (popup truyện khách quen và truyện màn), `FxUpgrade` (tâm màn: `UpgradeTestPanel`), `FxPlacePuff` (đặt/nhấc nội thất, tại điểm chạm cuối), `FxIconicArrive` (cửa quán), `FxRain` (lặp tới khi tạnh), `FxHit`/`FxHeal`/`FxDown` (`BattleView.Impact`; số sát thương đã có sẵn), `FxConfetti` (thắng trận, thắng mini game), `FxGachaReveal` ×3 theo độ hiếm. Rung: `ui_deny` rung nút 0,2 s, boss ra chiêu (rung sân), thua trận (rung bảng kết quả).
+- **Chưa làm / sai khác:** không có tuỳ chọn "Giảm hiệu ứng" (đúng spec); "không bật khi tab ẩn" chỉ nhờ `AudioListener.pause`/trình duyệt hạn chế khung hình, chưa có cờ riêng; `FxUpgrade` ở tâm màn vì thẻ nâng cấp là panel thử; `FxPlacePuff` theo điểm chạm chứ chưa theo ô đặt; rung camera thế giới quán không làm (chỉ UI). **Chưa đo** dung lượng và hiệu năng trên bản web.
+**Cue nối thêm** (sự kiện nhỏ, chỉ bắn khi thật sự đổi):
+| Cue | Nối bằng |
+|---|---|
+| `customer_arrive` | `RestaurantSimulation.CustomerArrived` (bắn trong `Spawn`) |
+| `quality_star` | `SoundTriggers` so `Quality.Stars` sau `ProfileChanged`/`Upgrades.Changed`/`Furniture.Changed`, chỉ khi tăng |
+| `furniture_buy/place/pickup` | `FurnitureService.Acted` (`Bought`, `Placed`, `PickedUp`; làm tươi không bắn) |
+| `reward_claim` | `MissionService.Claimed`, `GiftService.Claimed` (chỉ lúc nhận thành công; thư không có thưởng riêng) |
+| `ui_back/ui_confirm/tab_switch` | `SoundRoute.ForButton` theo tên nút (Back/Close/Cancel/No/Later; Confirm/Yes/Done/Ok; `NavTab*`) |
+| `popup_open/popup_close` | `PopupSound` gắn trong `NavBarBuilder.OverBar` (mọi hộp OverBar; bỏ 5 khung đầu của scene); **hộp của scene Tiêu đề chưa có** vì chưa dựng lại Title (sẽ ghi đè sprite chỉnh tay) |
+| `notify_new` | `NotifyView` lúc chấm đỏ Alerts chuyển tắt → bật |
+| `afk_report` | `AfkPopup.Show` |
+| `hit_heavy` | `BattleView.Impact` khi kỹ năng không phải đòn thường (Skill/Ultimate) |
+| `boss_roar` | địch dùng kỹ năng đánh cả đội |
+| Lật hình: `card_flip/match/mismatch`, `mg_start/win/lose` | `MemoryGameScreen` (màn này không qua `MiniGameFrame` nên trước đó thiếu cả start/win/lose) |
+| Nối cặp: `tile_pick/connect/shuffle` | `ConnectGameScreen` (qua `MiniGameCues.Connect`) |
+| Wordle: `key_tap`, `row_submit`, `letter_hit/near/miss` | `WordleGameScreen`; cả hàng chỉ phát **một** cue theo dấu tốt nhất (chưa lật từng ô lần lượt) |
+| `mg_timer_warn` | `TimerWarning` (mỗi giây trong 10 giây cuối) ở `MiniGameFrame` và `MemoryGameScreen` |
+Còn bỏ: `tab_switch` cho nút ngoài `NavTab*` (đủ cho thanh dưới); `iconic_leave`/`event_guest` giữ nguyên như Âm-2.

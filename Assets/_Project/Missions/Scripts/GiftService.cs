@@ -42,6 +42,9 @@ namespace BunDauPeo.Missions
 
         public event Action Changed;
 
+        // Bắn đúng khi nhận quà thành công, cho âm/hiệu ứng.
+        public event Action Claimed;
+
         public IReadOnlyList<GiftRow> Gifts => _gifts;
 
         public long ServerNowTicks => _serverNowTicks();
@@ -129,6 +132,7 @@ namespace BunDauPeo.Missions
                 if (response.State.ClaimedGiftIds.Contains(g.Id)) g.Claimed = true;
             await RefreshAsync();
             Changed.SafeInvoke();
+            Claimed.SafeInvoke();
             return new GiftClaimResult { Status = GiftClaimStatus.Ok, Gem = payload.Gem, Coin = payload.Coin, Material = payload.Material };
         }
 

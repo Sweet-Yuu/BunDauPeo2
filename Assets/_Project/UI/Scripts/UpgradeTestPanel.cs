@@ -141,6 +141,7 @@ namespace BunDauPeo.UI
         private void Buy(UpgradeDefinition upgrade)
         {
             var result = _service.Upgrades.TryBuy(upgrade.Id);
+            if (result.Status == UpgradeBuyStatus.Success) Fx.BurstScreenCenter(FxId.Upgrade);
             _messageText.text = RestaurantViewText.UpgradeStatus(result.Status, result.Saved);
             Refresh();
         }

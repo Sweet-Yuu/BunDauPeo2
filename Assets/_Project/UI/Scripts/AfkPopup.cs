@@ -70,6 +70,7 @@ namespace BunDauPeo.UI
             _messageText.text = RestaurantViewText.SaveWarning(report.Saved);
             _laterLabel.text = UiText.Get("common.close");
             _root.SetActive(true);
+            AudioPlayer.Sound.Play(SoundCue.AfkReport);
         }
 
         // Reset Save Data giữa lúc popup hiện thì số trong báo cáo không còn đúng.

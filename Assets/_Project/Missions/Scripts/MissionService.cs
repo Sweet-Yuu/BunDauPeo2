@@ -54,6 +54,9 @@ namespace BunDauPeo.Missions
 
         public event Action Changed;
 
+        // Bắn đúng khi nhận thưởng thành công (Changed còn bắn lúc làm mới), cho âm/hiệu ứng.
+        public event Action Claimed;
+
         // Việc tân thủ do máy báo (spec 3.15), dựng từ save. new_link: IAccountService.IsLinked (Task 9), chưa có thì false.
         public static List<string> ClientDoneFromSave(PlayerSave save, bool linked = false)
         {
@@ -154,6 +157,7 @@ namespace BunDauPeo.Missions
 
             _apply(response.State);
             Changed.SafeInvoke();
+            Claimed.SafeInvoke();
             return new MissionClaimResult { Status = MissionClaimStatus.Ok, Gem = payload.Gem, Stamina = payload.Stamina, StaminaWasted = payload.StaminaWasted };
         }
 

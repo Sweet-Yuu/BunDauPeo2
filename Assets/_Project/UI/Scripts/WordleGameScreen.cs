@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
 using UnityEngine.UI;
@@ -94,7 +95,9 @@ namespace BunDauPeo.UI
         {
             if (_game == null || _frame.InputBlocked) return;
             _messageText.text = "";
+            var typed = _game.Typed.Length;
             _game.Type(letter);
+            if (_game.Typed.Length > typed) AudioPlayer.Sound.Play(SoundCue.KeyTap);
             Redraw();
         }
 
@@ -109,7 +112,15 @@ namespace BunDauPeo.UI
         private void OnEnter()
         {
             if (_game == null || _frame.InputBlocked) return;
+            var guesses = _game.GuessCount;
             var result = _game.Enter();
+            if (_game.GuessCount > guesses)
+            {
+                AudioPlayer.Sound.Play(SoundCue.RowSubmit);
+                var marks = new List<LetterMark>();
+                for (var c = 0; c < WordleGame.WordLength; c++) marks.Add(_game.Mark(guesses, c));
+                AudioPlayer.Sound.Play(MiniGameCues.WordleRow(marks));
+            }
             _messageText.text = result switch
             {
                 WordleSubmit.WrongLength => UiText.Get("iconic.wordle_short"),

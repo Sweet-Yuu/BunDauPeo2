@@ -115,6 +115,7 @@ namespace BunDauPeo.EditorTools
             panelSo.FindProperty("_view").objectReferenceValue = view;
             panelSo.ApplyModifiedPropertiesWithoutUndo();
 
+            FxBuilder.AddLayer(canvas, withHooks: false);
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }

@@ -102,6 +102,7 @@ namespace BunDauPeo.UI
 
         private void OnCustomerPaid(int customerId, long coins)
         {
+            Fx.BurstAt(FxId.CoinBurst, _floatOrigin);
             var i = _nextFloat;
             _nextFloat = (_nextFloat + 1) % _floatTexts.Length;
             _floatAge[i] = 0f;

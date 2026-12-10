@@ -1,4 +1,5 @@
 using System;
+using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
 using UnityEngine;
 using UnityEngine.UI;
@@ -68,7 +69,11 @@ namespace BunDauPeo.UI
         private void OnCell(int index)
         {
             if (_game == null || _frame.InputBlocked) return;
+            var pairs = _game.PairsLeft;
+            var shuffles = _game.ShufflesLeft;
             _game.Tap(index);
+            var cue = MiniGameCues.Connect(pairs, _game.PairsLeft, shuffles, _game.ShufflesLeft, _game.IsSelected(index));
+            if (cue.HasValue) AudioPlayer.Sound.Play(cue.Value);
             Redraw();
             _frame.CheckResult();
         }

@@ -233,6 +233,7 @@ namespace BunDauPeo.EditorTools
             MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, afkPopup, profilePopup);
             NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, missionsPage, mailPage, storyView);
 
+            FxBuilder.AddLayer(canvas, withHooks: true);
             // Danh sách Menu và lớp chặn chạm ngoài phải nằm trên mọi nút khác của LobbyHud.
             menu.Root.SetAsLastSibling();
             WireBuildHud(canvas, lobbyHud, placeController);

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a61380646f179f4894697abe810b1fa, type: 3}
+  m_Name: FxBank_PH
+  m_EditorClassIdentifier: BunDauPeo.UI::BunDauPeo.UI.FxBank
+  _slots:
+  - Label: fx_CoinBurst_PH
+    Id: 0
+    Prefab: {fileID: 3434483664578868409, guid: 96e5a90861622bc459b4172ee84db19f, type: 3}
+  - Label: fx_LevelUp_PH
+    Id: 1
+    Prefab: {fileID: 7723259797246497597, guid: ba7529964226a0a49a9e5387c1146761, type: 3}
+  - Label: fx_StoryUnlock_PH
+    Id: 2
+    Prefab: {fileID: 2312515659340973565, guid: fa8a0451a5d6c874194e3144b1876030, type: 3}
+  - Label: fx_Upgrade_PH
+    Id: 3
+    Prefab: {fileID: 7420639652976486527, guid: 1aac309f31e57874ebc40fd64c8c7b57, type: 3}
+  - Label: fx_PlacePuff_PH
+    Id: 4
+    Prefab: {fileID: 4265876688983845, guid: 08d9190d86c6bd4429102ebf65ea1100, type: 3}
+  - Label: fx_IconicArrive_PH
+    Id: 5
+    Prefab: {fileID: 4728845776177152679, guid: ca713b4665b0b2741997c9f79fa18676, type: 3}
+  - Label: fx_Hit_PH
+    Id: 6
+    Prefab: {fileID: 5599836480603028993, guid: 42bb2d52d799d914ba10ddc45e7ec839, type: 3}
+  - Label: fx_Heal_PH
+    Id: 7
+    Prefab: {fileID: 3164721535543022919, guid: ba65f0cd31616cb48abfeab7d66bf790, type: 3}
+  - Label: fx_Down_PH
+    Id: 8
+    Prefab: {fileID: 3857305845693541461, guid: 843c3c08230c7d44eb8f5e5d0910541d, type: 3}
+  - Label: fx_Confetti_PH
+    Id: 9
+    Prefab: {fileID: 8412790218253164001, guid: 5a40783549d0da04eb1e1290e314c3fb, type: 3}
+  - Label: fx_GachaRevealLow_PH
+    Id: 10
+    Prefab: {fileID: 1740546879935448382, guid: cfedeacfc439f1e40b877844ce52b432, type: 3}
+  - Label: fx_GachaRevealMid_PH
+    Id: 11
+    Prefab: {fileID: 3329994025635353697, guid: 6c8d277455351b6449e913eb0b6cabf3, type: 3}
+  - Label: fx_GachaRevealTop_PH
+    Id: 12
+    Prefab: {fileID: 5760335053121042552, guid: 4be3a7af5fac7ce4e9f75d5fc2ebe406, type: 3}
+  - Label: fx_Rain_PH
+    Id: 13
+    Prefab: {fileID: 5529632553817158541, guid: 163c1dad40633e949b03be0d167f2dec, type: 3}
