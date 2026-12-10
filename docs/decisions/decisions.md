@@ -27,7 +27,7 @@
   - **Dữ liệu demo tách hẳn bản chính thức** (user chốt cùng ngày): ai chơi demo cũng bắt đầu từ đầu; bản điện thoại chính thức cũng bắt đầu từ đầu, không chuyển dữ liệu demo sang. Demo không dùng môi trường `production`. Web online chấp nhận đánh đổi: phải có mạng; tài khoản ẩn danh mất khi xoá dữ liệu trình duyệt. Web hiện lại liên kết tên đăng nhập + mật khẩu và nút Xoá tài khoản (Google vẫn ẩn).
   - **Môi trường UGS riêng `demo`** cho bản demo web (user chốt cùng ngày, đề xuất 🧭 Online): `development` mở lệnh thử (DevAddGem…) và bị deploy/xoá thử liên tục. User tự tạo `demo` trên Dashboard (bật Anonymous + Username/Password, Cloud Save, Cloud Code); deploy lên `demo` cần user cho phép riêng như `production`. Mỗi lần đổi server phải deploy đủ các môi trường đang dùng.
 - Lý do / đánh đổi: demo cho người chơi thử trọn hai lối chơi chính mà không lộ phần sau; giữ một kiểu server cho mọi bản. Đổi lại: bản web cần mạng và cần deploy server trước khi đăng; UGS trên WebGL chưa thử.
-- Trạng thái: Accepted. Thay phần "demo offline" của D-019; D-018 còn hiệu lực cho tới khi kiểm UGS trên WebGL đạt.
+- Trạng thái: Accepted. Thay phần "demo offline" của D-019. Lượt thử UGS trên WebGL **đạt 2026-12-11** (`development`, Auth ẩn danh, Cloud Save, Cloud Code, F5; Bootstrap lần đầu ~19 s, sau ~0,35 s; chưa thử Chrome thật, iframe itch.io, Username/Password): web chuyển online khi làm xong code đổi sang `demo`, nên D-018 hết hiệu lực từ lúc đó.
 
 ### D-019 — Thứ tự phát hành: demo itch.io đầy đủ trước, bản online điện thoại là bản chỉnh sau góp ý demo (2026-12-10)
 - Bối cảnh: bản web test (D-018) user test xong và merge vào `feature/restaurant-tilemap` (`b9d4b62`). User chốt 2026-12-10 (kênh 👑) bước kế là làm tiếp nội dung game và nói rõ thứ tự phát hành.
