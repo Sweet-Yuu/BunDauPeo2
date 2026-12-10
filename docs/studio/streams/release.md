@@ -22,6 +22,7 @@
 
 ## Nhật ký
 
+- 2026-12-10 — D-020 bổ sung (user): dữ liệu demo tách hẳn bản chính thức, demo KHÔNG dùng `production`; web phải có mạng; web hiện lại liên kết tên + mật khẩu và nút Xoá tài khoản (Google vẫn ẩn); demo 2 chương 20 màn. Lượt thử UGS trên WebGL (`development`) đã soạn brief, chờ khoá Unity từ 👑. Môi trường demo chính thức do 🧭 Online đề xuất.
 - 2026-12-10 — User chốt D-020: mọi bản online nếu không cản trở. Bản web demo sẽ chuyển từ `LocalGameServer` sang UGS sau khi 🧭 Online kiểm UGS trên WebGL đạt (thay D-018). Demo có điểm dừng (quán cấp 20, trận theo số chương user chọn); tới điểm dừng vẫn chơi và nhận Coin/đồ. Luồng web vẫn nghỉ tới khi nội dung đủ chỉ tiêu.
 - 2026-12-10 — User chốt D-019: KHÔNG đăng bản web test hiện tại. Demo itch.io chỉ đăng khi đủ hình, âm thanh, nội dung theo Chỉ tiêu demo; demo vẫn offline (D-018). Bản online điện thoại (UGS, CH Play) là tinh chỉnh sau góp ý người chơi demo. Luồng web nghỉ tới khi 🧭 Nội dung game báo đủ chỉ tiêu; lúc đó xin khoá qua 👑 để build bản demo.
 - 2026-12-10 — User chốt BỎ việc sửa chữ hộp Reset trên web ("không cần thiết"); xoá khỏi việc treo. Nhánh web đã merge (`b9d4b62`). Luồng web hết việc cần khoá Unity; chờ user quyết bước kế (đăng itch.io hay làm tiếp nội dung).
