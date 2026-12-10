@@ -15,9 +15,21 @@
 
 ## Danh sách
 
+### D-020 — Mọi bản build đều online; bản demo itch.io có điểm dừng, chững chứ không khoá game (2026-12-10)
+- Bối cảnh: user chốt 2026-12-10 (kênh 👑) sau D-019. Online hiện chỉ để giữ tiến trình khi đổi máy, chưa có chế độ chú trọng online.
+- Quyết định:
+  - **Online:** nếu online không cản trở việc hiện tại thì mọi bản (web demo và điện thoại) đều online theo D-014. Bản web chuyển từ `LocalGameServer` (D-018) sang UGS sau khi kiểm UGS trên WebGL đạt; kiểm không đạt thì báo user, không tự giữ offline.
+  - **Điểm dừng demo:** quán dừng ở **cấp người chơi 20**. Trận: **mỗi chương 10 màn, cả 10 đều đánh quái** (bỏ màn truyện); đánh xong mỗi màn mở 1 chapter cốt truyện, hiện popup báo cốt truyện mở, hỏi Xem hay Huỷ. Số chương trong demo: hỏi user.
+  - **Chững:** tới điểm dừng người chơi vẫn chơi, vẫn nhận Coin và vật phẩm; chỉ khoá lên cấp, nâng cấp mới và màn mới. Nhân vật gacha, khách quen, cốt truyện: demo có bao nhiêu thì dừng ở đúng số đó.
+  - **Đổi quán:** lên cấp 15 sàn mở rộng từ 10×10 thành **10×15, phần thêm nằm bên phải**.
+  - **Cốt truyện:** sẽ thay hoàn toàn; giờ dùng cốt truyện ngắn tạm. Khi tính năng game hoàn thiện thì hỏi user để đưa cốt truyện mới vào.
+  - **Bản điện thoại** phát hành sau, mở rộng và cập nhật theo từng phiên bản.
+- Lý do / đánh đổi: demo cho người chơi thử trọn hai lối chơi chính mà không lộ phần sau; giữ một kiểu server cho mọi bản. Đổi lại: bản web cần mạng và cần deploy server trước khi đăng; UGS trên WebGL chưa thử.
+- Trạng thái: Accepted. Thay phần "demo offline" của D-019; D-018 còn hiệu lực cho tới khi kiểm UGS trên WebGL đạt.
+
 ### D-019 — Thứ tự phát hành: demo itch.io đầy đủ trước, bản online điện thoại là bản chỉnh sau góp ý demo (2026-12-10)
 - Bối cảnh: bản web test (D-018) user test xong và merge vào `feature/restaurant-tilemap` (`b9d4b62`). User chốt 2026-12-10 (kênh 👑) bước kế là làm tiếp nội dung game và nói rõ thứ tự phát hành.
-- Quyết định: bản demo đăng itch.io phải **đủ hình, âm thanh và nội dung theo Chỉ tiêu demo** (spec web test, `6c5f50f`); bản web test hiện tại (hình `_PH`, chưa âm thanh) không đăng. Bản online trên điện thoại (Android, UGS theo D-014) là **các tinh chỉnh sau khi người chơi test bản demo** và báo lại cho user; user quyết yêu cầu chỉnh sửa. Bản demo itch.io vẫn chạy offline theo D-018.
+- Quyết định: bản demo đăng itch.io phải **đủ hình, âm thanh và nội dung theo Chỉ tiêu demo** (spec web test, `6c5f50f`); bản web test hiện tại (hình `_PH`, chưa âm thanh) không đăng. Bản online trên điện thoại (Android, UGS theo D-014) là **các tinh chỉnh sau khi người chơi test bản demo** và báo lại cho user; user quyết yêu cầu chỉnh sửa. ~~Bản demo itch.io vẫn chạy offline theo D-018.~~ Đổi bởi D-020: mọi bản online.
 - Lý do / đánh đổi: lấy góp ý thật trên một bản chơi trọn trước khi đầu tư bản điện thoại. Đổi lại: online (merge PR #27, deploy `development`/`production`), Combat 2-S và CH Play thử kín đi sau bản demo đầy đủ; ngày cụ thể chưa chốt.
 - Trạng thái: Accepted. Bổ sung D-018 (thời điểm chuyển online).
 
