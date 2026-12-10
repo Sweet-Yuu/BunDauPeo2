@@ -22,6 +22,7 @@
 
 ## Nhật ký
 
+- 2026-12-10 — User chốt D-020: mọi bản online nếu không cản trở. Bản web demo sẽ chuyển từ `LocalGameServer` sang UGS sau khi 🧭 Online kiểm UGS trên WebGL đạt (thay D-018). Demo có điểm dừng (quán cấp 20, trận theo số chương user chọn); tới điểm dừng vẫn chơi và nhận Coin/đồ. Luồng web vẫn nghỉ tới khi nội dung đủ chỉ tiêu.
 - 2026-12-10 — User chốt D-019: KHÔNG đăng bản web test hiện tại. Demo itch.io chỉ đăng khi đủ hình, âm thanh, nội dung theo Chỉ tiêu demo; demo vẫn offline (D-018). Bản online điện thoại (UGS, CH Play) là tinh chỉnh sau góp ý người chơi demo. Luồng web nghỉ tới khi 🧭 Nội dung game báo đủ chỉ tiêu; lúc đó xin khoá qua 👑 để build bản demo.
 - 2026-12-10 — User chốt BỎ việc sửa chữ hộp Reset trên web ("không cần thiết"); xoá khỏi việc treo. Nhánh web đã merge (`b9d4b62`). Luồng web hết việc cần khoá Unity; chờ user quyết bước kế (đăng itch.io hay làm tiếp nội dung).
 - 2026-12-10 — User chốt test web xong, ổn; "Bỏ qua, merge luôn": 📋 merge `feature/web-demo` vào `feature/restaurant-tilemap`. **Việc treo trước khi đăng itch.io:** sửa chữ hộp Reset trên web (bỏ nhắc server/tài khoản); cần khoá Unity + 1 phiên 🔨.
