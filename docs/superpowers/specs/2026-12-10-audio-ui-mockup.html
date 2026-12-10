@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng nút âm thanh (2026-12-10, nháp chờ duyệt)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.cap{font-size:12px;color:#9ab;margin-top:2px}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;color:#fff}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap;line-height:1.1}
+.pan{background:#f2f2f0;color:#223;border:2px solid #6a4fd8}.hud{background:#3a4366;color:#fff}
+.btn{background:#3a6fd8;color:#fff}.ok{background:#2d8a3a;color:#fff}.bad{background:#b83a3a;color:#fff}.gray{background:#9aa;color:#eee}
+.row{background:#fff;color:#223;border:1px solid #bbb;justify-content:flex-start;padding-left:14px}
+.bar{background:#ddd}.fill{background:#3a9a4a}.knob{background:#fff;border:3px solid #3a6fd8}
+.circ{border-radius:50%}.nav{background:#2b3248}.tabon{background:#6a4fd8}.tab{background:#3a4366;border-right:2px solid #2b3248}
+</style></head><body>
+<h1>Ảnh mô phỏng: nút Âm thanh (Menu + Tiêu đề) — NHÁP, chưa duyệt</h1>
+<p class="n">Khung 1920×1080 thu nhỏ 0,42, không bo góc (chỉ nút tròn là hình tròn có sẵn). Hình tạm <code>_PH</code>. Spec: <code>2026-12-10-audio-fx-design.md</code> mục 5.</p>
+<div id="root"></div>
+<script>
+const S=0.42, root=document.getElementById('root');
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;font-size:${(st&&st.fs||26)*S}px;`+(st&&st.css||'');d.textContent=txt||'';p.appendChild(d);return d}
+function sec(t,n){const h=document.createElement('h2');h.textContent=t;root.appendChild(h);if(n){const p=document.createElement('p');p.className='n';p.textContent=n;root.appendChild(p)}const w=document.createElement('div');w.className='wrap';root.appendChild(w);return w}
+function frame(w,cap,bg){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${1080*S}px;`+(bg?`background:${bg}`:'');c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c);return f}
+const TABS=['Quán','Nhân vật','Cốt truyện','Màn chơi','Gacha','Menu'];
+function nav(f,on){TABS.forEach((t,i)=>el(f,i==on?'tabon':'tab',i*320,960,320,120,t,{fs:32}))}
+function slider(f,y,label,v,off){el(f,'a',420,y,300,70,label,{fs:34,css:'color:#223;justify-content:flex-start'});el(f,'bar',740,y+25,640,20,'');if(!off)el(f,'fill',740,y+25,640*v,20,'');el(f,'knob',740+640*v-20,y+10,40,50,'')}
+function menu(f,muted){
+ el(f,'a',0,0,1920,960,'',{css:'background:#cfd8e8'});el(f,'hud',20,20,440,80,'Menu',{fs:44,css:'font-weight:bold;background:#5a4fa8'});
+ el(f,'pan',360,130,1200,780,'');
+ el(f,'row',420,170,1080,100,'Ngôn ngữ: Tiếng Việt',{fs:34});
+ el(f,'row',420,290,1080,320,'');
+ el(f,'a',440,300,500,60,'Âm thanh',{fs:38,css:'color:#223;font-weight:bold;justify-content:flex-start'});
+ el(f,muted?'bad':'ok',1280,300,200,80,muted?'Tắt tiếng':'Bật',{fs:32});
+ slider(f,400,'Nhạc',0.6,muted);slider(f,490,'Hiệu ứng',0.8,muted);
+ el(f,'row',420,630,1080,100,'Reset dữ liệu (xác nhận)',{fs:34});
+ el(f,'btn',1200,790,300,90,'Đóng',{fs:34});nav(f,5)}
+let w=sec('1. Menu: mục Âm thanh (nút Bật/Tắt tiếng + hai thanh trượt Nhạc, Hiệu ứng)','Thanh trượt kéo thì nghe thử ngay (nhạc đổi to nhỏ, hiệu ứng phát một tiếng bấm); thả tay thì lưu. Tắt tiếng thì hai thanh mờ nhưng vẫn kéo được (giá trị giữ nguyên, bật lại nghe đúng mức cũ).');
+let f=frame(w,'Menu, đang bật tiếng');menu(f,false);
+f=frame(w,'Menu, đang tắt tiếng');menu(f,true);
+w=sec('2. Màn Tiêu đề: nút loa góc trên-phải','Bản web: người chơi bấm loa trước khi chạm vào game được. Chạm "Chạm để bắt đầu" lần đầu cũng là lần bấm mở khoá âm thanh của trình duyệt. Loa gạch chéo khi đang tắt.');
+f=frame(w,'Tiêu đề (bật tiếng)','#4a5a8a');el(f,'a',510,260,900,300,'Logo_PH_900x300',{fs:48,css:'background:#8a9acb;color:#fff'});el(f,'a',560,760,800,90,'Chạm để bắt đầu',{fs:50});el(f,'btn circ',1790,20,110,110,'Loa',{fs:28});
+f=frame(w,'Tiêu đề (tắt tiếng)','#4a5a8a');el(f,'a',510,260,900,300,'Logo_PH_900x300',{fs:48,css:'background:#8a9acb;color:#fff'});el(f,'a',560,760,800,90,'Chạm để bắt đầu',{fs:50});el(f,'gray circ',1790,20,110,110,'Loa ✕',{fs:28});
+</script></body></html>
