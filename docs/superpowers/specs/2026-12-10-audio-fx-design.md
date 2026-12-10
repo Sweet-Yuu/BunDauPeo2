@@ -1,6 +1,6 @@
 # Spec: Âm thanh và hiệu ứng tối thiểu cho bản demo web
 
-> **Trạng thái:** nháp chờ user duyệt (🎨 viết 2026-12-10 theo giao việc của 🧭 Nội dung game #1, 👑 CEO duyệt thứ tự). Chưa giao 🔨.
+> **Trạng thái:** user duyệt ảnh UI và chọn nguồn âm = **A** (tự làm/mua; 2026-12-10). 🔨 đã làm **Âm-1 + Âm-2** (mục 12), clip để trống; **Âm-3 (FX) chưa làm**.
 > **Phạm vi:** bản demo itch.io (WebGL, [D-018](../../decisions/decisions.md)) phải đủ âm thanh và hiệu ứng; không gồm tinh chỉnh bản online điện thoại (làm sau khi người chơi test demo).
 > **Ảnh mô phỏng:** [2026-12-10-audio-ui-mockup.html](2026-12-10-audio-ui-mockup.html) (nút Âm thanh ở Menu và Tiêu đề; user duyệt ảnh trước khi 🔨 làm UI).
 > **Luật áp dụng:** [unity-workflow.md](../../guides/unity-workflow.md) mục "Hình, âm thanh, hiệu ứng tạm" (asset thay được qua Inspector, tên có `_PH`, không sinh lúc chạy), [D-005](../../decisions/decisions.md) (save chỉ qua `PlayerSave`/`SaveService`, Reset xoá hết), chỉ 16:9, tài liệu tiếng Việt, tên code tiếng Anh.
@@ -130,3 +130,29 @@ Chưa tải bất kỳ file nào; mọi nguồn dưới đây chờ user duyệt
 2. **Mặc định âm lượng**: bật tiếng, Nhạc 0,6, Hiệu ứng 0,8? Đề xuất: đúng như vậy (demo mở lên có tiếng sau lần chạm đầu).
 3. **Nhạc**: 4 bài vòng lặp (Tiêu đề, Quán, Mini game, Trận) có đủ không? Đề xuất: đủ cho demo; bài boss riêng để sau.
 4. **Nút tắt tiếng**: ở Menu và Tiêu đề (xem ảnh) có ổn? Đề xuất: ổn; không thêm thanh "Tổng".
+
+## 12. Hiện trạng code Âm-1/Âm-2 (🔨, 2026-12-10)
+- **Quyết định user:** nguồn âm A, không tạo clip tạm bằng script, không tải file ngoài. `SoundBank_PH` (`Assets/_Project/Audio/`) có sẵn slot cho mọi `SoundCue` và `MusicTrack` (nhãn `ui_click_PH`, `bgm_title_PH`…), **clip trống = im lặng, không lỗi**. User thả clip vào Inspector; không sửa code. Mặc định: bật tiếng, Nhạc 0,6, Hiệu ứng 0,8.
+- **Test thay đổi so với mục 9:** bỏ "mọi cue P0 có ≥ 1 clip"; thay bằng "mọi enum có đúng một slot", "id không trùng", "clip rỗng và không có thiết bị âm thanh không ném lỗi".
+- **File:** `Core/AudioPrefs.cs` (`AudioPrefs`, `SoundSettings`), `Core/SoundCue.cs` (`SoundCue`, `MusicTrack`, `ISoundPlayer`, `NullSoundPlayer`), `PlayerSave.Audio`, `UI/SoundBank.cs`, `UI/AudioPlayer.cs`, `UI/SoundTriggers.cs`, `UI/AudioMuteButton.cs`, `UI/AudioSettingsPanel.cs`, `Editor/AudioBuilder.cs`. `GameBootstrap` tạo `SoundSettings` từ bản đệm; `OnlineStartup` nối vào session (Bind) và `ResetCompleted`.
+- **Lưu:** `SoundSettings.Commit()` khi bấm nút hoặc thả thanh trượt (kéo chỉ đổi trong bộ nhớ). Đổi ở Tiêu đề trước khi có session thì thắng bản server khi vào game (`Bind`). Reset ghi đè `new PlayerSave()` nên về mặc định.
+- **Bộ định tuyến nút:** `AudioPlayer` bắt lần chạm đầu của con trỏ, raycast UI: trúng `Button` bật = `ui_click`, `Button` tắt = `ui_deny`; không sửa tay từng nút. `ui_back`/`ui_confirm`/`tab_switch`/`popup_*` chưa tách (cần quy ước tên nút).
+- **Nhạc theo scene:** Title→`bgm_title`, Restaurant→`bgm_restaurant`, Battle→`bgm_battle`; mini game đổi trong `MiniGameFrame` (vào = `bgm_minigame`, đóng/huỷ = về `bgm_restaurant`). Crossfade 0,8 s, ducking 40% cho cue có cờ `Duck`.
+- **Web:** chưa có thao tác đầu (chuột/chạm/phím) thì không phát, chỉ nhớ bài; tab mất focus thì `AudioListener.pause`. **Chưa thử trên Chrome thật.**
+- **Điểm gắn "🔨 kiểm" (kết quả):**
+  | Cue | Kết quả |
+  |---|---|
+  | `customer_arrive` | **Chưa nối**: `RestaurantSimulation` không có sự kiện khách vào, chỉ `CustomerPaid`/`ServeRated`. Cần thêm sự kiện nhỏ. |
+  | `serve_good/bad` | Nối `ServeRated`: tỉ lệ chờ/kiên nhẫn < 1 = khen, ≥ 1 = chê (suy từ code, chưa nghe thử). |
+  | `quality_star` | **Chưa nối**: `ProfileChanged` bắn cả khi không đổi sao. |
+  | `upgrade_buy` | Nối `UpgradeService.Changed` (có thể bắn cả khi server áp lại state; chưa kiểm). |
+  | `furniture_buy/place/pickup` | **Chưa nối**: `FurnitureService.Changed` gộp mua/đặt/nhấc/nhận quà. |
+  | `reward_claim` | **Chưa nối**: `Changed` của Mission/Mail/Gift bắn cả khi không nhận. |
+  | `affinity_up` | Nối ở `MiniGameFrame.Finish` (khi `LeveledUp`); chưa nối cho đường khác. |
+  | `battle_start/win/lose` | start = nạp scene Battle; win/lose = `BattleResultView.Show`. |
+  | `hit_light/heal/unit_down` | Nối trong `BattleView.Impact`; `hit_heavy` chưa tách (không có cờ đòn mạnh trong kết quả). |
+  | `gacha_pull/reveal_*` | Nối `GachaRevealView.Play` và `ShowReveal` (R=low, SR=mid, SSR=top). |
+  | Mini game: `card_*`, `tile_*`, `key_tap`, `row_submit`, `letter_*`, `mg_timer_warn` | **Chưa nối** (màn con chưa có điểm gắn chung). |
+  | `afk_report`, `notify_new`, `rain_loop` | `rain_loop` nối `WeatherService.Changed`; `afk_report`, `notify_new` chưa nối. |
+- **Dựng lại scene:** `TitleSceneBuilder`/`NavBarBuilder` dựng lại **từ đầu**: sprite hay chỉnh tay gán trong scene Title/Restaurant bị ghi đè. Clip âm **không** bị ghi đè vì nằm trong asset `SoundBank_PH` (builder chỉ thêm slot thiếu, giữ clip).
+

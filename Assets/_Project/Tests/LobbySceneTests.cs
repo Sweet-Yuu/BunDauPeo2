@@ -162,6 +162,22 @@ namespace BunDauPeo.Tests
                 SceneTextAsserts.AssertLocalizedTexts(scene);
             });
 
+        // Âm-2 (ảnh mô phỏng âm thanh): mục Âm thanh nằm giữa Ngôn ngữ và Reset, có nút tắt tiếng + hai thanh trượt nối sẵn.
+        [Test]
+        public void Menu_AudioSection_BetweenLanguageAndReset_Wired() =>
+            WithLobby(scene =>
+            {
+                var language = RestaurantSceneTests.InReferenceCanvas(Named(scene, "MenuLanguageBtn_PH_700x100"));
+                var section = RestaurantSceneTests.InReferenceCanvas(Named(scene, "AudioSection_PH_700x210"));
+                var reset = RestaurantSceneTests.InReferenceCanvas(Named(scene, "MenuResetBtn_PH_700x100"));
+                Assert.Less(section.yMax, language.yMin, "below Language");
+                Assert.Less(reset.yMax, section.yMin, "above Reset");
+                var panel = Named(scene, "AudioSection_PH_700x210").GetComponent<AudioSettingsPanel>();
+                Assert.IsNotNull(panel);
+                Assert.AreEqual(2, panel.GetComponentsInChildren<Slider>(true).Length);
+                Assert.IsNotNull(panel.GetComponentInChildren<AudioMuteButton>(true));
+            });
+
         // Online đợt 1 (spec 5.8, ảnh mô phỏng bản 1): Xoá tài khoản ngay dưới Reset, cùng cỡ; hộp xác nhận riêng vẽ trên thanh; DEV dời xuống.
         // Ở mọi tỉ lệ màn, các nút của Menu không chạm dải 0–120 hay nút Thông báo.
         [Test]

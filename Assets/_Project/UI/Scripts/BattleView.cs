@@ -350,10 +350,12 @@ namespace BunDauPeo.UI
             {
                 var view = ViewOf(hit.Target);
                 if (view == null) continue;
+                AudioPlayer.Sound.Play(hit.IsHeal ? SoundCue.Heal : SoundCue.HitLight);
 
                 view.ApplyDelta(hit.IsHeal ? hit.Amount : -hit.Amount);
                 var color = hit.IsHeal ? HealColor : hit.Target.IsAlly ? DamageOnAlly : DamageOnEnemy;
                 SpawnFloat(view.Home, (hit.IsHeal ? "+" : "-") + hit.Amount, color);
+                if (!hit.IsHeal && !hit.Target.IsAlive) AudioPlayer.Sound.Play(SoundCue.UnitDown);
             }
         }
 

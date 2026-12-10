@@ -18,6 +18,16 @@ namespace BunDauPeo.Tests
 
         // Scene đọc lại từ file (L-002): bố cục spec UI hub C 5.1, một lớp chạm kín màn nằm trên cùng.
         [Test]
+        public void Scene_HasSpeakerButton_TopRight_AndSoundBank() =>
+            WithTitle(scene =>
+            {
+                var speaker = LobbySceneTests.Named(scene, "AudioMuteBtn_PH_110x110");
+                Assert.IsNotNull(speaker.GetComponent<AudioMuteButton>());
+                Assert.AreEqual(new Vector2(1, 1), speaker.anchorMin, "anchored top-right");
+                Assert.IsNotNull(RestaurantSceneTests.All<TitleView>(scene).Single());
+            });
+
+        [Test]
         public void Scene_ObjectsPlacedAndWired() =>
             WithTitle(scene =>
             {
@@ -49,7 +59,7 @@ namespace BunDauPeo.Tests
                 var tap = LobbySceneTests.Named(scene, "TapArea");
                 // Đợt 3: nút Đăng nhập bằng tài khoản nằm trên TapArea (sibling cuối) để nhận chạm trước.
                 var account = LobbySceneTests.Named(scene, "TitleAccountBtn_PH_480x90");
-                Assert.AreEqual(tap.parent.childCount - 1, account.GetSiblingIndex(), "the account button is the top sibling");
+                Assert.AreEqual(tap.parent.childCount - 2, account.GetSiblingIndex(), "the account button is just below the speaker (top sibling)");
                 Assert.AreEqual(account.GetSiblingIndex() - 1, tap.GetSiblingIndex(), "TapArea is right below it");
                 Assert.AreEqual(Vector2.zero, tap.anchorMin);
                 Assert.AreEqual(Vector2.one, tap.anchorMax);
@@ -57,7 +67,7 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(Vector2.zero, tap.offsetMax);
                 Assert.IsNotNull(tap.GetComponent<Button>());
                 Assert.IsTrue(tap.GetComponent<Image>().raycastTarget, "TapArea catches every touch");
-                foreach (var image in RestaurantSceneTests.All<Image>(scene).Where(i => i.transform != tap && i.name != "TitleAccountBtn_PH_480x90"))
+                foreach (var image in RestaurantSceneTests.All<Image>(scene).Where(i => i.transform != tap && i.name != "TitleAccountBtn_PH_480x90" && i.name != "AudioMuteBtn_PH_110x110"))
                     Assert.IsFalse(image.raycastTarget, $"{image.name} must not take touches");
                 foreach (var text in RestaurantSceneTests.All<Text>(scene))
                     Assert.IsFalse(text.raycastTarget, $"{text.name} must not take touches");
@@ -74,8 +84,8 @@ namespace BunDauPeo.Tests
             {
                 Assert.IsNull(LabelOf(scene, "TapHint"), "TitleView writes TapHint (tap to start, then connecting), so no LocalizedText");
                 var buttons = RestaurantSceneTests.All<Button>(scene);
-                Assert.AreEqual(2, buttons.Length, "TapArea and the account button (đợt 3)");
-                CollectionAssert.AreEquivalent(new[] { "TapArea", "TitleAccountBtn_PH_480x90" }, System.Linq.Enumerable.Select(buttons, x => x.name));
+                Assert.AreEqual(3, buttons.Length, "TapArea, the account button (đợt 3) and the speaker");
+                CollectionAssert.AreEquivalent(new[] { "TapArea", "TitleAccountBtn_PH_480x90", "AudioMuteBtn_PH_110x110" }, System.Linq.Enumerable.Select(buttons, x => x.name));
                 Assert.IsTrue(UiText.AllEntries.Any(e => e.Key == "online.connecting"), "online.connecting key");
             });
     }

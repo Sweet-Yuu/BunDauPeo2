@@ -1,0 +1,464 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67c7028d26ee08f4b9987d599bda3193, type: 3}
+  m_Name: SoundBank_PH
+  m_EditorClassIdentifier: BunDauPeo.UI::BunDauPeo.UI.SoundBank
+  _cues:
+  - Label: ui_click_PH
+    Cue: 0
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: ui_deny_PH
+    Cue: 1
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: ui_back_PH
+    Cue: 2
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: ui_confirm_PH
+    Cue: 3
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: tab_switch_PH
+    Cue: 4
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: popup_open_PH
+    Cue: 5
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: popup_close_PH
+    Cue: 6
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: notify_new_PH
+    Cue: 7
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: customer_arrive_PH
+    Cue: 8
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: coin_pay_PH
+    Cue: 9
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: serve_good_PH
+    Cue: 10
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: serve_bad_PH
+    Cue: 11
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: iconic_arrive_PH
+    Cue: 12
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: iconic_leave_PH
+    Cue: 13
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: event_guest_PH
+    Cue: 14
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: rain_loop_PH
+    Cue: 15
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 1
+    Duck: 0
+  - Label: upgrade_buy_PH
+    Cue: 16
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: furniture_buy_PH
+    Cue: 17
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: furniture_place_PH
+    Cue: 18
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: furniture_pickup_PH
+    Cue: 19
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: level_up_PH
+    Cue: 20
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
+  - Label: quality_star_PH
+    Cue: 21
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: afk_report_PH
+    Cue: 22
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: reward_claim_PH
+    Cue: 23
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: story_unlock_PH
+    Cue: 24
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
+  - Label: affinity_up_PH
+    Cue: 25
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: mg_start_PH
+    Cue: 26
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: mg_win_PH
+    Cue: 27
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
+  - Label: mg_lose_PH
+    Cue: 28
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
+  - Label: mg_timer_warn_PH
+    Cue: 29
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: card_flip_PH
+    Cue: 30
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: card_match_PH
+    Cue: 31
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: card_mismatch_PH
+    Cue: 32
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: tile_pick_PH
+    Cue: 33
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: tile_connect_PH
+    Cue: 34
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: tile_shuffle_PH
+    Cue: 35
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: key_tap_PH
+    Cue: 36
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: row_submit_PH
+    Cue: 37
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: letter_hit_PH
+    Cue: 38
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: letter_near_PH
+    Cue: 39
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: letter_miss_PH
+    Cue: 40
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: battle_start_PH
+    Cue: 41
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: battle_win_PH
+    Cue: 42
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
+  - Label: battle_lose_PH
+    Cue: 43
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
+  - Label: hit_light_PH
+    Cue: 44
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: hit_heavy_PH
+    Cue: 45
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: heal_PH
+    Cue: 46
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: unit_down_PH
+    Cue: 47
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: boss_roar_PH
+    Cue: 48
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: auto_toggle_PH
+    Cue: 49
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: gacha_pull_PH
+    Cue: 50
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: gacha_reveal_low_PH
+    Cue: 51
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: gacha_reveal_mid_PH
+    Cue: 52
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: gacha_reveal_top_PH
+    Cue: 53
+    Clips: []
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  _tracks:
+  - Label: bgm_title_PH
+    Track: 1
+    Clip: {fileID: 0}
+    Volume: 1
+  - Label: bgm_restaurant_PH
+    Track: 2
+    Clip: {fileID: 0}
+    Volume: 1
+  - Label: bgm_mini_game_PH
+    Track: 3
+    Clip: {fileID: 0}
+    Volume: 1
+  - Label: bgm_battle_PH
+    Track: 4
+    Clip: {fileID: 0}
+    Volume: 1

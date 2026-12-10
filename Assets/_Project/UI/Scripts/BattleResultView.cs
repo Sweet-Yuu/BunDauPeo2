@@ -56,6 +56,7 @@ namespace BunDauPeo.UI
             _root.SetActive(true);
 
             var won = session.State == BattleState.Won;
+            AudioPlayer.Sound.Play(won ? SoundCue.BattleWin : SoundCue.BattleLose);
             // Thắng canh giữa quanh hàng ô thưởng; thua canh trái như ảnh mẫu.
             _rewardText.alignment = won ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             _staminaText.alignment = _rewardText.alignment;

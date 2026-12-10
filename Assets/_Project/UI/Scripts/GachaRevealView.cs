@@ -49,6 +49,7 @@ namespace BunDauPeo.UI
         public void Play(IReadOnlyList<GachaPullEntry> entries, bool isTen, Func<string, int> starsOf = null)
         {
             _starsOf = starsOf;
+            AudioPlayer.Sound.Play(SoundCue.GachaPull);
             _entries = entries;
             _sequence = new GachaRevealSequence(entries, isTen);
             _root.SetActive(true);
@@ -107,6 +108,7 @@ namespace BunDauPeo.UI
         private void ShowReveal(GachaPullEntry entry)
         {
             var character = entry.Character;
+            AudioPlayer.Sound.Play(character.Rarity == Characters.Rarity.SSR ? SoundCue.GachaRevealTop : character.Rarity == Characters.Rarity.SR ? SoundCue.GachaRevealMid : SoundCue.GachaRevealLow);
             _portrait.sprite = character.Portrait;
             _nameText.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;
             _starsText.text = GachaViewText.StarsText(_starsOf?.Invoke(character.Id) ?? character.Stars);

@@ -73,12 +73,15 @@ namespace BunDauPeo.EditorTools
             accountLabel.resizeTextMinSize = 20;
             accountLabel.resizeTextMaxSize = 36;
 
+            AudioBuilder.AddTitleSpeaker(canvas, sprite, font);
+            var bank = AudioBuilder.EnsureBank();
             var view = canvas.gameObject.AddComponent<TitleView>();
             var so = new SerializedObject(view);
             so.FindProperty("_tapArea").objectReferenceValue = tapButton;
             so.FindProperty("_tapHint").objectReferenceValue = hint;
             so.FindProperty("_versionText").objectReferenceValue = version;
             so.FindProperty("_accountButton").objectReferenceValue = accountButton;
+            so.FindProperty("_soundBank").objectReferenceValue = bank;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, scenePath);

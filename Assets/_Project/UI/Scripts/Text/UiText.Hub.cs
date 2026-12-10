@@ -105,6 +105,14 @@ namespace BunDauPeo.UI
             ("mail.gift_none", "Chưa có quà để nhận", "No gifts to claim"),
             ("notify.mission_reward", "Có phần thưởng nhiệm vụ chưa nhận", "Mission rewards to claim"),
             ("notify.gift_reward", "Có quà chưa nhận", "Gifts to claim"),
+            // Âm thanh (spec 2026-12-10-audio-fx 5): nút loa ở Tiêu đề, mục Âm thanh ở Menu.
+            ("audio.title", "Âm thanh", "Sound"),
+            ("audio.music", "Nhạc", "Music"),
+            ("audio.sfx", "Hiệu ứng", "Effects"),
+            ("audio.on", "Bật", "On"),
+            ("audio.off", "Tắt tiếng", "Muted"),
+            ("audio.speaker_on", "Loa", "Sound"),
+            ("audio.speaker_off", "Loa tắt", "Muted"),
         };
     }
 }

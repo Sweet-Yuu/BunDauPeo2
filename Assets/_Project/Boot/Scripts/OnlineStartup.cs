@@ -63,6 +63,8 @@ namespace BunDauPeo.Boot
             _host = host != null ? host : throw new ArgumentNullException(nameof(host));
         }
 
+        // Cài đặt âm thanh sống suốt app (Tiêu đề cần trước khi có session); GameBootstrap gán trước RegisterBase.
+        public SoundSettings Sound { get; set; }
         public GameSession Session { get; private set; }
         public RestaurantService Restaurant { get; private set; }
         public CloudSync Sync { get; private set; }
@@ -77,6 +79,7 @@ namespace BunDauPeo.Boot
         public void RegisterBase()
         {
             ServiceLocator.Register<IGameStarter>(this);
+            if (Sound != null) ServiceLocator.Register(Sound);
             ServiceLocator.Register(_server);
             ServiceLocator.Register(_time);
             ServiceLocator.Register(_data);
@@ -123,6 +126,7 @@ namespace BunDauPeo.Boot
             Session = null;
             Restaurant = null;
             Sync = null;
+            Sound?.Unbind();
             ServiceLocator.Clear();
             RegisterBase();
         }
@@ -259,6 +263,11 @@ namespace BunDauPeo.Boot
             session.ApplyServerState(_bootstrap.State);
             var pruned = ServerStateApplier.PruneUnowned(session.Save);
             if (pruned) session.Persist();
+            if (Sound != null)
+            {
+                Sound.Bind(session.Save, session.Persist);
+                session.ResetCompleted += Sound.NotifyReset;
+            }
             ServiceLocator.Register(session.Wallet);
             ServiceLocator.Register(session.Roster);
             ServiceLocator.Register(new CharacterListSettings(session.Save, session.Persist));

@@ -76,5 +76,7 @@ namespace BunDauPeo.Core
         public FurnitureState Furniture = new();
         // Sắp xếp/lọc/thông tin hiện trên icon ở danh sách nhân vật (spec 2026-12-04 Việc 3); do máy giữ. Save cũ thiếu field = mặc định.
         public CharacterListPrefs CharacterListPrefs = new();
+        // Âm thanh (spec 2026-12-10-audio-fx 2): bật tiếng, Nhạc 0,6, Hiệu ứng 0,8. Save cũ thiếu field = mặc định; Reset ghi đè new PlayerSave().
+        public AudioPrefs Audio = new();
     }
 }

@@ -96,6 +96,8 @@ namespace BunDauPeo.UI
             _quitConfirm.SetActive(false);
             _resultRoot.SetActive(false);
             _root.SetActive(true);
+            AudioPlayer.Sound.PlayMusic(MusicTrack.MiniGame);
+            AudioPlayer.Sound.Play(SoundCue.MgStart);
             UpdateTime();
         }
 
@@ -149,10 +151,13 @@ namespace BunDauPeo.UI
             _resultLevelUp.gameObject.SetActive(up);
             if (up) _resultLevelUp.text = UiText.Format("iconic.level_up", IconicText.LevelName(reward.Change.NewLevel));
             _resultRoot.SetActive(true);
+            AudioPlayer.Sound.Play(win ? SoundCue.MgWin : SoundCue.MgLose);
+            if (up) AudioPlayer.Sound.Play(SoundCue.AffinityUp);
         }
 
         private void CloseResult()
         {
+            AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
             _resultRoot.SetActive(false);
             _root.SetActive(false);
             _session = null;
@@ -162,6 +167,7 @@ namespace BunDauPeo.UI
         // Reset Save Data giữa ván: khách đã bị dọn, đóng hết không trao thưởng.
         private void Abort()
         {
+            AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
             if (_resultRoot != null) _resultRoot.SetActive(false);
             if (_quitConfirm != null) _quitConfirm.SetActive(false);
             if (_root != null) _root.SetActive(false);

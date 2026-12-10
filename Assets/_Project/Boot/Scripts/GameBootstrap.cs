@@ -133,6 +133,8 @@ namespace BunDauPeo.Boot
             if (account == null && server is Online.UgsGameServer ugs) account = new Online.UgsAccountService(ugs.Environment);
             _startup = new OnlineStartup(server, new ServerTime(), SavePath, _catalog, _newGameConfig, _bannerCatalog,
                 _restaurantConfig, _combatConfig, _starConfig, gameData, gameObject, account, _levelConfig);
+            // Cache có thể null (game mới): khi đó chỉ giữ trong bộ nhớ tới lúc session dựng (Bind lưu hộ).
+            _startup.Sound = new SoundSettings(cached, () => cached == null || new SaveService(SavePath).Save(cached));
             _startup.RegisterBase();
 
             _active = this;

@@ -20,6 +20,13 @@ namespace BunDauPeo.Core
             throw new InvalidOperationException($"Service {typeof(T).Name} is not registered. Is the Boot scene running?");
         }
 
+        public static bool TryGet<T>(out T service)
+        {
+            var found = Services.TryGetValue(typeof(T), out var s);
+            service = found ? (T)s : default;
+            return found;
+        }
+
         public static void Clear() => Services.Clear();
     }
 }

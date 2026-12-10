@@ -18,6 +18,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _versionText;
         // Nút Đăng nhập bằng tài khoản (Online đợt 3, spec 8.3); không bắt buộc để scene dựng trước đợt 3 vẫn chạy.
         [SerializeField] private Button _accountButton;
+        // Bảng âm thanh (asset); Tiêu đề là scene đầu có UI nên tạo AudioPlayer ở đây. Trống = im lặng, không lỗi.
+        [SerializeField] private SoundBank _soundBank;
 
         private bool _ready;
         // Chạm thêm khi đang kết nối, hay chạm lần hai cùng khung, không được dựng session hay nạp Restaurant lần nữa: sẽ có hai HubNav.
@@ -33,6 +35,7 @@ namespace BunDauPeo.UI
                 return;
             }
 
+            AudioPlayer.Ensure(_soundBank);
             _tapHint.text = UiText.Get("title.tap_to_start");
             _versionText.text = UiText.Format("title.version", Application.version);
             _tapArea.onClick.AddListener(Enter);
