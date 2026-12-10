@@ -16,12 +16,13 @@
 
 - **Luật:** demo, không cập nhật, chơi được bằng chuột; ẩn trên web Liên kết tài khoản (kể cả thư nhắc liên kết) và Xoá tài khoản; giữ "Sắp có", đổi tên, Reset Save Data; hộp "Cần cập nhật" thành "Bản demo đã kết thúc" (UiText hai ngôn ngữ). Chi tiết ở [board.md](../board.md) mục "Bản web itch.io".
 - **User đổi 2026-12-10 (qua 👑, D-018, board "Bản web test"):** test trên web thay APK; bản web chạy **offline** bằng `LocalGameServer` (`ServerChoice` trả null khi `UNITY_WEBGL`). Chỉ khi web đạt chỉ tiêu demo và user chơi thử duyệt mới chuyển online. Điều kiện "chỉ build khi đủ tính năng" (2026-12-04) bị thay: user đã yêu cầu build bản test. Bản test không đăng công khai (itch.io để riêng tư nếu tải lên).
-- **Bước 1 (đang làm):** 🎨 `design-web-demo` sửa spec + kế hoạch `2026-12-04-web-demo-trial` theo luật offline (bỏ kiểm UGS; thêm kiểm save F5/đóng tab/Reset, AFK khi tab ở nền, mục "Chỉ tiêu demo", đo khung/batch, ≤ 50 MB nén). Xong thì user duyệt spec, rồi xin 👑 khoá Unity cho 1 phiên 🔨 build.
+- **Bước 1 (đang làm):** 🎨 `design-web-demo` sửa spec + kế hoạch `2026-12-04-web-demo-trial` theo luật offline (bỏ kiểm UGS; thêm kiểm save F5/đóng tab/Reset, AFK khi tab ở nền, mục "Chỉ tiêu demo", đo khung/batch, ≤ 50 MB nén). **User duyệt spec 2026-12-10** (gồm Chỉ tiêu demo, khung 1280×720; spec ở nhánh `claude/web-demo-spec-dfa77e`, `6c5f50f`). Bước kế: xin 👑 khoá Unity, rồi giao 1 phiên 🔨 build.
 - **Bước 2:** bản demo cuối, chỉ sau khi PR #27 + Vẽ lại quán merge vào `main` và user cho phép deploy `production`. Sổ đo ghi dung lượng (≤ 50 MB nén).
 - **Dừng hỏi user (khi chuyển online):** UGS không chạy trên WebGL, thêm package, ẩn/bỏ thêm phần nào, deploy server.
 
 ## Nhật ký
 
+- 2026-12-10 — User duyệt spec web test offline; xin 👑 khoá Unity cho 🔨 build.
 - 2026-12-10 — Mở lại luồng web theo D-018 (offline trước); giao 🎨 sửa spec + kế hoạch.
 - 2026-12-04 — 🧭 Phát hành #1 mở (bản web itch.io), giao 🎨 spec + kế hoạch build thử web. User đổi: chỉ build khi game đủ tiến độ hoặc user yêu cầu; khoá Unity đã trả; luồng nghỉ.
 
