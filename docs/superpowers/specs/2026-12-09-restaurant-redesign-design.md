@@ -133,6 +133,7 @@ Các mốc chưa ghi (Lv9, 11, 13, 17, 19) chỉ có mở rộng cấp nhân v�
 
 ### 5.3 Sàn mở rộng **[user chốt]**
 `Kích thước = 8 + floor(cấp người chơi / 5)` mỗi cạnh, từ Lv0..: Lv1–4 8×8, Lv5–9 9×9, Lv10–14 10×10, Lv15–19 11×11, Lv20–24 12×12, …, Lv40 16×16. Ô chưa mở hiện **mờ** (một lớp trong suốt phủ phần sàn/tường chưa mở) kèm nhãn "Lv X" trên mép. Hằng `FurnitureLayout.Size` thành hàm theo cấp.
+> **Đổi bởi D-020 (2026-12-10, chờ user chọn phương án):** từ Lv15 sàn chính thành 10×15 thay vì 11×11; xem [demo-stop-points](2026-12-10-demo-stop-points-design.md) mục 1.
 
 ### 5.4 Rủi ro khi đổi 10×10 → 8×8 (làm sau Phiên 2b)
 - Save hiện có nội thất ngoài 8×8: `Resolve` đưa về **kho**, không mất; game chưa phát hành nên chấp nhận. Người chơi đã ≥Lv10 thì 10×10 vẫn đúng như cũ.

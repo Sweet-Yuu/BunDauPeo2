@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng điểm dừng demo: sàn 10×15, cốt truyện màn, chững cấp 20 (2026-12-10, nháp chờ duyệt)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.cap{font-size:12px;color:#9ab;margin-top:2px}
+.f{position:relative;overflow:hidden;background:#bfe3a6;border:1px solid #000;color:#fff}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap;line-height:1.1}
+.dim{background:#000a}.pan{background:#f2f2f0;color:#223;border:2px solid #6a4fd8}
+.hud{background:#3a4366;color:#fff;justify-content:flex-start;padding-left:8px}
+.nav{background:#2b3248}.btn{background:#3a6fd8;color:#fff}.ok{background:#2d8a3a;color:#fff}.bad{background:#b83a3a;color:#fff}.gray{background:#9aa;color:#eee}
+.row{background:#fff;color:#223;border:1px solid #bbb;justify-content:flex-start;padding-left:10px}
+.bar{background:#ddd}.fill{background:#3a9a4a}.card{background:#fff;color:#223;border:2px solid #6a4fd8}
+.fade{opacity:.4}.circ{border-radius:50%}.cust{background:#e8b04a;border-radius:50%;border:2px solid #fff}
+.badge{background:#d83a3a;border:2px solid #fff;color:#fff;font-weight:bold}.art{background:#c9d6e8;border:1px solid #8a9ab8;color:#456}
+.tab{background:#3a4366;color:#fff;border-right:2px solid #2b3248}.tabon{background:#6a4fd8;color:#fff;border-right:2px solid #2b3248}
+.tile{background:#f4d8a0;border:1px solid #b08a40;color:#432}
+</style></head><body>
+<h1>Ảnh mô phỏng: sàn 10×15, cốt truyện màn đánh, chững ở cấp 20 — NHÁP, chưa duyệt</h1>
+<p class="n">Khung 1920×1080 thu nhỏ 0,42, không bo góc (trừ hình tròn). Hình tạm <code>_PH</code>, chữ là nhãn tạm, số liệu minh hoạ. Spec: <code>2026-12-10-demo-stop-points-design.md</code>. Demo có 2 chương × 10 màn = 20 đoạn truyện tạm (user chốt).</p>
+<div id="root"></div>
+<script>
+const S=0.42, root=document.getElementById('root');
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;font-size:${(st&&st.fs||26)*S}px;`+(st&&st.css||'');d.textContent=txt||'';p.appendChild(d);return d}
+function sec(t,n){const h=document.createElement('h2');h.textContent=t;root.appendChild(h);if(n){const p=document.createElement('p');p.className='n';p.textContent=n;root.appendChild(p)}const w=document.createElement('div');w.className='wrap';root.appendChild(w);return w}
+function frame(w,cap,bg){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${1080*S}px;`+(bg?`background:${bg}`:'');c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c);return f}
+const TABS=['Quán','Nhân vật','Cốt truyện','Màn chơi','Gacha','Menu'];
+function nav(f,on,dot){TABS.forEach((t,i)=>el(f,i==on?'tabon':'tab',i*320,960,320,120,t,{fs:32}));if(dot)el(f,'badge circ',2*320+230,968,36,36,'')}
+function res(f,x){el(f,'hud',x,20,300,60,'Thể lực 80/100',{fs:26});el(f,'hud',x+320,20,300,60,'Coin 6,57A',{fs:26});el(f,'hud',x+640,20,300,60,'Gem 550',{fs:26})}
+// sàn Cols×Rows + phòng bếp ngoài (c −3..0, r 0..6) + sân chữ L sâu D
+function lobby(f,cols,rows,D,o){o=o||{};const Mc=cols+D,Mr=rows+D,WH=120,KC=3,KR=6;
+ const Wd=Mc+KC+0.26*Math.max(KR,Mr),Hd=0.153*Mc+0.585*Mr+0.45,K=Math.min(1590/Wd,650/Hd),sx=0.26*K,ty=0.153*K,rd=0.585*K,x0=60+(KC+0.26*KR)*K,top=170+WH+0.45*K;
+ const P=(c,r)=>({x:x0+c*K-r*sx,y:top+c*ty+r*rd});
+ const poly=(pts,col,op)=>{const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const l=Math.min(...xs),tt=Math.min(...ys),w=Math.max(...xs)-l,h=Math.max(...ys)-tt;const d=document.createElement('div');d.className='a';d.style.cssText=`left:${l*S}px;top:${tt*S}px;width:${w*S}px;height:${h*S}px;background:${col};clip-path:polygon(${pts.map(p=>((p.x-l)/w*100)+'% '+((p.y-tt)/h*100)+'%').join(',')});`+(op?'opacity:'+op:'');f.appendChild(d)};
+ const up=(p,h)=>({x:p.x,y:p.y-(h||WH)});const quad=(c0,r0,c1,r1)=>[P(c0,r0),P(c1,r0),P(c1,r1),P(c0,r1)];
+ el(f,'a',0,0,1920,960,'',{css:'background:#bfe3a6'});
+ poly(quad(0,rows,Mc,Mr),'#a9d98c');poly(quad(cols,0,Mc,rows),'#a9d98c');
+ poly(quad(0,0,cols,rows),'#e6d3ac');
+ for(let i=1;i<cols;i++)poly(quad(i,0,i+0.04,rows),'#c9b48a',.5);for(let i=1;i<rows;i++)poly(quad(0,i,cols,i+0.04),'#c9b48a',.5);
+ poly(quad(-KC,0,0,KR),'#c9d3bf');
+ poly([up(P(-KC,0)),up(P(cols,0)),P(cols,0),P(-KC,0)],'#cfa070');poly([up(P(-KC,0)),up(P(-KC,KR)),P(-KC,KR),P(-KC,0)],'#a97b52');
+ poly([up(P(0,KR)),up(P(0,rows)),P(0,rows),P(0,KR)],'#b98a5e');
+ poly([up(P(0,0),62),up(P(0,2),62),P(0,2),P(0,0)],'#c79a6a');poly([up(P(0,4),62),up(P(0,KR),62),P(0,KR),P(0,4)],'#c79a6a');
+ poly([up(P(-KC,KR),62),up(P(0,KR),62),P(0,KR),P(-KC,KR)],'#b98a5e');
+ poly([up(P(3,0)),up(P(5,0)),P(5,0),P(3,0)],'#bfe3a6');const gp=P(3,0);el(f,'a',gp.x,gp.y-WH-30,2*K,26,'CỔNG',{fs:20,css:'color:#fff;background:#8a5a30'});
+ poly([up(P(0,7)),up(P(0,9)),P(0,9),P(0,7)],'#bfe3a6');
+ if(o.newCols){poly(quad(o.newCols,0,cols,rows),'#fff3a0',.55);const m=P((o.newCols+cols)/2,rows/2);el(f,'a',m.x-170,m.y-30,340,60,o.newLabel||'5 cột mới (Lv15)',{fs:28,css:'background:#2d8a3a;color:#fff'})}
+ if(o.preview){poly(quad(cols,0,o.preview,rows),'#fff',.5);const m=P((cols+o.preview)/2,rows/2);el(f,'a',m.x-200,m.y-30,400,60,'Lv15 → 10×15',{fs:28,css:'background:#6a4fd8;color:#fff'})}
+ const post=(c,r)=>{const q=P(c,r);el(f,'a',q.x-7,q.y-46,14,46,'',{css:'background:#a9743f'})};
+ for(let i=0;i<=Mr;i++)post(Mc,i);for(let i=1;i<=Mc;i++)post(i,Mr);for(let i=rows;i<Mr;i++)post(0,i);
+ (o.tables||[]).forEach(([c,r])=>{const q=P(c+1,r+0.5);el(f,'tile',q.x-55,q.y-28,110,56,'Bàn',{fs:20})});
+ res(f,20);el(f,'hud',20,100,360,56,'★★★☆☆  62',{fs:30,css:'background:#f2f2f0;color:#a60'});el(f,'btn',1740,170,150,110,'Alerts',{fs:28});nav(f,0);return {P,K}}
+
+let w=sec('A. Quán: sàn 10×15 từ cấp 15 (phương án 1 của spec mục 2)','Phần thêm là 5 cột bên phải: tường sau dài ra, tường trái, phòng bếp, cổng (c 3..5) và cửa hông KHÔNG đổi; sân chữ L dịch ra theo (sân phải sang c 15..18, sân dưới dài thêm). Quán hiện nhỏ hơn trên màn vì khung rộng hơn (số tỉ lệ ở spec).');
+let f=frame(w,'Lv14: 10×10, sân D=3; ô mờ báo trước 5 cột Lv15');lobby(f,10,10,3,{preview:15,tables:[[4,3],[6,3],[4,5]]});
+f=frame(w,'Lv15: 10×15 (5 cột mới tô sáng); đồ cũ giữ nguyên chỗ');lobby(f,15,10,3,{newCols:10,tables:[[4,3],[6,3],[4,5],[12,3]]});
+f=frame(w,'Phương án 3 (tham khảo): 11×11 ở Lv15, không theo D-020');lobby(f,11,11,3,{tables:[[4,3],[6,3],[4,5]]});
+
+// B. Cốt truyện màn đánh
+function bg2(f){el(f,'a',0,0,1920,960,'',{css:'background:linear-gradient(90deg,#7f9bbd,#b9cce2)'})}
+w=sec('B1. Cốt truyện màn đánh: trang trong Story hub (bấm thẻ lớn "Màn đánh")','Trái: 2 chương. Phải: 10 đoạn của chương, mỗi đoạn mở khi thắng đúng màn đó lần đầu. Đoạn mở: Xem lại (đã xem) hoặc Xem + dấu Mới; đoạn khoá mờ, ghi "Qua màn 1-n". Thẻ Màn đánh ở Story hub hiện "n / 20 đoạn" + dấu Mới.');
+f=frame(w,'Story hub › Màn đánh (Chương 1: thắng tới màn 1-3, chưa xem đoạn 1-3)');bg2(f);
+el(f,'hud',20,20,200,80,'‹ Quay lại',{fs:30,css:'justify-content:center;background:#3a6fd8'});el(f,'hud',240,20,560,80,'Cốt truyện · Màn đánh',{fs:38,css:'font-weight:bold;background:#5a4fa8'});res(f,840);
+['Chương 1 · 3/10','Chương 2 · 0/10'].forEach((t,i)=>el(f,i==0?'tabon':'tab',60,150+i*130,420,110,t,{fs:30}));
+const SM=[2,2,1,0,0,0,0,0,0,0];
+for(let i=0;i<10;i++){const x=520+(i%2)*690,y=140+Math.floor(i/2)*150,st=SM[i];el(f,st?'row':'row fade',x,y,660,130,'');
+ el(f,'a',x+14,y+10,380,40,'Màn 1-'+(i+1),{fs:24,css:'color:#789;justify-content:flex-start'});el(f,'a',x+14,y+55,430,60,st?'Đoạn 1-'+(i+1)+' (1 câu tạm)':'???',{fs:28,css:'color:#223;font-weight:bold;justify-content:flex-start'});
+ if(st){el(f,'btn',x+480,y+30,160,70,st==1?'Xem':'Xem lại',{fs:26,css:st==1?'background:#2d8a3a':''});if(st==1)el(f,'badge',x+400,y+14,80,40,'Mới',{fs:22})}else el(f,'a',x+440,y+35,210,60,'Qua màn 1-'+(i+1),{fs:22,css:'color:#789'})}
+nav(f,2,true);
+w=sec('B2. Popup "Cốt truyện mới" sau khi thắng một màn lần đầu (hiện khi về Bản đồ)','Dùng lại khung popup mở khoá của khách quen (Xem / Huỷ). Xem = phát đoạn bằng StoryPlayerPopup rồi về Bản đồ; Huỷ = đóng, đoạn còn dấu Mới ở trang B1 và chấm đỏ ô Cốt truyện. Đánh lại màn đã thắng không hiện popup.');
+f=frame(w,'Bản đồ Chương 1 sau khi thắng màn 1-3');el(f,'a',0,0,1920,960,'',{css:'background:#7a9a7a'});res(f,20);
+[[300,700],[520,540],[760,620],[980,460],[1200,540],[1420,400],[1560,560],[1360,700],[1100,760],[860,800]].forEach((p,i)=>el(f,i<3?'ok circ':'gray circ',p[0],p[1],110,110,'1-'+(i+1),{fs:26}));nav(f,3,false);
+el(f,'dim',0,0,1920,1080);el(f,'pan',560,250,800,540,'');el(f,'a',560,250,800,90,'Cốt truyện mới!',{fs:44,css:'background:#6a4fd8;color:#fff;font-weight:bold'});
+el(f,'cust',600,380,170,170,'');el(f,'a',790,375,550,80,'Bạn vừa mở khoá một cốt truyện mới',{fs:30,css:'color:#223;justify-content:flex-start;white-space:normal;text-align:left'});
+el(f,'a',790,465,550,50,'Chương 1 · Màn 1-3',{fs:30,css:'color:#a60;font-weight:bold;justify-content:flex-start'});el(f,'a',790,520,550,40,'Mở khi thắng màn 1-3',{fs:24,css:'color:#789;justify-content:flex-start'});
+el(f,'ok',620,640,320,90,'Xem',{fs:40});el(f,'gray',980,640,320,90,'Huỷ',{fs:40});
+
+// C. Chững cấp 20
+w=sec('C. Chững ở cấp 20 (điểm dừng demo)','Vẫn chơi, vẫn nhận Coin và vật phẩm. Chỉ khoá: lên cấp (EXP người chơi dừng, code hiện tại đã bỏ EXP dư ở cấp tối đa), thứ mới ngoài demo (chương sau chương cuối hiện "Sắp có"). Dòng thưởng EXP bị ẩn ở cấp tối đa để khỏi gây hiểu nhầm.');
+f=frame(w,'Thanh cấp ở cấp tối đa + màn kết quả không còn dòng EXP');el(f,'a',0,0,1920,960,'',{css:'background:#cfe8b8'});res(f,20);
+el(f,'hud',20,100,360,56,'★★★★☆  81',{fs:30,css:'background:#f2f2f0;color:#a60'});el(f,'hud',1000,20,300,60,'Lv 20  MAX',{fs:28,css:'background:#a60;justify-content:center'});
+el(f,'pan',560,250,800,520,'');el(f,'a',560,250,800,90,'Thắng!',{fs:44,css:'background:#2d8a3a;color:#fff;font-weight:bold'});
+[['Coin +150'],['Mảnh +30'],['Gem +10']].forEach((r,i)=>el(f,'row',620,370+i*90,680,76,r[0],{fs:30}));el(f,'a',620,650,680,50,'Cấp tối đa của bản demo: không nhận thêm EXP',{fs:22,css:'color:#789'});
+el(f,'btn',860,700,200,60,'Đóng',{fs:28});nav(f,3,false);
+f=frame(w,'Bản đồ: chương sau chương cuối demo hiện thẻ khoá "Sắp có"');bg2(f);
+el(f,'hud',20,20,200,80,'‹ Quay lại',{fs:30,css:'justify-content:center;background:#3a6fd8'});res(f,260);
+el(f,'a',560,150,800,110,'Chương 2 · Kho mắm có khách lạ',{fs:40,css:'background:#fff;color:#223;border:2px solid #6a4fd8'});
+el(f,'gray',560,300,800,200,'Chương 3 · Sắp có (bản đầy đủ)',{fs:44});el(f,'a',560,520,800,60,'Bản demo dừng ở đây. Cảm ơn bạn đã chơi!',{fs:30,css:'color:#223'});nav(f,3,false);
+</script></body></html>
