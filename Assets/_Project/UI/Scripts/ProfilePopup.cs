@@ -185,10 +185,11 @@ namespace BunDauPeo.UI
         private void RefreshAccount()
         {
             if (_accountText == null || _accountButton == null) return;
-            _accountText.gameObject.SetActive(_account != null);
-            _accountButton.gameObject.SetActive(_account != null);
+            var show = _account != null && WebDemo.AccountUiVisible();
+            _accountText.gameObject.SetActive(show);
+            _accountButton.gameObject.SetActive(show);
             _accountButton.interactable = _account != null && !_account.IsLinked;
-            if (_account == null) return;
+            if (!show) return;
             var state = _account.IsLinked ? UiText.Format("account.linked", string.Join(", ", _account.LinkedNames)) : UiText.Get("account.not_linked");
             _accountText.text = UiText.Get("account.row") + ": " + state;
         }

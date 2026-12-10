@@ -1165,6 +1165,13 @@ namespace BunDauPeo.EditorTools
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)AndroidBuild.TargetSdk;
             PlayerSettings.Android.bundleVersionCode = AndroidBuild.VersionCode;
 
+            // Web (D-018): Gzip chạy được cả khi máy chủ gửi sai header; khung 16:9.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.template = WebGLBuild.Template;
+            PlayerSettings.defaultWebScreenWidth = WebGLBuild.Width;
+            PlayerSettings.defaultWebScreenHeight = WebGLBuild.Height;
+
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;

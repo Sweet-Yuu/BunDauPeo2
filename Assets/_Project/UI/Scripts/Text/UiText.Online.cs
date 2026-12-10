@@ -18,6 +18,8 @@ namespace BunDauPeo.UI
             ("online.sending", "Đang gửi…", "Sending…"),
             ("online.too_old_title", "Cần cập nhật", "Update required"),
             ("online.too_old_body", "Bản game này đã cũ.\nHãy cập nhật lên bản mới nhất để chơi tiếp.", "This version is out of date.\nPlease update to the latest version to keep playing."),
+            ("online.demo_ended_title", "Bản demo đã kết thúc", "Demo ended"),
+            ("online.demo_ended_body", "Cảm ơn bạn đã chơi thử.\nBản demo này không còn cập nhật.", "Thanks for playing.\nThis demo is no longer updated."),
             // Online đợt 3 (spec con 8.3, 8.7): liên kết và đăng nhập tài khoản.
             ("account.row", "Tài khoản", "Account"),
             ("account.not_linked", "Chưa liên kết", "Not linked"),

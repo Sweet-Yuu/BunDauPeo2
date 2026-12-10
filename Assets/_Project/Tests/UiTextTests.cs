@@ -43,6 +43,21 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void DemoEndedKeys_BothLanguages()
+        {
+            foreach (var key in new[] { "online.demo_ended_title", "online.demo_ended_body" })
+            {
+                GameLanguage.Current = Language.Vi;
+                var vi = UiText.Get(key);
+                GameLanguage.Current = Language.En;
+                var en = UiText.Get(key);
+                Assert.IsNotEmpty(vi, key);
+                Assert.IsNotEmpty(en, key);
+                Assert.AreNotEqual(vi, en, key);
+            }
+        }
+
+        [Test]
         public void BuildTable_DuplicateKey_Throws()
         {
             var ex = Assert.Throws<ArgumentException>(() =>

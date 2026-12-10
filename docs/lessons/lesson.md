@@ -31,6 +31,14 @@
 - Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.
 - Luật từ nay: thanh/vòng dùng `Filled` luôn gán sprite (UISprite/Knob); object hình món của mini game đặt tên `ConnectTile_*_PH_96x96`, không dùng tiền tố `Tile_`.
 
+### L-068 — Build WebGL đổi target đang bật của Editor: test hành vi theo `UNITY_WEBGL` đỏ giả (2026-12-10)  #build #process
+- **Sai:** sau `unity build --target WebGL` target đang bật của Editor thành WebGL, `WebDemo.IsWeb` = true: `ServerChoiceTests` (1 ca) và 8 PlayMode test UI tài khoản (hồ sơ, Tiêu đề, thư liên kết) đỏ dù code đúng.
+- **Luật:** test dùng tham số `isWeb` tường minh khi có thể; sau mỗi lượt build WebGL đưa target về Android (`unity run . -- -buildTarget Android -executeMethod BunDauPeo.EditorTools.ProjectSetup.ApplyBuildSettings`) rồi mới chạy test đầy đủ. Unity cũng thêm `m_BuildTarget: WebGL` vào `m_BuildTargetBatching` của `ProjectSettings.asset`: gỡ 3 dòng đó trước khi giao 📋.
+
+### L-067 — WebGL: save.json không vào IndexedDB nếu trang không bật autoSyncPersistentDataPath (2026-12-10)  #build #process
+- **Sai:** bản build Development WebGL chạy được nhưng mất save sau F5 (Gem 1500 → 600 → F5 → 1500): IndexedDB chỉ có `PlayerPrefs`, không có `save.json`. Unity 6 không tự sync `persistentDataPath` trừ khi trang đặt `config.autoSyncPersistentDataPath = true` (mẫu trang mặc định để dòng đó dạng comment; console có cảnh báo "Manual synchronization ... JS_FileSystem_Sync() is deprecated").
+- **Luật:** bản web dùng mẫu trang `PROJECT:BunDauPeoWeb` (`Assets/WebGLTemplates/BunDauPeoWeb`, bản sao Default chỉ bật cờ này; `WebGLBuild.Problems` bắt khi chọn mẫu khác). Đã kiểm: F5 giữ Gem, rời trang rồi mở lại giữ pity, Reset + F5 vẫn là game mới. Khi đổi mẫu trang: kiểm F5 bằng Gem trừ (số không tự hồi) và kiểm IndexedDB `/idbfs` có `save.json`. Pane trình duyệt của app khi ẩn chỉ chạy ~1 fps: dùng để kiểm chức năng, không dùng để đo fps. File nén Release khi bật Decompression Fallback có đuôi `.unityweb`, không phải `.gz`.
+
 ### L-066 — Đo batch quán: batch mode không render, URP 2D mỗi SpriteRenderer một draw call (2026-12-10)  #performance #process
 - **Sai:** đo batch/GC bằng test batch mode: `UnityStats`, `ProfilerRecorder` Render và Frame Debugger đều ra 0 vì không vẽ; GC ~800 B/khung gần như toàn là nền Editor (cảnh rỗng 822 B) nên suýt đi tìm rác không có.
 - **Luật:** đo batch bằng Editor mở (`unity open .`, rồi `unity command script eval_file` đọc `UnityEditor.UnityStats.batches`, đo xong `unity close .`); đo rác từng `Update` bằng `GC.GetAllocatedBytesForCurrentThread` (`PerfRestaurantTests`). Nhiều SpriteRenderer rời trong URP 2D = ngần ấy draw call: gom ô cố định cùng ảnh/thứ tự vẽ thành mesh (`RestaurantFloorView.RebuildBatches`).
