@@ -41,7 +41,7 @@ namespace BunDauPeo.UI
             _statusText.text = "";
             _resetConfirmRoot.SetActive(false);
             _deleteConfirmRoot.SetActive(false);
-            _deleteAccountButton.gameObject.SetActive(WebDemo.AccountUiVisible());
+            _deleteAccountButton.gameObject.SetActive(true);
             _languageLabel.text = MenuViewText.LanguageLabel();
             _closeButton.onClick.AddListener(_hub.CloseMenu);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

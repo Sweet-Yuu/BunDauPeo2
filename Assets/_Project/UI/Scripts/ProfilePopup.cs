@@ -185,7 +185,7 @@ namespace BunDauPeo.UI
         private void RefreshAccount()
         {
             if (_accountText == null || _accountButton == null) return;
-            var show = _account != null && WebDemo.AccountUiVisible();
+            var show = _account != null;
             _accountText.gameObject.SetActive(show);
             _accountButton.gameObject.SetActive(show);
             _accountButton.interactable = _account != null && !_account.IsLinked;
