@@ -20,6 +20,7 @@ Tài liệu được chia nhỏ để agent chỉ nạp đúng thứ cần cho t
 | Chạy Unity: test, build, mở/đóng Editor, lệnh CLI | [guides/unity-workflow.md](guides/unity-workflow.md) (Unity CLI) |
 | Sửa scene / prefab / asset / ProjectSettings, chọn skill của plugin Unity | [guides/unity-workflow.md](guides/unity-workflow.md) |
 | Thêm package, đổi render pipeline, đổi input | [project/tech-stack.md](project/tech-stack.md) → [decisions/decisions.md](decisions/decisions.md) |
+| Thay hình/âm thanh/chữ truyện thật vào Unity (hướng dẫn cho user, danh sách cần gì) | [guides/asset-setup-manual.md](guides/asset-setup-manual.md) |
 | Làm màn hình, layout UI, viết spec có màn hình | [references/ui-screens.md](references/ui-screens.md) (mục lục ảnh trong `ReferenceImages/`) |
 | Tra tài liệu / link bên ngoài (API, art, âm thanh…) | [references/README.md](references/README.md) |
 | Chọn hướng làm, hỏi "sao lại làm vậy?" | [decisions/decisions.md](decisions/decisions.md) |
