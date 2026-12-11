@@ -11,6 +11,25 @@
 
 ---
 
+## Checklist trước khi đăng demo (tick từng dòng)
+**Hình BẮT BUỘC**
+- [ ] 4 hình mèo `Cat_*` (Bunny, Cow, Mush, Siamese) trong `Assets/_Project/Art/Restaurant/` đã thay bằng hình có bản quyền rõ; bản cũ đã xoá qua Unity (mục 2.1)
+- [ ] Các hình khác ở mục 1.1, 1.2 ghi "BẮT BUỘC" đã thay (thiếu thì demo vẫn chạy bằng hình tạm, nhưng không đạt chỉ tiêu D-019)
+- [ ] Mọi hình/âm lấy từ nguồn ngoài đã ghi công trong `docs/release/credits.md`
+
+**Âm thanh BẮT BUỘC** (mục 1.3)
+- [ ] 4 bài nhạc nền (title, restaurant, mini game, battle) gán vào ô `Tracks` của `SoundBank_PH`
+- [ ] Mọi tiếng ghi "BẮT BUỘC" ở bảng 1.3 đã gán vào slot (ví dụ ui_click, ui_deny, coin_pay, level_up, battle_win, gacha_pull)
+- [ ] Đã nghe thử trong Play, dung lượng web ≤ 50 MB (mục 2.4)
+
+**Truyện**
+- [ ] 20 đoạn truyện màn đánh đã đọc và sửa nếu cần (mục 2.3), cả Vi lẫn En
+
+**Cuối cùng**
+- [ ] Chạy mục 2.4 (kiểm) một lượt, rồi nhờ 📋 commit
+
+---
+
 # PHẦN 1. BÁO CÁO: CẦN NHỮNG GÌ
 
 ## 1.0 Con số đếm lại từ thư mục thật (2026-12-11)
