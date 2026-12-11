@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng đăng nhập itch.io (bản web): Tiêu đề, hộp đăng nhập, Hồ sơ, Menu (2026-12-11, user đã duyệt)</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.cap{font-size:12px;color:#9ab;margin-top:2px;max-width:780px}
+.f{position:relative;overflow:hidden;background:#2b3248;border:1px solid #000;color:#fff}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.15}
+.dim{background:#000a}.panel{background:#212a38;color:#fff}.gold{color:#ffd966;font-weight:bold}
+.green{background:#388c52;color:#fff}.grey{background:#59617a;color:#fff}.red{color:#ff8c80}.field{background:#121721;color:#8a93a8;border:1px solid #59617a}
+.art{background:#c9d6e8;border:1px solid #8a9ab8;color:#456}.nav{background:#2b3248;border-top:2px solid #111}.tab{background:#3a4366;color:#fff;border-right:2px solid #2b3248}
+.pop{background:#eef0f4;color:#223}.cell{background:#fff;border:1px solid #bbb;color:#789}.chg{outline:4px solid #ff3b3b;outline-offset:2px}
+.wb{background:#fff;color:#223;border:2px solid #999}.bar{background:#ddd;color:#333}
+</style></head><body>
+<h1>Ảnh mô phỏng: đăng nhập itch.io tuỳ chọn (bản web, D-021) — user đã duyệt 2026-12-11</h1>
+<p class="n">Khung 1920×1080 thu nhỏ 0,42. Hình tạm <code>_PH</code> (hình có sẵn của Unity), chữ là nhãn tạm, tên người chơi minh hoạ. <b>Viền đỏ = chỗ thay đổi</b> so với hiện trạng; phần còn lại giữ nguyên bố cục (Hồ sơ, Menu, thanh dưới 120 px). Hộp mới dùng cùng kiểu hộp tài khoản đợt 3: nền mờ kín màn, hộp giữa màn, màu Panel/Vàng/Xanh/Xám như <code>AccountBoxes</code>. Spec: <code>2026-12-11-web-itch-login-design.md</code>. Bản điện thoại không đổi (không có ảnh).</p>
+<div id="root"></div>
+<script>
+const S=0.42, root=document.getElementById('root');
+function el(p,cls,x,y,w,h,txt,st){const d=document.createElement('div');d.className='a '+cls;d.style.cssText=`left:${x*S}px;top:${y*S}px;width:${w*S}px;height:${h*S}px;font-size:${(st&&st.fs||30)*S}px;`+(st&&st.css||'');d.textContent=txt||'';p.appendChild(d);return d}
+function sec(t,n){const h=document.createElement('h2');h.textContent=t;root.appendChild(h);if(n){const p=document.createElement('p');p.className='n';p.textContent=n;root.appendChild(p)}const w=document.createElement('div');w.className='wrap';root.appendChild(w);return w}
+function frame(w,cap,bg){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText=`width:${1920*S}px;height:${1080*S}px;`+(bg?`background:${bg}`:'');c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c);return f}
+const TABS=['Quán','Nhân vật','Cốt truyện','Màn chơi','Gacha','Menu'];
+function nav(f,on){TABS.forEach((t,i)=>el(f,'tab',i*320,960,320,120,t,{fs:32,css:i==on?'background:#6a4fd8':''}))}
+// hộp giữa màn: cx=960,cy=540
+function box(f,w,h,title,body,btns,o){o=o||{};el(f,'dim',0,0,1920,1080,'');const x=960-w/2,y=540-h/2;el(f,'panel',x,y,w,h,'');
+ el(f,'panel gold',x+30,y+30,w-60,80,title,{fs:44});
+ if(body)el(f,'panel'+(o.bodyCls?' '+o.bodyCls:''),x+40,y+130,w-80,o.bodyH||150,body,{fs:o.bodyFs||32});
+ if(o.input)el(f,'field',x+100,y+h-340,w-200,80,o.input,{fs:30});
+ if(o.input2)el(f,'green',x+w/2-190,y+h-240,380,80,o.input2,{fs:30});
+ const n=btns.length;btns.forEach((b,i)=>{const bw=340,gap=60,tot=n*bw+(n-1)*gap,bx=960-tot/2+i*(bw+gap);el(f,b[1],bx,y+h-130,bw,90,b[0],{fs:34})});}
+// ---- 1 Tiêu đề
+let w=sec('1. Tiêu đề (web): bấm là vào luôn; nút itch.io nhỏ, tuỳ chọn','Chạm bất kỳ đâu = vào ẩn danh như D-021. Nút giống nút "Đăng nhập bằng tài khoản" của đợt 3, nhưng chỉ ghi itch.io và chỉ hiện trên web. Ẩn lúc "Đang kết nối…".');
+let f=frame(w,'Tiêu đề, chưa đăng nhập. TitleItchBtn_PH_480x90 (chỉ thêm tên: nút TitleAccountBtn có sẵn, đổi chữ trên web).');
+el(f,'art',560,120,800,420,'Logo _PH_800x420');el(f,'',560,700,800,90,'Chạm để bắt đầu',{fs:44});
+el(f,'green chg',720,840,480,90,'Đăng nhập itch.io',{fs:34});el(f,'',1500,1010,380,40,'Phiên bản 0.9.0',{fs:26,css:'color:#9ab'});
+f=frame(w,'Tiêu đề, trình duyệt này đã đăng nhập itch.io lần trước: vẫn là Chạm để bắt đầu; nút ẩn (đã đăng nhập, không cần nút).');
+el(f,'art',560,120,800,420,'Logo _PH_800x420');el(f,'',560,700,800,90,'Chạm để bắt đầu',{fs:44});el(f,'',1500,1010,380,40,'Phiên bản 0.9.0',{fs:26,css:'color:#9ab'});
+// ---- 2 hộp
+w=sec('2. Hộp đăng nhập itch.io: Giới thiệu → Chờ → lỗi','Hộp 900×520 (ItchBox_PH_900x520), cùng kiểu AccountBox. Nút Tiếp tục là cú bấm cho phép trình duyệt mở cửa sổ itch.io (không bị chặn popup). Mở từ Tiêu đề hay từ Hồ sơ đều giống nhau.');
+f=frame(w,'2a. Giới thiệu. Không có cảnh báo mất tiến độ ở đây: liên kết giữ nguyên tiến độ; chỉ khi itch.io đã có tiến độ khác mới hỏi (mục 6).');
+box(f,900,520,'Đăng nhập bằng itch.io','Cửa sổ itch.io sẽ mở để bạn cho phép game xem tên tài khoản. Tiến độ hiện tại được giữ lại cho tài khoản itch.io của bạn.',[['Tiếp tục','green'],['Huỷ','grey']],{bodyH:200});
+f=frame(w,'2b. Chờ (tối đa 5 phút). Mở lại cửa sổ = bấm lần nữa; Huỷ đóng hộp, không đổi gì.');
+box(f,900,520,'Đang chờ itch.io…','Hoàn tất ở cửa sổ itch.io vừa mở, rồi quay lại đây.',[['Mở lại cửa sổ','grey'],['Huỷ','grey']],{bodyH:200});
+f=frame(w,'2c. Chờ, bản dự phòng dán mã: hiện sau 20 giây hoặc khi trang trung gian không gửi được mã về game (cắt được, kế hoạch Task 6).');
+box(f,900,700,'Đang chờ itch.io…','Hoàn tất ở cửa sổ itch.io. Nếu trang itch.io hiện một mã, dán vào đây:',[['Mở lại cửa sổ','grey'],['Huỷ','grey']],{bodyH:200,input:'Dán mã vào đây',input2:'Xác nhận mã'});
+f=frame(w,'2d. Lỗi: trình duyệt chặn cửa sổ (Thử lại = bấm lại cho phép). Các lỗi khác cùng hộp, chỉ đổi dòng đỏ: Không kết nối được, itch.io từ chối, Hết thời gian, Đã huỷ.');
+box(f,900,520,'Không mở được itch.io','Trình duyệt đã chặn cửa sổ. Hãy cho phép cửa sổ bật lên cho trang này rồi thử lại.',[['Thử lại','green'],['Huỷ','grey']],{bodyH:200,bodyCls:'red'});
+// ---- 3 xung đột
+w=sec('3. Tài khoản itch.io đã có tiến độ ở nơi khác (hộp Chuyển tài khoản có sẵn của đợt 3, thêm tên itch.io)','Chỉ hiện khi itch.io đã gắn với một người chơi khác VÀ người chơi hiện tại có tiến độ. Chuyển = thay bằng tiến độ itch.io rồi về Tiêu đề; Huỷ = giữ ẩn danh. Chưa có tiến độ thì chuyển luôn, không hỏi.');
+f=frame(w,'ConflictBox_PH_900x420 (có sẵn), chữ đổi cho itch.io.');
+box(f,900,420,'Tài khoản này đã có tiến độ khác','Chuyển sang tiến độ của itch.io "mochi_cat"? Tiến độ ẩn danh hiện tại sẽ mất.',[['Chuyển','green'],['Huỷ','grey']],{bodyH:180});
+// ---- 4 Hồ sơ
+function profile(f,rowTxt,btn){el(f,'pop',0,0,1920,960,'');el(f,'cell',60,60,200,200,'Avatar',{fs:28});el(f,'pop',300,70,700,60,'Tên người chơi',{fs:38,css:'justify-content:flex-start'});
+ el(f,'pop',300,150,1000,50,'ID: 4fK2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',{fs:26,css:'justify-content:flex-start'});el(f,'grey',300,210,240,60,'Sao chép',{fs:26});
+ const r=el(f,'pop chg',60,300,1100,100,rowTxt,{fs:30,css:'justify-content:flex-start;padding-left:10px'});
+ if(btn)el(f,'green chg',1180,300,340,100,btn,{fs:30});
+ for(let i=0;i<10;i++)el(f,'cell',60+(i%5)*210,440+Math.floor(i/5)*210,190,190,'Nhân vật',{fs:24});
+ el(f,'cell',1250,60,600,860,'Lưới chọn avatar / thông tin khác (không đổi)',{fs:30});nav(f,1)}
+w=sec('4. Hồ sơ: dòng Tài khoản','Chỉ đổi dòng Tài khoản (ProfilePopup đã có hàng này). Bản điện thoại giữ "Chưa liên kết / Liên kết tài khoản"; bản web không còn tên + mật khẩu và Google.');
+f=frame(w,'4a. Ẩn danh (mặc định). Nói thẳng dữ liệu chỉ ở trình duyệt này (mục 7).');profile(f,'Tài khoản: Ẩn danh · chỉ lưu trên trình duyệt này','Đăng nhập itch.io');
+f=frame(w,'4b. Đã đăng nhập itch.io: hiện tên itch.io, không có nút.');profile(f,'Tài khoản: itch.io · mochi_cat (tiến độ giữ khi đổi máy)','');
+// ---- 5 Menu
+function menu(f,logged,confirm){el(f,'pop',0,0,1920,960,'');el(f,'pop',60,50,900,70,'Menu',{fs:44,css:'justify-content:flex-start'});
+ const items=['Ngôn ngữ: Tiếng Việt','Âm thanh','Đặt lại dữ liệu (Reset)'];items.forEach((t,i)=>el(f,'grey',60,160+i*130,700,100,t,{fs:32}));
+ let y=160+items.length*130;if(logged){el(f,'grey chg',60,y,700,100,'Đăng xuất itch.io',{fs:32});y+=130}
+ el(f,'grey',60,y,700,100,'Xoá tài khoản',{fs:32});nav(f,5);
+ if(confirm)box(f,900,420,'Đăng xuất itch.io?','Trình duyệt này sẽ bắt đầu một lượt chơi ẩn danh mới. Tiến độ itch.io vẫn được giữ: đăng nhập lại là có lại.',[['Đăng xuất','green'],['Huỷ','grey']],{bodyH:180})}
+w=sec('5. Menu: Đăng xuất itch.io (cắt được) và Xoá tài khoản','Đăng xuất chỉ hiện khi đã đăng nhập itch.io. Reset không đổi: xoá tiến độ nhưng GIỮ liên kết itch.io (như Reset giữ ID và tên đăng nhập ở đợt 3). Xoá tài khoản xoá cả liên kết; hộp xác nhận có sẵn thêm một dòng.');
+f=frame(w,'5a. Menu khi ẩn danh (như hiện tại).');menu(f,false,false);
+f=frame(w,'5b. Menu khi đã đăng nhập itch.io: thêm Đăng xuất.');menu(f,true,false);
+f=frame(w,'5c. Hộp xác nhận Đăng xuất (hộp 900×420 như ConfirmLoseBox).');menu(f,true,true);
+f=frame(w,'5d. Hộp Xoá tài khoản có sẵn: thêm dòng cuối về itch.io (chữ mới account.delete_itch_note).');menu(f,true,false);
+box(f,900,520,'Xoá tài khoản?','Xoá toàn bộ tiến độ và tài khoản game này, không khôi phục được. Tài khoản itch.io của bạn không bị ảnh hưởng.',[['Xoá','green'],['Huỷ','grey']],{bodyH:240});
+// ---- 6 Cửa sổ itch.io (ngoài game)
+w=sec('6. Ngoài game: cửa sổ itch.io và trang trung gian (không dựng bằng Unity)','Không thuộc 1920×1080 của game; vẽ để user thấy người chơi gặp gì. Trang trung gian là một trang HTML tĩnh nhỏ do user đặt trên HTTPS (spec mục 3).');
+function win(w,cap,url,lines){const c=document.createElement('div');const f=document.createElement('div');f.className='f';f.style.cssText='width:520px;height:340px;background:#fff;color:#223';
+ const b=document.createElement('div');b.className='bar';b.style.cssText='padding:4px 8px;font-size:12px;border-bottom:1px solid #999';b.textContent=url;f.appendChild(b);
+ lines.forEach(l=>{const d=document.createElement('div');d.style.cssText='padding:8px 16px;font-size:'+(l[1]||15)+'px;'+(l[2]||'');d.textContent=l[0];f.appendChild(d)});c.appendChild(f);const k=document.createElement('div');k.className='cap';k.textContent=cap;c.appendChild(k);w.appendChild(c)}
+win(w,'6a. Cửa sổ itch.io (trang của itch.io, người chơi chỉ bấm Cho phép; nếu chưa đăng nhập itch.io thì đăng nhập ngay ở đây).','https://itch.io/user/oauth?client_id=…&scope=profile:me&response_type=code…',[['BunDauPeo Web muốn truy cập tài khoản của bạn',18,'font-weight:bold'],['Xem hồ sơ công khai của bạn (tên người dùng, ảnh đại diện).',15],['[ Cho phép ]   [ Từ chối ]',16,'margin-top:40px']]);
+win(w,'6b. Trang trung gian: gửi mã về game rồi tự đóng sau 1 giây. Nếu không gửi được (mất liên kết với game) thì hiện mã để dán (ô dự phòng 2c).','https://<trang-trung-gian>/callback.html',[['Xong! Đang quay lại game…',20,'font-weight:bold;margin-top:60px'],['Cửa sổ này sẽ tự đóng. Nếu không, hãy đóng và quay lại game.',14,'color:#567']]);
+</script></body></html>
