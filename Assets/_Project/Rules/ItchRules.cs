@@ -34,6 +34,16 @@ namespace BunDauPeo.Rules
     {
         public const int MinVerifierLength = 43;
         public const int MaxVerifierLength = 128;
+        public const int MaxCodeLength = 512;
+
+        // Mã itch.io: 1..MaxCodeLength, chỉ ký tự in được ASCII (0x21–0x7E), kiểm trước khi gọi mạng.
+        public static bool IsValidCode(string code)
+        {
+            if (string.IsNullOrEmpty(code) || code.Length > MaxCodeLength) return false;
+            foreach (var c in code)
+                if (c < 0x21 || c > 0x7E) return false;
+            return true;
+        }
 
         // RFC 7636: 43–128 ký tự [A-Za-z0-9-._~].
         public static bool IsValidVerifier(string verifier)

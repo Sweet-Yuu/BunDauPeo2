@@ -34,7 +34,6 @@ namespace BunDauPeo.Core
     {
         public const string MessageType = "bdp-itch-oauth";
         public const double TimeoutSeconds = 300;
-        private const int MaxPastedLength = 512;
 
         private readonly IItchBrowser _browser;
         private readonly Func<double> _now;
@@ -107,9 +106,7 @@ namespace BunDauPeo.Core
         {
             if (_pending == null || code == null) return;
             code = code.Trim();
-            if (code.Length == 0 || code.Length > MaxPastedLength) return;
-            foreach (var c in code)
-                if (char.IsWhiteSpace(c) || char.IsControl(c)) return;
+            if (!ItchRules.IsValidCode(code)) return;
             Complete(code);
         }
 

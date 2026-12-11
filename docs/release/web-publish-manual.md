@@ -63,6 +63,8 @@ Ví dụ GitHub của bạn tên `abc` thì địa chỉ là `https://abc.github
 
 ---
 
+> **Rủi ro đã chấp nhận cho bản demo.** Mã đăng nhập itch.io được gửi về địa chỉ `html-classic.itch.zone`. Địa chỉ này có thể là chung cho mọi game HTML5 trên itch.io, nên một game khác trên itch.io (do người xấu làm) về lý thuyết có thể lừa người chơi bấm đăng nhập rồi chiếm tài khoản game của họ. Ta chấp nhận vì bản demo không có tiền thật. Trước khi làm bản có tiền thật, phải cho game chạy ở một địa chỉ riêng (xem D-021). Mục G5b cho cách kiểm host này có chung thật không.
+
 ## B. GitHub Pages: trang trung gian
 
 File trang đã có sẵn trong repo game: `D:\Unity\BunDauPeo\Web\itch-callback\callback.html` (không chứa bí mật; chỉ nhận mã đăng nhập từ itch.io rồi chuyển về game).
@@ -178,7 +180,7 @@ Compress-Archive -Path D:\bdp_BunDauPeo\web\release\* -DestinationPath D:\bdp_Bu
 ```powershell
 python -m http.server 8000 --directory D:\bdp_BunDauPeo\web\release
 ```
-Mở `http://localhost:8000` (đúng **cổng 8000**: trang trung gian chỉ gửi mã về cổng này, `html-classic.itch.zone` và `127.0.0.1:8000`). Nhớ rằng game web nối thẳng môi trường `demo` thật (bước C, D phải xong). Thử đăng nhập itch.io ở đây dùng được vì cửa sổ itch.io vẫn quay về trang GitHub Pages ở A2; nhưng kết quả cuối cùng (G) vẫn phải kiểm ở trang itch.io thật.
+Mở `http://localhost:8000`. Bản `callback.html` thật (đã đưa lên GitHub Pages) **chỉ** gửi mã về `html-classic.itch.zone`, nên ở `localhost` đăng nhập itch.io sẽ không tự nhận mã (vẫn dán mã tay được). Muốn thử tự nhận mã ở máy bàn: dùng file `Web\itch-callback\callback.localtest.html` (thêm `localhost:8000` và `127.0.0.1:8000`), **KHÔNG đưa file này lên GitHub Pages**; phải tạm đưa nó thành `callback.html` ở một repo thử riêng và đăng ký OAuth app thử riêng. Nhớ rằng game web nối thẳng môi trường `demo` thật (bước C, D phải xong). Kết quả cuối cùng (G) vẫn phải kiểm ở trang itch.io thật.
 
 ---
 
@@ -238,7 +240,15 @@ Thử trên **trang itch.io của game** (nháp/riêng), bằng Chrome trước.
 | 2 | G1: sau **Cho phép**, xem cửa sổ có **tự đóng** và game có nhận mã không | tự đóng, game nhận mã ngay | báo "opener bị cắt" (itch.io có thể đặt chính sách cắt liên kết giữa cửa sổ); ô dán 20 giây là cách dự phòng, báo xem nó có đủ dùng không |
 | 3 | G1 trên **điện thoại** (trình duyệt di động) | mở được và quay lại được | báo (bản web trên điện thoại không bắt buộc) |
 | 4 | Mở game, bấm Đăng nhập itch.io | game mở cửa sổ (nghĩa là tạo mã PKCE trong trình duyệt chạy được: SHA-256 và số ngẫu nhiên) | không có cửa sổ và không có hộp lỗi chặn → báo kèm ảnh Console (F12, tab Console) |
-| 5 | (OAuth app) xem cài đặt app có nhận được **nhiều** Redirect URI không | chỉ cần biết: ghi "một / nhiều" | không cần làm gì nếu chỉ một; muốn thêm `localhost` để thử máy bàn thì báo 🧭 |
+| 5 | (OAuth app) xem cài đặt app có nhận được **nhiều** Redirect URI không | chỉ cần biết: ghi "một / nhiều" | không cần làm gì nếu chỉ một; thử máy bàn dùng `callback.localtest.html` (xem E), không đưa lên GitHub Pages |
+
+### G5b. `html-classic.itch.zone` có dùng chung giữa các game không (rủi ro đã chấp nhận, D-021)
+
+**Làm:** tạo **hai** trang game nháp khác nhau trên itch.io (ví dụ game thật và một trang thử tên khác), mỗi trang up một bản HTML5 bất kỳ (kể cả bản này) và mở bằng Play. Ở mỗi trang bấm F12 → Console, gõ `location.origin` rồi Enter, ghi lại kết quả. Ở trang 1 gõ `localStorage.setItem('x','1')`; ở trang 2 gõ `localStorage.getItem('x')`.
+**Thấy gì thì kết luận gì:**
+- Hai `location.origin` **giống nhau** (đều `https://html-classic.itch.zone`) hoặc trang 2 đọc được `'1'`: host **dùng chung** → rủi ro ở "Rủi ro đã chấp nhận" đúng thật. Vẫn chấp nhận cho demo; trước bản có tiền thật phải chạy ở địa chỉ riêng.
+- `location.origin` **khác nhau** (mỗi game một địa chỉ) và trang 2 đọc ra `null`: host không chung → rủi ro nhẹ hơn; báo để sửa lại ghi chú.
+**Báo:** 🧭 Online #1, kèm hai giá trị `location.origin` và kết quả `localStorage` (không gửi token hay mã `code=`). Xong thì xoá hai trang nháp thử.
 
 ### G6. Mục "chưa xác minh" phía server (O6-a), cần thử thật trên `demo`
 

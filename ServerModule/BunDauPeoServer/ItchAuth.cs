@@ -119,7 +119,7 @@ public class ItchAuth
     public async Task<ItchLoginResponse> LoginAsync(int protocolVersion, string code, string verifier)
     {
         if (protocolVersion < ServerProtocol.MinProtocolVersion) return Done(ItchLoginStatus.ClientTooOld);
-        if (string.IsNullOrEmpty(code) || !ItchRules.IsValidVerifier(verifier)) return Done(ItchLoginStatus.InvalidCode);
+        if (!ItchRules.IsValidCode(code) || !ItchRules.IsValidVerifier(verifier)) return Done(ItchLoginStatus.InvalidCode);
         if (string.IsNullOrEmpty(_clientId) || string.IsNullOrEmpty(_redirectUri)) return Done(ItchLoginStatus.Unavailable);
         if (!_limiter.TryAcquire(_playerId, _now())) return Done(ItchLoginStatus.Unavailable);
 

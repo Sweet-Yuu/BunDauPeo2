@@ -19,8 +19,8 @@
   var q = new URLSearchParams(location.search);
   var code = q.get('code') || '', state = q.get('state') || '', error = q.get('error') || '';
   history.replaceState(null, '', location.pathname); // xoá mã khỏi thanh địa chỉ và lịch sử
-  // Game chạy trên html-classic.itch.zone; hai dòng localhost chỉ để thử máy bàn (cổng 8000).
-  var targets = ['https://html-classic.itch.zone', 'http://localhost:8000', 'http://127.0.0.1:8000'];
+  // Game chạy trên html-classic.itch.zone. Thử máy bàn: dùng callback.localtest.html (không đưa lên GitHub Pages).
+  var targets = ['https://html-classic.itch.zone'];
   var t = document.getElementById('t'), m = document.getElementById('m');
   if (window.opener && (code || error)) {
     targets.forEach(function (o) { try { window.opener.postMessage({ type: 'bdp-itch-oauth', code: code, state: state, error: error }, o); } catch (e) {} });

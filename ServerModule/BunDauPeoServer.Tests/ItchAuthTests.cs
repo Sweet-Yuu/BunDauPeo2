@@ -200,6 +200,20 @@ public class ItchAuthTests
     }
 
     [Test]
+    public async Task Login_BadCodeShape_InvalidCodeBeforeAnyCall()
+    {
+        foreach (var code in new[] { new string('a', ItchRules.MaxCodeLength + 1), "ab cd", "ab\tcd", "ab\ncd", "abé", "ab\u007Fcd" })
+        {
+            var f = new ItchFakes();
+            var r = await f.Build().LoginAsync(ServerProtocol.Version, code, ItchFakes.Verifier);
+            Assert.That(r.Status, Is.EqualTo(ItchLoginStatus.InvalidCode), code);
+            Assert.That(f.Calls, Is.Empty, code);
+        }
+        Assert.That(ItchRules.IsValidCode(new string('a', ItchRules.MaxCodeLength)), Is.True);
+        Assert.That(ItchRules.IsValidCode("Ab1-_.~"), Is.True);
+    }
+
+    [Test]
     public async Task Login_EmptyCode_InvalidCodeBeforeAnyCall()
     {
         var f = new ItchFakes();
