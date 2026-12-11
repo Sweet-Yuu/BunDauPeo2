@@ -43,6 +43,8 @@ _Cập nhật 2026-11-30 bởi 👑 CEO #1._
 - 📐 Online đợt 2 (`local_c1f2182d-…`): giữ worktree `online-2-plan`, đừng archive trước khi nhánh đó merge.
 
 ## Chờ user (giữa các luồng)
+- **2026-12-11: user tự làm trên nhánh git riêng do user tạo** (tên chưa biết). Khi user giao "tiếp tục": kiểm nhánh đó **trước**, ghi tiến độ vào board/roadmap/luồng; không hiểu thì hỏi, muốn sửa thì đề xuất trước (L-073).
+- **Combat 2 (Ẩm Chiến) đã duyệt 2026-12-01, CHƯA làm**: spec + kế hoạch trên `docs/combat-aura-spec` (chưa merge); bố cục hàng ngang, Aura theo hàng, Nội Tại, Chọn Lõi, 3 wave = 3 sao, vai Sát Thủ; đụng server (deploy lại `demo`). Web demo vẫn chạy màn đánh cũ.
 
 - Xem ngưỡng dung lượng/hiệu năng CEO đề xuất ở [performance.md](performance.md); chưa đo lần nào. Đề xuất đo nền trong Editor ngay sau Online O2-a.
 - Phát hành: U3 khoá upload, U5 deploy production, U7 icon PNG, U9 thử save trên điện thoại, D-015 → Accepted, tài khoản Play Console (trước 30/11), email hỗ trợ.

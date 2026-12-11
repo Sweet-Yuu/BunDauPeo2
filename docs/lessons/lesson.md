@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-073 — Báo tiến độ một tính năng: tìm cả spec đã duyệt chưa làm, kể cả trên nhánh docs riêng (2026-12-11)  #process #docs
+- Sai: 👑 báo "màn đánh xong" chỉ dựa board + asset trên nhánh hiện tại, quên Combat 2 (Ẩm Chiến: bố cục hàng ngang, Aura theo hàng, Chọn Lõi, 3 wave = 3 sao) user duyệt 2026-12-01, spec nằm trên `docs/combat-aura-spec` chưa merge, bị đẩy khỏi hàng khoá khi ưu tiên demo.
+- Đúng: trước khi báo, `git log --all --grep=<tính năng>` + đọc `streams/<luồng>.md`; việc đã duyệt mà chưa làm phải nằm trên board (Luồng hoặc Chờ user), không chỉ trong log luồng.
+
+
 ### L-072 — Test PlayMode không `GetResult()` một Task chờ tay: treo cả Editor (2026-12-11)  #process #script
 - Triệu chứng: `unity test --mode PlayMode` chạy tới hết thời gian (550 giây) không ra XML; log dừng ở giữa một test.
 - Nguyên nhân gốc: SetUp dựng người chơi giả bằng `account.LinkItchAsync().GetAwaiter().GetResult()` với bộ xác thực giả giữ tay (TaskCompletionSource chưa hoàn tất); luồng chính chờ chính mình.
