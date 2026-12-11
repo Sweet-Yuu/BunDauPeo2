@@ -21,6 +21,7 @@ namespace BunDauPeo.UI
             // Online đợt 3 (spec con 8.3, 8.7): liên kết và đăng nhập tài khoản.
             ("account.row", "Tài khoản", "Account"),
             ("account.not_linked", "Chưa liên kết", "Not linked"),
+            ("account.web_anonymous", "Ẩn danh · chỉ lưu trên trình duyệt này", "Anonymous · saved in this browser only"),
             ("account.linked", "Đã liên kết: {0}", "Linked: {0}"),
             ("account.link_btn", "Liên kết tài khoản", "Link account"),
             ("account.signin_btn", "Đăng nhập bằng tài khoản", "Sign in with an account"),

@@ -75,7 +75,7 @@ namespace BunDauPeo.Tests
         public void Available_ExcludesGoogle_WithoutProvider_IncludesWithOne()
         {
             CollectionAssert.AreEqual(new[] { AccountMethod.UserPass }, new BunDauPeo.Online.UgsAccountService("development").Available);
-            CollectionAssert.Contains(new BunDauPeo.Online.UgsAccountService("development", new FakeGoogle()).Available, AccountMethod.Google);
+            CollectionAssert.AreEqual(new[] { AccountMethod.Google, AccountMethod.UserPass }, new BunDauPeo.Online.UgsAccountService("development", new FakeGoogle()).Available);
             Assert.AreEqual(AccountStatus.Unavailable,
                 new BunDauPeo.Online.UgsAccountService("development").LinkGoogleAsync().GetAwaiter().GetResult().Status);
         }

@@ -138,7 +138,7 @@ namespace BunDauPeo.Tests
             "account.choose_signin", "account.google", "account.userpass", "account.username", "account.password", "account.create",
             "account.signin", "account.err_taken", "account.err_weak", "account.err_wrong", "account.err_name", "account.err_other",
             "account.hint_pass", "account.warn_lose", "account.conflict_title", "account.conflict_body", "account.switch",
-            "account.confirm_title",
+            "account.confirm_title", "account.web_anonymous",
         };
 
         [Test]

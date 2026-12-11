@@ -18,11 +18,14 @@ namespace BunDauPeo.Core
         private readonly List<string> _linked = new();
         private readonly IReadOnlyList<AccountMethod> _available;
 
-        public LocalAccountService(string playerId = "local-player", LocalAccountDirectory directory = null, bool google = false)
+        public LocalAccountService(string playerId = "local-player", LocalAccountDirectory directory = null, bool google = false, bool userPass = true)
         {
             PlayerId = playerId;
             _directory = directory ?? new LocalAccountDirectory();
-            _available = google ? new[] { AccountMethod.Google, AccountMethod.UserPass } : new[] { AccountMethod.UserPass };
+            var methods = new List<AccountMethod>();
+            if (google) methods.Add(AccountMethod.Google);
+            if (userPass) methods.Add(AccountMethod.UserPass);
+            _available = methods;
         }
 
         public string PlayerId { get; private set; }

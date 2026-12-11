@@ -47,9 +47,10 @@ namespace BunDauPeo.Tests
         [Test]
         public void Web_AccountsLinkable_GoogleAbsent()
         {
-            // Bản web dựng UgsAccountService(env) không có provider Google (GameBootstrap): chỉ còn tên đăng nhập + mật khẩu.
-            var account = new UgsAccountService(ServerChoice.Demo);
-            CollectionAssert.AreEqual(new[] { AccountMethod.UserPass }, account.Available);
+            // D-021: bản web dựng UgsAccountService(allowUserPass: false) (GameBootstrap): không còn cách liên kết nào.
+            Assert.IsEmpty(new UgsAccountService(ServerChoice.Demo, allowUserPass: false).Available);
+            // Điện thoại giữ tên + mật khẩu như cũ.
+            CollectionAssert.AreEqual(new[] { AccountMethod.UserPass }, new UgsAccountService(ServerChoice.Demo, allowUserPass: true).Available);
         }
     }
 }

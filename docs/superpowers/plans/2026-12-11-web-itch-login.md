@@ -112,10 +112,10 @@ Mục tiêu: biến các dòng "chưa xác minh" (spec 4.3, 6.2) thành đã/kh�
 
 **Files:** `Online/Scripts/UgsAccountService.cs`, `Boot/Scripts/GameBootstrap.cs` (dòng tạo `UgsAccountService`), `UI/Scripts/AccountBoxes.cs`, `UI/Scripts/ProfilePopup.cs`, `Core/Scripts/UiText.Online.cs`, `Tests/AccountFlowTests.cs` (+ test mới).
 
-- [ ] **Step 1:** test đỏ trước: web (`isWeb` bật) → `IAccountService.Available` rỗng, Hồ sơ **không** hiện nút Liên kết, dòng Tài khoản hiện `account.web_anonymous`; điện thoại (`isWeb` tắt) giữ `{ UserPass }`/Google như cũ.
-- [ ] **Step 2:** `UgsAccountService` thêm tham số `allowUserPass` (mặc định `true` để điện thoại/test cũ không đổi); web truyền `false`. `ProfilePopup.RefreshAccount`: web ẩn nút khi không có cách nào; hiện dòng `account.web_anonymous` ("Ẩn danh · chỉ lưu trên trình duyệt này", spec 3.2 + 7.4 phương án A). `TitleView._accountButton` ẩn khi `Available` rỗng (web). `LinkAccountMailSource` tắt trên web.
-- [ ] **Step 3:** chữ `account.web_anonymous` có bản Anh (`UiTextTests`, `HardcodedTextTests`).
-- [ ] **Step 4:** EditMode + PlayMode xanh (đưa target về Android trước, L-068); Xoá tài khoản trên web vẫn có (không đổi).
+- [x] **Step 1:** test đỏ trước: web (`isWeb` bật) → `IAccountService.Available` rỗng, Hồ sơ **không** hiện nút Liên kết, dòng Tài khoản hiện `account.web_anonymous`; điện thoại (`isWeb` tắt) giữ `{ UserPass }`/Google như cũ.
+- [x] **Step 2:** `UgsAccountService` thêm tham số `allowUserPass` (mặc định `true` để điện thoại/test cũ không đổi); web truyền `false`. `ProfilePopup.RefreshAccount`: web ẩn nút khi không có cách nào; hiện dòng `account.web_anonymous` ("Ẩn danh · chỉ lưu trên trình duyệt này", spec 3.2 + 7.4 phương án A). `TitleView._accountButton` ẩn khi `Available` rỗng (web). `LinkAccountMailSource` tắt trên web.
+- [x] **Step 3:** chữ `account.web_anonymous` có bản Anh (`UiTextTests`, `HardcodedTextTests`).
+- [x] **Step 4:** EditMode + PlayMode xanh (đưa target về Android trước, L-068); Xoá tài khoản trên web vẫn có (không đổi).
 - Xong khi: build WebGL không còn nút tên + mật khẩu ở Tiêu đề/Hồ sơ; điện thoại y nguyên. **Đây là bản tối thiểu của D-021 nếu mọi thứ sau bị cắt.**
 
 ## Task 3: Server `ItchLogin` (module, Rules, test dotnet)

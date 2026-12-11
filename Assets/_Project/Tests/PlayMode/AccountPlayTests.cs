@@ -137,6 +137,27 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(linkButton.GetComponent<Button>().interactable, "the link button stays but is disabled once linked");
         }
 
+        // D-021: bản web chỉ ẩn danh. Tài khoản không có cách liên kết nào (như UgsAccountService(allowUserPass: false)).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Web_NoMethods_TitleHidesAccountButton_ProfileShowsAnonymousRow()
+        {
+            _account = new LocalAccountService("local-player", userPass: false);
+            CollectionAssert.IsEmpty(_account.Available);
+            SceneManager.LoadScene("Boot");
+            yield return WaitForScene(TitleView.TitleScene);
+            yield return null;
+            var titleButton = GameObject.Find("TitleAccountBtn_PH_480x90");
+            Assert.IsTrue(titleButton == null || !titleButton.activeInHierarchy, "Title hides the account button when nothing can be linked");
+
+            yield return ClickWhenReady("TapArea");
+            yield return WaitForScene("Restaurant");
+            yield return ClickWhenReady("Avatar_PH_140x140");
+            var accountText = GameObject.Find("ProfileAccountText").GetComponent<Text>();
+            StringAssert.Contains(UiText.Get("account.web_anonymous"), accountText.text);
+            var link = GameObject.Find("ProfileLinkBtn_PH_460x80");
+            Assert.IsTrue(link == null || !link.activeInHierarchy, "Profile has no Link button on web");
+        }
+
         // Đường UI thật của hàng rào mất tiến độ (Major 2 review đợt 3): hộp xác nhận chặn trước SignIn, Huỷ không đổi gì, Đăng nhập mới đổi.
         [UnityTest, Timeout(60000)]
         public IEnumerator SignIn_OverAnonymousProgress_ConfirmBoxGatesSignIn()

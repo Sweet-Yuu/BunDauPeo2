@@ -17,15 +17,17 @@ namespace BunDauPeo.Online
 
         private readonly string _environment;
         private readonly List<string> _names = new();
-        private readonly List<AccountMethod> _available = new() { AccountMethod.UserPass };
+        private readonly List<AccountMethod> _available = new();
         private readonly IGoogleTokenProvider _google;
 
         // google = null: nền tảng chưa có SDK Google (Editor, WebGL hiện tại) nên không có nút Google.
-        public UgsAccountService(string environment, IGoogleTokenProvider google = null)
+        public UgsAccountService(string environment, IGoogleTokenProvider google = null, bool allowUserPass = true)
         {
             _environment = string.IsNullOrEmpty(environment) ? throw new ArgumentException("environment is required", nameof(environment)) : environment;
             _google = google;
-            if (google != null) _available.Insert(0, AccountMethod.Google);
+            // Bản web chỉ ẩn danh (D-021): allowUserPass = false thì không còn cách liên kết nào.
+            if (google != null) _available.Add(AccountMethod.Google);
+            if (allowUserPass) _available.Add(AccountMethod.UserPass);
         }
 
         public bool IsLinked => _names.Count > 0;

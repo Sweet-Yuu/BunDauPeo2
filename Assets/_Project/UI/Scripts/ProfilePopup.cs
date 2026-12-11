@@ -186,10 +186,18 @@ namespace BunDauPeo.UI
         {
             if (_accountText == null || _accountButton == null) return;
             var show = _account != null;
+            // Web: không có cách liên kết nào (D-021) nên chỉ còn dòng "Ẩn danh", không nút.
+            var canLink = show && _account.Available.Count > 0;
             _accountText.gameObject.SetActive(show);
-            _accountButton.gameObject.SetActive(show);
-            _accountButton.interactable = _account != null && !_account.IsLinked;
+            _accountButton.gameObject.SetActive(canLink);
+            _accountButton.interactable = canLink && !_account.IsLinked;
             if (!show) return;
+            if (!canLink && !_account.IsLinked)
+            {
+                _accountText.text = UiText.Get("account.row") + ": " + UiText.Get("account.web_anonymous");
+                return;
+            }
+
             var state = _account.IsLinked ? UiText.Format("account.linked", string.Join(", ", _account.LinkedNames)) : UiText.Get("account.not_linked");
             _accountText.text = UiText.Get("account.row") + ": " + state;
         }

@@ -57,7 +57,10 @@ namespace BunDauPeo.UI
             color.a = _connecting || _entering ? 1f : TitlePulse.Alpha(Time.unscaledTime);
             _tapHint.color = color;
             // Ẩn lúc "Đang kết nối…" và khi đã vào game: không đổi người chơi giữa chừng một lượt kết nối.
-            if (_accountButton != null) _accountButton.gameObject.SetActive(!_connecting && !_entering);
+            // Web không có cách đăng nhập nào (Available rỗng): nút ẩn luôn.
+            if (_accountButton != null)
+                _accountButton.gameObject.SetActive(!_connecting && !_entering &&
+                    (!ServiceLocator.TryGet<IAccountService>(out var account) || account.Available.Count > 0));
         }
 
         // Đăng nhập xong (session cũ đã bỏ) thì vào game như chạm; chạm lúc đó an toàn vì Enter tự chặn chạm lặp.
