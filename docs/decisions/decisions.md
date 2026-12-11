@@ -15,6 +15,12 @@
 
 ## Danh sách
 
+### D-021 — Bản web: bấm là vào chơi; giữ dữ liệu bằng tài khoản itch.io (tuỳ chọn), bỏ tên + mật khẩu trên web (2026-12-11)
+- Bối cảnh: user chốt 2026-12-11 (kênh 👑): "vào game trên web sẽ ấn phát vào luôn, dữ liệu sẽ là từ tài khoản itch.io mà họ chơi"; "nếu tài khoản itch.io của họ chưa login thì cứ là chơi ẩn danh không lưu dữ liệu". itch.io không tự báo game HTML5 biết ai đang chơi; có OAuth (implicit flow, scope `profile:me`, người chơi bấm và cho phép một lần ở trang itch.io). UGS không có sẵn nhà cung cấp itch.io.
+- Quyết định: bản web bấm một lần là vào chơi bằng tài khoản ẩn danh. Có nút **Đăng nhập itch.io** (tuỳ chọn) để dữ liệu gắn với tài khoản itch.io, giữ khi đổi máy/trình duyệt. Không đăng nhập itch.io = chơi ẩn danh, không cam kết lưu dữ liệu. Bỏ liên kết tên đăng nhập + mật khẩu trên web (điện thoại giữ tên + mật khẩu và Google).
+- Lý do / đánh đổi: không chặn người chơi thử; ai muốn giữ tiến trình dùng tài khoản itch.io sẵn có. Đổi lại: cần thêm đợt server (xác minh token itch.io ở Cloud Code, gắn với người chơi UGS) và đăng ký OAuth app trên itch.io (việc user). Chi tiết "ẩn danh không lưu dữ liệu" (có giữ khi F5 hay không) chờ 🎨 đề xuất, user chốt.
+- Trạng thái: Accepted, chưa làm. Thay phần "Web hiện lại liên kết tên đăng nhập + mật khẩu" của D-020.
+
 ### D-020 — Mọi bản build đều online; bản demo itch.io có điểm dừng, chững chứ không khoá game (2026-12-10)
 - Bối cảnh: user chốt 2026-12-10 (kênh 👑) sau D-019. Online hiện chỉ để giữ tiến trình khi đổi máy, chưa có chế độ chú trọng online.
 - Quyết định:
@@ -24,7 +30,7 @@
   - **Đổi quán:** lên cấp 15 sàn mở rộng từ 10×10 thành **10×15, phần thêm nằm bên phải**.
   - **Cốt truyện:** sẽ thay hoàn toàn; giờ dùng cốt truyện ngắn tạm. Khi tính năng game hoàn thiện thì hỏi user để đưa cốt truyện mới vào.
   - **Bản điện thoại** phát hành sau, mở rộng và cập nhật theo từng phiên bản.
-  - **Dữ liệu demo tách hẳn bản chính thức** (user chốt cùng ngày): ai chơi demo cũng bắt đầu từ đầu; bản điện thoại chính thức cũng bắt đầu từ đầu, không chuyển dữ liệu demo sang. Demo không dùng môi trường `production`. Web online chấp nhận đánh đổi: phải có mạng; tài khoản ẩn danh mất khi xoá dữ liệu trình duyệt. Web hiện lại liên kết tên đăng nhập + mật khẩu và nút Xoá tài khoản (Google vẫn ẩn).
+  - **Dữ liệu demo tách hẳn bản chính thức** (user chốt cùng ngày): ai chơi demo cũng bắt đầu từ đầu; bản điện thoại chính thức cũng bắt đầu từ đầu, không chuyển dữ liệu demo sang. Demo không dùng môi trường `production`. Web online chấp nhận đánh đổi: phải có mạng; tài khoản ẩn danh mất khi xoá dữ liệu trình duyệt. ~~Web hiện lại liên kết tên đăng nhập + mật khẩu~~ (đổi bởi D-021: web dùng itch.io tuỳ chọn) và nút Xoá tài khoản (Google vẫn ẩn).
   - **Môi trường UGS riêng `demo`** cho bản demo web (user chốt cùng ngày, đề xuất 🧭 Online): `development` mở lệnh thử (DevAddGem…) và bị deploy/xoá thử liên tục. User tự tạo `demo` trên Dashboard (bật Anonymous + Username/Password, Cloud Save, Cloud Code); deploy lên `demo` cần user cho phép riêng như `production`. Mỗi lần đổi server phải deploy đủ các môi trường đang dùng.
 - Lý do / đánh đổi: demo cho người chơi thử trọn hai lối chơi chính mà không lộ phần sau; giữ một kiểu server cho mọi bản. Đổi lại: bản web cần mạng và cần deploy server trước khi đăng; UGS trên WebGL chưa thử.
 - Trạng thái: Accepted. Thay phần "demo offline" của D-019. Lượt thử UGS trên WebGL **đạt 2026-12-11** (`development`, Auth ẩn danh, Cloud Save, Cloud Code, F5; Bootstrap lần đầu ~19 s, sau ~0,35 s; chưa thử Chrome thật, iframe itch.io, Username/Password): web chuyển online khi làm xong code đổi sang `demo`, nên D-018 hết hiệu lực từ lúc đó. Code đã đổi ở nhánh `feature/web-online` (2026-12-11): `ServerChoice.Demo`, cờ `WebDemo.AccountUiVisible` bỏ, chữ `online.demo_ended_*` bỏ (ClientTooOld dùng chữ Cần cập nhật chung); Username/Password trên WebGL chưa thử.
