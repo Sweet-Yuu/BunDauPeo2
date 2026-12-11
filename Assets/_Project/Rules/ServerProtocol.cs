@@ -10,6 +10,8 @@ namespace BunDauPeo.Rules
         public const string ResetPlayer = "ResetPlayer";
         public const string SaveKey = "save";
         public const string StateKey = "state";
+        public const string ItchKey = "itch";
+        public const string ItchLogin = "ItchLogin";
 
         // Tên lệnh = tên hằng (spec con 6.2).
         public const string GachaPull = "GachaPull";

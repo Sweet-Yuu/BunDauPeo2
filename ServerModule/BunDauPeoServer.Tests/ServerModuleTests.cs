@@ -32,9 +32,12 @@ public class FakeStore : IStateStore
         return Task.FromResult<string?>(Lock.ToString());
     }
 
-    public Task DeleteAllAsync()
+    public IReadOnlyCollection<string>? LastKeep;
+
+    public Task DeleteAllAsync(IReadOnlyCollection<string>? keepKeys = null)
     {
         DeleteAllCalls++;
+        LastKeep = keepKeys;
         State = null;
         return Task.CompletedTask;
     }

@@ -35,6 +35,9 @@ public class ServerModule
     // Ghi xung đột write lock (hai lượt cùng lúc): đọc lại và chạy lại tối đa 3 lần, rồi máy thấy ServerError.
     const int MaxAttempts = 3;
     const string DevelopmentEnvironment = "development";
+    static readonly string[] KeepOnReset = { ServerProtocol.ItchKey };
+    static readonly ItchRateLimiter ItchLimiter = new();
+    static readonly System.Net.Http.HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(4) };
 
     // ---- Lệnh (spec con 6.2) ----
 
@@ -143,6 +146,15 @@ public class ServerModule
             (s, c) => ServerHandlers.ClaimAllGifts(s, gifts, c));
     }
 
+    // Không phải lệnh game (không SessionId/CommandCode, không đụng ServerState); spec 6.4.
+    [CloudCodeFunction(ServerProtocol.ItchLogin)]
+    public Task<ItchLoginResponse> ItchLogin(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string code, string verifier) =>
+        new ItchAuth(new HttpItchApi(Http), new HttpAuthIssuer(Http, ctx), new CloudSecrets(ctx, api), new CloudSaveItchStore(ctx, api),
+            ItchLimiter, ctx.PlayerId, ctx.AccessToken, ItchConfig.ClientId, ItchConfig.RedirectUri, () => DateTime.UtcNow,
+            _ => { /* module không log gì của ItchLogin; test đã chặn rò rỉ qua tham số log */ })
+            .LoginAsync(protocolVersion, code, verifier);
+
     // Chỉ đọc: không ghi state, không cần requestId. Đọc quà lỗi thì lỗi nổi lên, không thành danh sách rỗng.
     public static async Task<CommandResponse> ListGiftsAsync(IStateStore store, IGiftSource source,
         int protocolVersion, string sessionId, string lang, Func<DateTime> now)
@@ -240,7 +252,8 @@ public class ServerModule
         if (stored != null && sessionId != stored.ActiveSessionId)
             return new CommandResponse { Code = (int)CommandCode.OtherDevice, ServerUtcTicks = now().Ticks };
 
-        await store.DeleteAllAsync();
+        // Reset giữ liên kết itch.io; Xoá tài khoản (recreate=false) xoá hết.
+        await store.DeleteAllAsync(recreate ? KeepOnReset : null);
         var response = new CommandResponse { ServerUtcTicks = now().Ticks };
         if (recreate)
         {

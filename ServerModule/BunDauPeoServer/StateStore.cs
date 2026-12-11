@@ -26,8 +26,8 @@ public interface IStateStore
     // Trả write lock mới. Ném LockConflictException khi writeLock lệch.
     Task<string?> SaveAsync(ServerState state, string? writeLock);
 
-    // Xoá mọi khoá Default và Protected của người chơi (Reset / Xoá tài khoản).
-    Task DeleteAllAsync();
+    // Xoá mọi khoá Default và Protected của người chơi (Reset / Xoá tài khoản), trừ các khoá trong keepKeys (Reset giữ khoá "itch").
+    Task DeleteAllAsync(IReadOnlyCollection<string>? keepKeys = null);
 }
 
 public static class StateJson
@@ -80,24 +80,26 @@ public class CloudSaveStateStore : IStateStore
         }
     }
 
-    public async Task DeleteAllAsync()
+    public async Task DeleteAllAsync(IReadOnlyCollection<string>? keepKeys = null)
     {
         await DeleteAllKeysAsync(
             async () => (await _api.CloudSaveData.GetKeysAsync(_ctx, _ctx.AccessToken, _ctx.ProjectId, _playerId))
                 .Data.Results.Select(k => k.Key).ToList(),
-            key => _api.CloudSaveData.DeleteItemAsync(_ctx, _ctx.AccessToken, _ctx.ProjectId, _playerId, key));
+            key => _api.CloudSaveData.DeleteItemAsync(_ctx, _ctx.AccessToken, _ctx.ProjectId, _playerId, key), keepKeys);
         await DeleteAllKeysAsync(
             async () => (await _api.CloudSaveData.GetProtectedKeysAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId, _playerId))
                 .Data.Results.Select(k => k.Key).ToList(),
-            key => _api.CloudSaveData.DeleteProtectedItemAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId, _playerId, key, null));
+            key => _api.CloudSaveData.DeleteProtectedItemAsync(_ctx, _ctx.ServiceToken, _ctx.ProjectId, _playerId, key, null), keepKeys);
     }
 
     // Liệt kê lại sau mỗi lượt xoá thay vì đọc link trang sau: kho chia trang vẫn xoá hết.
-    public static async Task DeleteAllKeysAsync(Func<Task<IReadOnlyList<string>>> listKeys, Func<string, Task> delete)
+    // keepKeys lọc khỏi danh sách (không thì khoá giữ lại làm vòng lặp không bao giờ rỗng).
+    public static async Task DeleteAllKeysAsync(Func<Task<IReadOnlyList<string>>> listKeys, Func<string, Task> delete,
+        IReadOnlyCollection<string>? keepKeys = null)
     {
         for (var round = 0; round < MaxDeleteRounds; round++)
         {
-            var keys = await listKeys();
+            var keys = (await listKeys()).Where(k => keepKeys == null || !keepKeys.Contains(k)).ToList();
             if (keys.Count == 0) return;
             foreach (var key in keys) await delete(key);
         }
