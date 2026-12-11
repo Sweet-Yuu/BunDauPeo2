@@ -17,14 +17,18 @@ namespace BunDauPeo.Core
         private readonly LocalAccountDirectory _directory;
         private readonly List<string> _linked = new();
         private readonly IReadOnlyList<AccountMethod> _available;
+        private readonly IItchAuthorizer _itch;
+        private string _pendingOwner;
 
-        public LocalAccountService(string playerId = "local-player", LocalAccountDirectory directory = null, bool google = false, bool userPass = true)
+        public LocalAccountService(string playerId = "local-player", LocalAccountDirectory directory = null, bool google = false, bool userPass = true, IItchAuthorizer itch = null)
         {
+            _itch = itch;
             PlayerId = playerId;
             _directory = directory ?? new LocalAccountDirectory();
             var methods = new List<AccountMethod>();
             if (google) methods.Add(AccountMethod.Google);
             if (userPass) methods.Add(AccountMethod.UserPass);
+            if (itch != null) methods.Add(AccountMethod.Itch);
             _available = methods;
         }
 
@@ -32,6 +36,11 @@ namespace BunDauPeo.Core
 
         // Danh tính Google của máy này (tên tài khoản Google giả).
         public string GoogleAccount { get; set; } = "google-user";
+
+        // Danh tính itch.io của máy này (tên itch.io giả); trống = tên "itch.io" trơn.
+        public string ItchAccount { get; set; } = "itch-user";
+
+        public string ItchName { get; private set; }
 
         // Giả lập mất mạng: mọi lệnh trả Offline và không đổi gì.
         public bool Offline { get; set; }
@@ -104,13 +113,80 @@ namespace BunDauPeo.Core
             return Done(AccountStatus.Ok);
         }
 
+        public async Task<AccountResult> LinkItchAsync()
+        {
+            if (Offline) return new AccountResult(AccountStatus.Offline);
+            if (!Has(AccountMethod.Itch)) return new AccountResult(AccountStatus.Unavailable);
+            var auth = await _itch.AuthorizeAsync();
+            if (auth.Status != ItchAuthStatus.Ok) return new AccountResult(AuthFailure(auth.Status));
+            if (Offline) return new AccountResult(AccountStatus.Offline);
+            var key = ItchKey();
+            _pendingOwner = null;
+            if (_directory.Identities.TryGetValue(key, out var owner) && owner.Owner != PlayerId)
+            {
+                _pendingOwner = owner.Owner;
+                return new AccountResult(AccountStatus.Conflict, ItchAccount);
+            }
+
+            var already = owner.Owner == PlayerId && ItchName != null;
+            _directory.Identities[key] = (PlayerId, "");
+            // Mất trả lời: server đã gắn nhưng máy nhận Offline; lần thử lại thấy đã là của mình nên Ok (như UgsAccountService).
+            if (LoseNextLinkReply)
+            {
+                LoseNextLinkReply = false;
+                return new AccountResult(AccountStatus.Offline);
+            }
+
+            if (already) return new AccountResult(AccountStatus.Ok);
+            ItchName = ItchAccount;
+            _linked.Add(ItchAccount);
+            Changed?.Invoke();
+            return new AccountResult(AccountStatus.Ok);
+        }
+
+        public Task<AccountResult> SignInItchAsync()
+        {
+            if (Offline) return Done(AccountStatus.Offline);
+            if (_pendingOwner == null) return Done(AccountStatus.Failed);
+            var owner = _pendingOwner;
+            _pendingOwner = null;
+            SwitchTo(owner);
+            return Done(AccountStatus.Ok);
+        }
+
+        public Task<AccountResult> SignOutItchAsync()
+        {
+            if (ItchName == null) return Done(AccountStatus.Failed);
+            // Người chơi ẩn danh mới (tiến độ itch.io còn trong kho).
+            PlayerId = "anon-" + PlayerId;
+            _linked.Clear();
+            ItchName = null;
+            Changed?.Invoke();
+            return Done(AccountStatus.Ok);
+        }
+
+        public void CancelItch() => _itch?.Cancel();
+        public void SubmitItchCode(string code) => _itch?.SubmitCode(code);
+
+        public static AccountStatus AuthFailure(ItchAuthStatus status) => status switch
+        {
+            ItchAuthStatus.Blocked => AccountStatus.Blocked,
+            ItchAuthStatus.Timeout => AccountStatus.TimedOut,
+            _ => AccountStatus.Cancelled,
+        };
+
         // Người chơi mới = tên liên kết của người đó (đọc lại từ kho).
         private void SwitchTo(string owner)
         {
             PlayerId = owner;
             _linked.Clear();
+            ItchName = null;
             foreach (var pair in _directory.Identities)
-                if (pair.Value.Owner == owner) _linked.Add(pair.Key.StartsWith("g:") ? "Google" : pair.Key.Substring(2));
+            {
+                if (pair.Value.Owner != owner) continue;
+                if (pair.Key.StartsWith("i:")) ItchName = pair.Key.Substring(2);
+                _linked.Add(pair.Key.StartsWith("g:") ? "Google" : pair.Key.Substring(2));
+            }
             Changed?.Invoke();
         }
 
@@ -121,6 +197,7 @@ namespace BunDauPeo.Core
             return false;
         }
 
+        private string ItchKey() => "i:" + ItchAccount;
         private string GoogleKey() => "g:" + GoogleAccount;
         private static string NameKey(string user) => "u:" + user.ToLowerInvariant();
         private static Task<AccountResult> Done(AccountStatus status) => Task.FromResult(new AccountResult(status));

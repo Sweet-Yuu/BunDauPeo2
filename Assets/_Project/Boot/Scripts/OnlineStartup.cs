@@ -287,7 +287,9 @@ namespace BunDauPeo.Boot
                 () => GameLanguage.Code(GameLanguage.Current), () => _time.UtcNow.Ticks);
             ServiceLocator.Register(gifts);
             _mail = new MailService(session.Save, session.Persist,
-                new IMailSource[] { new LinkAccountMailSource(_account), new GiftMailSource(gifts, session.Save) }, _account, gifts);
+                WebDemo.IsWeb
+                    ? new IMailSource[] { new GiftMailSource(gifts, session.Save) } // web: nhắc đăng nhập đã nằm ở Hồ sơ (D-021)
+                    : new IMailSource[] { new LinkAccountMailSource(_account), new GiftMailSource(gifts, session.Save) }, _account, gifts);
             ServiceLocator.Register(_mail);
             var playerLevel = new PlayerLevelService(session.Save, session.Wallet, _levelConfig, session.Persist);
             var restaurant = new RestaurantService(_restaurantConfig, session.Save, session.Wallet, session.Roster,

@@ -134,32 +134,32 @@ Mục tiêu: biến các dòng "chưa xác minh" (spec 4.3, 6.2) thành đã/kh�
 
 **Files:** `Core/Scripts/IAccountService.cs` (`AccountMethod.Itch`, `AccountStatus.Blocked`, `Failed` thêm cuối), `Core/Scripts/IItchAuthorizer.cs`, `Core/Scripts/Pkce.cs`, `Online/Scripts/UgsAccountService.cs`, `Core/Scripts/LocalAccountService.cs`, `UI/Scripts/AccountFlow.cs`, `Boot/Scripts/GameBootstrap.cs`, tests.
 
-- [ ] **Step 1: test đỏ:** `Pkce` (challenge khớp vector RFC 7636 phụ lục B; verifier 43–128 ký tự hợp lệ; `state` ≥ 16 byte và khác mỗi lần); `AccountFlow.LinkAsync(Itch)` → `Ok`/`Conflict`/`Cancelled`/`Blocked`/`Failed`/`Offline`; xung đột + `hasProgress` sai (máy mới) → chuyển luôn không hỏi; xung đột + có tiến độ → hỏi, `Huỷ` không gọi gì thêm; lỗi **không đổi người chơi**; `LocalAccountService` giả đủ các nhánh (kể cả "mất trả lời rồi đã liên kết" như `UgsAccountService`); `IItchAuthorizer` giả.
-- [ ] **Step 2:** `UgsAccountService`: `LinkItchAsync`: bảo đảm khởi tạo + đã đăng nhập (ẩn danh nếu chưa, như Tiêu đề), `AuthorizeAsync` → gọi module `ItchLogin` → `Linked` (RefreshAsync đọc khoá `itch`, `Changed`) hoặc `Switch` (giữ token trong dịch vụ, trả `Conflict`); `SignInItchAsync`: `SignOut(false)` rồi `ProcessAuthenticationTokens` bằng token đã giữ (không OAuth lần hai; lỗi khôi phục như `SignInAsync`: đăng nhập ẩn danh lại). Token `Switch` **chỉ trong bộ nhớ**, bỏ khi Huỷ/đổi người/quá 2 phút. `RefreshAsync` đọc khoá Protected `itch` thêm tên `itch.io · <tên>`. Web: `Available = { Itch }`.
-- [ ] **Step 3:** `UgsErrors.MapAccount` ánh xạ lỗi itch (`InvalidCode`→`Failed`, `Unavailable`→`Failed`/`Offline` theo nguyên nhân). Không log token/code.
-- [ ] **Step 4:** EditMode xanh (số test ghi trong báo cáo); điện thoại không đổi (test cũ nguyên).
+- [x] **Step 1: test đỏ:** `Pkce` (challenge khớp vector RFC 7636 phụ lục B; verifier 43–128 ký tự hợp lệ; `state` ≥ 16 byte và khác mỗi lần); `AccountFlow.LinkAsync(Itch)` → `Ok`/`Conflict`/`Cancelled`/`Blocked`/`Failed`/`Offline`; xung đột + `hasProgress` sai (máy mới) → chuyển luôn không hỏi; xung đột + có tiến độ → hỏi, `Huỷ` không gọi gì thêm; lỗi **không đổi người chơi**; `LocalAccountService` giả đủ các nhánh (kể cả "mất trả lời rồi đã liên kết" như `UgsAccountService`); `IItchAuthorizer` giả.
+- [x] **Step 2:** `UgsAccountService`: `LinkItchAsync`: bảo đảm khởi tạo + đã đăng nhập (ẩn danh nếu chưa, như Tiêu đề), `AuthorizeAsync` → gọi module `ItchLogin` → `Linked` (RefreshAsync đọc khoá `itch`, `Changed`) hoặc `Switch` (giữ token trong dịch vụ, trả `Conflict`); `SignInItchAsync`: `SignOut(false)` rồi `ProcessAuthenticationTokens` bằng token đã giữ (không OAuth lần hai; lỗi khôi phục như `SignInAsync`: đăng nhập ẩn danh lại). Token `Switch` **chỉ trong bộ nhớ**, bỏ khi Huỷ/đổi người/quá 2 phút. `RefreshAsync` đọc khoá Protected `itch` thêm tên `itch.io · <tên>`. Web: `Available = { Itch }`.
+- [x] **Step 3:** `UgsErrors.MapAccount` ánh xạ lỗi itch (`InvalidCode`→`Failed`, `Unavailable`→`Failed`/`Offline` theo nguyên nhân). Không log token/code.
+- [x] **Step 4:** EditMode xanh (số test ghi trong báo cáo); điện thoại không đổi (test cũ nguyên).
 - Xong khi: luật chạy hết bằng giả; chưa có UI, chưa có trình duyệt.
 
 ## Task 5: UI (hộp itch.io, Tiêu đề, Hồ sơ, Menu, chữ), ảnh mô phỏng đã duyệt
 
 **Files:** `UI/Scripts/AccountBoxes.cs`, `TitleView.cs`, `ProfilePopup.cs`, `MenuView.cs`, `Core/Scripts/UiText.Online.cs`, scene builder `ProjectSetup`, `Tests/PlayMode/*`.
 
-- [ ] **Step 1:** [ảnh mô phỏng](../specs/2026-12-11-web-itch-login-mockup.html) user đã duyệt 2026-12-11; nếu 🔨 phải đổi bố cục khác ảnh thì hỏi user trước.
-- [ ] **Step 2: test đỏ PlayMode** (web giả, `UiDriver.Click`): Tiêu đề có nút itch.io mở hộp Giới thiệu; Tiếp tục → Chờ (giả `IItchAuthorizer` hoàn tất) → Chuyển (hộp có tên); Hồ sơ ẩn danh có nút, đã đăng nhập hiện tên, không nút; Menu đã đăng nhập có Đăng xuất + hộp xác nhận; Xoá tài khoản có dòng itch.io; điện thoại (web tắt) **không có nút itch.io**, hộp chọn cách như cũ.
-- [ ] **Step 3:** dựng `ItchBox_PH_900x520` (+ biến thể 900×700 có ô dán, ô dán **ẩn** tới Task 6), `MenuItchLogoutBtn_PH_700x100`; bỏ qua hộp chọn cách khi `Available` chỉ có Itch; chữ spec 3.2 (bản Anh, bề rộng).
-- [ ] **Step 4:** `Capture1080` từng màn mới (VI + EN) ra `D:/bdp_BunDauPeo/shots/`, so ảnh mô phỏng; lệch bố cục thì hỏi user (không tự chấp nhận). Màn mới 1920×1080, không dải y 0–120 ngoài thanh dưới.
-- [ ] **Step 5:** EditMode + PlayMode xanh; Console sạch; `UiTextTests`/`HardcodedTextTests` xanh; điện thoại không đổi.
+- [x] **Step 1:** [ảnh mô phỏng](../specs/2026-12-11-web-itch-login-mockup.html) user đã duyệt 2026-12-11; nếu 🔨 phải đổi bố cục khác ảnh thì hỏi user trước.
+- [x] **Step 2: test đỏ PlayMode** (web giả, `UiDriver.Click`): Tiêu đề có nút itch.io mở hộp Giới thiệu; Tiếp tục → Chờ (giả `IItchAuthorizer` hoàn tất) → Chuyển (hộp có tên); Hồ sơ ẩn danh có nút, đã đăng nhập hiện tên, không nút; Menu đã đăng nhập có Đăng xuất + hộp xác nhận; Xoá tài khoản có dòng itch.io; điện thoại (web tắt) **không có nút itch.io**, hộp chọn cách như cũ.
+- [x] **Step 3:** dựng `ItchBox_PH_900x520` (+ biến thể 900×700 có ô dán, ô dán **ẩn** tới Task 6), `MenuItchLogoutBtn_PH_700x100`; bỏ qua hộp chọn cách khi `Available` chỉ có Itch; chữ spec 3.2 (bản Anh, bề rộng).
+- [x] **Step 4:** `Capture1080` từng màn mới (VI + EN) ra `D:/bdp_BunDauPeo/shots/`, so ảnh mô phỏng; lệch bố cục thì hỏi user (không tự chấp nhận). Màn mới 1920×1080, không dải y 0–120 ngoài thanh dưới.
+- [x] **Step 5:** EditMode + PlayMode xanh; Console sạch; `UiTextTests`/`HardcodedTextTests` xanh; điện thoại không đổi.
 - Xong khi: UI chạy bằng giả; chưa có popup trình duyệt thật.
 
 ## Task 6: Cầu nối trình duyệt và trang trung gian (cắt riêng được: ô dán)
 
 **Files:** `Online/Plugins/WebGL/ItchBridge.jslib`, `Online/Scripts/ItchBridge.cs` (bản WebGL + bản Editor giả), `Web/itch-callback/callback.html`, tests EditMode cho phần C# thuần (phân tích message, kiểm `state`, hết thời gian).
 
-- [ ] **Step 1: test đỏ:** phân tích message (đúng `type`, `state`, `origin`; sai `state` bị bỏ; `error=access_denied` → `Cancelled`; hết 5 phút → `Timeout`; `window.open` trả null → `Blocked`; dán mã hợp lệ/không).
-- [ ] **Step 2:** `ItchBridge.jslib` theo spec 8.3 (một `pointerup`, `window.open`, `message` listener kiểm `origin`+`source`+`state`); chỉ biên dịch khi `UNITY_WEBGL && !UNITY_EDITOR`. Bản WebGL của `IItchAuthorizer` dùng `Pkce` (Task 4) tạo `verifier`/`state`, dựng URL từ `ItchConfig`.
-- [ ] **Step 3:** `callback.html` (≤ ~40 dòng, **không script ngoài**): đọc query, `history.replaceState` xoá query, `opener.postMessage({type,code,state,error}, "https://html-classic.itch.zone")`; không có opener thì hiện mã + nút Sao chép; tự đóng sau 1 giây khi gửi được. Không chứa bí mật; `client_id` không cần trong trang.
-- [ ] **Step 4:** ô dán (spec ảnh 2c) bật sau 20 giây chờ hoặc khi Task 1 cho thấy opener hỏng (chọn mặc định theo Task 1). Cắt nếu opener ổn trên mọi trình duyệt thử.
-- [ ] **Step 5:** build WebGL thử ở `localhost` (origin cho phép thêm trong bản thử): bấm được hộp, cửa sổ mở, trang trung gian gửi mã về (mã giả đủ để kiểm đường truyền); target về Android sau build.
+- [x] **Step 1: test đỏ:** phân tích message (đúng `type`, `state`, `origin`; sai `state` bị bỏ; `error=access_denied` → `Cancelled`; hết 5 phút → `Timeout`; `window.open` trả null → `Blocked`; dán mã hợp lệ/không).
+- [x] **Step 2:** `ItchBridge.jslib` theo spec 8.3 (một `pointerup`, `window.open`, `message` listener kiểm `origin`+`source`+`state`); chỉ biên dịch khi `UNITY_WEBGL && !UNITY_EDITOR`. Bản WebGL của `IItchAuthorizer` dùng `Pkce` (Task 4) tạo `verifier`/`state`, dựng URL từ `ItchConfig`.
+- [x] **Step 3:** `callback.html` (≤ ~40 dòng, **không script ngoài**): đọc query, `history.replaceState` xoá query, `opener.postMessage({type,code,state,error}, "https://html-classic.itch.zone")`; không có opener thì hiện mã + nút Sao chép; tự đóng sau 1 giây khi gửi được. Không chứa bí mật; `client_id` không cần trong trang.
+- [x] **Step 4:** ô dán (spec ảnh 2c) bật sau 20 giây chờ hoặc khi Task 1 cho thấy opener hỏng (chọn mặc định theo Task 1). Cắt nếu opener ổn trên mọi trình duyệt thử.
+- [x] **Step 5:** build WebGL thử ở `localhost` (origin cho phép thêm trong bản thử): bấm được hộp, cửa sổ mở, trang trung gian gửi mã về (mã giả đủ để kiểm đường truyền); target về Android sau build. *(2026-12-11 O6-b2: build Release 21,1 MB chạy ở localhost:8000 trong pane trình duyệt của app. Đã kiểm: nút Tiêu đề, hộp, `window.open` (pane chặn popup tự động: hộp báo bị chặn đúng), PKCE/SHA-256/số ngẫu nhiên chạy trong WebGL, thư giả sai state/source/origin bị bỏ, thư đúng bị tiêu thụ và game gọi UGS `anonymous`. CHƯA kiểm: popup thật qua itch.io (opener/COOP), `postMessage` thật từ `callback.html` (chỉ kiểm nhánh không opener). Việc đó nằm ở web-publish-manual mục G.)*
 - Xong khi: đường mã từ cửa sổ OAuth về game chạy trong trình duyệt thật bằng đối tượng giả phía server.
 
 ## Task 7: Thử thật trên `demo`, docs, báo cáo

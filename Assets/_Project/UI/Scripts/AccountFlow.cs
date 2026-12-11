@@ -27,16 +27,46 @@ namespace BunDauPeo.UI
         public bool NeedsLoseWarning => !_account.IsLinked && _hasProgress();
 
         // Conflict = danh tính đã thuộc người khác: UI hỏi Chuyển hay Huỷ (Huỷ giữ nguyên tiến độ, không gọi gì thêm).
-        public Task<AccountResult> LinkAsync(AccountMethod method, string user, string pass) =>
-            method == AccountMethod.Google ? _account.LinkGoogleAsync() : _account.LinkUserPassAsync(user, pass);
+        public Task<AccountResult> LinkAsync(AccountMethod method, string user, string pass) => method switch
+        {
+            AccountMethod.Google => _account.LinkGoogleAsync(),
+            AccountMethod.Itch => LinkItchAsync(),
+            _ => _account.LinkUserPassAsync(user, pass),
+        };
+
+        // itch.io đã có chủ nhưng máy này chưa có tiến độ (máy mới): chuyển luôn, không hỏi (spec 7.2).
+        private async Task<AccountResult> LinkItchAsync()
+        {
+            var result = await _account.LinkItchAsync();
+            if (result.Status != AccountStatus.Conflict || _hasProgress()) return result;
+            return await SignInAsync(AccountMethod.Itch, "", "", confirmedLoss: true);
+        }
+
+        // Đăng xuất itch.io: giống đổi người chơi (dừng đồng bộ, bỏ session), xong về Tiêu đề.
+        public async Task<AccountResult> SignOutItchAsync()
+        {
+            var result = await _switcher.SwitchAsync(() => _account.SignOutItchAsync());
+            if (result.Ok) _afterSwitch();
+            return result;
+        }
+
+        public void CancelItch() => _account.CancelItch();
+        public void SubmitItchCode(string code) => _account.SubmitItchCode(code);
+
+        // Xong liên kết tại chỗ ở Tiêu đề: vào game như chạm (Chuyển thì afterSwitch đã chạy).
+        public void Finish() => _afterSwitch();
 
         // confirmedLoss: người chơi đã bấm xác nhận cảnh báo mất tiến độ (hộp Đăng nhập hay hộp Chuyển tài khoản).
         public async Task<AccountResult> SignInAsync(AccountMethod method, string user, string pass, bool confirmedLoss)
         {
             if (NeedsLoseWarning && !confirmedLoss) return new AccountResult(AccountStatus.Cancelled);
 
-            var result = await _switcher.SwitchAsync(() =>
-                method == AccountMethod.Google ? _account.SignInGoogleAsync() : _account.SignInUserPassAsync(user, pass));
+            var result = await _switcher.SwitchAsync(() => method switch
+            {
+                AccountMethod.Google => _account.SignInGoogleAsync(),
+                AccountMethod.Itch => _account.SignInItchAsync(),
+                _ => _account.SignInUserPassAsync(user, pass),
+            });
             if (result.Ok) _afterSwitch();
             return result;
         }

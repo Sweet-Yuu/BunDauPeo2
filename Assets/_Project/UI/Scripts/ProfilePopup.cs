@@ -192,6 +192,19 @@ namespace BunDauPeo.UI
             _accountButton.gameObject.SetActive(canLink);
             _accountButton.interactable = canLink && !_account.IsLinked;
             if (!show) return;
+            // Web (D-021): itch.io là cách duy nhất. Đã đăng nhập: "Tài khoản: itch.io · tên", không nút; chưa: dòng ẩn danh + nút.
+            var itchOnly = _account.Available.Count == 1 && _account.Available[0] == AccountMethod.Itch;
+            if (itchOnly || _account.ItchName != null)
+            {
+                AccountButtonLabel.Apply(_accountButton);
+                var linked = _account.ItchName != null;
+                _accountButton.gameObject.SetActive(!linked && itchOnly);
+                _accountText.text = UiText.Get("account.row") + ": " + (linked
+                    ? (_account.ItchName == "itch.io" ? "itch.io" : UiText.Format("account.itch_linked", _account.ItchName))
+                    : UiText.Get("account.web_anonymous"));
+                return;
+            }
+
             if (!canLink && !_account.IsLinked)
             {
                 _accountText.text = UiText.Get("account.row") + ": " + UiText.Get("account.web_anonymous");

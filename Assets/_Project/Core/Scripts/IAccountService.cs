@@ -4,15 +4,22 @@ using System.Threading.Tasks;
 
 namespace BunDauPeo.Core
 {
-    public enum AccountMethod { Google, UserPass }
+    public enum AccountMethod { Google, UserPass, Itch }
 
-    public enum AccountStatus { Ok, Conflict, UsernameTaken, WeakPassword, WrongCredentials, Cancelled, Unavailable, Offline }
+    public enum AccountStatus { Ok, Conflict, UsernameTaken, WeakPassword, WrongCredentials, Cancelled, Unavailable, Offline, Blocked, Failed, TimedOut }
 
     public readonly struct AccountResult
     {
-        public AccountResult(AccountStatus status) => Status = status;
+        public AccountResult(AccountStatus status, string detail = "")
+        {
+            Status = status;
+            Detail = detail ?? "";
+        }
 
         public AccountStatus Status { get; }
+
+        // Conflict của itch.io: tên itch.io của chủ danh tính (cho hộp Chuyển tài khoản).
+        public string Detail { get; }
         public bool Ok => Status == AccountStatus.Ok;
     }
 
@@ -40,5 +47,23 @@ namespace BunDauPeo.Core
         // Đăng xuất người chơi hiện tại rồi đăng nhập bằng danh tính đó. Lỗi thì giữ nguyên người chơi hiện tại.
         Task<AccountResult> SignInUserPassAsync(string user, string pass);
         Task<AccountResult> SignInGoogleAsync();
+
+        // itch.io (D-021, chỉ web). Mặc định "không có" để các dịch vụ cũ/test cũ không phải đổi.
+        // Tên itch.io đã liên kết (null = chưa).
+        string ItchName => null;
+
+        // Mở OAuth (IItchAuthorizer) rồi nhờ server gắn danh tính. Conflict = itch.io đã thuộc người chơi khác (Detail = tên itch.io),
+        // token của chủ được dịch vụ giữ trong bộ nhớ vài phút cho SignInItchAsync; Huỷ thì để hết hạn, không lưu đâu cả.
+        Task<AccountResult> LinkItchAsync() => Task.FromResult(new AccountResult(AccountStatus.Unavailable));
+
+        // Hoàn tất Chuyển: đăng nhập bằng token Switch đã giữ (không OAuth lần hai). Không có token thì Failed.
+        Task<AccountResult> SignInItchAsync() => Task.FromResult(new AccountResult(AccountStatus.Unavailable));
+
+        // Đăng xuất itch.io: bỏ token phiên, người chơi kế là ẩn danh mới. Tiến độ itch.io còn trên server.
+        Task<AccountResult> SignOutItchAsync() => Task.FromResult(new AccountResult(AccountStatus.Unavailable));
+
+        // Hộp itch.io: Huỷ khi đang chờ cửa sổ; dán mã tay.
+        void CancelItch() { }
+        void SubmitItchCode(string code) { }
     }
 }

@@ -23,6 +23,7 @@ Tài liệu được chia nhỏ để agent chỉ nạp đúng thứ cần cho t
 | Thay hình/âm thanh/chữ truyện thật vào Unity (hướng dẫn cho user, danh sách cần gì) | [guides/asset-setup-manual.md](guides/asset-setup-manual.md) |
 | Làm màn hình, layout UI, viết spec có màn hình | [references/ui-screens.md](references/ui-screens.md) (mục lục ảnh trong `ReferenceImages/`) |
 | Tra tài liệu / link bên ngoài (API, art, âm thanh…) | [references/README.md](references/README.md) |
+| Đăng bản web lên itch.io (OAuth itch.io, GitHub Pages, môi trường `demo`, build, danh sách thử) | [release/web-publish-manual.md](release/web-publish-manual.md) (checklist ngắn: [release/demo-deploy.md](release/demo-deploy.md)) |
 | Chọn hướng làm, hỏi "sao lại làm vậy?" | [decisions/decisions.md](decisions/decisions.md) |
 | Chuyện gì đang làm / làm tiếp gì | [roadmap.md](roadmap.md) |
 | Agent vừa làm sai / user vừa sửa | **ghi vào** [lessons/lesson.md](lessons/lesson.md) |

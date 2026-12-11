@@ -130,7 +130,8 @@ namespace BunDauPeo.Boot
                 localServer.GiftsPath = Path.Combine(Path.GetDirectoryName(SavePath) ?? "", "gifts.json");
             IAccountService account = AccountFactory?.Invoke();
             // Google dời sang sau (plugin cần Unity 6.5+): chưa có nguồn ID token nên không có nút Google.
-            if (account == null && server is Online.UgsGameServer ugs) account = new Online.UgsAccountService(ugs.Environment, allowUserPass: !WebDemo.IsWeb);
+            if (account == null && server is Online.UgsGameServer ugs) account = new Online.UgsAccountService(ugs.Environment, allowUserPass: !WebDemo.IsWeb,
+                itch: WebDemo.IsWeb ? new ItchAuthorizer(new Online.ItchBrowser()) : null);
             _startup = new OnlineStartup(server, new ServerTime(), SavePath, _catalog, _newGameConfig, _bannerCatalog,
                 _restaurantConfig, _combatConfig, _starConfig, gameData, gameObject, account, _levelConfig);
             // Cache có thể null (game mới): khi đó chỉ giữ trong bộ nhớ tới lúc session dựng (Bind lưu hộ).

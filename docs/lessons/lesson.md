@@ -26,6 +26,16 @@
 
 ## Đang hiệu lực
 
+### L-072 — Test PlayMode không `GetResult()` một Task chờ tay: treo cả Editor (2026-12-11)  #process #script
+- Triệu chứng: `unity test --mode PlayMode` chạy tới hết thời gian (550 giây) không ra XML; log dừng ở giữa một test.
+- Nguyên nhân gốc: SetUp dựng người chơi giả bằng `account.LinkItchAsync().GetAwaiter().GetResult()` với bộ xác thực giả giữ tay (TaskCompletionSource chưa hoàn tất); luồng chính chờ chính mình.
+- Luật từ nay: trong test, đối tượng giả dùng chung cho nhiều dịch vụ có cờ "hoàn tất ngay" cho phần dựng sẵn; chỉ bản "giữ tay" mới đi qua UI. Không `.GetResult()`/`.Wait()` trên Task có thể chưa xong.
+
+### L-071 — `LocalizedText.SetKey` không vẽ lại chữ; Boot đặt ngôn ngữ theo máy (2026-12-11)  #ui
+- Triệu chứng: nút Tiêu đề/Hồ sơ đổi key sang "Đăng nhập itch.io" nhưng vẫn hiện chữ cũ; ảnh chụp "VI" ra tiếng Anh.
+- Nguyên nhân gốc: `SetKey` chỉ ghi key, chữ vẽ ở `OnEnable`; Boot đặt `GameLanguage.Current` theo ngôn ngữ máy nên đặt Vi trước khi nạp scene bị ghi đè.
+- Luật từ nay: đổi key lúc chạy thì ghi luôn `Text.text = UiText.Get(key)`; muốn ảnh VI/EN thì đặt ngôn ngữ **sau** khi scene nạp rồi tắt/bật lại mọi `LocalizedText` (hàm `UseLanguage` trong `ItchPlayTests`).
+
 ### L-070 — View dùng lại (pool) nhớ "giá trị mặc định" bằng `== null` sẽ nhớ nhầm hình đã thay (2026-12-11)  #ui #script
 - Triệu chứng: `BattleUnitView` gán hình quái rồi Bind lại quái không hình, thân vẫn hiện hình cũ (sprite mặc định của scene là null nên `if (_default == null) _default = body.sprite` chụp lại hình quái).
 - Luật từ nay: nhớ mặc định bằng cờ `bool` (chụp đúng một lần), không bằng kiểm null; test Bind hai lần liên tiếp (có hình rồi không hình).

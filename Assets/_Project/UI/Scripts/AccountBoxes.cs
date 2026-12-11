@@ -24,6 +24,11 @@ namespace BunDauPeo.UI
         private static GameObject _root;
         private static GameObject _dim;
         private static GameObject _choose, _credential, _conflict, _confirm;
+        private static Text _conflictBody;
+        private static ItchView _itchShort, _itchPaste;
+        private static int _itchRun;
+        // Sau chừng này giây chờ mà chưa có mã, hộp hiện ô dán (dự phòng khi trang trung gian không gửi được về). Test chỉnh.
+        public static float PasteDelaySeconds = 20f;
         private static Text _chooseTitle, _chooseNote, _credTitle, _credError, _credHint, _credActionLabel;
         private static Button _googleButton, _userPassButton, _credAction;
         private static InputField _user, _pass;
@@ -48,6 +53,10 @@ namespace BunDauPeo.UI
             _busy = false;
             _lastUser = "";
             _lastPass = "";
+            _itchShort = null;
+            _itchPaste = null;
+            _itchRun = 0;
+            _conflictBody = null;
         }
 
         public static bool IsShown => _dim != null && _dim.activeSelf;
@@ -65,6 +74,9 @@ namespace BunDauPeo.UI
 
         public static void Hide()
         {
+            // Đang chờ cửa sổ itch.io thì bỏ lượt chờ: lượt chờ trả Cancelled, hộp đã đóng nên không hiện gì.
+            _itchRun++;
+            _flow?.CancelItch();
             // _busy do lệnh đang chạy tự hạ khi xong (finally), không hạ ở đây để Huỷ rồi mở lại không chạy hai lệnh cùng lúc.
             if (_dim != null) _dim.SetActive(false);
         }
@@ -72,6 +84,13 @@ namespace BunDauPeo.UI
         // Luồng giữ cờ chờ: hộp chọn đóng khi người chơi bấm Huỷ, không phải khi đang gửi.
         private static void ShowChoose(AccountFlow flow, bool signIn)
         {
+            // Web chỉ còn itch.io: bỏ qua hộp chọn cách (spec 3.1).
+            if (flow.Account.Available.Count == 1 && flow.Account.Available[0] == AccountMethod.Itch)
+            {
+                ShowItch(flow, signIn);
+                return;
+            }
+
             Build();
             _flow = flow;
             _signIn = signIn;
@@ -99,6 +118,8 @@ namespace BunDauPeo.UI
             _credential.SetActive(box == _credential);
             _conflict.SetActive(box == _conflict);
             _confirm.SetActive(box == _confirm);
+            _itchShort.Root.SetActive(box == _itchShort.Root);
+            _itchPaste.Root.SetActive(box == _itchPaste.Root);
             foreach (var (text, key) in Labels) text.text = UiText.Get(key);
             _dim.SetActive(true);
         }
@@ -195,6 +216,7 @@ namespace BunDauPeo.UI
                     break;
                 case AccountStatus.Conflict:
                     Show(_conflict);
+                    _conflictBody.text = UiText.Get("account.conflict_body");
                     break;
                 case AccountStatus.Cancelled:
                     _credError.text = "";
@@ -245,6 +267,11 @@ namespace BunDauPeo.UI
                     OnlineOverlay.Hide();
                     _ = SwitchAsync();
                 });
+            else if (_lastMethod == AccountMethod.Itch)
+            {
+                SetItch(_itchShort, ItchState.Error, "account.itch_err_failed");
+                Show(_itchShort.Root);
+            }
             else
             {
                 Show(_choose);
@@ -284,6 +311,8 @@ namespace BunDauPeo.UI
             _credential = BuildCredential(dim, font);
             _conflict = BuildConflict(dim, font);
             _confirm = BuildConfirm(dim, font);
+            _itchShort = BuildItch(dim, font, "ItchBox_PH_900x520", 520, paste: false);
+            _itchPaste = BuildItch(dim, font, "ItchBox_PH_900x700", 700, paste: true);
             _dim.SetActive(false);
         }
 
@@ -303,6 +332,146 @@ namespace BunDauPeo.UI
             (_userPassButton, _userPassRect) = NewButton("AccountUserPassBtn_PH_700x90", box, font, "account.userpass", Green, Top, new Vector2(0, -355), new Vector2(700, 90), OnUserPass);
             NewButton("AccountCancelBtn_PH_300x80", box, font, "common.cancel", Grey, Bottom, new Vector2(0, 55), new Vector2(300, 80), Hide);
             return box.gameObject;
+        }
+
+        // ---- Hộp itch.io (D-021, spec 3.1 ảnh 2a-2d): Giới thiệu -> Chờ (ô dán sau PasteDelaySeconds) -> lỗi. Lỗi không đổi gì. ----
+        private enum ItchState { Intro, Waiting, Verifying, Error }
+
+        private sealed class ItchView
+        {
+            public GameObject Root;
+            public Text Title, Body, Note;
+            public Text PrimaryLabel;
+            public InputField Input;
+        }
+
+        private static void ShowItch(AccountFlow flow, bool signIn)
+        {
+            Build();
+            _flow = flow;
+            _signIn = signIn;
+            _itchRun++;
+            SetItch(_itchShort, ItchState.Intro, "");
+            Show(_itchShort.Root);
+        }
+
+        private static void SetItch(ItchView view, ItchState state, string noteKey)
+        {
+            view.Title.text = UiText.Get(state == ItchState.Waiting || state == ItchState.Verifying ? "account.itch_waiting_title" : "account.itch_title");
+            view.Body.text = UiText.Get(state switch
+            {
+                ItchState.Waiting => "account.itch_waiting",
+                ItchState.Verifying => "account.itch_verifying",
+                _ => "account.itch_intro",
+            });
+            view.PrimaryLabel.text = UiText.Get(state == ItchState.Intro ? "account.itch_continue" : "account.itch_reopen");
+            view.Note.text = string.IsNullOrEmpty(noteKey) ? "" : UiText.Get(noteKey);
+        }
+
+        // Mở cửa sổ ngay trong cú bấm (trình duyệt chỉ cho window.open khi có thao tác người dùng): không await gì trước AuthorizeAsync.
+        private static async Task RunItchAsync()
+        {
+            if (_flow == null) return;
+            var flow = _flow;
+            flow.CancelItch();
+            var run = ++_itchRun;
+            SetItch(_itchShort, ItchState.Waiting, "");
+            Show(_itchShort.Root);
+            _ = ShowPasteLaterAsync(run);
+            AccountResult result;
+            try
+            {
+                result = await flow.LinkAsync(AccountMethod.Itch, "", "");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[Account] itch failed: {e.GetType().Name}");
+                result = new AccountResult(AccountStatus.Failed);
+            }
+
+            // Lượt cũ (Mở lại cửa sổ, Huỷ) hay hộp đã đóng: bỏ kết quả.
+            if (run != _itchRun || _dim == null || !_dim.activeSelf) return;
+            _lastMethod = AccountMethod.Itch;
+            switch (result.Status)
+            {
+                case AccountStatus.Ok:
+                    Hide();
+                    if (_signIn) flow.Finish();
+                    break;
+                case AccountStatus.Conflict:
+                    Show(_conflict);
+                    _conflictBody.text = UiText.Format("account.itch_conflict_body", result.Detail);
+                    break;
+                case AccountStatus.Offline:
+                    SetItch(_itchShort, ItchState.Error, "");
+                    Show(_itchShort.Root);
+                    OnlineOverlay.ShowLost(() =>
+                    {
+                        OnlineOverlay.Hide();
+                        _ = RunItchAsync();
+                    });
+                    break;
+                default:
+                    var key = result.Status switch
+                    {
+                        AccountStatus.Blocked => "account.itch_err_blocked",
+                        AccountStatus.TimedOut => "account.itch_err_timeout",
+                        AccountStatus.Cancelled => "account.itch_err_denied",
+                        _ => "account.itch_err_failed",
+                    };
+                    SetItch(_itchShort, ItchState.Error, key);
+                    Show(_itchShort.Root);
+                    break;
+            }
+        }
+
+        private static async Task ShowPasteLaterAsync(int run)
+        {
+            await Awaitable.WaitForSecondsAsync(PasteDelaySeconds);
+            if (run != _itchRun || _dim == null || !_itchShort.Root.activeSelf) return;
+            SetItch(_itchPaste, ItchState.Waiting, "");
+            _itchPaste.Input.SetTextWithoutNotify("");
+            Show(_itchPaste.Root);
+        }
+
+        private static void OnItchConfirmCode()
+        {
+            var code = _itchPaste.Input.text.Trim();
+            if (code.Length == 0 || _flow == null) return;
+            SetItch(_itchPaste, ItchState.Verifying, "");
+            _flow.SubmitItchCode(code);
+        }
+
+        private static ItchView BuildItch(RectTransform dim, Font font, string name, float height, bool paste)
+        {
+            var box = NewRect(name, dim, Center, Center, Vector2.zero, new Vector2(900, height));
+            AddImage(box, Panel, raycast: true);
+            var view = new ItchView { Root = box.gameObject };
+            view.Title = NewText("Title", box, font, 46, Gold, Top, new Vector2(0, -55), new Vector2(840, 80));
+            view.Title.fontStyle = FontStyle.Bold;
+            view.Body = NewText("Body", box, font, 30, Color.white, Top, new Vector2(0, -185), new Vector2(820, 150));
+            view.Note = NewText("Note", box, font, 28, Red, Top, new Vector2(0, -310), new Vector2(820, 90));
+            if (!paste)
+            {
+                var (primary, _) = NewButton("ItchPrimaryBtn_PH_380x90", box, font, null, Green, Bottom, new Vector2(-200, 55), new Vector2(380, 90), () => _ = RunItchAsync());
+                view.PrimaryLabel = primary.GetComponentInChildren<Text>();
+                NewButton("ItchCancelBtn_PH_300x90", box, font, "common.cancel", Grey, Bottom, new Vector2(200, 55), new Vector2(300, 90), Hide);
+                return view;
+            }
+
+            view.Body.rectTransform.anchoredPosition = new Vector2(0, -190);
+            view.Body.rectTransform.sizeDelta = new Vector2(820, 140);
+            view.Note.rectTransform.anchoredPosition = new Vector2(0, -305);
+            view.Note.rectTransform.sizeDelta = new Vector2(820, 50);
+            var hint = NewText("Hint", box, font, 28, new Color(0.7f, 0.75f, 0.85f), Top, new Vector2(0, -370), new Vector2(820, 50));
+            Labels.Add((hint, "account.itch_paste_hint"));
+            view.Input = NewInput("ItchPasteInput_PH_700x80", box, font, "account.itch_paste_ph", Top, new Vector2(0, -415), false);
+            view.Input.characterLimit = 256;
+            var (reopen, _) = NewButton("ItchReopenBtn_PH_270x90", box, font, null, Green, Bottom, new Vector2(-300, 55), new Vector2(270, 90), () => _ = RunItchAsync());
+            view.PrimaryLabel = reopen.GetComponentInChildren<Text>();
+            NewButton("ItchPasteBtn_PH_270x90", box, font, "account.itch_paste_btn", Green, Bottom, new Vector2(0, 55), new Vector2(270, 90), OnItchConfirmCode);
+            NewButton("ItchPasteCancelBtn_PH_270x90", box, font, "common.cancel", Grey, Bottom, new Vector2(300, 55), new Vector2(270, 90), Hide);
+            return view;
         }
 
         private static GameObject BuildCredential(RectTransform dim, Font font)
@@ -346,6 +515,7 @@ namespace BunDauPeo.UI
             Labels.Add((title, "account.conflict_title"));
             var body = NewText("Body", box, font, 34, Color.white, Top, new Vector2(0, -200), new Vector2(820, 140));
             Labels.Add((body, "account.conflict_body"));
+            _conflictBody = body;
             NewButton("ConflictSwitchBtn_PH_340x100", box, font, "account.switch", Green, Bottom, new Vector2(-200, 50), new Vector2(340, 100), () => _ = SwitchAsync());
             NewButton("ConflictCancelBtn_PH_340x100", box, font, "common.cancel", Grey, Bottom, new Vector2(200, 50), new Vector2(340, 100), Hide);
             return box.gameObject;

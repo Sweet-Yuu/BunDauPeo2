@@ -28,7 +28,9 @@ namespace BunDauPeo.Online
         public static AccountStatus MapAccount(Exception e, AccountMethod method, bool signIn)
         {
             if (e is OperationCanceledException) return AccountStatus.Cancelled;
-            if (e is not RequestFailedException r) return e is TimeoutException or HttpRequestException ? AccountStatus.Offline : AccountStatus.Unavailable;
+            if (e is not RequestFailedException r)
+                return e is TimeoutException or HttpRequestException ? AccountStatus.Offline
+                    : method == AccountMethod.Itch ? AccountStatus.Failed : AccountStatus.Unavailable;
             if (IsNetwork(r.ErrorCode)) return AccountStatus.Offline;
 
             var code = r.ErrorCode;
@@ -44,7 +46,7 @@ namespace BunDauPeo.Online
                 return AccountStatus.WrongCredentials;
             if (!signIn && code == AuthenticationErrorCodes.InvalidParameters && method == AccountMethod.UserPass)
                 return AccountStatus.WeakPassword;
-            return AccountStatus.Unavailable;
+            return method == AccountMethod.Itch ? AccountStatus.Failed : AccountStatus.Unavailable;
         }
 
         // SDK đặt TransportError khi không có mạng (Cloud Save, Cloud Code, Authentication đều vậy).

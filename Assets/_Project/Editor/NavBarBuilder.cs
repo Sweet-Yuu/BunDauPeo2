@@ -600,6 +600,9 @@ namespace BunDauPeo.EditorTools
             var reset = BattleSceneBuilder.LabelButton("MenuResetBtn_PH_700x100", frame, sprite, font, "hub.reset", DangerColor, Center, new Vector2(0, 5), new Vector2(700, 100));
             var deleteAccount = BattleSceneBuilder.LabelButton("MenuDeleteAccountBtn_PH_700x100", frame, sprite, font, "menu.delete_account", GreyButton, Center, new Vector2(0, -110), new Vector2(700, 100));
             deleteAccount.GetComponentInChildren<Text>().color = DeleteText;
+            // D-021 (web): Đăng xuất itch.io đứng ở chỗ nút DEV (DEV chỉ có ở bản dev; MenuView ẩn DEV khi hiện nút này).
+            var itchLogout = BattleSceneBuilder.LabelButton("MenuItchLogoutBtn_PH_700x100", frame, sprite, font, "menu.itch_logout", GreyButton, Center, new Vector2(0, -225), new Vector2(700, 100));
+            itchLogout.gameObject.SetActive(false);
             var dev = BattleSceneBuilder.LabelButton("MenuDevBtn_PH_700x100", frame, sprite, font, "hub.dev", GreyButton, Center, new Vector2(0, -225), new Vector2(700, 100));
             var status = NewText("MenuStatus", frame, font, "", 36, TextAnchor.MiddleCenter, Warning);
             Place(status.rectTransform, Center, Center, new Vector2(0, -310), new Vector2(1000, 40));
@@ -629,13 +632,39 @@ namespace BunDauPeo.EditorTools
             Place(deleteBox, Center, Center, Vector2.zero, new Vector2(900, 420));
             AddImage(deleteBox, sprite, DangerPanel, raycast: false);
             var deletePrompt = NewLabel("PromptText", deleteBox, font, "menu.delete_account_confirm", 40, TextAnchor.MiddleCenter, Color.white);
-            Place(deletePrompt.rectTransform, TopCenter, TopCenter, new Vector2(0, -40), new Vector2(820, 200));
+            Place(deletePrompt.rectTransform, TopCenter, TopCenter, new Vector2(0, -30), new Vector2(820, 150));
             FitText(deletePrompt);
+            // Chỉ hiện khi đã đăng nhập itch.io (MenuView): Xoá tài khoản không đụng tài khoản itch.io (D-021).
+            var deleteItchNote = NewLabel("ItchNote", deleteBox, font, "account.delete_itch_note", 30, TextAnchor.MiddleCenter, Gold);
+            Place(deleteItchNote.rectTransform, TopCenter, TopCenter, new Vector2(0, -185), new Vector2(820, 60));
+            FitText(deleteItchNote);
             var deleteYes = BattleSceneBuilder.LabelButton("DeleteYesBtn_PH_340x110", deleteBox, sprite, font, "menu.delete_yes", DangerColor, BottomCenter, new Vector2(-190, 50), new Vector2(340, 110));
             var deleteNo = BattleSceneBuilder.LabelButton("DeleteNoBtn_PH_340x110", deleteBox, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 50), new Vector2(340, 110));
             deleteRoot.gameObject.SetActive(false);
 
+            // Hộp xác nhận Đăng xuất itch.io (hộp 900x420 như Xoá tài khoản, nền mờ che cả thanh).
+            var logoutRoot = NewRect("ItchLogoutRoot", panel);
+            Stretch(logoutRoot);
+            AddImage(logoutRoot, null, Dim, raycast: true);
+            OverBar(logoutRoot);
+            var logoutBox = NewRect("ItchLogoutBox_PH_900x420", logoutRoot);
+            Place(logoutBox, Center, Center, Vector2.zero, new Vector2(900, 420));
+            AddImage(logoutBox, sprite, DangerPanel, raycast: false);
+            var logoutTitle = NewLabel("TitleText", logoutBox, font, "menu.itch_logout_title", 44, TextAnchor.MiddleCenter, Gold);
+            Place(logoutTitle.rectTransform, TopCenter, TopCenter, new Vector2(0, -30), new Vector2(820, 70));
+            var logoutBody = NewLabel("PromptText", logoutBox, font, "menu.itch_logout_body", 34, TextAnchor.MiddleCenter, Color.white);
+            Place(logoutBody.rectTransform, TopCenter, TopCenter, new Vector2(0, -110), new Vector2(820, 150));
+            FitText(logoutBody);
+            var logoutYes = BattleSceneBuilder.LabelButton("ItchLogoutYesBtn_PH_340x110", logoutBox, sprite, font, "menu.itch_logout_yes", DangerColor, BottomCenter, new Vector2(-190, 40), new Vector2(340, 110));
+            var logoutNo = BattleSceneBuilder.LabelButton("ItchLogoutNoBtn_PH_340x110", logoutBox, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 40), new Vector2(340, 110));
+            logoutRoot.gameObject.SetActive(false);
+
             var so = new SerializedObject(view);
+            so.FindProperty("_itchLogoutButton").objectReferenceValue = itchLogout;
+            so.FindProperty("_itchLogoutConfirmRoot").objectReferenceValue = logoutRoot.gameObject;
+            so.FindProperty("_itchLogoutYesButton").objectReferenceValue = logoutYes;
+            so.FindProperty("_itchLogoutNoButton").objectReferenceValue = logoutNo;
+            so.FindProperty("_deleteItchNote").objectReferenceValue = deleteItchNote.gameObject;
             so.FindProperty("_languageButton").objectReferenceValue = language;
             so.FindProperty("_languageLabel").objectReferenceValue = language.GetComponentInChildren<Text>();
             so.FindProperty("_resetButton").objectReferenceValue = reset;

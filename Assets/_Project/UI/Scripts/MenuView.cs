@@ -27,6 +27,12 @@ namespace BunDauPeo.UI
         [SerializeField] private GameObject _deleteConfirmRoot;
         [SerializeField] private Button _deleteYesButton;
         [SerializeField] private Button _deleteNoButton;
+        // D-021 (web): Đăng xuất itch.io. Tuỳ chọn (cảnh dựng trước đợt này không có): thiếu thì Menu chạy như cũ.
+        [SerializeField] private Button _itchLogoutButton;
+        [SerializeField] private GameObject _itchLogoutConfirmRoot;
+        [SerializeField] private Button _itchLogoutYesButton;
+        [SerializeField] private Button _itchLogoutNoButton;
+        [SerializeField] private GameObject _deleteItchNote;
 
         private LanguageSwitcher _language;
         private GameResetter _resetter;
@@ -42,6 +48,7 @@ namespace BunDauPeo.UI
             _resetConfirmRoot.SetActive(false);
             _deleteConfirmRoot.SetActive(false);
             _deleteAccountButton.gameObject.SetActive(true);
+            RefreshItch();
             _languageLabel.text = MenuViewText.LanguageLabel();
             _closeButton.onClick.AddListener(_hub.CloseMenu);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -69,6 +76,55 @@ namespace BunDauPeo.UI
             _deleteAccountButton.onClick.AddListener(AskDelete);
             _deleteYesButton.onClick.AddListener(ConfirmDelete);
             _deleteNoButton.onClick.AddListener(CancelDelete);
+            if (_itchLogoutButton != null)
+            {
+                _itchLogoutButton.onClick.AddListener(AskItchLogout);
+                _itchLogoutYesButton.onClick.AddListener(ConfirmItchLogout);
+                _itchLogoutNoButton.onClick.AddListener(CancelItchLogout);
+            }
+        }
+
+        // Đăng xuất itch.io chỉ khi đã đăng nhập itch.io (đứng ở chỗ nút DEV, DEV ẩn trong bản phát hành); Xoá tài khoản thêm dòng về itch.io.
+        private void RefreshItch()
+        {
+            var linked = ServiceLocator.TryGet<IAccountService>(out var account) && account.ItchName != null;
+            if (_itchLogoutButton != null)
+            {
+                _itchLogoutConfirmRoot.SetActive(false);
+                _itchLogoutButton.gameObject.SetActive(linked);
+                if (linked) _devButton.gameObject.SetActive(false);
+            }
+
+            if (_deleteItchNote != null) _deleteItchNote.SetActive(linked);
+        }
+
+        private void AskItchLogout() => _itchLogoutConfirmRoot.SetActive(true);
+
+        private void CancelItchLogout() => _itchLogoutConfirmRoot.SetActive(false);
+
+        private void ConfirmItchLogout()
+        {
+            _itchLogoutConfirmRoot.SetActive(false);
+            _hub.CloseOpenPages();
+            _ = ItchLogoutAsync();
+        }
+
+        private async Task ItchLogoutAsync()
+        {
+            if (_busy) return;
+            _busy = true;
+            AccountResult result;
+            try
+            {
+                result = await AccountBoxes.NewFlow(() => SceneManager.LoadScene(TitleView.TitleScene)).SignOutItchAsync();
+            }
+            finally
+            {
+                _busy = false;
+            }
+
+            // Thành công: đã về Tiêu đề. Lỗi: không đổi gì.
+            if (!result.Ok && this != null) _statusText.text = UiText.Get("account.itch_err_failed");
         }
 
         private void OnDisable()
@@ -84,6 +140,12 @@ namespace BunDauPeo.UI
             if (_deleteAccountButton != null) _deleteAccountButton.onClick.RemoveListener(AskDelete);
             if (_deleteYesButton != null) _deleteYesButton.onClick.RemoveListener(ConfirmDelete);
             if (_deleteNoButton != null) _deleteNoButton.onClick.RemoveListener(CancelDelete);
+            if (_itchLogoutButton != null)
+            {
+                _itchLogoutButton.onClick.RemoveListener(AskItchLogout);
+                _itchLogoutYesButton.onClick.RemoveListener(ConfirmItchLogout);
+                _itchLogoutNoButton.onClick.RemoveListener(CancelItchLogout);
+            }
             _language = null;
             _resetter = null;
             _deleter = null;

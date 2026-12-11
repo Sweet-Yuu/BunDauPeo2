@@ -2,9 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using Unity.Services.Authentication;
+using Unity.Services.CloudCode;
+using Unity.Services.CloudSave;
 using Unity.Services.Core;
 using UnityEngine;
+using PlayerLoadOptions = Unity.Services.CloudSave.Models.Data.Player.LoadOptions;
+using ProtectedRead = Unity.Services.CloudSave.Models.Data.Player.ProtectedReadAccessClassOptions;
 
 namespace BunDauPeo.Online
 {
@@ -19,20 +24,29 @@ namespace BunDauPeo.Online
         private readonly List<string> _names = new();
         private readonly List<AccountMethod> _available = new();
         private readonly IGoogleTokenProvider _google;
+        private readonly IItchAuthorizer _itch;
+        private const double SwitchTokenSeconds = 120;
+        // Token của chủ danh tính itch.io (Switch): chỉ trong bộ nhớ, bỏ khi dùng/đổi người/quá hạn.
+        private string _switchId, _switchSession;
+        private DateTime _switchExpires;
 
         // google = null: nền tảng chưa có SDK Google (Editor, WebGL hiện tại) nên không có nút Google.
-        public UgsAccountService(string environment, IGoogleTokenProvider google = null, bool allowUserPass = true)
+        public UgsAccountService(string environment, IGoogleTokenProvider google = null, bool allowUserPass = true, IItchAuthorizer itch = null)
         {
             _environment = string.IsNullOrEmpty(environment) ? throw new ArgumentException("environment is required", nameof(environment)) : environment;
             _google = google;
+            _itch = itch;
             // Bản web chỉ ẩn danh (D-021): allowUserPass = false thì không còn cách liên kết nào.
             if (google != null) _available.Add(AccountMethod.Google);
             if (allowUserPass) _available.Add(AccountMethod.UserPass);
+            // itch.io chưa có OAuth app (ItchConfig trống) thì không có nút: web vẫn chơi ẩn danh.
+            if (itch != null && ItchConfig.IsConfigured) _available.Add(AccountMethod.Itch);
         }
 
         public bool IsLinked => _names.Count > 0;
         public IReadOnlyList<string> LinkedNames => _names;
         public IReadOnlyList<AccountMethod> Available => _available;
+        public string ItchName { get; private set; }
         public event Action Changed;
 
         public async Task RefreshAsync()
@@ -45,12 +59,25 @@ namespace BunDauPeo.Online
                 foreach (var identity in info.Identities)
                     if (identity.TypeId == GoogleTypeId) _names.Add("Google");
                 if (!string.IsNullOrEmpty(info.Username)) _names.Add(info.Username);
+                await ReadItchAsync();
             }
             catch (Exception e)
             {
                 // Giữ danh sách cũ: lần vào Hồ sơ sau, hay lần đăng nhập sau, đọc lại.
                 Debug.LogWarning($"{Log} refresh failed: {e.Message}");
             }
+        }
+
+        // Khoá Protected "itch" do module ghi (Task 3): {id, username}. Không có khoá = chưa liên kết.
+        private async Task ReadItchAsync()
+        {
+            var items = await CloudSaveService.Instance.Data.Player.LoadAsync(
+                new HashSet<string> { ServerProtocol.ItchKey }, new PlayerLoadOptions(new ProtectedRead()));
+            ItchName = null;
+            if (!items.TryGetValue(ServerProtocol.ItchKey, out var item)) return;
+            var identity = JsonUtility.FromJson<ItchIdentity>(item.Value.GetAsString());
+            ItchName = string.IsNullOrEmpty(identity?.Username) ? "itch.io" : identity.Username;
+            _names.Add(ItchName);
         }
 
         public Task<AccountResult> LinkUserPassAsync(string user, string pass) =>
@@ -152,6 +179,107 @@ namespace BunDauPeo.Online
             await RefreshAsync();
             Changed.SafeInvoke();
             return new AccountResult(AccountStatus.Ok);
+        }
+
+        public async Task<AccountResult> LinkItchAsync()
+        {
+            if (_itch == null || !ItchConfig.IsConfigured) return new AccountResult(AccountStatus.Unavailable);
+            // Cửa sổ itch.io mở trước (trong cú bấm, trước mọi await); đăng nhập ẩn danh nếu chưa thì làm trong lúc người chơi cho phép.
+            var auth = await _itch.AuthorizeAsync();
+            if (auth.Status != ItchAuthStatus.Ok) return new AccountResult(LocalAccountService.AuthFailure(auth.Status));
+
+            try
+            {
+                // Tiêu đề chưa đăng nhập ẩn danh lần nào: đăng nhập trước để có người chơi nhận liên kết.
+                await UgsGameServer.EnsureInitializedAsync(_environment);
+                if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"{Log} itch link: cannot sign in ({e.Message})");
+                return new AccountResult(UgsErrors.MapAccount(e, AccountMethod.Itch, signIn: false));
+            }
+
+            ItchLoginResponse response;
+            try
+            {
+                // Chỉ code + verifier (server không tin gì khác từ máy). Không log hai giá trị này.
+                response = await CloudCodeService.Instance.CallModuleEndpointAsync<ItchLoginResponse>(
+                    ServerProtocol.Module, ServerProtocol.ItchLogin,
+                    new Dictionary<string, object>
+                    {
+                        { "protocolVersion", ServerProtocol.Version }, { "code", auth.Code }, { "verifier", auth.Verifier },
+                    });
+            }
+            catch (Exception e)
+            {
+                var status = UgsErrors.MapAccount(e, AccountMethod.Itch, signIn: false);
+                Debug.LogWarning($"{Log} itch link failed ({status})");
+                // Mất trả lời: server đã gắn nhưng máy nhận lỗi. Đọc lại; đã có khoá itch thì coi như thành công.
+                if (status is AccountStatus.Failed or AccountStatus.Offline)
+                {
+                    await RefreshAsync();
+                    if (ItchName != null)
+                    {
+                        Changed.SafeInvoke();
+                        return new AccountResult(AccountStatus.Ok);
+                    }
+                }
+
+                return new AccountResult(status);
+            }
+
+            switch (response?.Status)
+            {
+                case ItchLoginStatus.Linked:
+                    await RefreshAsync();
+                    Changed.SafeInvoke();
+                    return new AccountResult(AccountStatus.Ok);
+                case ItchLoginStatus.Switch when !string.IsNullOrEmpty(response.IdToken) && !string.IsNullOrEmpty(response.SessionToken):
+                    _switchId = response.IdToken;
+                    _switchSession = response.SessionToken;
+                    _switchExpires = DateTime.UtcNow.AddSeconds(SwitchTokenSeconds);
+                    return new AccountResult(AccountStatus.Conflict, response.Username);
+                default:
+                    Debug.LogWarning($"{Log} itch link refused ({response?.Status})");
+                    return new AccountResult(AccountStatus.Failed);
+            }
+        }
+
+        public void CancelItch() => _itch?.Cancel();
+        public void SubmitItchCode(string code) => _itch?.SubmitCode(code);
+
+        public Task<AccountResult> SignOutItchAsync()
+        {
+            try
+            {
+                // clearSessionToken: lần mở sau là người chơi ẩn danh mới; người chơi itch.io còn nguyên trên server.
+                AuthenticationService.Instance.SignOut(true);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"{Log} itch sign out failed: {e.Message}");
+                return Task.FromResult(new AccountResult(AccountStatus.Failed));
+            }
+
+            _names.Clear();
+            ItchName = null;
+            Changed.SafeInvoke();
+            return Task.FromResult(new AccountResult(AccountStatus.Ok));
+        }
+
+        public async Task<AccountResult> SignInItchAsync()
+        {
+            var id = _switchId;
+            var session = _switchSession;
+            var fresh = DateTime.UtcNow <= _switchExpires;
+            _switchId = _switchSession = null;
+            if (!fresh || string.IsNullOrEmpty(id) || string.IsNullOrEmpty(session)) return new AccountResult(AccountStatus.Failed);
+            return await SignInAsync(AccountMethod.Itch, () =>
+            {
+                AuthenticationService.Instance.ProcessAuthenticationTokens(id, session);
+                return Task.CompletedTask;
+            });
         }
     }
 }

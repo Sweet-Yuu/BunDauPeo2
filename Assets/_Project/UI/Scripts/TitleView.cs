@@ -39,7 +39,11 @@ namespace BunDauPeo.UI
             _tapHint.text = UiText.Get("title.tap_to_start");
             _versionText.text = UiText.Format("title.version", Application.version);
             _tapArea.onClick.AddListener(Enter);
-            if (_accountButton != null) _accountButton.onClick.AddListener(OpenSignIn);
+            if (_accountButton != null)
+            {
+                _accountButton.onClick.AddListener(OpenSignIn);
+                AccountButtonLabel.Apply(_accountButton);
+            }
         }
 
         private void OnDisable()
