@@ -58,8 +58,7 @@ namespace BunDauPeo.UI
         // Máy dưới MinProtocolVersion: không có nút vì không có đường đi tiếp (spec con 7.2).
         public static void ShowTooOld()
         {
-            if (WebDemo.IsWeb) Show("online.demo_ended_title", "online.demo_ended_body", null, null);
-            else Show("online.too_old_title", "online.too_old_body", null, null);
+            Show("online.too_old_title", "online.too_old_body", null, null);
         }
 
         public static void ShowOtherDevice(Action toTitle) => Show("online.other_device_title", "online.other_device_body", "online.to_title", toTitle);

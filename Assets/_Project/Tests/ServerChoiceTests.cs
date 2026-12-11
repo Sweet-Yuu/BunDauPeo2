@@ -10,6 +10,9 @@ namespace BunDauPeo.Tests
         private static string EnvironmentOf(bool isEditor, bool useUgsInEditor, bool isDevelopmentBuild) =>
             ((UgsGameServer)ServerChoice.Create(isEditor, useUgsInEditor, isDevelopmentBuild, false)).Environment;
 
+        private static string WebEnvironmentOf(bool isEditor, bool useUgsInEditor, bool isDevelopmentBuild) =>
+            ((UgsGameServer)ServerChoice.Create(isEditor, useUgsInEditor, isDevelopmentBuild, true)).Environment;
+
         // isWeb truyền tường minh: mặc định theo target đang bật của Editor (sau build WebGL là true).
         // Chỉ dựng đối tượng, không gọi mạng.
         [Test]
@@ -30,15 +33,23 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Web_AlwaysLocal_AndHidesAccountUi()
+        public void Web_UsesDemoEnvironment_EditorStaysDevelopment()
         {
-            foreach (var isEditor in new[] { false, true })
-                foreach (var isDev in new[] { false, true })
-                    Assert.IsNull(ServerChoice.Create(isEditor, true, isDev, true), $"web, editor = {isEditor}, dev = {isDev}");
+            foreach (var isDev in new[] { false, true })
+                foreach (var useUgs in new[] { false, true })
+                    Assert.AreEqual(ServerChoice.Demo, WebEnvironmentOf(false, useUgs, isDev), $"web build, dev = {isDev}, useUgs = {useUgs}");
 
-            Assert.IsFalse(WebDemo.AccountUiVisible(true));
-            Assert.IsTrue(WebDemo.AccountUiVisible(false));
-            Assert.AreEqual(!WebDemo.IsWeb, WebDemo.AccountUiVisible(), "mặc định theo nền tảng đang build");
+            Assert.AreEqual(ServerChoice.Development, WebEnvironmentOf(true, true, false), "Editor with WebGL target still uses development (D-013)");
+            Assert.IsNull(ServerChoice.Create(true, false, false, true), "Editor in Local mode stays Local even with WebGL target");
+            Assert.AreEqual("demo", ServerChoice.Demo);
+        }
+
+        [Test]
+        public void Web_AccountsLinkable_GoogleAbsent()
+        {
+            // Bản web dựng UgsAccountService(env) không có provider Google (GameBootstrap): chỉ còn tên đăng nhập + mật khẩu.
+            var account = new UgsAccountService(ServerChoice.Demo);
+            CollectionAssert.AreEqual(new[] { AccountMethod.UserPass }, account.Available);
         }
     }
 }
