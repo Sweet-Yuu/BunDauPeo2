@@ -116,6 +116,7 @@ namespace BunDauPeo.EditorTools
             panelSo.ApplyModifiedPropertiesWithoutUndo();
 
             FxBuilder.AddLayer(canvas, withHooks: false);
+            UiArt.Apply(scene);
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }

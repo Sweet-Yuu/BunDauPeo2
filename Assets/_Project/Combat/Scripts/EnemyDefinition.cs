@@ -16,12 +16,15 @@ namespace BunDauPeo.Combat
         // Có thể trống: quái chỉ đánh thường.
         [SerializeField] private SkillDefinition _skill;
         [SerializeField] private bool _isBoss;
+        // Hình quái trong trận (tuỳ chọn, nền trong). Trống = khối màu như cũ.
+        [SerializeField] private Sprite _sprite;
 
         public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
         public CombatStats Stats => _stats;
         public SkillDefinition BasicAttack => _basicAttack;
         public SkillDefinition Skill => _skill;
         public bool IsBoss => _isBoss;
+        public Sprite Sprite => _sprite;
 
         // Mỗi lỗi bắt đầu bằng tên field ("Stats.HP: ...", "Skill.Cooldown: ...").
         public List<string> Validate()

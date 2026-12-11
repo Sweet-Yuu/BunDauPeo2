@@ -379,6 +379,31 @@ namespace BunDauPeo.Tests
             });
 
         [Test]
+        public void BattleUnitView_EnemySprite_UsedWhenSet_BlockWhenEmpty() =>
+            WithBattleScene(scene =>
+            {
+                var view = RestaurantSceneTests.All<BattleUnitView>(scene).Single(v => v.name == "Enemy0");
+                var body = (Image)new SerializedObject(view).FindProperty("_body").objectReferenceValue;
+                var block = body.sprite;
+                var tex = new Texture2D(4, 4);
+                var art = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f));
+                var withArt = CombatTestData.Enemy("art", hp: 1000);
+                TestData.Edit(withArt, so => so.FindProperty("_sprite").objectReferenceValue = art);
+
+                view.Bind(BattleUnit.ForEnemy(withArt, 0), BattleLayout.EnemyRect(0, false));
+                view.Tick(0.01f);
+                Assert.AreSame(art, body.sprite);
+                Assert.AreEqual(Color.white, body.color, "hình thật không bị nhuộm màu quái");
+
+                view.Bind(BattleUnit.ForEnemy(CombatTestData.Enemy("plain", hp: 1000), 0), BattleLayout.EnemyRect(0, false));
+                view.Tick(0.01f);
+                Assert.AreSame(block, body.sprite, "ô trống: khối màu như cũ");
+                Assert.AreNotEqual(Color.white, body.color);
+                Object.DestroyImmediate(art);
+                Object.DestroyImmediate(tex);
+            });
+
+        [Test]
         public void BattleScene_ButtonNamesUnique() =>
             WithBattleScene(scene =>
             {

@@ -22,7 +22,13 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _targetMarker;
         [SerializeField] private Button _button;
 
+        private static readonly Color SpriteFlash = new(1f, 0.45f, 0.45f);
+
         private CanvasGroup _group;
+        private bool _defaultKept;
+        private Sprite _defaultSprite;
+        private Image.Type _defaultType;
+        private Color _flashColor = Color.white;
         private Color _baseColor;
         private float _fill;
         private float _flash;
@@ -58,7 +64,19 @@ namespace BunDauPeo.UI
             rect.anchoredPosition = Home = BattleLayout.ToAnchored(box.center);
             rect.sizeDelta = box.size;
 
-            _baseColor = unit.IsAlly ? ClassColor(unit.Character.Class) : unit.IsBoss ? BossColor : EnemyColor;
+            if (!_defaultKept)
+            {
+                _defaultKept = true;
+                _defaultSprite = _body.sprite;
+                _defaultType = _body.type;
+            }
+
+            var art = unit.Enemy != null ? unit.Enemy.Sprite : null;
+            _body.sprite = art != null ? art : _defaultSprite;
+            _body.type = art != null ? Image.Type.Simple : _defaultType;
+            _body.preserveAspect = art != null;
+            _flashColor = art != null ? SpriteFlash : Color.white;
+            _baseColor = art != null ? Color.white : unit.IsAlly ? ClassColor(unit.Character.Class) : unit.IsBoss ? BossColor : EnemyColor;
             _body.color = _baseColor;
             _name.text = unit.DisplayName;
             _hpFill.fillAmount = _fill;
@@ -99,7 +117,7 @@ namespace BunDauPeo.UI
             _hpFill.fillAmount = _fill;
 
             _flash = Mathf.Max(0f, _flash - dt);
-            _body.color = Color.Lerp(_baseColor, Color.white, _flash / FlashSeconds);
+            _body.color = Color.Lerp(_baseColor, _flashColor, _flash / FlashSeconds);
 
             // Chết thì mờ dần rồi ẩn; hồi máu không hồi sinh nên không cần chiều ngược lại.
             if (ShownHp > 0) return;

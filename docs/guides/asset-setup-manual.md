@@ -19,7 +19,7 @@
 | File PNG `_PH` của thế giới quán | **59** | `Assets/_Project/Art/Restaurant/` | bảng 1.1 |
 | Prefab hiệu ứng `Fx*_PH` | **14** (+ 1 bảng `FxBank_PH.asset`) | `Assets/_Project/Art/Fx/` | mục 1.4 |
 | Bảng âm thanh `SoundBank_PH.asset` | **1** (54 slot tiếng động + 4 slot nhạc nền, **tất cả đang trống**) | `Assets/_Project/Audio/` | mục 1.3 |
-| Đối tượng UI có tên `_PH_<rộng>x<cao>` | khoảng **174** tên (đếm trong code dựng scene; chưa đếm tên ghép bằng biến) | **nằm trong scene**, đang dùng hình có sẵn của Unity (không có file) | mục 1.2 |
+| Đối tượng UI có tên `_PH_<rộng>x<cao>` | khoảng **174** tên (đếm trong code dựng scene; chưa đếm tên ghép bằng biến) | trong scene, đang dùng hình có sẵn của Unity; **hình thật thả vào `Assets/_Project/Art/UI/`** (đã có, sau Hình-1) | mục 1.2 |
 | Truyện màn đánh | **20** asset | `Assets/_Project/Combat/Data/Stories/` | mục 1.5 |
 | Truyện khách quen | **12** asset | `Assets/_Project/Restaurant/Data/Stories/` | mục 1.5 |
 Số `_PH` trong các spec cũ (59 PNG, 179 đối tượng UI) lệch nhẹ so với bây giờ vì code đã đổi; bảng này là số thật.
@@ -105,12 +105,12 @@ Toàn bộ 59 file (xếp theo tên):
 | `WallLeftSeg_PH_73x317.png` | 73x317 | Tường (sau, trái, bếp, nắp, lanh-tô) | Nên có |
 | `WallLeftTop_PH_73x206.png` | 73x206 | Tường (sau, trái, bếp, nắp, lanh-tô) | Nên có |
 
-**Nội thất:** chỉ **5 loại** (`table`, `kitchen`, `cashier`, `plant`, `shelf`) có hình PNG. **15 món còn lại** trong `FurnitureCatalog` (tổng 20 asset `Furniture_*.asset`) đang là **khối màu** (field `_tint`), chưa có chỗ gán hình riêng: muốn có hình thì **🔨 kiểm / nhờ 🔨 thêm field hình** (đề nghị mở một đợt riêng, mục 2.5).
+**Nội thất:** chỉ **5 loại** (`table`, `kitchen`, `cashier`, `plant`, `shelf`) có hình PNG. **15 món còn lại** (tổng 20 asset `Furniture_*.asset`) đang là **khối màu**; **đã có ô hình** (Hình-1): thả `Furniture_<id>_r0.png` (và `_r1.png` khi xoay) vào `Assets/_Project/Art/Restaurant/`, `<id>` là mã trong tên asset (`alarm_bell`, `broom`, `camera`, `cold_bar`, `gift_flower_pot`, `gift_helmet`, `gift_word_board`, `karaoke`, `robot_vacuum`, `toilet`, `towel_tray`, `tv_speaker`, `umbrella_stand`, `waiting_chairs`, `water_cooler`), rồi nhờ 🔨 dựng lại scene Quán. Thiếu file thì vẫn là khối màu (đúng cho từng hướng).
 Công thức kích thước hình nội thất: rộng = `192 × (w + 0,26 × h)` px (w, h là dấu chân của hướng đó, xoay 90° đổi chỗ w và h); cao do hình quyết định.
 
 ## 1.2 Hình UI (trong scene, khoảng 174 đối tượng)
 Mọi nút, khung, thanh, ô thanh dưới, ô tài nguyên... đang là `Image` dùng hình có sẵn của Unity, tên dạng `NavTabGacha_PH_320x120` (320×120 là kích thước thiết kế ở khung **1920×1080**). **Không có file** để thay; muốn thay phải gán Sprite vào ô `Source Image` của từng đối tượng.
-**⚠️ Hiện chưa có chỗ bền để thả hình UI thật**: các lệnh dựng lại scene (mục 2.5) **xoá và dựng lại toàn bộ** nên hình gán tay vào scene sẽ **mất**. Đề xuất đã ghi ở spec hình thật mục 2 (đợt "Hình-1": file đặt ở `Assets/_Project/Art/UI/<Tên bỏ đuôi _PH>.png`, builder tự nhặt); **🔨 chưa làm** (thư mục `Art/UI` chưa có). **Làm đợt Hình-1 trước, rồi mới giao hình UI.**
+**Chỗ bền để thả hình UI thật: `Assets/_Project/Art/UI/`** (Hình-1 đã làm). Đặt file `<Tên>.png` với `<Tên>` là phần trước `_PH_` của tên đối tượng (ví dụ đối tượng `NavTabGacha_PH_320x120` ↔ `NavTabGacha.png`; giữ cả tên `NavTabGacha_PH_320x120.png` cũng được, tên thật được ưu tiên). Khi 🔨 dựng lại scene, mọi Image trùng tên tự nhận hình, **không mất** ở các lần dựng sau. Hình thật làm **mất màu nhuộm tạm** của Image (độ trong suốt giữ nguyên); thiếu file thì diện mạo y như cũ. Lưu ý: ô nào code nhuộm màu lúc chạy (ví dụ ô thanh dưới đang chọn) vẫn nhân màu đó lên hình, nên hình ô nên **nền sáng/trắng** để màu lúc chạy ra đúng. Dựng lại scene Tiêu đề sẽ ghi đè sprite chỉnh tay: nhờ 🧭 trước.
 Nhóm đáng làm trước (ưu tiên đề xuất; cỡ px = cỡ thiết kế 1920×1080, PNG nền trong, 9-slice cho khung/nút co giãn):
 | Nhóm | Đối tượng chính (tên → px) | Ưu tiên |
 |---|---|---|
@@ -138,7 +138,7 @@ Danh sách đầy đủ từng tên: [spec hình thật mục 5](../superpowers/
 | Nâng cấp (`Restaurant/Data/Upgrade_up_*.asset`) | 11 | `Icon` | (🔨 kiểm) |
 | Kỹ năng (`Characters/Data/Skills/Skill_*.asset` 4, `Combat/Data/Skills/EnemySkill_*.asset` 2) | 6 | `Icon` | (🔨 kiểm) |
 | Chương (`Combat/Data/Chapters/ch0_1.asset`, `ch0_2.asset`) | 2 | `Map Sprite` | (🔨 kiểm) |
-| Quái (`Combat/Data/Enemies/Enemy_*.asset`, 6 asset gồm `Enemy_RatChief` và `Enemy_RoachElite`) | 6 | **chưa có ô hình**: quái trong trận đang vẽ bằng hình học; `Enemy_RatChief` và `Enemy_RoachElite` dùng lại hình quái cũ | cần 🔨 thêm field (🔨 kiểm), **Nên có** |
+| Quái (`Combat/Data/Enemies/Enemy_*.asset`, 6 asset gồm `Enemy_RatChief` và `Enemy_RoachElite`) | 6 | **`Sprite`** (ô hình mới, Hình-1) | trống = khối màu như cũ (`Enemy_RatChief`, `Enemy_RoachElite` cũng trống), **Nên có**; hình PNG nền trong, hiện đúng tỉ lệ, nhấp nháy đỏ khi trúng đòn |
 | Popup truyện, chân dung từng dòng (xem mục 1.5) | theo dòng | `Portrait` của từng dòng thoại | trống: popup dùng chân dung `_PH` |
 Gán vào đây là **an toàn** (mục 2.5). Kích thước đề xuất: chân dung thẻ 130–150 px, chi tiết 640×440, trận (hỏi 🔨), icon 96×96.
 
@@ -188,14 +188,14 @@ Chân dung nhân vật khi nói: gán ở từng dòng (mục 2.3); không gán 
 ## 2.1 (a) Thay hình thế giới quán (59 PNG, kể cả 4 mèo)
 **Hình đặt ở:** `Assets/_Project/Art/Restaurant/`. Thư mục này có trình nhập tự động (`RestaurantArtImporter`) nên **bạn không phải chỉnh Import Settings**; nó tự đặt: Texture Type = Sprite (2D and UI), Pixels Per Unit = **192**, Filter Mode = Bilinear, Compression = None, Generate Mip Maps tắt, pivot giữa, Alpha Is Transparency bật.
 
-**Cách A (đề xuất): ghi đè file cùng tên, giữ nguyên tên có `_PH`.** Lý do: lệnh dựng scene tìm hình theo tên bắt đầu bằng `<Tên>_PH_` (ví dụ `Cat_Mush_PH_`); nếu đổi tên bỏ `_PH`, lần dựng lại scene sẽ **báo lỗi "Missing art"**. Vì vậy dù hình đã là thật vẫn **giữ tên cũ** cho tới khi 🔨 đổi lệnh dựng (ghi vào đợt "Hình-1", mục 2.5).
+**Cách A: ghi đè file cùng tên, giữ nguyên tên có `_PH`.** Vẫn dùng được. Từ Hình-1, lệnh dựng scene tìm **tên thật trước** (`Cat_Mush.png`) rồi mới tới `Cat_Mush_PH_*.png`; thiếu cả hai mới báo lỗi "Missing art".
 1. Chuẩn bị file PNG mới, đặt tên **y hệt** file cũ (ví dụ `Cat_Mush_PH_152x152.png`); khung hình **đúng px** như trong tên, nền trong.
 2. Mở Explorer tới `D:\Unity\BunDauPeo\Assets\_Project\Art\Restaurant\`, kéo file mới vào, chọn **Replace the file in the destination** (thay file, giữ nguyên file `.meta` của nó, không chạm `.meta`).
 3. Quay lại Unity, chờ thanh nhỏ "Importing..." ở góc dưới xong (vài giây).
 4. Trên Project chọn file vừa thay, nhìn **Inspector** xem hình xem trước đã đổi và dòng "Pixels Per Unit = 192". Đúng là xong.
 5. Làm lần lượt từng nhóm (4 mèo trước), kiểm ở mục 2.4 sau mỗi nhóm nhỏ để lỗi dễ tìm.
 
-**Cách B: hình có tên khác** (không khuyến nghị lúc này): thả vào Project, nhưng **chưa dùng được** tới khi 🔨 sửa lệnh dựng scene trỏ tên mới (🔨 kiểm). Đừng xoá `_PH` cũ khi chưa xong bước đó.
+**Cách B (đề xuất từ Hình-1): đặt tên bỏ `_PH`.** Thả `Cat_Mush.png` (đúng tên gốc, không kích thước) vào `Art/Restaurant/` (Unity nhập đúng 192 px/đơn vị); nhờ 🔨 dựng lại scene Quán thì hình thật thay `_PH`. Xoá file `_PH` cũ trong Unity (chuột phải ▸ Delete) sau khi kiểm xong. Tên phải đúng tên gốc (phần trước `_PH_`) trong bảng 1.1. Hình thật nên giữ đúng px trong tên cũ, không thì món to/nhỏ khác.
 
 **Riêng 4 mèo `Cat_*`:** vẽ/đặt hình đứng thẳng, **gốc ở chân, cao ≈ 152 px, rộng ≈ 109–152 px**. Kích thước khác nhiều thì mèo to/nhỏ khác trước (🔨 kiểm hệ số `size` trong `RestaurantSceneBuilder.BuildPerson`). Tên đủ 4 con (`Cat_Mush`, `Cat_Bunny`, `Cat_Cow`, `Cat_Siamese`); **giữ đủ 4**, lệnh dựng đọc đúng 4 tên này.
 
@@ -209,8 +209,13 @@ Các hình này đặt **bất kỳ đâu**, đề nghị `Assets/_Project/Art/P
 4. **File ▸ Save Project**.
 **Khung 9-slice** (nút/khung co giãn): chọn hình ▸ Inspector ▸ **Sprite Editor** ▸ kéo 4 đường xanh lá để đặt viền ▸ Apply. Cần khi hình thật là khung có bo/viền.
 
-### 2.1c Hình UI trong scene (CHƯA nên làm bằng tay)
-Xem mục 1.2 và cảnh báo 2.5: **hình gán vào scene sẽ mất khi dựng lại scene**. Đợi 🔨 làm đợt "Hình-1". Nếu vẫn muốn thử một nút để xem trước:
+### 2.1c Hình UI (làm trong `Art/UI`, không gán tay vào scene)
+1. Chuẩn bị PNG nền trong, đúng cỡ thiết kế (px trong tên đối tượng, khung 1920×1080); khung/nút co giãn nên làm 9-slice (mục 2.1b).
+2. Đặt tên `<Tên>.png` (`<Tên>` = phần trước `_PH_` của đối tượng, bảng 1.2) rồi kéo vào `Assets/_Project/Art/UI/` trong cửa sổ Project. Unity tự đặt Sprite, 100 px/đơn vị, nét, nén thường; **đừng chỉnh Import Settings** (viền 9-slice đặt trong Sprite Editor thì được, trình nhập không đụng).
+3. Nhờ 🔨 dựng lại scene (Quán, Trận; Tiêu đề hỏi 🧭). Mở scene kiểm: Image đã nhận hình, nhuộm màu tạm đã bỏ.
+4. Muốn một Image **giữ màu nhuộm** thì nhờ 🔨 gắn `UiArtKeepTint`.
+
+Gán tay vào scene vẫn **mất** khi dựng lại; chỉ dùng để xem thử nhanh một nút:
 1. Mở scene: Project ▸ `Assets/_Project/Scenes/Restaurant.unity` (bấm đúp). Nếu hỏi lưu scene cũ, bấm Save hoặc Don't Save.
 2. Trên **Hierarchy** gõ tên đối tượng vào ô tìm (vd `NavTabGacha_PH_320x120`), bấm chọn.
 3. Inspector ▸ component **Image** ▸ kéo hình thật vào ô **Source Image**. Chọn **Image Type**: Simple cho hình thường, Sliced cho khung đã 9-slice.
@@ -218,9 +223,9 @@ Xem mục 1.2 và cảnh báo 2.5: **hình gán vào scene sẽ mất khi dựng
 
 ## 2.2 (b) Thay âm thanh và hiệu ứng
 ### Nạp file âm
-1. Tạo thư mục: Project ▸ vào `Assets/_Project/Audio/` ▸ chuột phải ▸ **Create ▸ Folder** ▸ tên `Sfx`; làm lại cho `Music`.
+1. Thư mục `Assets/_Project/Audio/Sfx` (tiếng động) và `Audio/Music` (nhạc nền) đã có sẵn.
 2. Kéo file `.ogg`/`.wav` từ Explorer vào đúng thư mục Project.
-3. Chọn từng file (hoặc giữ **Ctrl** chọn nhiều file cùng loại), ở **Inspector** đặt rồi bấm **Apply**:
+3. Bảng giá trị mà trình nhập tự đặt (chỉ để đối chiếu, không phải làm tay):
 | | Tiếng động (`Sfx`) | Nhạc nền (`Music`) |
 |---|---|---|
 | **Force To Mono** | bật | tắt |
@@ -230,7 +235,7 @@ Xem mục 1.2 và cảnh báo 2.5: **hình gán vào scene sẽ mất khi dựng
 | **Compression Format** | **Vorbis** (clip < 0,5 s có thể chọn **PCM**) | **Vorbis** |
 | **Quality** | 70 | 50–70 |
 | **Sample Rate Setting** | Preserve Sample Rate | Preserve Sample Rate |
-Chưa có trình nhập tự động cho âm thanh (spec đề xuất, 🔨 chưa làm) nên **tự đặt như bảng**. Bản web: nhạc **Streaming** hay không phải 🔨 kiểm (đừng chọn Streaming khi chưa kiểm).
+**Trình nhập tự động (Hình-1):** file trong `Assets/_Project/Audio/Sfx/` và `Assets/_Project/Audio/Music/` tự nhận đúng các giá trị của bảng (mono hay không, Load Type, Vorbis, Quality 0,7 cho tiếng động và 0,6 cho nhạc, giữ Sample Rate) ngay khi thả vào; **không phải đặt tay**. Thư mục `Sfx` và `Music` đã có sẵn. Nhạc **không** dùng Streaming (bản web không phát luồng được). Chọn file để xem thử Inspector; file đã nằm sẵn trước Hình-1 thì bấm chuột phải ▸ **Reimport**.
 ### Gán vào `SoundBank_PH`
 1. Project ▸ `Assets/_Project/Audio/SoundBank_PH.asset` ▸ chọn (một click).
 2. Inspector hiện hai danh sách: **Cues** (54 dòng) và **Tracks** (4 dòng). Bấm mũi tên mở rộng từng dòng để thấy các ô: **Label** (chỉ để đọc, vd `ui_click_PH`), **Cue**, **Clips**, **Volume**, **Pitch Jitter**, **Cooldown Ms**, **Loop**, **Duck**.
@@ -279,14 +284,15 @@ Mỗi lần kiểm khoảng **2–5 phút**; kiểm sau mỗi nhóm nhỏ.
 | **Asset** (file `.asset`/`.png`/`.prefab` trong Project) | `SoundBank_PH.asset` (clip), `FxBank_PH.asset` + prefab `Fx*_PH`, file PNG trong `Art/Restaurant/`, `StoryScript` truyện (20 + 12), `char_*.asset` (Portrait, Battle Sprite), `Customer_*`/`Iconic_*` (Sprite), `Dish_*`/`Upgrade_*`/`Skill_*` (Icon), `ch0_*.asset` (Map Sprite) | **An toàn.** Code dùng `GetOrCreateAsset` (không ghi đè asset đã có) và `AudioBuilder` ghi rõ "không bao giờ xoá clip đã gán" (🔨 kiểm lại trước khi làm hàng loạt) |
 | **Scene** (`Restaurant.unity`, `Title.unity`, `Battle.unity`) | hình gán vào đối tượng UI `_PH`, vị trí/kích thước đối tượng UI, hình gán tay vào mèo trong scene | **MẤT** |
 | **Scene trỏ tới asset** | scene giữ liên kết tới `SoundBank_PH` và `FxBank_PH` | lệnh dựng **nối lại đúng asset đó** nên clip trong asset vẫn còn |
-**3. Đổi tên file `Xxx_PH_*.png`** (bỏ `_PH`) khi chưa nhờ 🔨 sửa lệnh dựng sẽ làm lệnh dựng **báo lỗi "Missing art"** và không dựng được scene. Giữ nguyên tên (mục 2.1 cách A).
+**3. Đổi tên file `Xxx_PH_*.png`** thành `Xxx.png` (bỏ `_PH` và kích thước) là **được** từ Hình-1; sai tên gốc (gõ nhầm chữ) thì lệnh dựng không thấy file và rơi về `_PH` (hoặc báo "Missing art" nếu đã xoá `_PH`).
 **4. Không sửa/xoá `.meta`.** Đổi tên, di chuyển, xoá file **trong cửa sổ Project của Unity** (chuột phải ▸ **Rename**/**Delete**, hoặc phím F2/Delete). Xoá trong Explorer để lại `.meta` mồ côi và gãy liên kết.
 **5. Xoá `_PH` cũ sau khi thay:** chỉ xoá khi (a) hình thật đã thay xong hoàn toàn, (b) đã kiểm 2.4 không còn lỗi "Missing", (c) 🔨/🧭 xác nhận lệnh dựng không còn tìm tên `_PH` đó. Làm trong Unity: chọn file ▸ chuột phải ▸ **Delete**. Hình tạm sau khi thay: luật dự án là xoá (CLAUDE.md).
 **6. Đặt tên đúng:** hình thật (không phải `_PH`) đặt tên tiếng Anh, không dấu cách, không dấu tiếng Việt; hình cần thế thân cùng chỗ giữ đúng tên + kích thước như mục 2.1.
 **7. Đừng sửa code, đừng sửa `Library/`, `Logs/`, `UserSettings/`, `Temp/`, `_Scratch/`.** Chỉ mở các asset ở trên.
 **8. Commit và push chỉ do 📋 Thư ký làm** (không tự `git commit`/push, không gọi kênh khác làm). Xong một nhóm việc thì báo 📋 danh sách file đã đổi (xem Project ▸ chuột phải ▸ **Show in Explorer**; hoặc nhờ 📋 chạy `git status`).
 **9. Bản quyền hình/âm:** chỉ dùng thứ do chính bạn làm/mua hoặc gói có giấy phép cho phép dùng thương mại và đăng web; ghi nguồn + giấy phép vào `docs/release/credits.md` (nhờ 🎨/📋). **Không** dùng hình cắt từ game/ảnh người khác, **không** dùng hình AI tạo ra nếu chưa kiểm điều khoản.
-**10. Việc mở rộng nên nhờ 🔨 trước khi giao hình hàng loạt** (đề xuất một đợt "Hình-1+"): (a) thư mục `Art/UI` + trình nhập + builder nhặt hình UI theo tên (mục 1.2); (b) trình nhập tự động cho thư mục âm thanh (mục 2.2); (c) ô hình cho **quái** (`Enemy_*`) và **15 nội thất còn lại**; (d) bỏ `_PH` khỏi tên tìm của `Art()`.
+**10. Đã làm (đợt Hình-1):** (a) thư mục `Art/UI` + trình nhập + dựng scene tự nhặt hình UI theo tên; (b) trình nhập tự động cho `Audio/Sfx` và `Audio/Music`; (c) ô hình cho quái (`Enemy_*` ▸ `Sprite`) và 15 nội thất (`Furniture_<id>_r0/_r1.png`); (d) tên thật (`BushBlue.png`) được ưu tiên hơn `BushBlue_PH_*.png`. Sau khi thả hình vào `Art/UI` hoặc `Art/Restaurant`, **nhờ 🔨 dựng lại scene** mới thấy; hình trong asset dữ liệu (2.1b) và âm thanh thì thấy ngay.
+**11. Chưa đo:** dung lượng/hiệu năng bản web khi có hình UI thật (🔨 đo sau khi user giao hình).
 
 ## 2.6 Làm theo thứ tự này (gợi ý)
 1. Đọc 2.0 và 2.5. Chốt nguồn hình/âm với 🧭 (hỏi user nếu chưa).
@@ -296,7 +302,7 @@ Mỗi lần kiểm khoảng **2–5 phút**; kiểm sau mỗi nhóm nhỏ.
 5. Hình quán còn lại (sàn, tường, cổng, nội thất): mục 2.1.
 6. Hình nhân vật/khách/chương trong asset dữ liệu: mục 2.1b.
 7. Báo 🧭 và 📋; 📋 commit.
-8. Hình UI: **chờ** đợt Hình-1 của 🔨.
+8. Hình UI: thả vào `Art/UI` (mục 2.1c), nhờ 🔨 dựng lại scene.
 
 ## 2.7 Nguồn tham chiếu
 - Hình thật chi tiết: [2026-12-10-art-replacement-list-design.md](../superpowers/specs/2026-12-10-art-replacement-list-design.md).

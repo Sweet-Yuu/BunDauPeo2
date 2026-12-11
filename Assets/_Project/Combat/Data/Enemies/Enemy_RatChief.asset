@@ -22,3 +22,4 @@ MonoBehaviour:
   _basicAttack: {fileID: 11400000, guid: 7ca1717754f4c824189ba7e29d539c97, type: 2}
   _skill: {fileID: 11400000, guid: 279d089b2b61b734a8251b6e81e63b67, type: 2}
   _isBoss: 1
+  _sprite: {fileID: 0}

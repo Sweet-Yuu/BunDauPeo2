@@ -110,14 +110,26 @@ namespace BunDauPeo.EditorTools
             furnitureSo.FindProperty("_sprite").objectReferenceValue = solid;
             furnitureSo.FindProperty("_dishSprite").objectReferenceValue = Art("Dish");
             var artList = furnitureSo.FindProperty("_art");
-            var artIds = new[] { "table", "kitchen", "cashier", "plant", "shelf" };
-            artList.arraySize = artIds.Length;
-            for (var i = 0; i < artIds.Length; i++)
+            // 5 món có hình tạm bắt buộc; 15 món còn lại có ô hình tuỳ chọn: thả `Furniture_<id>_r0.png` / `_r1.png` vào Art/Restaurant, không có thì vẫn là khối màu.
+            var required = new[] { "table", "kitchen", "cashier", "plant", "shelf" };
+            var entries = new List<(string id, Sprite r0, Sprite r1)>();
+            foreach (var id in required) entries.Add((id, Art($"Furniture_{id}_r0"), Art($"Furniture_{id}_r1")));
+            foreach (var guid in AssetDatabase.FindAssets("t:FurnitureDefinition"))
+            {
+                var id = AssetDatabase.LoadAssetAtPath<FurnitureDefinition>(AssetDatabase.GUIDToAssetPath(guid)).Id;
+                if (Array.IndexOf(required, id) >= 0) continue;
+                var r0 = ArtOrNull($"Furniture_{id}_r0");
+                var r1 = ArtOrNull($"Furniture_{id}_r1");
+                if (r0 != null || r1 != null) entries.Add((id, r0, r1));
+            }
+
+            artList.arraySize = entries.Count;
+            for (var i = 0; i < entries.Count; i++)
             {
                 var entry = artList.GetArrayElementAtIndex(i);
-                entry.FindPropertyRelative("Id").stringValue = artIds[i];
-                entry.FindPropertyRelative("Rot0").objectReferenceValue = Art($"Furniture_{artIds[i]}_r0");
-                entry.FindPropertyRelative("Rot1").objectReferenceValue = Art($"Furniture_{artIds[i]}_r1");
+                entry.FindPropertyRelative("Id").stringValue = entries[i].id;
+                entry.FindPropertyRelative("Rot0").objectReferenceValue = entries[i].r0;
+                entry.FindPropertyRelative("Rot1").objectReferenceValue = entries[i].r1;
             }
             furnitureSo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -238,6 +250,7 @@ namespace BunDauPeo.EditorTools
             menu.Root.SetAsLastSibling();
             WireBuildHud(canvas, lobbyHud, placeController);
 
+            UiArt.Apply(scene);
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }
@@ -251,19 +264,11 @@ namespace BunDauPeo.EditorTools
         // Hình vuông trắng cho mặt phẳng tạm (bóng ô đặt nội thất, món chưa có hình riêng).
         internal static Sprite SolidSprite() => Art("Square");
 
-        // Tìm ảnh `<prefix>_PH_<w>x<h>.png` trong thư mục Art/Restaurant (kích thước nằm trong tên nên tìm theo tiền tố).
-        internal static Sprite Art(string prefix)
-        {
-            foreach (var guid in AssetDatabase.FindAssets($"{prefix}_PH_", new[] { RestaurantArtImporter.Folder }))
-            {
-                var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!Path.GetFileName(path).StartsWith(prefix + "_PH_", StringComparison.Ordinal)) continue;
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-                if (sprite != null) return sprite;
-            }
+        // Tìm ảnh trong Art/Restaurant: `<prefix>.png` (hình thật) được ưu tiên hơn `<prefix>_PH_<w>x<h>.png` (hình tạm); thiếu cả hai thì báo lỗi.
+        internal static Sprite Art(string prefix) => ArtOrNull(prefix) ??
+            throw new InvalidOperationException($"Missing art {prefix}.png or {prefix}_PH_*.png in {RestaurantArtImporter.Folder}: run python tools/gen_restaurant_art.py and reimport.");
 
-            throw new InvalidOperationException($"Missing art {prefix}_PH_*.png in {RestaurantArtImporter.Folder}: run python tools/gen_restaurant_art.py and reimport.");
-        }
+        internal static Sprite ArtOrNull(string prefix) => ArtLookup.Load(RestaurantArtImporter.Folder, prefix);
 
         private static int Px(float units) => Mathf.RoundToInt(units * PxPerUnit);
 

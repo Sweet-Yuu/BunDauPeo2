@@ -2377,6 +2377,62 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsNull(IconicText.StoryNewAlert(service), Where("hết dòng Alerts"));
         }
 
+        // Hình-1: ảnh Tiêu đề, Quán, Trận để so diện mạo trước/sau; nếu user (hoặc phiên thử) thả hình thật thì kiểm Image/nội thất đã nhận hình đó.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Art_Appearance_Shots_AndTrialArtPickedUp()
+        {
+            const string TrialUi = "Assets/_Project/Art/UI/NavTabGacha.png";
+            const string TrialTable = "Assets/_Project/Art/Restaurant/Furniture_table_r0.png";
+            var trial = System.IO.File.Exists(TrialUi) && System.IO.File.Exists(TrialTable);
+            var tag = trial ? "h1-trial-" : "h1-";
+
+            _step = "H1 Tiêu đề";
+            SceneManager.LoadScene("Boot");
+            yield return WaitForScene(TitleView.TitleScene);
+            yield return null; yield return null;
+            Shot(tag + "title");
+            yield return ClickWhenReady("TapArea");
+            yield return WaitForScene("Restaurant");
+            ServiceLocator.Get<RestaurantService>().Simulation.ArrivalHook = null;
+            for (var i = 0; i < 20; i++) yield return null;
+
+            _step = "H2 Quán";
+            Shot(tag + "restaurant"); yield return null; yield return null;
+            if (trial)
+            {
+                var tab = GameObject.Find("NavTabGacha_PH_320x120");
+                Assert.IsNotNull(tab, Where("ô Gacha thanh dưới"));
+                Assert.AreEqual("NavTabGacha", tab.GetComponent<Image>().sprite.name, Where("hình UI thật đã nhận"));
+                var art = GameObject.Find("Table0").transform.Find("Art");
+                Assert.IsNotNull(art, Where("bàn 0 dùng hình"));
+                Assert.AreEqual("Furniture_table_r0", art.GetComponent<SpriteRenderer>().sprite.name, Where("hình bàn thật thắng _PH"));
+            }
+
+            _step = "H3 Trận";
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var combat = ServiceLocator.Get<CombatService>();
+            var stages = combat.Config.Stages.Items;
+            var battleIndex = stages.Select((st, i) => (st, i)).First(x => x.st.Kind == StageKind.Battle).i;
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
+            yield return ClickWhenReady("ModeMain_PH_820x560");
+            for (var i = 0; i < battleIndex; i++)
+            {
+                yield return ClickWhenReady("Node" + i);
+                yield return ClickWhenReady("ContinueButton");
+            }
+
+            yield return ClickWhenReady("Node" + battleIndex);
+            yield return ClickWhenReady("ChallengeButton");
+            var teamSize = Math.Min(session.Roster.GetOwned().Count, Roster.MaxBattleTeamSize);
+            for (var i = 0; i < teamSize; i++) yield return ClickWhenReady("TeamCard" + i);
+            yield return ClickWhenReady("StartButton");
+            if (BattleFormation.GetEntryStatus(teamSize) == TeamEntryStatus.NeedsConfirm)
+                yield return ClickWhenReady("SmallConfirmYesButton");
+            yield return WaitForScene(BattleView.BattleScene);
+            for (var i = 0; i < 30; i++) yield return null;
+            Shot(tag + "battle"); yield return null; yield return null;
+        }
+
         // Âm-3 (Đợt 5): FxLayer có trong scene Quán, hạt chạy rồi tự tắt, hộp có PopupSound, ảnh hiệu ứng vào shots/d5-*.png.
         [UnityTest, Timeout(240000)]
         public IEnumerator Fx_Layer_Bursts_Run_And_Expire()

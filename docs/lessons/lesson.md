@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-070 — View dùng lại (pool) nhớ "giá trị mặc định" bằng `== null` sẽ nhớ nhầm hình đã thay (2026-12-11)  #ui #script
+- Triệu chứng: `BattleUnitView` gán hình quái rồi Bind lại quái không hình, thân vẫn hiện hình cũ (sprite mặc định của scene là null nên `if (_default == null) _default = body.sprite` chụp lại hình quái).
+- Luật từ nay: nhớ mặc định bằng cờ `bool` (chụp đúng một lần), không bằng kiểm null; test Bind hai lần liên tiếp (có hình rồi không hình).
+
 ### L-059 — Image kiểu Filled không có sprite thì thanh luôn đầy; tên object `Tile_*` bị test sàn cấm (2026-12-09)  #ui #scene-prefab
 - Triệu chứng: thanh thân thiết ở Hồ sơ khách luôn đầy dù điểm thấp; EditMode đỏ `FloorIsTilesCoveringTheLargestFloor` sau khi thêm mẫu hình `Tile_*_PH` cho Nối cặp.
 - Nguyên nhân gốc: `Image.Type.Filled` bỏ qua `fillAmount` khi `sprite == null`; test sàn coi mọi object tên `Tile_` là ô sàn.

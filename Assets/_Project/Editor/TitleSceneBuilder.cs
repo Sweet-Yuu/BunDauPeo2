@@ -84,6 +84,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_soundBank").objectReferenceValue = bank;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            UiArt.Apply(scene);
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }
