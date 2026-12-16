@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_water_cooler
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: water_cooler
-  _displayName: "T\u1EE7 n\u01B0\u1EDBc"
-  _displayNameEn: Water cooler
   _kind: 3
   _width: 1
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0
   _coinCost: 300
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.4, g: 0.65, b: 0.9, a: 1}
   _blockHeight: 0.3
   _spots: []

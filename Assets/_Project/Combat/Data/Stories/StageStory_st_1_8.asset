@@ -12,12 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: StageStory_st_1_8
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
-  _titleVi: "M\xE0n 1-8"
-  _titleEn: Stage 1-8
   _lines:
-  - SpeakerVi: 
-    SpeakerEn: 
-    TextVi: "Gi\xE1n k\xE9o \u0111\u1EBFn theo m\xF9i m\u1EAFm, nh\u01B0ng c\u1EA3
-      nh\xF3m \u0111\u1EE9ng v\u1EEFng."
-    TextEn: Roaches follow the smell of fish sauce, but the group holds its ground.
-    Portrait: {fileID: 0}
+  - Portrait: {fileID: 0}

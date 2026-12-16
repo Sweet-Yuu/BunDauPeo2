@@ -1,3 +1,4 @@
+using System.Collections;
 using System.IO;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
@@ -21,6 +22,8 @@ namespace BunDauPeo.Boot
         [SerializeField] private LevelConfig _levelConfig;
         [SerializeField] private MissionCatalog _missionCatalog;
         [SerializeField] private string _startScene;
+        // Quá hạn này mà bảng chữ chưa nạp xong (mạng web lỗi) thì vẫn vào Tiêu đề.
+        [SerializeField] private float _textLoadTimeoutSeconds;
 
         // Chỉ bản khởi động thành công mới là "active"; nạp lại scene Boot sẽ sinh bản thứ hai và hai session cùng ghi đè save của nhau.
         private static GameBootstrap _active;
@@ -38,6 +41,9 @@ namespace BunDauPeo.Boot
 
         // Test đặt tài khoản giả ở đây và tự trả về null; null = UGS cho server UGS, còn lại LocalAccountService.
         public static System.Func<IAccountService> AccountFactory { get; set; }
+
+        // Test đặt một lần nạp treo ở đây và tự trả về null; null = nạp bảng chữ thật.
+        public static System.Func<System.Threading.Tasks.Task> TextLoader { get; set; }
 
         // Menu Tools/BunDauPeo/Online Mode ghi vào đây (EditorPrefs); bản build bỏ qua.
         public static bool UseUgsInEditor { get; set; }
@@ -142,24 +148,22 @@ namespace BunDauPeo.Boot
             DontDestroyOnLoad(gameObject);
 
             // Scene khởi đầu do dữ liệu quyết định để spec hub sau này đổi scene mà không sửa code.
-            if (!string.IsNullOrEmpty(_startScene)) LoadStartScene();
+            if (!string.IsNullOrEmpty(_startScene)) StartCoroutine(LoadStartScene());
         }
 
         // Chờ nạp bảng chữ rồi mới vào Tiêu đề: WebGL không đọc đồng bộ được, vào sớm sẽ thấy "#key".
-        private async void LoadStartScene()
+        // Đếm hạn theo frame: Task.Delay cần timer thread, WebGL không có.
+        private IEnumerator LoadStartScene()
         {
-            try
-            {
-                await GameText.InitializeAsync();
-            }
-            catch (System.Exception e)
-            {
-                // Vẫn vào game: thiếu chữ còn hơn treo ở Boot.
-                Debug.LogException(e, this);
-            }
+            var load = TextLoader != null ? TextLoader() : GameText.InitializeAsync();
+            var deadline = Time.realtimeSinceStartup + _textLoadTimeoutSeconds;
+            while (!load.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
 
-            // Thoát Play (hoặc bootstrap bị huỷ) trong lúc chờ thì không nạp scene nữa.
-            if (this != null) SceneManager.LoadScene(_startScene);
+            // Vẫn vào game: thiếu chữ còn hơn treo ở Boot.
+            if (!load.IsCompleted) Debug.LogError($"{nameof(GameBootstrap)}: text tables not loaded after {_textLoadTimeoutSeconds} s.", this);
+            else if (load.IsFaulted) Debug.LogException(load.Exception, this);
+
+            SceneManager.LoadScene(_startScene);
         }
 
         // Bản đệm chỉ để hiện ngôn ngữ đã lưu ở Tiêu đề; đọc lỗi thì tiếng Anh, không chặn khởi động.

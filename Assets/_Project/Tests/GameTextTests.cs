@@ -27,6 +27,32 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void Get_EnglishEmpty_ReturnsVietnamese()
+        {
+            var entry = GameText.Table(GameText.TableUi, Language.En).GetEntry("common.close");
+            var english = entry.Value;
+            try
+            {
+                entry.Value = "";
+                GameLanguage.Current = Language.En;
+                Assert.AreEqual("Đóng", GameText.Get(GameText.TableUi, "common.close"));
+            }
+            finally
+            {
+                // Sửa trong bộ nhớ rồi trả lại: không đánh dấu dirty nên không ghi ra asset.
+                entry.Value = english;
+            }
+        }
+
+        [Test]
+        public void RemoveStartupLocales_ClearsSelectorLeftByInterruptedLoad()
+        {
+            GameText.AddStartupLocale();
+            GameText.RemoveStartupLocales();
+            Assert.IsEmpty(UnityEngine.Localization.Settings.LocalizationSettings.StartupLocaleSelectors);
+        }
+
+        [Test]
         public void Get_UnknownKey_ShowsHash()
         {
             LogAssert.Expect(LogType.Error, "[GameText] missing UI/x.missing");

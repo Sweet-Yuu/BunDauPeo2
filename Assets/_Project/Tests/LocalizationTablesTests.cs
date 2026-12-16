@@ -76,8 +76,9 @@ namespace BunDauPeo.Tests
                 Assert.IsNotEmpty(Collection(table).SharedData.Entries, $"bảng {table} rỗng");
                 foreach (var (key, vi, en) in Rows(table))
                 {
-                    // Trống cả hai ngôn ngữ là chủ ý (lời dẫn không có người nói, chương không có tóm tắt); bảng UI thì không được trống.
-                    if (table != GameText.TableUi && string.IsNullOrEmpty(vi) && string.IsNullOrEmpty(en)) continue;
+                    // Chỉ lời dẫn không người nói và chương không tóm tắt được để trống, và phải trống cả hai ngôn ngữ.
+                    var mayBeEmpty = table != GameText.TableUi && (key.EndsWith(".speaker") || key.EndsWith(".summary"));
+                    if (mayBeEmpty && string.IsNullOrEmpty(vi) && string.IsNullOrEmpty(en)) continue;
                     Assert.IsFalse(string.IsNullOrWhiteSpace(vi), $"Vi rỗng: {table}/{key}");
                     Assert.IsFalse(string.IsNullOrWhiteSpace(en), $"En rỗng: {table}/{key}");
                 }

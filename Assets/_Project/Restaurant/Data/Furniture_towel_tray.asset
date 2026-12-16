@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_towel_tray
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: towel_tray
-  _displayName: "Khay lau kh\u0103n"
-  _displayNameEn: Towel tray
   _kind: 3
   _width: 1
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0
   _coinCost: 350
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.9, g: 0.9, b: 0.8, a: 1}
   _blockHeight: 0.3
   _spots: []

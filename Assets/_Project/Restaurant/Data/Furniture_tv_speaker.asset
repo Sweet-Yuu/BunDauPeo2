@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_tv_speaker
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: tv_speaker
-  _displayName: "Loa v\xE0 TV"
-  _displayNameEn: Speaker and TV
   _kind: 3
   _width: 1
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0
   _coinCost: 1000
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.25, g: 0.25, b: 0.3, a: 1}
   _blockHeight: 0.3
   _spots: []

@@ -21,12 +21,19 @@ namespace BunDauPeo.Core
         // Test đặt chữ cho SO dựng bằng CreateInstance (không có dòng trong bảng). Bản chơi luôn rỗng.
         internal static readonly Dictionary<(UnityEngine.Object Asset, string Field), string> Stubs = new();
 
+        // Số lần đọc phải tự nạp đồng bộ (WebGL không làm được): tới Tiêu đề mà khác 0 là Boot nạp sai thứ tự.
+        internal static int SyncLoads;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void ResetCache()
         {
             Tables.Clear();
             Reported.Clear();
             Stubs.Clear();
+            SyncLoads = 0;
+            // Thoát Play lúc đang nạp thì `finally` của InitializeAsync không chạy: gỡ khi thoát để selector không nằm lại trong asset.
+            Application.quitting -= RemoveStartupLocales;
+            Application.quitting += RemoveStartupLocales;
         }
 
         // Nạp cả hai ngôn ngữ ngay từ đầu nên đổi ngôn ngữ không phải chờ, kể cả trên WebGL.
@@ -75,11 +82,12 @@ namespace BunDauPeo.Core
             return entry == null ? null : entry.Value ?? "";
         }
 
-        private static StringTable Table(string name, Language language)
+        internal static StringTable Table(string name, Language language)
         {
             if (Tables.TryGetValue((name, language), out var table) && table != null) return table;
 #if !UNITY_WEBGL || UNITY_EDITOR
             // Chỉ Editor (test, builder) và Android: WebGL không chờ đồng bộ được, ở đó Boot phải nạp trước.
+            SyncLoads++;
             var selector = AddStartupLocale();
             try
             {
@@ -103,11 +111,16 @@ namespace BunDauPeo.Core
 
         // Lúc khởi tạo package bắt buộc chọn được một locale, không thì LogError. Selector chỉ gắn tạm rồi gỡ:
         // asset cài đặt không lưu gì, GameLanguage vẫn là nguồn duy nhất của ngôn ngữ.
-        private static IStartupLocaleSelector AddStartupLocale()
+        internal static IStartupLocaleSelector AddStartupLocale()
         {
             var selector = new CurrentLanguageSelector();
             LocalizationSettings.StartupLocaleSelectors.Add(selector);
             return selector;
+        }
+
+        internal static void RemoveStartupLocales()
+        {
+            if (LocalizationSettings.HasSettings) LocalizationSettings.StartupLocaleSelectors.RemoveAll(s => s is CurrentLanguageSelector);
         }
 
         private sealed class CurrentLanguageSelector : IStartupLocaleSelector

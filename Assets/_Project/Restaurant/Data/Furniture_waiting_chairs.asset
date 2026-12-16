@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_waiting_chairs
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: waiting_chairs
-  _displayName: "Gh\u1EBF ch\u1EDD"
-  _displayNameEn: Waiting chairs
   _kind: 3
   _width: 2
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0
   _coinCost: 500
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.75, g: 0.55, b: 0.35, a: 1}
   _blockHeight: 0.3
   _spots: []

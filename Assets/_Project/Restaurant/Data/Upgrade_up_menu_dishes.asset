@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Upgrade_up_menu_dishes
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.UpgradeDefinition
   _id: up_menu_dishes
-  _displayName: "Th\u1EF1c \u0111\u01A1n m\u1EDF m\xF3n"
-  _displayNameEn: Menu Unlock
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _effect: 10
   _levels:

@@ -264,6 +264,24 @@ namespace BunDauPeo.Tests
         [Test]
         public void BootScene_LevelConfigIsAssigned() => Assert.IsNotNull(ReadBootField("_levelConfig"));
 
+        // 0 = Boot bỏ chờ bảng chữ ngay lập tức.
+        [Test]
+        public void BootScene_TextLoadTimeoutIsSet()
+        {
+            var wasOpen = SceneManager.GetSceneByPath(ProjectSetup.BootScenePath).isLoaded;
+            var scene = EditorSceneManager.OpenScene(ProjectSetup.BootScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var timeout = new SerializedObject(BootstrapIn(scene)).FindProperty("_textLoadTimeoutSeconds");
+                Assert.IsNotNull(timeout);
+                Assert.Greater(timeout.floatValue, 0f);
+            }
+            finally
+            {
+                if (!wasOpen) EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
         [Test]
         public void BattleStages_HaveExpPotionRewards()
         {

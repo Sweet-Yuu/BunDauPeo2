@@ -28,6 +28,8 @@ namespace BunDauPeo.EditorTools
         public const string TitleScenePath = "Assets/_Project/Scenes/Title.unity";
         public const string RestaurantScenePath = "Assets/_Project/Scenes/Restaurant.unity";
         public const string BattleScenePath = "Assets/_Project/Scenes/Battle.unity";
+        // Chỉ để vá scene chưa có giá trị; số đang dùng nằm trong Boot.unity, chỉnh ở Inspector.
+        private const float DefaultTextLoadTimeoutSeconds = 15f;
         // Ba scene cũ đã thành panel trong Restaurant.unity (UI hub); Run xoá chúng bằng AssetDatabase.DeleteAsset khi còn.
         public static readonly string[] RemovedScenePaths =
         {
@@ -386,6 +388,13 @@ namespace BunDauPeo.EditorTools
                     if (missions.objectReferenceValue == null)
                     {
                         missions.objectReferenceValue = AssetDatabase.LoadAssetAtPath<MissionCatalog>(MissionCatalogPath);
+                        changed = true;
+                    }
+
+                    var textTimeout = so.FindProperty("_textLoadTimeoutSeconds");
+                    if (textTimeout.floatValue <= 0f)
+                    {
+                        textTimeout.floatValue = DefaultTextLoadTimeoutSeconds;
                         changed = true;
                     }
 

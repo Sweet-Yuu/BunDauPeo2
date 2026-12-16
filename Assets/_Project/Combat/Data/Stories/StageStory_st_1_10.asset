@@ -12,13 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: StageStory_st_1_10
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
-  _titleVi: "M\xE0n 1-10"
-  _titleEn: Stage 1-10
   _lines:
-  - SpeakerVi: 
-    SpeakerEn: 
-    TextVi: "Th\u1EE7 l\u0129nh c\u1EE7a l\u0169 chu\u1ED9t ch\u1EB7n \u0111\u01B0\u1EDDng;
-      h\u1EA1 n\xF3 th\xEC con h\u1EBBm m\u1EDBi y\xEAn."
-    TextEn: The rats' leader blocks the way; beat it and the alley will finally be
-      quiet.
-    Portrait: {fileID: 0}
+  - Portrait: {fileID: 0}

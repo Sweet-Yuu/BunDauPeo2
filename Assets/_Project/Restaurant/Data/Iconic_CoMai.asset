@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Iconic_CoMai
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.IconicCustomerDefinition
   _id: co_mai
-  _displayName: "C\xF4 Mai"
-  _displayNameEn: Co Mai
   _miniGameId: memory
   _sprite: {fileID: 0}
   _stories:

@@ -12,12 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: StageStory_st_2_7
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
-  _titleVi: "M\xE0n 2-7"
-  _titleEn: Stage 2-7
   _lines:
-  - SpeakerVi: 
-    SpeakerEn: 
-    TextVi: "Gi\xE1n v\xE0 chu\u1ED9t b\u1EAFt tay nhau, h\u1EB3n c\xF3 k\u1EBB \u0111\xE3
-      d\u1EA1y ch\xFAng ph\u1ED1i h\u1EE3p."
-    TextEn: Roaches and rats team up; someone must have taught them to work together.
-    Portrait: {fileID: 0}
+  - Portrait: {fileID: 0}

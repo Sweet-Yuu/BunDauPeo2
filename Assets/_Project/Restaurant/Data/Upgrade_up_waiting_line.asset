@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Upgrade_up_waiting_line
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.UpgradeDefinition
   _id: up_waiting_line
-  _displayName: "Khu ch\u1EDD"
-  _displayNameEn: Waiting Area
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _effect: 9
   _levels:

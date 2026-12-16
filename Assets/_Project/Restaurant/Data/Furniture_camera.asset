@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_camera
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: camera
-  _displayName: Camera an ninh
-  _displayNameEn: Security camera
   _kind: 3
   _width: 1
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0
   _coinCost: 900
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.45, g: 0.45, b: 0.5, a: 1}
   _blockHeight: 0.3
   _spots: []

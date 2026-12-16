@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_gift_flower_pot
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: gift_flower_pot
-  _displayName: "Ch\u1EADu hoa c\u1EE7a C\xF4 Mai"
-  _displayNameEn: Co Mai's flower pot
   _kind: 3
   _width: 1
   _height: 1

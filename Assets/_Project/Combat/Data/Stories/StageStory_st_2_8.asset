@@ -12,12 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: StageStory_st_2_8
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
-  _titleVi: "M\xE0n 2-8"
-  _titleEn: Stage 2-8
   _lines:
-  - SpeakerVi: 
-    SpeakerEn: 
-    TextVi: "Ng\u01B0\u1EDDi b\u1EA1n \u0111\u1ED3ng h\xE0nh nh\u1EDB ra gi\u1ECDng
-      n\xF3i \u0111\xE3 g\u1ECDi m\xECnh t\u1EDBi \u0111\xE2y."
-    TextEn: A companion remembers the voice that called them here.
-    Portrait: {fileID: 0}
+  - Portrait: {fileID: 0}

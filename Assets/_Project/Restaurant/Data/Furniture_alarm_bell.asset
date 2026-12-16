@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_alarm_bell
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: alarm_bell
-  _displayName: "Chu\xF4ng b\xE1o \u0111\u1ED9ng"
-  _displayNameEn: Alarm bell
   _kind: 3
   _width: 1
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0
   _coinCost: 400
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.85, g: 0.35, b: 0.3, a: 1}
   _blockHeight: 0.3
   _spots: []

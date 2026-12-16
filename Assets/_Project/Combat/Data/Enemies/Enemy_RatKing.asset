@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02232abbeaa885f4387790bcf8f6e291, type: 3}
   m_Name: Enemy_RatKing
   m_EditorClassIdentifier: BunDauPeo.Combat::BunDauPeo.Combat.EnemyDefinition
-  _displayName: "Chu\u1ED9t Ch\xFAa"
-  _displayNameEn: Rat King
   _stats:
     HP: 7000
     Attack: 135
@@ -22,3 +20,4 @@ MonoBehaviour:
   _basicAttack: {fileID: 11400000, guid: 7ca1717754f4c824189ba7e29d539c97, type: 2}
   _skill: {fileID: 11400000, guid: 038d4f457d622a24898ea1d7714ed258, type: 2}
   _isBoss: 1
+  _sprite: {fileID: 0}

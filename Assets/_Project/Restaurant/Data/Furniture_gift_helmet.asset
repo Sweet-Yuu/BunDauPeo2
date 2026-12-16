@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_gift_helmet
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: gift_helmet
-  _displayName: "M\u0169 b\u1EA3o hi\u1EC3m c\u1EE7a Ch\xFA T\u01B0"
-  _displayNameEn: Chu Tu's helmet
   _kind: 3
   _width: 1
   _height: 1

@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_broom
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: broom
-  _displayName: "Ch\u1ED5i v\xE0 th\xF9ng r\xE1c"
-  _displayNameEn: Broom and bin
   _kind: 3
   _width: 1
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0.05
   _coinCost: 200
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.55, g: 0.75, b: 0.85, a: 1}
   _blockHeight: 0.3
   _spots: []

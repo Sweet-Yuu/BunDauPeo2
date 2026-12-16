@@ -12,12 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae4fe7d7be62e4a41b00043366682481, type: 3}
   m_Name: StageStory_st_2_6
   m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.StoryScript
-  _titleVi: "M\xE0n 2-6"
-  _titleEn: Stage 2-6
   _lines:
-  - SpeakerVi: 
-    SpeakerEn: 
-    TextVi: "M\u1ED7i th\xF9ng m\u1EAFm m\u1EDF ra l\u1EA1i th\xEAm m\u1ED9t manh
-      m\u1ED1i nh\u1ECF."
-    TextEn: Every barrel you open gives one more small clue.
-    Portrait: {fileID: 0}
+  - Portrait: {fileID: 0}

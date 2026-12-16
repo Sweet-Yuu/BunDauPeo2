@@ -15,10 +15,6 @@ MonoBehaviour:
   _id: ch0_1
   _part: 0
   _number: 1
-  _title: "T\u1EC9nh d\u1EADy \u1EDF Threat City"
-  _titleEn: Waking up in Threat City
-  _summary: 
-  _summaryEn: 
   _stages:
   - {fileID: 11400000, guid: ef57a3aaacc9ae74d9218153578005ab, type: 2}
   - {fileID: 11400000, guid: 97f8d7e100b68f244a6aa6314afeb9a2, type: 2}

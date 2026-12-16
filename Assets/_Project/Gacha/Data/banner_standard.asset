@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: banner_standard
   m_EditorClassIdentifier: BunDauPeo.Gacha::BunDauPeo.Gacha.GachaBannerDefinition
   _id: banner_standard
-  _displayName: "Banner Th\u01B0\u1EDDng"
-  _displayNameEn: Standard Banner
   _singleCost:
   - Type: 1
     Amount: 100

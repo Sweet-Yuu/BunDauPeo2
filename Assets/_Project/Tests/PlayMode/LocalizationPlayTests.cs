@@ -42,6 +42,7 @@ namespace BunDauPeo.PlayModeTests
             GameBootstrap.SavePathOverride = null;
             GameBootstrap.ServerFactory = null;
             GameBootstrap.AccountFactory = null;
+            GameBootstrap.TextLoader = null;
             GameLanguage.Current = Language.Vi;
             var bootstrap = Object.FindFirstObjectByType<GameBootstrap>();
             if (bootstrap != null) Object.Destroy(bootstrap.gameObject);
@@ -58,6 +59,8 @@ namespace BunDauPeo.PlayModeTests
         {
             Assert.IsTrue(new SaveService(GameBootstrap.SavePath).Save(new PlayerSave { Language = "vi" }));
             GameLanguage.Current = Language.En;
+            // Test trước để bảng trong cache thì không bắt được lỗi thứ tự nạp.
+            GameText.ResetCache();
 
             SceneManager.LoadScene("Boot");
             var deadline = Time.realtimeSinceStartup + SceneTimeout;
@@ -68,6 +71,7 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return null;
+            Assert.AreEqual(0, GameText.SyncLoads, "có chữ đọc trước khi Boot nạp xong bảng (WebGL sẽ hiện #key)");
             var label = Object.FindObjectsByType<LocalizedText>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Single(l => l.Key == "account.guestplay_btn");
             var text = label.GetComponent<Text>();
@@ -77,6 +81,16 @@ namespace BunDauPeo.PlayModeTests
 
             Assert.AreEqual("Chơi dưới dạng khách", text.text);
             Assert.AreEqual(UiText.Get(label.Key), text.text);
+        }
+
+        [UnityTest]
+        public IEnumerator Boot_TextLoadNeverReturns_LogsErrorAndStillReachesTitle()
+        {
+            GameBootstrap.TextLoader = () => new System.Threading.Tasks.TaskCompletionSource<bool>().Task;
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("text tables not loaded"));
+
+            SceneManager.LoadScene("Boot");
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == TitleView.TitleScene, "Tiêu đề");
         }
 
         [UnityTest, Timeout(180000)]

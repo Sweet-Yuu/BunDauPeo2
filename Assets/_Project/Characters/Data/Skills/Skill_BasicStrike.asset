@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 594b5ea81b059a84a98f203056178177, type: 3}
   m_Name: Skill_BasicStrike
   m_EditorClassIdentifier: BunDauPeo.Characters::BunDauPeo.Characters.SkillDefinition
-  _displayName: Basic Strike
-  _displayNameEn: Basic Strike
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _kind: 0
   _target: 0

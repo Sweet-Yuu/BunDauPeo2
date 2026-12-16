@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_umbrella_stand
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: umbrella_stand
-  _displayName: "Ch\u1ED7 \u0111\u1EC3 \xF4"
-  _displayNameEn: Umbrella stand
   _kind: 3
   _width: 1
   _height: 1
@@ -25,6 +23,7 @@ MonoBehaviour:
   _cleaningPerSecond: 0
   _coinCost: 250
   _maxOwned: 1
+  _storyGift: 0
   _tint: {r: 0.35, g: 0.5, b: 0.75, a: 1}
   _blockHeight: 0.3
   _spots: []

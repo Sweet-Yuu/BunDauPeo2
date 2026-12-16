@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Furniture_gift_word_board
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: gift_word_board
-  _displayName: "B\u1EA3ng ch\u1EEF c\u1EE7a Th\u1EA7y Khoa"
-  _displayNameEn: Teacher Khoa's word board
   _kind: 3
   _width: 1
   _height: 1

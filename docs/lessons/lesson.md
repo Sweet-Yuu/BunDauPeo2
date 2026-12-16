@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-077 — WebGL: `Task.Delay` không chạy; lỗi thứ tự nạp bảng chữ không lộ trong Editor (2026-12-16)  #script #build
+- Bẫy: WebGL không có timer thread nên `Task.WhenAny(x, Task.Delay(...))` không bao giờ hết hạn; Editor tự nạp bảng đồng bộ nên đọc chữ quá sớm vẫn ra chữ.
+- Luật: chờ có hạn bằng coroutine đếm `Time.realtimeSinceStartup`. Test thứ tự nạp: `GameText.ResetCache()` rồi assert `GameText.SyncLoads == 0`.
+- Bộ test EditMode gọi `ProjectSetup.WireBootScene`: thêm field vào đó thì chạy test là `Boot.unity` bị ghi.
+
 ### L-076 — MonoBehaviour khai báo trong file khác tên class: scene mất script lúc chạy (2026-12-16)  #script #scene-prefab
 - **Sai:** `PopupSound` nằm trong `SoundRoute.cs`; builder `AddComponent` rồi lưu thì scene chỉ giữ script nhúng (`!u!115`), lúc chạy báo `The referenced script (Unknown) is missing`, 16/17 hộp ở Quán mất tiếng (dựng lại scene thì mất cả 17).
 - **Luật:** mỗi MonoBehaviour gắn vào scene/prefab ở file cùng tên class. Soát: scene không được có `!u!115`.

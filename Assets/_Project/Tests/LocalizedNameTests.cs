@@ -67,10 +67,25 @@ namespace BunDauPeo.Tests
         {
             var character = Assets(typeof(CharacterDefinition)).Cast<CharacterDefinition>()
                 .First(c => Name(c, Language.Vi) != Name(c, Language.En));
-            foreach (var language in new[] { Language.Vi, Language.En })
+            var key = $"{character.name}.name";
+            var vietnamese = LocalizationTablesTests.Table(GameText.TableNames, "vi").GetEntry(key).Value;
+            var english = LocalizationTablesTests.Table(GameText.TableNames, "en").GetEntry(key).Value;
+
+            GameLanguage.Current = Language.Vi;
+            Assert.AreEqual(vietnamese, character.DisplayName);
+            GameLanguage.Current = Language.En;
+            Assert.AreEqual(english, character.DisplayName);
+
+            // Sửa trong bộ nhớ rồi trả lại: không đánh dấu dirty nên không ghi ra asset.
+            var entry = GameText.Table(GameText.TableNames, Language.En).GetEntry(key);
+            try
             {
-                var expected = Name(character, language);
-                Assert.AreEqual(expected, character.DisplayName, language.ToString());
+                entry.Value = "";
+                Assert.AreEqual(vietnamese, character.DisplayName);
+            }
+            finally
+            {
+                entry.Value = english;
             }
         }
     }

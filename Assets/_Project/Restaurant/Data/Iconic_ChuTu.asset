@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Iconic_ChuTu
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.IconicCustomerDefinition
   _id: chu_tu
-  _displayName: "Ch\xFA T\u01B0"
-  _displayNameEn: Chu Tu
   _miniGameId: connect
   _sprite: {fileID: 0}
   _stories:

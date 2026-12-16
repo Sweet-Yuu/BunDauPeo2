@@ -15,10 +15,6 @@ MonoBehaviour:
   _id: ch0_2
   _part: 0
   _number: 2
-  _title: "Kho m\u1EAFm c\xF3 kh\xE1ch l\u1EA1"
-  _titleEn: A stranger in the fish-sauce store
-  _summary: 
-  _summaryEn: 
   _stages:
   - {fileID: 11400000, guid: a8c671050f6c8494894b57d3fd2b8629, type: 2}
   - {fileID: 11400000, guid: a7135821f3a1f8d49bb237d274d5feb6, type: 2}

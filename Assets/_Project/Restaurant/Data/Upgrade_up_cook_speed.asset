@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Upgrade_up_cook_speed
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.UpgradeDefinition
   _id: up_cook_speed
-  _displayName: "T\u1ED1c \u0111\u1ED9 n\u1EA5u"
-  _displayNameEn: Cook Speed
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _effect: 6
   _levels:

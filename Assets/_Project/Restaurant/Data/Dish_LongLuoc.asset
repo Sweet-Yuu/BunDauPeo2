@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 533034270dbb1ed429d8966d6ad47189, type: 3}
   m_Name: Dish_LongLuoc
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.DishDefinition
-  _displayName: "L\xF2ng lu\u1ED9c"
-  _displayNameEn: Boiled Offal
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _basePrice: 35
   _cookSeconds: 6

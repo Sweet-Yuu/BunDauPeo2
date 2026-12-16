@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Iconic_ThayKhoa
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.IconicCustomerDefinition
   _id: thay_khoa
-  _displayName: "Th\u1EA7y Khoa"
-  _displayNameEn: Teacher Khoa
   _miniGameId: wordle
   _sprite: {fileID: 0}
   _stories:

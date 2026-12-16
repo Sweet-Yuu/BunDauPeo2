@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: Upgrade_up_serve_speed
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.UpgradeDefinition
   _id: up_serve_speed
-  _displayName: "T\u1ED1c \u0111\u1ED9 b\u01B0ng"
-  _displayNameEn: Serve Speed
   _icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   _effect: 7
   _levels:
