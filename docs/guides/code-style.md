@@ -13,6 +13,15 @@
 - Sau khi sửa code: kiểm tra Console không có lỗi compile/warning mới.
 - File có `using UnityEngine` thì viết `System.Random` đầy đủ cho tham số và field RNG (L-018).
 
+## Không hard code thứ có thể thay đổi ([D-022](../decisions/decisions.md), user duyệt 2026-12-16)
+
+- Chữ người chơi thấy: String Table của Unity Localization (đang chuyển; tới lúc xong vẫn đi qua `UiText`, mục dưới).
+- Số cân bằng, giá, tỉ lệ: `ScriptableObject` hoặc `GameData`.
+- Màu, kích thước, vị trí, font: prefab/scene, hoặc `ScriptableObject` bảng màu UI.
+- Thời gian, độ mạnh, easing của hiệu ứng: `ScriptableObject` hiệu ứng; hiệu ứng UI dùng DOTween.
+- Được để trong code: hằng số toán học, chỉ số 0/1, giá trị phải khớp server; đặt `const` có tên + chú thích vì sao.
+- UI không dựng bằng code lúc chạy: dùng prefab (`AccountBoxes`, `OnlineOverlay`, `WaitOverlay` đang nợ, sửa theo D-022).
+
 ## Service, tiền và save
 
 - Mọi `event` bắn sau khi đã đổi trạng thái dùng `SafeInvoke()` (Core), không `?.Invoke()` trần (L-003).
