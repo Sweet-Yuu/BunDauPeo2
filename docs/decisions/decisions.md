@@ -26,7 +26,7 @@
 - Thứ tự: Localization → hộp Tiêu đề (+ DOTween) → sửa hard code theo danh sách đã duyệt.
 - Đã làm bước 1 (Localization, 2026-12-16, [spec](../superpowers/specs/2026-12-16-localization-design.md)): thêm `com.unity.localization` 1.5.14 và `com.unity.addressables` 2.9.1; bảng chữ trong code và ô chữ trong SO đã xoá. Bước 2–4 chưa làm.
 - Đã thêm package (2026-12-16): `com.unity.localization` 1.5.14, kéo theo `com.unity.addressables` 2.9.1 (user đồng ý Addressables).
-- Trạng thái: Accepted; bước 1 (Localization) đang làm, xong Task 1–3 của [kế hoạch](../superpowers/plans/2026-12-16-localization.md).
+- Trạng thái: Accepted. Bước 1 Localization xong code ([kế hoạch](../superpowers/plans/2026-12-16-localization.md); `f3a0377`, `5e07786`, sửa review `a48ddb5`; font web `17d3183`). Bước 2 hộp lần đầu ở Tiêu đề + nút Tài khoản xong code (`08e06e2`, `c5e8cf4`; EditMode 2034 / PlayMode 113, 0 đỏ theo 🔨). Chờ user thử bước 1+2 trên máy; bước 3 (hard code) chưa làm.
 
 ### D-021 — Bản web: bấm là vào chơi; giữ dữ liệu bằng tài khoản itch.io (tuỳ chọn), bỏ tên + mật khẩu trên web (2026-12-11)
 - Bối cảnh: user chốt 2026-12-11 (kênh 👑): "vào game trên web sẽ ấn phát vào luôn, dữ liệu sẽ là từ tài khoản itch.io mà họ chơi"; "nếu tài khoản itch.io của họ chưa login thì cứ là chơi ẩn danh không lưu dữ liệu". itch.io không tự báo game HTML5 biết ai đang chơi; có OAuth (implicit flow, scope `profile:me`, người chơi bấm và cho phép một lần ở trang itch.io). UGS không có sẵn nhà cung cấp itch.io.
