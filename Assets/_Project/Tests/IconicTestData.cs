@@ -11,6 +11,7 @@ namespace BunDauPeo.Tests
         public static IconicCustomerDefinition Def(string id, long rewardCoin = 100, int rewardPotion = 1, long payCoin = 60, string game = "memory", string giftId = null)
         {
             var def = ScriptableObject.CreateInstance<IconicCustomerDefinition>();
+            TestData.Label(def, "Khách quen");
             TestData.Edit(def, so =>
             {
                 so.FindProperty("_id").stringValue = id;

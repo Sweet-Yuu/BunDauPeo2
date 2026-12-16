@@ -50,156 +50,156 @@ namespace BunDauPeo.EditorTools
         private const string PortraitSprite = "UI/Skin/UISprite.psd";
         private const string IconSprite = "UI/Skin/Knob.psd";
 
-        private static readonly (string File, string Display, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy)[] SkillTable =
+        private static readonly (string File, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy)[] SkillTable =
         {
-            ("BasicStrike", "Basic Strike", SkillKind.Basic, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.0f, 0, 0),
-            ("PowerStrike", "Power Strike", SkillKind.Skill, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.8f, 3, 0),
-            ("Heal", "Heal", SkillKind.Skill, SkillTarget.SingleAlly, SkillEffect.Heal, 1.2f, 4, 0),
-            ("Finisher", "Finisher", SkillKind.Ultimate, SkillTarget.AllEnemies, SkillEffect.Damage, 2.5f, 0, 100),
+            ("BasicStrike", SkillKind.Basic, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.0f, 0, 0),
+            ("PowerStrike", SkillKind.Skill, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.8f, 3, 0),
+            ("Heal", SkillKind.Skill, SkillTarget.SingleAlly, SkillEffect.Heal, 1.2f, 4, 0),
+            ("Finisher", SkillKind.Ultimate, SkillTarget.AllEnemies, SkillEffect.Damage, 2.5f, 0, 100),
         };
 
-        private static readonly (string Id, string Name, Rarity Rarity, CharacterClass Class, int Hp, int Atk, int Def, int Spd, int Cook, int Serve, int Cashier, string Skill)[] CharacterTable =
+        private static readonly (string Id, Rarity Rarity, CharacterClass Class, int Hp, int Atk, int Def, int Spd, int Cook, int Serve, int Cashier, string Skill)[] CharacterTable =
         {
-            ("char_nem_chua", "Nem Chua", Rarity.R, CharacterClass.Fighter, 800, 80, 40, 100, 30, 20, 10, "PowerStrike"),
-            ("char_cha_com", "Chả Cốm", Rarity.R, CharacterClass.Marksman, 900, 70, 50, 95, 20, 30, 10, "PowerStrike"),
-            ("char_dau_phu", "Đậu Phụ", Rarity.R, CharacterClass.Support, 1000, 60, 60, 90, 10, 20, 30, "Heal"),
-            ("char_mam_tom", "Mắm Tôm", Rarity.SR, CharacterClass.Mage, 1000, 110, 50, 110, 50, 30, 20, "PowerStrike"),
-            ("char_long_doi", "Lòng Dồi", Rarity.SR, CharacterClass.Tank, 1200, 90, 70, 100, 30, 50, 20, "Heal"),
-            ("char_bun_la", "Bún Lá", Rarity.SSR, CharacterClass.Fighter, 1400, 130, 80, 120, 60, 50, 50, "PowerStrike"),
+            ("char_nem_chua", Rarity.R, CharacterClass.Fighter, 800, 80, 40, 100, 30, 20, 10, "PowerStrike"),
+            ("char_cha_com", Rarity.R, CharacterClass.Marksman, 900, 70, 50, 95, 20, 30, 10, "PowerStrike"),
+            ("char_dau_phu", Rarity.R, CharacterClass.Support, 1000, 60, 60, 90, 10, 20, 30, "Heal"),
+            ("char_mam_tom", Rarity.SR, CharacterClass.Mage, 1000, 110, 50, 110, 50, 30, 20, "PowerStrike"),
+            ("char_long_doi", Rarity.SR, CharacterClass.Tank, 1200, 90, 70, 100, 30, 50, 20, "Heal"),
+            ("char_bun_la", Rarity.SSR, CharacterClass.Fighter, 1400, 130, 80, 120, 60, 50, 50, "PowerStrike"),
         };
 
         private const string RestaurantData = "Assets/_Project/Restaurant/Data";
 
         // Số mẫu của spec Restaurant 3.2 (món, khách, sự cố) và 3.4 (nâng cấp).
-        private static readonly (string File, string Name, long Price, float CookSeconds)[] DishTable =
+        private static readonly (string File, long Price, float CookSeconds)[] DishTable =
         {
-            ("Dish_BunDauMamTom", "Bún đậu mắm tôm", 20, 6f),
-            ("Dish_ChaCom", "Chả cốm", 15, 4f),
-            ("Dish_NemChuaRan", "Nem chua rán", 25, 5f),
+            ("Dish_BunDauMamTom", 20, 6f),
+            ("Dish_ChaCom", 15, 4f),
+            ("Dish_NemChuaRan", 25, 5f),
             // Ba món mở bằng nâng cấp Thực đơn mở món ở Lv6/12/18 (spec redesign 5.1; giá và giây nấu CHỜ USER DUYỆT).
-            ("Dish_DoiSun", "Dồi sụn", 30, 7f),
-            ("Dish_ThitChanGioLuoc", "Thịt chân giò luộc", 40, 8f),
-            ("Dish_LongLuoc", "Lòng luộc", 35, 6f),
+            ("Dish_DoiSun", 30, 7f),
+            ("Dish_ThitChanGioLuoc", 40, 8f),
+            ("Dish_LongLuoc", 35, 6f),
         };
 
-        private static readonly (string File, string Name, float Weight, float Patience, float Pay)[] CustomerTable =
+        private static readonly (string File, float Weight, float Patience, float Pay)[] CustomerTable =
         {
-            ("Customer_Normal", "Khách thường", 6f, 40f, 1.0f),
-            ("Customer_Gourmet", "Khách sành ăn", 3f, 30f, 1.5f),
-            ("Customer_Hurry", "Khách vội", 1f, 20f, 1.2f),
+            ("Customer_Normal", 6f, 40f, 1.0f),
+            ("Customer_Gourmet", 3f, 30f, 1.5f),
+            ("Customer_Hurry", 1f, 20f, 1.2f),
         };
 
-        private static readonly (string Id, string Name, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials, int[] Gates)[] UpgradeTable =
+        private static readonly (string Id, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials, int[] Gates)[] UpgradeTable =
         {
-            ("up_tables", "Bàn", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_cook_slots", "Số trạm bếp", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_serve_slots", "Số trạm phục vụ", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_cashier_slots", "Số trạm thu ngân", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_arrivals", "Biển hiệu", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_prices", "Thực đơn", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_tables", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_slots", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_serve_slots", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_cashier_slots", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
+            ("up_arrivals", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_prices", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
             // Spec redesign 5.1: chi phí Coin ≈ 300 × 2^(n−1), Material ≈ 5n; cổng cấp người chơi Lv 2/6/10/14/18.
-            ("up_cook_speed", "Tốc độ nấu", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_serve_speed", "Tốc độ bưng", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_cashier_speed", "Tốc độ thu tiền", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_waiting_line", "Khu chờ", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_speed", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_serve_speed", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cashier_speed", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_waiting_line", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
             // Thực đơn mở món: món 4, 5, 6 ở Lv6/12/18; chi phí CHỜ USER DUYỆT.
-            ("up_menu_dishes", "Thực đơn mở món", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 10L, 20, 30 }, new[] { 6, 12, 18 }),
+            ("up_menu_dishes", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 10L, 20, 30 }, new[] { 6, 12, 18 }),
         };
 
         // Số khởi điểm nội thất (spec Nội thất 2, 3): mua tối đa 5 lần, chậu 3 điểm 200 Coin, kệ 5 điểm 450 Coin; món chức năng không bán.
-        private static readonly (string Id, string Name, string NameEn, FurnitureKind Kind, int W, int H, int Points, long Cost, int Max, Color Tint, Vector2[] Spots, Vector2[] ServeSpots)[] FurnitureTable =
+        private static readonly (string Id, FurnitureKind Kind, int W, int H, int Points, long Cost, int Max, Color Tint, Vector2[] Spots, Vector2[] ServeSpots)[] FurnitureTable =
         {
-            ("table", "Bàn", "Table", FurnitureKind.Table, 2, 1, 0, 0L, 0, new Color(0.65f, 0.45f, 0.25f), new Vector2[0], new Vector2[0]),
-            ("kitchen", "Bếp", "Kitchen", FurnitureKind.Kitchen, 3, 1, 0, 0L, 0, new Color(0.55f, 0.55f, 0.6f),
+            ("table", FurnitureKind.Table, 2, 1, 0, 0L, 0, new Color(0.65f, 0.45f, 0.25f), new Vector2[0], new Vector2[0]),
+            ("kitchen", FurnitureKind.Kitchen, 3, 1, 0, 0L, 0, new Color(0.55f, 0.55f, 0.6f),
                 new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(2.5f, 1.5f) },
                 new[] { new Vector2(1.5f, 2.5f), new Vector2(2.5f, 2.5f), new Vector2(0.5f, 2.5f) }),
-            ("cashier", "Thu ngân", "Cashier", FurnitureKind.Cashier, 2, 1, 0, 0L, 0, new Color(0.8f, 0.65f, 0.2f),
+            ("cashier", FurnitureKind.Cashier, 2, 1, 0, 0L, 0, new Color(0.8f, 0.65f, 0.2f),
                 new[] { new Vector2(0.5f, 1.5f), new Vector2(1.5f, 1.5f), new Vector2(1f, 2.5f) }, new Vector2[0]),
-            ("plant", "Chậu cây", "Plant", FurnitureKind.Decor, 1, 1, 3, 200L, 5, new Color(0.3f, 0.7f, 0.35f), new Vector2[0], new Vector2[0]),
-            ("shelf", "Kệ", "Shelf", FurnitureKind.Decor, 2, 1, 5, 450L, 5, new Color(0.6f, 0.4f, 0.3f), new Vector2[0], new Vector2[0]),
+            ("plant", FurnitureKind.Decor, 1, 1, 3, 200L, 5, new Color(0.3f, 0.7f, 0.35f), new Vector2[0], new Vector2[0]),
+            ("shelf", FurnitureKind.Decor, 2, 1, 5, 450L, 5, new Color(0.6f, 0.4f, 0.3f), new Vector2[0], new Vector2[0]),
         };
 
         // Nội thất chất lượng (spec redesign 4.2): mỗi mục 2 món rẻ nhất, điểm 40/60 (Thời tiết xấu 50/50). Giá Coin CHỜ USER DUYỆT.
         // Cleaning: độ bẩn giảm mỗi giây (spec 4.4). Mua tối đa 1 mỗi món; hình tạm là khối màu (_PH sau).
-        private static readonly (string Id, string Name, string NameEn, QualityCategory Category, int Points, long Cost, int Level, float Cleaning, int W, int H, Color Tint)[] QualityFurnitureTable =
+        private static readonly (string Id, QualityCategory Category, int Points, long Cost, int Level, float Cleaning, int W, int H, Color Tint)[] QualityFurnitureTable =
         {
-            ("broom", "Chổi và thùng rác", "Broom and bin", QualityCategory.Hygiene, 40, 200L, 2, 0.05f, 1, 1, new Color(0.55f, 0.75f, 0.85f)),
-            ("robot_vacuum", "Robot hút bụi", "Robot vacuum", QualityCategory.Hygiene, 60, 3000L, 10, 0.15f, 1, 1, new Color(0.7f, 0.85f, 0.95f)),
-            ("alarm_bell", "Chuông báo động", "Alarm bell", QualityCategory.Safety, 40, 400L, 4, 0f, 1, 1, new Color(0.85f, 0.35f, 0.3f)),
-            ("camera", "Camera an ninh", "Security camera", QualityCategory.Safety, 60, 900L, 5, 0f, 1, 1, new Color(0.45f, 0.45f, 0.5f)),
-            ("waiting_chairs", "Ghế chờ", "Waiting chairs", QualityCategory.Waiting, 40, 500L, 5, 0f, 2, 1, new Color(0.75f, 0.55f, 0.35f)),
-            ("toilet", "Nhà vệ sinh", "Restroom", QualityCategory.Waiting, 60, 2000L, 10, 0f, 2, 1, new Color(0.85f, 0.85f, 0.9f)),
-            ("water_cooler", "Tủ nước", "Water cooler", QualityCategory.Drinks, 40, 300L, 2, 0f, 1, 1, new Color(0.4f, 0.65f, 0.9f)),
-            ("cold_bar", "Quầy nước lạnh", "Cold drinks bar", QualityCategory.Drinks, 60, 3500L, 14, 0f, 2, 1, new Color(0.3f, 0.55f, 0.8f)),
-            ("tv_speaker", "Loa và TV", "Speaker and TV", QualityCategory.Entertainment, 40, 1000L, 7, 0f, 1, 1, new Color(0.25f, 0.25f, 0.3f)),
-            ("karaoke", "Karaoke", "Karaoke", QualityCategory.Entertainment, 60, 4000L, 12, 0f, 2, 1, new Color(0.7f, 0.35f, 0.7f)),
-            ("umbrella_stand", "Chỗ để ô", "Umbrella stand", QualityCategory.BadWeather, 50, 250L, 3, 0f, 1, 1, new Color(0.35f, 0.5f, 0.75f)),
-            ("towel_tray", "Khay lau khăn", "Towel tray", QualityCategory.BadWeather, 50, 350L, 4, 0f, 1, 1, new Color(0.9f, 0.9f, 0.8f)),
+            ("broom", QualityCategory.Hygiene, 40, 200L, 2, 0.05f, 1, 1, new Color(0.55f, 0.75f, 0.85f)),
+            ("robot_vacuum", QualityCategory.Hygiene, 60, 3000L, 10, 0.15f, 1, 1, new Color(0.7f, 0.85f, 0.95f)),
+            ("alarm_bell", QualityCategory.Safety, 40, 400L, 4, 0f, 1, 1, new Color(0.85f, 0.35f, 0.3f)),
+            ("camera", QualityCategory.Safety, 60, 900L, 5, 0f, 1, 1, new Color(0.45f, 0.45f, 0.5f)),
+            ("waiting_chairs", QualityCategory.Waiting, 40, 500L, 5, 0f, 2, 1, new Color(0.75f, 0.55f, 0.35f)),
+            ("toilet", QualityCategory.Waiting, 60, 2000L, 10, 0f, 2, 1, new Color(0.85f, 0.85f, 0.9f)),
+            ("water_cooler", QualityCategory.Drinks, 40, 300L, 2, 0f, 1, 1, new Color(0.4f, 0.65f, 0.9f)),
+            ("cold_bar", QualityCategory.Drinks, 60, 3500L, 14, 0f, 2, 1, new Color(0.3f, 0.55f, 0.8f)),
+            ("tv_speaker", QualityCategory.Entertainment, 40, 1000L, 7, 0f, 1, 1, new Color(0.25f, 0.25f, 0.3f)),
+            ("karaoke", QualityCategory.Entertainment, 60, 4000L, 12, 0f, 2, 1, new Color(0.7f, 0.35f, 0.7f)),
+            ("umbrella_stand", QualityCategory.BadWeather, 50, 250L, 3, 0f, 1, 1, new Color(0.35f, 0.5f, 0.75f)),
+            ("towel_tray", QualityCategory.BadWeather, 50, 350L, 4, 0f, 1, 1, new Color(0.9f, 0.9f, 0.8f)),
         };
 
         // Quà nội thất mức 4 của khách quen (Phiên 5d): không bán, MaxOwned 1, vào Kho khi mở đoạn 4. Điểm Trang trí 8 là số TẠM chờ user duyệt; hình tạm là khối màu (đổi qua FurnitureArt).
-        private static readonly (string Id, string Name, string NameEn, int Points, Color Tint, string Customer)[] StoryGiftTable =
+        private static readonly (string Id, int Points, Color Tint, string Customer)[] StoryGiftTable =
         {
-            ("gift_flower_pot", "Chậu hoa của Cô Mai", "Co Mai's flower pot", 8, new Color(0.95f, 0.55f, 0.65f), "Iconic_CoMai"),
-            ("gift_helmet", "Mũ bảo hiểm của Chú Tư", "Chu Tu's helmet", 8, new Color(0.85f, 0.35f, 0.25f), "Iconic_ChuTu"),
-            ("gift_word_board", "Bảng chữ của Thầy Khoa", "Teacher Khoa's word board", 8, new Color(0.35f, 0.45f, 0.35f), "Iconic_ThayKhoa"),
+            ("gift_flower_pot", 8, new Color(0.95f, 0.55f, 0.65f), "Iconic_CoMai"),
+            ("gift_helmet", 8, new Color(0.85f, 0.35f, 0.25f), "Iconic_ChuTu"),
+            ("gift_word_board", 8, new Color(0.35f, 0.45f, 0.35f), "Iconic_ThayKhoa"),
         };
 
         private const string CombatData = "Assets/_Project/Combat/Data";
 
         // Số mẫu của spec Combat 3.5. Đánh thường của quái dùng lại Skill_BasicStrike của nhân vật.
-        private static readonly (string File, string Display, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy)[] EnemySkillTable =
+        private static readonly (string File, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy)[] EnemySkillTable =
         {
-            ("Claw", "Cào mạnh", SkillKind.Skill, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.8f, 3, 0),
-            ("Roar", "Gầm", SkillKind.Skill, SkillTarget.AllEnemies, SkillEffect.Damage, 1.0f, 3, 0),
+            ("Claw", SkillKind.Skill, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.8f, 3, 0),
+            ("Roar", SkillKind.Skill, SkillTarget.AllEnemies, SkillEffect.Damage, 1.0f, 3, 0),
         };
 
-        private static readonly (string File, string Name, int Hp, int Atk, int Def, int Spd, string Skill, bool Boss)[] EnemyTable =
+        private static readonly (string File, int Hp, int Atk, int Def, int Spd, string Skill, bool Boss)[] EnemyTable =
         {
-            ("Enemy_Fly", "Ruồi Bàn", 500, 60, 30, 90, null, false),
-            ("Enemy_Rat", "Chuột Bếp", 900, 85, 45, 100, null, false),
-            ("Enemy_Roach", "Gián Kho", 1300, 110, 60, 85, "Claw", false),
-            ("Enemy_RoachElite", "Gián Thép", 2200, 150, 85, 95, "Claw", false),
-            ("Enemy_RatChief", "Thủ lĩnh Chuột", 2600, 110, 50, 100, "Claw", true),
-            ("Enemy_RatKing", "Chuột Chúa", 7000, 135, 70, 105, "Roar", true),
+            ("Enemy_Fly", 500, 60, 30, 90, null, false),
+            ("Enemy_Rat", 900, 85, 45, 100, null, false),
+            ("Enemy_Roach", 1300, 110, 60, 85, "Claw", false),
+            ("Enemy_RoachElite", 2200, 150, 85, 95, "Claw", false),
+            ("Enemy_RatChief", 2600, 110, 50, 100, "Claw", true),
+            ("Enemy_RatKing", 7000, 135, 70, 105, "Roar", true),
         };
 
         // Đợt là danh sách file quái; thưởng theo thứ tự Material rồi Gem.
         // Demo (D-020, spec demo-stop-points mục 2): 2 chương × 10 màn đánh, màn 10 là thủ lĩnh. Số đợt/quái/thưởng là SỐ TẠM, chốt bằng mô phỏng cân bằng.
-        private static readonly (string Id, string Name, StageKind Kind, string[][] Waves, int Stamina, long FirstMaterial, long FirstGem, long RepeatMaterial, long RepeatGem)[] StageTable =
+        private static readonly (string Id, StageKind Kind, string[][] Waves, int Stamina, long FirstMaterial, long FirstGem, long RepeatMaterial, long RepeatGem)[] StageTable =
         {
-            Battle("st_1_1", "1-1", 30, 150, "Fly Fly"),
-            Battle("st_1_2", "1-2", 40, 150, "Fly Fly", "Fly Fly Fly"),
-            Battle("st_1_3", "1-3", 50, 150, "Fly Rat", "Rat Rat", "Fly Rat Rat"),
-            Battle("st_1_4", "1-4", 60, 150, "Fly Fly Rat", "Rat Rat"),
-            Battle("st_1_5", "1-5", 70, 200, "Rat Rat", "Fly Rat Rat"),
-            Battle("st_1_6", "1-6", 80, 200, "Fly Rat", "Rat Rat"),
-            Battle("st_1_7", "1-7", 90, 200, "Rat Rat", "Roach Rat"),
-            Battle("st_1_8", "1-8", 100, 200, "Roach Rat", "Rat Rat Rat"),
-            Battle("st_1_9", "1-9", 110, 200, "Roach Rat", "Roach Rat Rat"),
-            Battle("st_1_10", "1-10", 150, 500, "Rat Rat", "Roach Rat", "RatChief"),
-            Battle("st_2_1", "2-1", 120, 250, "Roach RoachElite RoachElite", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_2", "2-2", 130, 250, "RoachElite RoachElite RoachElite Rat", "Roach RoachElite RoachElite Roach"),
-            Battle("st_2_3", "2-3", 140, 250, "Roach RoachElite RoachElite Rat", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_4", "2-4", 150, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_5", "2-5", 160, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_6", "2-6", 170, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite Roach Roach Roach"),
-            Battle("st_2_7", "2-7", 180, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite RoachElite Roach Roach"),
-            Battle("st_2_8", "2-8", 190, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
-            Battle("st_2_9", "2-9", 200, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
-            Battle("st_2_10", "2-10", 250, 500, "RoachElite RoachElite RoachElite", "RoachElite RoachElite RoachElite RoachElite", "RatKing"),
+            Battle("st_1_1", 30, 150, "Fly Fly"),
+            Battle("st_1_2", 40, 150, "Fly Fly", "Fly Fly Fly"),
+            Battle("st_1_3", 50, 150, "Fly Rat", "Rat Rat", "Fly Rat Rat"),
+            Battle("st_1_4", 60, 150, "Fly Fly Rat", "Rat Rat"),
+            Battle("st_1_5", 70, 200, "Rat Rat", "Fly Rat Rat"),
+            Battle("st_1_6", 80, 200, "Fly Rat", "Rat Rat"),
+            Battle("st_1_7", 90, 200, "Rat Rat", "Roach Rat"),
+            Battle("st_1_8", 100, 200, "Roach Rat", "Rat Rat Rat"),
+            Battle("st_1_9", 110, 200, "Roach Rat", "Roach Rat Rat"),
+            Battle("st_1_10", 150, 500, "Rat Rat", "Roach Rat", "RatChief"),
+            Battle("st_2_1", 120, 250, "Roach RoachElite RoachElite", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_2", 130, 250, "RoachElite RoachElite RoachElite Rat", "Roach RoachElite RoachElite Roach"),
+            Battle("st_2_3", 140, 250, "Roach RoachElite RoachElite Rat", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_4", 150, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_5", 160, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_6", 170, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite Roach Roach Roach"),
+            Battle("st_2_7", 180, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite RoachElite Roach Roach"),
+            Battle("st_2_8", 190, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
+            Battle("st_2_9", 200, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
+            Battle("st_2_10", 250, 500, "RoachElite RoachElite RoachElite", "RoachElite RoachElite RoachElite RoachElite", "RatKing"),
         };
 
         // "Fly Rat" = một đợt gồm Enemy_Fly và Enemy_Rat. Đánh lại = thưởng gốc, Gem 1/5 (làm tròn lên 30).
-        private static (string, string, StageKind, string[][], int, long, long, long, long) Battle(string id, string name, long material, long gem, params string[] waves) =>
-            (id, name, StageKind.Battle, waves.Select(w => w.Split(' ').Select(e => "Enemy_" + e).ToArray()).ToArray(), 10, material, gem, material, Math.Max(30, gem / 5));
+        private static (string, StageKind, string[][], int, long, long, long, long) Battle(string id, long material, long gem, params string[] waves) =>
+            (id, StageKind.Battle, waves.Select(w => w.Split(' ').Select(e => "Enemy_" + e).ToArray()).ToArray(), 10, material, gem, material, Math.Max(30, gem / 5));
 
         // Bảng chapter tạm (spec Nhiều chương mục 8): thứ tự dòng và thứ tự màn trong dòng ghép thành StageCatalog phẳng, nên
         // phải khớp thứ tự StageTable (Cốt truyện sửa bảng này, không sửa code). Màn thủ lĩnh: màn đánh cuối của mỗi chương.
-        private static readonly (string Id, int Part, int Number, string Title, string TitleEn, Color Tint, string[] Stages)[] ChapterTable =
+        private static readonly (string Id, int Part, int Number, Color Tint, string[] Stages)[] ChapterTable =
         {
-            ("ch0_1", 0, 1, "Tỉnh dậy ở Threat City", "Waking up in Threat City", new Color(0.30f, 0.45f, 0.35f), StageIds(1)),
-            ("ch0_2", 0, 2, "Kho mắm có khách lạ", "A stranger in the fish-sauce store", new Color(0.45f, 0.38f, 0.28f), StageIds(2)),
+            ("ch0_1", 0, 1, new Color(0.30f, 0.45f, 0.35f), StageIds(1)),
+            ("ch0_2", 0, 2, new Color(0.45f, 0.38f, 0.28f), StageIds(2)),
         };
 
         private static string[] StageIds(int chapter) => Enumerable.Range(1, 10).Select(i => $"st_{chapter}_{i}").ToArray();
@@ -252,7 +252,6 @@ namespace BunDauPeo.EditorTools
             CreateRestaurantData();
             CreateCombatData();
             CreateMissionData();
-            FillEnglishNames();
 
             CreateBootScene();
             CreateTitleScene();
@@ -269,7 +268,6 @@ namespace BunDauPeo.EditorTools
         public static void ApplyRestaurantData()
         {
             CreateRestaurantData();
-            FillEnglishNames();
         }
 
         [MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]
@@ -392,7 +390,6 @@ namespace BunDauPeo.EditorTools
 
             var dishes = DishTable.Select(row => GetOrCreateAsset<DishDefinition>($"{RestaurantData}/{row.File}.asset", asset => Apply(asset, so =>
             {
-                so.FindProperty("_displayName").stringValue = row.Name;
                 so.FindProperty("_icon").objectReferenceValue = icon;
                 so.FindProperty("_basePrice").longValue = row.Price;
                 so.FindProperty("_cookSeconds").floatValue = row.CookSeconds;
@@ -400,7 +397,6 @@ namespace BunDauPeo.EditorTools
 
             var customers = CustomerTable.Select(row => GetOrCreateAsset<CustomerDefinition>($"{RestaurantData}/{row.File}.asset", asset => Apply(asset, so =>
             {
-                so.FindProperty("_displayName").stringValue = row.Name;
                 so.FindProperty("_sprite").objectReferenceValue = icon;
                 so.FindProperty("_spawnWeight").floatValue = row.Weight;
                 so.FindProperty("_patienceSeconds").floatValue = row.Patience;
@@ -410,7 +406,6 @@ namespace BunDauPeo.EditorTools
             var upgrades = UpgradeTable.Select(row => GetOrCreateAsset<UpgradeDefinition>($"{RestaurantData}/Upgrade_{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
-                so.FindProperty("_displayName").stringValue = row.Name;
                 so.FindProperty("_icon").objectReferenceValue = icon;
                 so.FindProperty("_effect").enumValueIndex = (int)row.Effect;
                 var levels = so.FindProperty("_levels");
@@ -433,8 +428,6 @@ namespace BunDauPeo.EditorTools
             var furniture = FurnitureTable.Select(row => GetOrCreateAsset<FurnitureDefinition>($"{RestaurantData}/Furniture_{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
-                so.FindProperty("_displayName").stringValue = row.Name;
-                so.FindProperty("_displayNameEn").stringValue = row.NameEn;
                 so.FindProperty("_kind").enumValueIndex = (int)row.Kind;
                 so.FindProperty("_width").intValue = row.W;
                 so.FindProperty("_height").intValue = row.H;
@@ -448,8 +441,6 @@ namespace BunDauPeo.EditorTools
             var qualityFurniture = QualityFurnitureTable.Select(row => GetOrCreateAsset<FurnitureDefinition>($"{RestaurantData}/Furniture_{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
-                so.FindProperty("_displayName").stringValue = row.Name;
-                so.FindProperty("_displayNameEn").stringValue = row.NameEn;
                 so.FindProperty("_kind").enumValueIndex = (int)FurnitureKind.Decor;
                 so.FindProperty("_width").intValue = row.W;
                 so.FindProperty("_height").intValue = row.H;
@@ -484,63 +475,21 @@ namespace BunDauPeo.EditorTools
             var mai = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_CoMai.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = "co_mai";
-                so.FindProperty("_displayName").stringValue = "Cô Mai";
-                so.FindProperty("_displayNameEn").stringValue = "Co Mai";
                 so.FindProperty("_miniGameId").stringValue = "memory";
             }));
             var tu = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ChuTu.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = "chu_tu";
-                so.FindProperty("_displayName").stringValue = "Chú Tư";
-                so.FindProperty("_displayNameEn").stringValue = "Chu Tu";
                 so.FindProperty("_miniGameId").stringValue = "connect";
             }));
             var khoa = GetOrCreateAsset<IconicCustomerDefinition>($"{RestaurantData}/Iconic_ThayKhoa.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = "thay_khoa";
-                so.FindProperty("_displayName").stringValue = "Thầy Khoa";
-                so.FindProperty("_displayNameEn").stringValue = "Teacher Khoa";
                 so.FindProperty("_miniGameId").stringValue = "wordle";
             }));
-            EnsureStories(mai, "mai", "Cô Mai", "Co Mai", new[]
-            {
-                    "Ôi, cô để quên ví ở sạp hoa rồi! Cho cô ghi sổ nhé, mai cô trả, cô hứa đấy.",
-                    "Hôm nay cô lại quên mình gọi món gì. Chỉ nhớ mang máng cái mùi mắm tôm hồi nhỏ thôi.",
-                    "Hồi xưa mẹ cô bán bún đậu ngay góc phố này. Ngồi ở đây là cô nhớ mẹ.",
-                    "Cô có chậu hoa nhỏ muốn tặng quán. Cảm ơn con vì lúc nào cũng nhớ giùm cô.",
-            }, new[]
-            {
-                    "Oh, I left my purse at the flower stall! Put it on my tab, I'll pay tomorrow, I promise.",
-                    "I forgot what I ordered again. I only vaguely remember the smell of shrimp paste from my childhood.",
-                    "My mother used to sell bun dau right on this corner. Sitting here, I miss her.",
-                    "I have a little flower pot for the shop. Thank you for always remembering for me.",
-            }, new[] { "Quên ví", "Mùi mắm tôm", "Góc phố của mẹ", "Chậu hoa tặng quán" }, new[] { "Forgotten purse", "Smell of shrimp paste", "Mother's street corner", "A flower pot for the shop" });
-            EnsureStories(tu, "tu", "Chú Tư", "Chu Tu", new[]
-            {
-                    "Quán có mẹt nào to nhất không? Chú thách ăn hết, ăn không hết chú trả gấp đôi!",
-                    "Chạy xe ôm ban đêm thấy đủ chuyện, nhưng chú chỉ kể cho ai nghe tới khuya thôi nhé.",
-                    "Hồi mới tới thành phố, chú chở một đứa nhỏ lạc đường về tận nhà. Nó cứ nhìn quanh như chưa từng thấy phố.",
-                    "Cái mũ bảo hiểm này chú đội mười năm rồi. Tặng quán, coi như chú gửi lại chỗ ngồi quen.",
-            }, new[]
-            {
-                    "What's the biggest platter you have? I dare myself to finish it, or I pay double!",
-                    "A night motorbike taxi sees everything, but I only tell it to someone who listens until late.",
-                    "When I was new in the city, I drove a lost kid all the way home. He kept looking around like he had never seen a street.",
-                    "I've worn this helmet for ten years. It's yours now, so I always have my usual seat.",
-            }, new[] { "Thách ăn hết mẹt", "Chuyện chở khách đêm", "Chuyến xe đầu tiên", "Mũ bảo hiểm" }, new[] { "Eat the whole platter", "Night rides", "The first ride", "The helmet" });
-            EnsureStories(khoa, "khoa", "Thầy Khoa", "Teacher Khoa", new[]
-            {
-                    "Mỗi lần ăn bún đậu, thầy đố một chữ. Trả lời được thì thầy khao thêm miếng chả.",
-                    "Học trò cũ của thầy giờ đi khắp nơi, chẳng ai ghé thăm. Thầy tiếc, nhưng thầy không trách.",
-                    "Thầy giữ một cuốn sổ từ vựng từ hồi trẻ. Trang nào cũng có chữ thầy chưa dám đố ai.",
-                    "Thầy tặng quán tấm bảng nhỏ này. Hôm nào quán đông, cứ viết món ăn lên đó cho thầy xem.",
-            }, new[]
-            {
-                    "Every time I eat bun dau, I set a word puzzle. Answer it and I'll treat you to an extra cha slice.",
-                    "My old students travel everywhere now and none visit. I miss them, but I don't blame them.",
-                    "I've kept a vocabulary notebook since I was young. Every page has a word I never dared to ask anyone.",
-                    "I give the shop this little board. When it's busy, write the dishes on it for me to see.",
-            }, new[] { "Chữ đố mỗi bữa", "Tiếc học trò cũ", "Cuốn sổ từ vựng", "Bảng chữ" }, new[] { "A word each meal", "Missing old students", "The vocabulary notebook", "The word board" });
+            EnsureStories(mai, "mai");
+            EnsureStories(tu, "tu");
+            EnsureStories(khoa, "khoa");
             var iconic = GetOrCreateAsset<IconicConfig>($"{RestaurantData}/IconicConfig.asset", null);
             EnsureObjects(iconic, "_customers", new Object[] { mai, tu, khoa });
             // Bộ từ Wordle: 30 đáp án đã duyệt (spec 9). Bộ từ hợp lệ Wordle_Valid.txt (~670 từ tự soạn, tác phẩm gốc của dự án, user duyệt phương án A) nối ở đây.
@@ -567,30 +516,19 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        // 4 kịch bản StoryScript cho một khách (Stories/Story_<khách>_<n>.asset, 1 dòng thoại vi+en, sửa trong Inspector); idempotent: chỉ nối vào ô còn trống.
-        private static void EnsureStories(IconicCustomerDefinition customer, string key, string nameVi, string nameEn, string[] textsVi, string[] textsEn, string[] titlesVi, string[] titlesEn)
+        // 4 kịch bản StoryScript cho một khách (Stories/Story_<khách>_<n>.asset, 1 dòng thoại; chữ ở bảng Story); idempotent: chỉ nối vào ô còn trống.
+        private static void EnsureStories(IconicCustomerDefinition customer, string key)
         {
             if (!AssetDatabase.IsValidFolder($"{RestaurantData}/Stories")) AssetDatabase.CreateFolder(RestaurantData, "Stories");
             var so = new SerializedObject(customer);
             var array = so.FindProperty("_stories");
-            if (array.arraySize != textsVi.Length) array.arraySize = textsVi.Length;
+            if (array.arraySize != IconicCustomerDefinition.StoryCount) array.arraySize = IconicCustomerDefinition.StoryCount;
             var changed = false;
-            for (var i = 0; i < textsVi.Length; i++)
+            for (var i = 0; i < array.arraySize; i++)
             {
                 var element = array.GetArrayElementAtIndex(i);
                 if (element.objectReferenceValue != null) continue;
-                var vi = textsVi[i];
-                var en = textsEn[i];
-                element.objectReferenceValue = GetOrCreateAsset<StoryScript>($"{RestaurantData}/Stories/Story_{key}_{i + 1}.asset", asset => Apply(asset, s =>
-                {
-                    var lines = s.FindProperty("_lines");
-                    lines.arraySize = 1;
-                    var line = lines.GetArrayElementAtIndex(0);
-                    line.FindPropertyRelative("SpeakerVi").stringValue = nameVi;
-                    line.FindPropertyRelative("SpeakerEn").stringValue = nameEn;
-                    line.FindPropertyRelative("TextVi").stringValue = vi;
-                    line.FindPropertyRelative("TextEn").stringValue = en;
-                }));
+                element.objectReferenceValue = NewStory($"{RestaurantData}/Stories/Story_{key}_{i + 1}.asset");
                 changed = true;
             }
             if (changed)
@@ -598,19 +536,10 @@ namespace BunDauPeo.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(customer);
             }
-            // Tên đoạn (Phiên 5c): chỉ điền khi còn trống, không ghi đè bản user sửa.
-            for (var i = 0; i < titlesVi.Length; i++)
-            {
-                if (array.GetArrayElementAtIndex(i).objectReferenceValue is not StoryScript script) continue;
-                var scriptSo = new SerializedObject(script);
-                var titleVi = scriptSo.FindProperty("_titleVi");
-                if (!string.IsNullOrEmpty(titleVi.stringValue)) continue;
-                titleVi.stringValue = titlesVi[i];
-                scriptSo.FindProperty("_titleEn").stringValue = titlesEn[i];
-                scriptSo.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(script);
-            }
         }
+
+        private static StoryScript NewStory(string path) =>
+            GetOrCreateAsset<StoryScript>(path, asset => Apply(asset, so => so.FindProperty("_lines").arraySize = 1));
 
         private static void SetStrings(SerializedProperty array, string[] values)
         {
@@ -647,8 +576,6 @@ namespace BunDauPeo.EditorTools
             var gifts = StoryGiftTable.Select(row => GetOrCreateAsset<FurnitureDefinition>($"{RestaurantData}/Furniture_{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
-                so.FindProperty("_displayName").stringValue = row.Name;
-                so.FindProperty("_displayNameEn").stringValue = row.NameEn;
                 so.FindProperty("_kind").enumValueIndex = (int)FurnitureKind.Decor;
                 so.FindProperty("_width").intValue = 1;
                 so.FindProperty("_height").intValue = 1;
@@ -715,46 +642,11 @@ namespace BunDauPeo.EditorTools
             for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).vector2Value = values[i];
         }
 
-        // 20 đoạn cốt truyện màn tạm (D-020), nguồn chữ: docs/superpowers/specs/2026-12-10-battle-story-lines-draft.md. Sẽ thay hoàn toàn bằng cốt truyện thật.
-        // Chỉ tạo asset còn thiếu: chữ user đã sửa trong Inspector được giữ.
-        private static readonly (string StageId, string Vi, string En)[] StageStoryTable =
-        {
-            ("st_1_1", "Bạn tỉnh dậy giữa một thành phố lạ, mùi bún đậu mắm tôm thoang thoảng đâu đây.", "You wake up in a strange city, the smell of bun dau mam tom drifting in the air."),
-            ("st_1_2", "Lũ ruồi vo ve quanh con hẻm, chúng không muốn bạn đi tiếp.", "Flies buzz around the alley, as if they do not want you to go on."),
-            ("st_1_3", "Một tấm bảng cũ ghi \"Threat City\": nơi bữa ăn nào cũng phải giành lấy.", "An old sign reads \"Threat City\": a place where every meal has to be fought for."),
-            ("st_1_4", "Tiếng bụng réo dẫn bạn tới quán ăn ở cuối phố.", "A rumbling stomach leads you to the eatery at the end of the street."),
-            ("st_1_5", "Chủ quán ở lại một mình và nhờ bạn đuổi lũ chuột khỏi bếp.", "The owner is all alone and asks you to drive the rats out of the kitchen."),
-            ("st_1_6", "Trong bếp, bạn gặp những người bạn đầu tiên, cũng lạc tới thành phố này.", "In the kitchen you meet your first friends, who also got lost in this city."),
-            ("st_1_7", "Mỗi món ăn giữ một ký ức, và bạn bắt đầu nhớ mình từng là ai.", "Every dish holds a memory, and you begin to remember who you were."),
-            ("st_1_8", "Gián kéo đến theo mùi mắm, nhưng cả nhóm đứng vững.", "Roaches follow the smell of fish sauce, but the group holds its ground."),
-            ("st_1_9", "Có ai đó phía sau đang điều khiển lũ quái, chúng ngày một đông.", "Someone behind the scenes is steering the pests, and there are more every day."),
-            ("st_1_10", "Thủ lĩnh của lũ chuột chặn đường; hạ nó thì con hẻm mới yên.", "The rats' leader blocks the way; beat it and the alley will finally be quiet."),
-            ("st_2_1", "Quán đã yên, nhưng kho mắm cuối phố bỗng sáng đèn giữa đêm.", "The eatery is calm again, but the fish-sauce store down the street lights up at night."),
-            ("st_2_2", "Bạn lần theo mùi mắm nồng tới cánh cửa kho khép hờ.", "You follow the strong smell of fish sauce to the half-open door of the store."),
-            ("st_2_3", "Bên trong có một vị khách lạ, không ăn gì mà chỉ nhìn bạn.", "Inside sits a stranger who eats nothing and only watches you."),
-            ("st_2_4", "Vị khách nói kho mắm giữ một bí mật của cả thành phố.", "The stranger says the store keeps a secret of the whole city."),
-            ("st_2_5", "Chuột trong kho không giống chuột ngoài phố: chúng canh giữ thứ gì đó.", "The rats in the store are not like the ones outside: they guard something."),
-            ("st_2_6", "Mỗi thùng mắm mở ra lại thêm một manh mối nhỏ.", "Every barrel you open gives one more small clue."),
-            ("st_2_7", "Gián và chuột bắt tay nhau, hẳn có kẻ đã dạy chúng phối hợp.", "Roaches and rats team up; someone must have taught them to work together."),
-            ("st_2_8", "Người bạn đồng hành nhớ ra giọng nói đã gọi mình tới đây.", "A companion remembers the voice that called them here."),
-            ("st_2_9", "Cửa tầng hầm hé mở, hơi lạnh phả ra mùi giáp xác.", "The cellar door creaks open and a cold breath smelling of shells drifts out."),
-            ("st_2_10", "Chuột Chúa chắn lối; thắng nó thì kho mắm mới chịu nói ra bí mật.", "The Rat King bars the way; beat it and the store will give up its secret."),
-        };
-
         private const string StoriesFolder = CombatData + "/Stories";
 
+        // Mỗi màn đánh một đoạn truyện (D-020), chữ ở bảng Story. Chỉ tạo asset còn thiếu.
         private static StoryScript[] CreateStageStories() =>
-            StageStoryTable.Select(row => GetOrCreateAsset<StoryScript>($"{StoriesFolder}/StageStory_{row.StageId}.asset", asset => Apply(asset, so =>
-            {
-                var label = row.StageId.Substring(3).Replace('_', '-');
-                so.FindProperty("_titleVi").stringValue = "Màn " + label;
-                so.FindProperty("_titleEn").stringValue = "Stage " + label;
-                var lines = so.FindProperty("_lines");
-                lines.arraySize = 1;
-                var line = lines.GetArrayElementAtIndex(0);
-                line.FindPropertyRelative("TextVi").stringValue = row.Vi;
-                line.FindPropertyRelative("TextEn").stringValue = row.En;
-            }))).ToArray();
+            StageTable.Select(row => NewStory($"{StoriesFolder}/StageStory_{row.Id}.asset")).ToArray();
 
         // Demo 2 chương × 10 màn (D-020): id st_1_1..st_1_5 đổi nghĩa và màn Cốt truyện/ch0_3 bị bỏ, nên asset kiểu cũ (còn st_1_story1) xoá để dựng lại theo bảng.
         // Chạy một lần: sau khi dựng xong không còn st_1_story1 nên lần sau không xoá số user chỉnh.
@@ -781,7 +673,6 @@ namespace BunDauPeo.EditorTools
             var enemies = EnemyTable.ToDictionary(row => row.File, row =>
                 GetOrCreateAsset<EnemyDefinition>($"{CombatData}/Enemies/{row.File}.asset", asset => Apply(asset, so =>
                 {
-                    so.FindProperty("_displayName").stringValue = row.Name;
                     var stats = so.FindProperty("_stats");
                     stats.FindPropertyRelative("HP").intValue = row.Hp;
                     stats.FindPropertyRelative("Attack").intValue = row.Atk;
@@ -796,7 +687,6 @@ namespace BunDauPeo.EditorTools
                 GetOrCreateAsset<StageDefinition>($"{CombatData}/Stages/{row.Id}.asset", asset => Apply(asset, so =>
                 {
                     so.FindProperty("_id").stringValue = row.Id;
-                    so.FindProperty("_displayName").stringValue = row.Name;
                     so.FindProperty("_kind").enumValueIndex = (int)row.Kind;
                     so.FindProperty("_staminaCost").intValue = row.Stamina;
 
@@ -839,8 +729,6 @@ namespace BunDauPeo.EditorTools
                     so.FindProperty("_id").stringValue = row.Id;
                     so.FindProperty("_part").intValue = row.Part;
                     so.FindProperty("_number").intValue = row.Number;
-                    so.FindProperty("_title").stringValue = row.Title;
-                    so.FindProperty("_titleEn").stringValue = row.TitleEn;
                     so.FindProperty("_mapTint").colorValue = row.Tint;
                 }));
                 // Danh sách màn: chỉ gán lại khi thiếu màn trong bảng (giữ thứ tự user đã chỉnh ở Inspector khi đã đủ).
@@ -928,91 +816,6 @@ namespace BunDauPeo.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(banner);
             }
-            AssetDatabase.SaveAssets();
-        }
-
-        // Tên tiếng Anh theo tên tiếng Việt của asset. Nhân vật và món: bỏ dấu, viết hoa chữ đầu; tên khác dịch nghĩa.
-        private static readonly Dictionary<string, string> EnglishNames = new()
-        {
-            ["Nem Chua"] = "Nem Chua", ["Chả Cốm"] = "Cha Com", ["Đậu Phụ"] = "Dau Phu", ["Mắm Tôm"] = "Mam Tom",
-            ["Lòng Dồi"] = "Long Doi", ["Bún Lá"] = "Bun La",
-            ["Bún đậu mắm tôm"] = "Bun Dau Mam Tom", ["Chả cốm"] = "Cha Com", ["Nem chua rán"] = "Nem Chua Ran", ["Dồi sụn"] = "Doi Sun", ["Thịt chân giò luộc"] = "Boiled Pork Knuckle", ["Lòng luộc"] = "Boiled Offal",
-            ["Cào mạnh"] = "Savage Claw", ["Gầm"] = "Roar",
-            ["Khách thường"] = "Regular Customer", ["Khách sành ăn"] = "Gourmet Customer", ["Khách vội"] = "Hurried Customer",
-            ["Bếp tắc ga"] = "Blocked Stove", ["Khách làm đổ đồ"] = "Spilled Food", ["Máy tính tiền treo"] = "Frozen Register",
-            ["Bàn"] = "Tables", ["Số trạm bếp"] = "Cook Stations", ["Số trạm phục vụ"] = "Server Stations", ["Số trạm thu ngân"] = "Cashier Stations",
-            ["Biển hiệu"] = "Signboard", ["Thực đơn"] = "Menu",
-            ["Tốc độ nấu"] = "Cook Speed", ["Tốc độ bưng"] = "Serve Speed", ["Tốc độ thu tiền"] = "Cashier Speed",
-            ["Khu chờ"] = "Waiting Area", ["Thực đơn mở món"] = "Menu Unlock",
-            ["Ruồi Bàn"] = "Table Fly", ["Chuột Bếp"] = "Kitchen Rat", ["Gián Kho"] = "Storeroom Roach", ["Chuột Chúa"] = "Rat King", ["Thủ lĩnh Chuột"] = "Rat Chief", ["Gián Thép"] = "Steel Roach",
-            ["Cốt truyện 1"] = "Story 1", ["Cốt truyện 2"] = "Story 2", ["Banner Thường"] = "Standard Banner",
-        };
-
-        private static readonly Type[] NamedTypes =
-        {
-            typeof(CharacterDefinition), typeof(SkillDefinition), typeof(GachaBannerDefinition), typeof(DishDefinition),
-            typeof(CustomerDefinition), typeof(UpgradeDefinition), typeof(EnemyDefinition), typeof(StageDefinition),
-        };
-
-        // Ba nâng cấp "Ô ..." nay là số TRẠM (nhân viên tự xếp, không còn ô theo vai; user 2026-12-03). Asset đã sinh không bị Setup ghi đè nên đổi riêng,
-        // và chỉ đổi khi tên còn đúng bản cũ nguyên văn: tên user đã sửa tay giữ nguyên. Chạy: `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.RelabelStationUpgrades`.
-        public static void RelabelStationUpgrades()
-        {
-            var renames = new[]
-            {
-                ("up_cook_slots", "Ô đầu bếp", "Cook Slots", "Số trạm bếp", "Cook Stations"),
-                ("up_serve_slots", "Ô phục vụ", "Server Slots", "Số trạm phục vụ", "Server Stations"),
-                ("up_cashier_slots", "Ô thu ngân", "Cashier Slots", "Số trạm thu ngân", "Cashier Stations"),
-            };
-            foreach (var (id, oldVi, oldEn, newVi, newEn) in renames)
-            {
-                var asset = AssetDatabase.LoadAssetAtPath<UpgradeDefinition>($"{RestaurantData}/Upgrade_{id}.asset");
-                if (asset == null) { Debug.LogWarning($"ProjectSetup: Upgrade_{id} not found."); continue; }
-
-                if (RelabelIfOld(new SerializedObject(asset), oldVi, oldEn, newVi, newEn)) EditorUtility.SetDirty(asset);
-            }
-
-            AssetDatabase.SaveAssets();
-        }
-
-        // Chỉ đổi cặp tên khi CẢ tên Việt lẫn Anh còn bản cũ (Anh rỗng cũng tính cũ): user đã sửa tay một trong hai thì giữ nguyên cả hai. Trả true nếu có đổi.
-        public static bool RelabelIfOld(SerializedObject so, string oldVi, string oldEn, string newVi, string newEn)
-        {
-            var vi = so.FindProperty("_displayName");
-            var en = so.FindProperty("_displayNameEn");
-            var enIsOld = en.stringValue == oldEn || string.IsNullOrWhiteSpace(en.stringValue);
-            if (vi.stringValue != oldVi || !enIsOld) return false;
-
-            vi.stringValue = newVi;
-            en.stringValue = newEn;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            return true;
-        }
-
-        // Chỉ điền ô _displayNameEn đang rỗng, không đè bản user đã sửa. Tên không dấu sẵn (Basic Strike, 1-1) dùng lại nguyên văn.
-        internal static void FillEnglishNames()
-        {
-            foreach (var type in NamedTypes)
-            foreach (var guid in AssetDatabase.FindAssets($"t:{type.Name}", new[] { "Assets/_Project" }))
-            {
-                var path = AssetDatabase.GUIDToAssetPath(guid);
-                var asset = AssetDatabase.LoadAssetAtPath(path, type);
-                var so = new SerializedObject(asset);
-                var english = so.FindProperty("_displayNameEn");
-                if (!string.IsNullOrWhiteSpace(english.stringValue)) continue;
-
-                var vi = so.FindProperty("_displayName").stringValue;
-                if (!EnglishNames.TryGetValue(vi, out var en))
-                {
-                    if (System.Text.RegularExpressions.Regex.IsMatch(vi, "[À-ỹĐđ]")) { Debug.LogWarning($"ProjectSetup: no English name for '{vi}' ({path})."); continue; }
-                    en = vi;
-                }
-
-                english.stringValue = en;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(asset);
-            }
-
             AssetDatabase.SaveAssets();
         }
 
@@ -1127,11 +930,10 @@ namespace BunDauPeo.EditorTools
         }
 
         private static SkillDefinition CreateSkill(
-            (string File, string Display, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy) row,
+            (string File, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy) row,
             string path) =>
             GetOrCreateAsset<SkillDefinition>(path, asset => Apply(asset, so =>
             {
-                so.FindProperty("_displayName").stringValue = row.Display;
                 so.FindProperty("_icon").objectReferenceValue = AssetDatabase.GetBuiltinExtraResource<Sprite>(IconSprite);
                 so.FindProperty("_kind").enumValueIndex = (int)row.Kind;
                 so.FindProperty("_target").enumValueIndex = (int)row.Target;
@@ -1143,12 +945,11 @@ namespace BunDauPeo.EditorTools
             }));
 
         private static CharacterDefinition CreateCharacter(
-            (string Id, string Name, Rarity Rarity, CharacterClass Class, int Hp, int Atk, int Def, int Spd, int Cook, int Serve, int Cashier, string Skill) row,
+            (string Id, Rarity Rarity, CharacterClass Class, int Hp, int Atk, int Def, int Spd, int Cook, int Serve, int Cashier, string Skill) row,
             Dictionary<string, SkillDefinition> skills) =>
             GetOrCreateAsset<CharacterDefinition>($"{CharactersFolder}/{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
-                so.FindProperty("_displayName").stringValue = row.Name;
                 so.FindProperty("_rarity").enumValueIndex = (int)row.Rarity;
                 so.FindProperty("_stars").intValue = StarsFor(row.Rarity);
                 so.FindProperty("_class").enumValueIndex = (int)row.Class;

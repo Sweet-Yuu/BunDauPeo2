@@ -7,13 +7,11 @@ namespace BunDauPeo.Restaurant
     [CreateAssetMenu(menuName = "BunDauPeo/Restaurant/Dish")]
     public class DishDefinition : ScriptableObject
     {
-        [SerializeField] private string _displayName = "Món ăn";
-        [SerializeField] private string _displayNameEn;
         [SerializeField] private Sprite _icon;
         [SerializeField] private long _basePrice = 20;
         [SerializeField] private float _cookSeconds = 5f;
 
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public Sprite Icon => _icon;
         public long BasePrice => _basePrice;
         public float CookSeconds => _cookSeconds;

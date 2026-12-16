@@ -16,8 +16,6 @@ namespace BunDauPeo.Tests
             var so = new SerializedObject(script);
             var lines = so.FindProperty("_lines");
             lines.arraySize = 1;
-            lines.GetArrayElementAtIndex(0).FindPropertyRelative("TextVi").stringValue = "xin chào";
-            lines.GetArrayElementAtIndex(0).FindPropertyRelative("TextEn").stringValue = "hello";
             so.ApplyModifiedPropertiesWithoutUndo();
             return script;
         }

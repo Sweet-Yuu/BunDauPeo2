@@ -33,6 +33,7 @@ namespace BunDauPeo.Tests
         public static DishDefinition Dish(long price = 20, float cook = 5)
         {
             var dish = ScriptableObject.CreateInstance<DishDefinition>();
+            TestData.Label(dish, "Món ăn");
             TestData.Edit(dish, so =>
             {
                 so.FindProperty("_basePrice").longValue = price;
@@ -44,6 +45,7 @@ namespace BunDauPeo.Tests
         public static CustomerDefinition Customer(float weight = 1, float patience = 40, float pay = 1)
         {
             var customer = ScriptableObject.CreateInstance<CustomerDefinition>();
+            TestData.Label(customer, "Khách thường");
             TestData.Edit(customer, so =>
             {
                 so.FindProperty("_spawnWeight").floatValue = weight;
@@ -67,6 +69,7 @@ namespace BunDauPeo.Tests
         public static UpgradeDefinition Upgrade(string id, UpgradeEffect effect, params UpgradeLevelDef[] levels)
         {
             var upgrade = ScriptableObject.CreateInstance<UpgradeDefinition>();
+            TestData.Label(upgrade, "Nâng cấp");
             TestData.Edit(upgrade, so =>
             {
                 so.FindProperty("_id").stringValue = id;
@@ -104,6 +107,7 @@ namespace BunDauPeo.Tests
             int requiredLevel = 0, float cleaning = 0f, bool storyGift = false)
         {
             var def = ScriptableObject.CreateInstance<FurnitureDefinition>();
+            TestData.Label(def, "Nội thất");
             TestData.Edit(def, so =>
             {
                 so.FindProperty("_id").stringValue = id;

@@ -154,7 +154,7 @@ namespace BunDauPeo.UI
                 _storyButtons[i].onClick.RemoveAllListeners();
                 if (i < unlocked)
                 {
-                    var preview = script != null && script.Count > 0 ? script[0].Text : "";
+                    var preview = script != null && script.Count > 0 ? script.Text(0) : "";
                     _storyTexts[i].text = (i + 1) + ". " + (string.IsNullOrEmpty(preview) ? UiText.Get("iconic.story_empty") : preview);
                     _storyNewBadges[i].SetActive(!affinity.IsStorySeen(customer.Id, i));
                     var index = i;

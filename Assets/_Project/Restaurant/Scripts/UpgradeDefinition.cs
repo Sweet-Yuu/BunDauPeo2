@@ -34,13 +34,11 @@ namespace BunDauPeo.Restaurant
     [CreateAssetMenu(menuName = "BunDauPeo/Restaurant/Upgrade")]
     public class UpgradeDefinition : GameDefinition
     {
-        [SerializeField] private string _displayName = "Nâng cấp";
-        [SerializeField] private string _displayNameEn;
         [SerializeField] private Sprite _icon;
         [SerializeField] private UpgradeEffect _effect;
         [SerializeField] private UpgradeLevelDef[] _levels = Array.Empty<UpgradeLevelDef>();
 
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public Sprite Icon => _icon;
         public UpgradeEffect Effect => _effect;
         public IReadOnlyList<UpgradeLevelDef> Levels => _levels;

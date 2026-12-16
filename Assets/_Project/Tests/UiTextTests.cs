@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using BunDauPeo.Core;
 using BunDauPeo.UI;
 using NUnit.Framework;
@@ -14,46 +13,6 @@ namespace BunDauPeo.Tests
     {
         [TearDown]
         public void TearDown() => GameLanguage.Current = Language.Vi;
-
-        [Test]
-        public void AllEntries_HaveBothLanguages()
-        {
-            Assert.IsNotEmpty(UiText.AllEntries, "bảng không được rỗng (Common có sẵn)");
-            foreach (var (key, vi, en) in UiText.AllEntries)
-            {
-                Assert.IsFalse(string.IsNullOrWhiteSpace(key), "key rỗng");
-                Assert.IsFalse(string.IsNullOrWhiteSpace(vi), $"Vi rỗng: {key}");
-                Assert.IsFalse(string.IsNullOrWhiteSpace(en), $"En rỗng: {key}");
-            }
-        }
-
-        [Test]
-        public void AllEntries_PlaceholdersAndLineBreaksMatch()
-        {
-            foreach (var (key, vi, en) in UiText.AllEntries)
-            {
-                CollectionAssert.AreEquivalent(Placeholders(vi), Placeholders(en), $"{{n}} lệch: {key}");
-                Assert.AreEqual(vi.Count(c => c == '\n'), en.Count(c => c == '\n'), $"số \n lệch: {key}");
-            }
-        }
-
-        [Test]
-        public void AllEntries_KeysFollowFormat()
-        {
-            foreach (var (key, _, _) in UiText.AllEntries)
-                Assert.IsTrue(Regex.IsMatch(key ?? "", @"^[a-z]+\.[a-z0-9_]+$"), $"key sai dạng: {key}");
-        }
-
-        [Test]
-        public void BuildTable_DuplicateKey_Throws()
-        {
-            var ex = Assert.Throws<ArgumentException>(() =>
-                UiText.BuildTable(new[] { ("x.a", "a", "a"), ("x.a", "b", "b") }));
-            StringAssert.Contains("x.a", ex.Message);
-
-            var table = UiText.BuildTable(new[] { ("x.a", "a", "A"), ("x.b", "b", "B") });
-            Assert.AreEqual(2, table.Count);
-        }
 
         // Spec UI đợt 2 Việc 5: khoá lọc/sắp xếp chỉ còn nghĩa "nâng sao" (enum Upgradable giữ nguyên).
         [Test]
@@ -88,9 +47,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("1.5", UiText.Decimal(1.5, "0.0"));
         }
 
-        private static List<string> Placeholders(string text) =>
-            Regex.Matches(text, @"\{(\d+)").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
-
         private static readonly string[] MissionKeys =
         {
             "missions.title", "missions.tab_daily", "missions.tab_newbie", "missions.progress", "missions.reward", "missions.goto", "missions.claim",
@@ -103,7 +59,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void MissionKeys_ExistInBothLanguages()
         {
-            var keys = new HashSet<string>(UiText.AllEntries.Select(e => e.Key));
+            var keys = TableKeys.Ui;
             foreach (var key in MissionKeys)
             {
                 Assert.IsTrue(keys.Contains(key), $"thiếu khoá {key}");
@@ -118,7 +74,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void FurnitureKeys_ExistInBothLanguages()
         {
-            var furniture = UiText.AllEntries.Where(e => e.Key.StartsWith("furniture.")).ToArray();
+            var furniture = TableKeys.Ui.Where(k => k.StartsWith("furniture.")).ToArray();
             Assert.GreaterOrEqual(furniture.Length, 20);
             foreach (var key in new[]
             {
@@ -127,9 +83,13 @@ namespace BunDauPeo.Tests
                 "furniture.store", "furniture.done", "furniture.place_piece", "furniture.place_fixed", "furniture.place_none", "furniture.msg_bought", "furniture.msg_not_enough", "furniture.msg_max",
                 "furniture.msg_no_room", "furniture.msg_none_storage", "furniture.msg_invalid", "furniture.msg_unknown", "furniture.msg_functional", "furniture.msg_unsaved",
             })
-                Assert.IsTrue(furniture.Any(e => e.Key == key), $"thiếu khoá {key}");
-            foreach (var (key, vi, en) in furniture)
+                Assert.IsTrue(furniture.Contains(key), $"thiếu khoá {key}");
+            foreach (var key in furniture)
             {
+                GameLanguage.Current = Language.Vi;
+                var vi = UiText.Get(key);
+                GameLanguage.Current = Language.En;
+                var en = UiText.Get(key);
                 Assert.IsNotEmpty(vi, key + " vi");
                 Assert.IsNotEmpty(en, key + " en");
                 if (key != "furniture.coin") Assert.AreNotEqual(vi, en, $"{key}: bản Anh trùng bản Việt");
@@ -148,7 +108,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void AccountKeys_ExistInBothLanguages()
         {
-            var keys = new HashSet<string>(UiText.AllEntries.Select(e => e.Key));
+            var keys = TableKeys.Ui;
             foreach (var key in AccountKeys)
             {
                 Assert.IsTrue(keys.Contains(key), $"thiếu khoá {key}");
@@ -171,7 +131,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void MailKeys_ExistInBothLanguages()
         {
-            var keys = new HashSet<string>(UiText.AllEntries.Select(e => e.Key));
+            var keys = TableKeys.Ui;
             foreach (var key in MailKeys)
             {
                 Assert.IsTrue(keys.Contains(key), $"thiếu khoá {key}");

@@ -11,7 +11,7 @@ namespace BunDauPeo.Tests
         public void Resolve_AndInitial()
         {
             var an = TestData.Character("an");
-            TestData.Edit(an, so => so.FindProperty("_displayName").stringValue = "an");
+            TestData.Label(an, "an");
             Func<string, CharacterDefinition> lookup = id => id == "an" ? an : null;
             Func<string, bool> owned = _ => true;
             Func<string, bool> notOwned = _ => false;

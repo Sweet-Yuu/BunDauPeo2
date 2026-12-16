@@ -16,7 +16,7 @@ namespace BunDauPeo.Tests
             var localized = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<LocalizedText>(true)).ToArray();
             Assert.Greater(localized.Length, 0, "scene has no LocalizedText");
 
-            var keys = UiText.AllEntries.Select(e => e.Key).ToHashSet();
+            var keys = TableKeys.Ui;
             foreach (var item in localized) Assert.IsTrue(keys.Contains(item.Key), $"{Path(item.gameObject)}: key '{item.Key}' not in UiText");
 
             var owned = localized.Select(l => l.GetComponent<Text>()).ToHashSet();

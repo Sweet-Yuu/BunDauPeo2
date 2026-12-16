@@ -43,9 +43,9 @@ namespace BunDauPeo.Tests
             SkillDefinition skill = null, bool boss = false)
         {
             var enemy = ScriptableObject.CreateInstance<EnemyDefinition>();
+            TestData.Label(enemy, name);
             TestData.Edit(enemy, so =>
             {
-                so.FindProperty("_displayName").stringValue = name;
                 var stats = so.FindProperty("_stats");
                 stats.FindPropertyRelative("HP").intValue = hp;
                 stats.FindPropertyRelative("Attack").intValue = attack;
@@ -64,9 +64,9 @@ namespace BunDauPeo.Tests
             int attack = 100, int defense = 0, int speed = 100, SkillDefinition skill = null, SkillDefinition ultimate = null)
         {
             var hero = TestData.Character(id);
+            TestData.Label(hero, id);
             TestData.Edit(hero, so =>
             {
-                so.FindProperty("_displayName").stringValue = id;
                 so.FindProperty("_class").enumValueIndex = (int)cls;
                 var stats = so.FindProperty("_combatStats");
                 stats.FindPropertyRelative("HP").intValue = hp;
@@ -140,10 +140,10 @@ namespace BunDauPeo.Tests
         public static StageDefinition Stage(string id, params EnemyDefinition[][] waves)
         {
             var stage = ScriptableObject.CreateInstance<StageDefinition>();
+            TestData.Label(stage, id);
             TestData.Edit(stage, so =>
             {
                 so.FindProperty("_id").stringValue = id;
-                so.FindProperty("_displayName").stringValue = id;
                 so.FindProperty("_kind").enumValueIndex = (int)StageKind.Battle;
                 so.FindProperty("_staminaCost").intValue = 10;
                 var array = so.FindProperty("_waves");
@@ -167,10 +167,10 @@ namespace BunDauPeo.Tests
         public static StageDefinition Story(string id)
         {
             var stage = ScriptableObject.CreateInstance<StageDefinition>();
+            TestData.Label(stage, id);
             TestData.Edit(stage, so =>
             {
                 so.FindProperty("_id").stringValue = id;
-                so.FindProperty("_displayName").stringValue = id;
                 so.FindProperty("_kind").enumValueIndex = (int)StageKind.Story;
             });
             return stage;
@@ -198,13 +198,12 @@ namespace BunDauPeo.Tests
         public static ChapterDefinition Chapter(string id, int part, int number, params StageDefinition[] stages)
         {
             var chapter = ScriptableObject.CreateInstance<ChapterDefinition>();
+            TestData.Label(chapter, id, "title");
             TestData.Edit(chapter, so =>
             {
                 so.FindProperty("_id").stringValue = id;
                 so.FindProperty("_part").intValue = part;
                 so.FindProperty("_number").intValue = number;
-                so.FindProperty("_title").stringValue = id;
-                so.FindProperty("_titleEn").stringValue = id;
                 var array = so.FindProperty("_stages");
                 array.arraySize = stages.Length;
                 for (var i = 0; i < stages.Length; i++)

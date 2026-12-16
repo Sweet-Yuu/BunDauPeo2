@@ -158,7 +158,7 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
 - Consumes: `GameText.Name`, `GameText.Get`, `GameText.TableStory`.
 - Produces: thuộc tính SO giữ tên cũ (`DisplayName`, `Title`, `Summary`), giờ đọc bảng. `StoryScript.Title`, `StoryScript.Speaker(int index)`, `StoryScript.Text(int index)`, `StoryScript.Portrait(int index)` (hoặc `this[i].Portrait`). `StoryPlayback.Index` không đổi.
 
-- [ ] **Step 1: Viết lại test (đỏ)** trong `LocalizedNameTests`:
+- [x] **Step 1: Viết lại test (đỏ)** trong `LocalizedNameTests`:
   - `LocalizedNames_AllCatalogAssetsHaveEnglish`: duyệt asset theo catalog như cũ, kiểm `GameText.Name(asset)` với `Language.En` không rỗng và không bắt đầu bằng `#`.
   - `LocalizedNames_CharactersAndDishesHaveNoDiacritics`: giữ luật cũ, đọc bằng `GameText.Name`.
   - `DisplayName_FollowsLanguage_AndFallsBack`: `DisplayName` của một nhân vật đổi theo `GameLanguage.Current`.
@@ -166,13 +166,13 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
   Thêm PlayMode `Menu_SwitchLanguage_ReloadsInEnglish`:
   - vào Lobby ở Vi, mở Menu, bấm nút đổi ngôn ngữ bằng `UiDriver.Click`, chờ scene nạp lại;
   - một nhãn Menu bằng chữ `en` của key đó, tên một món trên màn bằng chữ `en` trong bảng `Names`.
-- [ ] **Step 2:** Chạy. Các test này **có thể xanh ngay**, vì bảng và ô cũ đang cùng dữ liệu (Task 2 đã so khớp). Task 4 chỉ đổi nguồn đọc: test phải xanh cả trước lẫn sau Step 3. Test đỏ thật cho việc đọc ô cũ là `NoLegacyBilingualFields` ở Task 5. Ghi lại test nào đỏ (nếu có) và lý do.
-- [ ] **Step 3:**
+- [x] **Step 2:** Chạy. Các test này **có thể xanh ngay**, vì bảng và ô cũ đang cùng dữ liệu (Task 2 đã so khớp). Task 4 chỉ đổi nguồn đọc: test phải xanh cả trước lẫn sau Step 3. Test đỏ thật cho việc đọc ô cũ là `NoLegacyBilingualFields` ở Task 5. Ghi lại test nào đỏ (nếu có) và lý do.
+- [x] **Step 3:**
   - Đổi thuộc tính của 11 SO sang `GameText.Name(this[, field])`.
   - `StoryScript` đọc `GameText.Get(TableStory, $"{name}.title")`, `$"{name}.{i}.speaker"`, `$"{name}.{i}.text"`.
   - Chỗ gọi `line.Speaker`/`line.Text` đổi sang `script.Speaker(playback.Index)`/`script.Text(playback.Index)`.
   - Ô cũ **chưa xoá**.
-- [ ] **Step 4:** Chạy `LocalizedNameTests`, `LocalizationTablesTests`, test truyện (`grep -l Story Tests/*.cs`), PlayMode `LocalizationPlayTests`. Kỳ vọng PASS.
+- [x] **Step 4:** Chạy `LocalizedNameTests`, `LocalizationTablesTests`, test truyện (`grep -l Story Tests/*.cs`), PlayMode `LocalizationPlayTests`. Kỳ vọng PASS.
 
 ### Task 5: Xoá dữ liệu cũ, chuyển test
 
@@ -185,15 +185,15 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
 - Consumes: mọi thứ ở Task 1–4.
 - Produces: `BunDauPeo.Tests.TableKeys`: `internal static IReadOnlySet<string> Ui` (và `Of(string table)`), đọc key từ `SharedData` của collection.
 
-- [ ] **Step 1: Chuyển test trước khi xoá code.**
+- [x] **Step 1: Chuyển test trước khi xoá code.**
   - `UiTextTests`: bỏ `AllEntries_HaveBothLanguages`, `AllEntries_PlaceholdersAndLineBreaksMatch`, `AllEntries_KeysFollowFormat`, `BuildTable_DuplicateKey_Throws`; 9 test còn lại đọc key qua `TableKeys.Ui` và chữ qua `UiText.Get`.
   - `SceneTextAsserts`, `NotifyRuleTests`, `TitleSceneTests`: `UiText.AllEntries` đổi sang `TableKeys.Ui`.
   - `GameLanguageTests`: bỏ `Pick_EnglishEmpty_FallsBackToVietnamese`.
   - `StationUpgradeLabelTests`: bỏ 2 test `RelabelIfOld_*` cùng hàm; `SlotUpgrades_AreLabelledAsStations` đọc tên qua `GameText.Name` (vẫn giữ các `[TestCase]` sẵn có).
-- [ ] **Step 2: Viết test đỏ** `HardcodedTextTests.NoLegacyBilingualFields`: quét `Assets/_Project/**/*.cs` (trừ `HardcodedTextTests.cs`), không có `GameLanguage.Pick`, `_displayNameEn`, `_titleEn`, `_summaryEn`, `SpeakerVi`, `SpeakerEn`, `TextVi`, `TextEn`, `EnglishNames`, `UiText.AllEntries`. Mở rộng `UiAndBuilders_HaveNoHardcodedVietnamese` sang các script SO của `NamedTypes` và `StoryScript.cs`. Chạy: FAIL.
-- [ ] **Step 3:** Xoá code và file theo danh sách Files. Sửa lỗi compile cho tới khi sạch.
-- [ ] **Step 4:** `ProjectSetup.Run()` (qua test như L-037) không còn ghi chữ. Chạy toàn bộ EditMode. Kỳ vọng xanh.
-- [ ] **Step 5 — ĐIỂM DỪNG:** `grep -rn "GameLanguage.Pick\|_displayNameEn\|TextVi\|UiText.AllEntries" Assets/_Project --include=*.cs` chỉ ra dòng trong `HardcodedTextTests.cs`. Đếm test so với lúc bắt đầu kế hoạch: EditMode **+5** test method (Task 1: +4, Task 2: +8, Task 3: +1, Task 5: −8 = −2 migration, −4 `UiTextTests`, −1 `Pick`, −2 `RelabelIfOld`, +1 `NoLegacy`), PlayMode **+2**. Số ca tính cả `[TestCase]` có thể lệch, báo số thật.
+- [x] **Step 2: Viết test đỏ** `HardcodedTextTests.NoLegacyBilingualFields`: quét `Assets/_Project/**/*.cs` (trừ `HardcodedTextTests.cs`), không có `GameLanguage.Pick`, `_displayNameEn`, `_titleEn`, `_summaryEn`, `SpeakerVi`, `SpeakerEn`, `TextVi`, `TextEn`, `EnglishNames`, `UiText.AllEntries`. Mở rộng `UiAndBuilders_HaveNoHardcodedVietnamese` sang các script SO của `NamedTypes` và `StoryScript.cs`. Chạy: FAIL.
+- [x] **Step 3:** Xoá code và file theo danh sách Files. Sửa lỗi compile cho tới khi sạch.
+- [x] **Step 4:** `ProjectSetup.Run()` (qua test như L-037) không còn ghi chữ. Chạy toàn bộ EditMode. Kỳ vọng xanh.
+- [x] **Step 5 — ĐIỂM DỪNG:** `grep -rn "GameLanguage.Pick\|_displayNameEn\|TextVi\|UiText.AllEntries" Assets/_Project --include=*.cs` chỉ ra dòng trong `HardcodedTextTests.cs`. Đếm test so với lúc bắt đầu kế hoạch: EditMode **+5** test method (Task 1: +4, Task 2: +8, Task 3: +1, Task 5: −8 = −2 migration, −4 `UiTextTests`, −1 `Pick`, −2 `RelabelIfOld`, +1 `NoLegacy`), PlayMode **+2**. Số ca tính cả `[TestCase]` có thể lệch, báo số thật.
 
 ### Task 6: Kiểm thật, dung lượng, docs
 
@@ -201,17 +201,17 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
 - Modify: `docs/project/tech-stack.md`, `docs/guides/code-style.md`, `docs/decisions/decisions.md` (D-012, D-022), `docs/project/structure.md`, `docs/guides/unity-workflow.md` (theo spec 6.10; script migration đã xoá nên **không** thêm dòng lệnh migration).
 - Ảnh: `docs/` theo chỗ chụp ảnh của luồng (16:9, 1920×1080).
 
-- [ ] **Step 1:** Chạy toàn bộ EditMode + PlayMode. Kỳ vọng xanh, số test như Task 5 Step 5.
-- [ ] **Step 2:** Chụp ảnh VI và EN: Tiêu đề, Lobby + Menu, một popup truyện, Hồ sơ khách. Kiểm không có `#` và không có chữ trống (đặt ngôn ngữ sau khi scene nạp, theo L-071).
-- [ ] **Step 3:** Build WebGL Development, chạy local theo [unity-workflow](../../guides/unity-workflow.md) mục WebGL (mẫu `PROJECT:BunDauPeoWeb`, L-067):
+- [x] **Step 1:** Chạy toàn bộ EditMode + PlayMode. Kỳ vọng xanh, số test như Task 5 Step 5.
+- [x] **Step 2:** Chụp ảnh VI và EN: Tiêu đề, Lobby + Menu, một popup truyện, Hồ sơ khách. Kiểm không có `#` và không có chữ trống (đặt ngôn ngữ sau khi scene nạp, theo L-071).
+- [x] **Step 3:** Build WebGL Development, chạy local theo [unity-workflow](../../guides/unity-workflow.md) mục WebGL (mẫu `PROJECT:BunDauPeoWeb`, L-067):
   - lần đầu mở: Tiêu đề có chữ tiếng Anh;
   - đổi sang tiếng Việt, F5: vẫn tiếng Việt;
   - Reset Save, F5: về tiếng Anh;
   - Console không có lỗi Localization/Addressables.
 
   Xong thì đưa target về Android theo L-068.
-- [ ] **Step 4:** Build Android Development (`AndroidBuild`), `Problems` trống. Đo dung lượng APK và WebGL trước/sau theo [performance.md](../../studio/performance.md). Ghi số vào báo cáo; vượt ngưỡng thì báo 🧭.
-- [ ] **Step 5:** Sửa docs theo spec 6.10:
+- [x] **Step 4:** Build Android Development (`AndroidBuild`), `Problems` trống. Đo dung lượng APK và WebGL trước/sau theo [performance.md](../../studio/performance.md). Ghi số vào báo cáo; vượt ngưỡng thì báo 🧭.
+- [x] **Step 5:** Sửa docs theo spec 6.10:
   - `tech-stack.md`: dòng "Chữ / ngôn ngữ" có phiên bản Localization và Addressables;
   - `code-style.md` mục "Chữ hiển thị" và "Không hard code…";
   - D-012 "Superseded by D-022"; D-022 "bước 1 xong, thêm package …";

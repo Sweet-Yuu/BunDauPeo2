@@ -109,6 +109,6 @@ namespace BunDauPeo.UI
             }));
         }
 
-        private static string Sentence(StoryScript script) => script.Count > 0 ? script[0].Text : "";
+        private static string Sentence(StoryScript script) => script.Count > 0 ? script.Text(0) : "";
     }
 }

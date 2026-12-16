@@ -121,6 +121,8 @@ Quy trình (brainstorming, viết kế hoạch, TDD, review) dùng skill `superp
 
 ## Build phát hành
 
+Nội dung Addressables (chữ Localization) đóng gói tự động khi build player Android và WebGL ("Build Addressables on Player Build" đã bật); `AndroidBuild.Problems`/`WebGLBuild.Problems` báo lỗi nếu tắt.
+
 Quyết định: [D-015](../decisions/decisions.md). Checklist cho user: [production-deploy](../release/production-deploy.md).
 
 - **Điểm vào:** `BunDauPeo.EditorTools.AndroidBuild.BuildRelease` (APK debug thử vẫn là `Build`, D-011). Đuôi `-buildOutput` là `.aab` thì ra AAB kèm symbols, đuôi `.apk` thì ra APK phát hành để smoke; không có thì ra `D:/bdp_BunDauPeo/android/release/BunDauPeo-<versionCode>.aab`.

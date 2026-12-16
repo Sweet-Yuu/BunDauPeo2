@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using BunDauPeo.Characters;
 using BunDauPeo.Core;
-using BunDauPeo.EditorTools;
+using BunDauPeo.Restaurant;
+using BunDauPeo.Gacha;
+using BunDauPeo.Combat;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Localization;
@@ -15,6 +18,22 @@ namespace BunDauPeo.Tests
     // Kiểm dữ liệu 3 bảng qua API Editor, không phụ thuộc runtime (spec localization 6.9).
     public class LocalizationTablesTests
     {
+        // Loại SO có chữ ở bảng Names, kèm các trường của nó (spec localization 6.5).
+        internal static readonly (Type Type, string[] Fields)[] NamedTypes =
+        {
+            (typeof(CharacterDefinition), new[] { "name" }),
+            (typeof(SkillDefinition), new[] { "name" }),
+            (typeof(EnemyDefinition), new[] { "name" }),
+            (typeof(StageDefinition), new[] { "name" }),
+            (typeof(ChapterDefinition), new[] { "title", "summary" }),
+            (typeof(GachaBannerDefinition), new[] { "name" }),
+            (typeof(CustomerDefinition), new[] { "name" }),
+            (typeof(DishDefinition), new[] { "name" }),
+            (typeof(FurnitureDefinition), new[] { "name" }),
+            (typeof(IconicCustomerDefinition), new[] { "name" }),
+            (typeof(UpgradeDefinition), new[] { "name" }),
+        };
+
         private static readonly string[] Tables = { GameText.TableUi, GameText.TableNames, GameText.TableStory };
 
         internal static StringTableCollection Collection(string name) => LocalizationEditorSettings.GetStringTableCollection(name);
@@ -97,7 +116,7 @@ namespace BunDauPeo.Tests
         public void Names_EveryAssetHasKeys()
         {
             var keys = new HashSet<string>(Rows(GameText.TableNames).Select(r => r.Key));
-            foreach (var (type, fields) in LocalizationMigration.NamedTypes)
+            foreach (var (type, fields) in NamedTypes)
             {
                 Assert.IsNotEmpty(Assets(type), $"không thấy asset {type.Name}");
                 foreach (var asset in Assets(type))
@@ -110,7 +129,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Names_AssetNamesUnique()
         {
-            var names = LocalizationMigration.NamedTypes.SelectMany(t => Assets(t.Type)).Select(a => a.name).ToList();
+            var names = NamedTypes.SelectMany(t => Assets(t.Type)).Select(a => a.name).ToList();
             CollectionAssert.IsEmpty(names.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key));
         }
 

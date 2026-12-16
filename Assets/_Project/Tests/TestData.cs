@@ -10,9 +10,13 @@ namespace BunDauPeo.Tests
     // Gán field private qua SerializedObject để không phải thêm setter vào code game chỉ vì test.
     internal static class TestData
     {
+        // Chữ của SO dựng tạm (không có dòng trong bảng Names).
+        public static void Label(UnityEngine.Object asset, string text, string field = "name") => GameText.Stubs[(asset, field)] = text;
+
         public static SkillDefinition Skill(SkillKind kind)
         {
             var skill = ScriptableObject.CreateInstance<SkillDefinition>();
+            Label(skill, "");
             var so = new SerializedObject(skill);
             so.FindProperty("_kind").enumValueIndex = (int)kind;
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -24,6 +28,7 @@ namespace BunDauPeo.Tests
         public static CharacterDefinition Character(string id, Rarity rarity)
         {
             var character = ScriptableObject.CreateInstance<CharacterDefinition>();
+            Label(character, "");
             var so = new SerializedObject(character);
             so.FindProperty("_id").stringValue = id;
             so.FindProperty("_rarity").enumValueIndex = (int)rarity;
@@ -87,6 +92,7 @@ namespace BunDauPeo.Tests
         public static GachaBannerDefinition Banner(string id, params CharacterDefinition[] characters)
         {
             var banner = ScriptableObject.CreateInstance<GachaBannerDefinition>();
+            Label(banner, "Banner Thường");
             Edit(banner, so =>
             {
                 so.FindProperty("_id").stringValue = id;

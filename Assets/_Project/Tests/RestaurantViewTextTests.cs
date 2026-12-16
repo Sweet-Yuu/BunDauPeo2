@@ -54,7 +54,7 @@ namespace BunDauPeo.Tests
         {
             var upgrade = RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables,
                 RestaurantTestData.Level(4, 300, 5), RestaurantTestData.Level(5, 600, 10));
-            TestData.Edit(upgrade, so => so.FindProperty("_displayName").stringValue = "Bàn");
+            TestData.Label(upgrade, "Bàn");
             return upgrade;
         }
 

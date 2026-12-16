@@ -15,7 +15,7 @@
 
 ## Không hard code thứ có thể thay đổi ([D-022](../decisions/decisions.md), user duyệt 2026-12-16)
 
-- Chữ người chơi thấy: String Table của Unity Localization (đang chuyển; tới lúc xong vẫn đi qua `UiText`, mục dưới).
+- Chữ người chơi thấy: String Table của Unity Localization (mục "Chữ hiển thị" dưới).
 - Số cân bằng, giá, tỉ lệ: `ScriptableObject` hoặc `GameData`.
 - Màu, kích thước, vị trí, font: prefab/scene, hoặc `ScriptableObject` bảng màu UI.
 - Thời gian, độ mạnh, easing của hiệu ứng: `ScriptableObject` hiệu ứng; hiệu ứng UI dùng DOTween.
@@ -31,13 +31,13 @@
 - Mô phỏng bước cố định: trong mỗi bước, hệ thống trừ giờ chạy trước hệ thống đổi trạng thái (L-008).
 - Đường ghi đè hoặc lưu cả save (Reset, đổi ngôn ngữ, panel DEV) gọi `HubNav.CloseOpenPages()` trước. Trang giữ ảnh chụp trạng thái để Huỷ trả về (Chọn đội…) phải là `IHubPage`, và hàm trả ảnh chụp bỏ id không còn sở hữu. Thêm đường ghi save mới thì tự hỏi "trang nào đang mở giữ ảnh chụp?" (L-035).
 
-## Chữ hiển thị (song ngữ, [D-012](../decisions/decisions.md))
+## Chữ hiển thị (song ngữ, [D-022](../decisions/decisions.md))
 
-- Chữ người chơi thấy đi qua `UiText` (`Get`/`Format`/`Decimal`), key `khu.tên` viết thường, thêm dòng cả hai tiếng vào `UiText.<Khu>.cs`. Không viết chuỗi tiếng Việt vào code UI hay builder: `HardcodedTextTests` đỏ. Chữ của `DevOverlay` là ngoại lệ (giữ tiếng Việt).
+- Chữ nằm trong String Table của Unity Localization: `UI` (key `khu.tên` viết thường), `Names` (`<tên file asset>.<name|title|summary>`), `Story` (`<tên file>.title`, `<tên file>.<i>.speaker|text`, i từ 0). Thêm dòng cả hai tiếng qua cửa sổ Localization Tables (hoặc script Editor), không viết chữ vào code; `HardcodedTextTests` đỏ. Chữ của `DevOverlay` là ngoại lệ (giữ tiếng Việt).
+- Đọc chữ qua `UiText` (`Get`/`Format`/`Decimal`) hoặc `GameText`; không dùng `LocalizeStringEvent`/`LocalizedString`. Smart Format để tắt.
 - Nhãn cố định do builder dựng thì dùng `NewLabel`/`AddLabel` (gắn `LocalizedText`). Chữ mà view ghi lúc chạy thì dùng `NewText(..., UiText.Get(key), ...)`, không gắn `LocalizedText`.
-- Bản tiếng Anh giữ nguyên `
-` và mọi `{n}` của bản tiếng Việt. Tên nhân vật, món: tiếng Việt bỏ dấu, viết hoa chữ đầu; tên khác dịch nghĩa.
-- ScriptableObject mới có tên hiển thị thì có cả `_displayNameEn` (điền qua cột trong `ProjectSetup.EnglishNames`, không sửa tay `.asset`).
+- Bản tiếng Anh giữ nguyên `\n` và mọi `{n}` của bản tiếng Việt. Tên nhân vật, món: tiếng Việt bỏ dấu, viết hoa chữ đầu; tên khác dịch nghĩa.
+- ScriptableObject mới có chữ thì thêm dòng vào bảng `Names`/`Story`; **đổi tên file asset hay chèn/xoá dòng thoại thì đổi key theo** (`LocalizationTablesTests` bắt). SO dựng tạm trong test đặt chữ bằng `TestData.Label`.
 - Test đặt `GameLanguage.Current` thì trả về `Language.Vi` trong `TearDown`.
 
 ## Code Editor

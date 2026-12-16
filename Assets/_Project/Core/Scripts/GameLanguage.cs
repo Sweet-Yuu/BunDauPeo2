@@ -21,9 +21,5 @@ namespace BunDauPeo.Core
         // Đã chọn thì theo lựa chọn; chưa chọn (hoặc mã lạ) thì tiếng Anh.
         public static Language Resolve(string saved) =>
             TryParse(saved, out var chosen) ? chosen : Language.En;
-
-        // Bản tiếng Anh rỗng thì lùi về tiếng Việt để màn không trống chữ.
-        public static string Pick(string vi, string en) =>
-            Current == Language.En && !string.IsNullOrEmpty(en) ? en : vi;
     }
 }

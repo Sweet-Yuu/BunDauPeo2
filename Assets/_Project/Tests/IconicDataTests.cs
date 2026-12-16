@@ -1,3 +1,4 @@
+using BunDauPeo.Core;
 using System.Linq;
 using BunDauPeo.Restaurant;
 using NUnit.Framework;
@@ -8,6 +9,8 @@ namespace BunDauPeo.Tests
     // Dữ liệu thật của khách quen (Phiên 5, Phụ lục A): 3 khách đủ cốt truyện song ngữ, mỗi khách một trò, bộ từ Wordle 30 đáp án.
     public class IconicDataTests
     {
+        private static void AssertText(string text, string what) => Assert.IsFalse(string.IsNullOrWhiteSpace(text) || text.StartsWith("#"), what);
+
         private static readonly string[] SpecAnswers =
         {
             "SAUCE", "SPICE", "CHILI", "LEMON", "MANGO", "PEACH", "GRAPE", "BREAD", "TABLE", "PLATE", "SPOON", "KNIFE", "CHAIR", "STOVE", "BASIL",
@@ -44,14 +47,14 @@ namespace BunDauPeo.Tests
                     var script = customer.Story(i);
                     Assert.IsNotNull(script, $"{customer.Id}.story[{i}]");
                     Assert.That(script.Count, Is.InRange(1, 3), $"{customer.Id}.story[{i}] lines");
-                    var titles = new SerializedObject(script);
-                    Assert.IsFalse(string.IsNullOrWhiteSpace(titles.FindProperty("_titleVi").stringValue), $"{customer.Id}.story[{i}] title vi");
-                    Assert.IsFalse(string.IsNullOrWhiteSpace(titles.FindProperty("_titleEn").stringValue), $"{customer.Id}.story[{i}] title en");
-                    for (var j = 0; j < script.Count; j++)
+                    foreach (var language in new[] { Language.Vi, Language.En })
                     {
-                        Assert.IsFalse(string.IsNullOrWhiteSpace(script[j].TextVi), $"{customer.Id}[{i}][{j}] vi");
-                        Assert.IsFalse(string.IsNullOrWhiteSpace(script[j].TextEn), $"{customer.Id}[{i}][{j}] en");
+                        GameLanguage.Current = language;
+                        AssertText(script.Title, $"{customer.Id}.story[{i}] title {language}");
+                        for (var j = 0; j < script.Count; j++) AssertText(script.Text(j), $"{customer.Id}[{i}][{j}] {language}");
                     }
+
+                    GameLanguage.Current = Language.Vi;
                 }
             }
         }

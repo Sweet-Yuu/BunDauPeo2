@@ -28,8 +28,6 @@ namespace BunDauPeo.Restaurant
     [CreateAssetMenu(menuName = "BunDauPeo/Restaurant/Furniture")]
     public class FurnitureDefinition : GameDefinition
     {
-        [SerializeField] private string _displayName = "Nội thất";
-        [SerializeField] private string _displayNameEn;
         [SerializeField] private FurnitureKind _kind = FurnitureKind.Decor;
         // Dấu chân (cột × hàng) khi xoay 0°.
         [SerializeField] private int _width = 1;
@@ -54,7 +52,7 @@ namespace BunDauPeo.Restaurant
         // Chỉ bếp: ô phục vụ.
         [SerializeField] private Vector2[] _serveSpots = Array.Empty<Vector2>();
 
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public FurnitureKind Kind => _kind;
         public bool IsFunctional => _kind != FurnitureKind.Decor;
         public int Width => _width;

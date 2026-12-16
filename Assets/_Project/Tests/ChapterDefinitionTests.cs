@@ -27,14 +27,6 @@ namespace BunDauPeo.Tests
             Assert.That(Edited(Valid(), so => so.FindProperty("_id").stringValue = " "), Has.Some.StartsWith("Id"));
 
         [Test]
-        public void Validate_MissingTitle_Reported() =>
-            Assert.That(Edited(Valid(), so => so.FindProperty("_title").stringValue = ""), Has.Some.StartsWith("Title:"));
-
-        [Test]
-        public void Validate_MissingTitleEn_Reported() =>
-            Assert.That(Edited(Valid(), so => so.FindProperty("_titleEn").stringValue = ""), Has.Some.StartsWith("TitleEn"));
-
-        [Test]
         public void Validate_EmptyStages_Reported() =>
             Assert.That(CombatTestData.Chapter("c", 0, 1).Validate(), Has.Some.StartsWith("Stages"));
 

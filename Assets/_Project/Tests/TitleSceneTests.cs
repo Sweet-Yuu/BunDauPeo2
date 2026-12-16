@@ -73,7 +73,7 @@ namespace BunDauPeo.Tests
                     Assert.IsFalse(text.raycastTarget, $"{text.name} must not take touches");
 
                 RestaurantSceneTests.AssertAllReferencesAssigned(RestaurantSceneTests.All<TitleView>(scene).Single());
-                Assert.IsTrue(UiText.AllEntries.Any(e => e.Key == "title.game_name") && UiText.AllEntries.Any(e => e.Key == "title.tap_to_start"));
+                Assert.IsTrue(TableKeys.Ui.Contains("title.game_name") && TableKeys.Ui.Contains("title.tap_to_start"));
             });
 
         // Online đợt 1 (spec 5.4): "Đang kết nối…" thay chỗ "Chạm để bắt đầu" trên cùng dòng TapHint, không thêm nút nào vào Tiêu đề;
@@ -86,7 +86,7 @@ namespace BunDauPeo.Tests
                 var buttons = RestaurantSceneTests.All<Button>(scene);
                 Assert.AreEqual(3, buttons.Length, "TapArea, the account button (đợt 3) and the speaker");
                 CollectionAssert.AreEquivalent(new[] { "TapArea", "TitleAccountBtn_PH_480x90", "AudioMuteBtn_PH_110x110" }, System.Linq.Enumerable.Select(buttons, x => x.name));
-                Assert.IsTrue(UiText.AllEntries.Any(e => e.Key == "online.connecting"), "online.connecting key");
+                Assert.IsTrue(TableKeys.Ui.Contains("online.connecting"), "online.connecting key");
             });
     }
 }

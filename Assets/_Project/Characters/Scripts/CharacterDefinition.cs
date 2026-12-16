@@ -7,8 +7,6 @@ namespace BunDauPeo.Characters
     [CreateAssetMenu(menuName = "BunDauPeo/Characters/Character")]
     public class CharacterDefinition : GameDefinition
     {
-        [SerializeField] private string _displayName;
-        [SerializeField] private string _displayNameEn;
         [SerializeField] private Rarity _rarity;
         // Số sao khởi điểm, không phải luật nâng sao. 0 = chưa đặt: Unity điền 0 cho asset cũ thiếu field, ProjectSetup dựa vào đó để điền theo độ hiếm.
         [SerializeField] private int _stars;
@@ -22,7 +20,7 @@ namespace BunDauPeo.Characters
         [SerializeField] private SkillDefinition _skill;
         [SerializeField] private SkillDefinition _ultimate;
 
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public Rarity Rarity => _rarity;
         // Sao khởi điểm; sao hiện tại ở StarService.GetStars.
         public int Stars => _stars;

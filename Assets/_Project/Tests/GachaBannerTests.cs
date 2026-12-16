@@ -125,7 +125,6 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(banner.GuaranteeSrInTen);
             Assert.AreEqual(1, banner.DuplicateFragments.Get(Rarity.R));
             Assert.AreEqual(6, banner.Characters.Count);
-            Assert.AreEqual("Banner Thường", banner.DisplayName);
         }
     }
 }

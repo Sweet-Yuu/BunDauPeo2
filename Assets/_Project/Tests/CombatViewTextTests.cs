@@ -225,10 +225,10 @@ namespace BunDauPeo.Tests
         public void NodeLabel_BattleAndStory()
         {
             var battle = CombatTestData.Stage("b", new[] { CombatTestData.Enemy() });
-            TestData.Edit(battle, so => so.FindProperty("_displayName").stringValue = "1-1");
+            TestData.Label(battle, "1-1");
             Assert.AreEqual("1-1", CombatViewText.NodeLabel(battle));
             var story = CombatTestData.Story("s");
-            TestData.Edit(story, so => so.FindProperty("_displayName").stringValue = "Cốt truyện 1");
+            TestData.Label(story, "Cốt truyện 1");
             Assert.AreEqual("Truyện", CombatViewText.NodeLabel(story));
         }
 

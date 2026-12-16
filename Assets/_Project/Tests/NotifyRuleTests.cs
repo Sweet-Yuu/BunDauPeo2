@@ -87,7 +87,7 @@ namespace BunDauPeo.Tests
         public void RemovedKinds_NoLongerInTextTable()
         {
             foreach (var key in new[] { "notify.incident", "notify.afk", "notify.stamina_full", "notify.star_up" })
-                Assert.IsFalse(UiText.AllEntries.Any(e => e.Key == key), key);
+                Assert.IsFalse(TableKeys.Ui.Contains(key), key);
         }
     }
 }

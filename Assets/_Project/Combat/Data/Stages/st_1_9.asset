@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: st_1_9
   m_EditorClassIdentifier: BunDauPeo.Combat::BunDauPeo.Combat.StageDefinition
   _id: st_1_9
-  _displayName: 1-9
-  _displayNameEn: 1-9
   _kind: 0
   _waves:
   - _enemies:

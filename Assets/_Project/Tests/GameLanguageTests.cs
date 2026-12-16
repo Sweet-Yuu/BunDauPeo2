@@ -49,16 +49,5 @@ namespace BunDauPeo.Tests
             LanguageReset.HandlePlayModeState(PlayModeStateChange.EnteredEditMode);
             Assert.AreEqual(Language.Vi, GameLanguage.Current);
         }
-
-        [Test]
-        public void Pick_EnglishEmpty_FallsBackToVietnamese()
-        {
-            GameLanguage.Current = Language.En;
-            Assert.AreEqual("B", GameLanguage.Pick("A", "B"));
-            Assert.AreEqual("A", GameLanguage.Pick("A", ""));
-            Assert.AreEqual("A", GameLanguage.Pick("A", null));
-            GameLanguage.Current = Language.Vi;
-            Assert.AreEqual("A", GameLanguage.Pick("A", "B"));
-        }
     }
 }

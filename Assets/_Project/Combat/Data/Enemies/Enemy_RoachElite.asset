@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02232abbeaa885f4387790bcf8f6e291, type: 3}
   m_Name: Enemy_RoachElite
   m_EditorClassIdentifier: BunDauPeo.Combat::BunDauPeo.Combat.EnemyDefinition
-  _displayName: "Gi\xE1n Th\xE9p"
-  _displayNameEn: Steel Roach
   _stats:
     HP: 2200
     Attack: 150

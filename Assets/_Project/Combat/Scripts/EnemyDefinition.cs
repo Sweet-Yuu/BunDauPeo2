@@ -9,8 +9,6 @@ namespace BunDauPeo.Combat
     [CreateAssetMenu(menuName = "BunDauPeo/Combat/Enemy")]
     public class EnemyDefinition : ScriptableObject
     {
-        [SerializeField] private string _displayName;
-        [SerializeField] private string _displayNameEn;
         [SerializeField] private CombatStats _stats;
         [SerializeField] private SkillDefinition _basicAttack;
         // Có thể trống: quái chỉ đánh thường.
@@ -19,7 +17,7 @@ namespace BunDauPeo.Combat
         // Hình quái trong trận (tuỳ chọn, nền trong). Trống = khối màu như cũ.
         [SerializeField] private Sprite _sprite;
 
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public CombatStats Stats => _stats;
         public SkillDefinition BasicAttack => _basicAttack;
         public SkillDefinition Skill => _skill;

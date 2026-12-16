@@ -15,6 +15,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _speakerText;
         [SerializeField] private Text _bodyText;
 
+        private StoryScript _script;
         private StoryPlayback _playback;
         private Action _onDone;
         private Sprite _defaultPortrait;
@@ -44,6 +45,7 @@ namespace BunDauPeo.UI
                 onDone?.Invoke();
                 return;
             }
+            _script = script;
             _playback = new StoryPlayback(script);
             _onDone = onDone;
             _root.SetActive(true);
@@ -60,8 +62,8 @@ namespace BunDauPeo.UI
         private void Show()
         {
             var line = _playback.Current;
-            _speakerText.text = line.Speaker;
-            _bodyText.text = line.Text;
+            _speakerText.text = _script.Speaker(_playback.Index);
+            _bodyText.text = _script.Text(_playback.Index);
             _portrait.sprite = line.Portrait != null ? line.Portrait : _defaultPortrait;
         }
 

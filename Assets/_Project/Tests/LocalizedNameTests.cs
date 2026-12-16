@@ -9,7 +9,6 @@ using BunDauPeo.Gacha;
 using BunDauPeo.Restaurant;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace BunDauPeo.Tests
@@ -29,10 +28,10 @@ namespace BunDauPeo.Tests
             AssetDatabase.FindAssets($"t:{type.Name}", new[] { "Assets/_Project" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath(AssetDatabase.GUIDToAssetPath(guid), type));
 
-        private static string English(Object asset)
+        private static string Name(Object asset, Language language)
         {
-            var property = new SerializedObject(asset).FindProperty("_displayNameEn");
-            return property == null ? null : property.stringValue;
+            GameLanguage.Current = language;
+            return GameText.Name(asset);
         }
 
         [Test]
@@ -43,7 +42,10 @@ namespace BunDauPeo.Tests
                 var assets = Assets(type).ToList();
                 Assert.IsNotEmpty(assets, $"no {type.Name} asset found (test would pass for nothing)");
                 foreach (var asset in assets)
-                    Assert.IsFalse(string.IsNullOrWhiteSpace(English(asset)), $"{type.Name} {asset.name}: _displayNameEn is empty");
+                {
+                    var english = Name(asset, Language.En);
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(english) || english.StartsWith("#"), $"{type.Name} {asset.name}: '{english}'");
+                }
             }
         }
 
@@ -54,8 +56,8 @@ namespace BunDauPeo.Tests
             Assert.IsNotEmpty(assets);
             foreach (var asset in assets)
             {
-                var english = English(asset);
-                Assert.IsFalse(string.IsNullOrWhiteSpace(english), $"{asset.name}: _displayNameEn is empty");
+                var english = Name(asset, Language.En);
+                Assert.IsFalse(string.IsNullOrWhiteSpace(english), $"{asset.name}: empty English name");
                 Assert.IsFalse(Regex.IsMatch(english, "[À-ỹĐđ]"), $"{asset.name}: '{english}' has diacritics");
             }
         }
@@ -63,26 +65,12 @@ namespace BunDauPeo.Tests
         [Test]
         public void DisplayName_FollowsLanguage_AndFallsBack()
         {
-            var dish = ScriptableObject.CreateInstance<DishDefinition>();
-            try
+            var character = Assets(typeof(CharacterDefinition)).Cast<CharacterDefinition>()
+                .First(c => Name(c, Language.Vi) != Name(c, Language.En));
+            foreach (var language in new[] { Language.Vi, Language.En })
             {
-                var so = new SerializedObject(dish);
-                so.FindProperty("_displayName").stringValue = "Món";
-                so.FindProperty("_displayNameEn").stringValue = "Dish";
-                so.ApplyModifiedPropertiesWithoutUndo();
-
-                GameLanguage.Current = Language.Vi;
-                Assert.AreEqual("Món", dish.DisplayName);
-                GameLanguage.Current = Language.En;
-                Assert.AreEqual("Dish", dish.DisplayName);
-
-                so.FindProperty("_displayNameEn").stringValue = "";
-                so.ApplyModifiedPropertiesWithoutUndo();
-                Assert.AreEqual("Món", dish.DisplayName);
-            }
-            finally
-            {
-                Object.DestroyImmediate(dish);
+                var expected = Name(character, language);
+                Assert.AreEqual(expected, character.DisplayName, language.ToString());
             }
         }
     }

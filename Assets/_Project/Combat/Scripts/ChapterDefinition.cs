@@ -11,10 +11,6 @@ namespace BunDauPeo.Combat
     {
         [SerializeField] private int _part;
         [SerializeField] private int _number = 1;
-        [SerializeField] private string _title;
-        [SerializeField] private string _titleEn;
-        [SerializeField] private string _summary;
-        [SerializeField] private string _summaryEn;
         [SerializeField] private StageDefinition[] _stages = Array.Empty<StageDefinition>();
         [SerializeField] private Color _mapTint = Color.gray;
         // Trống cho tới khi có art thật; view dùng nếu có.
@@ -24,8 +20,8 @@ namespace BunDauPeo.Combat
 
         public int Part => _part;
         public int Number => _number;
-        public string Title => GameLanguage.Pick(_title, _titleEn);
-        public string Summary => GameLanguage.Pick(_summary, _summaryEn);
+        public string Title => GameText.Name(this, "title");
+        public string Summary => GameText.Name(this, "summary");
         public IReadOnlyList<StageDefinition> Stages => _stages;
         public Color MapTint => _mapTint;
         public Sprite MapSprite => _mapSprite;
@@ -38,8 +34,6 @@ namespace BunDauPeo.Combat
             if (string.IsNullOrWhiteSpace(Id)) errors.Add("Id: must not be blank");
             if (_number < 1) errors.Add("Number: must be >= 1");
             if (_part < 0) errors.Add("Part: must be >= 0");
-            if (string.IsNullOrWhiteSpace(_title)) errors.Add("Title: must not be blank");
-            if (string.IsNullOrWhiteSpace(_titleEn)) errors.Add("TitleEn: must not be blank");
             if (_nodePositions.Length != 0 && _nodePositions.Length != _stages.Length)
                 errors.Add($"NodePositions: must be empty or have {_stages.Length} entries, found {_nodePositions.Length}");
 

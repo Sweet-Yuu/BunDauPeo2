@@ -151,8 +151,7 @@ namespace BunDauPeo.Tests
             foreach (var stage in stages.Where(s => s.Story != null))
             {
                 Assert.AreEqual(1, stage.Story.Count, stage.Id);
-                Assert.IsFalse(string.IsNullOrWhiteSpace(stage.Story[0].TextVi), stage.Id);
-                Assert.IsFalse(string.IsNullOrWhiteSpace(stage.Story[0].TextEn), stage.Id);
+                Assert.IsFalse(stage.Story.Text(0).StartsWith("#"), stage.Id);
             }
         }
 

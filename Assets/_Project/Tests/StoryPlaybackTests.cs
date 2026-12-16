@@ -1,5 +1,6 @@
 using BunDauPeo.Core;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace BunDauPeo.Tests
@@ -7,28 +8,17 @@ namespace BunDauPeo.Tests
     // Trình phát visual novel dùng chung: đi từng dòng, bỏ qua, kịch bản rỗng.
     public class StoryPlaybackTests
     {
-        private static StoryScript Script(params string[] texts)
+        private static StoryScript Script(int lineCount)
         {
             var script = ScriptableObject.CreateInstance<StoryScript>();
-            TestData.Edit(script, so =>
-            {
-                var lines = so.FindProperty("_lines");
-                lines.arraySize = texts.Length;
-                for (var i = 0; i < texts.Length; i++)
-                {
-                    var line = lines.GetArrayElementAtIndex(i);
-                    line.FindPropertyRelative("SpeakerVi").stringValue = "Mai";
-                    line.FindPropertyRelative("TextVi").stringValue = texts[i];
-                    line.FindPropertyRelative("TextEn").stringValue = texts[i] + " (en)";
-                }
-            });
+            TestData.Edit(script, so => so.FindProperty("_lines").arraySize = lineCount);
             return script;
         }
 
         [Test]
         public void Advance_WalksLinesThenFinishes()
         {
-            var playback = new StoryPlayback(Script("a", "b"));
+            var playback = new StoryPlayback(Script(2));
             Assert.AreEqual(0, playback.Index);
             Assert.IsFalse(playback.Advance());
             Assert.AreEqual(1, playback.Index);
@@ -41,20 +31,26 @@ namespace BunDauPeo.Tests
         [Test]
         public void Skip_FinishesAtOnce()
         {
-            var playback = new StoryPlayback(Script("a", "b", "c"));
+            var playback = new StoryPlayback(Script(3));
             playback.Skip();
             Assert.IsTrue(playback.Finished);
         }
 
         [Test]
-        public void EmptyScript_IsFinishedFromTheStart() => Assert.IsTrue(new StoryPlayback(Script()).Finished);
+        public void EmptyScript_IsFinishedFromTheStart() => Assert.IsTrue(new StoryPlayback(Script(0)).Finished);
 
         [Test]
         public void Line_PicksTheCurrentLanguage()
         {
-            var line = Script("xin chào")[0];
-            Assert.AreEqual("Mai", line.Speaker);
-            Assert.IsNotEmpty(line.Text);
+            var script = AssetDatabase.LoadAssetAtPath<StoryScript>("Assets/_Project/Combat/Data/Stories/StageStory_st_1_1.asset");
+            Assert.IsNotNull(script);
+            var vi = script.Text(0);
+            GameLanguage.Current = Language.En;
+            var en = script.Text(0);
+            GameLanguage.Current = Language.Vi;
+            Assert.IsNotEmpty(vi);
+            Assert.IsNotEmpty(en);
+            Assert.AreNotEqual(vi, en);
         }
     }
 }

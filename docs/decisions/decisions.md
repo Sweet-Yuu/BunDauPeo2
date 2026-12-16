@@ -24,6 +24,7 @@
   - **Tiêu đề (chỉ Android, web giữ D-021):** máy **lần đầu mở game** chạm sẽ hiện hộp "Đăng nhập bằng tài khoản / Chơi dưới dạng khách"; từ lần sau vào thẳng, nút **Liên kết tài khoản** nằm góc trên phải cạnh nút tắt tiếng. Cần ảnh mô phỏng user duyệt trước khi dựng.
   - **Nhánh:** mọi việc trên làm tiếp trên `user/temp`; bản test `TitleView` của user được thay bằng tính năng thật. Xong hết thì merge vào `feature/restaurant-tilemap` rồi xoá `user/temp` (khi user bảo).
 - Thứ tự: Localization → hộp Tiêu đề (+ DOTween) → sửa hard code theo danh sách đã duyệt.
+- Đã làm bước 1 (Localization, 2026-12-16, [spec](../superpowers/specs/2026-12-16-localization-design.md)): thêm `com.unity.localization` 1.5.14 và `com.unity.addressables` 2.9.1; bảng chữ trong code và ô chữ trong SO đã xoá. Bước 2–4 chưa làm.
 - Đã thêm package (2026-12-16): `com.unity.localization` 1.5.14, kéo theo `com.unity.addressables` 2.9.1 (user đồng ý Addressables).
 - Trạng thái: Accepted; bước 1 (Localization) đang làm, xong Task 1–3 của [kế hoạch](../superpowers/plans/2026-12-16-localization.md).
 
@@ -95,7 +96,7 @@
 - Ba phương án đã cân: (1) package Unity Localization: bảng riêng, locale và asset, nặng cho hai ngôn ngữ và cần TextMeshPro hoặc font theo locale; (2) file JSON ngoài: thêm bước nạp và lỗi chạy, không có compiler bắt key thiếu; (3) bảng C# tự viết (chọn): test bắt key thiếu, thiếu `{n}` hay `
 `, và chữ viết cứng.
 - Lý do / đánh đổi: ít code, không thêm package, chữ đổi cùng commit với code dùng nó. Thêm ngôn ngữ thứ ba hay cần dịch ngoài (người không đụng code) thì chuyển sang package; khi đó `UiText.Get` là điểm duy nhất phải đổi. Bản tiếng Anh dịch nháp, user duyệt.
-- Trạng thái: Accepted
+- Trạng thái: Superseded by [D-022](#d-022--localization-dotween-không-hard-code-hộp-chọn-lần-đầu-ở-tiêu-đề-2026-12-16) (Localization)
 
 ### D-011 — Build Android thử: APK debug, IL2CPP ARM64, package `com.sweetyuu.bundaupeo` (2026-11-07)
 - Bối cảnh: roadmap có mục "Build Android thử sớm" để bắt lỗi riêng của nền tảng trước hạn 31/12/2026. Spec: [build-android-design](../superpowers/specs/2026-11-07-build-android-design.md).

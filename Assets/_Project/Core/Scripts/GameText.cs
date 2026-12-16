@@ -18,12 +18,15 @@ namespace BunDauPeo.Core
 
         private static readonly Dictionary<(string Table, Language Language), StringTable> Tables = new();
         private static readonly HashSet<string> Reported = new();
+        // Test đặt chữ cho SO dựng bằng CreateInstance (không có dòng trong bảng). Bản chơi luôn rỗng.
+        internal static readonly Dictionary<(UnityEngine.Object Asset, string Field), string> Stubs = new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void ResetCache()
         {
             Tables.Clear();
             Reported.Clear();
+            Stubs.Clear();
         }
 
         // Nạp cả hai ngôn ngữ ngay từ đầu nên đổi ngôn ngữ không phải chờ, kể cả trên WebGL.
@@ -59,7 +62,7 @@ namespace BunDauPeo.Core
         }
 
         public static string Name(UnityEngine.Object asset, string field = "name") =>
-            asset == null ? "" : Get(TableNames, $"{asset.name}.{field}");
+            asset == null ? "" : Stubs.TryGetValue((asset, field), out var stub) ? stub : Get(TableNames, $"{asset.name}.{field}");
 
         // Bản tiếng Anh rỗng thì lùi về tiếng Việt để màn không trống chữ.
         internal static string Pick(string vi, string en) =>

@@ -12,8 +12,6 @@ namespace BunDauPeo.Combat
     [CreateAssetMenu(menuName = "BunDauPeo/Combat/Stage")]
     public class StageDefinition : GameDefinition
     {
-        [SerializeField] private string _displayName;
-        [SerializeField] private string _displayNameEn;
         [SerializeField] private StageKind _kind;
         [SerializeField] private WaveDefinition[] _waves = Array.Empty<WaveDefinition>();
         [SerializeField] private int _staminaCost;
@@ -24,7 +22,7 @@ namespace BunDauPeo.Combat
         // Đoạn cốt truyện mở khi thắng màn lần đầu (demo, dữ liệu tạm); trống = màn không có truyện.
         [SerializeField] private StoryScript _story;
 
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public StageKind Kind => _kind;
         public IReadOnlyList<WaveDefinition> Waves => _waves;
         public int StaminaCost => _staminaCost;

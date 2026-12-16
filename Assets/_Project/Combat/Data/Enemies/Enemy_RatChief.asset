@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02232abbeaa885f4387790bcf8f6e291, type: 3}
   m_Name: Enemy_RatChief
   m_EditorClassIdentifier: BunDauPeo.Combat::BunDauPeo.Combat.EnemyDefinition
-  _displayName: "Th\u1EE7 l\u0129nh Chu\u1ED9t"
-  _displayNameEn: Rat Chief
   _stats:
     HP: 2600
     Attack: 110

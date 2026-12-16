@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-075 — WebGL: font có sẵn của Unity làm mất dấu tiếng Việt (2026-12-16)  #ui #build
+- **Sai:** bản WebGL hiện "Ting Vit" thay "Tiếng Việt" (mất ữ, ế, ệ, ạ, ơ, ư…). Có từ bản web 11/12; test Editor và ảnh chụp Editor không lộ vì Editor mượn font hệ điều hành.
+- **Luật:** kiểm bản WebGL phải đổi sang tiếng Việt và đọc chữ trên màn, không chỉ xem chữ có đổi ngôn ngữ.
+
 ### L-074 — Localization: khi Play phải chọn được một locale lúc khởi tạo, dù chỉ đọc bảng bằng locale tường minh (2026-12-16)  #script #ui
 - Bẫy: xoá hết Startup Locale Selector (để không lưu `PlayerPrefs` ngoài Reset Save) thì `InitializationOperation` `LogError` "No Locale could be selected" khi Play/bản build; EditMode không lộ vì dùng Project Locale.
 - Luật: mọi đường khởi tạo Localization đi qua `GameText` (gắn selector tạm theo `GameLanguage`, gỡ sau khi xong); không gọi thẳng `LocalizationSettings` ở nơi khác. `AsyncOperationHandle.Task` không dùng trên WebGL, dùng callback `Completed`.

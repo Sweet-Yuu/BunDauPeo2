@@ -6,8 +6,6 @@ namespace BunDauPeo.Characters
     [CreateAssetMenu(menuName = "BunDauPeo/Characters/Skill")]
     public class SkillDefinition : ScriptableObject
     {
-        [SerializeField] private string _displayName;
-        [SerializeField] private string _displayNameEn;
         [SerializeField] private Sprite _icon;
         [SerializeField] private SkillKind _kind;
         [SerializeField] private SkillTarget _target;
@@ -19,7 +17,7 @@ namespace BunDauPeo.Characters
         [SerializeField] private int _energyCost;
         [SerializeField] private string _animationTrigger;
 
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public Sprite Icon => _icon;
         public SkillKind Kind => _kind;
         public SkillTarget Target => _target;

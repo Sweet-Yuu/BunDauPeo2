@@ -14,8 +14,6 @@ namespace BunDauPeo.Restaurant
         public const int GiftLevel = StoryCount;
 
         [SerializeField] private string _id;
-        [SerializeField] private string _displayName = "Khách quen";
-        [SerializeField] private string _displayNameEn;
         // "memory" (Lật hình), sau này "connect", "wordle" (Phiên 5).
         [SerializeField] private string _miniGameId = "memory";
         [SerializeField] private Sprite _sprite;
@@ -34,7 +32,7 @@ namespace BunDauPeo.Restaurant
         };
 
         public string Id => _id;
-        public string DisplayName => GameLanguage.Pick(_displayName, _displayNameEn);
+        public string DisplayName => GameText.Name(this);
         public string MiniGameId => _miniGameId;
         public Sprite Sprite => _sprite;
         public long RewardCoin => _rewardCoin;

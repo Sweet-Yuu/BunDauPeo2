@@ -610,7 +610,7 @@ namespace BunDauPeo.EditorTools
             body.resizeTextForBestFit = true;
             body.resizeTextMinSize = 22;
             body.resizeTextMaxSize = 38;
-            var skip = NewButton("StorySkipButton", root, sprite, font, UiText.Get("iconic.story_skip"), GreyButton, TopRight, new Vector2(-40, -30), new Vector2(220, 80));
+            var skip = RestaurantSceneBuilder.LabelButton("StorySkipButton", root, sprite, font, "iconic.story_skip", GreyButton, TopRight, new Vector2(-40, -30), new Vector2(220, 80));
             NavBarBuilder.OverBar(root);
             root.gameObject.SetActive(false);
 
