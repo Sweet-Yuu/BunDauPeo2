@@ -10,6 +10,7 @@ namespace BunDauPeo.UI
         public const string ResourcePath = "PopupTween";
 
         [SerializeField] private float _dimFadeIn = 0.2f;
+        [SerializeField] private Ease _dimEase = Ease.Linear;
         [SerializeField] private float _showDuration = 0.25f;
         [SerializeField] private float _showFromScale = 0.85f;
         [SerializeField] private Ease _showEase = Ease.OutBack;
@@ -20,6 +21,7 @@ namespace BunDauPeo.UI
         [SerializeField] private float _pressDuration = 0.08f;
 
         public float DimFadeIn => _dimFadeIn;
+        public Ease DimEase => _dimEase;
         public float ShowDuration => _showDuration;
         public float ShowFromScale => _showFromScale;
         public Ease ShowEase => _showEase;

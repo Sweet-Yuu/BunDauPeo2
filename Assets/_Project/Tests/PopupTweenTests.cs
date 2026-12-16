@@ -24,6 +24,7 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(Resources.Load<PopupTweenSettings>(PopupTweenSettings.ResourcePath), "thiếu asset Resources/PopupTween");
             var s = PopupTweenSettings.Load();
             Assert.AreEqual(0.2f, s.DimFadeIn);
+            Assert.AreEqual(Ease.Linear, s.DimEase);
             Assert.AreEqual(0.25f, s.ShowDuration);
             Assert.AreEqual(0.85f, s.ShowFromScale);
             Assert.AreEqual(Ease.OutBack, s.ShowEase);

@@ -95,14 +95,18 @@ namespace BunDauPeo.Core
             return Done(AccountStatus.Ok);
         }
 
-        public Task<AccountResult> SignInUserPassAsync(string user, string pass)
+        // Giả lập mạng chậm: Đăng nhập tên + mật khẩu chờ cổng này mở rồi mới chạy. null = xong ngay.
+        public TaskCompletionSource<bool> SignInGate { get; set; }
+
+        public async Task<AccountResult> SignInUserPassAsync(string user, string pass)
         {
-            if (Offline) return Done(AccountStatus.Offline);
+            if (SignInGate != null) await SignInGate.Task;
+            if (Offline) return new AccountResult(AccountStatus.Offline);
             if (user == null || !_directory.Identities.TryGetValue(NameKey(user), out var id) || id.Pass != pass)
-                return Done(AccountStatus.WrongCredentials);
+                return new AccountResult(AccountStatus.WrongCredentials);
 
             SwitchTo(id.Owner);
-            return Done(AccountStatus.Ok);
+            return new AccountResult(AccountStatus.Ok);
         }
 
         public Task<AccountResult> SignInGoogleAsync()

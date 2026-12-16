@@ -131,7 +131,18 @@ namespace BunDauPeo.UI
         {
             _connecting = true;
             _tapHint.text = UiText.Get("online.connecting");
-            var result = await account.EnsureSignedInAsync();
+            AccountResult result;
+            try
+            {
+                result = await account.EnsureSignedInAsync();
+            }
+            catch (Exception e)
+            {
+                // Ném lỗi thì vẫn hạ "Đang kết nối…" và hiện Thử lại, không kẹt màn.
+                Debug.LogError($"{nameof(TitleView)}: account sign in failed: {e}", this);
+                result = new AccountResult(AccountStatus.Failed);
+            }
+
             if (this == null) return;
             _connecting = false;
             _tapHint.text = UiText.Get("title.tap_to_start");

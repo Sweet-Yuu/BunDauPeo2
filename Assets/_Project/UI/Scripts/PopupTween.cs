@@ -16,7 +16,7 @@ namespace BunDauPeo.UI
             dim.alpha = 0f;
             dim.blocksRaycasts = true;
             box.localScale = Vector3.one * s.ShowFromScale;
-            Fade(dim, 1f, s.DimFadeIn, Ease.Linear, null);
+            Fade(dim, 1f, s.DimFadeIn, s.DimEase, null);
             Scale(box, 1f, s.ShowDuration, s.ShowEase);
         }
 

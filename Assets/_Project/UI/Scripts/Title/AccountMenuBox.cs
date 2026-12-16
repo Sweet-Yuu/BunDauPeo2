@@ -1,4 +1,5 @@
 using System;
+using BunDauPeo.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,8 +23,8 @@ namespace BunDauPeo.UI
         protected override void Awake()
         {
             base.Awake();
-            Bind(_link, () => LinkClicked?.Invoke());
-            Bind(_switch, () => SwitchClicked?.Invoke());
+            Bind(_link, () => LinkClicked.SafeInvoke());
+            Bind(_switch, () => SwitchClicked.SafeInvoke());
         }
 
         public void Show(bool isLinked, string linkedName)

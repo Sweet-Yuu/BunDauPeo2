@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-081 — Subagent review đọc `Library/PackageCache` để tra GUID script (2026-12-16)  #process
+- Sai: review cuối D-022 bước 2 (subagent chỉ đọc) grep `.meta` trong `Library/PackageCache` để tìm script theo GUID, trái luật CLAUDE.md "không đụng `Library/`".
+- Nguyên nhân gốc: prompt review không nhắc luật thư mục cấm; subagent không tự đọc CLAUDE.md.
+- Luật từ nay: prompt giao subagent (review hay tìm kiếm) ghi rõ "không đọc `Library/`, `Logs/`, `Temp/`, `UserSettings/`, `_Scratch/`". GUID thuộc package thì tra bằng tên script/class trong `Assets/` hay docs package, hoặc bỏ qua và ghi "chưa tra được".
+
 ### L-080 — File đã ghi là "của user, không đụng" thì không hoàn nguyên, kể cả khi trông giống file build tự sinh (2026-12-16)  #git #process
 - Triệu chứng: 👑 `git checkout --` `Assets/Settings/UniversalRP.asset` sau build WebGL vì diff giống hệt diff build (URP prefiltering), trong khi chính brief của 👑 ghi file này là của user, không đụng. Không còn blob để lấy lại.
 - Nguyên nhân gốc: phán đoán theo mẫu diff, không hỏi chủ file; git không lưu bản chưa commit.

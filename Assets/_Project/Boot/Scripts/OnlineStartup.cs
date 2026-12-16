@@ -88,8 +88,24 @@ namespace BunDauPeo.Boot
             ServiceLocator.Register(new AccountSwitcher(SwitchAccountAsync));
             // Đọc lại mỗi lần hỏi: Tiêu đề có thể mở lại trong cùng một lần chạy app (spec 5.7).
             ServiceLocator.Register(new LocalProgress(() => System.IO.File.Exists(_savePath),
-                () => new SaveService(_savePath).Load()?.ShowFirstRunBox == true,
+                () => ReadFirstRunPending(_savePath),
                 () => Session?.ClearFirstRunBox()));
+        }
+
+        // Dấu hộp lần đầu (spec 5.7); Tiêu đề hỏi mỗi lần chạm. File đang bị khoá thì coi như không có dấu:
+        // không phải save hỏng (L-003), không ghi gì, lần chạm sau đọc lại.
+        public static bool ReadFirstRunPending(string savePath)
+        {
+            if (!System.IO.File.Exists(savePath)) return false;
+            try
+            {
+                return new SaveService(savePath).Load()?.ShowFirstRunBox == true;
+            }
+            catch (Exception e) when (e is System.IO.IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"{nameof(OnlineStartup)}: save locked, first run flag read as false: {e.Message}");
+                return false;
+            }
         }
 
         public Task<OnlineStatus> StartAsync()

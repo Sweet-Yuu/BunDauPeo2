@@ -180,6 +180,33 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual("b", _account.PlayerId);
         }
 
+        // Review bước 2: Huỷ khi lệnh đang gửi mở lại hộp lần đầu, Khách chạy song song lượt đổi tài khoản.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator FirstRun_SignIn_CancelWhileSending_DoesNothing()
+        {
+            var owner = new LocalAccountService("b", _directory);
+            Assert.IsTrue(owner.LinkUserPassAsync("abc", Strong).IsCompleted);
+            yield return ToTitle();
+            yield return ClickWhenReady("TapArea");
+            yield return ClickWhenReady(SignIn);
+
+            _account.SignInGate = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            yield return SubmitCredential("abc");
+            yield return null;
+            const string cancel = "CredentialCancelBtn_PH_300x90";
+            Assert.AreEqual(ClickStatus.NotInteractable, UiDriver.Click(cancel).Status, "Cancel is locked while sending");
+            // Đường gọi khác (phím Back, test) vẫn không đóng được hộp.
+            GameObject.Find(cancel).GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(AccountBoxes.IsShown, "box stays open while sending");
+            Assert.IsFalse(Box<FirstRunBox>().IsShown, "first run box does not come back");
+
+            _account.SignInGate.SetResult(true);
+            _account.SignInGate = null;
+            yield return WaitForScene("Restaurant");
+            Assert.AreEqual("b", _account.PlayerId);
+        }
+
         [UnityTest, Timeout(180000)]
         public IEnumerator FirstRun_Offline_Retry_NoSaveUntilEntered()
         {
@@ -296,6 +323,8 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return TitleRelaunch.Run();
+            // Dấu Reset bật = lần đầu, mà lần đầu thì không có nút góc (spec, bảng nền tảng).
+            Assert.IsFalse(Usable(TitleDriver.AccountCorner), "no corner button while the Reset flag is on");
             yield return ClickWhenReady("TapArea");
             Assert.IsTrue(Box<FirstRunBox>().IsShown, "Reset shows the first run box again");
             yield return Shot("title-after-reset");

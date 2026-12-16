@@ -53,13 +53,7 @@ namespace BunDauPeo.Online
         {
             try
             {
-                if (UnityServices.State != ServicesInitializationState.Initialized || !AuthenticationService.Instance.IsSignedIn) return;
-                var info = await AuthenticationService.Instance.GetPlayerInfoAsync();
-                _names.Clear();
-                foreach (var identity in info.Identities)
-                    if (identity.TypeId == GoogleTypeId) _names.Add("Google");
-                if (!string.IsNullOrEmpty(info.Username)) _names.Add(info.Username);
-                await ReadItchAsync();
+                await ReadNamesAsync();
             }
             catch (Exception e)
             {
@@ -68,21 +62,33 @@ namespace BunDauPeo.Online
             }
         }
 
+        private async Task ReadNamesAsync()
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized || !AuthenticationService.Instance.IsSignedIn) return;
+            var info = await AuthenticationService.Instance.GetPlayerInfoAsync();
+            _names.Clear();
+            foreach (var identity in info.Identities)
+                if (identity.TypeId == GoogleTypeId) _names.Add("Google");
+            if (!string.IsNullOrEmpty(info.Username)) _names.Add(info.Username);
+            await ReadItchAsync();
+        }
+
+        // Hộp Tài khoản đọc IsLinked ngay sau lệnh này: đọc danh tính lỗi thì trả lỗi (Thử lại), không báo "Chưa liên kết" sai.
         public async Task<AccountResult> EnsureSignedInAsync()
         {
             try
             {
                 await UgsGameServer.EnsureInitializedAsync(_environment);
                 if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+                await ReadNamesAsync();
             }
             catch (Exception e)
             {
                 var status = UgsErrors.MapAccount(e, AccountMethod.UserPass, signIn: true);
-                Debug.LogWarning($"{Log} anonymous sign in failed ({status}): {e.Message}");
+                Debug.LogWarning($"{Log} anonymous sign in or identity read failed ({status}): {e.Message}");
                 return new AccountResult(status);
             }
 
-            await RefreshAsync();
             return new AccountResult(AccountStatus.Ok);
         }
 

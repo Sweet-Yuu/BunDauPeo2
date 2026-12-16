@@ -69,8 +69,10 @@ namespace BunDauPeo.UI
             PopupTween.Hide(_current, _view.Dim, _view.Tween, null);
         }
 
+        // Đang gửi thì không huỷ được: lệnh đổi tài khoản vẫn chạy tiếp, Tiêu đề mở lại hộp cha sẽ cho vào game song song với nó.
         private static void Cancel()
         {
+            if (_busy) return;
             Hide();
             Closed.SafeInvoke();
         }
@@ -287,6 +289,10 @@ namespace BunDauPeo.UI
             _view.Google.interactable = value;
             _view.UserPass.interactable = value;
             _view.CredAction.interactable = value;
+            _view.ChooseCancel.interactable = value;
+            _view.CredCancel.interactable = value;
+            _view.ConfirmCancel.interactable = value;
+            _view.ConflictCancel.interactable = value;
         }
 
         // Nạp prefab một lần; đổi scene hay test dọn mà object bị huỷ thì nạp lại (L-046).

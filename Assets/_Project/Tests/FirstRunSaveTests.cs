@@ -67,6 +67,23 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(File.Exists(_path));
         }
 
+        // Tiêu đề đọc dấu mỗi lần chạm: không có file thì không đọc gì; file đang bị khoá là "không có dấu", không phải save hỏng.
+        [Test]
+        public void ReadFirstRunPending_NoFile_Flag_LockedFile()
+        {
+            Assert.IsFalse(OnlineStartup.ReadFirstRunPending(_path), "chưa có save");
+            Assert.IsFalse(File.Exists(_path + ".corrupt"), "không có file thì không giữ bản hỏng");
+
+            Assert.IsTrue(_service.Save(new PlayerSave { ShowFirstRunBox = true }));
+            Assert.IsTrue(OnlineStartup.ReadFirstRunPending(_path));
+
+            var before = File.ReadAllBytes(_path);
+            using (new FileStream(_path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Assert.IsFalse(OnlineStartup.ReadFirstRunPending(_path), "file đang bị khoá");
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(_path), "không ghi đè save");
+            Assert.IsFalse(File.Exists(_path + ".corrupt"), "khoá không phải hỏng");
+        }
+
         [Test]
         public void OldSaveWithoutField_ReadsFalse()
         {

@@ -1,4 +1,5 @@
 using System;
+using BunDauPeo.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,8 +17,8 @@ namespace BunDauPeo.UI
         protected override void Awake()
         {
             base.Awake();
-            Bind(_signIn, () => SignInClicked?.Invoke());
-            Bind(_guest, () => GuestClicked?.Invoke());
+            Bind(_signIn, () => SignInClicked.SafeInvoke());
+            Bind(_guest, () => GuestClicked.SafeInvoke());
         }
     }
 }
