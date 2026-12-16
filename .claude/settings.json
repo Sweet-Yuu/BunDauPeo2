@@ -15,6 +15,7 @@
     "deny": [
       "Edit(**/*.meta)",
       "Edit(Library/**)",
+      "Read(Library/**)",
       "Edit(Logs/**)",
       "Edit(UserSettings/**)",
       "Edit(Temp/**)",
