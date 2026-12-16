@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,9 +11,6 @@ namespace BunDauPeo.UI
     // Thanh chất lượng của màn quán: nhãn thu nhập, sao chất lượng và chữ "+N" bay lên từ quầy. Số dư nằm ở ResourceBarView.
     public class RestaurantHud : MonoBehaviour
     {
-        private const float FloatSeconds = 1f;
-        private const float FloatRise = 90f;
-
         [SerializeField] private Text _incomeText;
         [SerializeField] private Image _warningIcon;
         [SerializeField] private Image[] _stars;
@@ -21,8 +19,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text[] _floatTexts;
 
         private RestaurantService _service;
-        private float[] _floatAge;
-        private Vector3[] _floatStart;
+        // Tạo một lần: mỗi lần có khoản thu không cấp phát closure mới (Restaurant giữ GC thấp).
+        private TweenCallback[] _hideFloat;
         private int _nextFloat;
         private double _shownTotal = -1;
 
@@ -41,12 +39,11 @@ namespace BunDauPeo.UI
                 return;
             }
 
-            _floatAge = new float[_floatTexts.Length];
-            _floatStart = new Vector3[_floatTexts.Length];
-            for (var i = 0; i < _floatTexts.Length; i++)
+            _hideFloat ??= Array.ConvertAll(_floatTexts, text => (TweenCallback)(() => text.gameObject.SetActive(false)));
+            foreach (var text in _floatTexts)
             {
-                _floatAge[i] = FloatSeconds;
-                _floatTexts[i].gameObject.SetActive(false);
+                KillFloat(text);
+                text.gameObject.SetActive(false);
             }
 
             _service.ProfileChanged += RedrawIncome;
@@ -81,8 +78,6 @@ namespace BunDauPeo.UI
                 _shownTotal = total;
                 RedrawStars();
             }
-
-            AnimateFloats(Time.unscaledDeltaTime);
         }
 
         private bool HasAllReferences()
@@ -105,31 +100,32 @@ namespace BunDauPeo.UI
             Fx.BurstAt(FxId.CoinBurst, _floatOrigin);
             var i = _nextFloat;
             _nextFloat = (_nextFloat + 1) % _floatTexts.Length;
-            _floatAge[i] = 0f;
-            _floatStart[i] = _floatOrigin.position;
             var text = _floatTexts[i];
+            KillFloat(text);
+            var start = _floatOrigin.position;
             text.text = "+" + coins.ToString(CultureInfo.InvariantCulture);
-            text.rectTransform.position = _floatStart[i];
+            text.rectTransform.position = start;
             // Nền phòng sáng nên dùng màu cam đậm.
             text.color = new Color(0.92f, 0.50f, 0.05f, 1f);
             text.gameObject.SetActive(true);
+
+            // Bay CoinFloatRise px (theo cỡ Canvas) và mờ dần, cả hai tuyến tính như cũ.
+            var r = UiTuning.Current.Restaurant;
+            var end = start + Vector3.up * (r.CoinFloatRise * transform.lossyScale.x);
+            if (r.CoinFloatSeconds <= 0f)
+            {
+                text.gameObject.SetActive(false);
+                return;
+            }
+
+            text.rectTransform.DOMove(end, r.CoinFloatSeconds).SetEase(Ease.Linear).SetUpdate(true).SetLink(text.gameObject);
+            UiTween.Alpha(text, 0f, r.CoinFloatSeconds, Ease.Linear).OnComplete(_hideFloat[i]);
         }
 
-        private void AnimateFloats(float dt)
+        private static void KillFloat(Text text)
         {
-            var rise = FloatRise * transform.lossyScale.x;
-            for (var i = 0; i < _floatTexts.Length; i++)
-            {
-                if (_floatAge[i] >= FloatSeconds) continue;
-                _floatAge[i] += dt;
-                var t = Mathf.Clamp01(_floatAge[i] / FloatSeconds);
-                var text = _floatTexts[i];
-                text.rectTransform.position = _floatStart[i] + Vector3.up * (rise * t);
-                var color = text.color;
-                color.a = 1f - t;
-                text.color = color;
-                if (t >= 1f) text.gameObject.SetActive(false);
-            }
+            DOTween.Kill(text);
+            DOTween.Kill(text.rectTransform);
         }
     }
 }

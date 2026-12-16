@@ -94,7 +94,7 @@ namespace BunDauPeo.Tests
         }
 
         // Cắt ở "//" đầu tiên nằm ngoài chuỗi (số dấu " đứng trước là chẵn). Thô: bỏ qua \" trong chuỗi.
-        private static string CutComment(string line)
+        internal static string CutComment(string line)
         {
             for (var i = line.IndexOf("//"); i >= 0; i = line.IndexOf("//", i + 1))
                 if (line.Take(i).Count(c => c == '"') % 2 == 0) return line.Substring(0, i);

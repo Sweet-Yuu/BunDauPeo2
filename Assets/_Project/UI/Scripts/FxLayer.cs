@@ -1,5 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 
 namespace BunDauPeo.UI
@@ -46,6 +46,7 @@ namespace BunDauPeo.UI
         private void OnDisable()
         {
             if (Current == this) Current = null;
+            DOTween.Kill(this);
             foreach (var pair in _shaking) if (pair.Key != null) pair.Key.anchoredPosition = pair.Value;
             _shaking.Clear();
         }
@@ -79,27 +80,22 @@ namespace BunDauPeo.UI
         }
 
         // Rung ngang một RectTransform (ui_deny, boss ra chiêu, thua trận); đang rung thì bỏ lượt mới (vị trí gốc không trôi).
-        public void Shake(RectTransform target, float amplitude, float seconds)
+        // DOTween.Punch (lõi) = DOPunchAnchorPos của module; đồng hồ thật, không dừng khi tạm dừng trận (spec 5.3).
+        public void Shake(RectTransform target, ShakePreset preset)
         {
-            if (target == null || _shaking.ContainsKey(target) || !isActiveAndEnabled) return;
-            StartCoroutine(ShakeRoutine(target, amplitude, seconds));
-        }
-
-        private IEnumerator ShakeRoutine(RectTransform target, float amplitude, float seconds)
-        {
+            if (target == null || preset == null || _shaking.ContainsKey(target) || !isActiveAndEnabled) return;
+            if (preset.Seconds <= 0f || preset.Amplitude == 0f) return;
             var origin = target.anchoredPosition;
             _shaking[target] = origin;
-            var t = 0f;
-            while (t < seconds && target != null)
-            {
-                t += Time.unscaledDeltaTime;
-                var k = 1f - Mathf.Clamp01(t / seconds);
-                target.anchoredPosition = origin + new Vector2(Mathf.Sin(t * 70f) * amplitude * k, 0f);
-                yield return null;
-            }
-
-            if (target != null) target.anchoredPosition = origin;
-            _shaking.Remove(target);
+            // Target là FxLayer, không phải nút: PopupTween.Press kill tween theo nút sẽ không cắt ngang rung.
+            DOTween.Punch(() => target.anchoredPosition, v => target.anchoredPosition = v,
+                    new Vector3(preset.Amplitude, 0f, 0f), preset.Seconds, UiTuning.Current.Shake.Vibrato, 1f)
+                .SetTarget(this).SetLink(target.gameObject).SetUpdate(true)
+                .OnKill(() =>
+                {
+                    if (target != null) target.anchoredPosition = origin;
+                    _shaking.Remove(target);
+                });
         }
     }
 
@@ -122,9 +118,10 @@ namespace BunDauPeo.UI
             if (FxLayer.Current != null) FxLayer.Current.PlayAtScreen(id, new Vector2(Screen.width / 2f, Screen.height / 2f));
         }
 
-        public static void Shake(RectTransform target, float amplitude = 10f, float seconds = 0.2f)
+        // preset null = UiTuning Shake.Default.
+        public static void Shake(RectTransform target, ShakePreset preset = null)
         {
-            if (FxLayer.Current != null) FxLayer.Current.Shake(target, amplitude, seconds);
+            if (FxLayer.Current != null) FxLayer.Current.Shake(target, preset ?? UiTuning.Current.Shake.Default);
         }
     }
 }

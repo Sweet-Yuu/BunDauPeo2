@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace BunDauPeo.UI
 {
-    // Hiện/ẩn hộp bằng DOTween (spec 5.6). Chỉ API lõi (DOScale, DOTween.To): module .cs của DOTween nằm ở
+    // Hiện/ẩn hộp bằng DOTween (spec 5.6). box = null: chỉ mờ nền (hộp kín màn, spec bước 3+4 mục 5.2). Chỉ API lõi (DOScale, DOTween.To): module .cs của DOTween nằm ở
     // Assembly-CSharp-firstpass nên asmdef không gọi được. Thời gian 0 thì đặt giá trị cuối ngay (test, ảnh chụp).
     public static class PopupTween
     {
@@ -12,11 +12,12 @@ namespace BunDauPeo.UI
         {
             Kill(box, dim);
             dim.gameObject.SetActive(true);
-            box.gameObject.SetActive(true);
             dim.alpha = 0f;
             dim.blocksRaycasts = true;
+            UiTween.Fade(dim, 1f, s.DimFadeIn, s.DimEase);
+            if (box == null) return;
+            box.gameObject.SetActive(true);
             box.localScale = Vector3.one * s.ShowFromScale;
-            Fade(dim, 1f, s.DimFadeIn, s.DimEase, null);
             Scale(box, 1f, s.ShowDuration, s.ShowEase);
         }
 
@@ -26,13 +27,17 @@ namespace BunDauPeo.UI
         {
             Kill(box, dim);
             dim.blocksRaycasts = false;
-            Scale(box, s.HideToScale, s.HideDuration, s.HideEase);
-            Fade(dim, 0f, s.HideDuration, s.HideEase, () =>
+            if (box != null) Scale(box, s.HideToScale, s.HideDuration, s.HideEase);
+            var fade = UiTween.Fade(dim, 0f, s.HideDuration, s.HideEase);
+            if (fade == null) Finish();
+            else fade.OnComplete(Finish);
+
+            void Finish()
             {
-                box.gameObject.SetActive(false);
+                if (box != null) box.gameObject.SetActive(false);
                 dim.gameObject.SetActive(false);
                 done?.Invoke();
-            });
+            }
         }
 
         // Đổi sang hộp khác khi nền đang hiện: hộp mới đứng yên ở cỡ thật (có thể còn cỡ của lượt ẩn trước).
@@ -54,21 +59,8 @@ namespace BunDauPeo.UI
 
         private static void Kill(RectTransform box, CanvasGroup dim)
         {
-            DOTween.Kill(box);
+            if (box != null) DOTween.Kill(box);
             DOTween.Kill(dim);
-        }
-
-        private static void Fade(CanvasGroup dim, float to, float duration, Ease ease, Action done)
-        {
-            if (duration <= 0f)
-            {
-                dim.alpha = to;
-                done?.Invoke();
-                return;
-            }
-            var tween = DOTween.To(() => dim.alpha, a => dim.alpha = a, to, duration).SetEase(ease)
-                .SetTarget(dim).SetUpdate(true).SetLink(dim.gameObject);
-            if (done != null) tween.OnComplete(() => done());
         }
 
         private static void Scale(RectTransform box, float to, float duration, Ease ease)

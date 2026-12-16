@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -69,38 +70,24 @@ namespace BunDauPeo.UI
         // Trượt món `index` (vị trí trong layout vừa Sync) từ lệch `offset` về chỗ của nó trong `seconds` (món bay của nháp); chỉ là hình, không đổi bố cục.
         public void Slide(int index, Vector2 offset, float seconds)
         {
-            _slide = null;
             if (index < 0 || index >= _pieces.Count || offset.sqrMagnitude < 1e-6f || seconds <= 0f) return;
-            _slide = _pieces[index].transform;
-            _slideOffset = offset;
-            _slideLeft = seconds;
-            _slideTotal = seconds;
-            _slide.localPosition = offset;
-        }
-
-        private Transform _slide;
-        private Vector2 _slideOffset;
-        private float _slideLeft, _slideTotal;
-
-        private void Update()
-        {
-            if (_slide == null) return;
-            _slideLeft -= Time.unscaledDeltaTime;
-            var t = Mathf.Clamp01(_slideLeft / _slideTotal);
-            _slide.localPosition = _slideOffset * (t * t * (3f - 2f * t));
-            if (_slideLeft <= 0f) _slide = null;
+            var piece = _pieces[index].transform;
+            DOTween.Kill(piece);
+            piece.localPosition = offset;
+            piece.DOLocalMove(Vector3.zero, seconds).SetEase(UiTuning.Current.Restaurant.FurnitureSlideEase)
+                .SetUpdate(true).SetLink(piece.gameObject);
         }
 
         public void Sync(IReadOnlyList<PlacedFurniture> layout)
         {
             foreach (var piece in _pieces)
             {
+                DOTween.Kill(piece.transform);
                 if (Application.isPlaying) Destroy(piece);
                 else DestroyImmediate(piece);
             }
 
             _pieces.Clear();
-            _slide = null;
             System.Array.Clear(_dishes, 0, _dishes.Length);
             for (var i = 0; i < layout.Count; i++) Build(layout[i]);
             if (_service != null) _spots.Rebuild(layout, _service.MainSize, _service.YardDepth, _service.MainRows);

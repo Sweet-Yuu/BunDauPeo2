@@ -5,16 +5,18 @@ namespace BunDauPeo.UI
     // Tư thế đi của người trong quán (spec 5.6): mỗi bước nhún lên rồi về, nghiêng một bên; bước sau nghiêng bên kia.
     public static class WalkPose
     {
-        public const float StepsPerSecond = 2f;
-        public const float LiftPx = 6f;
-        public const float SwayDegrees = 6f;
+        // Số nằm ở UiTuning.Restaurant (chỉnh trong Inspector); công thức giữ code (spec 4.1 "Giữ code").
+        private static RestaurantTuning T => UiTuning.Current.Restaurant;
+        public static float StepsPerSecond => T.StepsPerSecond;
+        public static float LiftPx => T.LiftPx;
+        public static float SwayDegrees => T.SwayDegrees;
 
         // Hoạt hình mèo (chỉ có một tư thế mỗi con): nhún đi kèm co giãn, đứng thì thở, làm việc thì nhấp nhô.
-        public const float SquashAmount = 0.07f;
-        public const float BreatheAmount = 0.03f;
-        public const float BreathePerSecond = 0.35f;
-        public const float BounceLiftPx = 3f;
-        public const float BouncePerSecond = 1.6f;
+        public static float SquashAmount => T.SquashAmount;
+        public static float BreatheAmount => T.BreatheAmount;
+        public static float BreathePerSecond => T.BreathePerSecond;
+        public static float BounceLiftPx => T.BounceLiftPx;
+        public static float BouncePerSecond => T.BouncePerSecond;
 
         public static readonly (float Lift, float Angle) Idle = (0f, 0f);
 

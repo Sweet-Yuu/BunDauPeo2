@@ -252,6 +252,7 @@ namespace BunDauPeo.EditorTools
             // Số khởi điểm nằm ở field initializer của StarConfig; asset đã có thì giữ số bạn đã chỉnh.
             GetOrCreateAsset<StarConfig>(StarConfigPath, null);
             GetOrCreateAsset<LevelConfig>(LevelConfigPath, null);
+            EnsureUiTuning();
 
             CreateRestaurantData();
             CreateCombatData();
@@ -308,6 +309,15 @@ namespace BunDauPeo.EditorTools
         public static void EnsurePopupTween()
         {
             GetOrCreateAsset<PopupTweenSettings>(PopupTweenPath, null);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Thông số hiệu ứng UI và số bố cục (D-022 bước 3+4). Đã có thì giữ số user chỉnh (L-047). Chạy lại được.
+        public const string UiTuningPath = "Assets/_Project/UI/Resources/UiTuning.asset";
+
+        public static void EnsureUiTuning()
+        {
+            GetOrCreateAsset<UiTuning>(UiTuningPath, null);
             AssetDatabase.SaveAssets();
         }
 

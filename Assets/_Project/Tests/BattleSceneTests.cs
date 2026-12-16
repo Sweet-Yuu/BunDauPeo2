@@ -3,6 +3,7 @@ using System.Linq;
 using BunDauPeo.Combat;
 using BunDauPeo.EditorTools;
 using BunDauPeo.UI;
+using DG.Tweening;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -368,7 +369,7 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(CombatViewText.UnitHp(1000, 1000), hp.text);
 
                 view.ApplyDelta(-200);
-                for (var i = 0; i < 20; i++) view.Tick(0.1f);
+                for (var i = 0; i < 20; i++) DOTween.ManualUpdate(0.1f, 0.1f);
                 Assert.AreEqual(CombatViewText.UnitHp(800, 1000), hp.text);
                 Assert.AreEqual("800/1000", hp.text);
 
@@ -391,14 +392,22 @@ namespace BunDauPeo.Tests
                 TestData.Edit(withArt, so => so.FindProperty("_sprite").objectReferenceValue = art);
 
                 view.Bind(BattleUnit.ForEnemy(withArt, 0), BattleLayout.EnemyRect(0, false));
-                view.Tick(0.01f);
+                DOTween.ManualUpdate(0.01f, 0.01f);
                 Assert.AreSame(art, body.sprite);
                 Assert.AreEqual(Color.white, body.color, "hình thật không bị nhuộm màu quái");
 
-                view.Bind(BattleUnit.ForEnemy(CombatTestData.Enemy("plain", hp: 1000), 0), BattleLayout.EnemyRect(0, false));
-                view.Tick(0.01f);
+                // Review Focus 2: quái đầu trúng đòn chết (thanh máu, chớp, mờ đang chạy) rồi view được Bind lại cho quái mới.
+                view.ApplyDelta(-1000);
+                var plain = BattleUnit.ForEnemy(CombatTestData.Enemy("plain", hp: 1000), 0);
+                view.Bind(plain, BattleLayout.EnemyRect(0, false));
+                var plainColor = body.color;
+                DOTween.ManualUpdate(1f, 1f);
                 Assert.AreSame(block, body.sprite, "ô trống: khối màu như cũ");
                 Assert.AreNotEqual(Color.white, body.color);
+                var fill = (Image)new SerializedObject(view).FindProperty("_hpFill").objectReferenceValue;
+                Assert.AreEqual(plain.HpRatio, fill.fillAmount, 1e-4f, "tween thanh máu của quái cũ không được chạy tiếp");
+                Assert.AreEqual(plainColor, body.color, "tween chớp của quái cũ không được đổi màu quái mới");
+                Assert.AreEqual(1f, view.GetComponent<CanvasGroup>().alpha, "tween mờ khi chết của quái cũ không được ẩn quái mới");
                 Object.DestroyImmediate(art);
                 Object.DestroyImmediate(tex);
             });

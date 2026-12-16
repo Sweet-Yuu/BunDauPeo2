@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
@@ -12,12 +13,13 @@ namespace BunDauPeo.UI
 {
     // Chỉ vẽ: không chứa luật. Mỗi khung so CombatService.Current với trận đang vẽ; khác thì vẽ lại hoặc về "Chưa có trận".
     // Hoạt hình phát từng BattleActionResult theo Time.unscaledDeltaTime (không dùng Time.timeScale, để quán không bị ảnh hưởng).
+    // Phần hình (nhích, số bay, thanh máu, chớp, băng đợt) là tween UpdateType.Manual, tua bằng DOTween.ManualUpdate
+    // đúng một lần mỗi khung với dt của trận: tạm dừng (dt = 0) thì đứng, x2 thì nhịp ngắn lại nên nhanh gấp đôi.
     public class BattleView : MonoBehaviour
     {
         public const string BattleScene = "Battle", RestaurantScene = "Restaurant";
 
         private const int SlotCount = 5, TurnCellCount = 10;
-        private const float StrikeDistance = 60f, FloatRise = 90f;
 
         private static readonly Color DamageOnEnemy = Color.white;
         private static readonly Color DamageOnAlly = new(1f, 0.55f, 0.45f);
@@ -26,7 +28,6 @@ namespace BunDauPeo.UI
         private static readonly Color AutoOff = new(0.30f, 0.33f, 0.45f);
         private static readonly Color AllyCell = new(0.30f, 0.50f, 0.90f);
         private static readonly Color EnemyCell = new(0.70f, 0.22f, 0.25f);
-        private const float WaveBannerSeconds = 1f;
 
         [SerializeField] private BattleUnitView[] _allies;
         [SerializeField] private BattleUnitView[] _enemies;
@@ -46,16 +47,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _waveBannerText;
         [SerializeField] private BattlePausePopup _pause;
 
-        private sealed class FloatText
-        {
-            public Text Text;
-            public float Age;
-            public float Life;
-            public Vector2 Start;
-        }
-
         private readonly Queue<BattleActionResult> _queue = new();
-        private readonly List<FloatText> _floats = new();
+        private readonly List<Text> _floats = new();
 
         private CombatService _service;
         private BattleSession _drawn;
@@ -68,7 +61,7 @@ namespace BunDauPeo.UI
         private bool _impacted;
         // Đợt đang hiện trên màn: chỉ tăng khi đòn kết liễu phát xong, cùng lúc quái mới hiện.
         private int _shownWave;
-        private float _bannerLeft;
+        private TweenCallback _hideBanner;
         private Text _speedLabel;
         private Text[] _cellLabels;
         private string[] _cellNames;
@@ -76,7 +69,8 @@ namespace BunDauPeo.UI
         private int _shownWaveLabel = -1, _shownWaveCount = -1;
         private bool _shownFast;
 
-        public static float ActionSeconds(bool fast) => fast ? 0.3f : 0.6f;
+        public static float ActionSeconds(bool fast) =>
+            fast ? UiTuning.Current.Battle.FastActionSeconds : UiTuning.Current.Battle.ActionSeconds;
 
         // Task sau (bảng chiêu) đưa kết quả đòn của người chơi vào đây.
         public bool IsBusy => _playing != null || _queue.Count > 0;
@@ -117,6 +111,7 @@ namespace BunDauPeo.UI
             _speedLabel = _speedButton.GetComponentInChildren<Text>(true);
             _cellLabels = System.Array.ConvertAll(_turnCells, c => c.GetComponentInChildren<Text>(true));
             _cellNames = new string[_turnCells.Length];
+            _hideBanner ??= () => _waveBanner.SetActive(false);
             // Chạm quái hoặc người phe ta đặt mục tiêu (đồng minh cho chiêu hồi máu). Đọc Unit lúc chạm vì hình được dùng lại giữa các đợt.
             foreach (var view in _enemies) Listen(view.Button, () => _panel.ChooseEnemy(view.Unit));
             foreach (var view in _allies) Listen(view.Button, () => _panel.ChooseAlly(view.Unit));
@@ -194,17 +189,16 @@ namespace BunDauPeo.UI
             var paused = IsPaused;
             if (paused) dt = 0f;
             if (session != null && !paused) Animate(session, dt);
-            foreach (var view in _allies) view.Tick(dt);
-            foreach (var view in _enemies) view.Tick(dt);
-            TickFloats(dt);
+            // Sau Animate để tween vừa tạo trong khung này đi ngay dt, như bộ đếm cũ.
+            DOTween.ManualUpdate(dt, dt);
             if (session != null)
             {
                 RefreshHud(session);
-                RefreshTopBar(session, dt);
+                RefreshTopBar(session);
             }
         }
 
-        private void RefreshTopBar(BattleSession session, float dt)
+        private void RefreshTopBar(BattleSession session)
         {
             // Mọi chuỗi chỉ gán khi đổi: Update chạy mỗi khung, không được tạo chuỗi hay danh sách mới (performance.md).
             if (_shownWaveLabel != _shownWave || _shownWaveCount != session.WaveCount)
@@ -236,12 +230,6 @@ namespace BunDauPeo.UI
                 _shownFast = _service.FastEnabled;
                 _speedLabel.text = CombatViewText.SpeedLabel(_shownFast);
             }
-
-            if (_bannerLeft > 0f)
-            {
-                _bannerLeft -= dt;
-                if (_bannerLeft <= 0f) _waveBanner.SetActive(false);
-            }
         }
 
         // Màn kết quả chỉ hiện khi đòn cuối đã phát xong.
@@ -259,11 +247,11 @@ namespace BunDauPeo.UI
             _queue.Clear();
             _playing = null;
             _actorView = null;
-            foreach (var text in _floats) text.Text.gameObject.SetActive(false);
+            foreach (var text in _floats) HideFloat(text);
             _emptyRoot.SetActive(session == null);
             _pause.Close();
+            DOTween.Kill(_waveBanner);
             _waveBanner.SetActive(false);
-            _bannerLeft = 0f;
             _shownWave = session?.WaveIndex ?? 0;
             _topBar.SetActive(session != null);
 
@@ -303,13 +291,11 @@ namespace BunDauPeo.UI
 
             _elapsed += dt;
             var t = Mathf.Clamp01(_elapsed / _duration);
-            if (_actorView != null) _actorView.Nudge(StrikeOffset(_playing) * Mathf.Sin(t * Mathf.PI));
-
             if (!_impacted && t >= 0.5f) Impact(_playing);
             if (_elapsed < _duration) return;
 
             if (!_impacted) Impact(_playing);
-            if (_actorView != null) _actorView.Nudge(Vector2.zero);
+            if (_actorView != null) _actorView.Rest();
             // Đợt mới chỉ hiện sau khi đòn kết liễu phát xong.
             if (_playing.NextWaveStarted)
             {
@@ -317,7 +303,10 @@ namespace BunDauPeo.UI
                 _shownWave++;
                 _waveBannerText.text = CombatViewText.WaveLabel(_shownWave + 1, _drawn.WaveCount);
                 _waveBanner.SetActive(true);
-                _bannerLeft = WaveBannerSeconds;
+                DOTween.Kill(_waveBanner);
+                // Băng đợt cũng theo đồng hồ trận: tạm dừng thì vẫn hiện.
+                DOVirtual.DelayedCall(UiTuning.Current.Battle.WaveBannerSeconds, _hideBanner)
+                    .SetUpdate(UpdateType.Manual, true).SetTarget(_waveBanner).SetLink(_waveBanner);
             }
 
             _playing = null;
@@ -331,6 +320,7 @@ namespace BunDauPeo.UI
             _elapsed = 0f;
             _duration = ActionSeconds(_service != null && _service.FastEnabled);
             _impacted = false;
+            if (_actorView != null) _actorView.Strike(StrikeOffset(result), _duration);
         }
 
         // Hướng nhích về phía mục tiêu đầu tiên; đòn không có mục tiêu (không xảy ra ở trận thường) thì nhích về phía đối diện.
@@ -341,7 +331,7 @@ namespace BunDauPeo.UI
             var direction = target != null
                 ? target.Home - _actorView.Home
                 : (result.Actor.IsAlly ? Vector2.right : Vector2.left);
-            return direction.normalized * StrikeDistance;
+            return direction.normalized * UiTuning.Current.Battle.StrikeDistance;
         }
 
         private void Impact(BattleActionResult result)
@@ -352,7 +342,7 @@ namespace BunDauPeo.UI
             if (heavy && result.Actor != null && !result.Actor.IsAlly && result.Skill.Target == SkillTarget.AllEnemies)
             {
                 AudioPlayer.Sound.Play(SoundCue.BossRoar);
-                if (_allies.Length > 0 && _allies[0].transform.parent is RectTransform field) Fx.Shake(field, 14f, 0.3f);
+                if (_allies.Length > 0 && _allies[0].transform.parent is RectTransform field) Fx.Shake(field, UiTuning.Current.Shake.BossSkill);
             }
 
             foreach (var hit in result.Hits)
@@ -385,42 +375,29 @@ namespace BunDauPeo.UI
 
         private void SpawnFloat(Vector2 anchoredPosition, string text, Color color)
         {
-            var entry = _floats.Find(f => !f.Text.gameObject.activeSelf);
+            var entry = _floats.Find(f => !f.gameObject.activeSelf);
             if (entry == null)
             {
-                var clone = Instantiate(_floatTemplate, _floatTemplate.transform.parent);
-                entry = new FloatText { Text = clone };
+                entry = Instantiate(_floatTemplate, _floatTemplate.transform.parent);
                 _floats.Add(entry);
             }
 
-            entry.Age = 0f;
-            entry.Life = ActionSeconds(_service != null && _service.FastEnabled) * 1.5f;
-            entry.Start = anchoredPosition;
-            entry.Text.text = text;
-            entry.Text.color = color;
-            entry.Text.rectTransform.anchoredPosition = anchoredPosition;
-            entry.Text.gameObject.SetActive(true);
+            var b = UiTuning.Current.Battle;
+            var life = ActionSeconds(_service != null && _service.FastEnabled) * b.FloatLifeFactor;
+            HideFloat(entry);
+            entry.text = text;
+            entry.color = color;
+            entry.rectTransform.anchoredPosition = anchoredPosition;
+            entry.gameObject.SetActive(true);
+            UiTween.AnchorPos(entry.rectTransform, anchoredPosition + Vector2.up * b.FloatRise, life, Ease.Linear, manual: true);
+            UiTween.Alpha(entry, 0f, life, b.FloatFadeEase, manual: true)?.OnComplete(() => entry.gameObject.SetActive(false));
         }
 
-        private void TickFloats(float dt)
+        private static void HideFloat(Text text)
         {
-            foreach (var entry in _floats)
-            {
-                if (!entry.Text.gameObject.activeSelf) continue;
-
-                entry.Age += dt;
-                var t = entry.Age / entry.Life;
-                if (t >= 1f)
-                {
-                    entry.Text.gameObject.SetActive(false);
-                    continue;
-                }
-
-                entry.Text.rectTransform.anchoredPosition = entry.Start + Vector2.up * (FloatRise * t);
-                var color = entry.Text.color;
-                color.a = 1f - t * t;
-                entry.Text.color = color;
-            }
+            DOTween.Kill(text);
+            DOTween.Kill(text.rectTransform);
+            text.gameObject.SetActive(false);
         }
     }
 }

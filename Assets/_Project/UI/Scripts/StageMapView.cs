@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +13,6 @@ namespace BunDauPeo.UI
     // Chỉ vẽ và mở popup; luật mở màn, thể lực, thưởng nằm ở StageProgressService và CombatService.
     public class StageMapView : MonoBehaviour, IHubPage, IResourcePage
     {
-        private const float HintSeconds = 2f, NodeSize = 120f, LinkThickness = 14f;
         private static readonly Color LinkIdle = new(0.35f, 0.36f, 0.42f);
         private static readonly Color LinkDone = new(0.30f, 0.70f, 0.40f);
 
@@ -53,7 +53,7 @@ namespace BunDauPeo.UI
         private bool _ready;
         private bool _built;
         private bool _dirty = true;
-        private float _hintLeft;
+        private TweenCallback _hideHint;
         private CanvasGroup _markerGroup;
         private int _chapter;
         private bool _resolveChapter = true;
@@ -126,6 +126,7 @@ namespace BunDauPeo.UI
             if (_service != null) _service.Progress.Changed += MarkDirty;
             if (_wallet != null) _wallet.Changed += MarkDirty;
             _markerGroup = _nextMarker.GetComponent<CanvasGroup>();
+            _hideHint ??= () => _hintText.gameObject.SetActive(false);
             _dirty = true;
             _ready = true;
         }
@@ -139,6 +140,8 @@ namespace BunDauPeo.UI
             if (_chapterNext != null) _chapterNext.onClick.RemoveListener(OnNext);
             if (_service != null) _service.Progress.Changed -= MarkDirty;
             if (_wallet != null) _wallet.Changed -= MarkDirty;
+            // Vòng nhấp nháy tạo lại ở lần Redraw kế (OnEnable đặt _dirty).
+            if (_markerGroup != null) DOTween.Kill(_markerGroup);
         }
 
         private bool HasAllReferences()
@@ -164,7 +167,7 @@ namespace BunDauPeo.UI
             {
                 // Chuỗi chỉ cần khi hiện; Update chạy mỗi khung nên không dựng chuỗi lúc đang chạy bình thường.
                 _invalidText.text = CombatViewText.InvalidConfigLine();
-                _nextMarker.gameObject.SetActive(false);
+                if (_nextMarker.gameObject.activeSelf) ShowMarker(false);
                 _banner.SetActive(false); // không có Combat thì không có chapter để đổi
                 return;
             }
@@ -172,15 +175,23 @@ namespace BunDauPeo.UI
             if (!_built) Build();
             if (_resolveChapter) ResolveChapter();
             if (_dirty) Redraw();
+        }
 
-            if (_hintLeft > 0f)
+        // Dấu màn kế nhấp nháy MarkerMinAlpha ↔ 1 (Yoyo Linear vô hạn): tạo một lần khi hiện, kill khi ẩn.
+        private void ShowMarker(bool on)
+        {
+            _nextMarker.gameObject.SetActive(on);
+            if (_markerGroup == null) return;
+            if (!on)
             {
-                _hintLeft -= Time.unscaledDeltaTime;
-                if (_hintLeft <= 0f) _hintText.gameObject.SetActive(false);
+                DOTween.Kill(_markerGroup);
+                return;
             }
 
-            if (_markerGroup != null && _nextMarker.gameObject.activeSelf)
-                _markerGroup.alpha = 0.35f + 0.65f * Mathf.PingPong(Time.unscaledTime * 1.5f, 1f);
+            if (DOTween.IsTweening(_markerGroup)) return;
+            var m = UiTuning.Current.StageMap;
+            _markerGroup.alpha = m.MarkerMinAlpha;
+            UiTween.Fade(_markerGroup, 1f, m.MarkerHalfPeriod, Ease.Linear)?.SetLoops(-1, LoopType.Yoyo);
         }
 
         private void ResolveChapter()
@@ -313,13 +324,13 @@ namespace BunDauPeo.UI
                 var b = Local(i + 1, items.Count);
                 var rect = _links[i].rectTransform;
                 rect.anchoredPosition = (a + b) / 2f;
-                rect.sizeDelta = new Vector2((b - a).magnitude, LinkThickness);
+                rect.sizeDelta = new Vector2((b - a).magnitude, UiTuning.Current.Layout.StageLinkThickness);
                 rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
                 _links[i].color = progress.GetStatus(items[i].Id) == StageStatus.Cleared ? LinkDone : LinkIdle;
             }
 
-            _nextMarker.gameObject.SetActive(next >= 0);
-            if (next >= 0) _nextMarker.anchoredPosition = Local(next, items.Count) + new Vector2(0f, NodeSize / 2f + 50f);
+            ShowMarker(next >= 0);
+            if (next >= 0) _nextMarker.anchoredPosition = Local(next, items.Count) + new Vector2(0f, UiTuning.Current.Layout.StageNodeSize / 2f + 50f);
 
             // Chapter dài: cuộn tới NEXT (không có NEXT thì về đầu) chỉ khi mở hoặc đổi chapter; đổi ví/tiến độ không giật vị trí người chơi đã kéo.
             if (_scrollToNext)
@@ -348,7 +359,9 @@ namespace BunDauPeo.UI
                 case StageStatus.Locked:
                     _hintText.text = CombatViewText.LockedHint();
                     _hintText.gameObject.SetActive(true);
-                    _hintLeft = HintSeconds;
+                    DOTween.Kill(_hintText);
+                    DOVirtual.DelayedCall(UiTuning.Current.StageMap.HintSeconds, _hideHint)
+                        .SetUpdate(true).SetTarget(_hintText).SetLink(_hintText.gameObject);
                     break;
                 case StageStatus.Available:
                 case StageStatus.Cleared:

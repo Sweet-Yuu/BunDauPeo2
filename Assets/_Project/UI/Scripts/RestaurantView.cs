@@ -13,7 +13,7 @@ namespace BunDauPeo.UI
     // Đi lại chỉ là hoạt hình, không ảnh hưởng thu nhập.
     public class RestaurantView : MonoBehaviour
     {
-        private const float WalkSeconds = 1.5f;
+        private static float WalkSeconds => UiTuning.Current.Restaurant.WalkSeconds;
 
         [SerializeField] private Transform _actors;
         // Nơi có điểm đứng và đĩa: lấy từ bố cục nội thất (FurnitureWorldView.Spots), không còn RectTransform trong scene.

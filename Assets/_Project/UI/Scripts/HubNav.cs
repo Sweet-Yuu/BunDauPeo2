@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,10 +13,8 @@ namespace BunDauPeo.UI
     // panel hay Menu mở thì đồng hồ sự cố dừng. Luật chọn ô nằm ở HubNavState.
     public class HubNav : MonoBehaviour
     {
-        // Dùng chung cho builder và test: không nút nào của game được lọt vào dải 0–120 px của khung 1920×1080.
-        public const float BarHeight = 120f;
-
-        private const float ToastSeconds = 2f;
+        // Dùng chung cho builder và test: không nút nào của game được lọt vào dải 0–BarHeight px của khung 1920×1080.
+        public static float BarHeight => UiTuning.Current.Layout.NavBarHeight;
         private static readonly Color TabColor = new(0.20f, 0.23f, 0.31f);
         private static readonly Color TabHighlight = new(0.30f, 0.50f, 0.90f);
 
@@ -45,7 +44,7 @@ namespace BunDauPeo.UI
         private readonly HashSet<object> _barHiders = new();
         private readonly List<IHubPage> _openPages = new();
         private RestaurantService _service;
-        private float _toastLeft;
+        private TweenCallback _hideToast;
 
         public HubNavState State { get; private set; } = new HubNavState();
 
@@ -170,10 +169,6 @@ namespace BunDauPeo.UI
             // Trang của quán mở từ nút trong thanh quán nên không có event: xét lại mỗi khung (rẻ).
             ApplyLobbyHud();
             ApplyBar();
-            if (_toastLeft <= 0f) return;
-
-            _toastLeft -= Time.unscaledDeltaTime;
-            if (_toastLeft <= 0f) _comingSoonToast.SetActive(false);
         }
 
         private bool HasAllReferences()
@@ -211,7 +206,10 @@ namespace BunDauPeo.UI
         public void ShowComingSoon()
         {
             _comingSoonToast.SetActive(true);
-            _toastLeft = ToastSeconds;
+            _hideToast ??= () => _comingSoonToast.SetActive(false);
+            DOTween.Kill(_comingSoonToast);
+            DOVirtual.DelayedCall(UiTuning.Current.Toast.ComingSoonSeconds, _hideToast)
+                .SetUpdate(true).SetTarget(_comingSoonToast).SetLink(_comingSoonToast);
         }
 
         private void OpenGacha() => Select(HubTab.Gacha);

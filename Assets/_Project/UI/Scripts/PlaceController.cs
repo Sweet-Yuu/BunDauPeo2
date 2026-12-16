@@ -170,9 +170,10 @@ namespace BunDauPeo.UI
 
         private void OnStore() => _mode.Store();
 
-        // Thanh nổi mặc định nằm trên món; đỉnh chạm vùng HUD trên (176 đơn vị canvas) thì lật xuống dưới, trừ khi đáy lại chạm hàng nút dưới (230 từ đáy): khi đó ở lại trên.
-        public const float HudTopLimit = 176f;
-        public const float BuildRowLimit = 230f;
+        // Thanh nổi mặc định nằm trên món; đỉnh chạm vùng HUD trên (UiTuning Layout, 176 đơn vị canvas) thì lật xuống dưới,
+        // trừ khi đáy lại chạm hàng nút dưới (230 từ đáy): khi đó ở lại trên.
+        public static float HudTopLimit => UiTuning.Current.Layout.PlaceHudTopLimit;
+        public static float BuildRowLimit => UiTuning.Current.Layout.PlaceBuildRowLimit;
 
         public static bool FlipBelow(float aboveTopFromTop, float belowBottomFromBottom) =>
             aboveTopFromTop < HudTopLimit && belowBottomFromBottom >= BuildRowLimit;
@@ -295,7 +296,7 @@ namespace BunDauPeo.UI
                 var shown = piece.At(cell.x, cell.y, rotation);
                 layout[index] = shown;
                 world.Sync(layout);
-                world.Slide(index, from - CenterOf(shown), SlideSeconds);
+                world.Slide(index, from - CenterOf(shown), UiTuning.Current.Restaurant.FurnitureSlideSeconds);
                 _previewShown = dirty;
                 _previewCell = cell;
                 _previewRotation = rotation;
@@ -310,7 +311,7 @@ namespace BunDauPeo.UI
                 for (var i = 0; i < layout.Count; i++)
                     if (layout[i].Def.Id == _previewId && layout[i].Index == _previewIndex)
                     {
-                        world.Slide(i, _previewCenter - CenterOf(layout[i]), SlideSeconds);
+                        world.Slide(i, _previewCenter - CenterOf(layout[i]), UiTuning.Current.Restaurant.FurnitureSlideSeconds);
                         break;
                     }
 
@@ -318,7 +319,6 @@ namespace BunDauPeo.UI
             }
         }
 
-        private const float SlideSeconds = 0.15f;
         private bool _previewShown;
         private Vector2Int _previewCell;
         private int _previewRotation;

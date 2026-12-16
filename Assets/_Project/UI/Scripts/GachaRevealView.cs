@@ -1,8 +1,8 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using BunDauPeo.Core;
 using BunDauPeo.Gacha;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -21,18 +21,9 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _nameText;
         [SerializeField] private Text _starsText;
 
-        // Chỉnh trong Inspector: lóe sáng và khoảng chờ trước khi chạm có tác dụng, để không lướt qua nhân vật khi bấm nhanh.
-        [SerializeField] private float _flashSeconds = 1.0f;
-        [SerializeField] private float _tapDelaySeconds = 0.7f;
-
-        private const float FlashPeak = 0.85f;
-        private const float PopSeconds = 0.35f;
-        private const float PopFromScale = 0.88f;
-
         private IReadOnlyList<GachaPullEntry> _entries;
         private Func<string, int> _starsOf;
         private GachaRevealSequence _sequence;
-        private Coroutine _flashRoutine;
         private float _tapReadyAt;
 
         public event Action Finished;
@@ -87,7 +78,8 @@ namespace BunDauPeo.UI
         private void Enter()
         {
             var step = _sequence.Current;
-            _tapReadyAt = Time.unscaledTime + _tapDelaySeconds;
+            // Chờ trước khi chạm có tác dụng (UiTuning Gacha), để không lướt qua nhân vật khi bấm nhanh.
+            _tapReadyAt = Time.unscaledTime + UiTuning.Current.Gacha.TapDelaySeconds;
             // Lóe sáng dở dang không được kéo sang cutscene hay lượt quay sau.
             if (step.Kind != RevealStepKind.Reveal) ClearFlash();
             _commonAnimator.gameObject.SetActive(step.Kind == RevealStepKind.CommonCutscene);
@@ -114,38 +106,34 @@ namespace BunDauPeo.UI
             _nameText.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;
             _starsText.text = GachaViewText.StarsText(_starsOf?.Invoke(character.Id) ?? character.Stars);
             // Chạm nhanh liên tiếp: dừng lóe sáng cũ để hai lần không chồng lên nhau.
-            if (_flashRoutine != null) StopCoroutine(_flashRoutine);
-            _flashRoutine = StartCoroutine(Flash(GachaViewText.RarityColor(character.Rarity)));
+            ClearFlash();
+            Flash(GachaViewText.RarityColor(character.Rarity));
         }
 
         private void ClearFlash()
         {
-            if (_flashRoutine != null) StopCoroutine(_flashRoutine);
-            _flashRoutine = null;
-            _revealPanel.transform.localScale = Vector3.one;
+            var panel = _revealPanel.transform;
+            DOTween.Kill(_flash);
+            DOTween.Kill(panel);
+            panel.localScale = Vector3.one;
             var clear = _flash.color;
             clear.a = 0f;
             _flash.color = clear;
         }
 
-        private IEnumerator Flash(Color color)
+        // Thẻ phóng nhẹ vào trong lúc lóe; lóe lên tới FlashPeak rồi mờ về 0 (Yoyo 2 lượt, OutSine = sin cũ).
+        private void Flash(Color color)
         {
+            var g = UiTuning.Current.Gacha;
             color.a = 0f;
             _flash.color = color;
-            var panel = _revealPanel.transform;
-            for (var t = 0f; t < _flashSeconds; t += Time.unscaledDeltaTime)
-            {
-                // Thẻ phóng nhẹ vào trong lúc lóe, rồi lóe sáng mờ dần.
-                var pop = Mathf.Clamp01(t / PopSeconds);
-                panel.localScale = Vector3.one * Mathf.Lerp(PopFromScale, 1f, 1f - (1f - pop) * (1f - pop));
-                color.a = Mathf.Sin(t / _flashSeconds * Mathf.PI) * FlashPeak;
-                _flash.color = color;
-                yield return null;
-            }
+            UiTween.Alpha(_flash, g.FlashPeak, g.FlashSeconds / 2f, g.FlashEase)?.SetLoops(2, LoopType.Yoyo);
+            if (g.FlashSeconds <= 0f) _flash.color = color;
 
-            panel.localScale = Vector3.one;
-            color.a = 0f;
-            _flash.color = color;
+            var panel = _revealPanel.transform;
+            if (g.PopSeconds <= 0f) return;
+            panel.localScale = Vector3.one * g.PopFromScale;
+            panel.DOScale(1f, g.PopSeconds).SetEase(g.PopEase).SetUpdate(true).SetLink(panel.gameObject);
         }
     }
 }

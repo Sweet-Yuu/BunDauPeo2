@@ -4,6 +4,7 @@ using BunDauPeo.Core;
 using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
 using BunDauPeo.Rules;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -56,7 +57,7 @@ namespace BunDauPeo.UI
         private string _selectedId = "";
         private GiftService _gifts;
         private readonly List<GameObject> _chips = new();
-        private float _toastLeft;
+        private TweenCallback _hideToast;
 
         public bool IsOpen => _root != null && _root.activeSelf;
 
@@ -100,13 +101,6 @@ namespace BunDauPeo.UI
             _service = null;
             _restaurant = null;
             _gifts = null;
-        }
-
-        private void Update()
-        {
-            if (_toastLeft <= 0f) return;
-            _toastLeft -= Time.unscaledDeltaTime;
-            if (_toastLeft <= 0f) _toast.SetActive(false);
         }
 
         private bool HasAllReferences()
@@ -269,7 +263,10 @@ namespace BunDauPeo.UI
         {
             _toastText.text = text;
             _toast.SetActive(true);
-            _toastLeft = 2.5f;
+            _hideToast ??= () => _toast.SetActive(false);
+            DOTween.Kill(_toast);
+            DOVirtual.DelayedCall(UiTuning.Current.Toast.MailSeconds, _hideToast)
+                .SetUpdate(true).SetTarget(_toast).SetLink(_toast);
         }
 
         private void ShowResult(GiftClaimResult result)

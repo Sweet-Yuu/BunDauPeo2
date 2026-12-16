@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -15,10 +16,10 @@ namespace BunDauPeo.UI
     public class ProfilePopup : MonoBehaviour, IHubOverlay
     {
         private const string RingName = "AvatarSelected_PH_136x136";
-        private const float Pitch = 130f;
-        private const float CellSize = 120f;
-        // Viền vàng của ô thò ra 8 px; khung cuộn nới đúng 8 px mỗi cạnh nên viền không bị cắt.
-        private const float Pad = 8f;
+        private static float Pitch => UiTuning.Current.Layout.ProfilePitch;
+        private static float CellSize => UiTuning.Current.Layout.ProfileCellSize;
+        // Viền vàng của ô thò ra Pad px; khung cuộn nới đúng Pad px mỗi cạnh nên viền không bị cắt.
+        private static float Pad => UiTuning.Current.Layout.ProfilePad;
 
         [SerializeField] private Text _nameText;
         [SerializeField] private Button _nameEditButton;
@@ -44,7 +45,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _accountText;
         [SerializeField] private Button _accountButton;
 
-        private const float CopiedSeconds = 2f;
 
         private sealed class Cell
         {
@@ -60,7 +60,7 @@ namespace BunDauPeo.UI
         private RestaurantService _service;
         private IGameServer _server;
         private IAccountService _account;
-        private float _copiedUntil;
+        private TweenCallback _hideCopied;
         private bool _wired;
         // Chỉ nhận cú kết thúc gõ khi hộp mở: InputField còn focus bắn onEndEdit lúc bị tắt (Close, nạp lại scene).
         private bool _open;
@@ -81,6 +81,7 @@ namespace BunDauPeo.UI
             _status.text = "";
             // Đọc lại mỗi lần mở: Xoá tài khoản rồi vào lại là người chơi mới.
             _idText.text = UiText.Format("profile.player_id", PlayerId());
+            DOTween.Kill(_copiedText);
             _copiedText.SetActive(false);
             RefreshAccount();
             RebuildGrid();
@@ -143,11 +144,6 @@ namespace BunDauPeo.UI
             _server = null;
         }
 
-        private void Update()
-        {
-            if (_copiedText != null && _copiedText.activeSelf && Time.unscaledTime >= _copiedUntil) _copiedText.SetActive(false);
-        }
-
         private string PlayerId() => _server?.PlayerId ?? "";
 
         // shortcut: WebGL có thể không chép ra clipboard của trình duyệt qua systemCopyBuffer; nâng khi playtest WebGL thấy lỗi (kế hoạch Task 7).
@@ -155,7 +151,10 @@ namespace BunDauPeo.UI
         {
             GUIUtility.systemCopyBuffer = PlayerId();
             _copiedText.SetActive(true);
-            _copiedUntil = Time.unscaledTime + CopiedSeconds;
+            _hideCopied ??= () => _copiedText.SetActive(false);
+            DOTween.Kill(_copiedText);
+            DOVirtual.DelayedCall(UiTuning.Current.Toast.CopiedSeconds, _hideCopied)
+                .SetUpdate(true).SetTarget(_copiedText).SetLink(_copiedText);
         }
 
         private bool HasAllReferences()

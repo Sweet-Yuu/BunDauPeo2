@@ -10,7 +10,11 @@ namespace BunDauPeo.UI
     // màn khác neo trên-phải. View nằm ngoài thanh để còn chạy khi thanh tắt; chỉ ghi Text khi số đổi.
     public class ResourceBarView : MonoBehaviour
     {
-        private const float SlotWidth = 175f, BarHeight = 76f, Margin = 20f, LobbyLeft = 460f;
+        private static LayoutTuning L => UiTuning.Current.Layout;
+        private static float SlotWidth => L.ResourceSlotWidth;
+        private static float BarHeight => L.ResourceBarHeight;
+        private static float Margin => L.ResourceMargin;
+        private static float LobbyLeft => L.ResourceLobbyLeft;
         // Ngoài Lobby thanh dời trái nhường nút Thông báo: 20 lề + 110 nút + 10 cách (spec UI hub C 5.3).
         public const float RightMargin = 140f;
 

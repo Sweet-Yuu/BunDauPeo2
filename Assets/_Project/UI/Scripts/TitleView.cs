@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using BunDauPeo.Core;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -28,6 +29,7 @@ namespace BunDauPeo.UI
         // Chạm thêm khi đang kết nối, hay chạm lần hai cùng khung, không được dựng session hay nạp Restaurant lần nữa: sẽ có hai HubNav.
         private bool _connecting;
         private bool _entering;
+        private bool _pulsing;
         // Lần đầu (spec 5.1): đọc khi mở màn và mỗi lần chạm, không đọc file mỗi khung.
         private bool _firstRun;
         // Hộp cha mở lại khi người chơi bấm Huỷ ở hộp con của AccountBoxes.
@@ -60,6 +62,7 @@ namespace BunDauPeo.UI
         private void OnDisable()
         {
             if (!_ready) return;
+            SetPulse(false);
             _tapArea.onClick.RemoveListener(OnTap);
             _accountButton.onClick.RemoveListener(OnAccount);
             _firstRunBox.SignInClicked -= OnSignIn;
@@ -74,13 +77,24 @@ namespace BunDauPeo.UI
             if (!_ready) return;
 
             var busy = _connecting || _entering;
-            var color = _tapHint.color;
-            // Đang kết nối thì chữ đứng yên, không nhấp nháy.
-            color.a = busy ? 1f : TitlePulse.Alpha(Time.unscaledTime);
-            _tapHint.color = color;
+            // Đang kết nối thì chữ đứng yên, không nhấp nháy. Tween chỉ tạo/kill khi đổi trạng thái.
+            if (_pulsing == busy) SetPulse(!busy);
             // Ẩn lúc "Đang kết nối…" và khi đã vào game: không đổi người chơi giữa chừng một lượt kết nối.
             var methods = ServiceLocator.TryGet<IAccountService>(out var account) ? account.Available.Count : 0;
             _accountButton.gameObject.SetActive(TitleEntryRule.ShowAccountCorner(_firstRun, methods, busy));
+        }
+
+        // "Chạm để vào" nhấp nháy 1 ↔ PulseMinAlpha (Yoyo vô hạn, InSine = |cos| cũ); tắt thì đứng ở alpha 1.
+        private void SetPulse(bool on)
+        {
+            _pulsing = on;
+            DOTween.Kill(_tapHint);
+            var color = _tapHint.color;
+            color.a = 1f;
+            _tapHint.color = color;
+            if (!on) return;
+            var t = UiTuning.Current.Title;
+            UiTween.Alpha(_tapHint, t.PulseMinAlpha, t.PulseHalfPeriod, t.PulseEase)?.SetLoops(-1, LoopType.Yoyo);
         }
 
         // Mở Tiêu đề không qua Boot thì không có service: coi như không phải lần đầu.

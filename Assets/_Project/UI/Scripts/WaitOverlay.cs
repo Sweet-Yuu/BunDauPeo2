@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BunDauPeo.Core;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +12,7 @@ namespace BunDauPeo.UI
     public static class WaitOverlay
     {
         public const int SortingOrder = OnlineOverlay.SortingOrder - 1;
-        public const float ShowAfterSeconds = 0.5f;
+        public static float ShowAfterSeconds => UiTuning.Current.Wait.ShowAfterSeconds;
         private static readonly Vector2 SpinnerSize = new(64, 64);
         private static readonly Vector2 LabelSize = new(400, 60);
 
@@ -57,8 +58,8 @@ namespace BunDauPeo.UI
             _spinner.SetActive(false);
             _label.SetActive(false);
             var driver = _root.GetComponent<WaitDriver>();
-            driver.enabled = IsWaiting;
             if (IsWaiting) driver.Restart();
+            else driver.Stop();
         }
 
         private static void OnWaiting(bool waiting) => SetWaiting(_watched, waiting);
@@ -105,7 +106,6 @@ namespace BunDauPeo.UI
 
             var driver = _root.GetComponent<WaitDriver>();
             driver.Init(_spinner, _label, text);
-            driver.enabled = false;
             _blocker.SetActive(false);
         }
 
@@ -120,36 +120,47 @@ namespace BunDauPeo.UI
             return rect;
         }
 
-        // Đếm 0,5 giây thật và xoay ô; chỉ chạy khi đang chờ.
+        // Chờ ShowAfterSeconds (đồng hồ thật) rồi hiện ô xoay + chữ, ô quay đều vô hạn; nhả chờ thì kill.
         private sealed class WaitDriver : MonoBehaviour
         {
             private GameObject _spinner;
             private GameObject _label;
             private Text _text;
-            private float _start;
+            private TweenCallback _show;
 
             public void Init(GameObject spinner, GameObject label, Text text)
             {
                 _spinner = spinner;
                 _label = label;
                 _text = text;
+                _show = Show;
             }
 
-            public void Restart() => _start = Time.unscaledTime;
+            public void Restart()
+            {
+                Stop();
+                DOVirtual.DelayedCall(ShowAfterSeconds, _show).SetUpdate(true).SetTarget(this).SetLink(gameObject);
+            }
 
-            private void Update()
+            public void Stop()
+            {
+                DOTween.Kill(this);
+                if (_spinner != null) DOTween.Kill(_spinner.transform);
+            }
+
+            private void Show()
             {
                 if (_spinner == null) return;
-                if (Time.unscaledTime - _start < ShowAfterSeconds) return;
-                if (!_spinner.activeSelf)
-                {
-                    // Chữ đọc lúc hiện, không lúc dựng: đổi ngôn ngữ giữa game vẫn đúng.
-                    _text.text = UiText.Get("online.sending");
-                    _spinner.SetActive(true);
-                    _label.SetActive(true);
-                }
-
-                _spinner.transform.Rotate(0f, 0f, -360f * Time.unscaledDeltaTime);
+                // Chữ đọc lúc hiện, không lúc dựng: đổi ngôn ngữ giữa game vẫn đúng.
+                _text.text = UiText.Get("online.sending");
+                _spinner.SetActive(true);
+                _label.SetActive(true);
+                var spin = _spinner.transform;
+                spin.localRotation = Quaternion.identity;
+                var degrees = UiTuning.Current.Wait.SpinDegreesPerSecond;
+                if (degrees <= 0f) return;
+                spin.DORotate(new Vector3(0f, 0f, -360f), 360f / degrees, RotateMode.FastBeyond360)
+                    .SetEase(Ease.Linear).SetLoops(-1, LoopType.Restart).SetUpdate(true).SetLink(_spinner);
             }
         }
     }

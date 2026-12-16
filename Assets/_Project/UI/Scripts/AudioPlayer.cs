@@ -123,7 +123,7 @@ namespace BunDauPeo.UI
                 if (b == null) continue;
                 var cue = SoundRoute.ForButton(b.gameObject.name, b.IsInteractable());
                 Play(cue);
-                if (cue == SoundCue.UiDeny) Fx.Shake((RectTransform)b.transform, 8f, 0.2f);
+                if (cue == SoundCue.UiDeny) Fx.Shake((RectTransform)b.transform, UiTuning.Current.Shake.Deny);
                 return;
             }
         }

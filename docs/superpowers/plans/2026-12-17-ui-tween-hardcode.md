@@ -99,16 +99,16 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
   - `PopupTween`: phần mờ dùng `UiTween.Fade`; `box == null` → chỉ mờ (Show/Hide bỏ phần scale). Hành vi cũ giữ nguyên.
   - `ProjectSetup.EnsureUiTuning()`: `GetOrCreateAsset<UiTuning>("Assets/_Project/UI/Resources/UiTuning.asset", null)`; gọi trong `Run` cạnh `EnsurePopupTween`.
 
-- [ ] **Step 1: Viết test đỏ** `UiTuningTests`:
+- [x] **Step 1: Viết test đỏ** `UiTuningTests`:
   - `UiTuning_AssetExists_MatchesApprovedValues`: `Resources.Load<UiTuning>("UiTuning")` khác null; assert từng số ở Interfaces (sai ≤ 1e-4) và từng `Ease`.
   - `Ease_StrikeNudge_MatchesSine`: t = 0, 0.1 … 1: `half = t < .5 ? 2t : 2(1−t)`; `DOVirtual.EasedValue(0, 1, half, Battle.StrikeEase)` ≈ `sin(πt)`.
   - `Ease_FloatFade_MatchesOneMinusTSquared`: `EasedValue(1, 0, t, FloatFadeEase)` ≈ `1 − t²`.
   - `Ease_GachaFlashAndPop_MatchOld`: lóe như nhích × `FlashPeak` ≈ `sin(πt)·0.85`; `EasedValue(0.88, 1, p, PopEase)` ≈ `Lerp(0.88, 1, 1 − (1−p)²)`.
   - `Ease_StageMarker_MatchesPingPong`: thời gian s = 0 … 2 bước 0.1: giá trị yoyo `Linear` từ 0.35 tới 1, nửa chu kỳ `MarkerHalfPeriod` ≈ `0.35 + 0.65·PingPong(1.5s, 1)`.
   - `Ease_TitlePulse_MatchesAbsCos`: s = 0 … 3.2: lượt đi `EasedValue(1, 0.35, x, InSine)`, lượt về `EasedValue(1, 0.35, 1 − x, InSine)` ≈ `0.35 + 0.65·|cos(πs/1.6)|`.
-- [ ] **Step 2:** `--filter UiTuningTests`: FAIL (compile).
-- [ ] **Step 3:** Cài các phần ở Interfaces; chạy `ProjectSetup.EnsureUiTuning` bằng `unity run`.
-- [ ] **Step 4:** `--filter UiTuningTests` PASS (6). `--filter PopupTween` (test bước 2) và `AccountBoxesPrefabTests` vẫn xanh. Toàn bộ EditMode: **2042** (2041 đạt, 1 skip).
+- [x] **Step 2:** `--filter UiTuningTests`: FAIL (compile).
+- [x] **Step 3:** Cài các phần ở Interfaces; chạy `ProjectSetup.EnsureUiTuning` bằng `unity run`.
+- [x] **Step 4:** `--filter UiTuningTests` PASS (6). `--filter PopupTween` (test bước 2) và `AccountBoxesPrefabTests` vẫn xanh. Toàn bộ EditMode: **2042** (2041 đạt, 1 skip).
 
 ### Task 2: Trận đánh (spec 4.1 E1–E7, 5.3)
 
@@ -120,11 +120,11 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 - Consumes: `UiTuning.Current.Battle`, `UiTween` (`manual: true`).
 - Produces: `BattleView.ActionSeconds(bool fast)` đọc `Battle.ActionSeconds/FastActionSeconds`. `BattleUnitView`: bỏ `Tick(float)`; `ApplyDelta(int)` khởi tween thanh máu (thời gian = |đích − hiện| / `HpFillPerSecond`, kill tween thanh cũ trước), chớp (`Color` từ màu chớp về màu gốc, `Linear`), chết (`Fade` về 0 rồi `blocksRaycasts = false`); `Bind`/`Hide` gọi `DOTween.Kill` cho `_hpFill`, `_body`, group, transform. `BattleView.Update` gọi `DOTween.ManualUpdate(dt, dt)` đúng một lần, sau khi tính `dt` (0 khi tạm dừng). Nhích, số bay, băng đợt: tween/`DOVirtual.DelayedCall` Manual; nhịp `_elapsed/_duration`, `Impact` ở `t ≥ 0.5` giữ nguyên.
 
-- [ ] **Step 1: Sửa test cũ:** `BattleSceneTests` tua bằng `DOTween.ManualUpdate(0.1f, 0.1f)` thay `view.Tick(...)`; `ActionSeconds_FastIsHalf` giữ nguyên assert (0.6 / 0.3 / một nửa).
-- [ ] **Step 2: Thêm assert đỏ vào test Bind hai lần có sẵn** (`BattleSceneTests.cs:390-400`, test L-070; không thêm test mới, gọi tắt `BattleUnitView_Rebind_KillsOldTweens` trong Review Focus): giữa hai lần `Bind`, gọi `ApplyDelta(-x)` trên quái đầu; sau `Bind` quái thứ hai → `DOTween.ManualUpdate(1, 1)` → `_hpFill.fillAmount` = tỉ lệ máu của quái mới, màu thân = màu gốc của quái mới, `CanvasGroup.alpha` = 1.
-- [ ] **Step 3: Viết test đỏ** PlayMode `UiTweenPlayTests.Battle_Pause_FreezesEffects`: vào trận như `LevelFlowPlayTests`, chờ một đòn trúng (có số bay hiện) → bật tạm dừng → ghi `anchoredPosition` số bay, `fillAmount`, màu thân → chờ 0.5 s thật → không đổi → bỏ tạm dừng → chờ hết đời số bay → số bay tắt.
-- [ ] **Step 4:** Cài theo Interfaces. Xoá `FlashSeconds/FadeSeconds/FillPerSecond/StrikeDistance/FloatRise/WaveBannerSeconds` const, `TickFloats`, `FloatText.Age/Life`.
-- [ ] **Step 5:** `--filter BattleSceneTests`, `CombatViewTextTests`, `BattleActionPanelTests` PASS; PlayMode `--filter UiTweenPlayTests` PASS; PlayMode lớp trận có sẵn xanh. Chơi thử 1 trận trong Editor: x2, tạm dừng, thắng/thua, AUTO.
+- [x] **Step 1: Sửa test cũ:** `BattleSceneTests` tua bằng `DOTween.ManualUpdate(0.1f, 0.1f)` thay `view.Tick(...)`; `ActionSeconds_FastIsHalf` giữ nguyên assert (0.6 / 0.3 / một nửa).
+- [x] **Step 2: Thêm assert đỏ vào test Bind hai lần có sẵn** (`BattleSceneTests.cs:390-400`, test L-070; không thêm test mới, gọi tắt `BattleUnitView_Rebind_KillsOldTweens` trong Review Focus): giữa hai lần `Bind`, gọi `ApplyDelta(-x)` trên quái đầu; sau `Bind` quái thứ hai → `DOTween.ManualUpdate(1, 1)` → `_hpFill.fillAmount` = tỉ lệ máu của quái mới, màu thân = màu gốc của quái mới, `CanvasGroup.alpha` = 1.
+- [x] **Step 3: Viết test đỏ** PlayMode `UiTweenPlayTests.Battle_Pause_FreezesEffects`: vào trận như `LevelFlowPlayTests`, chờ một đòn trúng (có số bay hiện) → bật tạm dừng → ghi `anchoredPosition` số bay, `fillAmount`, màu thân → chờ 0.5 s thật → không đổi → bỏ tạm dừng → chờ hết đời số bay → số bay tắt.
+- [x] **Step 4:** Cài theo Interfaces. Xoá `FlashSeconds/FadeSeconds/FillPerSecond/StrikeDistance/FloatRise/WaveBannerSeconds` const, `TickFloats`, `FloatText.Age/Life`.
+- [x] **Step 5:** `--filter BattleSceneTests`, `CombatViewTextTests`, `BattleActionPanelTests` PASS; PlayMode `--filter UiTweenPlayTests` PASS; PlayMode lớp trận có sẵn xanh. Chơi thử 1 trận trong Editor: x2, tạm dừng, thắng/thua, AUTO.
 
 ### Task 3: Rung, Gacha, "+Coin", nội thất trượt (spec 4.1 E8–E12)
 
@@ -136,10 +136,10 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 - Consumes: `UiTuning.Current.Shake/Gacha/Restaurant`, `UiTween`.
 - Produces: `Fx.Shake(RectTransform target, ShakePreset preset)` và `FxLayer.Shake(RectTransform, ShakePreset)`: `DOPunchAnchorPos(new Vector2(Amplitude, 0), Seconds, Vibrato, elasticity 1)` `SetUpdate(true)`; đang rung (`DOTween.IsTweening(target)` hoặc từ điển cũ) thì bỏ; xong (và `OnDisable`) trả vị trí gốc. Chỗ gọi: `AudioPlayer` → `Deny`, `BattleView` → `BossSkill`, `BattleResultView` → `Lose`. `FurnitureWorldView.Slide(int index, Vector2 offset, float seconds)` giữ chữ ký, thân dùng `DOLocalMove(Vector3.zero)` + `FurnitureSlideEase`, bỏ `Update`; `PlaceController` truyền `Restaurant.FurnitureSlideSeconds`. `GachaRevealView`: bỏ hai `[SerializeField]` `_flashSeconds`, `_tapDelaySeconds` (đọc `Gacha`), lóe = alpha `Yoyo` 2 lượt mỗi lượt `FlashSeconds/2` tới `FlashPeak`; thẻ `DOScale` từ `PopFromScale`; `ClearFlash` kill cả hai. `GachaTotalView`: `Sequence` `AppendCallback` + `AppendInterval(IconInterval)`, kill khi đóng. `RestaurantHud`: mỗi số "+Coin" một `AnchorPos`/`position` tween + `Alpha` `Linear`, tắt khi xong; bỏ `_floatAge/_floatStart/AnimateFloats`.
 
-- [ ] **Step 1: Viết test đỏ** PlayMode `Shake_ReturnsToOrigin_IgnoresOverlap`: Lobby, lấy một nút, ghi vị trí gốc → `Fx.Shake(rect, Deny)` hai lần liền → giữa chừng vị trí ≠ gốc → sau `Seconds + 0.1` s vị trí = gốc (sai ≤ 0.01).
-- [ ] **Step 2: Viết test đỏ** PlayMode `GachaReveal_FlashEnds_ClearAndFullSize`: mở Gacha, quay 1 lần (Gem cấp qua `DevOverlay` hoặc như test Gacha có sẵn) tới bước lộ thẻ → sau `FlashSeconds + 0.1` s: alpha của `_flash` = 0, `localScale` thẻ = 1.
-- [ ] **Step 3:** Cài theo Interfaces. Lưu `Restaurant.unity` qua hàm Editor (hoặc lần vá kế) để 2 ô Gacha cũ biến khỏi scene; so diff theo Global Constraints.
-- [ ] **Step 4:** PlayMode `--filter UiTweenPlayTests` PASS (3); `FxAndCueTests`, `GachaSceneTests`, `GachaRevealSequenceTests` xanh. PlayMode toàn bộ **128** (117 đạt, 11 skip; Task 2 +1, Task 3 +2).
+- [x] **Step 1: Viết test đỏ** PlayMode `Shake_ReturnsToOrigin_IgnoresOverlap`: Lobby, lấy một nút, ghi vị trí gốc → `Fx.Shake(rect, Deny)` hai lần liền → giữa chừng vị trí ≠ gốc → sau `Seconds + 0.1` s vị trí = gốc (sai ≤ 0.01).
+- [x] **Step 2: Viết test đỏ** PlayMode `GachaReveal_FlashEnds_ClearAndFullSize`: mở Gacha, quay 1 lần (Gem cấp qua `DevOverlay` hoặc như test Gacha có sẵn) tới bước lộ thẻ → sau `FlashSeconds + 0.1` s: alpha của `_flash` = 0, `localScale` thẻ = 1.
+- [x] **Step 3:** Cài theo Interfaces. Lưu `Restaurant.unity` qua hàm Editor (hoặc lần vá kế) để 2 ô Gacha cũ biến khỏi scene; so diff theo Global Constraints.
+- [x] **Step 4:** PlayMode `--filter UiTweenPlayTests` PASS (3); `FxAndCueTests`, `GachaSceneTests`, `GachaRevealSequenceTests` xanh. PlayMode toàn bộ **128** (117 đạt, 11 skip; Task 2 +1, Task 3 +2).
 
 ### Task 4: Hiệu ứng còn lại, dáng đi, số bố cục (spec 4.1 E13–E19, 4.4)
 
@@ -152,10 +152,10 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 - Consumes: `UiTuning.Current.StageMap/Title/Wait/Toast/Restaurant/Layout`, `UiTween`.
 - Produces: dấu màn kế: một tween `Fade` lặp `Yoyo` `Linear` tạo khi dấu hiện, kill khi ẩn. Chữ Tiêu đề: tween `Alpha` lặp `Yoyo` `PulseEase` từ 1 xuống `PulseMinAlpha`; bận → kill, alpha 1; hết bận → tạo lại. Thông báo/hint/"Đã chép": `DOVirtual.DelayedCall(seconds, () => go.SetActive(false)).SetUpdate(true).SetLink(go)`, hiện lại thì kill cái cũ. Ô xoay: `DelayedCall(ShowAfterSeconds)` bật ô + chữ, rồi `DORotate(new Vector3(0,0,-360), 360/SpinDegreesPerSecond, RotateMode.FastBeyond360)` lặp vô hạn `Linear`; nhả chờ thì kill. `WalkPose` đọc số từ `UiTuning.Current.Restaurant` (giữ công thức). Số bố cục đọc từ `Layout`. Bỏ `Update` nào không còn việc.
 
-- [ ] **Step 1: Viết test đỏ** `UiTuningTests.UiScripts_HaveNoHandWrittenAnimation`: quét `Assets/_Project/UI/Scripts/**/*.cs` (bỏ chú thích như `HardcodedTextTests.CutComment`), cấm `Mathf.PingPong`, `Color.Lerp`, `WaitForSecondsRealtime`, `WaitForSeconds(`, `Mathf.Sin(`, `Mathf.Cos(`, `Mathf.MoveTowards(`, `IEnumerator`; cho phép trong `WalkPose.cs`, `RestaurantView.cs`, `UiFxBurst.cs`, `AudioPlayer.cs` (spec 4.1 "Giữ code"), mỗi file kèm lý do trong test.
-- [ ] **Step 2:** `--filter UiTuningTests`: FAIL, liệt kê đúng các file Task 4 còn phải sửa (Task 2, 3 đã sạch).
-- [ ] **Step 3:** Cài theo Interfaces. Grep `TitlePulse` trong `Tests/` trước khi xoá (L-078).
-- [ ] **Step 4:** EditMode toàn bộ **2043** (2042 đạt, 1 skip); PlayMode toàn bộ **128** (117 đạt, 11 skip), 0 đỏ. Chụp ảnh 16:9 theo điểm dừng U-a.
+- [x] **Step 1: Viết test đỏ** `UiTuningTests.UiScripts_HaveNoHandWrittenAnimation`: quét `Assets/_Project/UI/Scripts/**/*.cs` (bỏ chú thích như `HardcodedTextTests.CutComment`), cấm `Mathf.PingPong`, `Color.Lerp`, `WaitForSecondsRealtime`, `WaitForSeconds(`, `Mathf.Sin(`, `Mathf.Cos(`, `Mathf.MoveTowards(`, `IEnumerator`; cho phép trong `WalkPose.cs`, `RestaurantView.cs`, `UiFxBurst.cs`, `AudioPlayer.cs` (spec 4.1 "Giữ code"), mỗi file kèm lý do trong test.
+- [x] **Step 2:** `--filter UiTuningTests`: FAIL, liệt kê đúng các file Task 4 còn phải sửa (Task 2, 3 đã sạch).
+- [x] **Step 3:** Cài theo Interfaces. Grep `TitlePulse` trong `Tests/` trước khi xoá (L-078).
+- [x] **Step 4:** EditMode toàn bộ **2043** (2042 đạt, 1 skip); PlayMode toàn bộ **128** (117 đạt, 11 skip), 0 đỏ. Chụp ảnh 16:9 theo điểm dừng U-a.
 
 ### Task 5: Popup ở Quán hiện/ẩn (spec 5.2, E20)
 
