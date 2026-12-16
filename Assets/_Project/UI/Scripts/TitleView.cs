@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using BunDauPeo.Core;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -26,6 +27,7 @@ namespace BunDauPeo.UI
         private bool _connecting;
         private bool _entering;
 
+        public UnityEvent clickEvent;
         private void OnEnable()
         {
             _ready = _tapArea != null && _tapHint != null && _versionText != null;
@@ -84,8 +86,9 @@ namespace BunDauPeo.UI
 
         public void Enter()
         {
-            if (_connecting || _entering) return;
-            _ = ConnectAsync();
+            //if (_connecting || _entering) return;
+            //_ = ConnectAsync();
+            clickEvent?.Invoke();
         }
 
         private async Task ConnectAsync()

@@ -25,6 +25,7 @@ namespace BunDauPeo.UI
             ("account.linked", "Đã liên kết: {0}", "Linked: {0}"),
             ("account.link_btn", "Liên kết tài khoản", "Link account"),
             ("account.signin_btn", "Đăng nhập bằng tài khoản", "Sign in with an account"),
+            ("account.guestplay_btn", "Chơi dưới dạng khách", "Play as a guest"),
             ("account.choose_link", "Liên kết tài khoản", "Link account"),
             ("account.choose_signin", "Đăng nhập bằng tài khoản", "Sign in with an account"),
             ("account.google", "Google", "Google"),
