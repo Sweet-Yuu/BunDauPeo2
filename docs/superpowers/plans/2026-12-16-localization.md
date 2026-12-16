@@ -217,4 +217,4 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
   - D-012 "Superseded by D-022"; D-022 "bước 1 xong, thêm package …";
   - `structure.md`: thư mục `Localization/`, `Core` tham chiếu Localization;
   - `unity-workflow.md`: bước đóng gói Addressables khi build.
-- [ ] **Step 6:** Báo cáo cuối kênh cho 📋 và 🧭: số test, phiên bản package, danh sách `en trống` (từ Task 2) để user dịch, số dung lượng, ảnh.
+- [x] **Step 6:** Báo cáo cuối kênh cho 📋 và 🧭: số test, phiên bản package, danh sách `en trống` (từ Task 2) để user dịch, số dung lượng, ảnh.
