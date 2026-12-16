@@ -1,0 +1,2175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 30ea86684d32b154cbaaa76391fd13ea, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1752133632
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270976
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270977
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270978
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270979
+    m_Localized: Not now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270980
+    m_Localized: Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270981
+    m_Localized: Cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270982
+    m_Localized: Server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270983
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270984
+    m_Localized: NEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270985
+    m_Localized: +{0} frag.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270986
+    m_Localized: 'SSR guarantee: off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270987
+    m_Localized: 'SSR guaranteed in: {0} pulls'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270988
+    m_Localized: 'Warning: could not save your data, the game will try again later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270989
+    m_Localized: This banner was not found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270990
+    m_Localized: This banner is misconfigured, so you cannot pull.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270991
+    m_Localized: Not enough Gem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270992
+    m_Localized: 'Pull {0}
+
+      {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270993
+    m_Localized: Pull again ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270994
+    m_Localized: Not enough Gem (need {0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270995
+    m_Localized: Page {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270996
+    m_Localized: No pulls yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270997
+    m_Localized: History
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270998
+    m_Localized: Pull results
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270999
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271000
+    m_Localized: Pull again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271001
+    m_Localized: Pull history
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271002
+    m_Localized: "\u2248 {0} Coin/s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271003
+    m_Localized: Quality {0}/100
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271004
+    m_Localized: Arrange characters in the restaurant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271005
+    m_Localized: Arrange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271006
+    m_Localized: Restaurant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271007
+    m_Localized: In the restaurant ({0}/{1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271008
+    m_Localized: At most {0} characters fit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271009
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271010
+    m_Localized: Restaurant config error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271011
+    m_Localized: Max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271012
+    m_Localized: 'Warning: could not save, the game will try again later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271013
+    m_Localized: Upgrade not found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271014
+    m_Localized: This upgrade has a config error and cannot be bought.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271015
+    m_Localized: Already at max level.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271016
+    m_Localized: Not enough Coin or Material.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271017
+    m_Localized: Player level too low.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271018
+    m_Localized: Attendance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271019
+    m_Localized: Fast service
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271020
+    m_Localized: Hygiene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271021
+    m_Localized: Safety
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271022
+    m_Localized: Waiting / Comfort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271023
+    m_Localized: Drinks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271024
+    m_Localized: Entertainment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271025
+    m_Localized: Bad weather
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271026
+    m_Localized: Decor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271027
+    m_Localized: Today {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271028
+    m_Localized: Last 20 customers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271029
+    m_Localized: Dirt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271030
+    m_Localized: From placed items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271031
+    m_Localized: Counts only when raining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271032
+    m_Localized: Buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271033
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271034
+    m_Localized: "\u2014"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271035
+    m_Localized: "Restaurant quality \u2605{0} \xB7 {1}/100 (average of {2} active
+      categories)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271036
+    m_Localized: Current effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271037
+    m_Localized: "Arrivals \xD7{0}\nRegular patience \xD7{1}\nCoin bonus +{2}%\nEXP
+      potion {3}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271038
+    m_Localized: '{0} h {1} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271039
+    m_Localized: '{0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271040
+    m_Localized: Reached the {0}-hour maximum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271041
+    m_Localized: 'Tip: spend {0} minutes in the restaurant each day to raise quality.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271042
+    m_Localized: Earned {0} Coin (+{1} EXP potions)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271043
+    m_Localized: Fast service {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271044
+    m_Localized: "Hygiene {0} \xB7 Safety {1} \xB7 Waiting {2} \xB7 Drinks {3} \xB7
+      Entertainment {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271045
+    m_Localized: "Arrivals \xD7{0} \xB7 Patience \xD7{1} \xB7 Coin +{2}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271046
+    m_Localized: Already added to your wallet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271047
+    m_Localized: 'You were away: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271048
+    m_Localized: Attendance {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271049
+    m_Localized: Decor {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271050
+    m_Localized: Yesterday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271051
+    m_Localized: '{0} days ago'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271052
+    m_Localized: 'Today: {0}/{1} min (counts toward tomorrow)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271053
+    m_Localized: Later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271054
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271055
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271056
+    m_Localized: Level {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271057
+    m_Localized: Buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271058
+    m_Localized: Welcome back!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271059
+    m_Localized: Collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271060
+    m_Localized: Restaurant quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271061
+    m_Localized: '{0}''s turn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271062
+    m_Localized: Wave {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271063
+    m_Localized: Wave {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271064
+    m_Localized: Give up? This battle counts as a loss and stamina is not refunded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271065
+    m_Localized: Stamina {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271066
+    m_Localized: "Stamina {0}/{1} \xB7 +1 in {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271067
+    m_Localized: "Stamina {0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271068
+    m_Localized: Stamina {0}, need {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271069
+    m_Localized: '{0} stamina is spent on entry; no refund if you lose or give up.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271070
+    m_Localized: Not enough stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271071
+    m_Localized: Clear the previous stage to unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271072
+    m_Localized: Could not save data, battle not started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271073
+    m_Localized: A battle is in progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271074
+    m_Localized: Battle setup is invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271075
+    m_Localized: The team is empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271076
+    m_Localized: The team has an invalid character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271077
+    m_Localized: Cannot enter this stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271078
+    m_Localized: Reward not received
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271079
+    m_Localized: Enough stamina in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271080
+    m_Localized: First-clear reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271081
+    m_Localized: Reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271082
+    m_Localized: First clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271083
+    m_Localized: Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271084
+    m_Localized: No story content yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271085
+    m_Localized: Your team has only {0} so far. Start the battle?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271086
+    m_Localized: Tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271087
+    m_Localized: Fighter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271088
+    m_Localized: Support
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271089
+    m_Localized: Marksman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271090
+    m_Localized: Mage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271091
+    m_Localized: Front row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271092
+    m_Localized: Middle row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271093
+    m_Localized: Back row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271094
+    m_Localized: The team is full ({0} members)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271095
+    m_Localized: 'Stamina used: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271096
+    m_Localized: Trial battle, no reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271097
+    m_Localized: Try again with a full team of 5, or replay an earlier stage to earn
+      Gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271098
+    m_Localized: '{0} stamina was spent on entry and is not refunded'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271099
+    m_Localized: CLEAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271100
+    m_Localized: Defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271101
+    m_Localized: "Select team \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271102
+    m_Localized: Current members ({0}/{1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271103
+    m_Localized: No battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271104
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271105
+    m_Localized: Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271106
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271107
+    m_Localized: AUTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271108
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271109
+    m_Localized: Team status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271110
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271111
+    m_Localized: Give up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271112
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271113
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271114
+    m_Localized: Back to map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271115
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271116
+    m_Localized: NEXT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271117
+    m_Localized: Enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271118
+    m_Localized: Challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271119
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271120
+    m_Localized: Main story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271121
+    m_Localized: 'Next: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271122
+    m_Localized: All stages cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271123
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271124
+    m_Localized: Event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271125
+    m_Localized: Challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271126
+    m_Localized: Arena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271127
+    m_Localized: Characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271128
+    m_Localized: HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271129
+    m_Localized: Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271130
+    m_Localized: Defense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271131
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271132
+    m_Localized: Max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271133
+    m_Localized: 'Fragments: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271134
+    m_Localized: 'Fragments: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271135
+    m_Localized: "Upgrade to {0}\u2605 ({1} frags)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271136
+    m_Localized: Maxed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271137
+    m_Localized: "Reached {0}\u2605"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271138
+    m_Localized: Could not save your data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271139
+    m_Localized: Not enough fragments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271140
+    m_Localized: Cannot upgrade right now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271141
+    m_Localized: Filter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271142
+    m_Localized: Filter / Sort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271143
+    m_Localized: Sort / Filter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271144
+    m_Localized: Icon info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271145
+    m_Localized: Sort by
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271146
+    m_Localized: Acquired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271147
+    m_Localized: Rarity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271148
+    m_Localized: Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271149
+    m_Localized: Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271150
+    m_Localized: Star-up ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271151
+    m_Localized: Descending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271152
+    m_Localized: Ascending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271153
+    m_Localized: Rarity filter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271154
+    m_Localized: Star-up ready only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271155
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271156
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271157
+    m_Localized: Show on icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271158
+    m_Localized: Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271159
+    m_Localized: Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271160
+    m_Localized: Stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271161
+    m_Localized: No matching characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271162
+    m_Localized: EXP Potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271163
+    m_Localized: Lv {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271164
+    m_Localized: '{0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271165
+    m_Localized: MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271166
+    m_Localized: Lv {0} MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271167
+    m_Localized: 'Demo max level: no more EXP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271168
+    m_Localized: Max level reached!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271169
+    m_Localized: You reached Lv {0}, the demo's max level. You still earn Coin and
+      items.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271170
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271171
+    m_Localized: "Chapter {0} \xB7 Coming soon (full game)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271172
+    m_Localized: The demo ends here. Thanks for playing!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271173
+    m_Localized: Level up!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271174
+    m_Localized: 'Player level: {0}
+
+      Character level cap: {0}
+
+      Reward:
+      {1} Coin + {2} EXP Potion'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271175
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271176
+    m_Localized: Player EXP +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271177
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271178
+    m_Localized: Upgrade Character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271179
+    m_Localized: Level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271180
+    m_Localized: Star
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271181
+    m_Localized: "\u2039"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271182
+    m_Localized: "\u203A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271183
+    m_Localized: Lv {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271184
+    m_Localized: "Character level  {0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271185
+    m_Localized: Character level  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271186
+    m_Localized: Level cap (= player level)  {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271187
+    m_Localized: "EXP Potion  need {0} \xB7 have {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271188
+    m_Localized: "Coin  need {0} \xB7 have {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271189
+    m_Localized: Level up ({0} potion + {1} Coin)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271190
+    m_Localized: Raise your player level first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271191
+    m_Localized: Not enough EXP Potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271192
+    m_Localized: Not enough Coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271193
+    m_Localized: Reached Lv {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271194
+    m_Localized: Cannot level up right now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271195
+    m_Localized: Restaurant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271196
+    m_Localized: Characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271197
+    m_Localized: Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271198
+    m_Localized: Quests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271199
+    m_Localized: Gacha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271200
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271201
+    m_Localized: Coming soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271202
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271203
+    m_Localized: 'Language: English'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271204
+    m_Localized: Couldn't save. Language not changed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271205
+    m_Localized: Reset data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271206
+    m_Localized: 'Delete ALL saved data and start over?
+
+      This can''t be undone.
+
+      Also
+      deletes your data on the server. Your account and links are kept.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271207
+    m_Localized: Delete all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271208
+    m_Localized: 'Reset didn''t finish: couldn''t write the save file. Try again.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271209
+    m_Localized: DEV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271210
+    m_Localized: Delete account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271211
+    m_Localized: Permanently delete your account and all data, including linked Google
+      account. This cannot be undone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271212
+    m_Localized: Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271213
+    m_Localized: 'Couldn''t delete the account: server error. Try again later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271214
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271215
+    m_Localized: 'Gacha
+
+      Pull now'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271216
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271217
+    m_Localized: +1 in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271218
+    m_Localized: Alerts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271219
+    m_Localized: To do
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271220
+    m_Localized: Nothing to do
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271221
+    m_Localized: Profile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271222
+    m_Localized: Player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271223
+    m_Localized: Up to 12 characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271224
+    m_Localized: Change avatar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271225
+    m_Localized: Not saved yet, will retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271226
+    m_Localized: 'ID: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271227
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271228
+    m_Localized: Copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271229
+    m_Localized: Gift code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271230
+    m_Localized: Rename
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271231
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271232
+    m_Localized: Free to rename, then wait 30 days between changes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271233
+    m_Localized: '{0} days left until you can rename'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271234
+    m_Localized: The name cannot be empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271235
+    m_Localized: Missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465280
+    m_Localized: Daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465281
+    m_Localized: Beginner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465282
+    m_Localized: Progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465283
+    m_Localized: Reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465284
+    m_Localized: Go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465285
+    m_Localized: Claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465286
+    m_Localized: Claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465287
+    m_Localized: Claim all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465288
+    m_Localized: Time left {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465289
+    m_Localized: Completed {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465290
+    m_Localized: Not yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465291
+    m_Localized: Missed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465292
+    m_Localized: Coming soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465293
+    m_Localized: Gem x{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465294
+    m_Localized: Stamina x{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465295
+    m_Localized: Win 5 battles in any mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465296
+    m_Localized: Pull gacha once
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465297
+    m_Localized: Level up a character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465298
+    m_Localized: "Claim stamina 00:00\u201312:00 (Vietnam time)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465299
+    m_Localized: "Claim stamina 12:00\u201324:00 (Vietnam time)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465300
+    m_Localized: Link your account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465301
+    m_Localized: Set a name in Profile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465302
+    m_Localized: Form a team and win your first stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465303
+    m_Localized: Pull gacha for the first time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465304
+    m_Localized: Buy your first restaurant upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465305
+    m_Localized: Collect idle coins for the first time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465306
+    m_Localized: Star up a character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465307
+    m_Localized: Win 10 different battle stages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465308
+    m_Localized: Stamina will exceed the cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465309
+    m_Localized: You have {0} stamina. You will only get {1} more (max {2}) and lose
+      {3}. Claim anyway?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465310
+    m_Localized: Free pull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465311
+    m_Localized: You already used today's free pull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465312
+    m_Localized: 1 free pull left today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465313
+    m_Localized: Mail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465314
+    m_Localized: Quantity {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465315
+    m_Localized: Claim all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465316
+    m_Localized: Delete read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465317
+    m_Localized: No mail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465318
+    m_Localized: Attachments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465319
+    m_Localized: BunDauPeo Team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465320
+    m_Localized: Link your account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465321
+    m_Localized: Hello! Link your account to keep your progress when you switch devices
+      or reinstall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465322
+    m_Localized: Link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465323
+    m_Localized: Gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465324
+    m_Localized: Thanks for playing BunDauPeo! Claim your gift from the team.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465325
+    m_Localized: Claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465326
+    m_Localized: Claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465327
+    m_Localized: Until {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465328
+    m_Localized: 'Expires: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465329
+    m_Localized: This gift has expired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465330
+    m_Localized: Received {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465331
+    m_Localized: No gifts to claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465332
+    m_Localized: Mission rewards to claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465333
+    m_Localized: Gifts to claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465334
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465335
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465336
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465337
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465338
+    m_Localized: Muted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465339
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465340
+    m_Localized: Muted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465341
+    m_Localized: Bun Dau Peo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465342
+    m_Localized: Touch to start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465343
+    m_Localized: Ver {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465344
+    m_Localized: "Connecting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465345
+    m_Localized: Can't connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465346
+    m_Localized: An internet connection is required. Check your connection and try
+      again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465347
+    m_Localized: Connection lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465348
+    m_Localized: Waiting to reconnect to the server.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465349
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465350
+    m_Localized: Account in use on another device
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465351
+    m_Localized: This account just signed in on another device. Return to the title
+      screen to reload.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465352
+    m_Localized: Back to title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465353
+    m_Localized: "Sending\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465354
+    m_Localized: Update required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465355
+    m_Localized: 'This version is out of date.
+
+      Please update to the latest
+      version to keep playing.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465356
+    m_Localized: Account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465357
+    m_Localized: Not linked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465358
+    m_Localized: "Anonymous \xB7 saved in this browser only"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465359
+    m_Localized: 'Linked: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465360
+    m_Localized: Link account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465361
+    m_Localized: Sign in with an account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465362
+    m_Localized: Play as a guest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465363
+    m_Localized: Link account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465364
+    m_Localized: Sign in with an account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465365
+    m_Localized: Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465366
+    m_Localized: Username and password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465367
+    m_Localized: Username
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465368
+    m_Localized: Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465369
+    m_Localized: Create account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465370
+    m_Localized: Sign in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465371
+    m_Localized: Username already taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465372
+    m_Localized: Password is too weak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465373
+    m_Localized: Wrong username or password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465374
+    m_Localized: "Username: 3\u201320 letters, digits, . - @ _"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465375
+    m_Localized: Not available right now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465376
+    m_Localized: "Password: 8\u201330 characters with upper and lower case, a digit
+      and a symbol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465377
+    m_Localized: Your current progress (not linked) will be lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465378
+    m_Localized: This account already has other progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465379
+    m_Localized: Switch to that progress? Your current progress (not linked) will
+      be lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465380
+    m_Localized: Switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465381
+    m_Localized: Lose current progress?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465382
+    m_Localized: Sign in with itch.io
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465383
+    m_Localized: Sign in with itch.io
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465384
+    m_Localized: A new itch.io window opens so you can allow the game to see your
+      account name. Your current progress is kept for your itch.io account.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465385
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465386
+    m_Localized: Reopen window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465387
+    m_Localized: "Waiting for itch.io\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465388
+    m_Localized: Finish in the itch.io window that just opened, then come back here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465389
+    m_Localized: 'If the page shows a code, paste it here:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465390
+    m_Localized: Confirm code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465391
+    m_Localized: Paste code here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465392
+    m_Localized: "Verifying\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465393
+    m_Localized: The browser blocked the window. Allow pop-ups for this page and
+      try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465394
+    m_Localized: Timed out. Please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465395
+    m_Localized: You did not allow access on itch.io.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465396
+    m_Localized: Could not verify with itch.io or the server. Try again later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465397
+    m_Localized: "itch.io \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465398
+    m_Localized: Switch to the progress of itch.io "{0}"? Your current anonymous
+      progress will be lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465399
+    m_Localized: Sign out of itch.io
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465400
+    m_Localized: Sign out of itch.io?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465401
+    m_Localized: 'This browser will start a new anonymous run. Your itch.io progress
+      is kept: sign in again to get it back.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465402
+    m_Localized: Sign out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465403
+    m_Localized: Your itch.io account is not affected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465404
+    m_Localized: "Rain \xB7 {0} left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465405
+    m_Localized: "Part {0} \xB7 Chapter {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465406
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465407
+    m_Localized: Clear chapter {0} to unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465408
+    m_Localized: '{0}/{1} stages'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465409
+    m_Localized: Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465410
+    m_Localized: BOSS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465411
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465412
+    m_Localized: Storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465413
+    m_Localized: Build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465414
+    m_Localized: "{0}\n+{1} decor pts \xB7 {2}\xD7{3}\nDecor {4}/{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465415
+    m_Localized: "{0}\nFixed \xB7 {1}\xD7{2}\nDecor {3}/{4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465416
+    m_Localized: 'Decor {0}/{1}
+
+      Tap a piece to select'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465417
+    m_Localized: Furniture shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465418
+    m_Localized: Furniture storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465419
+    m_Localized: Storage is empty, buy in the Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465420
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465421
+    m_Localized: Buy to storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465422
+    m_Localized: Buy and place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465423
+    m_Localized: Place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465424
+    m_Localized: "+{0} pts \xB7 owned {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465425
+    m_Localized: "+{0} pts \xB7 \xD7{1} in storage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465426
+    m_Localized: "Placed: {0} \xB7 Decor {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465427
+    m_Localized: '{0} Coin'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465428
+    m_Localized: Rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465429
+    m_Localized: Store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465430
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465431
+    m_Localized: Bought, the item is in storage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465432
+    m_Localized: Not enough Coin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465433
+    m_Localized: You already own the maximum.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465434
+    m_Localized: No room on the floor, the item is in storage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465435
+    m_Localized: None left in storage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465436
+    m_Localized: Cannot be placed here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465437
+    m_Localized: Player level too low.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465438
+    m_Localized: Needs Lv {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465439
+    m_Localized: "Category: {0}  \u2715"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465440
+    m_Localized: Page {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465441
+    m_Localized: "+{0} {3} \xB7 owned {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465442
+    m_Localized: "+{0} {2} \xB7 \xD7{1} in storage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465443
+    m_Localized: Item not found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465444
+    m_Localized: Tables, kitchen and cashier cannot be bought or stored.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465445
+    m_Localized: 'Warning: could not save, the game will try again later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465446
+    m_Localized: Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465447
+    m_Localized: Battles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465448
+    m_Localized: Story of the chapters and main stages.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465449
+    m_Localized: Characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465450
+    m_Localized: Spin-offs of each character.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465451
+    m_Localized: Regulars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465452
+    m_Localized: '{0} guests, 4 parts each.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465453
+    m_Localized: Events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465454
+    m_Localized: Event stories.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465455
+    m_Localized: No content yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465456
+    m_Localized: Coming soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465457
+    m_Localized: '{0} / {1} parts unlocked'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465458
+    m_Localized: New
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465459
+    m_Localized: "Story \xB7 Regulars"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465460
+    m_Localized: "Story \xB7 Battles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465461
+    m_Localized: "Story \xB7 Characters"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465462
+    m_Localized: No content yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465463
+    m_Localized: Stage stories will appear here when available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465464
+    m_Localized: Character spin-offs will appear here when available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465465
+    m_Localized: Part {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465466
+    m_Localized: Stage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465467
+    m_Localized: Clear stage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465468
+    m_Localized: "Chapter {0} \xB7 {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465469
+    m_Localized: '{0} / {1} parts'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465470
+    m_Localized: "Chapter {0} \xB7 Stage {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465471
+    m_Localized: Unlocked by clearing stage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465472
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465473
+    m_Localized: Unlocks at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465474
+    m_Localized: Watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465475
+    m_Localized: Replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465476
+    m_Localized: New story!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465477
+    m_Localized: You just unlocked a new story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465478
+    m_Localized: "{0} \xB7 Part {1}: {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465479
+    m_Localized: Unlocked at level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465480
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465481
+    m_Localized: 'Gift: {0} (added to Storage)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465482
+    m_Localized: "New story: {0} \xB7 Part {1}: {2} (tap to watch)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465483
+    m_Localized: Help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465484
+    m_Localized: A regular is waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465485
+    m_Localized: Stranger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465486
+    m_Localized: Acquaintance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465487
+    m_Localized: Friend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465488
+    m_Localized: Close friend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465489
+    m_Localized: Soulmate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465490
+    m_Localized: 'Bond: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465491
+    m_Localized: '{0}/{1} pts'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465492
+    m_Localized: "{0} pts \xB7 Max"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465493
+    m_Localized: '{0} needs help'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465494
+    m_Localized: Flip cards and match all 6 dish pairs in {0} flips.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465495
+    m_Localized: 'Reward: {0} Coin + {1} EXP potion'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465496
+    m_Localized: Link matching dishes with a path of up to 3 segments within {0:0}
+      s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465497
+    m_Localized: Guess the 5-letter English word in {0} tries, {1:0} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465498
+    m_Localized: Shuffles {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465499
+    m_Localized: Try {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465500
+    m_Localized: Need 5 letters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465501
+    m_Localized: Not in word list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465502
+    m_Localized: 'Answer: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465503
+    m_Localized: Connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465504
+    m_Localized: Wordle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465505
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465506
+    m_Localized: Later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465507
+    m_Localized: 'Flips: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465508
+    m_Localized: '{0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465509
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465510
+    m_Localized: Quit the game? The guest will leave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465511
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465512
+    m_Localized: Keep playing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465513
+    m_Localized: You won!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465514
+    m_Localized: You lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465515
+    m_Localized: Got {0} Coin + {1} EXP potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465516
+    m_Localized: '{0} left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465517
+    m_Localized: Bond +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465518
+    m_Localized: "Bond \u2212{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465519
+    m_Localized: Reached {0}!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465520
+    m_Localized: Regulars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465521
+    m_Localized: Regulars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465522
+    m_Localized: No regulars yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465523
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465524
+    m_Localized: Not met yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465525
+    m_Localized: "Reward \xD7{0:0.0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465526
+    m_Localized: Unlocks at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465527
+    m_Localized: (no text yet)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465528
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465529
+    m_Localized: Memory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465530
+    m_Localized: Debt collector
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465531
+    m_Localized: Unhappy customer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465532
+    m_Localized: Rival in disguise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465533
+    m_Localized: '"You owe us since the day you opened. Pay up!"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465534
+    m_Localized: '"Greasy tables like this and you still sell food?"'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659584
+    m_Localized: '"Let me see every dish... just curious, that is all."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659585
+    m_Localized: Pay up ({0} Coin)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659586
+    m_Localized: Call security (free)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659587
+    m_Localized: Ignore (dirtier, guests less patient)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659588
+    m_Localized: Offer a drink ({0} Coin)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659589
+    m_Localized: Clean now (free, cleaner)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659590
+    m_Localized: Shrug it off (fewer customers)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659591
+    m_Localized: Give a dish ({0} Coin)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659592
+    m_Localized: Serve first (free, earn {0} Coin)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659593
+    m_Localized: Shrug it off (guests less patient)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659594
+    m_Localized: Needs {0} at {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659595
+    m_Localized: Not enough Coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659596
+    m_Localized: '{0} s left'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

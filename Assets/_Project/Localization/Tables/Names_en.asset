@@ -1,0 +1,367 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Names_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 33c5594c71c407e45b366bfe5de73b77, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 576069791744
+    m_Localized: Bun La
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576120123392
+    m_Localized: Cha Com
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576120123393
+    m_Localized: Dau Phu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576120123394
+    m_Localized: Long Doi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576128512000
+    m_Localized: Mam Tom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576128512001
+    m_Localized: Nem Chua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094912
+    m_Localized: Basic Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094913
+    m_Localized: Finisher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094914
+    m_Localized: Heal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094915
+    m_Localized: Power Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576145289216
+    m_Localized: Savage Claw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576145289217
+    m_Localized: Roar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066432
+    m_Localized: Table Fly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260736
+    m_Localized: Kitchen Rat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260737
+    m_Localized: Rat Chief
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260738
+    m_Localized: Rat King
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260739
+    m_Localized: Storeroom Roach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260740
+    m_Localized: Steel Roach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576187232256
+    m_Localized: 1-1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426560
+    m_Localized: 1-2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426561
+    m_Localized: 1-3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426562
+    m_Localized: 1-4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426563
+    m_Localized: 1-5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576199815168
+    m_Localized: 1-6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576199815169
+    m_Localized: 1-7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576199815170
+    m_Localized: 1-8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576204009472
+    m_Localized: 1-9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576204009473
+    m_Localized: 1-10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576204009474
+    m_Localized: 2-1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203776
+    m_Localized: 2-2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203777
+    m_Localized: 2-3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203778
+    m_Localized: 2-4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203779
+    m_Localized: 2-5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576212398080
+    m_Localized: 2-6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576212398081
+    m_Localized: 2-7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576212398082
+    m_Localized: 2-8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576216592384
+    m_Localized: 2-9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576220786688
+    m_Localized: 2-10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576237563904
+    m_Localized: Waking up in Threat City
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576241758208
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576241758209
+    m_Localized: A stranger in the fish-sauce store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576241758210
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576262729728
+    m_Localized: Standard Banner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576271118336
+    m_Localized: Gourmet Customer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576271118337
+    m_Localized: Hurried Customer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576271118338
+    m_Localized: Regular Customer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576283701248
+    m_Localized: Bun Dau Mam Tom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576283701249
+    m_Localized: Cha Com
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895552
+    m_Localized: Doi Sun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895553
+    m_Localized: Boiled Offal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895554
+    m_Localized: Nem Chua Ran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895555
+    m_Localized: Boiled Pork Knuckle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576296284160
+    m_Localized: Alarm bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576296284161
+    m_Localized: Broom and bin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478464
+    m_Localized: Security camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478465
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478466
+    m_Localized: Cold drinks bar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478467
+    m_Localized: Co Mai's flower pot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672768
+    m_Localized: Chu Tu's helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672769
+    m_Localized: Teacher Khoa's word board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672770
+    m_Localized: Karaoke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672771
+    m_Localized: Kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672772
+    m_Localized: Plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672773
+    m_Localized: Robot vacuum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672774
+    m_Localized: Shelf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672775
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867072
+    m_Localized: Restroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867073
+    m_Localized: Towel tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867074
+    m_Localized: Speaker and TV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867075
+    m_Localized: Umbrella stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867076
+    m_Localized: Waiting chairs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867077
+    m_Localized: Water cooler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576321449984
+    m_Localized: Chu Tu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576321449985
+    m_Localized: Co Mai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576325644288
+    m_Localized: Teacher Khoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576338227200
+    m_Localized: Signboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421504
+    m_Localized: Cashier Stations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421505
+    m_Localized: Cashier Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421506
+    m_Localized: Cook Stations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421507
+    m_Localized: Cook Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421508
+    m_Localized: Menu Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421509
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421510
+    m_Localized: Server Stations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421511
+    m_Localized: Serve Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421512
+    m_Localized: Tables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421513
+    m_Localized: Waiting Area
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

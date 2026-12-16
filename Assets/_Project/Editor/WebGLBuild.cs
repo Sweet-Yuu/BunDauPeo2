@@ -40,6 +40,8 @@ namespace BunDauPeo.EditorTools
         public static List<string> Problems(Config c)
         {
             var p = new List<string>();
+            var addressables = BuildChecks.AddressablesProblem();
+            if (addressables != null) p.Add(addressables);
             if (c.Compression != WebGLCompressionFormat.Gzip)
                 p.Add($"Nén là {c.Compression}, phải là Gzip.");
             if (!c.DecompressionFallback)

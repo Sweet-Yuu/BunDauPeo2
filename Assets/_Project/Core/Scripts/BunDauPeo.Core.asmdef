@@ -1,6 +1,6 @@
 {
   "name": "BunDauPeo.Core",
   "rootNamespace": "BunDauPeo.Core",
-  "references": ["BunDauPeo.Rules"],
+  "references": ["BunDauPeo.Rules", "Unity.Localization", "Unity.ResourceManager"],
   "autoReferenced": true
 }

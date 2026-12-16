@@ -61,6 +61,8 @@ namespace BunDauPeo.EditorTools
         public static List<string> Problems(Config c, BuildKind kind)
         {
             var p = new List<string>();
+            var addressables = BuildChecks.AddressablesProblem();
+            if (addressables != null) p.Add(addressables);
             if (c.PackageName != PackageName)
                 p.Add($"Package name là '{c.PackageName}', phải là '{PackageName}'.");
             if (c.Portrait || c.PortraitUpsideDown

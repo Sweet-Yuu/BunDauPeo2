@@ -1,0 +1,372 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Names Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Names
+  m_TableCollectionNameGuidString: 33c5594c71c407e45b366bfe5de73b77
+  m_Entries:
+  - m_Id: 576069791744
+    m_Key: char_bun_la.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576120123392
+    m_Key: char_cha_com.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576120123393
+    m_Key: char_dau_phu.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576120123394
+    m_Key: char_long_doi.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576128512000
+    m_Key: char_mam_tom.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576128512001
+    m_Key: char_nem_chua.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094912
+    m_Key: Skill_BasicStrike.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094913
+    m_Key: Skill_Finisher.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094914
+    m_Key: Skill_Heal.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576141094915
+    m_Key: Skill_PowerStrike.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576145289216
+    m_Key: EnemySkill_Claw.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576145289217
+    m_Key: EnemySkill_Roar.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066432
+    m_Key: Enemy_Fly.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260736
+    m_Key: Enemy_Rat.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260737
+    m_Key: Enemy_RatChief.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260738
+    m_Key: Enemy_RatKing.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260739
+    m_Key: Enemy_Roach.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260740
+    m_Key: Enemy_RoachElite.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576187232256
+    m_Key: st_1_1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426560
+    m_Key: st_1_2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426561
+    m_Key: st_1_3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426562
+    m_Key: st_1_4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576191426563
+    m_Key: st_1_5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576199815168
+    m_Key: st_1_6.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576199815169
+    m_Key: st_1_7.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576199815170
+    m_Key: st_1_8.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576204009472
+    m_Key: st_1_9.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576204009473
+    m_Key: st_1_10.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576204009474
+    m_Key: st_2_1.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203776
+    m_Key: st_2_2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203777
+    m_Key: st_2_3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203778
+    m_Key: st_2_4.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576208203779
+    m_Key: st_2_5.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576212398080
+    m_Key: st_2_6.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576212398081
+    m_Key: st_2_7.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576212398082
+    m_Key: st_2_8.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576216592384
+    m_Key: st_2_9.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576220786688
+    m_Key: st_2_10.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576237563904
+    m_Key: ch0_1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576241758208
+    m_Key: ch0_1.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576241758209
+    m_Key: ch0_2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576241758210
+    m_Key: ch0_2.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576262729728
+    m_Key: banner_standard.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576271118336
+    m_Key: Customer_Gourmet.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576271118337
+    m_Key: Customer_Hurry.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576271118338
+    m_Key: Customer_Normal.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576283701248
+    m_Key: Dish_BunDauMamTom.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576283701249
+    m_Key: Dish_ChaCom.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895552
+    m_Key: Dish_DoiSun.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895553
+    m_Key: Dish_LongLuoc.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895554
+    m_Key: Dish_NemChuaRan.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576287895555
+    m_Key: Dish_ThitChanGioLuoc.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576296284160
+    m_Key: Furniture_alarm_bell.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576296284161
+    m_Key: Furniture_broom.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478464
+    m_Key: Furniture_camera.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478465
+    m_Key: Furniture_cashier.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478466
+    m_Key: Furniture_cold_bar.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576300478467
+    m_Key: Furniture_gift_flower_pot.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672768
+    m_Key: Furniture_gift_helmet.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672769
+    m_Key: Furniture_gift_word_board.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672770
+    m_Key: Furniture_karaoke.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672771
+    m_Key: Furniture_kitchen.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672772
+    m_Key: Furniture_plant.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672773
+    m_Key: Furniture_robot_vacuum.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672774
+    m_Key: Furniture_shelf.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576304672775
+    m_Key: Furniture_table.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867072
+    m_Key: Furniture_toilet.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867073
+    m_Key: Furniture_towel_tray.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867074
+    m_Key: Furniture_tv_speaker.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867075
+    m_Key: Furniture_umbrella_stand.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867076
+    m_Key: Furniture_waiting_chairs.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576308867077
+    m_Key: Furniture_water_cooler.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576321449984
+    m_Key: Iconic_ChuTu.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576321449985
+    m_Key: Iconic_CoMai.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576325644288
+    m_Key: Iconic_ThayKhoa.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576338227200
+    m_Key: Upgrade_up_arrivals.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421504
+    m_Key: Upgrade_up_cashier_slots.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421505
+    m_Key: Upgrade_up_cashier_speed.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421506
+    m_Key: Upgrade_up_cook_slots.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421507
+    m_Key: Upgrade_up_cook_speed.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421508
+    m_Key: Upgrade_up_menu_dishes.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421509
+    m_Key: Upgrade_up_prices.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421510
+    m_Key: Upgrade_up_serve_slots.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421511
+    m_Key: Upgrade_up_serve_speed.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421512
+    m_Key: Upgrade_up_tables.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576342421513
+    m_Key: Upgrade_up_waiting_line.name
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3579222976643203097
+  references:
+    version: 2
+    RefIds:
+    - rid: 3579222976643203097
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797396529087

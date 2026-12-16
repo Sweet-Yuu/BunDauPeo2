@@ -83,8 +83,8 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
   - `BunDauPeo.Core.GameText`: `static Task InitializeAsync()`, `static string Get(string table, string key)`, `static string Name(UnityEngine.Object asset, string field = "name")`, hằng `TableUi = "UI"`, `TableNames = "Names"`, `TableStory = "Story"`.
   - `BunDauPeo.EditorTools.LocalizationMigration`: `public static void Run()` (gọi lần lượt `EnsureSettings()`, `MigrateUi()`; Task 2 thêm `MigrateNames()`, `MigrateStory()`), `internal const string Root = "Assets/_Project/Localization"`.
 
-- [ ] **Step 1:** Thêm `com.unity.localization` bằng skill `unity:unity-package-management`. Kiểm `Packages/manifest.json` có dòng mới và `packages-lock.json` có `com.unity.addressables`. Ghi phiên bản vào báo cáo.
-- [ ] **Step 2: Viết test đỏ.**
+- [x] **Step 1:** Thêm `com.unity.localization` bằng skill `unity:unity-package-management`. Kiểm `Packages/manifest.json` có dòng mới và `packages-lock.json` có `com.unity.addressables`. Ghi phiên bản vào báo cáo.
+- [x] **Step 2: Viết test đỏ.**
   - `LocalizationTablesTests.Collections_ExistWithViAndEn`:
     - `LocalizationEditorSettings.GetStringTableCollection` cho `"UI"`, `"Names"`, `"Story"` khác null;
     - mỗi collection có bảng cho `vi` và `en`;
@@ -92,17 +92,17 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
   - `GameTextTests.Get_FollowsLanguage_EnglishEmptyFallsBack`: dùng key thật `common.close` (hoặc key `common.*` có sẵn): Vi trả chữ Việt, En trả chữ Anh; với một dòng `en` rỗng thì trả `vi` (dùng helper `internal static string Pick(string vi, string en)` trong `GameText`, test qua `InternalsVisibleTo` sẵn có của Core, nếu không có thì test thẳng `Pick`).
   - `GameTextTests.Get_UnknownKey_ShowsHash`: `GameText.Get("UI", "x.missing") == "#x.missing"`.
   - `LocalizationMigrationTests.UiTable_MatchesUiTextEntries`: mọi `(key, vi, en)` trong `UiText.AllEntries` bằng đúng dòng trong bảng `UI` (so từng ký tự), và số dòng bằng nhau.
-- [ ] **Step 3:** Chạy `unity test ... --filter GameTextTests` và hai lớp kia. Kỳ vọng FAIL (compile lỗi hoặc collection null).
-- [ ] **Step 4: Viết `LocalizationMigration`.**
+- [x] **Step 3:** Chạy `unity test ... --filter GameTextTests` và hai lớp kia. Kỳ vọng FAIL (compile lỗi hoặc collection null).
+- [x] **Step 4: Viết `LocalizationMigration`.**
   - `EnsureSettings()`: tạo `LocalizationSettings` (đặt làm active), Locale `vi` + `en`, 3 collection trong `Root/Tables`; bỏ mọi Startup Selector.
   - `MigrateUi()`: ghi `UiText.AllEntries` vào bảng `UI` (chuỗi giữ nguyên), tắt Smart cho từng dòng, `EditorUtility.SetDirty` + `AssetDatabase.SaveAssets()`.
   - Chạy lại được nhiều lần; key trùng thì `throw`.
-- [ ] **Step 5: Viết `GameText`.**
+- [x] **Step 5: Viết `GameText`.**
   - `InitializeAsync` chờ `LocalizationSettings.InitializationOperation` rồi `StringDatabase.GetTableAsync(table, locale)` cho 3 × 2, giữ vào `Dictionary<(string table, Language), StringTable>`.
   - `Get` đọc dictionary. Thiếu bảng: `#if !UNITY_WEBGL || UNITY_EDITOR` thì nạp đồng bộ (`WaitForCompletion`) rồi giữ lại; WebGL thì trả `"#"+key` và `LogError` một lần cho mỗi key.
   - Locale lấy theo `GameLanguage.Code(GameLanguage.Current)`.
-- [ ] **Step 6:** `unity run ... LocalizationMigration.Run`, rồi chạy 4 test ở Step 2. Kỳ vọng PASS.
-- [ ] **Step 7 — ĐIỂM THỬ:** `GameTextTests` xanh trong EditMode chứng minh nạp đồng bộ chạy được trong Editor. Không xanh được thì **dừng phiên**, báo 🧭 + 🎨 kèm log; không tự đổi sang hướng khác.
+- [x] **Step 6:** `unity run ... LocalizationMigration.Run`, rồi chạy 4 test ở Step 2. Kỳ vọng PASS.
+- [x] **Step 7 — ĐIỂM THỬ:** `GameTextTests` xanh trong EditMode chứng minh nạp đồng bộ chạy được trong Editor. Không xanh được thì **dừng phiên**, báo 🧭 + 🎨 kèm log; không tự đổi sang hướng khác.
 
 ### Task 2: Bảng `Names` và `Story`, bộ test bảng
 
@@ -114,7 +114,7 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
 - Consumes: `LocalizationMigration.Run/EnsureSettings`, `GameText.TableNames/TableStory` (Task 1).
 - Produces: `LocalizationMigration.MigrateNames()`, `MigrateStory()`. Và `internal static readonly (Type Type, string[] Fields)[] NamedTypes` (11 loại SO ở spec 6.5, mỗi loại kèm các trường `name`/`title`/`summary` nó có), dùng chung cho script và test.
 
-- [ ] **Step 1: Viết test đỏ** trong `LocalizationTablesTests`:
+- [x] **Step 1: Viết test đỏ** trong `LocalizationTablesTests`:
   - `AllEntries_HaveBothLanguages`: 3 bảng, mọi dòng `vi` và `en` không rỗng.
   - `AllEntries_PlaceholdersAndLineBreaksMatch`: tập `{n}` và số `\n` của `vi` bằng `en` (lấy logic từ `UiTextTests.AllEntries_PlaceholdersAndLineBreaksMatch`).
   - `AllEntries_SmartFormatOff`: không dòng nào `IsSmart`.
@@ -125,9 +125,9 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
 
   Thêm vào `LocalizationMigrationTests`:
   - `NamesAndStory_MatchOldFields`: đọc ô cũ bằng `SerializedObject` (`_displayName`/`_displayNameEn`, `_title`/`_titleEn`, `_summary`/`_summaryEn`, `_titleVi`/`_titleEn`, `_lines[i].SpeakerVi/En`, `TextVi/En`), so với bảng (ô `en` rỗng thì kỳ vọng bằng `vi`).
-- [ ] **Step 2:** Chạy hai lớp test. Kỳ vọng FAIL ở các test `Names_*`, `Story_*`, `NamesAndStory_*`.
-- [ ] **Step 3:** Viết `MigrateNames()` và `MigrateStory()` theo spec 6.8 bước 3–4 (đọc bằng `SerializedObject`; `en` rỗng thì chép `vi` và `Debug.Log` một dòng `"[Localization] en trống: <key>"`). Gọi chúng trong `Run()`.
-- [ ] **Step 4:** `unity run ... LocalizationMigration.Run`, rồi chạy lại hai lớp. Kỳ vọng PASS. Chép danh sách `en trống` từ `migrate.log` vào báo cáo.
+- [x] **Step 2:** Chạy hai lớp test. Kỳ vọng FAIL ở các test `Names_*`, `Story_*`, `NamesAndStory_*`.
+- [x] **Step 3:** Viết `MigrateNames()` và `MigrateStory()` theo spec 6.8 bước 3–4 (đọc bằng `SerializedObject`; `en` rỗng thì chép `vi` và `Debug.Log` một dòng `"[Localization] en trống: <key>"`). Gọi chúng trong `Run()`.
+- [x] **Step 4:** `unity run ... LocalizationMigration.Run`, rồi chạy lại hai lớp. Kỳ vọng PASS. Chép danh sách `en trống` từ `migrate.log` vào báo cáo.
 
 ### Task 3: Boot chờ nạp bảng, `UiText` đọc bảng, đóng gói Addressables khi build
 
@@ -139,14 +139,14 @@ Các task chạy **nối tiếp** (cùng chạm bảng và `GameText`); không c
 - Consumes: `GameText.InitializeAsync`, `GameText.Get`, `GameText.TableUi` (Task 1).
 - Produces: `UiText.Get(string key)` (chữ ký không đổi), giờ trả `GameText.Get(GameText.TableUi, key)`. Thêm `internal static string AddressablesProblem()` (đặt chung một chỗ, ví dụ `Editor/BuildChecks.cs`), trả `null` khi đã bật đóng gói Addressables lúc build player; `AndroidBuild.Problems` và `WebGLBuild.Problems` thêm kết quả này.
 
-- [ ] **Step 1: Viết test đỏ.**
+- [x] **Step 1: Viết test đỏ.**
   - EditMode `BuildChecks_AddressablesBuiltWithPlayer`: `AddressablesProblem()` trả `null` với cài đặt của dự án.
   - PlayMode `LocalizationPlayTests.Boot_SavedVietnamese_TitleShowsVietnamese`: save bản đệm có `Language = "vi"` (theo cách các test PlayMode khác dựng save); vào Boot, chờ tới Tiêu đề, thì một `LocalizedText` của Tiêu đề có `Text.text == UiText.Get(key)`, chữ đó tiếng Việt và không bắt đầu bằng `#`.
-- [ ] **Step 2:** Chạy. Kỳ vọng FAIL.
-- [ ] **Step 3:** Bật "Build Addressables on Player Build" trong cài đặt Addressables bằng code Editor, rồi viết `AddressablesProblem()`.
-- [ ] **Step 4:** `GameBootstrap`: tách đoạn từ `LoadScene(_startScene)` ra một hàm `async`, `await GameText.InitializeAsync()` trước khi nạp scene. Lỗi thì `Debug.LogException` rồi vẫn nạp scene. Phần dựng service khác giữ nguyên thứ tự.
-- [ ] **Step 5:** `UiText.Get` gọi `GameText.Get`. Giữ `AllEntries`/`BuildTable` và các file `UiText.<Khu>.cs` tới Task 5 (test migration còn dùng).
-- [ ] **Step 6 — ĐIỂM DỪNG CUỐI PHIÊN L-a:** chạy **toàn bộ** EditMode rồi PlayMode. Kỳ vọng xanh hết (số test = trước phiên +13 EditMode, +1 PlayMode). Báo 🧭 kèm số test.
+- [x] **Step 2:** Chạy. Kỳ vọng FAIL.
+- [x] **Step 3:** Bật "Build Addressables on Player Build" trong cài đặt Addressables bằng code Editor, rồi viết `AddressablesProblem()`.
+- [x] **Step 4:** `GameBootstrap`: tách đoạn từ `LoadScene(_startScene)` ra một hàm `async`, `await GameText.InitializeAsync()` trước khi nạp scene. Lỗi thì `Debug.LogException` rồi vẫn nạp scene. Phần dựng service khác giữ nguyên thứ tự.
+- [x] **Step 5:** `UiText.Get` gọi `GameText.Get`. Giữ `AllEntries`/`BuildTable` và các file `UiText.<Khu>.cs` tới Task 5 (test migration còn dùng).
+- [x] **Step 6 — ĐIỂM DỪNG CUỐI PHIÊN L-a:** chạy **toàn bộ** EditMode rồi PlayMode. Kỳ vọng xanh hết (số test = trước phiên +13 EditMode, +1 PlayMode). Báo 🧭 kèm số test.
 
 ### Task 4: SO và truyện đọc bảng
 

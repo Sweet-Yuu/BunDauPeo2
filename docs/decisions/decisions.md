@@ -24,7 +24,8 @@
   - **Tiêu đề (chỉ Android, web giữ D-021):** máy **lần đầu mở game** chạm sẽ hiện hộp "Đăng nhập bằng tài khoản / Chơi dưới dạng khách"; từ lần sau vào thẳng, nút **Liên kết tài khoản** nằm góc trên phải cạnh nút tắt tiếng. Cần ảnh mô phỏng user duyệt trước khi dựng.
   - **Nhánh:** mọi việc trên làm tiếp trên `user/temp`; bản test `TitleView` của user được thay bằng tính năng thật. Xong hết thì merge vào `feature/restaurant-tilemap` rồi xoá `user/temp` (khi user bảo).
 - Thứ tự: Localization → hộp Tiêu đề (+ DOTween) → sửa hard code theo danh sách đã duyệt.
-- Trạng thái: Accepted, chưa làm.
+- Đã thêm package (2026-12-16): `com.unity.localization` 1.5.14, kéo theo `com.unity.addressables` 2.9.1 (user đồng ý Addressables).
+- Trạng thái: Accepted; bước 1 (Localization) đang làm, xong Task 1–3 của [kế hoạch](../superpowers/plans/2026-12-16-localization.md).
 
 ### D-021 — Bản web: bấm là vào chơi; giữ dữ liệu bằng tài khoản itch.io (tuỳ chọn), bỏ tên + mật khẩu trên web (2026-12-11)
 - Bối cảnh: user chốt 2026-12-11 (kênh 👑): "vào game trên web sẽ ấn phát vào luôn, dữ liệu sẽ là từ tài khoản itch.io mà họ chơi"; "nếu tài khoản itch.io của họ chưa login thì cứ là chơi ẩn danh không lưu dữ liệu". itch.io không tự báo game HTML5 biết ai đang chơi; có OAuth (implicit flow, scope `profile:me`, người chơi bấm và cho phép một lần ở trang itch.io). UGS không có sẵn nhà cung cấp itch.io.

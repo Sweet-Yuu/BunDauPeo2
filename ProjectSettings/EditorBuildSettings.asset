@@ -18,5 +18,7 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Battle.unity
     guid: 0c522e7a18aba364dad66b11eb85e23c
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 73754faa932ddcb4cbdb75e550d28a3a, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: f7c5deb69dc7ab848ba0de27444fd9a2, type: 2}
   m_UseUCBPForAssetBundles: 0

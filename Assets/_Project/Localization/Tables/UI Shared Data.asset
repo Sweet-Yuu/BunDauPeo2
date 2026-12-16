@@ -1,0 +1,2144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 30ea86684d32b154cbaaa76391fd13ea
+  m_Entries:
+  - m_Id: 1752133632
+    m_Key: common.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270976
+    m_Key: common.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270977
+    m_Key: common.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270978
+    m_Key: common.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270979
+    m_Key: common.not_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270980
+    m_Key: common.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270981
+    m_Key: common.role_cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270982
+    m_Key: common.role_server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270983
+    m_Key: common.role_cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270984
+    m_Key: gacha.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270985
+    m_Key: gacha.duplicate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270986
+    m_Key: gacha.pity_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270987
+    m_Key: gacha.pity_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270988
+    m_Key: gacha.status_unsaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270989
+    m_Key: gacha.status_unknown_banner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270990
+    m_Key: gacha.status_invalid_banner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270991
+    m_Key: gacha.status_not_enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270992
+    m_Key: gacha.pull_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270993
+    m_Key: gacha.roll_again_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270994
+    m_Key: gacha.need_gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270995
+    m_Key: gacha.history_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270996
+    m_Key: gacha.history_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270997
+    m_Key: gacha.history
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270998
+    m_Key: gacha.total_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798270999
+    m_Key: gacha.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271000
+    m_Key: gacha.roll_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271001
+    m_Key: gacha.history_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271002
+    m_Key: restaurant.income_rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271003
+    m_Key: restaurant.quality_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271004
+    m_Key: cast.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271005
+    m_Key: cast.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271006
+    m_Key: restaurant.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271007
+    m_Key: cast.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271008
+    m_Key: cast.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271009
+    m_Key: cast.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271010
+    m_Key: restaurant.invalid_config
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271011
+    m_Key: restaurant.upgrade_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271012
+    m_Key: restaurant.save_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271013
+    m_Key: restaurant.upgrade_unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271014
+    m_Key: restaurant.upgrade_invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271015
+    m_Key: restaurant.upgrade_max_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271016
+    m_Key: restaurant.upgrade_not_enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271017
+    m_Key: restaurant.upgrade_level_too_low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271018
+    m_Key: quality.cat_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271019
+    m_Key: quality.cat_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271020
+    m_Key: quality.cat_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271021
+    m_Key: quality.cat_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271022
+    m_Key: quality.cat_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271023
+    m_Key: quality.cat_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271024
+    m_Key: quality.cat_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271025
+    m_Key: quality.cat_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271026
+    m_Key: quality.cat_8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271027
+    m_Key: quality.hint_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271028
+    m_Key: quality.hint_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271029
+    m_Key: quality.hint_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271030
+    m_Key: quality.hint_static
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271031
+    m_Key: quality.hint_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271032
+    m_Key: quality.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271033
+    m_Key: quality.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271034
+    m_Key: quality.no_score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271035
+    m_Key: quality.headline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271036
+    m_Key: quality.effect_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271037
+    m_Key: quality.effect_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271038
+    m_Key: restaurant.absence_hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271039
+    m_Key: restaurant.absence_minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271040
+    m_Key: restaurant.full_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271041
+    m_Key: restaurant.tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271042
+    m_Key: restaurant.afk_report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271043
+    m_Key: restaurant.fast_service
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271044
+    m_Key: restaurant.quality_others
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271045
+    m_Key: restaurant.quality_effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271046
+    m_Key: restaurant.afk_credited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271047
+    m_Key: restaurant.afk_absent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271048
+    m_Key: restaurant.attendance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271049
+    m_Key: restaurant.decor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271050
+    m_Key: restaurant.day_yesterday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271051
+    m_Key: restaurant.day_ago
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271052
+    m_Key: restaurant.today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271053
+    m_Key: restaurant.later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271054
+    m_Key: restaurant.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271055
+    m_Key: restaurant.upgrade_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271056
+    m_Key: restaurant.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271057
+    m_Key: restaurant.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271058
+    m_Key: restaurant.afk_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271059
+    m_Key: restaurant.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271060
+    m_Key: restaurant.quality_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271061
+    m_Key: combat.turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271062
+    m_Key: combat.wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271063
+    m_Key: combat.wave_row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271064
+    m_Key: combat.surrender_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271065
+    m_Key: combat.stamina_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271066
+    m_Key: combat.stamina_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271067
+    m_Key: combat.stamina_change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271068
+    m_Key: combat.stamina_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271069
+    m_Key: combat.enter_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271070
+    m_Key: combat.enter_no_stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271071
+    m_Key: combat.locked_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271072
+    m_Key: combat.enter_save_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271073
+    m_Key: combat.enter_in_battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271074
+    m_Key: combat.invalid_config
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271075
+    m_Key: combat.enter_empty_team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271076
+    m_Key: combat.enter_invalid_character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271077
+    m_Key: combat.enter_unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271078
+    m_Key: combat.no_reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271079
+    m_Key: combat.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271080
+    m_Key: combat.reward_first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271081
+    m_Key: combat.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271082
+    m_Key: combat.first_clear_tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271083
+    m_Key: combat.node_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271084
+    m_Key: combat.story_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271085
+    m_Key: combat.confirm_small_team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271086
+    m_Key: combat.class_tank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271087
+    m_Key: combat.class_fighter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271088
+    m_Key: combat.class_support
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271089
+    m_Key: combat.class_marksman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271090
+    m_Key: combat.class_mage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271091
+    m_Key: combat.position_front
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271092
+    m_Key: combat.position_mid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271093
+    m_Key: combat.position_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271094
+    m_Key: combat.team_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271095
+    m_Key: combat.stamina_used
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271096
+    m_Key: combat.trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271097
+    m_Key: combat.fail_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271098
+    m_Key: combat.fail_stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271099
+    m_Key: combat.end_won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271100
+    m_Key: combat.end_lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271101
+    m_Key: combat.team_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271102
+    m_Key: combat.team_header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271103
+    m_Key: combat.empty_battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271104
+    m_Key: combat.back_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271105
+    m_Key: combat.basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271106
+    m_Key: combat.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271107
+    m_Key: combat.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271108
+    m_Key: combat.pause_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271109
+    m_Key: combat.team_status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271110
+    m_Key: combat.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271111
+    m_Key: combat.surrender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271112
+    m_Key: combat.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271113
+    m_Key: combat.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271114
+    m_Key: combat.back_to_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271115
+    m_Key: combat.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271116
+    m_Key: combat.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271117
+    m_Key: combat.enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271118
+    m_Key: combat.challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271119
+    m_Key: combat.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271120
+    m_Key: stages.mode_main
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271121
+    m_Key: stages.mode_main_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271122
+    m_Key: stages.mode_main_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271123
+    m_Key: stages.mode_hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271124
+    m_Key: stages.mode_event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271125
+    m_Key: stages.mode_challenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271126
+    m_Key: stages.mode_arena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271127
+    m_Key: characters.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271128
+    m_Key: characters.stat_hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271129
+    m_Key: characters.stat_attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271130
+    m_Key: characters.stat_defense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271131
+    m_Key: characters.stat_speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271132
+    m_Key: characters.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271133
+    m_Key: characters.fragments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271134
+    m_Key: characters.fragments_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271135
+    m_Key: characters.star_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271136
+    m_Key: characters.star_up_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271137
+    m_Key: characters.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271138
+    m_Key: characters.not_saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271139
+    m_Key: characters.not_enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271140
+    m_Key: characters.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271141
+    m_Key: characters.filter_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271142
+    m_Key: characters.filter_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271143
+    m_Key: characters.filter_tab_sort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271144
+    m_Key: characters.filter_tab_icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271145
+    m_Key: characters.filter_sort_by
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271146
+    m_Key: characters.sort_acquired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271147
+    m_Key: characters.sort_rarity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271148
+    m_Key: characters.sort_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271149
+    m_Key: characters.sort_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271150
+    m_Key: characters.sort_upgradable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271151
+    m_Key: characters.order_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271152
+    m_Key: characters.order_asc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271153
+    m_Key: characters.filter_rarity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271154
+    m_Key: characters.filter_upgradable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271155
+    m_Key: characters.filter_reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271156
+    m_Key: characters.filter_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271157
+    m_Key: characters.icon_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271158
+    m_Key: characters.icon_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271159
+    m_Key: characters.icon_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271160
+    m_Key: characters.icon_stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271161
+    m_Key: characters.filter_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271162
+    m_Key: level.potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271163
+    m_Key: level.player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271164
+    m_Key: level.player_exp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271165
+    m_Key: level.player_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271166
+    m_Key: level.player_max_lv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271167
+    m_Key: level.exp_capped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271168
+    m_Key: level.cap_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271169
+    m_Key: level.cap_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271170
+    m_Key: level.cap_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271171
+    m_Key: map.coming_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271172
+    m_Key: map.demo_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271173
+    m_Key: level.up_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271174
+    m_Key: level.up_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271175
+    m_Key: level.up_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271176
+    m_Key: level.exp_gained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271177
+    m_Key: characters.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271178
+    m_Key: characters.detail_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271179
+    m_Key: characters.tab_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271180
+    m_Key: characters.tab_star
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271181
+    m_Key: characters.prev
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271182
+    m_Key: characters.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271183
+    m_Key: characters.level_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271184
+    m_Key: characters.level_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271185
+    m_Key: characters.level_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271186
+    m_Key: characters.level_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271187
+    m_Key: characters.need_potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271188
+    m_Key: characters.need_coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271189
+    m_Key: characters.level_up_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271190
+    m_Key: characters.level_reason_player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271191
+    m_Key: characters.level_reason_potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271192
+    m_Key: characters.level_reason_coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271193
+    m_Key: characters.level_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271194
+    m_Key: characters.level_error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271195
+    m_Key: hub.tab_restaurant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271196
+    m_Key: hub.tab_characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271197
+    m_Key: hub.tab_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271198
+    m_Key: hub.tab_stages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271199
+    m_Key: hub.tab_gacha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271200
+    m_Key: hub.tab_menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271201
+    m_Key: hub.coming_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271202
+    m_Key: hub.menu_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271203
+    m_Key: hub.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271204
+    m_Key: hub.language_not_saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271205
+    m_Key: hub.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271206
+    m_Key: hub.reset_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271207
+    m_Key: hub.reset_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271208
+    m_Key: hub.reset_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271209
+    m_Key: hub.dev
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271210
+    m_Key: menu.delete_account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271211
+    m_Key: menu.delete_account_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271212
+    m_Key: menu.delete_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271213
+    m_Key: menu.delete_account_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271214
+    m_Key: hub.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271215
+    m_Key: hub.banner_gacha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271216
+    m_Key: hub.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271217
+    m_Key: hub.res_stamina_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271218
+    m_Key: hub.notify
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271219
+    m_Key: notify.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271220
+    m_Key: notify.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271221
+    m_Key: profile.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271222
+    m_Key: profile.default_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271223
+    m_Key: profile.name_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271224
+    m_Key: profile.change_avatar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271225
+    m_Key: profile.not_saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271226
+    m_Key: profile.player_id
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271227
+    m_Key: profile.copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271228
+    m_Key: profile.copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271229
+    m_Key: profile.gift_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271230
+    m_Key: profile.rename_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271231
+    m_Key: profile.rename_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271232
+    m_Key: profile.rename_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271233
+    m_Key: profile.rename_days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271234
+    m_Key: profile.rename_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1798271235
+    m_Key: missions.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465280
+    m_Key: missions.tab_daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465281
+    m_Key: missions.tab_newbie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465282
+    m_Key: missions.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465283
+    m_Key: missions.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465284
+    m_Key: missions.goto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465285
+    m_Key: missions.claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465286
+    m_Key: missions.claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465287
+    m_Key: missions.claim_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465288
+    m_Key: missions.remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465289
+    m_Key: missions.completed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465290
+    m_Key: missions.not_yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465291
+    m_Key: missions.missed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465292
+    m_Key: missions.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465293
+    m_Key: missions.gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465294
+    m_Key: missions.stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465295
+    m_Key: missions.daily_win_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465296
+    m_Key: missions.daily_pull_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465297
+    m_Key: missions.daily_level_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465298
+    m_Key: missions.daily_login_am
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465299
+    m_Key: missions.daily_login_pm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465300
+    m_Key: missions.new_link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465301
+    m_Key: missions.new_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465302
+    m_Key: missions.new_first_win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465303
+    m_Key: missions.new_first_pull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465304
+    m_Key: missions.new_upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465305
+    m_Key: missions.new_afk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465306
+    m_Key: missions.new_star_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465307
+    m_Key: missions.new_win_10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465308
+    m_Key: stamina.cap_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465309
+    m_Key: stamina.cap_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465310
+    m_Key: gacha.free_pull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465311
+    m_Key: gacha.status_free_used
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465312
+    m_Key: gacha.free_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465313
+    m_Key: mail.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465314
+    m_Key: mail.count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465315
+    m_Key: mail.claim_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465316
+    m_Key: mail.delete_read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465317
+    m_Key: mail.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465318
+    m_Key: mail.attachments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465319
+    m_Key: mail.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465320
+    m_Key: mail.link_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465321
+    m_Key: mail.link_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465322
+    m_Key: mail.link_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465323
+    m_Key: mail.gift_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465324
+    m_Key: mail.gift_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465325
+    m_Key: mail.gift_claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465326
+    m_Key: mail.gift_claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465327
+    m_Key: mail.gift_row_expiry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465328
+    m_Key: mail.gift_expiry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465329
+    m_Key: mail.gift_expired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465330
+    m_Key: mail.gift_got
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465331
+    m_Key: mail.gift_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465332
+    m_Key: notify.mission_reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465333
+    m_Key: notify.gift_reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465334
+    m_Key: audio.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465335
+    m_Key: audio.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465336
+    m_Key: audio.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465337
+    m_Key: audio.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465338
+    m_Key: audio.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465339
+    m_Key: audio.speaker_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465340
+    m_Key: audio.speaker_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465341
+    m_Key: title.game_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465342
+    m_Key: title.tap_to_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465343
+    m_Key: title.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465344
+    m_Key: online.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465345
+    m_Key: online.connect_failed_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465346
+    m_Key: online.connect_failed_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465347
+    m_Key: online.lost_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465348
+    m_Key: online.lost_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465349
+    m_Key: online.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465350
+    m_Key: online.other_device_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465351
+    m_Key: online.other_device_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465352
+    m_Key: online.to_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465353
+    m_Key: online.sending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465354
+    m_Key: online.too_old_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465355
+    m_Key: online.too_old_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465356
+    m_Key: account.row
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465357
+    m_Key: account.not_linked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465358
+    m_Key: account.web_anonymous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465359
+    m_Key: account.linked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465360
+    m_Key: account.link_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465361
+    m_Key: account.signin_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465362
+    m_Key: account.guestplay_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465363
+    m_Key: account.choose_link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465364
+    m_Key: account.choose_signin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465365
+    m_Key: account.google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465366
+    m_Key: account.userpass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465367
+    m_Key: account.username
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465368
+    m_Key: account.password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465369
+    m_Key: account.create
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465370
+    m_Key: account.signin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465371
+    m_Key: account.err_taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465372
+    m_Key: account.err_weak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465373
+    m_Key: account.err_wrong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465374
+    m_Key: account.err_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465375
+    m_Key: account.err_other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465376
+    m_Key: account.hint_pass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465377
+    m_Key: account.warn_lose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465378
+    m_Key: account.conflict_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465379
+    m_Key: account.conflict_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465380
+    m_Key: account.switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465381
+    m_Key: account.confirm_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465382
+    m_Key: account.itch_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465383
+    m_Key: account.itch_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465384
+    m_Key: account.itch_intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465385
+    m_Key: account.itch_continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465386
+    m_Key: account.itch_reopen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465387
+    m_Key: account.itch_waiting_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465388
+    m_Key: account.itch_waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465389
+    m_Key: account.itch_paste_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465390
+    m_Key: account.itch_paste_btn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465391
+    m_Key: account.itch_paste_ph
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465392
+    m_Key: account.itch_verifying
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465393
+    m_Key: account.itch_err_blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465394
+    m_Key: account.itch_err_timeout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465395
+    m_Key: account.itch_err_denied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465396
+    m_Key: account.itch_err_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465397
+    m_Key: account.itch_linked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465398
+    m_Key: account.itch_conflict_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465399
+    m_Key: menu.itch_logout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465400
+    m_Key: menu.itch_logout_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465401
+    m_Key: menu.itch_logout_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465402
+    m_Key: menu.itch_logout_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465403
+    m_Key: account.delete_itch_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465404
+    m_Key: weather.rain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465405
+    m_Key: chapter.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465406
+    m_Key: chapter.locked_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465407
+    m_Key: chapter.locked_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465408
+    m_Key: chapter.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465409
+    m_Key: chapter.story_only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465410
+    m_Key: chapter.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465411
+    m_Key: furniture.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465412
+    m_Key: furniture.storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465413
+    m_Key: furniture.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465414
+    m_Key: furniture.place_piece
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465415
+    m_Key: furniture.place_fixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465416
+    m_Key: furniture.place_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465417
+    m_Key: furniture.shop_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465418
+    m_Key: furniture.storage_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465419
+    m_Key: furniture.storage_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465420
+    m_Key: furniture.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465421
+    m_Key: furniture.buy_store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465422
+    m_Key: furniture.buy_place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465423
+    m_Key: furniture.place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465424
+    m_Key: furniture.shop_card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465425
+    m_Key: furniture.storage_card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465426
+    m_Key: furniture.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465427
+    m_Key: furniture.coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465428
+    m_Key: furniture.rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465429
+    m_Key: furniture.store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465430
+    m_Key: furniture.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465431
+    m_Key: furniture.msg_bought
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465432
+    m_Key: furniture.msg_not_enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465433
+    m_Key: furniture.msg_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465434
+    m_Key: furniture.msg_no_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465435
+    m_Key: furniture.msg_none_storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465436
+    m_Key: furniture.msg_invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465437
+    m_Key: furniture.msg_level_too_low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465438
+    m_Key: furniture.need_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465439
+    m_Key: furniture.filter_chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465440
+    m_Key: furniture.page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465441
+    m_Key: furniture.shop_card_cat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465442
+    m_Key: furniture.storage_card_cat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465443
+    m_Key: furniture.msg_unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465444
+    m_Key: furniture.msg_functional
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465445
+    m_Key: furniture.msg_unsaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465446
+    m_Key: story.hub_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465447
+    m_Key: story.card_battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465448
+    m_Key: story.card_battle_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465449
+    m_Key: story.card_chars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465450
+    m_Key: story.card_chars_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465451
+    m_Key: story.card_regulars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465452
+    m_Key: story.card_regulars_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465453
+    m_Key: story.card_events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465454
+    m_Key: story.card_events_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465455
+    m_Key: story.chip_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465456
+    m_Key: story.chip_soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465457
+    m_Key: story.chip_opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465458
+    m_Key: story.badge_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465459
+    m_Key: story.page_regulars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465460
+    m_Key: story.page_battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465461
+    m_Key: story.page_chars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465462
+    m_Key: story.empty_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465463
+    m_Key: story.empty_battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465464
+    m_Key: story.empty_chars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465465
+    m_Key: story.part
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465466
+    m_Key: story.stage_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465467
+    m_Key: story.stage_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465468
+    m_Key: story.stage_chapter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465469
+    m_Key: story.stage_chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465470
+    m_Key: story.stage_popup_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465471
+    m_Key: story.stage_need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465472
+    m_Key: story.unknown_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465473
+    m_Key: story.unlock_at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465474
+    m_Key: story.watch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465475
+    m_Key: story.replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465476
+    m_Key: story.unlock_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465477
+    m_Key: story.unlock_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465478
+    m_Key: story.unlock_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465479
+    m_Key: story.unlock_need
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465480
+    m_Key: story.unlock_cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465481
+    m_Key: story.unlock_gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465482
+    m_Key: notify.story_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465483
+    m_Key: iconic.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465484
+    m_Key: iconic.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465485
+    m_Key: iconic.level_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465486
+    m_Key: iconic.level_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465487
+    m_Key: iconic.level_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465488
+    m_Key: iconic.level_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465489
+    m_Key: iconic.level_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465490
+    m_Key: iconic.level_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465491
+    m_Key: iconic.points_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465492
+    m_Key: iconic.points_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465493
+    m_Key: iconic.intro_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465494
+    m_Key: iconic.rule_memory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465495
+    m_Key: iconic.reward_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465496
+    m_Key: iconic.rule_connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465497
+    m_Key: iconic.rule_wordle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465498
+    m_Key: iconic.shuffles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465499
+    m_Key: iconic.guesses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465500
+    m_Key: iconic.wordle_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465501
+    m_Key: iconic.wordle_not_in_list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465502
+    m_Key: iconic.wordle_answer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465503
+    m_Key: iconic.game_connect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465504
+    m_Key: iconic.game_wordle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465505
+    m_Key: iconic.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465506
+    m_Key: iconic.later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465507
+    m_Key: iconic.turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465508
+    m_Key: iconic.seconds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465509
+    m_Key: iconic.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465510
+    m_Key: iconic.quit_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465511
+    m_Key: iconic.quit_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465512
+    m_Key: iconic.quit_no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465513
+    m_Key: iconic.win_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465514
+    m_Key: iconic.lose_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465515
+    m_Key: iconic.win_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465516
+    m_Key: iconic.lose_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465517
+    m_Key: iconic.affinity_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465518
+    m_Key: iconic.affinity_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465519
+    m_Key: iconic.level_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465520
+    m_Key: iconic.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465521
+    m_Key: iconic.profile_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465522
+    m_Key: iconic.profile_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465523
+    m_Key: iconic.profile_detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465524
+    m_Key: iconic.profile_unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465525
+    m_Key: iconic.reward_mult
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465526
+    m_Key: iconic.story_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465527
+    m_Key: iconic.story_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465528
+    m_Key: iconic.story_skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465529
+    m_Key: iconic.game_memory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465530
+    m_Key: event.title_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465531
+    m_Key: event.title_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465532
+    m_Key: event.title_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465533
+    m_Key: event.line_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802465534
+    m_Key: event.line_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659584
+    m_Key: event.line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659585
+    m_Key: event.choice_0_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659586
+    m_Key: event.choice_0_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659587
+    m_Key: event.choice_0_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659588
+    m_Key: event.choice_1_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659589
+    m_Key: event.choice_1_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659590
+    m_Key: event.choice_1_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659591
+    m_Key: event.choice_2_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659592
+    m_Key: event.choice_2_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659593
+    m_Key: event.choice_2_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659594
+    m_Key: event.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659595
+    m_Key: event.not_enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1806659596
+    m_Key: event.time_left
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3579222976643203096
+  references:
+    version: 2
+    RefIds:
+    - rid: 3579222976643203096
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797396528797

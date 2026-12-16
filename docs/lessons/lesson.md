@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-074 — Localization: khi Play phải chọn được một locale lúc khởi tạo, dù chỉ đọc bảng bằng locale tường minh (2026-12-16)  #script #ui
+- Bẫy: xoá hết Startup Locale Selector (để không lưu `PlayerPrefs` ngoài Reset Save) thì `InitializationOperation` `LogError` "No Locale could be selected" khi Play/bản build; EditMode không lộ vì dùng Project Locale.
+- Luật: mọi đường khởi tạo Localization đi qua `GameText` (gắn selector tạm theo `GameLanguage`, gỡ sau khi xong); không gọi thẳng `LocalizationSettings` ở nơi khác. `AsyncOperationHandle.Task` không dùng trên WebGL, dùng callback `Completed`.
+- Cửa sổ Device Simulator mở khi Play vẫn ra một lỗi này (plugin Localization của package tự hỏi locale): chỉ trong Editor, không vào bản build, không phải lỗi của `GameText`.
+
 ### L-073 — Báo tiến độ một tính năng: tìm cả spec đã duyệt chưa làm, kể cả trên nhánh docs riêng (2026-12-11)  #process #docs
 - Sai: 👑 báo "màn đánh xong" chỉ dựa board + asset trên nhánh hiện tại, quên Combat 2 (Ẩm Chiến: bố cục hàng ngang, Aura theo hàng, Chọn Lõi, 3 wave = 3 sao) user duyệt 2026-12-01, spec nằm trên `docs/combat-aura-spec` chưa merge, bị đẩy khỏi hàng khoá khi ưu tiên demo.
 - Đúng: trước khi báo, `git log --all --grep=<tính năng>` + đọc `streams/<luồng>.md`; việc đã duyệt mà chưa làm phải nằm trên board (Luồng hoặc Chờ user), không chỉ trong log luồng.

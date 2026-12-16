@@ -142,7 +142,24 @@ namespace BunDauPeo.Boot
             DontDestroyOnLoad(gameObject);
 
             // Scene khởi đầu do dữ liệu quyết định để spec hub sau này đổi scene mà không sửa code.
-            if (!string.IsNullOrEmpty(_startScene)) SceneManager.LoadScene(_startScene);
+            if (!string.IsNullOrEmpty(_startScene)) LoadStartScene();
+        }
+
+        // Chờ nạp bảng chữ rồi mới vào Tiêu đề: WebGL không đọc đồng bộ được, vào sớm sẽ thấy "#key".
+        private async void LoadStartScene()
+        {
+            try
+            {
+                await GameText.InitializeAsync();
+            }
+            catch (System.Exception e)
+            {
+                // Vẫn vào game: thiếu chữ còn hơn treo ở Boot.
+                Debug.LogException(e, this);
+            }
+
+            // Thoát Play (hoặc bootstrap bị huỷ) trong lúc chờ thì không nạp scene nữa.
+            if (this != null) SceneManager.LoadScene(_startScene);
         }
 
         // Bản đệm chỉ để hiện ngôn ngữ đã lưu ở Tiêu đề; đọc lỗi thì tiếng Anh, không chặn khởi động.

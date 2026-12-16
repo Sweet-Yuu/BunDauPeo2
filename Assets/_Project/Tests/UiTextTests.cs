@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using BunDauPeo.Core;
 using BunDauPeo.UI;
 using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace BunDauPeo.Tests
 {
@@ -72,6 +74,8 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("Đóng", UiText.Get("common.close"));
             GameLanguage.Current = Language.En;
             Assert.AreEqual("Close", UiText.Get("common.close"));
+            GameText.ResetCache();
+            LogAssert.Expect(LogType.Error, "[GameText] missing UI/nope.key");
             Assert.AreEqual("#nope.key", UiText.Get("nope.key"));
         }
 

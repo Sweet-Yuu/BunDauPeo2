@@ -11,6 +11,7 @@
 | Render pipeline | URP 17.3.0, renderer 2D (`Assets/Settings/Renderer2D.asset`) |
 | Input | Input System 1.19.0 — actions ở `Assets/Settings/InputSystem_Actions.inputactions` |
 | UI | uGUI 2.0.0 (+ module UIElements có sẵn) |
+| Chữ / ngôn ngữ ([D-022](../decisions/decisions.md)) | Localization 1.5.14 (kéo theo Addressables 2.9.1); String Table `UI`, `Names`, `Story` (`vi`, `en`) ở `Assets/_Project/Localization/`, đọc qua `GameText` |
 | 2D | Animation 13.0.4, Aseprite importer 3.0.1, PSD importer, SpriteShape, Tilemap (+ extras) |
 | Online ([D-014](../decisions/decisions.md)) | UGS: Core 1.19.0, Authentication 3.8.1 (đợt 3: tên đăng nhập + mật khẩu; Google qua ID token, chưa có plugin lấy token trên Android vì plugin Sign in with Google của Google cần Unity 6.5 hoặc cấu hình Kotlin riêng, đã thử và gỡ), Cloud Save 3.4.2, Cloud Code 2.10.4 (dòng 2.10.x cho `.ccmr`), Deployment 1.7.2 (chỉ Editor) |
 | Module server | `ServerModule/` ngoài `Assets/`: module Cloud Code `.ccmr` .NET 8 (`BunDauPeoServer`), test .NET (`dotnet test ServerModule/BunDauPeoServer.sln`); cần .NET SDK 8 hoặc 9: project test tự chọn `net9.0` khi có SDK 9, `net8.0` khi chỉ có SDK 8 (cần runtime khớp để chạy test) |

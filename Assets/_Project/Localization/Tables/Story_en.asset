@@ -1,0 +1,432 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Story_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: fa732bed61c11184ab94b01bd70d3679, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 576103346176
+    m_Localized: Stage 1-1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872128
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872129
+    m_Localized: You wake up in a strange city, the smell of bun dau mam tom drifting
+      in the air.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872130
+    m_Localized: Stage 1-2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872131
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872132
+    m_Localized: Flies buzz around the alley, as if they do not want you to go on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872133
+    m_Localized: Stage 1-3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872134
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872135
+    m_Localized: 'An old sign reads "Threat City": a place where every meal has to
+      be fought for.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872136
+    m_Localized: Stage 1-4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872137
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576157872138
+    m_Localized: A rumbling stomach leads you to the eatery at the end of the street.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066432
+    m_Localized: Stage 1-5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066433
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066434
+    m_Localized: The owner is all alone and asks you to drive the rats out of the
+      kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066435
+    m_Localized: Stage 1-6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066436
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066437
+    m_Localized: In the kitchen you meet your first friends, who also got lost in
+      this city.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066438
+    m_Localized: Stage 1-7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066439
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066440
+    m_Localized: Every dish holds a memory, and you begin to remember who you were.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066441
+    m_Localized: Stage 1-8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066442
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066443
+    m_Localized: Roaches follow the smell of fish sauce, but the group holds its
+      ground.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066444
+    m_Localized: Stage 1-9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066445
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066446
+    m_Localized: Someone behind the scenes is steering the pests, and there are more
+      every day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066447
+    m_Localized: Stage 1-10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066448
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066449
+    m_Localized: The rats' leader blocks the way; beat it and the alley will finally
+      be quiet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576162066450
+    m_Localized: Stage 2-1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260736
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260737
+    m_Localized: The eatery is calm again, but the fish-sauce store down the street
+      lights up at night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260738
+    m_Localized: Stage 2-2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260739
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260740
+    m_Localized: You follow the strong smell of fish sauce to the half-open door
+      of the store.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260741
+    m_Localized: Stage 2-3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260742
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260743
+    m_Localized: Inside sits a stranger who eats nothing and only watches you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260744
+    m_Localized: Stage 2-4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260745
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260746
+    m_Localized: The stranger says the store keeps a secret of the whole city.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260747
+    m_Localized: Stage 2-5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260748
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260749
+    m_Localized: 'The rats in the store are not like the ones outside: they guard
+      something.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260750
+    m_Localized: Stage 2-6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260751
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260752
+    m_Localized: Every barrel you open gives one more small clue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260753
+    m_Localized: Stage 2-7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260754
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260755
+    m_Localized: Roaches and rats team up; someone must have taught them to work
+      together.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576166260756
+    m_Localized: Stage 2-8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455040
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455041
+    m_Localized: A companion remembers the voice that called them here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455042
+    m_Localized: Stage 2-9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455043
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455044
+    m_Localized: The cellar door creaks open and a cold breath smelling of shells
+      drifts out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455045
+    m_Localized: Stage 2-10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455046
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455047
+    m_Localized: The Rat King bars the way; beat it and the store will give up its
+      secret.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455048
+    m_Localized: A word each meal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455049
+    m_Localized: Teacher Khoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455050
+    m_Localized: Every time I eat bun dau, I set a word puzzle. Answer it and I'll
+      treat you to an extra cha slice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455051
+    m_Localized: Missing old students
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455052
+    m_Localized: Teacher Khoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455053
+    m_Localized: My old students travel everywhere now and none visit. I miss them,
+      but I don't blame them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455054
+    m_Localized: The vocabulary notebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455055
+    m_Localized: Teacher Khoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455056
+    m_Localized: I've kept a vocabulary notebook since I was young. Every page has
+      a word I never dared to ask anyone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455057
+    m_Localized: The word board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455058
+    m_Localized: Teacher Khoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455059
+    m_Localized: I give the shop this little board. When it's busy, write the dishes
+      on it for me to see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455060
+    m_Localized: Forgotten purse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455061
+    m_Localized: Co Mai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455062
+    m_Localized: Oh, I left my purse at the flower stall! Put it on my tab, I'll
+      pay tomorrow, I promise.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455063
+    m_Localized: Smell of shrimp paste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455064
+    m_Localized: Co Mai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455065
+    m_Localized: I forgot what I ordered again. I only vaguely remember the smell
+      of shrimp paste from my childhood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455066
+    m_Localized: Mother's street corner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455067
+    m_Localized: Co Mai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455068
+    m_Localized: My mother used to sell bun dau right on this corner. Sitting here,
+      I miss her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455069
+    m_Localized: A flower pot for the shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455070
+    m_Localized: Co Mai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455071
+    m_Localized: I have a little flower pot for the shop. Thank you for always remembering
+      for me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455072
+    m_Localized: Eat the whole platter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455073
+    m_Localized: Chu Tu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455074
+    m_Localized: What's the biggest platter you have? I dare myself to finish it,
+      or I pay double!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455075
+    m_Localized: Night rides
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455076
+    m_Localized: Chu Tu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455077
+    m_Localized: A night motorbike taxi sees everything, but I only tell it to someone
+      who listens until late.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455078
+    m_Localized: The first ride
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455079
+    m_Localized: Chu Tu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455080
+    m_Localized: When I was new in the city, I drove a lost kid all the way home.
+      He kept looking around like he had never seen a street.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455081
+    m_Localized: The helmet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576170455082
+    m_Localized: Chu Tu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 576174649344
+    m_Localized: I've worn this helmet for ten years. It's yours now, so I always
+      have my usual seat.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
