@@ -9,10 +9,12 @@ using BunDauPeo.Core;
 using BunDauPeo.Gacha;
 using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
+using BunDauPeo.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace BunDauPeo.EditorTools
@@ -268,6 +270,34 @@ namespace BunDauPeo.EditorTools
         public static void ApplyRestaurantData()
         {
             CreateRestaurantData();
+        }
+
+        // L-075: đặt Inter làm font dự phòng (★) cho UiFont và đổi font tại chỗ trên Tiêu đề. Tiêu đề không dựng lại bằng builder
+        // vì scene có animation user tự làm mà TitleSceneBuilder không dựng. Chạy lại được.
+        public static void ApplyUiFont()
+        {
+            // Đặt cả tên lẫn tham chiếu như Inspector làm; setter của importer không tự đánh dấu dirty nên phải SetDirty mới ghi vào .meta.
+            var path = AssetDatabase.GetAssetPath(UiFont.Load());
+            var importer = (TrueTypeFontImporter)AssetImporter.GetAtPath(path);
+            var fallback = AssetDatabase.LoadAssetAtPath<Font>(path.Replace("LiberationSans", "Inter-Regular"));
+            if (importer.fontReferences == null || !importer.fontReferences.Contains(fallback))
+            {
+                importer.fontNames = new[] { "Liberation Sans", "Inter" };
+                importer.fontReferences = new[] { fallback };
+                EditorUtility.SetDirty(importer);
+                importer.SaveAndReimport();
+            }
+
+            var scene = EditorSceneManager.OpenScene(TitleScenePath, OpenSceneMode.Single);
+            var font = UiFont.Load();
+            foreach (var text in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Text>(true)))
+            {
+                if (text.font != null && text.font.name != "LegacyRuntime") continue;
+                text.font = font;
+                EditorUtility.SetDirty(text);
+            }
+
+            EditorSceneManager.SaveScene(scene);
         }
 
         [MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]

@@ -40,7 +40,7 @@ namespace BunDauPeo.EditorTools
             // Nạp sau NewScene (L-002): Single dỡ asset không được scene nào dùng.
             var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = UiFont.Load();
 
             CreateCamera(scene);
             CreateEventSystem(scene);

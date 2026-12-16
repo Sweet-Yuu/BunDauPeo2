@@ -76,7 +76,7 @@ namespace BunDauPeo.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 1f;
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = UiFont.Load();
 
             var blocker = NewRect("WaitBlocker", _root.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var blockerImage = blocker.gameObject.AddComponent<Image>();

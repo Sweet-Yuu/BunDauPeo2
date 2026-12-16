@@ -70,7 +70,7 @@ namespace BunDauPeo.UI
             scaler.matchWidthOrHeight = 1f;
 
             _trialStageId = NextBattleStageId(combat.Config.Stages, null);
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = UiFont.Load();
             BuildSettings(font, combat);
         }
 

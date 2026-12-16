@@ -1734,7 +1734,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1802465439
-    m_Localized: "Category: {0}  \u2715"
+    m_Localized: "Category: {0}  \xD7"
     m_Metadata:
       m_Items: []
   - m_Id: 1802465440

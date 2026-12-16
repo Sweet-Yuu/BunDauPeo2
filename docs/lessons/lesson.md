@@ -26,9 +26,14 @@
 
 ## Đang hiệu lực
 
+### L-076 — MonoBehaviour khai báo trong file khác tên class: scene mất script lúc chạy (2026-12-16)  #script #scene-prefab
+- **Sai:** `PopupSound` nằm trong `SoundRoute.cs`; builder `AddComponent` rồi lưu thì scene chỉ giữ script nhúng (`!u!115`), lúc chạy báo `The referenced script (Unknown) is missing`, 16/17 hộp ở Quán mất tiếng (dựng lại scene thì mất cả 17).
+- **Luật:** mỗi MonoBehaviour gắn vào scene/prefab ở file cùng tên class. Soát: scene không được có `!u!115`.
+
 ### L-075 — WebGL: font có sẵn của Unity làm mất dấu tiếng Việt (2026-12-16)  #ui #build
 - **Sai:** bản WebGL hiện "Ting Vit" thay "Tiếng Việt" (mất ữ, ế, ệ, ạ, ơ, ư…). Có từ bản web 11/12; test Editor và ảnh chụp Editor không lộ vì Editor mượn font hệ điều hành.
 - **Luật:** kiểm bản WebGL phải đổi sang tiếng Việt và đọc chữ trên màn, không chỉ xem chữ có đổi ngôn ngữ.
+- **Nguyên nhân:** `LegacyRuntime.ttf` không chứa glyph nào (chỉ mượn font hệ điều hành). Chữ mới gán font bằng `UiFont.Load()`; `UiFontTests` chặn font có sẵn và ký tự thiếu glyph.
 
 ### L-074 — Localization: khi Play phải chọn được một locale lúc khởi tạo, dù chỉ đọc bảng bằng locale tường minh (2026-12-16)  #script #ui
 - Bẫy: xoá hết Startup Locale Selector (để không lưu `PlayerPrefs` ngoài Reset Save) thì `InitializationOperation` `LogError` "No Locale could be selected" khi Play/bản build; EditMode không lộ vì dùng Project Locale.

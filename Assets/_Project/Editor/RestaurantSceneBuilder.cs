@@ -71,7 +71,7 @@ namespace BunDauPeo.EditorTools
             var sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             var solid = SolidSprite();
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = UiFont.Load();
 
             CreateCamera(scene);
             var camera = scene.GetRootGameObjects()[0].GetComponent<Camera>();
