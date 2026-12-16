@@ -86,7 +86,9 @@ namespace BunDauPeo.Boot
             ServiceLocator.Register(_gate);
             ServiceLocator.Register(_account);
             ServiceLocator.Register(new AccountSwitcher(SwitchAccountAsync));
-            ServiceLocator.Register(new LocalProgress(() => System.IO.File.Exists(_savePath)));
+            // Đọc lại mỗi lần hỏi: Tiêu đề có thể mở lại trong cùng một lần chạy app (spec 5.7).
+            ServiceLocator.Register(new LocalProgress(() => System.IO.File.Exists(_savePath),
+                () => new SaveService(_savePath).Load()?.ShowFirstRunBox == true));
         }
 
         public Task<OnlineStatus> StartAsync()

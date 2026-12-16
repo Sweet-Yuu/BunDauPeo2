@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 432e95b9b5335c748a8c6008bcd959cc, type: 3}
+  m_Name: PopupTween
+  m_EditorClassIdentifier: BunDauPeo.UI::BunDauPeo.UI.PopupTweenSettings
+  _dimFadeIn: 0.2
+  _showDuration: 0.25
+  _showFromScale: 0.85
+  _showEase: 27
+  _hideDuration: 0.15
+  _hideToScale: 0.9
+  _hideEase: 5
+  _pressScale: 0.95
+  _pressDuration: 0.08

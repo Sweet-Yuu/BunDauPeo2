@@ -88,20 +88,20 @@ Task 2 và Task 3 độc lập với Task 1 (không chung file), chạy subagent
   - `LocalProgress(Func<bool> exists, Func<bool> firstRunPending = null)`; `bool FirstRunPending` (null → `false`).
   - `GameSession.ClearFirstRunBox()` → `bool`: đang `true` thì đặt `false` rồi `Persist()`, trả kết quả `Persist`; đang `false` thì trả `true`, không ghi.
 
-- [ ] **Step 1: Viết test đỏ** `TitleEntryRuleTests` (6 test):
+- [x] **Step 1: Viết test đỏ** `TitleEntryRuleTests` (6 test):
   - `FirstRunBox_PhoneNoSave_Shows`: `ShowFirstRunBox(true, false, false)` là `true`.
   - `FirstRunBox_PhoneWithSave_Hidden_UnlessResetPending`: `(true, true, false)` → `false`; `(true, true, true)` → `true`.
   - `FirstRunBox_Web_NeverShows`: `HasPhoneMethods(new[]{AccountMethod.Itch})` là `false`, `HasPhoneMethods(empty)` là `false`, và `ShowFirstRunBox(false, false, true)` là `false`.
   - `Corner_HiddenOnFirstRun_NoMethods_Busy`: `(true, 1, false)`, `(false, 0, false)`, `(false, 1, true)` → `false`; `(false, 1, false)` → `true`.
   - `ItchOnly_OnlyWhenSingleItch`: `[Itch]` → `true`; `[UserPass, Itch]`, `[]` → `false`.
   - `AccountMenu_LinkedHidesLink`: `AccountMenuButtons(false)` = `(true, true)`; `(true)` = `(false, true)`.
-- [ ] **Step 2: Viết test đỏ** `FirstRunSaveTests` (3 test, thư mục tạm như `SaveServiceTests`):
+- [x] **Step 2: Viết test đỏ** `FirstRunSaveTests` (3 test, thư mục tạm như `SaveServiceTests`):
   - `DeleteAll_LocalProgressGone`: lưu một `PlayerSave` → `new LocalProgress(() => File.Exists(path)).Exists` là `true`; `DeleteAll()` → `false`.
   - `ResetToDefaults_SetsShowFirstRunBox_OnDisk`: dựng `GameSession` có save, gọi `ResetToDefaults()` → `true`; `new SaveService(path).Load().ShowFirstRunBox` là `true`. Rồi `ClearFirstRunBox()` → đọc lại là `false`.
   - `OldSaveWithoutField_ReadsFalse`: ghi tay JSON `{"Version":1}` vào file → `Load().ShowFirstRunBox` là `false`.
-- [ ] **Step 3:** Chạy `--filter TitleEntryRuleTests` và `--filter FirstRunSaveTests`. Kỳ vọng FAIL (compile lỗi).
-- [ ] **Step 4:** Cài các phần ở Interfaces. `ResetToDefaults` đặt `Save.ShowFirstRunBox = true` sau `FromJsonOverwrite`/`GrantNewGame`, trước `Persist()`. `RegisterBase` đăng ký `new LocalProgress(() => File.Exists(_savePath), () => new SaveService(_savePath).Load()?.ShowFirstRunBox == true)` (đọc lại mỗi lần gọi; spec 5.7).
-- [ ] **Step 5:** Chạy lại hai lớp test: PASS. Chạy toàn bộ EditMode: chỉ còn 2 `TitleSceneTests` đỏ sẵn (2026/2029, +9). `ResetSaveDataTests` cũ phải xanh.
+- [x] **Step 3:** Chạy `--filter TitleEntryRuleTests` và `--filter FirstRunSaveTests`. Kỳ vọng FAIL (compile lỗi).
+- [x] **Step 4:** Cài các phần ở Interfaces. `ResetToDefaults` đặt `Save.ShowFirstRunBox = true` sau `FromJsonOverwrite`/`GrantNewGame`, trước `Persist()`. `RegisterBase` đăng ký `new LocalProgress(() => File.Exists(_savePath), () => new SaveService(_savePath).Load()?.ShowFirstRunBox == true)` (đọc lại mỗi lần gọi; spec 5.7).
+- [x] **Step 5:** Chạy lại hai lớp test: PASS. Chạy toàn bộ EditMode: chỉ còn 2 `TitleSceneTests` đỏ sẵn (2026/2029, +9). `ResetSaveDataTests` cũ phải xanh.
 
 ### Task 2: `PopupTween` và `PopupTweenSettings`
 
@@ -112,12 +112,12 @@ Task 2 và Task 3 độc lập với Task 1 (không chung file), chạy subagent
 - Produces:
   - `public sealed class PopupTweenSettings : ScriptableObject` với field `[SerializeField]` và property đọc: `DimFadeIn = 0.2f`, `ShowDuration = 0.25f`, `ShowFromScale = 0.85f`, `ShowEase = Ease.OutBack`, `HideDuration = 0.15f`, `HideToScale = 0.9f`, `HideEase = Ease.InQuad`, `PressScale = 0.95f`, `PressDuration = 0.08f`; `public static PopupTweenSettings Load()` (`Resources.Load<PopupTweenSettings>("PopupTween")`, null thì log lỗi và trả bản mặc định tạo bằng `CreateInstance`).
   - `public static class PopupTween`: `void Show(RectTransform box, CanvasGroup dim, PopupTweenSettings s)` (bật object, `dim.alpha` 0 → 1, `box` scale `ShowFromScale` → 1); `void Hide(RectTransform box, CanvasGroup dim, PopupTweenSettings s, Action done)` (scale → `HideToScale`, alpha → 0, xong thì tắt object rồi gọi `done`); `void Press(RectTransform button, PopupTweenSettings s)`. Thời gian 0 thì đặt giá trị cuối ngay, gọi `done` đồng bộ. Mức mờ của nền nằm ở màu `Image` của nền (prefab), không ở settings.
-- [ ] **Step 1: Viết test đỏ** `PopupTweenTests` (2 test):
+- [x] **Step 1: Viết test đỏ** `PopupTweenTests` (2 test):
   - `Asset_ExistsWithApprovedNumbers`: `PopupTweenSettings.Load()` không null; `ShowDuration == 0.25f`, `ShowFromScale == 0.85f`, `HideDuration == 0.15f`, `DimFadeIn == 0.2f`, `PressScale == 0.95f`, `ShowEase == Ease.OutBack`, `HideEase == Ease.InQuad`.
   - `Hide_ZeroDuration_CallsDoneAndDeactivates`: settings tạo bằng `CreateInstance` với mọi thời gian 0 (qua `SerializedObject` hoặc setter `internal` cho test); `Show` rồi `Hide(..., () => called = true)` → `called` là `true`, `box.gameObject.activeSelf` là `false`, `dim.alpha == 0`.
-- [ ] **Step 2:** Chạy `--filter PopupTweenTests`: FAIL.
-- [ ] **Step 3:** Cài như Interfaces, chạy hàm tạo asset bằng `unity run … -executeMethod`.
-- [ ] **Step 4:** Chạy lại: PASS. EditMode toàn bộ: 2028/2031 (+2; 2 đỏ sẵn).
+- [x] **Step 2:** Chạy `--filter PopupTweenTests`: FAIL.
+- [x] **Step 3:** Cài như Interfaces, chạy hàm tạo asset bằng `unity run … -executeMethod`.
+- [x] **Step 4:** Chạy lại: PASS. EditMode toàn bộ: 2028/2031 (+2; 2 đỏ sẵn).
 
 ### Task 3: `AccountBoxes` thành prefab (cả bộ)
 
@@ -128,14 +128,14 @@ Task 2 và Task 3 độc lập với Task 1 (không chung file), chạy subagent
 **Interfaces:**
 - Consumes: `PopupTween`, `PopupTweenSettings` (Task 2).
 - Produces: API tĩnh của `AccountBoxes` **không đổi** (`ShowLink`, `ShowSignIn`, `Hide`, `IsShown`, `NewFlow`, `PasteDelaySeconds`, `SortingOrder`). Thêm `public static event Action Closed` (bắn khi người chơi đóng hộp bằng Huỷ/✕, không bắn khi hộp tự đóng sau khi thành công) để Task 4 biết Huỷ mà quay về hộp cha. `AccountBoxesView : MonoBehaviour` giữ tham chiếu mọi `Text`/`Button`/`InputField`/hộp con và `PopupTweenSettings`.
-- [ ] **Step 1: Viết test đỏ** `AccountBoxesPrefabTests` (2 test, nạp prefab bằng `Resources.Load<GameObject>("AccountBoxes")`, không Instantiate vào scene đang mở):
+- [x] **Step 1: Viết test đỏ** `AccountBoxesPrefabTests` (2 test, nạp prefab bằng `Resources.Load<GameObject>("AccountBoxes")`, không Instantiate vào scene đang mở):
   - `Prefab_HasAllBoxesAndButtons`: có `AccountBoxesView`; tìm thấy theo tên mọi object test cũ đang dùng: `AccountGoogleBtn_PH_700x90`, `AccountUserPassBtn_PH_700x90`, `AccountCancelBtn_PH_300x80`, `CredentialBox_PH_900x620`, `CredentialActionBtn_PH_380x90`, `CredentialCancelBtn_PH_300x90`, `ConfirmLoseBox_PH_900x420`, `ConfirmOkBtn_PH_340x100`, `ConfirmCancelBtn_PH_340x100`, `ConflictBox_PH_900x420`, `ConflictSwitchBtn_PH_340x100`, `ConflictCancelBtn_PH_340x100`, các nút itch (`ItchPrimaryBtn_PH_380x90`, `ItchCancelBtn_PH_300x90`, `ItchReopenBtn_PH_270x90`, `ItchPasteBtn_PH_270x90`, `ItchPasteCancelBtn_PH_270x90`, `ItchPasteInput_PH_700x80`); hộp chọn cách tên `AccountBox_PH_900x600`, cỡ 900×600; Canvas `sortingOrder == AccountBoxes.SortingOrder`; mọi `Text` có font `UiFont.Load()`; không còn `Color` hằng trong `AccountBoxes.cs` (đọc file, không chứa `new Color(`).
   - `ChooseBox_WithGoogle_NoOverlap`: trong hộp chọn cách, rect của nút Google, nút tên + mật khẩu (ở vị trí khi có Google) và nút Huỷ đôi một không giao nhau.
-- [ ] **Step 2:** Chạy `--filter AccountBoxesPrefabTests`: FAIL.
-- [ ] **Step 3:** Viết `AccountBoxesPrefabBuilder.Build()` (Editor, chạy lại được, ghi đè prefab): chuyển phần dựng trong `AccountBoxes.Build()` sang builder, giữ tên, cỡ, màu, key chữ như cũ; hộp chọn cách cao 600, Huỷ neo đáy (55 px). Chạy builder bằng `unity run`.
-- [ ] **Step 4:** Sửa `AccountBoxes`: `Build()` thành `Resources.Load` + `Instantiate` một lần (`DontDestroyOnLoad`; scene đổi mà object bị huỷ thì nạp lại, L-046); `Show`/`Hide` hộp gọi `PopupTween`; bắn `Closed` ở Huỷ/✕. Giữ nguyên luật (`ShowChoose`, `RunAsync`, itch.io…). Nhãn đổi theo ngôn ngữ vẫn gán lại mỗi lần mở.
-- [ ] **Step 5:** Chạy lại `AccountBoxesPrefabTests`: PASS. EditMode toàn bộ: **2030/2033** (+2, 2 đỏ sẵn, 1 bỏ qua).
-- [ ] **Step 6 — ĐIỂM DỪNG CUỐI PHIÊN T-a:** vá tạm `TitleView.Enter` (bỏ comment CẢ HAI dòng, như phiên L-a), chạy PlayMode `--filter AccountPlayTests` và `--filter ItchPlayTests` rồi `--filter SmokeLoopTests`; kỳ vọng chỉ còn các test đỏ sẵn trong danh sách 7. **Hoàn nguyên vá tạm ngay**, `git diff TitleView.cs` trống. Chụp 16:9 hộp chọn cách có nút Google (dựng `LocalAccountService(google: true)`), tiếng Việt và tiếng Anh. Báo 🧭 kèm số test và ảnh.
+- [x] **Step 2:** Chạy `--filter AccountBoxesPrefabTests`: FAIL.
+- [x] **Step 3:** Viết `AccountBoxesPrefabBuilder.Build()` (Editor, chạy lại được, ghi đè prefab): chuyển phần dựng trong `AccountBoxes.Build()` sang builder, giữ tên, cỡ, màu, key chữ như cũ; hộp chọn cách cao 600, Huỷ neo đáy (55 px). Chạy builder bằng `unity run`.
+- [x] **Step 4:** Sửa `AccountBoxes`: `Build()` thành `Resources.Load` + `Instantiate` một lần (`DontDestroyOnLoad`; scene đổi mà object bị huỷ thì nạp lại, L-046); `Show`/`Hide` hộp gọi `PopupTween`; bắn `Closed` ở Huỷ/✕. Giữ nguyên luật (`ShowChoose`, `RunAsync`, itch.io…). Nhãn đổi theo ngôn ngữ vẫn gán lại mỗi lần mở.
+- [x] **Step 5:** Chạy lại `AccountBoxesPrefabTests`: PASS. EditMode toàn bộ: **2030/2033** (+2, 2 đỏ sẵn, 1 bỏ qua).
+- [x] **Step 6 — ĐIỂM DỪNG CUỐI PHIÊN T-a:** vá tạm `TitleView.Enter` (bỏ comment CẢ HAI dòng, như phiên L-a), chạy PlayMode `--filter AccountPlayTests` và `--filter ItchPlayTests` rồi `--filter SmokeLoopTests`; kỳ vọng chỉ còn các test đỏ sẵn trong danh sách 7. **Hoàn nguyên vá tạm ngay**, `git diff TitleView.cs` trống. Chụp 16:9 hộp chọn cách có nút Google (dựng `LocalAccountService(google: true)`), tiếng Việt và tiếng Anh. Báo 🧭 kèm số test và ảnh.
 
 ### Task 4: Màn Tiêu đề — hai hộp, nút góc, `TitleView`
 

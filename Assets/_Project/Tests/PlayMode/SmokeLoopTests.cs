@@ -1691,8 +1691,8 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("CredentialCancelBtn_PH_300x90");
             // Hộp chuyển tài khoản chỉ hiện khi Google báo Conflict (Editor không có Google): mở thẳng để chụp bố cục.
             AccountBoxes.ShowLink(AccountBoxes.NewFlow(() => { }));
-            var conflict = typeof(AccountBoxes).GetField("_conflict", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
-            typeof(AccountBoxes).GetMethod("Show", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new[] { conflict });
+            var view = (AccountBoxesView)typeof(AccountBoxes).GetField("_view", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+            typeof(AccountBoxes).GetMethod("Show", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { view.Conflict });
             yield return Shot("account-conflict", suffix, "online3");
             AccountBoxes.Hide();
             yield return ClickWhenReady("CloseButton");

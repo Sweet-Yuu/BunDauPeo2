@@ -82,5 +82,7 @@ namespace BunDauPeo.Core
         public CharacterListPrefs CharacterListPrefs = new();
         // Âm thanh (spec 2026-12-10-audio-fx 2): bật tiếng, Nhạc 0,6, Hiệu ứng 0,8. Save cũ thiếu field = mặc định; Reset ghi đè new PlayerSave().
         public AudioPrefs Audio = new();
+        // Hộp lần đầu ở Tiêu đề (D-022 bước 2): Reset bật, chọn xong ở Tiêu đề thì tắt. Save cũ thiếu field = false, không bị hỏi lại.
+        public bool ShowFirstRunBox = false;
     }
 }

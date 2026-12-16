@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-078 — Đổi field/hàm private mà test gọi bằng reflection: một test hỏng kéo đỏ 19 test sau (2026-12-16)  #script #process
+- Sai: chuyển `AccountBoxes` sang prefab bỏ field `_conflict`; `SmokeLoopTests` lấy nó bằng `GetField("_conflict")` → NRE giữa chừng, hộp bỏ mở, teardown Smoke không xoá `AccountBoxes` nên `AccountDim` che `TapArea` ở 19 test sau.
+- Luật: trước khi đổi tên/bỏ thành viên private, `Grep "\"<tên>\""` trong `Tests/` (reflection gọi bằng chuỗi). Đọc lỗi PlayMode từ test đỏ **đầu tiên** theo thứ tự chạy; "bị che bởi" ở nhiều test thường là dây chuyền.
+
 ### L-077 — WebGL: `Task.Delay` không chạy; lỗi thứ tự nạp bảng chữ không lộ trong Editor (2026-12-16)  #script #build
 - Bẫy: WebGL không có timer thread nên `Task.WhenAny(x, Task.Delay(...))` không bao giờ hết hạn; Editor tự nạp bảng đồng bộ nên đọc chữ quá sớm vẫn ra chữ.
 - Luật: chờ có hạn bằng coroutine đếm `Time.realtimeSinceStartup`. Test thứ tự nạp: `GameText.ResetCache()` rồi assert `GameText.SyncLoads == 0`.

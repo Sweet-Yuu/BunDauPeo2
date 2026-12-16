@@ -110,11 +110,21 @@ namespace BunDauPeo.Boot
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new PlayerSave()), Save);
             IsNewGame = true;
             GrantNewGame();
+            // Reset trong game ghi lại save ngay, nên dấu này cho Tiêu đề biết vẫn phải hiện hộp lần đầu (spec 5.7).
+            Save.ShowFirstRunBox = true;
             Wallet.NotifyChanged();
             Roster.NotifyChanged();
             // Save.Language vừa về "" nên quay về tiếng Anh (D-005 luật 3); làm trước ResetCompleted để view nạp lại thấy ngôn ngữ mới.
             ApplyLanguage();
             ResetCompleted.SafeInvoke();
+            return Persist();
+        }
+
+        // Vào game từ Tiêu đề xong thì tắt dấu hộp lần đầu; đang tắt thì không ghi file.
+        public bool ClearFirstRunBox()
+        {
+            if (!Save.ShowFirstRunBox) return true;
+            Save.ShowFirstRunBox = false;
             return Persist();
         }
 

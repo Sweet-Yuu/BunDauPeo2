@@ -2,40 +2,25 @@ using System;
 using System.Threading.Tasks;
 using BunDauPeo.Core;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Ba hộp tài khoản (spec đợt 3 8.3): chọn cách (Liên kết / Đăng nhập), tên + mật khẩu, chuyển tài khoản.
-    // Dựng bằng code như OnlineOverlay để có trên Tiêu đề và Hồ sơ/Hộp thư mà không builder nào phải nhớ. Vẽ dưới OnlineOverlay
-    // (hộp Mất kết nối nằm trên), nên lỗi mạng giữa chừng hiện hộp đó và Thử lại chạy lại đúng bước.
+    // Các hộp tài khoản (spec đợt 3 8.3): chọn cách (Liên kết / Đăng nhập), tên + mật khẩu, chuyển tài khoản, xác nhận mất tiến độ, itch.io.
+    // Nạp prefab Resources/AccountBoxes một lần (spec 2026-12-16 5.5) để có trên Tiêu đề và Hồ sơ/Hộp thư mà không scene nào phải giữ.
+    // Vẽ dưới OnlineOverlay (hộp Mất kết nối nằm trên), nên lỗi mạng giữa chừng hiện hộp đó và Thử lại chạy lại đúng bước.
     public static class AccountBoxes
     {
         public const int SortingOrder = 1090;
-        private static readonly Color Dim = new(0, 0, 0, 0.6f);
-        private static readonly Color Panel = new(0.13f, 0.16f, 0.22f);
-        private static readonly Color Gold = new(1f, 0.85f, 0.4f);
-        private static readonly Color Green = new(0.22f, 0.55f, 0.32f);
-        private static readonly Color Grey = new(0.35f, 0.38f, 0.45f);
-        private static readonly Color Field = new(0.07f, 0.09f, 0.13f);
-        private static readonly Color Red = new(1f, 0.55f, 0.5f);
+        public const string ResourcePath = "AccountBoxes";
 
-        private static GameObject _root;
-        private static GameObject _dim;
-        private static GameObject _choose, _credential, _conflict, _confirm;
-        private static Text _conflictBody;
-        private static ItchView _itchShort, _itchPaste;
+        private static AccountBoxesView _view;
+        private static RectTransform _current;
+        private static bool _shown;
+        private static Vector2 _userPassHome;
         private static int _itchRun;
         // Sau chừng này giây chờ mà chưa có mã, hộp hiện ô dán (dự phòng khi trang trung gian không gửi được về). Test chỉnh.
         public static float PasteDelaySeconds = 20f;
-        private static Text _chooseTitle, _chooseNote, _credTitle, _credError, _credHint, _credActionLabel;
-        private static Button _googleButton, _userPassButton, _credAction;
-        private static InputField _user, _pass;
-        private static RectTransform _googleRect, _userPassRect;
-
-        // Chữ cố định của hộp: gán lại mỗi lần mở để đổi ngôn ngữ không để lại chữ cũ.
-        private static readonly System.Collections.Generic.List<(Text Text, string Key)> Labels = new();
 
         private static AccountFlow _flow;
         private static bool _signIn;
@@ -43,23 +28,24 @@ namespace BunDauPeo.UI
         private static string _lastUser = "", _lastPass = "";
         private static AccountMethod _lastMethod;
 
+        // Người chơi đóng hộp bằng Huỷ (không bắn khi hộp tự đóng sau khi xong); Tiêu đề nghe để quay về hộp cha.
+        public static event Action Closed;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            _root = null;
-            _dim = null;
-            Labels.Clear();
+            _view = null;
+            _current = null;
+            _shown = false;
             _flow = null;
             _busy = false;
             _lastUser = "";
             _lastPass = "";
-            _itchShort = null;
-            _itchPaste = null;
             _itchRun = 0;
-            _conflictBody = null;
+            Closed = null;
         }
 
-        public static bool IsShown => _dim != null && _dim.activeSelf;
+        public static bool IsShown => _view != null && _shown;
 
         // Dựng luồng từ service đã đăng ký (Boot); afterSwitch: về Tiêu đề (giữa game) hay vào game (ở Tiêu đề).
         public static AccountFlow NewFlow(Action afterSwitch) => new(
@@ -78,7 +64,15 @@ namespace BunDauPeo.UI
             _itchRun++;
             _flow?.CancelItch();
             // _busy do lệnh đang chạy tự hạ khi xong (finally), không hạ ở đây để Huỷ rồi mở lại không chạy hai lệnh cùng lúc.
-            if (_dim != null) _dim.SetActive(false);
+            if (_view == null || !_shown) return;
+            _shown = false;
+            PopupTween.Hide(_current, _view.Dim, _view.Tween, null);
+        }
+
+        private static void Cancel()
+        {
+            Hide();
+            Closed.SafeInvoke();
         }
 
         // Luồng giữ cờ chờ: hộp chọn đóng khi người chơi bấm Huỷ, không phải khi đang gửi.
@@ -94,15 +88,15 @@ namespace BunDauPeo.UI
             Build();
             _flow = flow;
             _signIn = signIn;
-            _chooseTitle.text = UiText.Get(signIn ? "account.choose_signin" : "account.choose_link");
+            _view.ChooseTitle.text = UiText.Get(signIn ? "account.choose_signin" : "account.choose_link");
             var warn = signIn && flow.NeedsLoseWarning;
-            _chooseNote.text = warn ? UiText.Get("account.warn_lose") : "";
+            _view.ChooseNote.text = warn ? UiText.Get("account.warn_lose") : "";
             var google = HasMethod(flow, AccountMethod.Google);
-            _googleButton.gameObject.SetActive(google);
+            _view.Google.gameObject.SetActive(google);
             // Chỉ còn một nút thì nút đó lên chỗ nút đầu.
-            _userPassRect.anchoredPosition = new Vector2(0, (google ? -355 : -250) - 45);
-            _googleRect.anchoredPosition = new Vector2(0, -250 - 45);
-            Show(_choose);
+            ((RectTransform)_view.UserPass.transform).anchoredPosition =
+                google ? _userPassHome : ((RectTransform)_view.Google.transform).anchoredPosition;
+            Show(_view.Choose);
         }
 
         private static bool HasMethod(AccountFlow flow, AccountMethod method)
@@ -112,16 +106,24 @@ namespace BunDauPeo.UI
             return false;
         }
 
-        private static void Show(GameObject box)
+        private static void Show(RectTransform box)
         {
-            _choose.SetActive(box == _choose);
-            _credential.SetActive(box == _credential);
-            _conflict.SetActive(box == _conflict);
-            _confirm.SetActive(box == _confirm);
-            _itchShort.Root.SetActive(box == _itchShort.Root);
-            _itchPaste.Root.SetActive(box == _itchPaste.Root);
-            foreach (var (text, key) in Labels) text.text = UiText.Get(key);
-            _dim.SetActive(true);
+            _view.Choose.gameObject.SetActive(box == _view.Choose);
+            _view.Credential.gameObject.SetActive(box == _view.Credential);
+            _view.Conflict.gameObject.SetActive(box == _view.Conflict);
+            _view.Confirm.gameObject.SetActive(box == _view.Confirm);
+            _view.ItchShort.Root.gameObject.SetActive(box == _view.ItchShort.Root);
+            _view.ItchPaste.Root.gameObject.SetActive(box == _view.ItchPaste.Root);
+            foreach (var label in _view.Labels) label.Text.text = UiText.Get(label.Key);
+            _current = box;
+            if (_shown)
+            {
+                PopupTween.Snap(box);
+                return;
+            }
+
+            _shown = true;
+            PopupTween.Show(box, _view.Dim, _view.Tween);
         }
 
         private static void OnGoogle() => _ = RunAsync(AccountMethod.Google, "", "");
@@ -129,32 +131,32 @@ namespace BunDauPeo.UI
         private static void OnUserPass()
         {
             if (_busy) return;
-            _credTitle.text = UiText.Get(_signIn ? "account.choose_signin" : "account.choose_link");
-            _credActionLabel.text = UiText.Get(_signIn ? "account.signin" : "account.create");
-            _user.SetTextWithoutNotify("");
-            _pass.SetTextWithoutNotify("");
-            _credError.text = "";
-            _credHint.text = _signIn ? "" : UiText.Get("account.hint_pass");
-            Show(_credential);
+            _view.CredTitle.text = UiText.Get(_signIn ? "account.choose_signin" : "account.choose_link");
+            _view.CredActionLabel.text = UiText.Get(_signIn ? "account.signin" : "account.create");
+            _view.User.SetTextWithoutNotify("");
+            _view.Pass.SetTextWithoutNotify("");
+            _view.CredError.text = "";
+            _view.CredHint.text = _signIn ? "" : UiText.Get("account.hint_pass");
+            Show(_view.Credential);
         }
 
         private static void OnCredentialAction()
         {
             if (_busy) return;
-            var user = _user.text.Trim();
-            var pass = _pass.text;
+            var user = _view.User.text.Trim();
+            var pass = _view.Pass.text;
             if (!_signIn)
             {
                 // Báo nhanh phía máy theo luật UGS; server vẫn là bên quyết định.
                 if (!AccountRules.ValidName(user))
                 {
-                    _credError.text = UiText.Get("account.err_name");
+                    _view.CredError.text = UiText.Get("account.err_name");
                     return;
                 }
 
                 if (!AccountRules.StrongPassword(pass))
                 {
-                    _credError.text = UiText.Get("account.err_weak");
+                    _view.CredError.text = UiText.Get("account.err_weak");
                     return;
                 }
             }
@@ -170,15 +172,15 @@ namespace BunDauPeo.UI
             _lastPass = pass;
             if (_signIn && !confirmed && _flow.NeedsLoseWarning)
             {
-                Show(_confirm);
+                Show(_view.Confirm);
                 return;
             }
 
             // Từ hộp xác nhận quay về hộp đang làm để dòng đang gửi / lỗi hiện đúng chỗ.
-            if (_confirm.activeSelf) Show(method == AccountMethod.UserPass ? _credential : _choose);
+            if (_view.Confirm.gameObject.activeSelf) Show(method == AccountMethod.UserPass ? _view.Credential : _view.Choose);
             _busy = true;
             SetInteractable(false);
-            _credError.text = UiText.Get("online.sending");
+            _view.CredError.text = UiText.Get("online.sending");
             var flow = _flow;
             AccountResult result;
             try
@@ -195,10 +197,10 @@ namespace BunDauPeo.UI
             finally
             {
                 _busy = false;
-                if (_dim != null) SetInteractable(true);
+                if (_view != null) SetInteractable(true);
             }
 
-            if (_dim == null) return;
+            if (_view == null) return;
 
             switch (result.Status)
             {
@@ -207,7 +209,7 @@ namespace BunDauPeo.UI
                     break;
                 case AccountStatus.Offline:
                     // Không đổi gì; Thử lại chạy lại đúng bước này.
-                    _credError.text = "";
+                    _view.CredError.text = "";
                     OnlineOverlay.ShowLost(() =>
                     {
                         OnlineOverlay.Hide();
@@ -215,11 +217,11 @@ namespace BunDauPeo.UI
                     });
                     break;
                 case AccountStatus.Conflict:
-                    Show(_conflict);
-                    _conflictBody.text = UiText.Get("account.conflict_body");
+                    Show(_view.Conflict);
+                    _view.ConflictBody.text = UiText.Get("account.conflict_body");
                     break;
                 case AccountStatus.Cancelled:
-                    _credError.text = "";
+                    _view.CredError.text = "";
                     break;
                 default:
                     var key = result.Status switch
@@ -230,8 +232,8 @@ namespace BunDauPeo.UI
                         _ => "account.err_other",
                     };
                     // Lỗi hiện ở chỗ người chơi đang nhìn: dòng lỗi của hộp tên + mật khẩu, hay dòng ghi chú của hộp chọn.
-                    if (_credential.activeSelf) _credError.text = UiText.Get(key);
-                    else _chooseNote.text = UiText.Get(key);
+                    if (_view.Credential.gameObject.activeSelf) _view.CredError.text = UiText.Get(key);
+                    else _view.ChooseNote.text = UiText.Get(key);
                     break;
             }
         }
@@ -255,10 +257,10 @@ namespace BunDauPeo.UI
             finally
             {
                 _busy = false;
-                if (_dim != null) SetInteractable(true);
+                if (_view != null) SetInteractable(true);
             }
 
-            if (_dim == null) return;
+            if (_view == null) return;
 
             if (result.Ok) Hide();
             else if (result.Status == AccountStatus.Offline)
@@ -269,81 +271,61 @@ namespace BunDauPeo.UI
                 });
             else if (_lastMethod == AccountMethod.Itch)
             {
-                SetItch(_itchShort, ItchState.Error, "account.itch_err_failed");
-                Show(_itchShort.Root);
+                SetItch(_view.ItchShort, ItchState.Error, "account.itch_err_failed");
+                Show(_view.ItchShort.Root);
             }
             else
             {
-                Show(_choose);
-                _chooseNote.text = UiText.Get("account.err_other");
+                Show(_view.Choose);
+                _view.ChooseNote.text = UiText.Get("account.err_other");
             }
         }
 
         private static void SetInteractable(bool value)
         {
-            _googleButton.interactable = value;
-            _userPassButton.interactable = value;
-            _credAction.interactable = value;
+            _view.Google.interactable = value;
+            _view.UserPass.interactable = value;
+            _view.CredAction.interactable = value;
         }
 
+        // Nạp prefab một lần; đổi scene hay test dọn mà object bị huỷ thì nạp lại (L-046).
         private static void Build()
         {
-            if (_root != null) return;
-            // Hộp cũ đã bị huỷ (đổi scene, test dọn): bỏ chữ của nó.
-            Labels.Clear();
+            if (_view != null) return;
+            var prefab = Resources.Load<GameObject>(ResourcePath);
+            if (prefab == null) throw new InvalidOperationException($"Missing Resources/{ResourcePath} prefab (Tools: AccountBoxesPrefabBuilder.Build).");
 
-            _root = new GameObject("AccountBoxes", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            UnityEngine.Object.DontDestroyOnLoad(_root);
-            var canvas = _root.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = SortingOrder;
-            var scaler = _root.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 1f;
-            var font = UiFont.Load();
+            var root = UnityEngine.Object.Instantiate(prefab);
+            root.name = prefab.name;
+            UnityEngine.Object.DontDestroyOnLoad(root);
+            _view = root.GetComponent<AccountBoxesView>();
+            _shown = false;
+            _current = null;
+            _userPassHome = ((RectTransform)_view.UserPass.transform).anchoredPosition;
 
-            var dim = NewRect("AccountDim", _root.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            AddImage(dim, Dim, raycast: true);
-            _dim = dim.gameObject;
-
-            _choose = BuildChoose(dim, font);
-            _credential = BuildCredential(dim, font);
-            _conflict = BuildConflict(dim, font);
-            _confirm = BuildConfirm(dim, font);
-            _itchShort = BuildItch(dim, font, "ItchBox_PH_900x520", 520, paste: false);
-            _itchPaste = BuildItch(dim, font, "ItchBox_PH_900x700", 700, paste: true);
-            _dim.SetActive(false);
-        }
-
-        private static readonly Vector2 Center = new(0.5f, 0.5f);
-        private static readonly Vector2 Top = new(0.5f, 1f);
-        private static readonly Vector2 Bottom = new(0.5f, 0f);
-
-        private static GameObject BuildChoose(RectTransform dim, Font font)
-        {
-            var box = NewRect("AccountBox_PH_900x520", dim, Center, Center, Vector2.zero, new Vector2(900, 520));
-            AddImage(box, Panel, raycast: true);
-            _chooseTitle = NewText("Title", box, font, 52, Gold, Top, new Vector2(0, -60), new Vector2(840, 80));
-            _chooseTitle.fontStyle = FontStyle.Bold;
-            _chooseNote = NewText("Note", box, font, 30, Red, Top, new Vector2(0, -150), new Vector2(820, 70));
-
-            (_googleButton, _googleRect) = NewButton("AccountGoogleBtn_PH_700x90", box, font, "account.google", Green, Top, new Vector2(0, -250), new Vector2(700, 90), OnGoogle);
-            (_userPassButton, _userPassRect) = NewButton("AccountUserPassBtn_PH_700x90", box, font, "account.userpass", Green, Top, new Vector2(0, -355), new Vector2(700, 90), OnUserPass);
-            NewButton("AccountCancelBtn_PH_300x80", box, font, "common.cancel", Grey, Bottom, new Vector2(0, 55), new Vector2(300, 80), Hide);
-            return box.gameObject;
+            _view.Google.onClick.AddListener(OnGoogle);
+            _view.UserPass.onClick.AddListener(OnUserPass);
+            _view.ChooseCancel.onClick.AddListener(Cancel);
+            _view.CredAction.onClick.AddListener(OnCredentialAction);
+            _view.CredCancel.onClick.AddListener(Cancel);
+            _view.ConfirmOk.onClick.AddListener(() => _ = RunAsync(_lastMethod, _lastUser, _lastPass, confirmed: true));
+            _view.ConfirmCancel.onClick.AddListener(Cancel);
+            _view.ConflictSwitch.onClick.AddListener(() => _ = SwitchAsync());
+            _view.ConflictCancel.onClick.AddListener(Cancel);
+            _view.ItchShort.Primary.onClick.AddListener(() => _ = RunItchAsync());
+            _view.ItchShort.Cancel.onClick.AddListener(Cancel);
+            _view.ItchPaste.Primary.onClick.AddListener(() => _ = RunItchAsync());
+            _view.ItchPaste.Confirm.onClick.AddListener(OnItchConfirmCode);
+            _view.ItchPaste.Cancel.onClick.AddListener(Cancel);
+            foreach (var button in root.GetComponentsInChildren<Button>(true))
+            {
+                var rect = (RectTransform)button.transform;
+                button.onClick.AddListener(() => PopupTween.Press(rect, _view.Tween));
+            }
         }
 
         // ---- Hộp itch.io (D-021, spec 3.1 ảnh 2a-2d): Giới thiệu -> Chờ (ô dán sau PasteDelaySeconds) -> lỗi. Lỗi không đổi gì. ----
         private enum ItchState { Intro, Waiting, Verifying, Error }
-
-        private sealed class ItchView
-        {
-            public GameObject Root;
-            public Text Title, Body, Note;
-            public Text PrimaryLabel;
-            public InputField Input;
-        }
 
         private static void ShowItch(AccountFlow flow, bool signIn)
         {
@@ -351,11 +333,11 @@ namespace BunDauPeo.UI
             _flow = flow;
             _signIn = signIn;
             _itchRun++;
-            SetItch(_itchShort, ItchState.Intro, "");
-            Show(_itchShort.Root);
+            SetItch(_view.ItchShort, ItchState.Intro, "");
+            Show(_view.ItchShort.Root);
         }
 
-        private static void SetItch(ItchView view, ItchState state, string noteKey)
+        private static void SetItch(AccountBoxesView.ItchBox view, ItchState state, string noteKey)
         {
             view.Title.text = UiText.Get(state == ItchState.Waiting || state == ItchState.Verifying ? "account.itch_waiting_title" : "account.itch_title");
             view.Body.text = UiText.Get(state switch
@@ -375,8 +357,8 @@ namespace BunDauPeo.UI
             var flow = _flow;
             flow.CancelItch();
             var run = ++_itchRun;
-            SetItch(_itchShort, ItchState.Waiting, "");
-            Show(_itchShort.Root);
+            SetItch(_view.ItchShort, ItchState.Waiting, "");
+            Show(_view.ItchShort.Root);
             _ = ShowPasteLaterAsync(run);
             AccountResult result;
             try
@@ -390,7 +372,7 @@ namespace BunDauPeo.UI
             }
 
             // Lượt cũ (Mở lại cửa sổ, Huỷ) hay hộp đã đóng: bỏ kết quả.
-            if (run != _itchRun || _dim == null || !_dim.activeSelf) return;
+            if (run != _itchRun || !IsShown) return;
             _lastMethod = AccountMethod.Itch;
             switch (result.Status)
             {
@@ -399,12 +381,12 @@ namespace BunDauPeo.UI
                     if (_signIn) flow.Finish();
                     break;
                 case AccountStatus.Conflict:
-                    Show(_conflict);
-                    _conflictBody.text = UiText.Format("account.itch_conflict_body", result.Detail);
+                    Show(_view.Conflict);
+                    _view.ConflictBody.text = UiText.Format("account.itch_conflict_body", result.Detail);
                     break;
                 case AccountStatus.Offline:
-                    SetItch(_itchShort, ItchState.Error, "");
-                    Show(_itchShort.Root);
+                    SetItch(_view.ItchShort, ItchState.Error, "");
+                    Show(_view.ItchShort.Root);
                     OnlineOverlay.ShowLost(() =>
                     {
                         OnlineOverlay.Hide();
@@ -419,8 +401,8 @@ namespace BunDauPeo.UI
                         AccountStatus.Cancelled => "account.itch_err_denied",
                         _ => "account.itch_err_failed",
                     };
-                    SetItch(_itchShort, ItchState.Error, key);
-                    Show(_itchShort.Root);
+                    SetItch(_view.ItchShort, ItchState.Error, key);
+                    Show(_view.ItchShort.Root);
                     break;
             }
         }
@@ -428,158 +410,18 @@ namespace BunDauPeo.UI
         private static async Task ShowPasteLaterAsync(int run)
         {
             await Awaitable.WaitForSecondsAsync(PasteDelaySeconds);
-            if (run != _itchRun || _dim == null || !_itchShort.Root.activeSelf) return;
-            SetItch(_itchPaste, ItchState.Waiting, "");
-            _itchPaste.Input.SetTextWithoutNotify("");
-            Show(_itchPaste.Root);
+            if (run != _itchRun || !IsShown || !_view.ItchShort.Root.gameObject.activeSelf) return;
+            SetItch(_view.ItchPaste, ItchState.Waiting, "");
+            _view.ItchPaste.Input.SetTextWithoutNotify("");
+            Show(_view.ItchPaste.Root);
         }
 
         private static void OnItchConfirmCode()
         {
-            var code = _itchPaste.Input.text.Trim();
+            var code = _view.ItchPaste.Input.text.Trim();
             if (code.Length == 0 || _flow == null) return;
-            SetItch(_itchPaste, ItchState.Verifying, "");
+            SetItch(_view.ItchPaste, ItchState.Verifying, "");
             _flow.SubmitItchCode(code);
-        }
-
-        private static ItchView BuildItch(RectTransform dim, Font font, string name, float height, bool paste)
-        {
-            var box = NewRect(name, dim, Center, Center, Vector2.zero, new Vector2(900, height));
-            AddImage(box, Panel, raycast: true);
-            var view = new ItchView { Root = box.gameObject };
-            view.Title = NewText("Title", box, font, 46, Gold, Top, new Vector2(0, -55), new Vector2(840, 80));
-            view.Title.fontStyle = FontStyle.Bold;
-            view.Body = NewText("Body", box, font, 30, Color.white, Top, new Vector2(0, -185), new Vector2(820, 150));
-            view.Note = NewText("Note", box, font, 28, Red, Top, new Vector2(0, -310), new Vector2(820, 90));
-            if (!paste)
-            {
-                var (primary, _) = NewButton("ItchPrimaryBtn_PH_380x90", box, font, null, Green, Bottom, new Vector2(-200, 55), new Vector2(380, 90), () => _ = RunItchAsync());
-                view.PrimaryLabel = primary.GetComponentInChildren<Text>();
-                NewButton("ItchCancelBtn_PH_300x90", box, font, "common.cancel", Grey, Bottom, new Vector2(200, 55), new Vector2(300, 90), Hide);
-                return view;
-            }
-
-            view.Body.rectTransform.anchoredPosition = new Vector2(0, -190);
-            view.Body.rectTransform.sizeDelta = new Vector2(820, 140);
-            view.Note.rectTransform.anchoredPosition = new Vector2(0, -305);
-            view.Note.rectTransform.sizeDelta = new Vector2(820, 50);
-            var hint = NewText("Hint", box, font, 28, new Color(0.7f, 0.75f, 0.85f), Top, new Vector2(0, -370), new Vector2(820, 50));
-            Labels.Add((hint, "account.itch_paste_hint"));
-            view.Input = NewInput("ItchPasteInput_PH_700x80", box, font, "account.itch_paste_ph", Top, new Vector2(0, -415), false);
-            view.Input.characterLimit = 256;
-            var (reopen, _) = NewButton("ItchReopenBtn_PH_270x90", box, font, null, Green, Bottom, new Vector2(-300, 55), new Vector2(270, 90), () => _ = RunItchAsync());
-            view.PrimaryLabel = reopen.GetComponentInChildren<Text>();
-            NewButton("ItchPasteBtn_PH_270x90", box, font, "account.itch_paste_btn", Green, Bottom, new Vector2(0, 55), new Vector2(270, 90), OnItchConfirmCode);
-            NewButton("ItchPasteCancelBtn_PH_270x90", box, font, "common.cancel", Grey, Bottom, new Vector2(300, 55), new Vector2(270, 90), Hide);
-            return view;
-        }
-
-        private static GameObject BuildCredential(RectTransform dim, Font font)
-        {
-            var box = NewRect("CredentialBox_PH_900x620", dim, Center, Center, Vector2.zero, new Vector2(900, 620));
-            AddImage(box, Panel, raycast: true);
-            _credTitle = NewText("Title", box, font, 52, Gold, Top, new Vector2(0, -60), new Vector2(840, 80));
-            _credTitle.fontStyle = FontStyle.Bold;
-            _user = NewInput("CredentialUser_PH_700x80", box, font, "account.username", Top, new Vector2(0, -165), false);
-            _pass = NewInput("CredentialPass_PH_700x80", box, font, "account.password", Top, new Vector2(0, -265), true);
-            _credHint = NewText("Hint", box, font, 26, new Color(0.7f, 0.75f, 0.85f), Top, new Vector2(0, -390), new Vector2(820, 60));
-            _credError = NewText("Error", box, font, 32, Red, Top, new Vector2(0, -445), new Vector2(820, 50));
-            (_credAction, _) = NewButton("CredentialActionBtn_PH_380x90", box, font, null, Green, Bottom, new Vector2(-200, 55), new Vector2(380, 90), OnCredentialAction);
-            _credActionLabel = _credAction.GetComponentInChildren<Text>();
-            NewButton("CredentialCancelBtn_PH_300x90", box, font, "common.cancel", Grey, Bottom, new Vector2(200, 55), new Vector2(300, 90), Hide);
-            return box.gameObject;
-        }
-
-        // Hộp xác nhận mất tiến độ ẩn danh, hiện ngay trước khi gọi SignIn (spec đợt 3 8.3).
-        private static GameObject BuildConfirm(RectTransform dim, Font font)
-        {
-            var box = NewRect("ConfirmLoseBox_PH_900x420", dim, Center, Center, Vector2.zero, new Vector2(900, 420));
-            AddImage(box, Panel, raycast: true);
-            var title = NewText("Title", box, font, 40, Gold, Top, new Vector2(0, -70), new Vector2(840, 80));
-            title.fontStyle = FontStyle.Bold;
-            Labels.Add((title, "account.confirm_title"));
-            var body = NewText("Body", box, font, 30, Color.white, Top, new Vector2(0, -200), new Vector2(820, 140));
-            Labels.Add((body, "account.warn_lose"));
-            NewButton("ConfirmOkBtn_PH_340x100", box, font, "account.signin", Green, Bottom, new Vector2(-200, 50), new Vector2(340, 100),
-                () => _ = RunAsync(_lastMethod, _lastUser, _lastPass, confirmed: true));
-            NewButton("ConfirmCancelBtn_PH_340x100", box, font, "common.cancel", Grey, Bottom, new Vector2(200, 50), new Vector2(340, 100), Hide);
-            return box.gameObject;
-        }
-
-        private static GameObject BuildConflict(RectTransform dim, Font font)
-        {
-            var box = NewRect("ConflictBox_PH_900x420", dim, Center, Center, Vector2.zero, new Vector2(900, 420));
-            AddImage(box, Panel, raycast: true);
-            var title = NewText("Title", box, font, 40, Gold, Top, new Vector2(0, -70), new Vector2(840, 80));
-            title.fontStyle = FontStyle.Bold;
-            Labels.Add((title, "account.conflict_title"));
-            var body = NewText("Body", box, font, 34, Color.white, Top, new Vector2(0, -200), new Vector2(820, 140));
-            Labels.Add((body, "account.conflict_body"));
-            _conflictBody = body;
-            NewButton("ConflictSwitchBtn_PH_340x100", box, font, "account.switch", Green, Bottom, new Vector2(-200, 50), new Vector2(340, 100), () => _ = SwitchAsync());
-            NewButton("ConflictCancelBtn_PH_340x100", box, font, "common.cancel", Grey, Bottom, new Vector2(200, 50), new Vector2(340, 100), Hide);
-            return box.gameObject;
-        }
-
-        private static (Button, RectTransform) NewButton(string name, RectTransform parent, Font font, string labelKey, Color color,
-            Vector2 anchor, Vector2 position, Vector2 size, Action onClick)
-        {
-            var rect = NewRect(name, parent, anchor, anchor, anchor == Bottom ? position + new Vector2(0, size.y / 2) : position - new Vector2(0, size.y / 2), size);
-            var image = AddImage(rect, color, raycast: true);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.onClick.AddListener(() => onClick());
-            var label = NewText("Label", rect, font, 36, Color.white, Center, Vector2.zero, size);
-            if (labelKey != null) Labels.Add((label, labelKey));
-            return (button, rect);
-        }
-
-        private static InputField NewInput(string name, RectTransform parent, Font font, string placeholderKey, Vector2 anchor, Vector2 position, bool password)
-        {
-            var rect = NewRect(name, parent, anchor, anchor, position - new Vector2(0, 40), new Vector2(700, 80));
-            var image = AddImage(rect, Field, raycast: true);
-            var text = NewText("Text", rect, font, 36, Color.white, Center, Vector2.zero, new Vector2(660, 80));
-            text.alignment = TextAnchor.MiddleLeft;
-            var placeholder = NewText("Placeholder", rect, font, 36, new Color(1, 1, 1, 0.4f), Center, Vector2.zero, new Vector2(660, 80));
-            placeholder.alignment = TextAnchor.MiddleLeft;
-            Labels.Add((placeholder, placeholderKey));
-            var input = rect.gameObject.AddComponent<InputField>();
-            input.targetGraphic = image;
-            input.textComponent = text;
-            input.placeholder = placeholder;
-            input.contentType = password ? InputField.ContentType.Password : InputField.ContentType.Standard;
-            input.characterLimit = 64;
-            return input;
-        }
-
-        private static RectTransform NewRect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size)
-        {
-            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-            rect.SetParent(parent, false);
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            return rect;
-        }
-
-        private static Image AddImage(RectTransform rect, Color color, bool raycast)
-        {
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = raycast;
-            return image;
-        }
-
-        private static Text NewText(string name, Transform parent, Font font, int size, Color color, Vector2 anchor, Vector2 position, Vector2 box)
-        {
-            var text = NewRect(name, parent, anchor, anchor, position, box).gameObject.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = size;
-            text.color = color;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.raycastTarget = false;
-            return text;
         }
     }
 }

@@ -302,6 +302,15 @@ namespace BunDauPeo.EditorTools
             EditorSceneManager.SaveScene(scene);
         }
 
+        // Thông số hiện/ẩn hộp (spec 5.6). Đã có thì giữ số user chỉnh trong Inspector. Chạy lại được.
+        public const string PopupTweenPath = "Assets/_Project/UI/Resources/PopupTween.asset";
+
+        public static void EnsurePopupTween()
+        {
+            GetOrCreateAsset<PopupTweenSettings>(PopupTweenPath, null);
+            AssetDatabase.SaveAssets();
+        }
+
         [MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]
         public static void RebuildRestaurantScene() => RestaurantSceneBuilder.Create(RestaurantScenePath);
 
