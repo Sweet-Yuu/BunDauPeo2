@@ -206,6 +206,7 @@ namespace BunDauPeo.UI
             {
                 case AccountStatus.Ok:
                     Hide();
+                    if (!_signIn && flow.FinishAfterLink) flow.Finish();
                     break;
                 case AccountStatus.Offline:
                     // Không đổi gì; Thử lại chạy lại đúng bước này.

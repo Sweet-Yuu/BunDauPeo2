@@ -2,6 +2,7 @@ using System.Linq;
 using BunDauPeo.EditorTools;
 using BunDauPeo.UI;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -12,18 +13,35 @@ namespace BunDauPeo.Tests
 {
     public class TitleSceneTests
     {
+        private const string Corner = "TitleAccountBtn_PH_220x110";
+        private const string Speaker = "AudioMuteBtn_PH_110x110";
+
+        private static readonly string[] BoxButtons =
+        {
+            "FirstRunSignInBtn_PH_480x90", "FirstRunGuestBtn_PH_480x90", "BoxCloseBtn_PH_100x100",
+            "AccountMenuLinkBtn_PH_480x90", "AccountMenuSwitchBtn_PH_480x90", "BoxCloseBtn_PH_100x100",
+        };
+
         private static void WithTitle(System.Action<Scene> check) => RestaurantSceneTests.WithScene(ProjectSetup.TitleScenePath, check);
 
         private static LocalizedText LabelOf(Scene scene, string name) => LobbySceneTests.Named(scene, name).GetComponent<LocalizedText>();
 
-        // Scene đọc lại từ file (L-002): bố cục spec UI hub C 5.1, một lớp chạm kín màn nằm trên cùng.
+        // Scene đọc lại từ file (L-002): bố cục spec 2026-12-16 5.3, 5.4.
         [Test]
         public void Scene_HasSpeakerButton_TopRight_AndSoundBank() =>
             WithTitle(scene =>
             {
-                var speaker = LobbySceneTests.Named(scene, "AudioMuteBtn_PH_110x110");
+                var speaker = LobbySceneTests.Named(scene, Speaker);
                 Assert.IsNotNull(speaker.GetComponent<AudioMuteButton>());
                 Assert.AreEqual(new Vector2(1, 1), speaker.anchorMin, "anchored top-right");
+
+                var corner = LobbySceneTests.Named(scene, Corner);
+                Assert.AreEqual(new Vector2(1, 1), corner.anchorMin);
+                Assert.AreEqual(new Vector2(1, 1), corner.anchorMax);
+                Assert.AreEqual(new Vector2(-150, -20), corner.anchoredPosition, "left of the speaker");
+                Assert.AreEqual(new Vector2(220, 110), corner.sizeDelta);
+                Assert.AreEqual("account.row", corner.GetComponentInChildren<LocalizedText>(true).Key);
+
                 Assert.IsNotNull(RestaurantSceneTests.All<TitleView>(scene).Single());
             });
 
@@ -41,15 +59,14 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(new Vector2(1920, 1080), scaler.referenceResolution);
                 Assert.AreEqual(1f, scaler.matchWidthOrHeight, 0.0001f);
 
-                var logo = LobbySceneTests.FromTop(scene, "Logo_PH_900x300");
-                LobbySceneTests.AssertRect(510, 260, 900, 300, logo, "Logo_PH_900x300");
+                // Logo chữ và số phiên bản user đã ẩn: chỉ còn đó, không kiểm đang hiện.
                 Assert.AreEqual("title.game_name", LabelOf(scene, "GameNameText").Key);
                 Assert.AreSame(LobbySceneTests.Named(scene, "Logo_PH_900x300"), LobbySceneTests.Named(scene, "GameNameText").parent, "GameNameText sits in the logo box");
 
                 var hint = LobbySceneTests.FromTop(scene, "TapHint");
-                Assert.AreEqual(960f, hint.center.x, 0.01f, "TapHint centre x");
-                Assert.AreEqual(830f, hint.center.y, 0.01f, "TapHint centre y");
-                Assert.AreEqual(1200f, hint.width, 0.01f, "TapHint width");
+                Assert.AreEqual(1014f, hint.center.x, 0.5f, "TapHint centre x");
+                Assert.AreEqual(953f, hint.center.y, 0.5f, "TapHint centre y");
+                Assert.AreEqual(812f, hint.width, 0.5f, "TapHint width");
 
                 var version = LobbySceneTests.Named(scene, "VersionText");
                 Assert.AreEqual(new Vector2(1, 0), version.anchorMin, "VersionText anchored bottom-right");
@@ -57,17 +74,32 @@ namespace BunDauPeo.Tests
                 Assert.IsNull(version.GetComponent<LocalizedText>(), "the view writes the version at runtime");
 
                 var tap = LobbySceneTests.Named(scene, "TapArea");
-                // Đợt 3: nút Đăng nhập bằng tài khoản nằm trên TapArea (sibling cuối) để nhận chạm trước.
-                var account = LobbySceneTests.Named(scene, "TitleAccountBtn_PH_480x90");
-                Assert.AreEqual(tap.parent.childCount - 2, account.GetSiblingIndex(), "the account button is just below the speaker (top sibling)");
-                Assert.AreEqual(account.GetSiblingIndex() - 1, tap.GetSiblingIndex(), "TapArea is right below it");
                 Assert.AreEqual(Vector2.zero, tap.anchorMin);
                 Assert.AreEqual(Vector2.one, tap.anchorMax);
-                Assert.AreEqual(Vector2.zero, tap.offsetMin);
-                Assert.AreEqual(Vector2.zero, tap.offsetMax);
+                // Dung sai: đặt offset bằng số thực để lại phần dư cỡ 0,00003 px.
+                Assert.AreEqual(0f, tap.offsetMin.magnitude, 0.01f);
+                Assert.AreEqual(0f, tap.offsetMax.magnitude, 0.01f);
                 Assert.IsNotNull(tap.GetComponent<Button>());
                 Assert.IsTrue(tap.GetComponent<Image>().raycastTarget, "TapArea catches every touch");
-                foreach (var image in RestaurantSceneTests.All<Image>(scene).Where(i => i.transform != tap && i.name != "TitleAccountBtn_PH_480x90" && i.name != "AudioMuteBtn_PH_110x110"))
+
+                var order = new[] { "TapArea", Corner, Speaker, "FirstRunBox_PH_920x600", "AccountMenuBox_PH_920x600" }
+                    .Select(n => LobbySceneTests.Named(scene, n)).ToArray();
+                for (var i = 1; i < order.Length; i++)
+                {
+                    Assert.AreSame(order[0].parent, order[i].parent);
+                    Assert.Less(order[i - 1].GetSiblingIndex(), order[i].GetSiblingIndex(), $"{order[i - 1].name} is below {order[i].name}");
+                }
+
+                foreach (var box in new[] { order[3], order[4] })
+                {
+                    Assert.IsTrue(PrefabUtility.IsPartOfPrefabInstance(box.gameObject), $"{box.name} is a prefab instance");
+                    Assert.IsFalse(box.gameObject.activeSelf, $"{box.name} starts hidden");
+                }
+
+                Assert.IsFalse(RestaurantSceneTests.All<Transform>(scene).Any(t => t.name == "box"), "the trial box is gone");
+
+                foreach (var image in RestaurantSceneTests.All<Image>(scene)
+                             .Where(i => i.transform != tap && i.GetComponent<Button>() == null && i.name != "BoxDim"))
                     Assert.IsFalse(image.raycastTarget, $"{image.name} must not take touches");
                 foreach (var text in RestaurantSceneTests.All<Text>(scene))
                     Assert.IsFalse(text.raycastTarget, $"{text.name} must not take touches");
@@ -76,16 +108,16 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(TableKeys.Ui.Contains("title.game_name") && TableKeys.Ui.Contains("title.tap_to_start"));
             });
 
-        // Online đợt 1 (spec 5.4): "Đang kết nối…" thay chỗ "Chạm để bắt đầu" trên cùng dòng TapHint, không thêm nút nào vào Tiêu đề;
-        // hộp mạng là OnlineOverlay dựng bằng code, không nằm trong scene.
+        // "Đang kết nối…" thay chỗ "Chạm để bắt đầu" trên cùng dòng TapHint; hộp mạng là OnlineOverlay, không nằm trong scene.
         [Test]
-        public void Scene_TapHintWrittenByView_NoNewButton() =>
+        public void Scene_Buttons_AreTapAccountSpeakerAndBoxButtons() =>
             WithTitle(scene =>
             {
                 Assert.IsNull(LabelOf(scene, "TapHint"), "TitleView writes TapHint (tap to start, then connecting), so no LocalizedText");
                 var buttons = RestaurantSceneTests.All<Button>(scene);
-                Assert.AreEqual(3, buttons.Length, "TapArea, the account button (đợt 3) and the speaker");
-                CollectionAssert.AreEquivalent(new[] { "TapArea", "TitleAccountBtn_PH_480x90", "AudioMuteBtn_PH_110x110" }, System.Linq.Enumerable.Select(buttons, x => x.name));
+                var inBox = buttons.Where(b => b.GetComponentInParent<TitleBox>(true) != null).ToArray();
+                CollectionAssert.AreEquivalent(new[] { "TapArea", Corner, Speaker }, buttons.Except(inBox).Select(b => b.name));
+                CollectionAssert.AreEquivalent(BoxButtons, inBox.Select(b => b.name));
                 Assert.IsTrue(TableKeys.Ui.Contains("online.connecting"), "online.connecting key");
             });
     }

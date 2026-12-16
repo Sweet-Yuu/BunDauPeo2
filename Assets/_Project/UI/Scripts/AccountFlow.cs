@@ -23,6 +23,9 @@ namespace BunDauPeo.UI
 
         public IAccountService Account => _account;
 
+        // Liên kết ở Tiêu đề xong thì vào game; ở Hồ sơ, Hộp thư thì ở lại.
+        public bool FinishAfterLink { get; set; }
+
         // Đăng nhập thay người chơi: tiến độ ẩn danh chưa liên kết sẽ mất nên phải hỏi trước.
         public bool NeedsLoseWarning => !_account.IsLinked && _hasProgress();
 

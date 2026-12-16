@@ -55,6 +55,8 @@ namespace BunDauPeo.Core
 
         public Task RefreshAsync() => Task.CompletedTask;
 
+        public Task<AccountResult> EnsureSignedInAsync() => Done(Offline ? AccountStatus.Offline : AccountStatus.Ok);
+
         public Task<AccountResult> LinkUserPassAsync(string user, string pass)
         {
             if (Offline) return Done(AccountStatus.Offline);

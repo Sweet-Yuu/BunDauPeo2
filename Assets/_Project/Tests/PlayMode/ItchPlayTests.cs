@@ -181,14 +181,14 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator Web_Title_Intro_Waiting_ThenLinkedEntersGame()
         {
             yield return ToTitle();
-            var button = Find("TitleAccountBtn_PH_480x90");
+            var button = Find(TitleDriver.AccountCorner);
             Assert.IsTrue(button.activeInHierarchy);
             Assert.AreEqual(UiText.Get("account.itch_btn"), button.GetComponentInChildren<Text>().text);
             ScreenCapture1080.Capture("o6b2-title-vi.png");
 
-            yield return ClickWhenReady("TitleAccountBtn_PH_480x90");
+            yield return ClickWhenReady(TitleDriver.AccountCorner);
             Assert.IsTrue(Shown("ItchBox_PH_900x520"), "web skips the method chooser and opens the itch.io box");
-            Assert.IsFalse(Shown("AccountBox_PH_900x520"));
+            Assert.IsFalse(Shown("AccountBox_PH_900x600"));
             Assert.AreEqual(UiText.Get("account.itch_title"), TextIn("ItchBox_PH_900x520", "Title"));
             ScreenCapture1080.Capture("o6b2-itch-intro-vi.png");
 
@@ -207,7 +207,7 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator Web_Profile_Anonymous_ThenLinked_ShowsName_NoButton()
         {
             yield return ToTitle();
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             yield return ClickWhenReady("Avatar_PH_140x140");
             var accountText = Find("ProfileAccountText").GetComponent<Text>();
@@ -235,7 +235,7 @@ namespace BunDauPeo.PlayModeTests
             var owner = new LocalAccountService("owner", _directory, userPass: false, itch: new ManualAuthorizer { Auto = true });
             owner.LinkItchAsync().GetAwaiter().GetResult();
             yield return ToTitle();
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             yield return ClickWhenReady("Avatar_PH_140x140");
             yield return ClickWhenReady("ProfileLinkBtn_PH_460x80");
@@ -257,7 +257,7 @@ namespace BunDauPeo.PlayModeTests
         {
             yield return ToTitle(vietnamese: false);
             UseLanguage(Language.En);
-            yield return ClickWhenReady("TitleAccountBtn_PH_480x90");
+            yield return ClickWhenReady(TitleDriver.AccountCorner);
             ScreenCapture1080.Capture("o6b2-itch-intro-en.png");
             yield return ClickWhenReady("ItchPrimaryBtn_PH_380x90");
             ScreenCapture1080.Capture("o6b2-itch-waiting-en.png");
@@ -274,7 +274,7 @@ namespace BunDauPeo.PlayModeTests
         {
             AccountBoxes.PasteDelaySeconds = 0.3f;
             yield return ToTitle();
-            yield return ClickWhenReady("TitleAccountBtn_PH_480x90");
+            yield return ClickWhenReady(TitleDriver.AccountCorner);
             yield return ClickWhenReady("ItchPrimaryBtn_PH_380x90");
             yield return WaitUntil(() => Shown("ItchBox_PH_900x700"), "paste box after the delay");
             Assert.IsFalse(Shown("ItchBox_PH_900x520"));
@@ -283,7 +283,7 @@ namespace BunDauPeo.PlayModeTests
             AccountBoxes.Hide();
 
             GameLanguage.Current = Language.Vi;
-            yield return ClickWhenReady("TitleAccountBtn_PH_480x90");
+            yield return ClickWhenReady(TitleDriver.AccountCorner);
             yield return ClickWhenReady("ItchPrimaryBtn_PH_380x90");
             yield return WaitUntil(() => Shown("ItchBox_PH_900x700"), "paste box again");
             Find("ItchPasteInput_PH_700x80").GetComponent<InputField>().text = "pasted-code";
@@ -297,7 +297,7 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator Web_Menu_LoggedIn_HasLogout_DeleteNote_LogoutGoesToTitle()
         {
             yield return ToTitle();
-            yield return ClickWhenReady("TitleAccountBtn_PH_480x90");
+            yield return ClickWhenReady(TitleDriver.AccountCorner);
             yield return ClickWhenReady("ItchPrimaryBtn_PH_380x90");
             _auth.Complete();
             yield return WaitForScene("Restaurant");
@@ -322,7 +322,7 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator Web_Menu_Anonymous_NoLogout()
         {
             yield return ToTitle();
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             yield return ClickWhenReady("NavTabMenu_PH_320x120");
             Assert.IsFalse(Shown("MenuItchLogoutBtn_PH_700x100"));
@@ -337,9 +337,13 @@ namespace BunDauPeo.PlayModeTests
             _account = new LocalAccountService("local-player", _directory);
             CollectionAssert.DoesNotContain(_account.Available, AccountMethod.Itch);
             yield return ToTitle();
-            Assert.AreEqual(UiText.Get("account.signin_btn"), Find("TitleAccountBtn_PH_480x90").GetComponentInChildren<Text>().text);
-            yield return ClickWhenReady("TitleAccountBtn_PH_480x90");
-            Assert.IsTrue(Shown("AccountBox_PH_900x520"));
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
+            yield return WaitForScene("Restaurant");
+            yield return TitleRelaunch.Run();
+            Assert.AreEqual(UiText.Get("account.row"), Find(TitleDriver.AccountCorner).GetComponentInChildren<Text>().text);
+            yield return ClickWhenReady(TitleDriver.AccountCorner);
+            yield return ClickWhenReady("AccountMenuSwitchBtn_PH_480x90");
+            Assert.IsTrue(Shown("AccountBox_PH_900x600"));
             Assert.IsFalse(Shown("ItchBox_PH_900x520"));
         }
     }

@@ -9,8 +9,11 @@ namespace BunDauPeo.Core
         private readonly Func<bool> _exists;
         private readonly Func<bool> _firstRunPending;
 
-        public LocalProgress(Func<bool> exists, Func<bool> firstRunPending = null)
+        private readonly Action _clearFirstRun;
+
+        public LocalProgress(Func<bool> exists, Func<bool> firstRunPending = null, Action clearFirstRun = null)
         {
+            _clearFirstRun = clearFirstRun;
             _exists = exists ?? throw new ArgumentNullException(nameof(exists));
             _firstRunPending = firstRunPending;
         }
@@ -18,5 +21,8 @@ namespace BunDauPeo.Core
         public bool Exists => _exists();
 
         public bool FirstRunPending => _firstRunPending != null && _firstRunPending();
+
+        // Đã vào game từ Tiêu đề: tắt dấu Reset (UI không tham chiếu Boot nên đi qua đây).
+        public void ClearFirstRun() => _clearFirstRun?.Invoke();
     }
 }

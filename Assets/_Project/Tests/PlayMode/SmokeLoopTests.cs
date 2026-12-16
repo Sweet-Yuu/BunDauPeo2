@@ -1778,7 +1778,7 @@ namespace BunDauPeo.PlayModeTests
                 GameLanguage.Current = language;
                 yield return ReloadTitle();
                 _server.LoadGate = new System.Threading.Tasks.TaskCompletionSource<bool>();
-                yield return ClickWhenReady("TapArea");
+                yield return TitleDriver.TapToEnter(ButtonTimeout);
                 yield return Shot("title-connecting", suffix, "online1");
                 _server.FailNext(OnlineStatus.NetworkError);
                 _server.LoadGate.SetResult(true);
@@ -1792,7 +1792,7 @@ namespace BunDauPeo.PlayModeTests
                 // Lần chạm trước đã qua bước Bootstrap: bỏ trạng thái đó để Bootstrap chạy lại và bị từ chối.
                 ServiceLocator.Get<IGameStarter>().Shutdown();
                 yield return ReloadTitle();
-                yield return ClickWhenReady("TapArea");
+                yield return TitleDriver.TapToEnter(ButtonTimeout);
                 var tooOldDeadline = Time.realtimeSinceStartup + SceneTimeout;
                 while (!OnlineOverlay.IsShown && Time.realtimeSinceStartup < tooOldDeadline) yield return null;
                 Assert.IsTrue(OnlineOverlay.IsShown, Where("hộp Cần cập nhật không hiện"));
@@ -1804,7 +1804,7 @@ namespace BunDauPeo.PlayModeTests
             _step = "S0 vào Lobby (Việt)";
             GameLanguage.Current = Language.Vi;
             yield return ReloadTitle();
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             var session = bootstrap.Session;
             // L-064: lượt khách tới có thể bốc popup sự kiện ngẫu nhiên trong 45 giây chờ khách ăn; tắt trước khi chờ.
@@ -2391,7 +2391,7 @@ namespace BunDauPeo.PlayModeTests
             yield return WaitForScene(TitleView.TitleScene);
             yield return null; yield return null;
             Shot(tag + "title");
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             ServiceLocator.Get<RestaurantService>().Simulation.ArrivalHook = null;
             for (var i = 0; i < 20; i++) yield return null;
@@ -2714,7 +2714,7 @@ namespace BunDauPeo.PlayModeTests
         {
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
         }
 
@@ -2727,7 +2727,9 @@ namespace BunDauPeo.PlayModeTests
             yield return WaitForScene(TitleView.TitleScene);
             Assert.AreEqual(0, Object.FindObjectsByType<HubNav>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length, Where("Tiêu đề chưa có Lobby"));
             Assert.AreEqual("Touch to start", GameObject.Find("TapHint").GetComponent<Text>().text, Where("game mới: tiếng Anh"));
-            StringAssert.Contains(Application.version, GameObject.Find("VersionText").GetComponent<Text>().text, Where("số phiên bản"));
+            // VersionText user để ẩn; view vẫn ghi số phiên bản (spec 2026-12-16 5.3).
+            var version = Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single(t => t.name == "VersionText");
+            StringAssert.Contains(Application.version, version.text, Where("số phiên bản"));
 
             _step = "T1b ảnh Tiêu đề";
             yield return null;
@@ -2748,8 +2750,11 @@ namespace BunDauPeo.PlayModeTests
             try
             {
                 yield return WaitForButtonStep("TapArea");
-                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("TapArea").Status, Where("chạm lần 1"));
-                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("TapArea").Status, Where("chạm lần 2 cùng khung"));
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("TapArea").Status, Where("chạm lần 1: hộp lần đầu"));
+                yield return null;
+                yield return null;
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("FirstRunGuestBtn_PH_480x90").Status, Where("bấm Khách"));
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("TapArea").Status, Where("chạm lần nữa cùng khung"));
                 yield return null;
                 var third = UiDriver.Click("TapArea");
                 Assert.IsTrue(third.Status == ClickStatus.Clicked || third.Status == ClickStatus.NotFound, Where($"chạm lần 3 khung kế: {third}"));
@@ -2888,7 +2893,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsNull(new SaveService(_savePath).Load(), Where("bản đệm đã xoá"));
 
             _step = "X3 chạm → người chơi mới";
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             Assert.AreNotEqual("", _server.PlayerId, Where("đã đăng nhập lại"));
             Assert.AreNotEqual(oldId, _server.PlayerId, Where("ID mới"));
@@ -2914,7 +2919,7 @@ namespace BunDauPeo.PlayModeTests
 
                 _step = "C1 đăng nhập lỗi";
                 _server.FailNextOn(nameof(IGameServer.SignInAsync), OnlineStatus.NetworkError);
-                yield return ClickWhenReady("TapArea");
+                yield return TitleDriver.TapToEnter(ButtonTimeout);
                 Assert.IsTrue(OnlineOverlay.IsShown, Where("hộp Không kết nối được"));
                 Assert.AreEqual(failedTitle, OnlineTitleText(), Where("chữ hộp"));
                 Assert.AreEqual(ClickStatus.Blocked, UiDriver.Click("TapArea").Status, Where("hộp chặn chạm Tiêu đề"));
@@ -3026,7 +3031,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(OnlineOverlay.IsShown, Where("hộp đóng"));
 
             _step = "D3 chạm vào lại";
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             Assert.AreEqual(serverCoins, Object.FindFirstObjectByType<GameBootstrap>().Session.Wallet.Get(CurrencyType.Coin), Where("Coin là bản trên server"));
         }

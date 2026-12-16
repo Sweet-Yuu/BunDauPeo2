@@ -2170,6 +2170,10 @@ MonoBehaviour:
     m_Localized: '{0} s left'
     m_Metadata:
       m_Items: []
+  - m_Id: 141261762686976
+    m_Localized: Switch account
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

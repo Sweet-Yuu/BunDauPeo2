@@ -113,7 +113,7 @@ namespace BunDauPeo.PlayModeTests
         {
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
 
             yield return ClickWhenReady("Avatar_PH_140x140");
@@ -146,10 +146,10 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
             yield return null;
-            var titleButton = GameObject.Find("TitleAccountBtn_PH_480x90");
+            var titleButton = GameObject.Find(TitleDriver.AccountCorner);
             Assert.IsTrue(titleButton == null || !titleButton.activeInHierarchy, "Title hides the account button when nothing can be linked");
 
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             yield return ClickWhenReady("Avatar_PH_140x140");
             var accountText = GameObject.Find("ProfileAccountText").GetComponent<Text>();
@@ -202,15 +202,17 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
             yield return null;
-            var button = GameObject.Find("TitleAccountBtn_PH_480x90");
-            Assert.IsNotNull(button);
-            Assert.IsTrue(button.activeInHierarchy, "visible at 'Tap to start'");
+            Assert.IsNull(GameObject.Find(TitleDriver.AccountCorner), "no account button before the first run choice");
+
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
+            yield return WaitForScene("Restaurant");
+            yield return TitleRelaunch.Run();
+            Assert.IsNotNull(GameObject.Find(TitleDriver.AccountCorner), "visible at 'Tap to start' once there is a save");
 
             ScreenCapture1080.Capture("o3c-title-account-en.png");
             yield return ClickWhenReady("TapArea");
-            yield return null;
             // Local nhanh nên có thể đã vào Restaurant: chỉ cần nút không còn nhận chạm ở Tiêu đề.
-            var after = GameObject.Find("TitleAccountBtn_PH_480x90");
+            var after = GameObject.Find(TitleDriver.AccountCorner);
             Assert.IsTrue(after == null || !after.activeInHierarchy, "hidden while connecting / entering");
         }
     }

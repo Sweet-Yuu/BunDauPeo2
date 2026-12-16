@@ -69,7 +69,7 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Boot");
             yield return new WaitUntil(() => SceneManager.GetActiveScene().name == TitleView.TitleScene);
             yield return null;
-            UiDriver.Click("TapArea");
+            yield return TitleDriver.TapToEnter(15f);
             yield return new WaitUntil(() => SceneManager.GetActiveScene().name == "Restaurant");
             yield return null;
             var service = ServiceLocator.Get<BunDauPeo.Restaurant.RestaurantService>();
@@ -107,7 +107,7 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Boot");
             yield return new WaitUntil(() => SceneManager.GetActiveScene().name == TitleView.TitleScene);
             yield return null;
-            UiDriver.Click("TapArea");
+            yield return TitleDriver.TapToEnter(15f);
             yield return new WaitUntil(() => SceneManager.GetActiveScene().name == "Restaurant");
             yield return new WaitForSecondsRealtime(1f);
             var s = ServiceLocator.Get<BunDauPeo.Restaurant.RestaurantService>();
@@ -142,7 +142,7 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Boot");
             yield return new WaitUntil(() => SceneManager.GetActiveScene().name == TitleView.TitleScene);
             yield return null;
-            UiDriver.Click("TapArea");
+            yield return TitleDriver.TapToEnter(15f);
             yield return new WaitUntil(() => SceneManager.GetActiveScene().name == "Restaurant");
             yield return new WaitForSecondsRealtime(2f);
             ServiceLocator.Get<BunDauPeo.Restaurant.RestaurantService>().Simulation.ArrivalHook = null;

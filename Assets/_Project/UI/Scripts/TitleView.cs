@@ -2,13 +2,13 @@ using System;
 using System.Threading.Tasks;
 using BunDauPeo.Core;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Màn Tiêu đề (spec UI hub C 5.1, Online 5.4): chạm bất kỳ đâu → "Đang kết nối…" → dựng session từ server → Lobby.
+    // Màn Tiêu đề (spec UI hub C 5.1, Online 5.4, 2026-12-16): chạm → lần đầu thì hộp lần đầu, không thì "Đang kết nối…" →
+    // dựng session từ server → Lobby. Hiện gì do TitleEntryRule quyết định.
     // Lỗi ở bước nào thì hộp Không kết nối được; Thử lại chạy tiếp từ bước đó (IGameStarter giữ bước đã xong).
     public class TitleView : MonoBehaviour
     {
@@ -17,8 +17,10 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _tapArea;
         [SerializeField] private Text _tapHint;
         [SerializeField] private Text _versionText;
-        // Nút Đăng nhập bằng tài khoản (Online đợt 3, spec 8.3); không bắt buộc để scene dựng trước đợt 3 vẫn chạy.
+        // Nút Tài khoản ở góc (web có itch.io: Đăng nhập itch.io).
         [SerializeField] private Button _accountButton;
+        [SerializeField] private FirstRunBox _firstRunBox;
+        [SerializeField] private AccountMenuBox _accountMenuBox;
         // Bảng âm thanh (asset); Tiêu đề là scene đầu có UI nên tạo AudioPlayer ở đây. Trống = im lặng, không lỗi.
         [SerializeField] private SoundBank _soundBank;
 
@@ -26,11 +28,15 @@ namespace BunDauPeo.UI
         // Chạm thêm khi đang kết nối, hay chạm lần hai cùng khung, không được dựng session hay nạp Restaurant lần nữa: sẽ có hai HubNav.
         private bool _connecting;
         private bool _entering;
+        // Lần đầu (spec 5.1): đọc khi mở màn và mỗi lần chạm, không đọc file mỗi khung.
+        private bool _firstRun;
+        // Hộp cha mở lại khi người chơi bấm Huỷ ở hộp con của AccountBoxes.
+        private Action _reopen;
 
-        public UnityEvent clickEvent;
         private void OnEnable()
         {
-            _ready = _tapArea != null && _tapHint != null && _versionText != null;
+            _ready = _tapArea != null && _tapHint != null && _versionText != null && _accountButton != null
+                && _firstRunBox != null && _accountMenuBox != null;
             if (!_ready)
             {
                 Debug.LogError($"{nameof(TitleView)}: references are not assigned.", this);
@@ -40,55 +46,136 @@ namespace BunDauPeo.UI
             AudioPlayer.Ensure(_soundBank);
             _tapHint.text = UiText.Get("title.tap_to_start");
             _versionText.text = UiText.Format("title.version", Application.version);
-            _tapArea.onClick.AddListener(Enter);
-            if (_accountButton != null)
-            {
-                _accountButton.onClick.AddListener(OpenSignIn);
-                AccountButtonLabel.Apply(_accountButton);
-            }
+            _tapArea.onClick.AddListener(OnTap);
+            _accountButton.onClick.AddListener(OnAccount);
+            AccountButtonLabel.Apply(_accountButton);
+            _firstRunBox.SignInClicked += OnSignIn;
+            _firstRunBox.GuestClicked += Enter;
+            _accountMenuBox.LinkClicked += OnLink;
+            _accountMenuBox.SwitchClicked += OnSwitch;
+            AccountBoxes.Closed += OnAccountBoxClosed;
+            _firstRun = ReadFirstRun();
         }
 
         private void OnDisable()
         {
-            if (_tapArea != null) _tapArea.onClick.RemoveListener(Enter);
-            if (_accountButton != null) _accountButton.onClick.RemoveListener(OpenSignIn);
+            if (!_ready) return;
+            _tapArea.onClick.RemoveListener(OnTap);
+            _accountButton.onClick.RemoveListener(OnAccount);
+            _firstRunBox.SignInClicked -= OnSignIn;
+            _firstRunBox.GuestClicked -= Enter;
+            _accountMenuBox.LinkClicked -= OnLink;
+            _accountMenuBox.SwitchClicked -= OnSwitch;
+            AccountBoxes.Closed -= OnAccountBoxClosed;
         }
 
         private void Update()
         {
             if (!_ready) return;
 
+            var busy = _connecting || _entering;
             var color = _tapHint.color;
             // Đang kết nối thì chữ đứng yên, không nhấp nháy.
-            color.a = _connecting || _entering ? 1f : TitlePulse.Alpha(Time.unscaledTime);
+            color.a = busy ? 1f : TitlePulse.Alpha(Time.unscaledTime);
             _tapHint.color = color;
             // Ẩn lúc "Đang kết nối…" và khi đã vào game: không đổi người chơi giữa chừng một lượt kết nối.
-            // Web không có cách đăng nhập nào (Available rỗng): nút ẩn luôn.
-            if (_accountButton != null)
-                _accountButton.gameObject.SetActive(!_connecting && !_entering &&
-                    (!ServiceLocator.TryGet<IAccountService>(out var account) || account.Available.Count > 0));
+            var methods = ServiceLocator.TryGet<IAccountService>(out var account) ? account.Available.Count : 0;
+            _accountButton.gameObject.SetActive(TitleEntryRule.ShowAccountCorner(_firstRun, methods, busy));
         }
 
-        // Đăng nhập xong (session cũ đã bỏ) thì vào game như chạm; chạm lúc đó an toàn vì Enter tự chặn chạm lặp.
-        private void OpenSignIn()
+        // Mở Tiêu đề không qua Boot thì không có service: coi như không phải lần đầu.
+        private static bool ReadFirstRun() =>
+            ServiceLocator.TryGet<IAccountService>(out var account) && ServiceLocator.TryGet<LocalProgress>(out var progress)
+            && TitleEntryRule.ShowFirstRunBox(TitleEntryRule.HasPhoneMethods(account.Available), progress.Exists, progress.FirstRunPending);
+
+        private void OnTap()
         {
             if (_connecting || _entering) return;
-            try
-            {
-                AccountBoxes.ShowSignIn(AccountBoxes.NewFlow(Enter));
-            }
-            catch (InvalidOperationException e)
-            {
-                // Mở Tiêu đề không qua Boot: không có dịch vụ tài khoản.
-                Debug.LogError($"{nameof(TitleView)}: {e.Message}", this);
-            }
+            _firstRun = ReadFirstRun();
+            if (_firstRun) _firstRunBox.Show();
+            else Enter();
         }
 
+        // Kết nối và vào game, không hỏi gì (nút Khách, AccountFlow và Thử lại đều gọi đây).
         public void Enter()
         {
-            //if (_connecting || _entering) return;
-            //_ = ConnectAsync();
-            clickEvent?.Invoke();
+            if (_connecting || _entering) return;
+            _firstRunBox.Hide();
+            _accountMenuBox.Hide();
+            _ = ConnectAsync();
+        }
+
+        private void OnSignIn()
+        {
+            _firstRunBox.Hide();
+            _reopen = _firstRunBox.Show;
+            AccountBoxes.ShowSignIn(AccountBoxes.NewFlow(Enter));
+        }
+
+        private void OnAccount()
+        {
+            if (_connecting || _entering || !ServiceLocator.TryGet<IAccountService>(out var account)) return;
+            // Web chỉ có itch.io: mở thẳng luồng itch.io, không qua hộp Tài khoản.
+            if (TitleEntryRule.ItchOnly(account.Available))
+            {
+                _reopen = null;
+                AccountBoxes.ShowSignIn(AccountBoxes.NewFlow(Enter));
+                return;
+            }
+
+            _ = OpenAccountMenuAsync(account);
+        }
+
+        // Cần đăng nhập ẩn danh trước để biết đã liên kết chưa (spec 5.2); chưa dựng session.
+        private async Task OpenAccountMenuAsync(IAccountService account)
+        {
+            _connecting = true;
+            _tapHint.text = UiText.Get("online.connecting");
+            var result = await account.EnsureSignedInAsync();
+            if (this == null) return;
+            _connecting = false;
+            _tapHint.text = UiText.Get("title.tap_to_start");
+
+            if (!result.Ok)
+            {
+                OnlineOverlay.ShowConnectFailed(() =>
+                {
+                    OnlineOverlay.Hide();
+                    OnAccount();
+                });
+                return;
+            }
+
+            ShowAccountMenu();
+        }
+
+        private void ShowAccountMenu()
+        {
+            var account = ServiceLocator.Get<IAccountService>();
+            _accountMenuBox.Show(account.IsLinked, account.IsLinked ? account.LinkedNames[0] : "");
+        }
+
+        private void OnLink()
+        {
+            _accountMenuBox.Hide();
+            _reopen = ShowAccountMenu;
+            var flow = AccountBoxes.NewFlow(Enter);
+            flow.FinishAfterLink = true;
+            AccountBoxes.ShowLink(flow);
+        }
+
+        private void OnSwitch()
+        {
+            _accountMenuBox.Hide();
+            _reopen = ShowAccountMenu;
+            AccountBoxes.ShowSignIn(AccountBoxes.NewFlow(Enter));
+        }
+
+        private void OnAccountBoxClosed()
+        {
+            var reopen = _reopen;
+            _reopen = null;
+            reopen?.Invoke();
         }
 
         private async Task ConnectAsync()
@@ -126,6 +213,8 @@ namespace BunDauPeo.UI
             }
 
             _entering = true;
+            // Đã vào game từ Tiêu đề thì hết "lần đầu" (spec 5.2).
+            if (ServiceLocator.TryGet<LocalProgress>(out var progress)) progress.ClearFirstRun();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // Panel DEV cần service game, nên chỉ dựng được sau khi có session.
             DevOverlay.Build();

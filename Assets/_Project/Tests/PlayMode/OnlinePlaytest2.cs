@@ -145,7 +145,7 @@ namespace BunDauPeo.PlayModeTests
             // --- vào game bằng phiên ẩn danh thật ---
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(20f);
             yield return WaitForScene("Restaurant");
             var server = ServiceLocator.Get<IGameServer>();
             var playerId = server.PlayerId;
@@ -228,7 +228,8 @@ namespace BunDauPeo.PlayModeTests
             Log("mục 3 (chuẩn bị)", "giả lập xoá dữ liệu app: Shutdown, xoá token SDK và bản đệm save");
             SceneManager.LoadScene(TitleView.TitleScene);
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TitleAccountBtn_PH_480x90");
+            yield return ClickWhenReady("TapArea");
+            yield return ClickWhenReady("FirstRunSignInBtn_PH_480x90");
             yield return ClickWhenReady("AccountUserPassBtn_PH_700x90");
             Input("CredentialUser_PH_700x80").text = user;
             Input("CredentialPass_PH_700x80").text = Pass;

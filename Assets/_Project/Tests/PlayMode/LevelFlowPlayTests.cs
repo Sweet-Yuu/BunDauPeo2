@@ -100,7 +100,7 @@ namespace BunDauPeo.PlayModeTests
         {
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
         }
 

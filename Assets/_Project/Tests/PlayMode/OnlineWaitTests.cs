@@ -117,7 +117,7 @@ namespace BunDauPeo.PlayModeTests
         {
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
 
             var gate = ServiceLocator.Get<CommandGate>();
@@ -181,7 +181,7 @@ namespace BunDauPeo.PlayModeTests
         {
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             _server.State.Gem += 5000;
@@ -197,7 +197,7 @@ namespace BunDauPeo.PlayModeTests
         {
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var stars = ServiceLocator.Get<BunDauPeo.Characters.StarService>();
@@ -220,7 +220,7 @@ namespace BunDauPeo.PlayModeTests
         {
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             var combat = ServiceLocator.Get<BunDauPeo.Combat.CombatService>();
             var stages = combat.Config.Stages.Items;
@@ -268,7 +268,7 @@ namespace BunDauPeo.PlayModeTests
             _server.ProtocolVersion = 1;
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return ClickWhenReady("TapArea");
+            yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitUntil(() => OnlineOverlay.IsShown, "hộp Cần cập nhật");
             yield return null;
 

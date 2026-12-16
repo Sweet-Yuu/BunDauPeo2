@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-079 — Hàm Editor sửa scene/prefab: đúng ngay lần chạy đầu, lần sau chỉ sửa tại chỗ (2026-12-16)  #process #scene-prefab #unity-files
+- **Sai:** phải chạy lại builder sau khi phát hiện thiếu một cờ, nên định `git checkout` scene + `rm` prefab để dựng lại: user từ chối, rồi auto mode chặn luôn lượt `unity run -executeMethod` kế.
+- **Luật:** trước khi chạy builder, soát danh sách kiểm của test (raycast, chữ, số) ngay trong code; cần sửa sau thì sửa idempotent trên bản đang có, không khôi phục/xoá file để dựng lại.
+- Chữ ký hiệu trong scene (vd. `×`, U+00D7) nằm trong dải `[À-ỹ]`; kiểm chữ tiếng Việt phải loại `×÷`.
+
 ### L-078 — Đổi field/hàm private mà test gọi bằng reflection: một test hỏng kéo đỏ 19 test sau (2026-12-16)  #script #process
 - Sai: chuyển `AccountBoxes` sang prefab bỏ field `_conflict`; `SmokeLoopTests` lấy nó bằng `GetField("_conflict")` → NRE giữa chừng, hộp bỏ mở, teardown Smoke không xoá `AccountBoxes` nên `AccountDim` che `TapArea` ở 19 test sau.
 - Luật: trước khi đổi tên/bỏ thành viên private, `Grep "\"<tên>\""` trong `Tests/` (reflection gọi bằng chuỗi). Đọc lỗi PlayMode từ test đỏ **đầu tiên** theo thứ tự chạy; "bị che bởi" ở nhiều test thường là dây chuyền.

@@ -2208,6 +2208,10 @@ MonoBehaviour:
     m_Localized: "C\xF2n {0} gi\xE2y"
     m_Metadata:
       m_Items: []
+  - m_Id: 141261762686976
+    m_Localized: "\u0110\u1ED5i t\xE0i kho\u1EA3n"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

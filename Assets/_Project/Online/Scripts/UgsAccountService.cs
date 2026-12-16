@@ -68,6 +68,24 @@ namespace BunDauPeo.Online
             }
         }
 
+        public async Task<AccountResult> EnsureSignedInAsync()
+        {
+            try
+            {
+                await UgsGameServer.EnsureInitializedAsync(_environment);
+                if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            }
+            catch (Exception e)
+            {
+                var status = UgsErrors.MapAccount(e, AccountMethod.UserPass, signIn: true);
+                Debug.LogWarning($"{Log} anonymous sign in failed ({status}): {e.Message}");
+                return new AccountResult(status);
+            }
+
+            await RefreshAsync();
+            return new AccountResult(AccountStatus.Ok);
+        }
+
         // Khoá Protected "itch" do module ghi (Task 3): {id, username}. Không có khoá = chưa liên kết.
         private async Task ReadItchAsync()
         {

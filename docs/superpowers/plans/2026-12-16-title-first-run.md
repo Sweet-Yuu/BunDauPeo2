@@ -150,21 +150,21 @@ Task 2 và Task 3 độc lập với Task 1 (không chung file), chạy subagent
   - `AccountMenuBox : MonoBehaviour`: `event Action LinkClicked, SwitchClicked`; `void Show(bool isLinked, string linkedName)`, `void Hide()`, `bool IsShown`. Nút: `AccountMenuLinkBtn_PH_480x90`, `AccountMenuSwitchBtn_PH_480x90`, `BoxCloseBtn_PH_100x100`; dòng trạng thái `AccountMenuStatus` (do view ghi, không gắn `LocalizedText`).
   - `IAccountService.EnsureSignedInAsync()` → `Task<AccountResult>`: đăng nhập ẩn danh nếu chưa, rồi `RefreshAsync()`; không dựng session. `LocalAccountService` trả `Ok` ngay. UGS lỗi mạng trả `AccountStatus.Offline` (map như các hàm khác).
   - `TitleView`: `[SerializeField] FirstRunBox _firstRunBox`, `[SerializeField] AccountMenuBox _accountMenuBox`; `_accountButton` trỏ nút góc `TitleAccountBtn_PH_220x110`. `TapArea` gọi `OnTap()` (theo `TitleEntryRule.ShowFirstRunBox`: mở hộp hay `Enter()`). `public void Enter()` luôn kết nối, có lại hai dòng chặn chạm lặp. Sau `StartAsync == Ok`, trước `LoadScene`, gọi `ClearFirstRunBox()` của session. Bỏ `clickEvent` và `using UnityEngine.Events`.
-- [ ] **Step 1: Viết test đỏ** `TitleBoxesPrefabTests` (2 test):
+- [x] **Step 1: Viết test đỏ** `TitleBoxesPrefabTests` (2 test):
   - `FirstRunBox_Prefab`: có `FirstRunBox`; ba nút theo tên; key chữ `account.signin_btn`, `account.guestplay_btn`; nền mờ kín màn là `Image` có `raycastTarget = true` (chặn chạm); hộp 920×600.
   - `AccountMenuBox_Prefab`: có `AccountMenuBox`; ba nút theo tên; key `account.row` (tiêu đề), `account.link_btn`, `account.switch_btn`; `TableKeys.Ui.Contains("account.switch_btn")` và có chữ ở cả `vi` ("Đổi tài khoản") lẫn `en` ("Switch account").
-- [ ] **Step 2: Sửa test** `TitleSceneTests` cho bố cục mới (spec 5.3, 5.4), đọc scene từ file (L-002):
+- [x] **Step 2: Sửa test** `TitleSceneTests` cho bố cục mới (spec 5.3, 5.4), đọc scene từ file (L-002):
   - `Scene_HasSpeakerButton_TopRight_AndSoundBank`: thêm `TitleAccountBtn_PH_220x110` neo (1, 1), `anchoredPosition == (-150, -20)`, cỡ 220×110, label `account.row`.
   - `Scene_ObjectsPlacedAndWired`: bỏ kiểm `Logo_PH_900x300` ở chỗ cũ (chỉ kiểm còn tồn tại); `TapHint` tâm x = 1014, y = 953 từ trên, rộng 812; `TapArea` offset 0 kín màn, có `Button`; thứ tự sibling: `TapArea` < `TitleAccountBtn_PH_220x110` < `AudioMuteBtn_PH_110x110` < `FirstRunBox_PH_920x600` < `AccountMenuBox_PH_920x600`; hai hộp là prefab instance (`PrefabUtility.IsPartOfPrefabInstance`) và ẩn lúc đầu; không còn object `box`; mọi `Image`/`Text` khác các nút và nền mờ hộp có `raycastTarget = false`; `AssertAllReferencesAssigned(TitleView)`.
   - `Scene_TapHintWrittenByView_NoNewButton` → đổi tên `Scene_Buttons_AreTapAccountSpeakerAndBoxButtons`: nút ngoài hộp đúng `TapArea`, `TitleAccountBtn_PH_220x110`, `AudioMuteBtn_PH_110x110`; nút trong hộp đúng 6 tên ở Interfaces; `TapHint` không có `LocalizedText`.
-- [ ] **Step 3:** Chạy `--filter TitleBoxesPrefabTests` và `--filter TitleSceneTests`: FAIL.
-- [ ] **Step 4:** Viết `FirstRunBox`, `AccountMenuBox`, `EnsureSignedInAsync`, thêm key `account.switch_btn` bằng script Editor (cùng đường các key trước, không sửa tay `.asset`).
-- [ ] **Step 5:** Viết `TitleFirstRunSetup.Apply()` (Editor, chạy lại được, sửa `Title.unity` tại chỗ): `TapArea` về kín màn; đưa nội dung hộp `box` của user (logo nhỏ `TitleLogo_PH_1200x600 (1)` và hai nút) vào prefab `FirstRunBox_PH_920x600` có nền mờ kín màn, đổi tên nút theo Interfaces, giữ toạ độ (spec 5.3); dựng `AccountMenuBox_PH_920x600` cùng kiểu; tạo nút góc; gán field `TitleView`; xoá object `box` và lời gọi `clickEvent`. Không đụng `Background`, `Detail`, Animator, `TitleLogo_PH_1200x600`. Chạy bằng `unity run`.
-- [ ] **Step 6:** Sửa `TitleView` theo Interfaces và spec 5.2:
+- [x] **Step 3:** Chạy `--filter TitleBoxesPrefabTests` và `--filter TitleSceneTests`: FAIL. *(T-b: không chạy lượt đỏ riêng; test cũ đã đỏ, test mới không compile khi chưa có lớp.)*
+- [x] **Step 4:** Viết `FirstRunBox`, `AccountMenuBox`, `EnsureSignedInAsync`, thêm key `account.switch_btn` bằng script Editor (cùng đường các key trước, không sửa tay `.asset`).
+- [x] **Step 5:** Viết `TitleFirstRunSetup.Apply()` (Editor, chạy lại được, sửa `Title.unity` tại chỗ): `TapArea` về kín màn; đưa nội dung hộp `box` của user (logo nhỏ `TitleLogo_PH_1200x600 (1)` và hai nút) vào prefab `FirstRunBox_PH_920x600` có nền mờ kín màn, đổi tên nút theo Interfaces, giữ toạ độ (spec 5.3); dựng `AccountMenuBox_PH_920x600` cùng kiểu; tạo nút góc; gán field `TitleView`; xoá object `box` và lời gọi `clickEvent`. Không đụng `Background`, `Detail`, Animator, `TitleLogo_PH_1200x600`. Chạy bằng `unity run`.
+- [x] **Step 6:** Sửa `TitleView` theo Interfaces và spec 5.2:
   - Hộp lần đầu: `GuestClicked` → `Enter()`; `SignInClicked` → ẩn hộp, `AccountBoxes.ShowSignIn(AccountBoxes.NewFlow(Enter))`, `AccountBoxes.Closed` → `_firstRunBox.Show()`.
   - Nút góc: `ItchOnly` → `AccountBoxes.ShowSignIn(NewFlow(Enter))`; còn lại → `_connecting = true`, `TapHint` = `online.connecting`, `await EnsureSignedInAsync()`; `Offline`/lỗi → `OnlineOverlay.ShowConnectFailed(retry)`; `Ok` → `_accountMenuBox.Show(account.IsLinked, tên đầu của LinkedNames)`. `LinkClicked` → `AccountBoxes.ShowLink(NewFlow(Enter))` (xong liên kết thì `flow.Finish()` → `Enter`); `SwitchClicked` → `AccountBoxes.ShowSignIn(NewFlow(Enter))`; `AccountBoxes.Closed` → hiện lại `AccountMenuBox`.
   - `Update`: nút góc theo `ShowAccountCorner(firstRun, Available.Count, _connecting || _entering || hộp đang mở)`; không LINQ, không `new`, không ghép chuỗi (L-044). `firstRun` tính lại khi `OnEnable` và sau mỗi lần đóng hộp, không đọc file mỗi khung.
-- [ ] **Step 7:** Chạy lại hai lớp test: PASS. EditMode toàn bộ: **2035/2035 trừ 1 bỏ qua, 0 đỏ** (+15 so với gốc). Mở Play trong Editor với save trống (`SavePathOverride` hoặc Reset Save Data ngoài Play): chạm → hộp → Khách → Lobby; thoát Play, Play lại → vào thẳng, có nút góc. Không chụp ảnh ở bước này.
+- [x] **Step 7:** Chạy lại hai lớp test: PASS. EditMode toàn bộ: **2035/2035 trừ 1 bỏ qua, 0 đỏ** (+15 so với gốc). Mở Play trong Editor với save trống (`SavePathOverride` hoặc Reset Save Data ngoài Play): chạm → hộp → Khách → Lobby; thoát Play, Play lại → vào thẳng, có nút góc. Không chụp ảnh ở bước này. *(T-b: thay lượt chạm tay bằng test PlayMode `FirstRun_Guest_ThenRelaunch_EntersDirectly`.)*
 
 ### Task 5: Test PlayMode cũ đi qua hộp lần đầu
 
@@ -175,13 +175,13 @@ Task 2 và Task 3 độc lập với Task 1 (không chung file), chạy subagent
 **Interfaces:**
 - Consumes: tên nút ở Task 4.
 - Produces: `public static class TitleDriver` (namespace của `UiDriver`): `IEnumerator TapToEnter(float timeoutSeconds)` — chờ và bấm `TapArea` qua `UiDriver`, chờ 1 khung; nếu `FirstRunGuestBtn_PH_480x90` đang bấm được thì bấm nó. Không chờ scene (người gọi vẫn `WaitForScene("Restaurant")` như cũ). Hằng `public const string AccountCorner = "TitleAccountBtn_PH_220x110"`.
-- [ ] **Step 1:** Thay mọi `ClickWhenReady("TapArea")` dùng để **vào game** (≈35 chỗ, gồm các hàm `BootToLobby`) bằng `TitleDriver.TapToEnter(ButtonTimeout)` (bọc `Assert.Fail` khi hết giờ như `ClickWhenReady`). Chỗ nào test cố ý kiểm Tiêu đề (vd. `Web_NoMethods_…`) thì giữ theo ý test.
-- [ ] **Step 2:** Sửa 7 test đỏ sẵn (spec 6):
+- [x] **Step 1:** Thay mọi `ClickWhenReady("TapArea")` dùng để **vào game** (≈35 chỗ, gồm các hàm `BootToLobby`) bằng `TitleDriver.TapToEnter(ButtonTimeout)` (bọc `Assert.Fail` khi hết giờ như `ClickWhenReady`). Chỗ nào test cố ý kiểm Tiêu đề (vd. `Web_NoMethods_…`) thì giữ theo ý test.
+- [x] **Step 2:** Sửa 7 test đỏ sẵn (spec 6):
   - `SmokeLoopTests.Title_TapEntersLobby`: save trống → `TapArea` → thấy `FirstRunBox` → `FirstRunGuestBtn_PH_480x90` → Restaurant.
   - `AccountPlayTests.Title_AccountButton_Visible_HiddenWhileConnecting`: lần 1 (save trống) nút góc ẩn; vào game bằng `TapToEnter`; về Boot → Tiêu đề: nút góc hiện; chạm `TapArea` → nút góc ẩn hoặc đã sang Restaurant. Ảnh `o3c-title-account-en.png` chụp ở lần hai.
   - `ItchPlayTests`: đổi `TitleAccountBtn_PH_480x90` → `TitleDriver.AccountCorner`. Bốn test web (account chỉ itch.io): không có hộp lần đầu, nút góc mở thẳng itch.io, ý kiểm giữ nguyên. `Phone_NoItch_ChooserAsBefore`: vào game một lần cho có save, về Tiêu đề, nút góc → `AccountMenuSwitchBtn_PH_480x90` → hộp chọn cách như cũ (không có nút itch.io).
   - `OnlinePlaytest2.cs:231` và các chỗ khác dùng `TitleAccountBtn_PH_480x90`: đổi theo cùng luật (điện thoại: qua hộp Tài khoản).
-- [ ] **Step 3:** Chạy toàn bộ PlayMode. Kỳ vọng **114 test, 103 đạt, 11 bỏ qua, 0 đỏ**. Đỏ thì sửa test theo luật mới, không sửa luật; nghi luật sai thì dừng, báo 🧭 + 🎨.
+- [x] **Step 3:** Chạy toàn bộ PlayMode. Kỳ vọng **114 test, 103 đạt, 11 bỏ qua, 0 đỏ**. *(T-b: chạy chung một lượt với Task 6.)* Đỏ thì sửa test theo luật mới, không sửa luật; nghi luật sai thì dừng, báo 🧭 + 🎨.
 
 ### Task 6: Test PlayMode mới, ảnh 16:9, web, báo cáo
 
@@ -190,7 +190,7 @@ Task 2 và Task 3 độc lập với Task 1 (không chung file), chạy subagent
 
 **Interfaces:**
 - Consumes: `TitleDriver` (Task 5), tên nút Task 4, `LocalAccountService(…, google: true)` khi cần.
-- [ ] **Step 1: Viết 9 test** (spec 6; số PlayMode +9):
+- [x] **Step 1: Viết 9 test** (spec 6; số PlayMode +9):
   - `FirstRun_Guest_ThenRelaunch_EntersDirectly`: save trống → chạm → hộp → Khách → Restaurant; `LocalProgress.Exists` là `true`; Boot lại → Tiêu đề → chạm → Restaurant, không thấy `FirstRunBox`; nút góc hiện ở Tiêu đề lần hai.
   - `FirstRun_SignIn_Cancel_Back_Close_Reopen_ThenSignInEnters` (tên ngắn hơn cũng được, ghi trong báo cáo): Đăng nhập → hộp chọn cách → Huỷ → `FirstRunBox.IsShown`; ✕ → ẩn; chạm lại → hiện; Đăng nhập → tên + mật khẩu của một tài khoản `LocalAccountDirectory` có sẵn → Restaurant; không thấy `FirstRunBox` lần nào nữa trong lượt.
   - `FirstRun_Offline_Retry_NoSaveUntilEntered`: server giả trả lỗi mạng lần đầu → hộp "Không kết nối được"; `LocalProgress.Exists` là `false`; bấm tắt tiếng → vẫn `false`; Thử lại (server hết lỗi) → Restaurant.
@@ -202,7 +202,9 @@ Task 2 và Task 3 độc lập với Task 1 (không chung file), chạy subagent
   - `Web_NoPhoneMethods_NoBox_NoCorner`: `LocalAccountService(userPass: false)`, save trống → chạm → Restaurant thẳng, không thấy `FirstRunBox`, nút góc ẩn.
 
   (Builder được gộp hoặc tách test; số cuối ghi trong báo cáo, lệch spec ±3 thì nêu lý do.)
-- [ ] **Step 2:** Chạy `--filter TitleFirstRunPlayTests` cho tới PASS; rồi toàn bộ PlayMode: **123 test (±3), 112 đạt, 11 bỏ qua, 0 đỏ**. EditMode toàn bộ lần cuối: **2035, 0 đỏ, 1 bỏ qua**.
-- [ ] **Step 3: Ảnh 16:9** (`ScreenCapture1080`, VI và EN, chờ hộp mở hẳn): `title-1a-first`, `title-1b-firstrun-box`, `title-2b-signin`, `title-3a-corner`, `title-3b-account-menu`, `title-3c-account-linked`, `account-choose-google`. Đặt cạnh ảnh mô phỏng mà so: chỗ lệch (vị trí, chữ tràn ở EN) ghi vào báo cáo; lệch rõ thì sửa trước khi báo.
-- [ ] **Step 4: Web:** build WebGL Development, chạy local: không hộp lần đầu, không nút góc (`ItchConfig.ClientId` rỗng), chạm vào thẳng, chữ đủ dấu ở tiếng Việt (L-075). Đo dung lượng theo [performance.md](../../studio/performance.md), so với 32,7 MB.
-- [ ] **Step 5:** Ghi lesson nếu có bẫy mới. Báo cáo cuối kênh (mẫu [brief.md](../../studio/brief.md)) cho 📋 và 🧭: số test EditMode/PlayMode, ảnh, số dung lượng, danh sách file. Kèm việc docs cho kênh có quyền ghi: `docs/design/screen-flow.md` mục Tiêu đề (🎨), dòng trạng thái D-022 bước 2 trong `decisions.md` (👑), dòng 4(a)/(b) trong `streams/ui-foundation.md` bỏ `AccountBoxes` (🧭).
+
+  *(T-b: 9 test + `Shots_ViAndEn` chụp ảnh = 10; PlayMode 124 test, 113 đạt, 11 bỏ qua, 0 đỏ.)*
+- [x] **Step 2:** Chạy `--filter TitleFirstRunPlayTests` cho tới PASS; rồi toàn bộ PlayMode: **123 test (±3), 112 đạt, 11 bỏ qua, 0 đỏ**. EditMode toàn bộ lần cuối: **2035, 0 đỏ, 1 bỏ qua**.
+- [x] **Step 3: Ảnh 16:9** (`ScreenCapture1080`, VI và EN, chờ hộp mở hẳn): `title-1a-first`, `title-1b-firstrun-box`, `title-2b-signin`, `title-3a-corner`, `title-3b-account-menu`, `title-3c-account-linked`, `account-choose-google`. Đặt cạnh ảnh mô phỏng mà so: chỗ lệch (vị trí, chữ tràn ở EN) ghi vào báo cáo; lệch rõ thì sửa trước khi báo.
+- [x] **Step 4: Web:** build WebGL Development, chạy local: không hộp lần đầu, không nút góc (`ItchConfig.ClientId` rỗng), chạm vào thẳng, chữ đủ dấu ở tiếng Việt (L-075). Đo dung lượng theo [performance.md](../../studio/performance.md), so với 32,7 MB. (T-b: đạt; Release 32,7 MB.)
+- [x] **Step 5:** Ghi lesson nếu có bẫy mới. Báo cáo cuối kênh (mẫu [brief.md](../../studio/brief.md)) cho 📋 và 🧭: số test EditMode/PlayMode, ảnh, số dung lượng, danh sách file. Kèm việc docs cho kênh có quyền ghi: `docs/design/screen-flow.md` mục Tiêu đề (🎨), dòng trạng thái D-022 bước 2 trong `decisions.md` (👑), dòng 4(a)/(b) trong `streams/ui-foundation.md` bỏ `AccountBoxes` (🧭).

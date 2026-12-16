@@ -40,6 +40,9 @@ namespace BunDauPeo.Core
         // Đọc lại danh tính đã liên kết từ server (sau đăng nhập). Lỗi thì giữ nguyên, không ném.
         Task RefreshAsync();
 
+        // Đăng nhập ẩn danh nếu chưa rồi đọc lại liên kết, không dựng session (Tiêu đề mở hộp Tài khoản, spec 2026-12-16 5.2).
+        Task<AccountResult> EnsureSignedInAsync() => Task.FromResult(new AccountResult(AccountStatus.Ok));
+
         // Conflict khi danh tính đã thuộc người chơi khác; không bao giờ ForceLink (không cướp liên kết của người khác).
         Task<AccountResult> LinkUserPassAsync(string user, string pass);
         Task<AccountResult> LinkGoogleAsync();

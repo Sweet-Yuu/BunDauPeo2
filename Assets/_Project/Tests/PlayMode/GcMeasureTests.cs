@@ -125,7 +125,7 @@ namespace BunDauPeo.PlayModeTests
                 });
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
-            yield return Click("TapArea");
+            yield return TitleDriver.TapToEnter(15f);
             yield return WaitForScene("Restaurant");
             // Sự kiện ngẫu nhiên (20% mỗi khách đến) mở popup chặn nút của test: tắt lượt bốc.
             ServiceLocator.Get<BunDauPeo.Restaurant.RestaurantService>().Simulation.ArrivalHook = null;

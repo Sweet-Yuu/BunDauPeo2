@@ -16,7 +16,7 @@ namespace BunDauPeo.Tests
     public class HardcodedTextTests
     {
         private static readonly Regex StringLiteral = new(@"\$?@?""(?:[^""\\]|\\.)*""");
-        private static readonly Regex Vietnamese = new("[À-ỹĐđ]");
+        private static readonly Regex Vietnamese = new("[À-ÖØ-öø-ỹĐđ]");
 
         [Test]
         public void UiAndBuilders_HaveNoHardcodedVietnamese()
