@@ -26,6 +26,12 @@
 
 ## Đang hiệu lực
 
+### L-080 — File đã ghi là "của user, không đụng" thì không hoàn nguyên, kể cả khi trông giống file build tự sinh (2026-12-16)  #git #process
+- Triệu chứng: 👑 `git checkout --` `Assets/Settings/UniversalRP.asset` sau build WebGL vì diff giống hệt diff build (URP prefiltering), trong khi chính brief của 👑 ghi file này là của user, không đụng. Không còn blob để lấy lại.
+- Nguyên nhân gốc: phán đoán theo mẫu diff, không hỏi chủ file; git không lưu bản chưa commit.
+- Luật từ nay: file nằm trong danh sách "của user / không đụng" thì chỉ báo, không hoàn nguyên, không xoá; muốn dọn thì hỏi user. Trước khi hoàn nguyên bất kỳ file nào chưa commit mà không phải của mình: lưu `git diff <file>` vào thư mục ghi chú trước.
+
+
 ### L-079 — Hàm Editor sửa scene/prefab: đúng ngay lần chạy đầu, lần sau chỉ sửa tại chỗ (2026-12-16)  #process #scene-prefab #unity-files
 - **Sai:** phải chạy lại builder sau khi phát hiện thiếu một cờ, nên định `git checkout` scene + `rm` prefab để dựng lại: user từ chối, rồi auto mode chặn luôn lượt `unity run -executeMethod` kế.
 - **Luật:** trước khi chạy builder, soát danh sách kiểm của test (raycast, chữ, số) ngay trong code; cần sửa sau thì sửa idempotent trên bản đang có, không khôi phục/xoá file để dựng lại.
