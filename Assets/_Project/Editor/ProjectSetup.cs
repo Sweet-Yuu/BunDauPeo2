@@ -257,6 +257,7 @@ namespace BunDauPeo.EditorTools
             EnsureUiTuning();
             EnsureUiPalette();
             EnsureHardcodedTextKeys();
+            EnsureCombat2Data();
 
             CreateRestaurantData();
             CreateCombatData();
@@ -359,6 +360,66 @@ namespace BunDauPeo.EditorTools
 
             EditorUtility.SetDirty(collection.SharedData);
             AssetDatabase.SaveAssets();
+        }
+
+        // Combat 2 (Ẩm Chiến) Task 1: chữ tạm hai tiếng + Nội Tại mẫu. Chỉ thêm phần còn thiếu, không ghi đè chữ hay số user đã sửa (L-047, L-069).
+        public static readonly (string Table, string Key, string Vi, string En)[] Combat2Text =
+        {
+            ("UI", "combat.class_assassin", "Sát thủ", "Assassin"),
+        };
+
+        // Nội Tại mẫu (dữ liệu tạm, user chỉnh sau): file nhân vật → tên, mô tả, % HP/Atk/Def/Spd. Số điền cùng lúc với dòng chữ, chỉ lần đầu.
+        public static readonly (string File, string NameVi, string NameEn, string DescVi, string DescEn, float Hp, float Atk, float Def, float Spd)[] PassiveSamples =
+        {
+            ("char_nem_chua", "Chua Cay", "Sour Kick", "Tấn công +10%", "Attack +10%", 0, 10, 0, 0),
+            ("char_cha_com", "Cốm Thơm", "Fragrant Grain", "Tốc độ +10%", "Speed +10%", 0, 0, 0, 10),
+            ("char_dau_phu", "Mềm Lòng", "Soft Heart", "Máu +10%", "HP +10%", 10, 0, 0, 0),
+            ("char_mam_tom", "Mùi Nồng", "Pungent", "Tấn công +15%", "Attack +15%", 0, 15, 0, 0),
+            ("char_long_doi", "Da Dày", "Thick Skin", "Thủ +15%", "Defense +15%", 0, 0, 15, 0),
+            ("char_bun_la", "Lá Mơ", "Herb Leaf", "Máu +10%, Thủ +10%", "HP +10%, Defense +10%", 10, 0, 10, 0),
+        };
+
+        public static void EnsureCombat2Data()
+        {
+            foreach (var (table, key, vi, en) in Combat2Text) AddTextRow(table, key, vi, en);
+
+            foreach (var sample in PassiveSamples)
+            {
+                var character = AssetDatabase.LoadAssetAtPath<CharacterDefinition>($"{CharactersFolder}/{sample.File}.asset");
+                if (character == null) continue;
+                var names = LocalizationEditorSettings.GetStringTableCollection("Names");
+                // Có dòng chữ rồi nghĩa là đã gieo mẫu: không đụng số user đã sửa.
+                if (names.SharedData.GetEntry($"{sample.File}.passive") != null) continue;
+
+                AddTextRow("Names", $"{sample.File}.passive", sample.NameVi, sample.NameEn);
+                AddTextRow("Names", $"{sample.File}.passive_desc", sample.DescVi, sample.DescEn);
+                Apply(character, so =>
+                {
+                    var passive = so.FindProperty("_passive");
+                    passive.FindPropertyRelative("HpPercent").floatValue = sample.Hp;
+                    passive.FindPropertyRelative("AttackPercent").floatValue = sample.Atk;
+                    passive.FindPropertyRelative("DefensePercent").floatValue = sample.Def;
+                    passive.FindPropertyRelative("SpeedPercent").floatValue = sample.Spd;
+                });
+                EditorUtility.SetDirty(character);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void AddTextRow(string tableName, string key, string vi, string en)
+        {
+            var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
+            if (collection.SharedData.GetEntry(key) == null) collection.SharedData.AddKey(key);
+            foreach (var (code, text) in new[] { ("vi", vi), ("en", en) })
+            {
+                var table = (StringTable)collection.GetTable(code);
+                if (table.GetEntry(key) != null) continue;
+                table.AddEntry(key, text);
+                EditorUtility.SetDirty(table);
+            }
+
+            EditorUtility.SetDirty(collection.SharedData);
         }
 
         // Nhãn nút Ultimate trong Battle.unity gắn LocalizedText (spec 4.5 T3). Vá tại chỗ (L-079); chạy lại không đổi gì.

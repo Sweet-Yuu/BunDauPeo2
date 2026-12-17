@@ -107,6 +107,8 @@ namespace BunDauPeo.UI
         public Color ClassMarksman = new(0.95f, 0.80f, 0.25f);
         [Tooltip("Lớp Pháp sư.")]
         public Color ClassMage = new(0.66f, 0.46f, 0.86f);
+        [Tooltip("Lớp Sát thủ.")]
+        public Color ClassAssassin = new(0.22f, 0.72f, 0.74f);
         [Tooltip("Lớp khác.")]
         public Color ClassOther = new(0.7f, 0.7f, 0.7f);
         [Tooltip("Màu chữ tiền Coin.")]

@@ -489,19 +489,20 @@ namespace BunDauPeo.Tests
                 CombatTestData.Stage("s", new[] { Foe("w0", hp: 100, attack: 20, speed: 50) },
                     new[] { Foe("w1", hp: 150, attack: 20, speed: 50) }, new[] { Foe("w2", hp: 100, attack: 20, speed: 50) }), config);
             var hero = s.Allies[0];
-            int Gain(int energy) => System.Math.Min(config.MaxEnergy, energy);
+            int Gain(int energy) => System.Math.Min(hero.MaxEnergy, energy);
+            int Aura(AuraEvent evt) => config.AuraGain(hero.Position, evt);
 
             Assert.IsTrue(s.PlayerAct(BattleActionKind.Skill).NextWaveStarted, "skill (200) kills wave 0");
-            var energy = Gain(config.EnergyOnSkill);
+            var energy = Gain(Aura(AuraEvent.Skill));
             Assert.AreEqual((1, 2, 1000, energy, 2), (s.WaveIndex, s.Round, hero.Hp, hero.Energy, hero.SkillCooldown), "after wave 0");
 
             s.PlayerAct(BattleActionKind.Basic);
             s.EnemyAct();
-            energy = Gain(Gain(energy + config.EnergyOnBasic) + config.EnergyOnHit);
+            energy = Gain(Gain(energy + Aura(AuraEvent.Basic)) + Aura(AuraEvent.Hit));
             Assert.AreEqual((1, 3, 980, energy, 1), (s.WaveIndex, s.Round, hero.Hp, hero.Energy, hero.SkillCooldown), "wave 1 mid-fight");
 
             Assert.IsTrue(s.PlayerAct(BattleActionKind.Basic).NextWaveStarted);
-            energy = Gain(energy + config.EnergyOnBasic);
+            energy = Gain(energy + Aura(AuraEvent.Basic));
             Assert.AreEqual((2, 4, 980, energy, 0), (s.WaveIndex, s.Round, hero.Hp, hero.Energy, hero.SkillCooldown), "after wave 1");
 
             var last = s.PlayerAct(BattleActionKind.Skill);

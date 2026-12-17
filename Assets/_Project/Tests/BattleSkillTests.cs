@@ -21,10 +21,11 @@ namespace BunDauPeo.Tests
         private static SkillDefinition Heal(SkillTarget target, float power) =>
             CombatTestData.Skill(SkillKind.Skill, target, SkillEffect.Heal, power, 3);
 
-        private static CombatConfig Energy(int onBasic, int onHit) => CombatTestData.Config(so =>
+        // Hero mặc định là Đấu sĩ (hàng trước): trúng đòn là sự kiện chính (main), đánh thường và skill là phụ (side).
+        private static CombatConfig Aura(int main, int side) => CombatTestData.Config(so =>
         {
-            so.FindProperty("_energyOnBasic").intValue = onBasic;
-            so.FindProperty("_energyOnHit").intValue = onHit;
+            so.FindProperty("_auraMain").intValue = main;
+            so.FindProperty("_auraSide").intValue = side;
         });
 
         private static BattleSession Battle(CharacterDefinition[] team, params EnemyDefinition[][] waves) =>
@@ -131,29 +132,29 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Energy_Basic_AddsEnergyOnBasic()
+        public void Energy_Basic_AddsAuraSide_ForFrontRow()
         {
             var s = Battle(new[] { Hero("a", speed: 200) }, new[] { Foe("e", speed: 10) });
 
             s.PlayerAct(BattleActionKind.Basic);
 
-            Assert.AreEqual(25, s.Allies[0].Energy);
+            Assert.AreEqual(5, s.Allies[0].Energy);
             PassEnemyTurns(s);
             Assert.AreEqual(0, s.Enemies[0].Energy, "enemies have no energy");
         }
 
         [Test]
-        public void Energy_Skill_AddsEnergyOnSkill()
+        public void Energy_Skill_AddsAuraSide_ForFrontRow()
         {
             var s = Battle(new[] { Hero("a", speed: 200) }, new[] { Foe("e", speed: 10) });
 
             s.PlayerAct(BattleActionKind.Skill);
 
-            Assert.AreEqual(10, s.Allies[0].Energy);
+            Assert.AreEqual(5, s.Allies[0].Energy);
         }
 
         [Test]
-        public void Energy_AllyHit_AddsEnergyOnHitPerHit()
+        public void Energy_AllyHit_AddsAuraMainPerHit_ForFrontRow()
         {
             var aoe = Dmg(SkillKind.Skill, SkillTarget.AllEnemies, 1f, cooldown: 3);
             var s = CombatTestData.Battle(new[] { Hero("a"), Hero("b"), Hero("c") },
@@ -162,10 +163,11 @@ namespace BunDauPeo.Tests
             var first = s.EnemyAct();
 
             Assert.AreEqual(3, first.Hits.Count);
-            foreach (var ally in s.Allies) Assert.AreEqual(15, ally.Energy, $"{ally.DisplayName} after the area hit");
+            // a, b đứng hàng trước (trúng đòn là sự kiện chính, 20); c tràn sang hàng giữa (trúng đòn là sự kiện phụ, 5).
+            CollectionAssert.AreEqual(new[] { 20, 20, 5 }, s.Allies.Select(a => a.Energy).ToArray(), "after the area hit");
 
             s.EnemyAct();
-            CollectionAssert.AreEqual(new[] { 30, 15, 15 }, s.Allies.Select(a => a.Energy).ToArray(), "a single hit only feeds the unit it hit");
+            CollectionAssert.AreEqual(new[] { 40, 20, 5 }, s.Allies.Select(a => a.Energy).ToArray(), "a single hit only feeds the unit it hit");
             Assert.AreEqual(0, s.Enemies[0].Energy);
         }
 
@@ -173,15 +175,15 @@ namespace BunDauPeo.Tests
         public void Energy_ClampedAtMax()
         {
             var s = CombatTestData.Battle(new[] { Hero("a", speed: 100) }, CombatTestData.Stage("s", new[] { Foe("e", speed: 50) }),
-                Energy(onBasic: 60, onHit: 15));
+                Aura(main: 15, side: 60));
 
             s.PlayerAct(BattleActionKind.Basic);
             Assert.AreEqual(60, s.Allies[0].Energy);
             PassEnemyTurns(s);
-            Assert.AreEqual(75, s.Allies[0].Energy, "the enemy hit adds EnergyOnHit");
+            Assert.AreEqual(75, s.Allies[0].Energy, "the enemy hit adds AuraMain (front row)");
 
             s.PlayerAct(BattleActionKind.Basic);
-            Assert.AreEqual(100, s.Allies[0].Energy, "75 + 60 is clamped to MaxEnergy");
+            Assert.AreEqual(100, s.Allies[0].Energy, "75 + 60 is clamped to the character AuraMax");
         }
 
         [Test]
@@ -191,7 +193,7 @@ namespace BunDauPeo.Tests
             {
                 var ult = Dmg(SkillKind.Ultimate, SkillTarget.AllEnemies, 3f, energy: cost);
                 var s = CombatTestData.Battle(new[] { Hero("a", speed: 100, ultimate: ult) },
-                    CombatTestData.Stage("s", new[] { Foe("e", speed: 50) }), Energy(onBasic: 100, onHit: 15));
+                    CombatTestData.Stage("s", new[] { Foe("e", speed: 50) }), Aura(main: 15, side: 100));
                 s.PlayerAct(BattleActionKind.Basic);
                 PassEnemyTurns(s);
                 Assert.AreEqual(ActionAvailability.Available, s.GetAvailability(BattleActionKind.Ultimate), $"cost = {cost}");
@@ -208,7 +210,7 @@ namespace BunDauPeo.Tests
         public void Ultimate_OneShort_NotEnoughEnergy_ChangesNothing()
         {
             var s = CombatTestData.Battle(new[] { Hero("a", speed: 100) }, CombatTestData.Stage("s", new[] { Foe("e", speed: 50) }),
-                Energy(onBasic: 99, onHit: 0));
+                Aura(main: 0, side: 99));
             s.PlayerAct(BattleActionKind.Basic);
             PassEnemyTurns(s);
             Assert.AreEqual(99, s.Allies[0].Energy);
@@ -223,7 +225,7 @@ namespace BunDauPeo.Tests
         {
             var ult = Dmg(SkillKind.Ultimate, SkillTarget.AllEnemies, 3f, energy: 150);
             var s = CombatTestData.Battle(new[] { Hero("a", speed: 100, ultimate: ult) },
-                CombatTestData.Stage("s", new[] { Foe("e", speed: 50) }), Energy(onBasic: 99, onHit: 0));
+                CombatTestData.Stage("s", new[] { Foe("e", speed: 50) }), Aura(main: 0, side: 99));
 
             s.PlayerAct(BattleActionKind.Basic);
             PassEnemyTurns(s);
@@ -459,7 +461,7 @@ namespace BunDauPeo.Tests
             var r = s.PlayerAct(BattleActionKind.Skill);
 
             Assert.IsTrue(r.NextWaveStarted);
-            Assert.AreEqual(10, s.Allies[0].Energy, "energy survives the new wave");
+            Assert.AreEqual(5, s.Allies[0].Energy, "energy survives the new wave");
             Assert.AreEqual(2, s.Allies[0].SkillCooldown, "cooldown 3 is kept, minus the one tick for its new turn; a reset would be 0");
             Assert.AreEqual(ActionAvailability.OnCooldown, s.GetAvailability(BattleActionKind.Skill));
             Assert.AreEqual("new", s.Enemies[0].DisplayName);

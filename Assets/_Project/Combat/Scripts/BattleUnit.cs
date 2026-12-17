@@ -8,10 +8,12 @@ namespace BunDauPeo.Combat
     {
         private BattleUnit() { }
 
-        // stats do người gọi tính (đã cộng sao); BattleUnit không biết gì về sao.
+        // stats do người gọi tính (đã cộng sao); BattleUnit không biết gì về sao. Nội Tại (chỉ số tĩnh %) cộng ở đây, đúng một lần,
+        // sau sao: người gọi không được tự cộng lại.
         public static BattleUnit ForAlly(FormationSlot slot, CombatStats stats)
         {
             var character = slot.Character;
+            stats = character.Passive.Apply(stats);
             return new BattleUnit
             {
                 DisplayName = character.DisplayName,
@@ -27,6 +29,7 @@ namespace BunDauPeo.Combat
                 BasicAttack = character.BasicAttack,
                 Skill = character.Skill,
                 Ultimate = character.Ultimate,
+                MaxEnergy = character.AuraMax,
             };
         }
 
@@ -64,7 +67,9 @@ namespace BunDauPeo.Combat
         public int Attack { get; private set; }
         public int Defense { get; private set; }
         public int Speed { get; private set; }
+        // Aura (tên code Energy). MaxEnergy là AuraMax riêng của nhân vật; quái không dùng Aura nên 0.
         public int Energy { get; private set; }
+        public int MaxEnergy { get; private set; }
         public int SkillCooldown { get; private set; }
 
         public SkillDefinition BasicAttack { get; private set; }
@@ -78,7 +83,7 @@ namespace BunDauPeo.Combat
         // amount là số máu thực sự hồi (DamageCalculator.Heal đã kẹp theo máu thiếu).
         internal void Heal(int amount) => Hp = Math.Min(MaxHp, Hp + amount);
 
-        internal void AddEnergy(int amount, int max) => Energy = Math.Min(max, Energy + amount);
+        internal void AddEnergy(int amount) => Energy = Math.Min(MaxEnergy, Energy + amount);
 
         internal void SpendEnergy(int amount) => Energy -= amount;
 

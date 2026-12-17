@@ -83,7 +83,7 @@ namespace BunDauPeo.Combat
             var skill = SkillOf(Current, kind);
             if (skill == null) return ActionAvailability.NoSuchSkill;
             if (kind == BattleActionKind.Skill && Current.SkillCooldown > 0) return ActionAvailability.OnCooldown;
-            if (kind == BattleActionKind.Ultimate && Current.Energy < UltimateCost(skill)) return ActionAvailability.NotEnoughEnergy;
+            if (kind == BattleActionKind.Ultimate && Current.Energy < UltimateCost(Current, skill)) return ActionAvailability.NotEnoughEnergy;
             return ActionAvailability.Available;
         }
 
@@ -106,15 +106,15 @@ namespace BunDauPeo.Combat
             var targets = PlayerTargets(actor, skill, target);
             if (targets == null) return Rejected(BattleActionStatus.InvalidTarget);
 
-            if (kind == BattleActionKind.Ultimate) actor.SpendEnergy(UltimateCost(skill));
+            if (kind == BattleActionKind.Ultimate) actor.SpendEnergy(UltimateCost(actor, skill));
             else if (kind == BattleActionKind.Skill)
             {
                 actor.StartCooldown(skill.Cooldown);
-                actor.AddEnergy(_config.EnergyOnSkill, _config.MaxEnergy);
+                actor.AddEnergy(_config.AuraGain(actor.Position, AuraEvent.Skill));
             }
             else
             {
-                actor.AddEnergy(_config.EnergyOnBasic, _config.MaxEnergy);
+                actor.AddEnergy(_config.AuraGain(actor.Position, AuraEvent.Basic));
             }
 
             return Finish(actor, skill, Apply(actor, skill, targets));
@@ -152,8 +152,8 @@ namespace BunDauPeo.Combat
             _ => unit.Ultimate,
         };
 
-        // Giá vượt năng lượng tối đa thì chỉ cần đầy thanh.
-        private int UltimateCost(SkillDefinition ultimate) => Math.Min(ultimate.EnergyCost, _config.MaxEnergy);
+        // Giá vượt Aura tối đa của chính người đó thì chỉ cần đầy thanh.
+        private static int UltimateCost(BattleUnit unit, SkillDefinition ultimate) => Math.Min(ultimate.EnergyCost, unit.MaxEnergy);
 
         private static List<BattleUnit> AliveOf(IEnumerable<BattleUnit> units) => units.Where(u => u.IsAlive).ToList();
 
@@ -194,8 +194,8 @@ namespace BunDauPeo.Combat
 
             var amount = DamageCalculator.Damage(actor.Attack, skill.Power, target.Defense);
             target.TakeDamage(amount);
-            // Sát thương luôn >= 1, nên mỗi lần trúng đều cộng.
-            if (target.IsAlly) target.AddEnergy(_config.EnergyOnHit, _config.MaxEnergy);
+            // Sát thương luôn >= 1, nên mỗi lần trúng đều cộng; người bị hạ gục thì không (spec Combat 2 mục 4).
+            if (target.IsAlly && target.IsAlive) target.AddEnergy(_config.AuraGain(target.Position, AuraEvent.Hit));
             return new BattleHit(target, amount, false, !target.IsAlive);
         }
 

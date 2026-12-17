@@ -274,11 +274,29 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("Hỗ trợ", CombatViewText.ClassName(CharacterClass.Support));
             Assert.AreEqual("Xạ thủ", CombatViewText.ClassName(CharacterClass.Marksman));
             Assert.AreEqual("Pháp sư", CombatViewText.ClassName(CharacterClass.Mage));
+            Assert.AreEqual("Sát thủ", CombatViewText.ClassName(CharacterClass.Assassin));
             Assert.AreEqual("", CombatViewText.ClassName(CharacterClass.Unset));
             Assert.AreEqual("Hàng trước", CombatViewText.PositionName(BattlePosition.Front));
             Assert.AreEqual("Hàng giữa", CombatViewText.PositionName(BattlePosition.Mid));
             Assert.AreEqual("Hàng sau", CombatViewText.PositionName(BattlePosition.Back));
             Assert.AreEqual("Đội đã đủ 5 người", CombatViewText.TeamFull());
+        }
+
+        // L-083: switch ném lỗi với class lạ nên thiếu nhánh Sát Thủ không rơi vào ClassOther; mỗi class có một ô màu riêng.
+        [Test]
+        public void ClassColor_EveryClass_HasOwnPaletteColor()
+        {
+            var battle = UiPalette.Current.Battle;
+            Assert.AreEqual(battle.ClassAssassin, BattleUnitView.ClassColor(CharacterClass.Assassin));
+            var colors = new System.Collections.Generic.List<UnityEngine.Color>();
+            foreach (CharacterClass cls in System.Enum.GetValues(typeof(CharacterClass)))
+            {
+                if (cls == CharacterClass.Unset) continue;
+                var color = BattleUnitView.ClassColor(cls);
+                Assert.AreNotEqual(battle.ClassOther, color, $"class = {cls} rơi vào ClassOther");
+                Assert.IsFalse(colors.Contains(color), $"class = {cls} trùng màu class khác");
+                colors.Add(color);
+            }
         }
 
         [Test]

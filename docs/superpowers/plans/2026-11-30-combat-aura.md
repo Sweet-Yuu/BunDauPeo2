@@ -45,28 +45,28 @@
 - Tạo: `Assets/_Project/Characters/Scripts/PassiveDefinition.cs` (`[Serializable]` lồng trong `CharacterDefinition`, chỉ chứa bonus %; **không có ô chữ**, tên/mô tả ở bảng `Names`)
 - Test: `Assets/_Project/Tests/AuraDataTests.cs`, `BattleFormationTests.cs`, `CombatViewTextTests` (sửa)
 
-- [ ] **Step 1: Viết test đỏ** (~15 test): Sát Thủ đứng hàng giữa; đội 5 người xếp đúng hàng theo class (luật cũ, người thừa sang hàng gần nhất); `AuraMax` mặc định 100, validate ≥ 1; `CombatConfig` validate (Aura chính, phụ ≥ 0; `TicketsPerWave` ≥ 0; xác suất trong [0, 1]; `SlotCount` ≥ 1); Nội Tại validate (bonus trong khoảng); bảng `Names` có `.passive`/`.passive_desc` cả vi và en (qua `LocalizationTablesTests`, không đếm thêm); `CharacterDefinition` cũ nạp ra Nội Tại rỗng (không vỡ); `Assassin` hợp lệ; **tên class và màu class của Sát Thủ có key/ô thật** (`StartsWith("#")` sai, L-083); test class → hàng cũ vẫn xanh.
-- [ ] **Step 2: Chạy test, xác nhận đỏ.**
-- [ ] **Step 3: Cài đặt** theo mục 3, 4, 5. Giữ tên code `Energy`. Không đổi màn Chọn đội, `BattleTeam`. `CombatConfig.asset` chỉ tạo khi thiếu: field mới lấy giá trị khởi điểm từ initializer khi nạp, không sửa tay `.asset`.
-- [ ] **Step 4: Chạy test, xác nhận xanh** (+15; cả bộ cũ xanh).
+- [x] **Step 1: Viết test đỏ** (~15 test): Sát Thủ đứng hàng giữa; đội 5 người xếp đúng hàng theo class (luật cũ, người thừa sang hàng gần nhất); `AuraMax` mặc định 100, validate ≥ 1; `CombatConfig` validate (Aura chính, phụ ≥ 0; `TicketsPerWave` ≥ 0; xác suất trong [0, 1]; `SlotCount` ≥ 1); Nội Tại validate (bonus trong khoảng); bảng `Names` có `.passive`/`.passive_desc` cả vi và en (qua `LocalizationTablesTests`, không đếm thêm); `CharacterDefinition` cũ nạp ra Nội Tại rỗng (không vỡ); `Assassin` hợp lệ; **tên class và màu class của Sát Thủ có key/ô thật** (`StartsWith("#")` sai, L-083); test class → hàng cũ vẫn xanh.
+- [x] **Step 2: Chạy test, xác nhận đỏ.**
+- [x] **Step 3: Cài đặt** theo mục 3, 4, 5. Giữ tên code `Energy`. Không đổi màn Chọn đội, `BattleTeam`. `CombatConfig.asset` chỉ tạo khi thiếu: field mới lấy giá trị khởi điểm từ initializer khi nạp, không sửa tay `.asset`.
+- [x] **Step 4: Chạy test, xác nhận xanh** (+15; cả bộ cũ xanh). *Làm 2026-12-17: +15 (12 `AuraDataTests`, 2 `BattleFormationTests`, 1 `CombatViewTextTests`).*
 
 ## Task 2: Aura theo hàng trong trận
 
 **Files:** Sửa `Assets/_Project/Combat/Scripts/BattleSession.cs` (3 chỗ `AddEnergy(_config.EnergyOn*, _config.MaxEnergy)` dòng ~113, 117, 198), `BattleUnit.cs`; *sửa 2026-12-17:* `UI/Scripts/BattleActionPanel.cs` (`UltimateFill(..., Config.MaxEnergy)` dòng ~133) và `BattleView.cs` (popup tạm dừng nhận `MaxEnergy`, dòng ~167) chuyển sang `AuraMax` của từng nhân vật; bỏ `_maxEnergy`, `_energyOn*` khỏi `CombatConfig` (Task 1 giữ lại); Test `Assets/_Project/Tests/AuraBattleTests.cs` (mới), sửa `BattleSessionTests`, `BattleUnitTests`, `BattleSkillTests`, `CombatConfigTests` (bỏ ca `MaxEnergy`/`EnergyOn*`).
 
-- [ ] **Step 1: Viết test đỏ** (~14 test): hàng Trước nhận Aura chính khi trúng đòn, phụ khi đánh thường và skill; hàng Giữa chính khi dùng skill; hàng Cuối chính khi đánh thường; không vượt `AuraMax` riêng; Ultimate cần đủ `AuraCost` và trừ đúng; bắt đầu trận ở 0 và giữ qua wave; quái không nhận Aura; không có Aura khi hạ gục; AUTO dùng Ultimate khi đủ Aura như cũ; hàng lấy theo class lúc vào trận.
-- [ ] **Step 2: Chạy test, xác nhận đỏ.**
-- [ ] **Step 3: Cài đặt** thay `_config.EnergyOn*` bằng Aura theo hàng.
-- [ ] **Step 4: Chạy test, xác nhận xanh** (+14).
+- [x] **Step 1: Viết test đỏ** (~14 test): hàng Trước nhận Aura chính khi trúng đòn, phụ khi đánh thường và skill; hàng Giữa chính khi dùng skill; hàng Cuối chính khi đánh thường; không vượt `AuraMax` riêng; Ultimate cần đủ `AuraCost` và trừ đúng; bắt đầu trận ở 0 và giữ qua wave; quái không nhận Aura; không có Aura khi hạ gục; AUTO dùng Ultimate khi đủ Aura như cũ; hàng lấy theo class lúc vào trận.
+- [x] **Step 2: Chạy test, xác nhận đỏ.**
+- [x] **Step 3: Cài đặt** thay `_config.EnergyOn*` bằng Aura theo hàng.
+- [x] **Step 4: Chạy test, xác nhận xanh** (+14). *Làm 2026-12-17: +16 `AuraBattleTests` −2 `CombatConfigTests` (ca `MaxEnergy`/`EnergyOn*`) = +14; sửa thêm `BattleSceneTests` (chữ ký `BattlePausePopup.Open`), `AutoPolicyTests`, `CombatServiceTests` (config lỗi dùng `_maxRounds`).*
 
 ## Task 3: Nội Tại (chỉ số tĩnh)
 
 **Files:** Sửa `BattleUnit.cs` (áp bonus đầu trận), `BattleSession.cs`; Test `Assets/_Project/Tests/PassiveBattleTests.cs` (mới).
 
-- [ ] **Step 1: Viết test đỏ** (~8 test): bonus % HP/ATK/DEF/SPD áp đúng đầu trận cho phe ta; không áp cho quái; Nội Tại rỗng không đổi gì; thứ tự lượt theo SPD đã cộng bonus; không cộng dồn hai lần.
-- [ ] **Step 2: Chạy test, xác nhận đỏ.**
-- [ ] **Step 3: Cài đặt.** Chưa làm hiệu ứng kích hoạt (chỉ khi user chọn mức đầy đủ).
-- [ ] **Step 4: Chạy test, xác nhận xanh** (+8).
+- [x] **Step 1: Viết test đỏ** (~8 test): bonus % HP/ATK/DEF/SPD áp đúng đầu trận cho phe ta; không áp cho quái; Nội Tại rỗng không đổi gì; thứ tự lượt theo SPD đã cộng bonus; không cộng dồn hai lần.
+- [x] **Step 2: Chạy test, xác nhận đỏ.**
+- [x] **Step 3: Cài đặt.** Chưa làm hiệu ứng kích hoạt (chỉ khi user chọn mức đầy đủ).
+- [x] **Step 4: Chạy test, xác nhận xanh** (+8). *Làm 2026-12-17: Nội Tại cộng trong `BattleUnit.ForAlly` (sau sao, một lần).*
 
 ## Task 4: Chọn Lõi (6 ô Đồ, phiếu, roll, AUTO)
 

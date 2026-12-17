@@ -303,7 +303,7 @@ namespace BunDauPeo.Tests
                 session.EnemyAct();
                 var cards = Enumerable.Range(0, 5).Select(i => (BattleCardView)so.FindProperty("_cards").GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
 
-                popup.Open(session, 100, unit => unit.Hp);
+                popup.Open(session, unit => unit.Hp);
 
                 Assert.AreEqual("1-1", ((Text)so.FindProperty("_stageName").objectReferenceValue).text);
                 Assert.IsTrue(cards[0].gameObject.activeSelf);
@@ -327,7 +327,7 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(640, session.Allies[0].Hp, "real hp already dropped");
                 var card = (BattleCardView)so.FindProperty("_cards").GetArrayElementAtIndex(0).objectReferenceValue;
 
-                popup.Open(session, 100, unit => 800);
+                popup.Open(session, unit => 800);
 
                 Assert.AreEqual("800/800", card.transform.Find("HpText").GetComponent<Text>().text);
                 popup.Close();

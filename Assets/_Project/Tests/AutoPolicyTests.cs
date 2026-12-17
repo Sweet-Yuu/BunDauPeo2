@@ -7,8 +7,12 @@ namespace BunDauPeo.Tests
 {
     public class AutoPolicyTests
     {
+        // Mọi sự kiện cho đủ AuraMax (100), nên một đòn thường là đầy thanh dù hàng nào.
         private static CombatConfig FullEnergyOnBasic() => CombatTestData.Config(so =>
-            so.FindProperty("_energyOnBasic").intValue = 100);
+        {
+            so.FindProperty("_auraMain").intValue = 100;
+            so.FindProperty("_auraSide").intValue = 100;
+        });
 
         private static SkillDefinition HealSkill() =>
             CombatTestData.Skill(SkillKind.Skill, SkillTarget.SingleAlly, SkillEffect.Heal, 1f, 3);

@@ -128,7 +128,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void InvalidConfig_NotRunning_StartBattleInvalidConfig()
         {
-            var config = CombatTestData.Config(so => so.FindProperty("_maxEnergy").intValue = 0);
+            var config = CombatTestData.Config(so => so.FindProperty("_maxRounds").intValue = 0);
             LogAssert.Expect(LogType.Error, new Regex("invalid config"));
 
             var service = CombatTestData.Service(config, TeamOf(Hero("a")));
@@ -599,7 +599,7 @@ namespace BunDauPeo.Tests
         public void EnterStage_InvalidConfig_SpendsNothing()
         {
             LogAssert.Expect(LogType.Error, new Regex("invalid config"));
-            var rig = EnterRig(so => so.FindProperty("_maxEnergy").intValue = 0);
+            var rig = EnterRig(so => so.FindProperty("_maxRounds").intValue = 0);
             var before = rig.State();
 
             var result = rig.Service.EnterStageAsync("b1").Sync();

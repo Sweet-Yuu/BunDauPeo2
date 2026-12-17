@@ -20,10 +20,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(3f, c.FrontWeight);
             Assert.AreEqual(2f, c.MidWeight);
             Assert.AreEqual(1f, c.BackWeight);
-            Assert.AreEqual(100, c.MaxEnergy);
-            Assert.AreEqual(25, c.EnergyOnBasic);
-            Assert.AreEqual(10, c.EnergyOnSkill);
-            Assert.AreEqual(15, c.EnergyOnHit);
             Assert.AreEqual(60, c.MaxRounds);
             Assert.AreEqual(0.7f, c.AutoHealBelow);
             Assert.AreEqual(100, c.MaxStamina);
@@ -44,27 +40,6 @@ namespace BunDauPeo.Tests
             {
                 var errors = Validate(so => so.FindProperty(field).floatValue = value);
                 Assert.That(errors, Has.Some.StartsWith(Pascal(field)), $"{field} = {value}");
-            }
-        }
-
-        [Test]
-        public void Validate_MaxEnergyBelowOne_Reported()
-        {
-            foreach (var value in new[] { 0, -1 })
-                Assert.That(Validate(so => so.FindProperty("_maxEnergy").intValue = value),
-                    Has.Some.StartsWith("MaxEnergy"), $"MaxEnergy = {value}");
-            Assert.That(Validate(so => so.FindProperty("_maxEnergy").intValue = 1), Has.None.StartsWith("MaxEnergy"));
-        }
-
-        [Test]
-        public void Validate_NegativeEnergyGain_Reported()
-        {
-            foreach (var field in new[] { "_energyOnBasic", "_energyOnSkill", "_energyOnHit" })
-            {
-                Assert.That(Validate(so => so.FindProperty(field).intValue = -1),
-                    Has.Some.StartsWith(Pascal(field)), $"{field} = -1");
-                Assert.That(Validate(so => so.FindProperty(field).intValue = 0),
-                    Has.None.StartsWith(Pascal(field)), $"{field} = 0");
             }
         }
 

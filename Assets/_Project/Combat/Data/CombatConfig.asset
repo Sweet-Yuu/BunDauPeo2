@@ -15,10 +15,24 @@ MonoBehaviour:
   _frontWeight: 3
   _midWeight: 2
   _backWeight: 1
-  _maxEnergy: 100
-  _energyOnBasic: 25
-  _energyOnSkill: 10
-  _energyOnHit: 15
+  _auraMain: 20
+  _auraSide: 5
+  _ticketsPerWave: 2
+  _luckyChance: 0.15
+  _luckyTickets: 2
+  _slotCount: 6
+  _rerollCount: 1
+  _autoPickSeconds: 3
+  _coreTierByWave:
+  - Common: 80
+    Rare: 18
+    Mythic: 2
+  - Common: 55
+    Rare: 35
+    Mythic: 10
+  - Common: 30
+    Rare: 45
+    Mythic: 25
   _maxRounds: 60
   _autoHealBelow: 0.7
   _maxStamina: 100

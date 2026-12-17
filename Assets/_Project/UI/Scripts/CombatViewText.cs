@@ -130,6 +130,7 @@ namespace BunDauPeo.UI
             CharacterClass.Support => UiText.Get("combat.class_support"),
             CharacterClass.Marksman => UiText.Get("combat.class_marksman"),
             CharacterClass.Mage => UiText.Get("combat.class_mage"),
+            CharacterClass.Assassin => UiText.Get("combat.class_assassin"),
             _ => "",
         };
 

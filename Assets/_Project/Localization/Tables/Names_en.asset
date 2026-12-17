@@ -362,6 +362,54 @@ MonoBehaviour:
     m_Localized: Waiting Area
     m_Metadata:
       m_Items: []
+  - m_Id: 396321394487296
+    m_Localized: Sour Kick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321423847424
+    m_Localized: Attack +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321453207552
+    m_Localized: Fragrant Grain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321453207553
+    m_Localized: Speed +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596160
+    m_Localized: Soft Heart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596161
+    m_Localized: HP +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596162
+    m_Localized: Pungent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596163
+    m_Localized: Attack +15%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984768
+    m_Localized: Thick Skin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984769
+    m_Localized: Defense +15%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984770
+    m_Localized: Herb Leaf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984771
+    m_Localized: HP +10%, Defense +10%
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

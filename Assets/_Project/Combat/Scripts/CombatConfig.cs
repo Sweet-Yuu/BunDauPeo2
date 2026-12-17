@@ -7,6 +7,23 @@ namespace BunDauPeo.Combat
     // Giá trị số được dùng làm chỉ số mảng và lưu: chỉ thêm ở cuối.
     public enum BattlePosition { Front = 0, Mid = 1, Back = 2 }
 
+    // Sự kiện cho Aura (Energy): trúng đòn, dùng skill, đánh thường.
+    public enum AuraEvent { Hit, Skill, Basic }
+
+    // Tỉ lệ rút ba bậc lõi (Thường, Hiếm, Thần) của một wave; là trọng số, không cần cộng đủ 100.
+    [Serializable]
+    public struct CoreTierWeights
+    {
+        public float Common, Rare, Mythic;
+
+        public CoreTierWeights(float common, float rare, float mythic)
+        {
+            Common = common;
+            Rare = rare;
+            Mythic = mythic;
+        }
+    }
+
     // Số khởi điểm theo spec Combat 3.4; chỉnh trong Inspector, không cần sửa code.
     [CreateAssetMenu(menuName = "BunDauPeo/Combat/Combat Config")]
     public class CombatConfig : ScriptableObject
@@ -16,11 +33,27 @@ namespace BunDauPeo.Combat
         [SerializeField] private float _midWeight = 2f;
         [SerializeField] private float _backWeight = 1f;
 
-        [Header("Năng lượng")]
-        [SerializeField] private int _maxEnergy = 100;
-        [SerializeField] private int _energyOnBasic = 25;
-        [SerializeField] private int _energyOnSkill = 10;
-        [SerializeField] private int _energyOnHit = 15;
+        // Aura theo hàng (spec Combat 2 mục 4): mỗi hàng có một sự kiện chính nhận AuraMain, hai sự kiện kia nhận AuraSide.
+        // Trước: trúng đòn; Giữa: dùng skill; Cuối: đánh thường. Số khởi điểm user chốt 2026-12-01 (20 / 5).
+        [Header("Aura theo hàng")]
+        [SerializeField] private int _auraMain = 20;
+        [SerializeField] private int _auraSide = 5;
+
+        // Chọn Lõi (spec mục 6): phiếu mỗi nhân vật nhận đầu wave, may mắn đầu wave 2, số ô Đồ, roll lại, giây AUTO tự chọn.
+        [Header("Chọn Lõi")]
+        [SerializeField] private int _ticketsPerWave = 2;
+        [SerializeField] [Range(0f, 1f)] private float _luckyChance = 0.15f;
+        [SerializeField] private int _luckyTickets = 2;
+        [SerializeField] private int _slotCount = 6;
+        [SerializeField] private int _rerollCount = 1;
+        [SerializeField] private float _autoPickSeconds = 3f;
+        // Phần tử i là wave i + 1; wave vượt mảng dùng phần tử cuối. Khởi điểm: wave 1 chủ yếu Thường, wave 3 nhiều Hiếm và Thần.
+        [SerializeField] private CoreTierWeights[] _coreTierByWave =
+        {
+            new CoreTierWeights(80f, 18f, 2f),
+            new CoreTierWeights(55f, 35f, 10f),
+            new CoreTierWeights(30f, 45f, 25f),
+        };
 
         [Header("Giới hạn")]
         // Cả trận; quá thì thua, chặn trận không bao giờ kết thúc vì hồi máu liên tục.
@@ -49,10 +82,15 @@ namespace BunDauPeo.Combat
         public float FrontWeight => _frontWeight;
         public float MidWeight => _midWeight;
         public float BackWeight => _backWeight;
-        public int MaxEnergy => _maxEnergy;
-        public int EnergyOnBasic => _energyOnBasic;
-        public int EnergyOnSkill => _energyOnSkill;
-        public int EnergyOnHit => _energyOnHit;
+        public int AuraMain => _auraMain;
+        public int AuraSide => _auraSide;
+        public int TicketsPerWave => _ticketsPerWave;
+        public float LuckyChance => _luckyChance;
+        public int LuckyTickets => _luckyTickets;
+        public int SlotCount => _slotCount;
+        public int RerollCount => _rerollCount;
+        public float AutoPickSeconds => _autoPickSeconds;
+        public IReadOnlyList<CoreTierWeights> CoreTierByWave => _coreTierByWave;
         public int MaxRounds => _maxRounds;
         public float AutoHealBelow => _autoHealBelow;
         public int MaxStamina => _maxStamina;
@@ -67,6 +105,23 @@ namespace BunDauPeo.Combat
             _ => throw new ArgumentOutOfRangeException(nameof(position), position, null),
         };
 
+        // Aura nhận được: sự kiện chính của hàng là AuraMain, còn lại AuraSide.
+        public int AuraGain(BattlePosition position, AuraEvent evt)
+        {
+            var main = position switch
+            {
+                BattlePosition.Front => AuraEvent.Hit,
+                BattlePosition.Mid => AuraEvent.Skill,
+                BattlePosition.Back => AuraEvent.Basic,
+                _ => throw new ArgumentOutOfRangeException(nameof(position), position, null),
+            };
+            return evt == main ? _auraMain : _auraSide;
+        }
+
+        // Trọng số bậc lõi của wave (chỉ số từ 0).
+        public CoreTierWeights TierWeights(int waveIndex) =>
+            _coreTierByWave[Math.Max(0, Math.Min(waveIndex, _coreTierByWave.Length - 1))];
+
         // Mỗi lỗi bắt đầu bằng tên field ("FrontWeight: ...", "MaxStamina: ...").
         public List<string> Validate()
         {
@@ -77,10 +132,15 @@ namespace BunDauPeo.Combat
             if (!(_midWeight > 0f)) errors.Add("MidWeight: must be > 0");
             if (!(_backWeight > 0f)) errors.Add("BackWeight: must be > 0");
 
-            if (_maxEnergy < 1) errors.Add("MaxEnergy: must be >= 1");
-            if (_energyOnBasic < 0) errors.Add("EnergyOnBasic: must be >= 0");
-            if (_energyOnSkill < 0) errors.Add("EnergyOnSkill: must be >= 0");
-            if (_energyOnHit < 0) errors.Add("EnergyOnHit: must be >= 0");
+            if (_auraMain < 0) errors.Add("AuraMain: must be >= 0");
+            if (_auraSide < 0) errors.Add("AuraSide: must be >= 0");
+            if (_ticketsPerWave < 0) errors.Add("TicketsPerWave: must be >= 0");
+            if (!(_luckyChance >= 0f && _luckyChance <= 1f)) errors.Add("LuckyChance: must be in [0, 1]");
+            if (_luckyTickets < 0) errors.Add("LuckyTickets: must be >= 0");
+            if (_slotCount < 1) errors.Add("SlotCount: must be >= 1");
+            if (_rerollCount < 0) errors.Add("RerollCount: must be >= 0");
+            if (!(_autoPickSeconds >= 0f)) errors.Add("AutoPickSeconds: must be >= 0");
+            CheckCoreTiers(errors);
 
             if (_maxRounds < 1) errors.Add("MaxRounds: must be >= 1");
             if (!(_autoHealBelow > 0f && _autoHealBelow <= 1f)) errors.Add("AutoHealBelow: must be in (0, 1]");
@@ -90,6 +150,22 @@ namespace BunDauPeo.Combat
 
             CheckStages(errors);
             return errors;
+        }
+
+        private void CheckCoreTiers(List<string> errors)
+        {
+            if (_coreTierByWave == null || _coreTierByWave.Length == 0)
+            {
+                errors.Add("CoreTierByWave: needs at least one entry");
+                return;
+            }
+
+            for (var i = 0; i < _coreTierByWave.Length; i++)
+            {
+                var w = _coreTierByWave[i];
+                if (!(w.Common >= 0f && w.Rare >= 0f && w.Mythic >= 0f && w.Common + w.Rare + w.Mythic > 0f))
+                    errors.Add($"CoreTierByWave[{i}]: weights must be >= 0 and not all 0");
+            }
         }
 
         private void CheckStages(List<string> errors)

@@ -214,6 +214,7 @@ namespace BunDauPeo.Tests
             { "Battle.AutoOn", new[] { 0.95f, 0.75f, 0.2f, 1f } },
             { "Battle.BossUnit", new[] { 0.4f, 0.06f, 0.1f, 1f } },
             { "Restaurant.CastOn", new[] { 0.2f, 0.6f, 0.35f, 1f } },
+            { "Battle.ClassAssassin", new[] { 0.22f, 0.72f, 0.74f, 1f } },
             { "Battle.ClassFighter", new[] { 0.92f, 0.42f, 0.27f, 1f } },
             { "Battle.ClassMage", new[] { 0.66f, 0.46f, 0.86f, 1f } },
             { "Battle.ClassMarksman", new[] { 0.95f, 0.8f, 0.25f, 1f } },

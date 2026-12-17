@@ -359,6 +359,54 @@ MonoBehaviour:
     m_Key: Upgrade_up_waiting_line.name
     m_Metadata:
       m_Items: []
+  - m_Id: 396321394487296
+    m_Key: char_nem_chua.passive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321423847424
+    m_Key: char_nem_chua.passive_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321453207552
+    m_Key: char_cha_com.passive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321453207553
+    m_Key: char_cha_com.passive_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596160
+    m_Key: char_dau_phu.passive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596161
+    m_Key: char_dau_phu.passive_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596162
+    m_Key: char_mam_tom.passive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596163
+    m_Key: char_mam_tom.passive_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984768
+    m_Key: char_long_doi.passive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984769
+    m_Key: char_long_doi.passive_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984770
+    m_Key: char_bun_la.passive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984771
+    m_Key: char_bun_la.passive_desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

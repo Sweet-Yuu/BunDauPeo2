@@ -362,6 +362,54 @@ MonoBehaviour:
     m_Localized: "Khu ch\u1EDD"
     m_Metadata:
       m_Items: []
+  - m_Id: 396321394487296
+    m_Localized: Chua Cay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321423847424
+    m_Localized: "T\u1EA5n c\xF4ng +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321453207552
+    m_Localized: "C\u1ED1m Th\u01A1m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321453207553
+    m_Localized: "T\u1ED1c \u0111\u1ED9 +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596160
+    m_Localized: "M\u1EC1m L\xF2ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596161
+    m_Localized: "M\xE1u +10%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596162
+    m_Localized: "M\xF9i N\u1ED3ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321461596163
+    m_Localized: "T\u1EA5n c\xF4ng +15%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984768
+    m_Localized: "Da D\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984769
+    m_Localized: "Th\u1EE7 +15%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984770
+    m_Localized: "L\xE1 M\u01A1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396321469984771
+    m_Localized: "M\xE1u +10%, Th\u1EE7 +10%"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

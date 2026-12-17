@@ -2240,6 +2240,10 @@ MonoBehaviour:
     m_Localized: Material
     m_Metadata:
       m_Items: []
+  - m_Id: 396322510172160
+    m_Localized: "S\xE1t th\u1EE7"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

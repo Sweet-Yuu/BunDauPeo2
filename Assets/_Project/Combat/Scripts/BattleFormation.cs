@@ -39,7 +39,7 @@ namespace BunDauPeo.Combat
         // Unset về Front: StartBattle đã chặn nhân vật lỗi, nhưng view hiển thị đội không được ném.
         public static BattlePosition PreferredPosition(CharacterClass c) => c switch
         {
-            CharacterClass.Support or CharacterClass.Marksman => BattlePosition.Mid,
+            CharacterClass.Support or CharacterClass.Marksman or CharacterClass.Assassin => BattlePosition.Mid,
             CharacterClass.Mage => BattlePosition.Back,
             _ => BattlePosition.Front,
         };

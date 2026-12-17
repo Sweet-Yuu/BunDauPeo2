@@ -38,14 +38,14 @@ namespace BunDauPeo.UI
         }
 
         // shownHp: máu theo hoạt hình (BattleUnitView.ShownHp), để thẻ và hình trên sân giảm cùng lúc.
-        public void Refresh(int shownHp, int maxEnergy, bool isCurrent)
+        public void Refresh(int shownHp, bool isCurrent)
         {
             if (Unit == null) return;
 
             _hp.text = CombatViewText.UnitHp(shownHp, Unit.MaxHp);
             _hpFill.fillAmount = Unit.MaxHp > 0 ? (float)shownHp / Unit.MaxHp : 0f;
             _energyFill.fillAmount = Unit.Ultimate != null
-                ? CombatViewText.UltimateFill(Unit.Energy, Unit.Ultimate.EnergyCost, maxEnergy)
+                ? CombatViewText.UltimateFill(Unit.Energy, Unit.Ultimate.EnergyCost, Unit.MaxEnergy)
                 : 0f;
             // Đổi màu chứ không tắt Image: viền là nền của thẻ nên cũng là đích chạm của nút.
             _frame.color = isCurrent ? FrameOn : FrameOff;

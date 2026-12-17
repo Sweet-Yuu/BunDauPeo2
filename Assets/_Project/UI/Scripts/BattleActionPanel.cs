@@ -130,7 +130,7 @@ namespace BunDauPeo.UI
             }
 
             _ultimateRing.fillAmount = unit != null && unit.Ultimate != null
-                ? CombatViewText.UltimateFill(unit.Energy, unit.Ultimate.EnergyCost, _service.Config.MaxEnergy)
+                ? CombatViewText.UltimateFill(unit.Energy, unit.Ultimate.EnergyCost, unit.MaxEnergy)
                 : 0f;
 
             var acting = _view.ActingUnit ?? session.Current;

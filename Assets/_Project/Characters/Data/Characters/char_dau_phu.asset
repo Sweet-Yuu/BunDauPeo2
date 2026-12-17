@@ -30,3 +30,9 @@ MonoBehaviour:
   _basicAttack: {fileID: 11400000, guid: 7ca1717754f4c824189ba7e29d539c97, type: 2}
   _skill: {fileID: 11400000, guid: 9949b4faee7e0294a9d2dfc22c745f2f, type: 2}
   _ultimate: {fileID: 11400000, guid: fd2f7f95126bffa4db80c0deac053fda, type: 2}
+  _auraMax: 100
+  _passive:
+    HpPercent: 10
+    AttackPercent: 0
+    DefensePercent: 0
+    SpeedPercent: 0

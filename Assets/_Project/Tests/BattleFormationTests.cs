@@ -27,6 +27,21 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void PreferredPosition_Assassin_IsMid() =>
+            Assert.AreEqual(BattlePosition.Mid, BattleFormation.PreferredPosition(CharacterClass.Assassin));
+
+        [Test]
+        public void Assign_WithAssassin_FollowsClassRows_AndOverflowGoesToNearestRow()
+        {
+            var slots = BattleFormation.Assign(Team(CharacterClass.Tank, CharacterClass.Assassin, CharacterClass.Assassin,
+                CharacterClass.Assassin, CharacterClass.Mage));
+            CollectionAssert.AreEqual(
+                new[] { BattlePosition.Front, BattlePosition.Mid, BattlePosition.Mid, BattlePosition.Front, BattlePosition.Back },
+                slots.Select(s => s.Position).ToArray(), "Sát Thủ thứ ba: hàng giữa đầy nên sang hàng trước (gần nhất)");
+            CollectionAssert.AreEqual(new[] { 0, 2, 3, 1, 4 }, Slots(slots));
+        }
+
+        [Test]
         public void PreferredPosition_Unset_IsFront() =>
             Assert.AreEqual(BattlePosition.Front, BattleFormation.PreferredPosition(CharacterClass.Unset));
 

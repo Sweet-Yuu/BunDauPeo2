@@ -46,6 +46,7 @@ namespace BunDauPeo.UI
             CharacterClass.Support => UiPalette.Current.Battle.ClassSupport,
             CharacterClass.Marksman => UiPalette.Current.Battle.ClassMarksman,
             CharacterClass.Mage => UiPalette.Current.Battle.ClassMage,
+            CharacterClass.Assassin => UiPalette.Current.Battle.ClassAssassin,
             _ => UiPalette.Current.Battle.ClassOther,
         };
 
