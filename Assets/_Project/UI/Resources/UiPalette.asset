@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: UiPalette
   m_EditorClassIdentifier: BunDauPeo.UI::BunDauPeo.UI.UiPalette
   _common:
-    Accent: {r: 0.3, g: 0.5, b: 0.9, a: 1}
+    Accent: {r: 0.3921569, g: 0.5843138, b: 0.9294118, a: 1}
     FrameOn: {r: 1, g: 0.85, b: 0.25, a: 1}
     FrameOff: {r: 0.3, g: 0.33, b: 0.45, a: 1}
     TabIdle: {r: 0.3, g: 0.34, b: 0.46, a: 1}
@@ -40,6 +40,7 @@ MonoBehaviour:
     ClassSupport: {r: 0.47, g: 0.78, b: 0.47, a: 1}
     ClassMarksman: {r: 0.95, g: 0.8, b: 0.25, a: 1}
     ClassMage: {r: 0.66, g: 0.46, b: 0.86, a: 1}
+    ClassAssassin: {r: 0.22, g: 0.72, b: 0.74, a: 1}
     ClassOther: {r: 0.7, g: 0.7, b: 0.7, a: 1}
     CurrencyCoin: {r: 0.95, g: 0.8, b: 0.25, a: 1}
     CurrencyMaterial: {r: 0.65, g: 0.45, b: 0.28, a: 1}
@@ -70,7 +71,7 @@ MonoBehaviour:
     GuestFrameOn: {r: 1, g: 0.85, b: 0.4, a: 1}
     GuestFrameOff: {r: 0, g: 0, b: 0, a: 0}
   _hub:
-    NavTab: {r: 0.2, g: 0.23, b: 0.31, a: 1}
+    NavTab: {r: 1, g: 1, b: 1, a: 1}
     MissionClaim: {r: 0.2, g: 0.65, b: 0.35, a: 1}
     MissionGoto: {r: 0.92, g: 0.93, b: 0.96, a: 1}
     MissionDisabled: {r: 0.55, g: 0.57, b: 0.63, a: 1}
