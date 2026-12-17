@@ -1,6 +1,6 @@
 # Spec: Combat 2 (Aura theo hàng, Nội Tại, Chọn Lõi, 3 wave = 3 sao)
 
-> Ngày: 2026-11-30 · Trạng thái: **user duyệt bản viết và việc đổi server (lưu sao ở server, Task 8) ngày 2026-12-01; user duyệt ảnh mô phỏng bố cục hàng ngang và màn Chọn Lõi ngày 2026-12-01, 🔨 dựng UI (Task 6) được** · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `BattleFormation`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận (màn Chọn đội giữ nguyên)
+> Ngày: 2026-11-30 · Trạng thái: **user duyệt bản viết và việc đổi server (lưu sao ở server, Task 8) ngày 2026-12-01; user duyệt ảnh mô phỏng bố cục hàng ngang và màn Chọn Lõi ngày 2026-12-01, 🔨 dựng UI (Task 6) được; soát lại sau D-022 và user duyệt bản sửa 2026-12-17 (ảnh mô phỏng vẽ lại thành file, user duyệt lại trước Task 6)** · Phạm vi: Combat (`BattleSession`, `BattleUnit`, `BattleFormation`, `CombatConfig`, `StageDefinition`), Characters (`CharacterDefinition`), `PlayerSave`, UI Trận (màn Chọn đội giữ nguyên)
 > Nguồn: user báo gameplay 2026-11-30 (cùng hướng cốt truyện comedy, xem story-core (xem nhánh `docs/cot-truyen-spec`)); [spec Combat](2026-11-02-combat-design.md) cho phần giữ nguyên; [game-design](../../design/game-design.md) mục Chiến đấu. Kế hoạch: [combat-aura](../plans/2026-11-30-combat-aura.md).
 
 ## 1. Mục tiêu
@@ -40,7 +40,7 @@ Thành công khi:
 
 ## 4. Aura
 
-Thay "năng lượng chung" của spec Combat bằng Aura theo hàng. Giữ tên code `Energy`, chỉ đổi chữ hiển thị thành "Aura" (`UiText`).
+Thay "năng lượng chung" của spec Combat bằng Aura theo hàng. Giữ tên code `Energy`, chỉ đổi chữ hiển thị thành "Aura" (bảng `UI` của String Table, D-022).
 
 - Mỗi nhân vật có `AuraMax` riêng (field mới trong `CharacterDefinition`, khởi điểm 100). Trận bắt đầu từ 0, giữ qua wave.
 - **Nhận Aura theo hàng** (số *khởi điểm, đề xuất*, trong `CombatConfig`):
@@ -104,13 +104,13 @@ Luật: mỗi lõi thuộc **một bậc**, hiệu lực **trên chính nhân v�
 ## 7. 3 wave và 3 sao
 
 - Màn Battle có **đúng 3 wave** (`StageDefinition.Validate` báo lỗi nếu khác 3). Mỗi wave là một món trong bữa: khai vị, món chính, tráng miệng.
-- **Sao** (khởi điểm, đề xuất): sao 1 thắng trận; sao 2 thắng và **không nhân vật nào gục**; sao 3 thắng trong **không quá N vòng** (`StarRounds` theo màn).
+- **Sao** (khởi điểm, đề xuất): sao 1 thắng trận; sao 2 thắng và **không nhân vật nào gục**; sao 3 thắng trong **không quá N vòng** (`StarRounds` theo màn; 0 = dùng `CombatConfig.DefaultStarRounds`, để user đổi một chỗ cho mọi màn, yêu cầu "dữ liệu để mở" 2026-12-17).
 - **Lưu sao: phương án B, server giữ (user chốt 2026-12-01).** `ServerState` thêm danh sách sao tốt nhất theo màn; `CompleteStage` nhận và trả sao (kẹp 0..3, thắng ⇒ ≥1, chỉ ghi khi cao hơn, Story không sao); `ServerStateApplier` chép ở đủ `Apply`, `ToUploadJson`, `FromSave`; `PlayerSave.StageStars` là bản chép như `ClearedStages`; `ProtocolVersion` 3→4, `MinProtocolVersion` giữ 3; deploy module trước khi phát client mới. Chi tiết và rủi ro ở Task 8 của kế hoạch. Server tin sao client báo (như `won`): chặn sửa file save, không chặn client nói dối; nếu sao thành thưởng thì cần server tự kiểm. Màn đã qua từ trước hiển thị `max(sao đã ghi, đã qua ? 1 : 0)`, không migrate.
 - Màn kết quả hiện số sao vừa đạt; bản đồ hiện sao cao nhất. Màn Story không có sao.
 
 ## 8. Sát Thủ
 
-- Thêm `CharacterClass.Assassin = 6` (chỉ thêm cuối). Vị trí do người chơi xếp nên không có hàng mặc định. Không có luật riêng ngoài chỉ số và skill (`TODO(user)` nếu muốn luật nhắm riêng, ví dụ ưu tiên mục tiêu hàng cuối).
+- Thêm `CharacterClass.Assassin = 6` (chỉ thêm cuối). Đứng **hàng giữa** theo class (mục 3, user chốt 2026-12-01; *sửa 2026-12-17: câu cũ "người chơi xếp, không có hàng mặc định" mâu thuẫn mục 3 và 11*). Không có luật riêng ngoài chỉ số và skill (`TODO(user)` nếu muốn luật nhắm riêng, ví dụ ưu tiên mục tiêu hàng cuối).
 
 ## 9. UI (ảnh mô phỏng 🎨 gửi riêng để user duyệt trước khi 🔨 dựng)
 
@@ -123,12 +123,12 @@ Luật: mỗi lõi thuộc **một bậc**, hiệu lực **trên chính nhân v�
 | Đầu trận | `JudgeBar_PH` ba biểu tượng giám khảo + tên wave | sáng dần theo wave |
 | Kết quả | ba ngôi sao | sao đạt sáng, sao không đạt mờ |
 
-Chữ ở `UiText` (khu `combat`, hai ngôn ngữ): "Aura", "Nội Tại", "Chọn Lõi", "Roll lại", "AUTO sẽ chọn sau {0}s", tên hàng, số sao, bậc lõi.
+Chữ ở String Table (D-022): bảng `UI` key `combat.*` (hai ngôn ngữ): "Aura", "Nội Tại", "Chọn Lõi", "Roll lại", "AUTO sẽ chọn sau {0}s", tên hàng, số sao, bậc lõi, class Sát Thủ; tên và mô tả lõi, Nội Tại ở bảng `Names` (`<file asset>.name|desc`, `<file nhân vật>.passive|passive_desc`). Màu ở `UiPalette.Battle`, thời gian và easing hiệu ứng ở `UiTuning.Battle`, chạy bằng `UiTween`. Ảnh mô phỏng duyệt 2026-12-01 chưa lưu thành file: 🎨 vẽ lại `2026-11-30-combat-aura-mockup.html/.png` đúng bố cục đó, user duyệt lại trước khi dựng (kế hoạch, "Trước khi bắt đầu" 2).
 
 ## 10. Dữ liệu và đồng bộ với cốt truyện
 
 - Quái hiện là ruồi, chuột, gián (hướng cũ) và sẽ đổi thành **Nguyên Liệu Hoang** theo cốt truyện mới: chờ user chốt cốt truyện từng chapter, **không** nằm trong kế hoạch này.
-- `StageDefinition` hiện có 1–3 wave mỗi màn: phải đủ 3 wave khi dựng lại màn theo cốt truyện mới.
+- `StageDefinition` hiện có 1–3 wave mỗi màn (2026-12-17: 16/20 màn Battle có 1–2 wave): phải đủ 3 wave khi dựng lại màn theo cốt truyện mới. Trước đó, kế hoạch Task 5 thêm wave thiếu bằng bước migrate chạy một lần (dữ liệu tạm, user chốt quái của wave thêm), vì công cụ dựng không sửa asset có sẵn (L-069).
 - Lời thoại và nội dung cốt truyện **không** thuộc spec này.
 
 ## 11. Quyết định của user (2026-12-01) và việc còn treo
@@ -158,7 +158,7 @@ EditMode: class Sát Thủ đứng hàng giữa; Aura theo hàng (sự kiện ch
 
 ## 14. Phối hợp trước khi xếp 🔨
 
-- Khi user duyệt spec: tách **nhánh docs Combat 2 riêng, cắt từ `main`** (không chung nhánh Cốt truyện), rồi mới giao 🔨.
+- ~~Khi user duyệt spec: tách nhánh docs Combat 2 riêng, cắt từ `main`~~ *Sửa 2026-12-17:* spec và kế hoạch đã cherry-pick vào `user/temp`; Combat 2 làm trên `user/temp` (D-022), không tách nhánh.
 - Nhờ **🧭 Online đọc** phần server và lưu (mục 7, `ServerStateApplier`, `Rules`) và xác nhận phương án A hay B **trước khi xếp 🔨** (chỉ đọc, không sửa).
 
 ## 15. Docs phải sửa (trong kế hoạch)
