@@ -47,6 +47,7 @@ _Cập nhật 2026-11-30 bởi 👑 CEO #1._
 - 📐 Online đợt 2 (`local_c1f2182d-…`): giữ worktree `online-2-plan`, đừng archive trước khi nhánh đó merge.
 
 ## Chờ user (giữa các luồng)
+- **Sắp xếp Hierarchy ([D-023](../decisions/decisions.md), user chốt 2026-12-17):** làm **sau Combat 2**: mỗi màn lớn của Restaurant thành prefab, `Canvas` chia nhóm; Battle sau Task 6. Trước khi bắt đầu hỏi user commit phần sửa hình chưa commit trong `Restaurant.unity`.
 - **2026-12-11: user tự làm trên nhánh git riêng `user/temp`** (👑 tạo từ `630665b`; checkout chung đang ở nhánh này; việc của user commit `4f00853`). **2026-12-16 ([D-022](../decisions/decisions.md)):** mọi việc mới làm tiếp trên `user/temp`, thứ tự Localization → hộp chọn lần đầu ở Tiêu đề (Android) + DOTween → sửa hard code theo danh sách user duyệt (luật ở `code-style.md`). Khi user giao "tiếp tục": kiểm nhánh đó **trước**, ghi tiến độ vào board/roadmap/luồng; không hiểu thì hỏi, muốn sửa thì đề xuất trước (L-073).
 - **Combat 2 (Ẩm Chiến) đã duyệt 2026-12-01, CHƯA làm. User chốt 2026-12-17: làm NGAY SAU D-022 bước 3+4 (đã xong), trên `user/temp`** (luồng ⚔️ Combat 2 đã mở 2026-12-17; kế hoạch viết 2026-11-30 trước D-022 nên phải soát lại theo Localization + luật không hard code): spec + kế hoạch trên `docs/combat-aura-spec` (chưa merge); bố cục hàng ngang, Aura theo hàng, Nội Tại, Chọn Lõi, 3 wave = 3 sao, vai Sát Thủ; đụng server (deploy lại `demo`). Web demo vẫn chạy màn đánh cũ.
 

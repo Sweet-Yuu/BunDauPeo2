@@ -15,6 +15,14 @@
 
 ## Danh sách
 
+### D-023 — Sắp xếp Hierarchy: mỗi màn lớn thành prefab riêng (2026-12-17)
+- Bối cảnh: user thấy Hierarchy quá loạn, khó chỉnh (2026-12-17, kênh 👑). 👑 đo: `Restaurant.unity` 2991 object, `Canvas` 62 con nằm phẳng lẫn HUD/trang/popup/mini game; mỗi màn tách 2 object (`XRoot` chứa hình, `X` chứa script); chỉ 2 prefab instance. Code tìm object theo tên: ~39 chỗ lúc chạy, 5 file builder Editor, ~205 chỗ trong test.
+- Quyết định (user chọn "Tách mỗi màn ra prefab"): `Canvas` chia nhóm (HUD, Trang, Popup, MiniGame, Xây dựng, Lớp phủ); mỗi trang/popup/mini game lớn thành prefab riêng, sửa trong Prefab Mode; gộp cặp `XRoot`/`X`; tên thống nhất. Giữ thứ tự vẽ. Áp cho Restaurant trước, Battle sau khi Combat 2 Task 6 xong.
+- Thời điểm: **sau Combat 2** (user chọn), luồng riêng, cần spec + kế hoạch user duyệt trước khi làm.
+- Giữ việc của user: `Restaurant.unity` đang có sửa chưa commit (+51/−82 dòng); user nói có thể là của mình, "chỉ chỉnh hình trong unity". Không revert; trước khi bắt đầu, hỏi user commit phần này.
+- Lý do / đánh đổi: gọn nhất về lâu dài, mỗi màn mở riêng; đổi lại việc lớn, đụng builder Editor và nhiều test tìm theo đường dẫn.
+- Trạng thái: Accepted, chưa làm.
+
 ### D-022 — Localization, DOTween, không hard code, hộp chọn lần đầu ở Tiêu đề (2026-12-16)
 - Bối cảnh: user chốt 2026-12-16 (kênh 👑) sau khi tự làm thử Tiêu đề trên nhánh `user/temp` (commit `4f00853`: DOTween, ảnh/nhạc/animation Tiêu đề, bản test `TitleView.Enter` tắt kết nối).
 - Quyết định:
