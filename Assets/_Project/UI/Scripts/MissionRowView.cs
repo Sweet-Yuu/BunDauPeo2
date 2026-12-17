@@ -8,9 +8,9 @@ namespace BunDauPeo.UI
     // Một dòng nhiệm vụ (spec đợt 3 8.1). Chỉ vẽ; bấm nút thì báo ra ngoài kèm id và trạng thái.
     public class MissionRowView : MonoBehaviour
     {
-        private static readonly Color ClaimColor = new(0.20f, 0.65f, 0.35f);
-        private static readonly Color GotoColor = new(0.92f, 0.93f, 0.96f);
-        private static readonly Color DisabledColor = new(0.55f, 0.57f, 0.63f);
+        private static Color ClaimColor => UiPalette.Current.Hub.MissionClaim;
+        private static Color GotoColor => UiPalette.Current.Hub.MissionGoto;
+        private static Color DisabledColor => UiPalette.Current.Hub.MissionDisabled;
 
         [SerializeField] private Text _tagText;
         [SerializeField] private Text _titleText;
@@ -47,7 +47,7 @@ namespace BunDauPeo.UI
 
             _button.interactable = State == MissionButtonState.Goto || State == MissionButtonState.Claim;
             _button.targetGraphic.color = State == MissionButtonState.Claim ? ClaimColor : State == MissionButtonState.Goto ? GotoColor : DisabledColor;
-            _buttonText.color = State == MissionButtonState.Goto ? new Color(0.2f, 0.22f, 0.3f) : Color.white;
+            _buttonText.color = State == MissionButtonState.Goto ? UiPalette.Current.Hub.MissionGotoText : UiPalette.Current.Hub.MissionButtonText;
             _buttonText.text = UiText.Get(State switch
             {
                 MissionButtonState.Goto => "missions.goto",

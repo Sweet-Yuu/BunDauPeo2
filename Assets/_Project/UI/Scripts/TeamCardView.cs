@@ -7,8 +7,8 @@ namespace BunDauPeo.UI
     // Thẻ một nhân vật trong lưới chọn đội: chân dung ô vuông màu class, tên, độ hiếm kèm sao, nhãn "Quán: <vai>"; dấu tích khi đã trong đội (class đọc qua màu ô và chip).
     public class TeamCardView : MonoBehaviour
     {
-        private static readonly Color InTeamFrame = new(1f, 0.85f, 0.25f);
-        private static readonly Color OutFrame = new(0.30f, 0.33f, 0.45f);
+        private static Color InTeamFrame => UiPalette.Current.Common.FrameOn;
+        private static Color OutFrame => UiPalette.Current.Common.FrameOff;
 
         [SerializeField] private Button _button;
         [SerializeField] private Image _frame;

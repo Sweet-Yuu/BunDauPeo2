@@ -17,8 +17,8 @@ namespace BunDauPeo.UI
         // Mẫu hình món (Dish_*_PH_96x96): id n lấy sprite và màu của mẫu n.
         [SerializeField] private Image[] _tiles;
 
-        private static readonly Color IdleColor = new(0.96f, 0.93f, 0.80f);
-        private static readonly Color SelectedColor = new(1f, 0.80f, 0.25f);
+        private static Color IdleColor => UiPalette.Current.MiniGames.ConnectIdle;
+        private static Color SelectedColor => UiPalette.Current.MiniGames.ConnectSelected;
 
         private ConnectGame _game;
         private bool _subscribed;

@@ -11,8 +11,8 @@ namespace BunDauPeo.UI
     // Chỉ hiện khi người chơi ở màn quán (đúng lúc EventDirector chạy); mở trang khác thì ẩn, giờ đứng yên.
     public class EventPopup : MonoBehaviour
     {
-        private static readonly Color OpenColor = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color LockedColor = new(0.55f, 0.58f, 0.66f);
+        private static Color OpenColor => UiPalette.Current.Common.Accent;
+        private static Color LockedColor => UiPalette.Current.Restaurant.EventLocked;
 
         [SerializeField] private GameObject _root;
         [SerializeField] private Text _titleText;

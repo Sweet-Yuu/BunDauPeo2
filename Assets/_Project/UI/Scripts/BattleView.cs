@@ -21,13 +21,13 @@ namespace BunDauPeo.UI
 
         private const int SlotCount = 5, TurnCellCount = 10;
 
-        private static readonly Color DamageOnEnemy = Color.white;
-        private static readonly Color DamageOnAlly = new(1f, 0.55f, 0.45f);
-        private static readonly Color HealColor = new(0.55f, 0.95f, 0.55f);
-        private static readonly Color AutoOn = new(0.95f, 0.75f, 0.20f);
-        private static readonly Color AutoOff = new(0.30f, 0.33f, 0.45f);
-        private static readonly Color AllyCell = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color EnemyCell = new(0.70f, 0.22f, 0.25f);
+        private static Color DamageOnEnemy => UiPalette.Current.Battle.DamageOnEnemy;
+        private static Color DamageOnAlly => UiPalette.Current.Battle.DamageOnAlly;
+        private static Color HealColor => UiPalette.Current.Battle.Heal;
+        private static Color AutoOn => UiPalette.Current.Battle.AutoOn;
+        private static Color AutoOff => UiPalette.Current.Common.FrameOff;
+        private static Color AllyCell => UiPalette.Current.Common.Accent;
+        private static Color EnemyCell => UiPalette.Current.Battle.EnemyCell;
 
         [SerializeField] private BattleUnitView[] _allies;
         [SerializeField] private BattleUnitView[] _enemies;
@@ -210,6 +210,7 @@ namespace BunDauPeo.UI
 
             session.CopyRemainingOrder(_order);
             var order = _order;
+            var pal = UiPalette.Current.Battle;
             for (var i = 0; i < _turnCells.Length; i++)
             {
                 var cell = _turnCells[i];
@@ -217,7 +218,9 @@ namespace BunDauPeo.UI
                 if (i >= order.Count) continue;
 
                 var baseColor = order[i].IsAlly ? AllyCell : EnemyCell;
-                cell.color = i == 0 ? Color.Lerp(baseColor, Color.white, 0.6f) : new Color(baseColor.r, baseColor.g, baseColor.b, 0.7f);
+                var tail = baseColor;
+                tail.a = pal.TurnCellAlpha;
+                cell.color = i == 0 ? Color.Lerp(baseColor, pal.TurnCellMixTarget, pal.TurnCellMix) : tail;
                 var name = order[i].DisplayName;
                 if (ReferenceEquals(_cellNames[i], name)) continue;
                 _cellNames[i] = name;

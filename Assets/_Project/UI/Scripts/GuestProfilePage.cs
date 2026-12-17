@@ -11,12 +11,12 @@ namespace BunDauPeo.UI
     // (5 mức, thanh điểm, hệ số thưởng, 4 đoạn cốt truyện mở theo mức, bấm đoạn đã mở để xem lại bằng StoryPlayerPopup, đoạn chưa mở ghi điều kiện). Khách chưa gặp (0 điểm) hiện dấu hỏi.
     public class GuestProfilePage : MonoBehaviour, IHubPage
     {
-        private static readonly Color ChipOn = new(0.91f, 0.62f, 0.10f);
-        private static readonly Color ChipOff = new(0.45f, 0.47f, 0.55f);
-        private static readonly Color StoryOpen = new(0.22f, 0.36f, 0.62f);
-        private static readonly Color StoryLocked = new(0.26f, 0.28f, 0.36f);
-        private static readonly Color FrameOn = new(1f, 0.85f, 0.4f);
-        private static readonly Color FrameOff = new(0f, 0f, 0f, 0f);
+        private static Color ChipOn => UiPalette.Current.Common.Gold;
+        private static Color ChipOff => UiPalette.Current.Common.Muted;
+        private static Color StoryOpen => UiPalette.Current.Restaurant.GuestStoryOpen;
+        private static Color StoryLocked => UiPalette.Current.Restaurant.GuestStoryLocked;
+        private static Color FrameOn => UiPalette.Current.Restaurant.GuestFrameOn;
+        private static Color FrameOff => UiPalette.Current.Restaurant.GuestFrameOff;
 
         [SerializeField] private Button _openButton;
         [SerializeField] private Button _closeButton;

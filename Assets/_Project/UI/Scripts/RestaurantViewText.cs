@@ -32,7 +32,7 @@ namespace BunDauPeo.UI
 
             var lines = new List<string>();
             foreach (var line in cost)
-                if (line.Amount > 0) lines.Add($"{line.Amount} {line.Type}");
+                if (line.Amount > 0) lines.Add($"{line.Amount} {CombatViewText.CurrencyName(line.Type)}");
             return string.Join(" + ", lines);
         }
 

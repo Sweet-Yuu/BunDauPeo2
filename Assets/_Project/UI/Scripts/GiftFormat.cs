@@ -47,9 +47,9 @@ namespace BunDauPeo.UI
         public static List<string> Lines(long gem, long coin, long material)
         {
             var lines = new List<string>(3);
-            if (gem > 0) lines.Add("Gem " + Amount(gem));
-            if (coin > 0) lines.Add("Coin " + Amount(coin));
-            if (material > 0) lines.Add("Material " + Amount(material));
+            if (gem > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Gem) + " " + Amount(gem));
+            if (coin > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Coin) + " " + Amount(coin));
+            if (material > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Material) + " " + Amount(material));
             return lines;
         }
     }

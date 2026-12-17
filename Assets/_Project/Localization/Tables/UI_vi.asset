@@ -2212,6 +2212,34 @@ MonoBehaviour:
     m_Localized: "\u0110\u1ED5i t\xE0i kho\u1EA3n"
     m_Metadata:
       m_Items: []
+  - m_Id: 365034411618304
+    m_Localized: Skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504384
+    m_Localized: Skill ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504385
+    m_Localized: Ultimate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504386
+    m_Localized: OK!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504387
+    m_Localized: Coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504388
+    m_Localized: Gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504389
+    m_Localized: Material
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

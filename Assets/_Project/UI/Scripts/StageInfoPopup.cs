@@ -12,8 +12,8 @@ namespace BunDauPeo.UI
         public const int WaveRows = 4, CellsPerRow = WaveDefinition.MaxEnemies;
         private const float NormalCell = 64f, BossCell = 84f;
 
-        private static readonly Color EnemyColor = new(0.55f, 0.12f, 0.15f);
-        private static readonly Color BossColor = new(0.80f, 0.20f, 0.20f);
+        private static Color EnemyColor => UiPalette.Current.Common.EnemyRed;
+        private static Color BossColor => UiPalette.Current.Battle.StageBoss;
 
         // _root chặn chạm; component nằm ở object luôn bật để còn nhận Open.
         [SerializeField] private GameObject _root;

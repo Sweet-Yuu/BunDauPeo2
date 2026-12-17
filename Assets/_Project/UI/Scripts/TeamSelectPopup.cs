@@ -13,7 +13,7 @@ namespace BunDauPeo.UI
     public class TeamSelectPopup : MonoBehaviour, IHubPage, IResourcePage
     {
         public const int CardsPerPage = 16;
-        private static readonly Color OnChip = new(0.20f, 0.23f, 0.32f);
+        private static Color OnChip => UiPalette.Current.Battle.TeamChipOn;
 
         // _root chặn chạm; component nằm ở object luôn bật để còn nhận Open.
         [SerializeField] private GameObject _root;

@@ -106,7 +106,7 @@ namespace BunDauPeo.UI
             text.text = "+" + coins.ToString(CultureInfo.InvariantCulture);
             text.rectTransform.position = start;
             // Nền phòng sáng nên dùng màu cam đậm.
-            text.color = new Color(0.92f, 0.50f, 0.05f, 1f);
+            text.color = UiPalette.Current.Restaurant.HudBonus;
             text.gameObject.SetActive(true);
 
             // Bay CoinFloatRise px (theo cỡ Canvas) và mờ dần, cả hai tuyến tính như cũ.

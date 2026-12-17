@@ -141,7 +141,7 @@ namespace BunDauPeo.UI
                 dish.transform.localPosition = center;
                 var renderer = dish.AddComponent<SpriteRenderer>();
                 renderer.sprite = _dishSprite;
-                renderer.color = new Color(0.95f, 0.95f, 0.95f);
+                renderer.color = UiPalette.Current.Restaurant.FurnitureTint;
                 renderer.sortingOrder = 3;
                 dish.SetActive(false);
                 _dishes[placed.Index] = dish;

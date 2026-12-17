@@ -11,8 +11,8 @@ namespace BunDauPeo.UI
     // Trang Nhiệm vụ kín màn, mở từ nút tròn ở Lobby (spec đợt 3 8.1). Server trao thưởng (MissionService); trang chỉ vẽ và gửi lệnh.
     public class MissionsPage : MonoBehaviour, IHubFullScreen, IResourcePage
     {
-        private static readonly Color TabOn = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color TabOff = new(0.30f, 0.33f, 0.42f);
+        private static Color TabOn => UiPalette.Current.Common.Accent;
+        private static Color TabOff => UiPalette.Current.Hub.MissionTabOff;
 
         [SerializeField] private GameObject _root;
         [SerializeField] private Button _openButton;

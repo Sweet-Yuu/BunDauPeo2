@@ -21,13 +21,13 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _backKey;
         [SerializeField] private Text _messageText;
 
-        private static readonly Color EmptyColor = new(0.93f, 0.93f, 0.93f);
-        private static readonly Color TypingColor = new(1f, 1f, 1f);
-        private static readonly Color AbsentColor = new(0.47f, 0.47f, 0.50f);
-        private static readonly Color PresentColor = new(0.85f, 0.64f, 0.23f);
-        private static readonly Color CorrectColor = new(0.23f, 0.60f, 0.29f);
-        private static readonly Color KeyColor = new(0.78f, 0.80f, 0.86f);
-        private static readonly Color DarkText = new(0.13f, 0.13f, 0.20f);
+        private static Color EmptyColor => UiPalette.Current.MiniGames.WordleEmpty;
+        private static Color TypingColor => UiPalette.Current.MiniGames.WordleTyping;
+        private static Color AbsentColor => UiPalette.Current.MiniGames.WordleAbsent;
+        private static Color PresentColor => UiPalette.Current.MiniGames.WordlePresent;
+        private static Color CorrectColor => UiPalette.Current.MiniGames.WordleCorrect;
+        private static Color KeyColor => UiPalette.Current.MiniGames.WordleKey;
+        private static Color DarkText => UiPalette.Current.MiniGames.WordleDarkText;
 
         // Đáp án của ván trước, để lượt này không trùng (không lưu vào save).
         private static string s_last;
@@ -146,7 +146,7 @@ namespace BunDauPeo.UI
                     if (r < _game.GuessCount)
                     {
                         _tileLetters[i].text = _game.Letter(r, c).ToString();
-                        _tileLetters[i].color = Color.white;
+                        _tileLetters[i].color = UiPalette.Current.MiniGames.WordleTileLetter;
                         _tileBacks[i].color = MarkColor(_game.Mark(r, c));
                     }
                     else

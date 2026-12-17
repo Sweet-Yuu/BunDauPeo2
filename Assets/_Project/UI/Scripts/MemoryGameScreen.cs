@@ -34,8 +34,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _resultLevelUp;
         [SerializeField] private Button _resultClose;
 
-        private static readonly Color BackColor = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color MatchedColor = new(0.55f, 0.80f, 0.55f);
+        private static Color BackColor => UiPalette.Current.Common.Accent;
+        private static Color MatchedColor => UiPalette.Current.MiniGames.MemoryMatched;
 
         private RestaurantService _service;
         private IconicGuest _guest;

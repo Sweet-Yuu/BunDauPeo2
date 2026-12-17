@@ -7449,6 +7449,7 @@ GameObject:
   - component: {fileID: 963243043}
   - component: {fileID: 963243045}
   - component: {fileID: 963243044}
+  - component: {fileID: 963243046}
   m_Layer: 0
   m_Name: Label
   m_TagString: Untagged
@@ -7517,6 +7518,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963243042}
   m_CullTransparentMesh: 1
+--- !u!114 &963243046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 963243042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd2f246c5358670438490423ba3998ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BunDauPeo.UI::BunDauPeo.UI.LocalizedText
+  _key: combat.ultimate
 --- !u!1 &973184102
 GameObject:
   m_ObjectHideFlags: 0

@@ -11,8 +11,8 @@ namespace BunDauPeo.UI
     // Popup Xếp nhân vật (mở từ thanh Xây dựng): chọn tối đa MaxCast nhân vật đã có vào quán. Done lưu, Cancel/Quay lại bỏ bản nháp.
     public class CastPanel : MonoBehaviour
     {
-        private static readonly Color OffColor = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color OnColor = new(0.20f, 0.60f, 0.35f);
+        private static Color OffColor => UiPalette.Current.Common.Accent;
+        private static Color OnColor => UiPalette.Current.Restaurant.CastOn;
 
         [SerializeField] private Button _openButton;
         [SerializeField] private Button _cancelButton;

@@ -8,8 +8,8 @@ namespace BunDauPeo.UI
     // Mỗi lần bấm ghi ngay vào CharacterListSettings (lưu + vẽ lại danh sách phía dưới); Xong hoặc chạm nền chỉ đóng hộp.
     public class CharacterListFilterPopup : MonoBehaviour
     {
-        private static readonly Color Active = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color Idle = new(0.30f, 0.34f, 0.46f);
+        private static Color Active => UiPalette.Current.Common.Accent;
+        private static Color Idle => UiPalette.Current.Common.TabIdle;
 
         [SerializeField] private GameObject _root;
         // Nền mờ: không phải Button để bố cục không tính nó là nút phủ thanh dưới.

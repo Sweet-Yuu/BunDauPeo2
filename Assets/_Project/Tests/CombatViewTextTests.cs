@@ -76,9 +76,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void SkillButton_ShowsRemainingCooldown()
         {
-            Assert.AreEqual("Skill", CombatViewText.SkillButton(0));
-            Assert.AreEqual("Skill (2)", CombatViewText.SkillButton(2));
-            Assert.AreEqual("Skill (3)", CombatViewText.SkillButton(3));
+            Assert.AreEqual(UiText.Get("combat.skill"), CombatViewText.SkillButton(0));
+            Assert.AreEqual(UiText.Format("combat.skill_cd", 2), CombatViewText.SkillButton(2));
+            Assert.AreEqual(UiText.Format("combat.skill_cd", 3), CombatViewText.SkillButton(3));
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void UltimateReadyTag_OnlyWhenReady()
         {
-            Assert.AreEqual("OK!", CombatViewText.UltimateReadyTag(true));
+            Assert.AreEqual(UiText.Get("combat.ultimate_ready"), CombatViewText.UltimateReadyTag(true));
             Assert.AreEqual("", CombatViewText.UltimateReadyTag(false));
         }
 
@@ -274,11 +274,19 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CurrencyCell_ShowsAmountAndName()
+        public void CurrencyName_ReadsTable()
         {
-            Assert.AreEqual("30 Material", CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.Material, 30)));
-            Assert.AreEqual("150 Gem", CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.Gem, 150)));
-            Assert.AreEqual("500 Coin", CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.Coin, 500)));
+            foreach (var language in new[] { Language.Vi, Language.En })
+            {
+                GameLanguage.Current = language;
+                Assert.AreEqual(UiText.Get("currency.coin"), CombatViewText.CurrencyName(CurrencyType.Coin), $"{language} coin");
+                Assert.AreEqual(UiText.Get("currency.gem"), CombatViewText.CurrencyName(CurrencyType.Gem), $"{language} gem");
+                Assert.AreEqual(UiText.Get("currency.material"), CombatViewText.CurrencyName(CurrencyType.Material), $"{language} material");
+                Assert.AreEqual(UiText.Get("level.potion"), CombatViewText.CurrencyName(CurrencyType.ExpPotion), $"{language} potion");
+                foreach (var key in new[] { "currency.coin", "currency.gem", "currency.material" })
+                    Assert.AreNotEqual(key, UiText.Get(key), $"{language}: key {key} không ra chữ");
+                Assert.AreEqual("30 " + CombatViewText.CurrencyName(CurrencyType.Material), CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.Material, 30)), language.ToString());
+            }
         }
 
         [Test]

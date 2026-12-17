@@ -37,7 +37,7 @@ namespace BunDauPeo.UI
         [SerializeField] private PlaceController _place;
         [SerializeField] private Button _upgradeOpenButton;
 
-        private static readonly Color DimColor = new(1f, 1f, 1f, 0.35f);
+        private static Color DimColor => UiPalette.Current.Restaurant.QualityDim;
         private RestaurantService _service;
 
         public bool IsOpen => _root != null && _root.activeSelf;

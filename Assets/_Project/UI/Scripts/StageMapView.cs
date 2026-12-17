@@ -13,8 +13,8 @@ namespace BunDauPeo.UI
     // Chỉ vẽ và mở popup; luật mở màn, thể lực, thưởng nằm ở StageProgressService và CombatService.
     public class StageMapView : MonoBehaviour, IHubPage, IResourcePage
     {
-        private static readonly Color LinkIdle = new(0.35f, 0.36f, 0.42f);
-        private static readonly Color LinkDone = new(0.30f, 0.70f, 0.40f);
+        private static Color LinkIdle => UiPalette.Current.Common.Locked;
+        private static Color LinkDone => UiPalette.Current.Common.Cleared;
 
         // Panel Bản đồ (cha của view): Open/Close bật tắt nó; trang con của Chọn chế độ (spec UI hub C 5.2).
         [SerializeField] private GameObject _root;

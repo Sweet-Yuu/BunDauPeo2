@@ -10,8 +10,8 @@ namespace BunDauPeo.UI
     // đoạn khoá: mờ, tên ???, ghi mức cần đạt; khách chưa gặp: dấu hỏi. Phát bằng StoryPlayerPopup; phát hết hoặc Bỏ qua = đã xem.
     public class StoryRegularsPage : MonoBehaviour
     {
-        private static readonly Color RowOpen = new(0.93f, 0.95f, 0.99f);
-        private static readonly Color RowLocked = new(0.80f, 0.84f, 0.90f);
+        private static Color RowOpen => UiPalette.Current.Common.RowOpen;
+        private static Color RowLocked => UiPalette.Current.Common.RowLocked;
 
         [SerializeField] private StoryGuestColumn[] _columns;
         [SerializeField] private StoryPlayerPopup _player;

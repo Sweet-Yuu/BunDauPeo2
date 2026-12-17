@@ -13,9 +13,9 @@ namespace BunDauPeo.UI
     {
         private const int FillOrder = 1000;
         private const int OutlineOrder = 999;
-        private static readonly Color Valid = new(0.25f, 0.85f, 0.35f, 0.65f);
-        private static readonly Color Invalid = new(0.95f, 0.25f, 0.25f, 0.65f);
-        private static readonly Color Outline = new(1f, 0.85f, 0.2f, 0.95f);
+        private static Color Valid => UiPalette.Current.Restaurant.PlaceValid;
+        private static Color Invalid => UiPalette.Current.Restaurant.PlaceInvalid;
+        private static Color Outline => UiPalette.Current.Restaurant.PlaceOutline;
 
         [SerializeField] private RestaurantCamera _camera;
         [SerializeField] private RestaurantView _view;

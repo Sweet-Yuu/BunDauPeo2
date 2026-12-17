@@ -11,12 +11,12 @@ namespace BunDauPeo.UI
     // (chưa xem: nút xanh + dấu Mới); đoạn khoá: "???" + "Qua màn x-y". Phát bằng StoryPlayerPopup; phát hết hoặc Bỏ qua = đã xem.
     public class StoryBattlePage : MonoBehaviour
     {
-        private static readonly Color RowOpen = new(0.93f, 0.95f, 0.99f);
-        private static readonly Color RowLocked = new(0.80f, 0.84f, 0.90f);
-        private static readonly Color TabOn = new(0.35f, 0.31f, 0.66f);
-        private static readonly Color TabOff = new(0.45f, 0.47f, 0.55f);
-        private static readonly Color Watch = new(0.20f, 0.44f, 0.85f);
-        private static readonly Color WatchNew = new(0.18f, 0.54f, 0.23f);
+        private static Color RowOpen => UiPalette.Current.Common.RowOpen;
+        private static Color RowLocked => UiPalette.Current.Common.RowLocked;
+        private static Color TabOn => UiPalette.Current.Hub.StoryTabOn;
+        private static Color TabOff => UiPalette.Current.Common.Muted;
+        private static Color Watch => UiPalette.Current.Hub.StoryWatch;
+        private static Color WatchNew => UiPalette.Current.Hub.StoryWatchNew;
 
         [SerializeField] private Button[] _chapterTabs;
         [SerializeField] private Text[] _chapterTabTexts;

@@ -123,13 +123,13 @@ namespace BunDauPeo.UI
             dim.anchorMin = Vector2.zero;
             dim.anchorMax = Vector2.one;
             dim.offsetMin = dim.offsetMax = Vector2.zero;
-            dim.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
+            dim.gameObject.AddComponent<Image>().color = UiPalette.Current.Dev.Dim;
 
             // Mười một nút xếp hai cột, từ trên xuống, rồi mục Thời tiết (bốn nút + dòng trạng thái) phía trên; hộp xác nhận Reset (cao 170) ở đáy.
             var box = NewRect("Box", dim, Vector2.zero, new Vector2(1000, 900));
             box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
             box.anchoredPosition = Vector2.zero;
-            box.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 1f);
+            box.gameObject.AddComponent<Image>().color = UiPalette.Current.Dev.Box;
 
             AddLabel(box, font, "Cài đặt (DEV)", new Vector2(0, 825), new Vector2(1000, 60), 40);
             AddButton(box, font, "Đóng", new Vector2(820, 825), 160, () => dim.gameObject.SetActive(false));
@@ -169,7 +169,7 @@ namespace BunDauPeo.UI
             languageLabel.transform.parent.name = "LanguageButton";
 
             var confirm = NewRect("ResetConfirm", box, new Vector2(40, 40), new Vector2(920, 170));
-            confirm.gameObject.AddComponent<Image>().color = new Color(0.35f, 0.1f, 0.1f, 1f);
+            confirm.gameObject.AddComponent<Image>().color = UiPalette.Current.Dev.Confirm;
             var prompt = AddLabel(confirm, font, ConfirmPrompt, new Vector2(20, 80), new Vector2(880, 80), 32);
             var yes = AddButton(confirm, font, "Xoá hết", new Vector2(40, 10), 400, async () =>
             {
@@ -183,17 +183,17 @@ namespace BunDauPeo.UI
                 }
 
                 prompt.text = ResetFailedMessage + $" ({status})";
-                prompt.color = new Color(1f, 0.9f, 0.3f);
+                prompt.color = UiPalette.Current.Dev.Prompt;
                 Debug.LogError($"DevOverlay: Reset Save Data FAILED ({status}).");
             });
-            yes.GetComponentInParent<Image>().color = new Color(0.85f, 0.2f, 0.2f);
+            yes.GetComponentInParent<Image>().color = UiPalette.Current.Dev.Yes;
             AddButton(confirm, font, "Huỷ", new Vector2(480, 10), 400, () => confirm.gameObject.SetActive(false));
             confirm.gameObject.SetActive(false);
 
             AddButton(box, font, "Reset dữ liệu", new Vector2(Right, 235), Width, () =>
             {
                 prompt.text = ConfirmPrompt;
-                prompt.color = Color.white;
+                prompt.color = UiPalette.Current.Dev.Text;
                 confirm.gameObject.SetActive(true);
             });
             // Quà thử (đợt 4): chỉ chế độ Local (UGS lấy quà từ Dashboard). Ghi gifts.json cạnh save; mở Hộp thư là thấy.
@@ -229,7 +229,7 @@ namespace BunDauPeo.UI
             label.text = text;
             label.fontSize = fontSize;
             label.alignment = TextAnchor.MiddleCenter;
-            label.color = Color.white;
+            label.color = UiPalette.Current.Dev.Text;
             label.raycastTarget = false;
             return label;
         }
@@ -294,7 +294,7 @@ namespace BunDauPeo.UI
             text.font = font;
             text.fontSize = 28;
             text.alignment = TextAnchor.MiddleLeft;
-            text.color = Color.white;
+            text.color = UiPalette.Current.Dev.Text;
             text.raycastTarget = false;
             status.Init(text, () => WeatherStatusText(weather()));
             status.Refresh();
@@ -339,7 +339,7 @@ namespace BunDauPeo.UI
         {
             var rect = NewRect(label + "Button", parent, position, new Vector2(width, 60));
             var image = rect.gameObject.AddComponent<Image>();
-            image.color = new Color(0.30f, 0.50f, 0.90f);
+            image.color = UiPalette.Current.Common.Accent;
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() => onClick());
@@ -350,7 +350,7 @@ namespace BunDauPeo.UI
             text.text = label;
             text.fontSize = 32;
             text.alignment = TextAnchor.MiddleCenter;
-            text.color = Color.white;
+            text.color = UiPalette.Current.Dev.Text;
             text.raycastTarget = false;
             return text;
         }

@@ -7,9 +7,9 @@ namespace BunDauPeo.UI
     // Một nút tròn trên bản đồ màn: màu và biểu tượng theo trạng thái (khoá: ổ khoá, đã clear: dấu tích). Không chứa luật.
     public class StageNodeView : MonoBehaviour
     {
-        private static readonly Color LockedColor = new(0.35f, 0.36f, 0.42f);
-        private static readonly Color AvailableColor = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color ClearedColor = new(0.30f, 0.70f, 0.40f);
+        private static Color LockedColor => UiPalette.Current.Common.Locked;
+        private static Color AvailableColor => UiPalette.Current.Common.Accent;
+        private static Color ClearedColor => UiPalette.Current.Common.Cleared;
 
         public const float NormalSize = 120f, BossSize = 160f;
 

@@ -257,7 +257,7 @@ namespace BunDauPeo.EditorTools
             Place(turnLine.rectTransform, TopLeft, TopLeft, new Vector2(40, -150), new Vector2(600, 50));
 
             var basic = Localized(ActionButton(root, "BasicButton", UiText.Get("combat.basic"), knob, font, new Color(0.30f, 0.55f, 0.95f), -328), "combat.basic");
-            var skill = ActionButton(root, "SkillButton", "Skill", knob, font, new Color(0.30f, 0.70f, 0.45f), -184);
+            var skill = ActionButton(root, "SkillButton", UiText.Get("combat.skill"), knob, font, new Color(0.30f, 0.70f, 0.45f), -184);
 
             var track = NewRect("UltimateTrack", root);
             Place(track, BottomRight, BottomRight, new Vector2(-35, 100), new Vector2(130, 130));
@@ -268,7 +268,7 @@ namespace BunDauPeo.EditorTools
             ring.type = Image.Type.Filled;
             ring.fillMethod = Image.FillMethod.Radial360;
             ring.fillAmount = 0f;
-            var ultimate = ActionButton(root, "UltimateButton", "Ultimate", knob, font, new Color(0.62f, 0.40f, 0.85f), -40);
+            var ultimate = Localized(ActionButton(root, "UltimateButton", UiText.Get("combat.ultimate"), knob, font, new Color(0.62f, 0.40f, 0.85f), -40), "combat.ultimate");
 
             var panel = root.gameObject.AddComponent<BattleActionPanel>();
             var so = new SerializedObject(panel);

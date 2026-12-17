@@ -10,7 +10,7 @@ namespace BunDauPeo.UI
     // Hình tròn của một nhân vật (spec UI hub C 5.4): màu theo độ hiếm, chữ cái đầu của tên. Dùng cho avatar Lobby, avatar lớn và mỗi ô của Hồ sơ.
     public class AvatarView : MonoBehaviour
     {
-        public static readonly Color NoneColor = new(0.55f, 0.57f, 0.62f);
+        public static Color NoneColor => UiPalette.Current.Characters.AvatarNone;
 
         [SerializeField] private Image _circle;
         [SerializeField] private Text _initial;

@@ -209,12 +209,12 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 **Interfaces:**
 - Produces: `public sealed class UiPalette : ScriptableObject`, `ResourcePath = "UiPalette"`, `static UiPalette Current` (cùng kiểu `UiTuning.Current`). Mục `[Serializable]`: `Common`, `Battle`, `Characters`, `Gacha`, `Restaurant`, `Hub`, `MiniGames`, `Dev`. Mỗi màu cũ thành một ô, **mặc định = đúng số cũ**; màu trùng y hệt (cả 4 kênh) gộp về một ô `Common` (vd. `Accent` = (0.30, 0.50, 0.90, 1)). Hàm switch theo enum (`BattleUnitView.ClassColor`, `CombatViewText.CurrencyColor`, `GachaViewText.RarityColor`) đọc ô tương ứng, giữ chữ ký cũ. Hệ số pha 0.6 và alpha 0.7 của ô lượt (`BattleView.cs:226`) là ô `float` trong `Battle`.
 
-- [ ] **Step 1: Viết test đỏ:**
+- [x] **Step 1: Viết test đỏ:**
   - `UiPalette_AssetExists_MatchesOldColors`: bảng (tên ô → màu cũ) chép từ code gốc `3fa4249` vào test; assert từng ô (sai ≤ 1e-4).
   - `UiScripts_HaveNoColorLiterals`: quét `UI/Scripts/**/*.cs` (bỏ chú thích), cấm `new Color(`, `Color32(`, `Color X = new(`, `Color.white/black/red/green/blue/yellow/gray/grey/clear/cyan/magenta`; cho phép: `UiPalette.cs`, dòng có `[SerializeField]` (mặc định ô Inspector), `Color.clear`/`Color.white` khi dùng làm giá trị trung tính (không phải màu hiển thị) thì mỗi chỗ một dòng cho phép kèm lý do trong test.
-- [ ] **Step 2:** FAIL, liệt kê đúng ~30 file.
-- [ ] **Step 3:** `EnsureUiPalette` + chuyển từng file. Không đổi số màu.
-- [ ] **Step 4:** EditMode **2049** (2048 đạt); PlayMode 132 xanh; ảnh 16:9 Lobby, Trận, Nhân vật, Nhiệm vụ trước/sau giống hệt (so điểm ảnh hoặc bằng mắt, ghi vào báo cáo).
+- [x] **Step 2:** FAIL, liệt kê đúng ~30 file.
+- [x] **Step 3:** `EnsureUiPalette` + chuyển từng file. Không đổi số màu.
+- [x] **Step 4:** EditMode **2049** (2048 đạt); PlayMode 132 xanh; ảnh 16:9 Lobby, Trận, Nhân vật, Nhiệm vụ trước/sau giống hệt (so điểm ảnh hoặc bằng mắt, ghi vào báo cáo).
 
 ### Task 9: Chữ tiếng Anh viết cứng (spec 4.5)
 
@@ -225,21 +225,21 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 **Interfaces:**
 - Produces: key bảng `UI` (vi = en = chữ đang hiện): `combat.skill` = "Skill", `combat.skill_cd` = "Skill ({0})", `combat.ultimate` = "Ultimate", `combat.ultimate_ready` = "OK!", `currency.coin` = "Coin", `currency.gem` = "Gem", `currency.material` = "Material". `public static string CurrencyName(CurrencyType type)` trong `CombatViewText` (`ExpPotion` → `UiText.Get("level.potion")`). `BattleSceneBuilder` dùng `LabelButton(..., "combat.ultimate", ...)` cho Ultimate; nút Skill giữ `NewButton` (view ghi chữ). `PatchBattleUltimateLabel`: mở `Battle.unity`, gắn `LocalizedText` key `combat.ultimate` vào nhãn con của `UltimateButton` nếu thiếu, lưu; chạy lại không đổi gì (so diff như Global Constraints).
 
-- [ ] **Step 1: Viết test đỏ** `HardcodedTextTests`:
+- [x] **Step 1: Viết test đỏ** `HardcodedTextTests`:
   - `UiTextProducers_HaveNoHardcodedEnglish`: quét `UI/Scripts/**/*Text.cs`, `GiftFormat.cs` và mọi dòng có `.text =` trong `UI/Scripts` (bỏ `DevOverlay.cs`, chú thích, `Debug.Log`, `Tooltip(`): chuỗi literal, bỏ phần `{…}`, còn từ `[A-Za-z]{2,}` mà không khớp key `^[a-z0-9_]+(\.[a-z0-9_{}]+)+$` và không nằm trong danh sách cho phép (mẫu ngày giờ `dd/MM`, `HH:mm`, `yyyy`; định dạng số `"0.00"`) → đỏ; thêm luật `\.Type\.ToString\(\)` và `\{[^}]*\.Type\}` trong các file đó → đỏ.
   - `Scanner_FindsEnglishLiteral_IgnoresKeysAndFormats`: `"var a = \"Skill\";"` → 1; `UiText.Get("combat.skill")` → 0; `"dd/MM HH:mm"` → 0; `// "Skill"` → 0; `$"{line.Amount} {line.Type}"` → 1.
   - Sửa `Scenes_BakedVietnamese_IsLocalizedOrWrittenByView`: điều kiện "có dấu" → "có `[A-Za-z]{2,}` hoặc chữ có dấu"; giữ `WrittenByView`, thêm vào đó nhãn nào view ghi lúc chạy mà test mới lộ ra (mỗi cái kiểm trong code là view ghi thật).
   - Đổi test chuỗi cũ trong `CombatViewTextTests` (không thêm test): `SkillButton_ShowsRemainingCooldown` (`:77`) so với `UiText.Get("combat.skill")` / `UiText.Format("combat.skill_cd", n)`; `UltimateReadyTag_OnlyWhenReady` (`:96`) so với `UiText.Get("combat.ultimate_ready")`; `CurrencyCell_ShowsAmountAndName` (`:277`) đổi tên thành `CurrencyName_ReadsTable` (tên Review Focus #5), assert `CurrencyName(t)` = `UiText.Get("currency.<t>")` cho Coin/Gem/Material ở cả `Language.Vi` và `Language.En`, và `CurrencyCell` = `"30 " + CurrencyName(Material)`. Test khác assert `"Coin"`/`"Gem"` cứng (grep `Tests/`) đổi tương tự.
-- [ ] **Step 2:** FAIL: lộ `CombatViewText:17,26,94`, `GachaViewText:65`, `RestaurantViewText:35`, `GiftFormat:50-52`, nhãn `UltimateButton` trong `Battle.unity`.
-- [ ] **Step 3:** Thêm key (hàm Editor theo mẫu `AddSwitchKey`), sửa code, sửa builder, chạy `PatchBattleUltimateLabel` (lưu diff trước/sau).
-- [ ] **Step 4:** EditMode **2051** (2050 đạt, 1 skip; +2 test quét); `LocalizationTablesTests` xanh.
+- [x] **Step 2:** FAIL: lộ `CombatViewText:17,26,94`, `GachaViewText:65`, `RestaurantViewText:35`, `GiftFormat:50-52`, nhãn `UltimateButton` trong `Battle.unity`.
+- [x] **Step 3:** Thêm key (hàm Editor theo mẫu `AddSwitchKey`), sửa code, sửa builder, chạy `PatchBattleUltimateLabel` (lưu diff trước/sau).
+- [x] **Step 4:** EditMode **2051** (2050 đạt, 1 skip; +2 test quét); `LocalizationTablesTests` xanh.
 
 ### Task 10: Docs, đo, kiểm cuối (spec 8, 9)
 
 **Files:**
 - Modify: `docs/guides/code-style.md` (spec 9), `docs/decisions/decisions.md` (D-022: bước 3+4 xong code), `docs/project/structure.md`, `docs/studio/performance.md` (Sổ đo)
 
-- [ ] **Step 1:** Sửa docs theo spec mục 9 (bỏ "`OnlineOverlay`, `WaitOverlay` đang nợ"; ngoại lệ `DevOverlay` "user chốt 2026-12-17"; `UiTuning`/`UiPalette`/`UiTween`/`PopupMotion`; luật quét chữ Anh; bỏ dòng shortcut "chỉ bắt chuỗi có dấu" ở đầu `HardcodedTextTests`).
-- [ ] **Step 2:** EditMode + PlayMode toàn bộ (target Android): **2051** (2050 đạt, 1 skip), **132** (121 đạt, 11 skip), 0 đỏ. Lệch số thì ghi từng lý do.
-- [ ] **Step 3:** Hiệu năng (performance.md): Profiler/`GcMeasureTests` Restaurant đứng yên **0 B/khung** (trừ nền khung trống), trong trận ≤ 1 KB/khung trung bình, Gacha reveal khung ≤ 16,7 ms. Build WebGL Release: dung lượng tăng ≤ 10% so **32,7 MB**; ghi Sổ đo. Xong build thì Editor về Android.
-- [ ] **Step 4:** Ảnh 16:9 cuối (Trận, Gacha, Lobby có hộp mở, Bản đồ, hai overlay). Gửi "Báo cáo cuối kênh" (mẫu `docs/studio/brief.md`) cho 📋 và 🧭 Nền UI, ghi: số test, số đo, mọi lệch kế hoạch, file đã vá scene và diff đã so.
+- [x] **Step 1:** Sửa docs theo spec mục 9 (bỏ "`OnlineOverlay`, `WaitOverlay` đang nợ"; ngoại lệ `DevOverlay` "user chốt 2026-12-17"; `UiTuning`/`UiPalette`/`UiTween`/`PopupMotion`; luật quét chữ Anh; bỏ dòng shortcut "chỉ bắt chuỗi có dấu" ở đầu `HardcodedTextTests`).
+- [x] **Step 2:** EditMode + PlayMode toàn bộ (target Android): **2051** (2050 đạt, 1 skip), **132** (121 đạt, 11 skip), 0 đỏ. Lệch số thì ghi từng lý do.
+- [x] **Step 3:** Hiệu năng (performance.md): Profiler/`GcMeasureTests` Restaurant đứng yên **0 B/khung** (trừ nền khung trống), trong trận ≤ 1 KB/khung trung bình, Gacha reveal khung ≤ 16,7 ms. Build WebGL Release: dung lượng tăng ≤ 10% so **32,7 MB**; ghi Sổ đo. Xong build thì Editor về Android.
+- [x] **Step 4:** Ảnh 16:9 cuối (Trận, Gacha, Lobby có hộp mở, Bản đồ, hai overlay). Gửi "Báo cáo cuối kênh" (mẫu `docs/studio/brief.md`) cho 📋 và 🧭 Nền UI, ghi: số test, số đo, mọi lệch kế hoạch, file đã vá scene và diff đã so.

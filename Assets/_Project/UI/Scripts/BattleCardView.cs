@@ -8,8 +8,8 @@ namespace BunDauPeo.UI
     // thẻ chỉ còn trong popup tạm dừng.
     public class BattleCardView : MonoBehaviour
     {
-        private static readonly Color FrameOn = new(1f, 0.85f, 0.25f);
-        private static readonly Color FrameOff = new(0.30f, 0.33f, 0.45f);
+        private static Color FrameOn => UiPalette.Current.Common.FrameOn;
+        private static Color FrameOff => UiPalette.Current.Common.FrameOff;
 
         [SerializeField] private Image _portrait;
         [SerializeField] private Text _name;

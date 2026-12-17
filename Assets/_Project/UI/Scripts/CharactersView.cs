@@ -12,8 +12,8 @@ namespace BunDauPeo.UI
     // Vẽ lại mỗi khi Roster, ví hay cấp đổi (Gacha, Reset ở panel DEV, thuốc từ quán).
     public class CharactersView : MonoBehaviour
     {
-        private static readonly Color TabActive = new(0.30f, 0.50f, 0.90f);
-        private static readonly Color TabIdle = new(0.30f, 0.34f, 0.46f);
+        private static Color TabActive => UiPalette.Current.Common.Accent;
+        private static Color TabIdle => UiPalette.Current.Common.TabIdle;
 
         [SerializeField] private CharacterCardView[] _cards;
         [SerializeField] private GameObject _detailRoot;

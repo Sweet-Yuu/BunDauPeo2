@@ -11,8 +11,10 @@ using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
 using BunDauPeo.UI;
 using UnityEditor;
+using UnityEditor.Localization;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Localization.Tables;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -253,6 +255,8 @@ namespace BunDauPeo.EditorTools
             GetOrCreateAsset<StarConfig>(StarConfigPath, null);
             GetOrCreateAsset<LevelConfig>(LevelConfigPath, null);
             EnsureUiTuning();
+            EnsureUiPalette();
+            EnsureHardcodedTextKeys();
 
             CreateRestaurantData();
             CreateCombatData();
@@ -319,6 +323,55 @@ namespace BunDauPeo.EditorTools
         {
             GetOrCreateAsset<UiTuning>(UiTuningPath, null);
             AssetDatabase.SaveAssets();
+        }
+
+        // Bảng màu UI (D-022 bước 3+4, spec 4.3). Đã có thì giữ màu user chỉnh (L-047). Chạy lại được.
+        public const string UiPalettePath = "Assets/_Project/UI/Resources/UiPalette.asset";
+
+        public static void EnsureUiPalette()
+        {
+            GetOrCreateAsset<UiPalette>(UiPalettePath, null);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Chữ Anh trước đây viết cứng (D-022 bước 3+4, spec 4.5). Vi = En = chữ đang hiện; muốn dịch thì sửa trong bảng UI.
+        // Key đã có thì giữ chữ đã sửa (L-047). Chạy lại được.
+        public static readonly (string Key, string Text)[] HardcodedTextKeys =
+        {
+            ("combat.skill", "Skill"), ("combat.skill_cd", "Skill ({0})"), ("combat.ultimate", "Ultimate"), ("combat.ultimate_ready", "OK!"),
+            ("currency.coin", "Coin"), ("currency.gem", "Gem"), ("currency.material", "Material"),
+        };
+
+        public static void EnsureHardcodedTextKeys()
+        {
+            var collection = LocalizationEditorSettings.GetStringTableCollection("UI");
+            foreach (var (key, text) in HardcodedTextKeys)
+            {
+                if (collection.SharedData.GetEntry(key) == null) collection.SharedData.AddKey(key);
+                foreach (var code in new[] { "vi", "en" })
+                {
+                    var table = (StringTable)collection.GetTable(code);
+                    if (table.GetEntry(key) != null) continue;
+                    table.AddEntry(key, text);
+                    EditorUtility.SetDirty(table);
+                }
+            }
+
+            EditorUtility.SetDirty(collection.SharedData);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Nhãn nút Ultimate trong Battle.unity gắn LocalizedText (spec 4.5 T3). Vá tại chỗ (L-079); chạy lại không đổi gì.
+        public static void PatchBattleUltimateLabel()
+        {
+            EnsureHardcodedTextKeys();
+            var scene = EditorSceneManager.OpenScene(BattleScenePath, OpenSceneMode.Single);
+            var button = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Button>(true)).Single(b => b.name == "UltimateButton");
+            var label = button.GetComponentInChildren<Text>(true);
+            if (label.GetComponent<LocalizedText>() != null) return;
+            label.gameObject.AddComponent<LocalizedText>().SetKey("combat.ultimate");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
         }
 
         // Hiện/ẩn 17 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.

@@ -17,10 +17,10 @@
 
 - Chữ người chơi thấy: String Table của Unity Localization (mục "Chữ hiển thị" dưới).
 - Số cân bằng, giá, tỉ lệ: `ScriptableObject` hoặc `GameData`.
-- Màu, kích thước, vị trí, font: prefab/scene, hoặc `ScriptableObject` bảng màu UI.
-- Thời gian, độ mạnh, easing của hiệu ứng: `ScriptableObject` hiệu ứng; hiệu ứng UI dùng DOTween.
+- Màu, kích thước, vị trí, font: prefab/scene, hoặc `ScriptableObject` bảng màu UI. Màu hiển thị trong `UI/Scripts` nằm ở `UiPalette` (đọc qua `UiPalette.Current.<Mục>.<Ô>`; màu trùng y hệt gom về `Common`), `UiTuning.Layout` giữ số bố cục; `UiScripts_HaveNoColorLiterals` bắt `new Color(`, `Color32(` và `Color.white/black/...` (trừ ô `[SerializeField]` chỉnh trong Inspector và vài dòng trung tính ghi lý do trong test).
+- Thời gian, độ mạnh, easing của hiệu ứng: `UiTuning` (và `PopupTweenSettings` cho hộp); hiệu ứng UI dùng DOTween qua `UiTween` (lớp tĩnh bọc API lõi), hộp popup ở Quán hiện/ẩn qua `PopupMotion` + `PopupMotion.Close`. Test quét `UiScripts_HaveNoHandWrittenAnimation` chặn vòng hiệu ứng viết tay.
 - Được để trong code: hằng số toán học, chỉ số 0/1, giá trị phải khớp server; đặt `const` có tên + chú thích vì sao.
-- UI không dựng bằng code lúc chạy: dùng prefab (như `AccountBoxes`, `OnlineOverlay`, `WaitOverlay` trong `UI/Resources`).
+- UI không dựng bằng code lúc chạy: dùng prefab (như `AccountBoxes`, `OnlineOverlay`, `WaitOverlay` trong `UI/Resources`). Ngoại lệ: `DevOverlay` dựng bằng code (chỉ có trong Editor/Development; user chốt 2026-12-17), màu của nó vẫn nằm trong `UiPalette.Dev`.
 
 ## Service, tiền và save
 
@@ -34,6 +34,7 @@
 ## Chữ hiển thị (song ngữ, [D-022](../decisions/decisions.md))
 
 - Chữ nằm trong String Table của Unity Localization: `UI` (key `khu.tên` viết thường), `Names` (`<tên file asset>.<name|title|summary>`), `Story` (`<tên file>.title`, `<tên file>.<i>.speaker|text`, i từ 0). Thêm dòng cả hai tiếng qua cửa sổ Localization Tables (hoặc script Editor), không viết chữ vào code; `HardcodedTextTests` đỏ. Chữ của `DevOverlay` là ngoại lệ (giữ tiếng Việt).
+- `HardcodedTextTests` bắt chữ Việt có dấu trong code, chữ Anh viết cứng ở chỗ sinh chữ hiển thị (file `*Text.cs`, `GiftFormat.cs` và mọi dòng `.text =` trong `UI/Scripts`), tên enum hiện ra màn hình (`.Type.ToString()`, `{x.Type}`: dùng `CombatViewText.CurrencyName`), và chữ Latin/Việt nằm sẵn trong scene mà không gắn `LocalizedText`. Chuỗi hợp lệ: key `a.b`, mẫu ngày giờ, định dạng số, và vài mã ghi lý do trong `AllowedEnglish` của test.
 - Đọc chữ qua `UiText` (`Get`/`Format`/`Decimal`) hoặc `GameText`; không dùng `LocalizeStringEvent`/`LocalizedString`. Smart Format để tắt.
 - Nhãn cố định do builder dựng thì dùng `NewLabel`/`AddLabel` (gắn `LocalizedText`). Chữ mà view ghi lúc chạy thì dùng `NewText(..., UiText.Get(key), ...)`, không gắn `LocalizedText`.
 - Bản tiếng Anh giữ nguyên `\n` và mọi `{n}` của bản tiếng Việt. Tên nhân vật, món: tiếng Việt bỏ dấu, viết hoa chữ đầu; tên khác dịch nghĩa.

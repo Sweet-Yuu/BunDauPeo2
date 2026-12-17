@@ -14,7 +14,7 @@ namespace BunDauPeo.UI
     {
         public static string UnitHp(int hp, int maxHp) => $"{hp}/{maxHp}";
 
-        public static string SkillButton(int cooldown) => cooldown > 0 ? $"Skill ({cooldown})" : "Skill";
+        public static string SkillButton(int cooldown) => cooldown > 0 ? UiText.Format("combat.skill_cd", cooldown) : UiText.Get("combat.skill");
 
         // Giá vượt năng lượng tối đa thì chỉ cần đầy thanh, nên chia cho giá hiệu dụng (cùng luật BattleSession).
         public static float UltimateFill(int energy, int energyCost, int maxEnergy)
@@ -23,7 +23,7 @@ namespace BunDauPeo.UI
             return effective <= 0 ? 0f : Mathf.Clamp01((float)energy / effective);
         }
 
-        public static string UltimateReadyTag(bool ready) => ready ? "OK!" : "";
+        public static string UltimateReadyTag(bool ready) => ready ? UiText.Get("combat.ultimate_ready") : "";
 
         public static string TurnLine(string name) => UiText.Format("combat.turn", name);
 
@@ -84,14 +84,23 @@ namespace BunDauPeo.UI
 
         public static Color CurrencyColor(CurrencyType type) => type switch
         {
-            CurrencyType.Coin => new Color(0.95f, 0.80f, 0.25f),
-            CurrencyType.Material => new Color(0.65f, 0.45f, 0.28f),
-            CurrencyType.ExpPotion => new Color(0.55f, 0.85f, 0.45f),
-            _ => new Color(0.35f, 0.65f, 0.95f),
+            CurrencyType.Coin => UiPalette.Current.Battle.CurrencyCoin,
+            CurrencyType.Material => UiPalette.Current.Battle.CurrencyMaterial,
+            CurrencyType.ExpPotion => UiPalette.Current.Battle.CurrencyExpPotion,
+            _ => UiPalette.Current.Battle.CurrencyOther,
         };
 
+        // Tên tiền tệ đọc từ bảng chữ (D-022), không dùng tên enum. Dùng chung cho thưởng, giá, quà.
+        public static string CurrencyName(CurrencyType type) => UiText.Get(type switch
+        {
+            CurrencyType.Coin => "currency.coin",
+            CurrencyType.Gem => "currency.gem",
+            CurrencyType.Material => "currency.material",
+            _ => "level.potion",
+        });
+
         public static string CurrencyCell(CurrencyAmount line) =>
-            $"{line.Amount.ToString(CultureInfo.InvariantCulture)} {(line.Type == CurrencyType.ExpPotion ? UiText.Get("level.potion") : line.Type.ToString())}";
+            $"{line.Amount.ToString(CultureInfo.InvariantCulture)} {CurrencyName(line.Type)}";
 
         public static string NodeLabel(StageDefinition stage) => stage.Kind == StageKind.Story ? UiText.Get("combat.node_story") : stage.DisplayName;
 

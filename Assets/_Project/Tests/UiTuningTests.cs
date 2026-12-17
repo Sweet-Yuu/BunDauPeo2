@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using BunDauPeo.UI;
 using DG.Tweening;
 using NUnit.Framework;
@@ -182,7 +183,7 @@ namespace BunDauPeo.Tests
         // Dòng dùng mẫu bị cấm nhưng không phải hoạt hình, kèm lý do.
         private static readonly Dictionary<string, string> KeptLines = new()
         {
-            { "Color.Lerp(baseColor, Color.white, 0.6f)", "BattleView: pha màu tĩnh ô lượt đầu (spec 4.3 đưa hệ số vào UiPalette ở Task 8), không đổi theo thời gian" },
+            { "Color.Lerp(baseColor, pal.TurnCellMixTarget, pal.TurnCellMix)", "BattleView: pha màu tĩnh ô lượt đầu (hệ số nằm trong UiPalette.Battle), không đổi theo thời gian" },
         };
 
         [Test]
@@ -205,6 +206,154 @@ namespace BunDauPeo.Tests
             }
 
             Assert.IsEmpty(found, "Hiệu ứng viết tay còn sót (chuyển sang DOTween + UiTuning):\n" + string.Join("\n", found));
+        }
+
+        // Bảng màu cũ (chép từ code trước Task 8, D-022 bước 3+4): tên ô → RGBA. Ô UiPalette phải mặc định = số này.
+        private static readonly Dictionary<string, float[]> OldColors = new()
+        {
+            { "Battle.AutoOn", new[] { 0.95f, 0.75f, 0.2f, 1f } },
+            { "Battle.BossUnit", new[] { 0.4f, 0.06f, 0.1f, 1f } },
+            { "Restaurant.CastOn", new[] { 0.2f, 0.6f, 0.35f, 1f } },
+            { "Battle.ClassFighter", new[] { 0.92f, 0.42f, 0.27f, 1f } },
+            { "Battle.ClassMage", new[] { 0.66f, 0.46f, 0.86f, 1f } },
+            { "Battle.ClassMarksman", new[] { 0.95f, 0.8f, 0.25f, 1f } },
+            { "Battle.ClassOther", new[] { 0.7f, 0.7f, 0.7f, 1f } },
+            { "Battle.ClassSupport", new[] { 0.47f, 0.78f, 0.47f, 1f } },
+            { "Battle.ClassTank", new[] { 0.45f, 0.55f, 0.68f, 1f } },
+            { "Battle.CurrencyCoin", new[] { 0.95f, 0.8f, 0.25f, 1f } },
+            { "Battle.CurrencyExpPotion", new[] { 0.55f, 0.85f, 0.45f, 1f } },
+            { "Battle.CurrencyMaterial", new[] { 0.65f, 0.45f, 0.28f, 1f } },
+            { "Battle.CurrencyOther", new[] { 0.35f, 0.65f, 0.95f, 1f } },
+            { "Battle.DamageOnAlly", new[] { 1f, 0.55f, 0.45f, 1f } },
+            { "Battle.DamageOnEnemy", new[] { 1f, 1f, 1f, 1f } },
+            { "Battle.EnemyCell", new[] { 0.7f, 0.22f, 0.25f, 1f } },
+            { "Battle.Heal", new[] { 0.55f, 0.95f, 0.55f, 1f } },
+            { "Battle.SpriteFlash", new[] { 1f, 0.45f, 0.45f, 1f } },
+            { "Battle.StageBoss", new[] { 0.8f, 0.2f, 0.2f, 1f } },
+            { "Battle.TeamChipOn", new[] { 0.2f, 0.23f, 0.32f, 1f } },
+            { "Battle.TurnCellMixTarget", new[] { 1f, 1f, 1f, 1f } },
+            { "Characters.AvatarNone", new[] { 0.55f, 0.57f, 0.62f, 1f } },
+            { "Characters.NoPortrait", new[] { 0.54f, 0.56f, 0.61f, 1f } },
+            { "Characters.SelectedFrame", new[] { 1f, 0.82f, 0.25f, 1f } },
+            { "Common.Accent", new[] { 0.3f, 0.5f, 0.9f, 1f } },
+            { "Common.Cleared", new[] { 0.3f, 0.7f, 0.4f, 1f } },
+            { "Common.EnemyRed", new[] { 0.55f, 0.12f, 0.15f, 1f } },
+            { "Common.FrameOff", new[] { 0.3f, 0.33f, 0.45f, 1f } },
+            { "Common.FrameOn", new[] { 1f, 0.85f, 0.25f, 1f } },
+            { "Common.Gold", new[] { 0.91f, 0.62f, 0.1f, 1f } },
+            { "Common.Locked", new[] { 0.35f, 0.36f, 0.42f, 1f } },
+            { "Common.Muted", new[] { 0.45f, 0.47f, 0.55f, 1f } },
+            { "Common.RowLocked", new[] { 0.8f, 0.84f, 0.9f, 1f } },
+            { "Common.RowOpen", new[] { 0.93f, 0.95f, 0.99f, 1f } },
+            { "Common.TabIdle", new[] { 0.3f, 0.34f, 0.46f, 1f } },
+            { "Dev.Box", new[] { 0.12f, 0.12f, 0.16f, 1f } },
+            { "Dev.Confirm", new[] { 0.35f, 0.1f, 0.1f, 1f } },
+            { "Dev.Dim", new[] { 0f, 0f, 0f, 0.7f } },
+            { "Dev.Prompt", new[] { 1f, 0.9f, 0.3f, 1f } },
+            { "Dev.Text", new[] { 1f, 1f, 1f, 1f } },
+            { "Dev.Yes", new[] { 0.85f, 0.2f, 0.2f, 1f } },
+            { "Gacha.RarityR", new[] { 0.62f, 0.62f, 0.66f, 1f } },
+            { "Gacha.RaritySR", new[] { 0.35f, 0.62f, 1f, 1f } },
+            { "Gacha.RaritySSR", new[] { 1f, 0.82f, 0.25f, 1f } },
+            { "Hub.MailRowOff", new[] { 0.27f, 0.3f, 0.4f, 1f } },
+            { "Hub.MailRowOn", new[] { 0.36f, 0.42f, 0.6f, 1f } },
+            { "Hub.MissionButtonText", new[] { 1f, 1f, 1f, 1f } },
+            { "Hub.MissionClaim", new[] { 0.2f, 0.65f, 0.35f, 1f } },
+            { "Hub.MissionDisabled", new[] { 0.55f, 0.57f, 0.63f, 1f } },
+            { "Hub.MissionGoto", new[] { 0.92f, 0.93f, 0.96f, 1f } },
+            { "Hub.MissionGotoText", new[] { 0.2f, 0.22f, 0.3f, 1f } },
+            { "Hub.MissionTabOff", new[] { 0.3f, 0.33f, 0.42f, 1f } },
+            { "Hub.NavTab", new[] { 0.2f, 0.23f, 0.31f, 1f } },
+            { "Hub.StoryTabOn", new[] { 0.35f, 0.31f, 0.66f, 1f } },
+            { "Hub.StoryWatch", new[] { 0.2f, 0.44f, 0.85f, 1f } },
+            { "Hub.StoryWatchNew", new[] { 0.18f, 0.54f, 0.23f, 1f } },
+            { "MiniGames.ConnectIdle", new[] { 0.96f, 0.93f, 0.8f, 1f } },
+            { "MiniGames.ConnectSelected", new[] { 1f, 0.8f, 0.25f, 1f } },
+            { "MiniGames.MemoryMatched", new[] { 0.55f, 0.8f, 0.55f, 1f } },
+            { "MiniGames.WordleAbsent", new[] { 0.47f, 0.47f, 0.5f, 1f } },
+            { "MiniGames.WordleCorrect", new[] { 0.23f, 0.6f, 0.29f, 1f } },
+            { "MiniGames.WordleDarkText", new[] { 0.13f, 0.13f, 0.2f, 1f } },
+            { "MiniGames.WordleEmpty", new[] { 0.93f, 0.93f, 0.93f, 1f } },
+            { "MiniGames.WordleKey", new[] { 0.78f, 0.8f, 0.86f, 1f } },
+            { "MiniGames.WordlePresent", new[] { 0.85f, 0.64f, 0.23f, 1f } },
+            { "MiniGames.WordleTileLetter", new[] { 1f, 1f, 1f, 1f } },
+            { "MiniGames.WordleTyping", new[] { 1f, 1f, 1f, 1f } },
+            { "Restaurant.EventLocked", new[] { 0.55f, 0.58f, 0.66f, 1f } },
+            { "Restaurant.FurnitureTint", new[] { 0.95f, 0.95f, 0.95f, 1f } },
+            { "Restaurant.GuestFrameOff", new[] { 0f, 0f, 0f, 0f } },
+            { "Restaurant.GuestFrameOn", new[] { 1f, 0.85f, 0.4f, 1f } },
+            { "Restaurant.GuestStoryLocked", new[] { 0.26f, 0.28f, 0.36f, 1f } },
+            { "Restaurant.GuestStoryOpen", new[] { 0.22f, 0.36f, 0.62f, 1f } },
+            { "Restaurant.HudBonus", new[] { 0.92f, 0.5f, 0.05f, 1f } },
+            { "Restaurant.PipOff", new[] { 0.8f, 0.8f, 0.82f, 1f } },
+            { "Restaurant.PlaceInvalid", new[] { 0.95f, 0.25f, 0.25f, 0.65f } },
+            { "Restaurant.PlaceOutline", new[] { 1f, 0.85f, 0.2f, 0.95f } },
+            { "Restaurant.PlaceValid", new[] { 0.25f, 0.85f, 0.35f, 0.65f } },
+            { "Restaurant.QualityDim", new[] { 1f, 1f, 1f, 0.35f } },
+        };
+
+        [Test]
+        public void UiPalette_AssetExists_MatchesOldColors()
+        {
+            var palette = Resources.Load<UiPalette>(UiPalette.ResourcePath);
+            Assert.IsNotNull(palette, "thiếu asset Resources/UiPalette");
+
+            var actual = new Dictionary<string, Color>();
+            foreach (var section in typeof(UiPalette).GetProperties().Where(p => p.PropertyType.Namespace == typeof(UiPalette).Namespace && p.PropertyType != typeof(UiPalette)))
+            {
+                var value = section.GetValue(palette);
+                foreach (var field in section.PropertyType.GetFields().Where(f => f.FieldType == typeof(Color)))
+                    actual[$"{section.Name}.{field.Name}"] = (Color)field.GetValue(value);
+            }
+
+            CollectionAssert.AreEquivalent(OldColors.Keys, actual.Keys, "ô UiPalette lệch bảng màu cũ trong test");
+            foreach (var pair in OldColors)
+            {
+                var c = actual[pair.Key];
+                var o = pair.Value;
+                Near(o[0], c.r, pair.Key + ".r");
+                Near(o[1], c.g, pair.Key + ".g");
+                Near(o[2], c.b, pair.Key + ".b");
+                Near(o[3], c.a, pair.Key + ".a");
+            }
+
+            Near(0.6f, palette.Battle.TurnCellMix, "Battle.TurnCellMix");
+            Near(0.7f, palette.Battle.TurnCellAlpha, "Battle.TurnCellAlpha");
+        }
+
+        // Dòng dùng Color.white/black/... làm giá trị trung tính (không tô gì lên hình), mỗi dòng một lý do.
+        private static readonly Dictionary<string, string> NeutralColorLines = new()
+        {
+            { "private Color _flashColor = Color.white;", "BattleUnitView: chớp mặc định = không nhuộm" },
+            { "_flashColor = art != null ? SpriteFlash : Color.white;", "BattleUnitView: có hình thì không nhuộm" },
+            { "_baseColor = art != null ? Color.white : unit.IsAlly", "BattleUnitView: có hình thì không nhuộm hình" },
+            { "character.Portrait != null ? Color.white : NoPortrait", "CharacterCardView: có chân dung thì không nhuộm" },
+        };
+
+        private static readonly Regex ColorLiteral = new(
+            @"new\s+Color\s*\(|Color32\s*\(|\bColor\s+\w+\s*=\s*new\s*\(|\bColor\.(white|black|red|green|blue|yellow|gray|grey|clear|cyan|magenta)\b");
+
+        // Spec 4.3: màu hiển thị nằm ở UiPalette. Ngoại lệ: UiPalette.cs, ô [SerializeField] (chỉnh trong Inspector), dòng trung tính ở trên.
+        [Test]
+        public void UiScripts_HaveNoColorLiterals()
+        {
+            var root = Path.Combine(Application.dataPath, "_Project", "UI", "Scripts");
+            var found = new List<string>();
+            foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
+            {
+                var name = Path.GetFileName(file);
+                if (name == "UiPalette.cs") continue;
+                var lines = File.ReadAllLines(file);
+                for (var i = 0; i < lines.Length; i++)
+                {
+                    var line = HardcodedTextTests.CutComment(lines[i]);
+                    if (!ColorLiteral.IsMatch(line) || line.Contains("[SerializeField]")) continue;
+                    if (NeutralColorLines.Keys.Any(line.Contains)) continue;
+                    found.Add($"{name}:{i + 1}: {line.Trim()}");
+                }
+            }
+
+            Assert.IsEmpty(found, "Màu viết cứng còn sót (chuyển vào UiPalette):\n" + string.Join("\n", found));
         }
 
         // Giá trị của tween Yoyo vô hạn tại thời điểm s: lượt chẵn đi from → to, lượt lẻ chạy ngược easing.

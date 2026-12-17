@@ -15,9 +15,9 @@ namespace BunDauPeo.UI
 
         public static Color RarityColor(Rarity rarity) => rarity switch
         {
-            Rarity.R => new Color(0.62f, 0.62f, 0.66f),
-            Rarity.SR => new Color(0.35f, 0.62f, 1f),
-            Rarity.SSR => new Color(1f, 0.82f, 0.25f),
+            Rarity.R => UiPalette.Current.Gacha.RarityR,
+            Rarity.SR => UiPalette.Current.Gacha.RaritySR,
+            Rarity.SSR => UiPalette.Current.Gacha.RaritySSR,
             _ => throw new ArgumentOutOfRangeException(nameof(rarity), rarity, null),
         };
 
@@ -62,7 +62,7 @@ namespace BunDauPeo.UI
         private static string CostText(IReadOnlyList<CurrencyAmount> cost)
         {
             var lines = new string[cost.Count];
-            for (var i = 0; i < lines.Length; i++) lines[i] = $"{cost[i].Amount} {cost[i].Type}";
+            for (var i = 0; i < lines.Length; i++) lines[i] = $"{cost[i].Amount} {CombatViewText.CurrencyName(cost[i].Type)}";
             return string.Join(" + ", lines);
         }
     }

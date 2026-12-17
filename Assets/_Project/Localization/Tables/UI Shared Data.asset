@@ -2135,6 +2135,34 @@ MonoBehaviour:
     m_Key: account.switch_btn
     m_Metadata:
       m_Items: []
+  - m_Id: 365034411618304
+    m_Key: combat.skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504384
+    m_Key: combat.skill_cd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504385
+    m_Key: combat.ultimate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504386
+    m_Key: combat.ultimate_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504387
+    m_Key: currency.coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504388
+    m_Key: currency.gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365034495504389
+    m_Key: currency.material
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

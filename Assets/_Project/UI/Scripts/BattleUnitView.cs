@@ -12,8 +12,8 @@ namespace BunDauPeo.UI
     [RequireComponent(typeof(CanvasGroup))]
     public class BattleUnitView : MonoBehaviour
     {
-        private static readonly Color EnemyColor = new(0.55f, 0.12f, 0.15f);
-        private static readonly Color BossColor = new(0.40f, 0.06f, 0.10f);
+        private static Color EnemyColor => UiPalette.Current.Common.EnemyRed;
+        private static Color BossColor => UiPalette.Current.Battle.BossUnit;
 
         [SerializeField] private Image _body;
         [SerializeField] private Text _name;
@@ -22,7 +22,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _targetMarker;
         [SerializeField] private Button _button;
 
-        private static readonly Color SpriteFlash = new(1f, 0.45f, 0.45f);
+        private static Color SpriteFlash => UiPalette.Current.Battle.SpriteFlash;
 
         private CanvasGroup _group;
         private bool _defaultKept;
@@ -41,12 +41,12 @@ namespace BunDauPeo.UI
 
         public static Color ClassColor(CharacterClass cls) => cls switch
         {
-            CharacterClass.Tank => new Color(0.45f, 0.55f, 0.68f),
-            CharacterClass.Fighter => new Color(0.92f, 0.42f, 0.27f),
-            CharacterClass.Support => new Color(0.47f, 0.78f, 0.47f),
-            CharacterClass.Marksman => new Color(0.95f, 0.80f, 0.25f),
-            CharacterClass.Mage => new Color(0.66f, 0.46f, 0.86f),
-            _ => new Color(0.7f, 0.7f, 0.7f),
+            CharacterClass.Tank => UiPalette.Current.Battle.ClassTank,
+            CharacterClass.Fighter => UiPalette.Current.Battle.ClassFighter,
+            CharacterClass.Support => UiPalette.Current.Battle.ClassSupport,
+            CharacterClass.Marksman => UiPalette.Current.Battle.ClassMarksman,
+            CharacterClass.Mage => UiPalette.Current.Battle.ClassMage,
+            _ => UiPalette.Current.Battle.ClassOther,
         };
 
         // box: hộp theo BattleLayout (gốc trái trên).

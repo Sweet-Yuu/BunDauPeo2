@@ -15,8 +15,8 @@ namespace BunDauPeo.UI
     {
         // Dùng chung cho builder và test: không nút nào của game được lọt vào dải 0–BarHeight px của khung 1920×1080.
         public static float BarHeight => UiTuning.Current.Layout.NavBarHeight;
-        private static readonly Color TabColor = new(0.20f, 0.23f, 0.31f);
-        private static readonly Color TabHighlight = new(0.30f, 0.50f, 0.90f);
+        private static Color TabColor => UiPalette.Current.Hub.NavTab;
+        private static Color TabHighlight => UiPalette.Current.Common.Accent;
 
         // Thứ tự đúng HubTab.
         [SerializeField] private Button[] _tabButtons;

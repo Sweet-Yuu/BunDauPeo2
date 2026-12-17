@@ -22,8 +22,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _laterButton;
         [SerializeField] private MiniGameLauncher _game;
 
-        private static readonly Color PipOn = new(0.91f, 0.62f, 0.10f);
-        private static readonly Color PipOff = new(0.80f, 0.80f, 0.82f);
+        private static Color PipOn => UiPalette.Current.Common.Gold;
+        private static Color PipOff => UiPalette.Current.Restaurant.PipOff;
 
         private RestaurantService _service;
         private IconicGuest _guest;

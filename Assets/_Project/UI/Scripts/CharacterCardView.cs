@@ -7,9 +7,9 @@ namespace BunDauPeo.UI
     // Một thẻ ở lưới trái màn Nhân vật. Chỉ vẽ; luật ở CharacterListRows / CharactersViewText.
     public class CharacterCardView : MonoBehaviour
     {
-        private static readonly Color SelectedFrame = new(1f, 0.82f, 0.25f);
+        private static Color SelectedFrame => UiPalette.Current.Characters.SelectedFrame;
         // Chưa có chân dung thì ảnh là ô xám (hình tạm).
-        private static readonly Color NoPortrait = new(0.54f, 0.56f, 0.61f);
+        private static Color NoPortrait => UiPalette.Current.Characters.NoPortrait;
 
         [SerializeField] private Button _button;
         [SerializeField] private Image _frame;
