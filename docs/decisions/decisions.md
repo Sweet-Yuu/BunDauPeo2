@@ -21,7 +21,9 @@
 - Thời điểm: ban đầu user chọn sau Combat 2; cùng ngày đổi thành **làm trước** (deploy Combat 2 Task 8 kẹt lỗi mạng đăng nhập Unity; user: "làm sắp xếp trước đi"). Combat 2 tạm dừng, luồng riêng, cần spec + kế hoạch user duyệt trước khi làm.
 - Giữ việc của user: phần user chỉnh thanh điều hướng trong Unity (`Restaurant.unity`, `UiPalette.asset`, ảnh `Scenes/Button|Icon|Component/`) user chọn "Commit giữ lại" trước khi bắt đầu.
 - Lý do / đánh đổi: gọn nhất về lâu dài, mỗi màn mở riêng; đổi lại việc lớn, đụng builder Editor và nhiều test tìm theo đường dẫn.
-- Trạng thái: Accepted, chưa làm.
+- Bổ sung (user duyệt spec 2026-12-18, kênh 🎨; [spec](../superpowers/specs/2026-12-17-restaurant-hierarchy-design.md), [kế hoạch](../superpowers/plans/2026-12-17-restaurant-hierarchy.md) 14 task): **gộp hiệu ứng theo màn (`FxSpot`)**: hiệu ứng là con của màn, chỉ chạy trong màn của nó. Người chơi **có** thấy khác: mưa chỉ ở Quán, dưới các nút HUD; xu bay và khách đặc biệt bị bảng che. **Gỡ menu `Rebuild Restaurant Scene`** (như Rebuild Title ở D-022); sửa giao diện Quán từ nay bằng scene + prefab trong Unity.
+- Nguyên tắc user nêu 2026-12-18 ("Code quyết định LÚC NÀO, Unity quyết định CÁI GÌ"): lần này chỉ áp cho hiệu ứng Quán; áp cho âm thanh, hiệu ứng Trận, rung, hình theo tên chỉ khi user yêu cầu (spec mục 10).
+- Trạng thái: Accepted, đã duyệt spec + kế hoạch, chưa code.
 
 ### D-022 — Localization, DOTween, không hard code, hộp chọn lần đầu ở Tiêu đề (2026-12-16)
 - Bối cảnh: user chốt 2026-12-16 (kênh 👑) sau khi tự làm thử Tiêu đề trên nhánh `user/temp` (commit `4f00853`: DOTween, ảnh/nhạc/animation Tiêu đề, bản test `TitleView.Enter` tắt kết nối).
