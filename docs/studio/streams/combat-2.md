@@ -16,3 +16,7 @@
 ## Nhật ký
 
 - 2026-12-17 — 👑 mở luồng sau khi 🧱 Nền UI trả khoá (D-022 bước 1–4 xong, `668cdc5`).
+- 2026-12-17 — 🧭 Combat 2 #1 (local_6c90bd21…) mở. Nhờ 📋 cherry-pick 4 commit spec (merge-tree sạch). Mở 🎨 soát kế hoạch sau D-022 (local_87eb8e39…, checkout chung, chỉ docs); chờ user duyệt bản sửa rồi mới mở 🔨.
+- 2026-12-17 — 📋 cherry-pick xong, push `user/temp` (0a7253b, 986d8c1, 067029e, 68c8e8d); Leader kiểm `origin/user/temp` khớp.
+- 2026-12-17 — 🎨 soát xong (chưa commit): kế hoạch + spec sửa theo D-022, dự kiến +122 EditMode (~2176), +2 PlayMode (~134), +1 dotnet. Phát hiện: ảnh mô phỏng "đã duyệt" không có file (chặn Task 6); 16/20 màn có 1–2 wave (Task 5 thêm bước bù wave); deploy Task 8 sẽ đưa luôn đăng nhập itch (`878c270`) lên server. Chờ user duyệt bản sửa + 3 dữ liệu tạm (a) wave bù = lặp wave cuối, (b) `StarRounds` = 15, (c) vẽ lại ảnh mô phỏng.
+- 2026-12-17 — User duyệt bản sửa ("Duyệt cả bản sửa", kênh 🎨; Leader kiểm transcript) + chốt "dữ liệu để mở" (số tạm chỉnh bằng Inspector/Localization Tables). Dự kiến +123 EditMode (~2177), +2 PlayMode (~134), +1 dotnet. 🎨 gửi 📋 commit kế hoạch + spec. Bước kế: 🔨 Phiên 1 (Task 1–3, +37 EditMode → 2091). Trước Task 6 phải mở 🎨 vẽ lại ảnh mô phỏng; Task 8 (server) trước Task 5–6, deploy xin user từng môi trường.
