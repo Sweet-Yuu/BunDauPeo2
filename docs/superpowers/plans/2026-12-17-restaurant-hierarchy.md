@@ -81,7 +81,7 @@ Mỗi phiên kết thúc với scene chạy được, EditMode + PlayMode xanh. 
 | Phiên | Task | Model/effort | Khoá Unity | Điểm dừng kiểm |
 |---|---|---|---|---|
 | **H-a** Nhóm + lồng | 1, 2, 3, 4 | Opus 5.5 high (đổi cây scene, snapshot) | có | Snapshot `diff` rỗng sau Task 3 và 4. **Cuối phiên:** EditMode E0+5, PlayMode P0, 0 đỏ (PlayMode cần user đóng Editor). |
-| **H-b** Prefab | 5, 6, 7, 8 | Opus 5.5 high (tham chiếu chéo prefab ↔ scene) | có | Snapshot `diff` rỗng sau Task 5, 6, 7. **Cuối phiên:** EditMode E0+7, PlayMode P0, 0 đỏ; ảnh `hub-*.png` so với ảnh gốc khác 0 điểm ảnh (trừ vùng giờ). |
+| **H-b** Prefab | 5, 6, 7, 8 | Opus 5.5 high (tham chiếu chéo prefab ↔ scene) | có | Snapshot `diff` rỗng sau Task 5, 6, 7. **Cuối phiên:** EditMode E0+7, PlayMode P0, 0 đỏ; so ảnh `hubb-*`/`hubc-*` có lọc nhiễu (chụp 2 lần, Task 8) đạt mức nhiễu nền của ảnh Tiêu đề. |
 | **H-c** Hiệu ứng | 9, 10, 11, 12 | Sonnet 5.5 high | có | **Cuối phiên:** EditMode E0+11, PlayMode P0+1, 0 đỏ. **Dừng playtest:** user xem mưa, xu bay, Lên cấp, thắng mini game, lộ thẻ Gacha (spec 8.3 cột "Khác người chơi thấy"). |
 | **H-d** Docs + kiểm cuối | 13, 14 | Sonnet 5.5 medium | có (Task 14 build WebGL) | EditMode E0+11, PlayMode P0+1, 0 đỏ; đo hiệu năng; báo cáo cuối kênh. |
 
@@ -94,7 +94,7 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 **Files:** tạo `Assets/_Project/Editor/HierarchySnapshot.cs`, `Assets/_Project/Tests/HierarchySnapshotTests.cs`.
 
 - [x] **Số gốc.** Kiểm Console sạch. EditMode bằng `unity command test run --mode EditMode`: ghi E0 (tổng/đạt/skip). Nhờ user đóng Editor, chạy PlayMode toàn bộ: ghi P0. Đỏ có sẵn thì dừng, báo 🧭, không làm tiếp.
-- [x] **Ảnh gốc** (Editor vẫn đóng): chạy lệnh `--filter Hub_Screenshots_VietnameseAndEnglish`, chép `D:/bdp_BunDauPeo/shots/hub-*.png` sang `D:/bdp_BunDauPeo/d023/before/`. Nhờ user mở lại Editor.
+- [x] **Ảnh gốc** (Editor vẫn đóng): chạy lệnh `--filter Hub_Screenshots_VietnameseAndEnglish`, chép `D:/bdp_BunDauPeo/shots/hub[bc]-*.png` (41 ảnh `hubb-*`, `hubc-*`) sang `D:/bdp_BunDauPeo/d023/before/`. Nhờ user mở lại Editor.
 - [x] **Test trước (đỏ):** `HierarchySnapshotTests`:
   - `Canonical_SkipsGroupAndHolderAncestors`: dựng cây tạm `Canvas/Hud/LobbyHud/Btn` và `Canvas/Panels/MailPage/MailPageRoot/Box` với tập bỏ `{Hud, Panels}` và cặp `{MailPage → MailPageRoot}`. Đường chuẩn hoá ra `Canvas/LobbyHud/Btn`, `Canvas/MailPageRoot/Box`, còn chính `MailPage` ra `Canvas/MailPage`. Object không bao giờ tự bỏ chính nó.
   - `Lines_DepthFirst_WithValuesAndReferences`: cây 3 object có `Image` (màu) và một MonoBehaviour tham chiếu object anh em. Dòng ra theo chiều sâu, có màu, tham chiếu ghi bằng đường chuẩn hoá, không có `m_Father`/`m_Children`.
@@ -165,20 +165,27 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 - [ ] **Test:** `ScreenPrefabs_NoEmbeddedScript_NoOldRefs`: mỗi file trong `UI/Prefabs/Restaurant/**` không chứa `!u!115` (L-076); `AssetDatabase.GetDependencies(path, true)` không có đường chứa `/_Old/`.
 - [ ] Xoá `[MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]` và `RebuildRestaurantScene` (`ProjectSetup.cs:498-499`). `grep -rn RebuildRestaurantScene Assets/` chỉ còn 0 dòng code. Docs sửa ở Task 13. Thêm dòng `// shortcut: …` ở `ProjectSetup.cs:1232` đúng spec 9.
-- [ ] EditMode: **E0+7**, 0 đỏ. Nhờ user đóng Editor: PlayMode toàn bộ **P0**, 0 đỏ; chạy `--filter Hub_Screenshots_VietnameseAndEnglish`, so ảnh:
+- [ ] EditMode: **E0+7**, 0 đỏ. Nhờ user đóng Editor: PlayMode toàn bộ **P0**, 0 đỏ.
+- [ ] **So ảnh có lọc nhiễu** (kiểm phụ; kiểm chính là snapshot `diff`). Ảnh của `Hub_Screenshots_VietnameseAndEnglish` tên là `hubb-*.png`, `hubc-*.png` (41 ảnh, gốc ở `D:/bdp_BunDauPeo/d023/before/`). Ảnh có khách đi và hộp đang mờ dần, nên mỗi lần chụp khác nhau một chút, kể cả màn Tiêu đề không đụng tới (H-a đo: 26/41 ảnh khác gốc chỉ vì nhiễu). Cách lọc không cần thêm code Unity: chạy `--filter Hub_Screenshots_VietnameseAndEnglish` **hai lần**, sau mỗi lần chép `D:/bdp_BunDauPeo/shots/hub[bc]-*.png` sang `D:/bdp_BunDauPeo/d023/after-a/` rồi `after-b/`. Một điểm ảnh tính là **lệch thật** khi nó giống nhau ở hai lần chụp sau (`a == b`) nhưng khác ảnh gốc. Lỗi thứ tự vẽ hay mất hình thì lần nào chụp cũng ra như nhau, còn khách và hộp mờ thì đổi giữa hai lần.
 
 ```bash
 python - <<'EOF'
 from PIL import Image, ImageChops
 import glob, os
-for b in sorted(glob.glob("D:/bdp_BunDauPeo/d023/before/hub-*.png")):
-    a = "D:/bdp_BunDauPeo/shots/" + os.path.basename(b)
-    box = ImageChops.difference(Image.open(b).convert("RGB"), Image.open(a).convert("RGB")).getbbox()
-    print(os.path.basename(b), "SAME" if box is None else f"DIFF {box}")
+D = "D:/bdp_BunDauPeo/d023/"
+def mask(x, y):  # 255 where pixels differ
+    return ImageChops.difference(x, y).convert("L").point(lambda v: 255 if v > 8 else 0)
+for p in sorted(glob.glob(D + "before/hub[bc]-*.png")):
+    n = os.path.basename(p)
+    g, a, b = (Image.open(D + d + n).convert("RGB") for d in ("before/", "after-a/", "after-b/"))
+    noise = mask(a, b)                      # nhiễu: hai lần chụp sau khác nhau
+    real = ImageChops.subtract(ImageChops.multiply(mask(g, a), mask(g, b)), noise)  # khác gốc ở cả a, b và a == b
+    count = sum(1 for v in real.getdata() if v)
+    print(f"{n:40} real={count:7} box={real.getbbox()} noise={sum(1 for v in noise.getdata() if v)}")
 EOF
 ```
 
-  Mọi ảnh `SAME`. `DIFF` thì mở hai ảnh, giải thích từng vùng (chỉ chấp nhận chữ đổi theo giờ), ghi vào báo cáo.
+  **Đạt** khi mọi ảnh `real` ≤ số của `hubc-title.png` và `hubc-title-en.png` (Tiêu đề không đổi, nên số đó là mức nhiễu nền), hoặc `real = 0`. Ảnh vượt mức thì mở `before/`, `after-a/` cùng tên tại `box` và giải thích. Chỉ chấp nhận khách/hộp mờ trùng vị trí ở cả hai lần chụp. Không chấp nhận: hình thiếu, đè sai, lệch chỗ. Ghi bảng `real`/`noise` vào báo cáo.
 - [ ] **Hết Phiên H-b.** Báo 🧭: số test, 3 `diff` rỗng, bảng so ảnh, 25 prefab.
 
 ### Task 9: `FxSpot` + `IFxPlayable` (spec 8.2)
@@ -243,7 +250,7 @@ EOF
 ### Task 14: Kiểm cuối (spec 12)
 
 - [ ] Snapshot cuối `final.txt`: `diff` với `before.txt` chỉ có phần hiệu ứng đã liệt kê ở Task 10–11.
-- [ ] EditMode **E0+11**, PlayMode **P0+1**, 0 đỏ. So ảnh `hub-*.png` lần cuối (lệnh ở Task 8).
+- [ ] EditMode **E0+11**, PlayMode **P0+1**, 0 đỏ. So ảnh `hubb-*`/`hubc-*` lần cuối: chụp hai lần mới vào `after-a/`, `after-b/`, chạy lại script và áp tiêu chí ở Task 8. Từ Task 10–12, mưa và hiệu ứng có thể làm ảnh Quán khác thật; ảnh nào vượt mức thì giải thích theo bảng spec 8.3.
 - [ ] Đo theo [performance.md](../../studio/performance.md): `PerfRestaurantTests`, `GcMeasureTests` (Quán đứng yên 0 B/khung); build WebGL Release (lệnh ở unity-workflow) ≤ 50 MB. Ghi một dòng sổ đo.
 - [ ] `git status --short`: chỉ file của kế hoạch + file user. Xoá file tạm ngoài repo không cần giữ (giữ `D:/bdp_BunDauPeo/d023/` tới khi 🧭 đóng luồng).
 - [ ] Báo cáo cuối kênh (mẫu [brief.md](../../studio/brief.md)) cho 📋 và 🧭: số test, các `diff`, bảng so ảnh, 25 prefab, 13 điểm hiệu ứng, dòng docs cần 👑 sửa, việc "Để sau" ở spec 11.
