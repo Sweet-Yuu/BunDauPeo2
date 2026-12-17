@@ -43,6 +43,8 @@ namespace BunDauPeo.Core
         public AfkState Afk = new();
         // Id các màn đã thắng lần đầu; id lạ (màn đã bị xoá khỏi catalog) được giữ nguyên.
         public List<string> ClearedStages = new();
+        // Sao tốt nhất mỗi màn: bản chép của ServerState.StageStars (server là bản chính, D-005); save cũ thiếu field thì rỗng.
+        public List<StageStar> StageStars = new();
         // Id màn đã xem đoạn cốt truyện (client giữ, D-020); id lạ giữ nguyên. Reset xoá cùng cả save.
         public List<string> StageStorySeen = new();
         // Đã hiện popup cấp tối đa của bản demo một lần.

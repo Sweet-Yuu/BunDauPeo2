@@ -119,6 +119,9 @@
 
 ## Task 8: Server giữ sao (phương án B), phiên "Combat 2-S", làm TRƯỚC Task 5 và 6
 
+- [x] **Code + test xong 2026-12-17 (🔨 Combat 2-S, `user/temp`), (a)–(g) đủ trừ deploy/smoke.** EditMode 2105 (1 skip có sẵn), `dotnet test` 44 (+1). Không thêm cờ `NewBest` (UI chưa cần). `StageProgressService` tạm gửi `stars = 0` (server ghi 1 sao khi thắng) tới khi Task 5 tính sao thật. Thêm: `ServerProtocolTests` và `ItchAuthTests.Login_DtoJson_NumbersFixed` đang ghim Version 3, đổi thành 4.
+- [ ] **Deploy `development` + smoke:** chờ user cho phép trong kênh 🔨.
+
 Nguồn: 🧭 Online đã đọc code (2026-12-01); 🎨 kiểm lại **trên `user/temp` ngày 2026-12-17**: `ServerProtocol.Version = 3`, `MinProtocolVersion = 3` (kế hoạch itch.io D-021 cũng giữ 3/3, không ai khác dùng số 4); `CompleteStage(ServerState, GameData, ServerContext, string ticket, bool won)` ở `ServerHandlers.Stage.cs:55`; `StageRewardPayload` dòng 16; `StageProgressService` gọi `CompleteStageAsync(requestId, won.Ticket, true)` *nay ở ~dòng 152*; `ServerModule.CompleteStage(..., string ticket, bool won)` dòng ~65–69; `UgsGameServer.CompleteStageAsync` dòng ~134; `ServerStateTests.Clone_IsDeep_ForEveryListField` có sẵn; test handler ở `HandlerStageTests`, test module ở `ServerModule/BunDauPeoServer.Tests`. Cỡ nhỏ-vừa, rủi ro thấp nếu đúng thứ tự.
 
 **Deploy (sửa 2026-12-17): chỉ làm khi user cho phép rõ ràng trong kênh 🔨, từng môi trường một** (`development`; `demo` của bản web và `production` mỗi cái cần cho phép riêng, [unity-workflow](../../guides/unity-workflow.md) mục Online). Chưa được phép thì dừng sau test, báo Leader. Lưu ý: module dựng từ `user/temp` đã có **ItchLogin của D-021 chưa deploy** (`878c270`), nên deploy Task 8 sẽ đưa cả ItchLogin lên môi trường đó; nói rõ điều này khi xin phép.

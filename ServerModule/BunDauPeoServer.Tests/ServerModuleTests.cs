@@ -254,6 +254,7 @@ public class ServerModuleTests
             LastRequestId = "r",
             LastResultJson = "{}",
             ClaimedGiftIds = { "g" },
+            StageStars = { new BunDauPeo.Core.StageStar { Id = "s1", Stars = 2 } },
         };
 
         Assert.That(JsonConvert.SerializeObject(state), Is.EqualTo(ServerStateJsonSample.Expected));
@@ -295,7 +296,7 @@ public class ServerModuleTests
                      ServerProtocol.ListGifts, ServerProtocol.ClaimGift, ServerProtocol.ClaimAllGifts,
                  })
             Assert.That(names, Does.Contain(expected));
-        Assert.That(ServerProtocol.Version, Is.EqualTo(3));
+        Assert.That(ServerProtocol.Version, Is.EqualTo(4));
         Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(3), "the phase-2 client is refused so it cannot overwrite level data");
     }
 
@@ -397,6 +398,16 @@ public class ServerModuleTests
         Assert.That(GameDataSource.Data.Banners.Any(b => b.FreePullDaily), Is.True);
     }
 
+    // Máy bản 3 gọi CompleteStage không có "stars": tham số phải tuỳ chọn, mặc định 0 (server nâng thắng lên 1 sao).
+    [Test]
+    public void CompleteStage_StarsOptional_DefaultsToZero()
+    {
+        var stars = typeof(ServerModule).GetMethod(nameof(ServerModule.CompleteStage))!.GetParameters().Single(p => p.Name == "stars");
+        Assert.That(stars.ParameterType, Is.EqualTo(typeof(int)));
+        Assert.That(stars.IsOptional, Is.True);
+        Assert.That(stars.DefaultValue, Is.EqualTo(0));
+    }
+
     [Test]
     public void ReadsGameDataWithoutExpPotionField_DefaultsToZero()
     {
@@ -418,5 +429,6 @@ public static class ServerStateJsonSample
         + "\"GachaHistory\":[{\"Utc\":5,\"BannerId\":\"b\",\"Count\":1,\"CharacterIds\":[\"a\"]}],"
         + "\"Stamina\":{\"Current\":40,\"AnchorUtcTicks\":638700000000000123},\"ClearedStages\":[\"s1\"],"
         + "\"Missions\":{\"DailyDay\":740000,\"DailyWins\":2,\"DailyPulls\":1,\"DailyClaimed\":[\"d\"],\"FreePullDay\":739999,\"NewbieClaimed\":[\"n\"]},"
-        + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"]}";
+        + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"],"
+        + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}]}";
 }

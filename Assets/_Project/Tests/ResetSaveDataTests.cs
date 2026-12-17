@@ -94,6 +94,20 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, live.Wallet.Get(CurrencyType.ExpPotion));
         }
 
+        // D-005: sao màn (bản chép của server, Combat 2) cũng bị xoá ở máy.
+        [Test]
+        public void Reset_ClearsStageStars()
+        {
+            var a = TestData.Character("a");
+            var config = TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a);
+            var live = new GameSession(_service, TestData.Catalog(a), config);
+            live.Save.StageStars.Add(new StageStar { Id = "s1", Stars = 3 });
+
+            Assert.IsTrue(ResetSaveData.Run(() => true, _service, live));
+
+            Assert.IsEmpty(live.Save.StageStars);
+        }
+
         // Review O1 mục 1: chế độ UGS mà chưa có session (chưa Play, hay còn ở Tiêu đề) không với tới save trên server; chỉ xoá bản đệm
         // thì Play lại tiến độ về như cũ (D-005). Từ chối, báo cần vào game, không hỏi và không xoá gì.
         [Test]

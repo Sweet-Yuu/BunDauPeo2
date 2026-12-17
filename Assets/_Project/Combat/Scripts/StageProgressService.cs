@@ -149,7 +149,8 @@ namespace BunDauPeo.Combat
             if (stage.Kind != StageKind.Battle) return new StageCompleteResult(StageCompleteStatus.WrongKind);
             if (GetStatus(id) == StageStatus.Locked) return new StageCompleteResult(StageCompleteStatus.Locked);
 
-            var result = await _gate.RunAsync(requestId => _server.CompleteStageAsync(requestId, won.Ticket, true));
+            // shortcut: chưa tính sao (Task 5 truyền sao từ BattleSession), gửi 0 thì server ghi 1 sao cho trận thắng.
+            var result = await _gate.RunAsync(requestId => _server.CompleteStageAsync(requestId, won.Ticket, true, 0));
             // Lỗi mạng cuối cùng (hộp mạng đã hiện) hoặc phiên hỏng: không đổi gì, bấm lại được.
             if (!result.Ok) return new StageCompleteResult(StageCompleteStatus.Offline);
 

@@ -36,6 +36,7 @@ namespace BunDauPeo.Tests
             LastRequestId = "r",
             LastResultJson = "{}",
             ClaimedGiftIds = new List<string> { "g1" },
+            StageStars = new List<StageStar> { new StageStar { Id = "s1", Stars = 2 } },
         };
 
         [Test]
@@ -98,7 +99,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(ReferenceEquals(f.GetValue(orig), f.GetValue(clone)), f.Name + " dùng chung tham chiếu");
                 checkedFields++;
             }
-            Assert.AreEqual(8, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
+            Assert.AreEqual(9, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
             Assert.IsFalse(ReferenceEquals(orig.Missions, clone.Missions));
             Assert.IsFalse(ReferenceEquals(orig.Missions.DailyClaimed, clone.Missions.DailyClaimed));
             Assert.IsFalse(ReferenceEquals(orig.Missions.NewbieClaimed, clone.Missions.NewbieClaimed));
@@ -143,6 +144,7 @@ namespace BunDauPeo.Tests
                 LastRequestId = "r",
                 LastResultJson = "{}",
                 ClaimedGiftIds = { "g" },
+                StageStars = { new StageStar { Id = "s1", Stars = 2 } },
             };
             const string expected =
                 "{\"Version\":1,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
@@ -151,7 +153,8 @@ namespace BunDauPeo.Tests
                 + "\"GachaHistory\":[{\"Utc\":5,\"BannerId\":\"b\",\"Count\":1,\"CharacterIds\":[\"a\"]}],"
                 + "\"Stamina\":{\"Current\":40,\"AnchorUtcTicks\":638700000000000123},\"ClearedStages\":[\"s1\"],"
                 + "\"Missions\":{\"DailyDay\":740000,\"DailyWins\":2,\"DailyPulls\":1,\"DailyClaimed\":[\"d\"],\"FreePullDay\":739999,\"NewbieClaimed\":[\"n\"]},"
-                + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"]}";
+                + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"],"
+                + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}]}";
             Assert.AreEqual(expected, JsonUtility.ToJson(state));
         }
 
@@ -167,6 +170,17 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("r", s.LastRequestId);
             var fresh = ServerState.NewGame(new GameData { Stamina = new StaminaData(), NewGame = new NewGameData() });
             Assert.AreEqual(0, fresh.ClaimedGiftIds.Count);
+        }
+
+        // State trên server trước Combat 2 (chưa có StageStars) mở ra rỗng; màn đã qua vẫn còn.
+        [Test]
+        public void OldState_WithoutStageStars_DefaultsEmpty()
+        {
+            const string old = "{\"Version\":1,\"Revision\":4,\"Gem\":50,\"ClearedStages\":[\"s1\"],\"ClaimedGiftIds\":[\"g\"]}";
+            var s = JsonUtility.FromJson<ServerState>(old);
+            Assert.IsNotNull(s.StageStars);
+            Assert.IsEmpty(s.StageStars);
+            CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
         }
 
         [Test]

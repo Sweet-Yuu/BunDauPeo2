@@ -55,7 +55,8 @@ namespace BunDauPeo.Tests
         // Mọi field của state, để so "từ chối thì không đổi gì" (Clone phòng handler sửa tại chỗ rồi mới từ chối).
         static string Snap(ServerState s) =>
             $"{s.Revision}|{s.Gem}|{string.Join(",", s.OwnedCharacterIds)}|{s.Fragments.Count}|{s.StarUps.Count}|{s.GachaPity.Count}|{s.GachaHistory.Count}" +
-            $"|{s.Stamina.Current}|{s.Stamina.AnchorUtcTicks}|{string.Join(",", s.ClearedStages)}|{s.PendingTicket}|{s.PendingStageId}|{s.ActiveSessionId}";
+            $"|{s.Stamina.Current}|{s.Stamina.AnchorUtcTicks}|{string.Join(",", s.ClearedStages)}|{s.PendingTicket}|{s.PendingStageId}|{s.ActiveSessionId}" +
+            $"|{string.Join(",", s.StageStars.ConvertAll(e => e.Id + ":" + e.Stars))}";
 
         static void AssertRejected(HandlerOutcome r, CommandCode code, ServerState original, string snap, string label)
         {
@@ -323,6 +324,106 @@ namespace BunDauPeo.Tests
 
             AssertRejected(second, CommandCode.TicketMismatch, s, snap, "the same ticket again");
             Assert.AreEqual(1100, s.Gem, "paid once");
+        }
+
+        // ---- Sao (Combat 2, phương án B): server giữ sao tốt nhất của mỗi màn ----
+
+        HandlerOutcome Finish(ServerState s, string stage, bool won, int stars)
+        {
+            var enter = ServerHandlers.EnterStage(s, Data(), Ctx(), stage, Team("a"));
+            Assert.AreEqual(CommandCode.Ok, enter.Code, $"setup: enter {stage}");
+            return ServerHandlers.CompleteStage(s, Data(), Ctx(), ((EnterStagePayload)enter.Payload).Ticket, won, stars);
+        }
+
+        // Không có mục thì struct mặc định cho 0.
+        static int StarsOf(ServerState s, string id) => s.StageStars.Find(e => e.Id == id).Stars;
+
+        [Test]
+        public void CompleteStage_Won_ClampsStars_AtLeastOne()
+        {
+            foreach (var (sent, kept) in new[] { (-4, 1), (0, 1), (1, 1), (2, 2), (3, 3), (9, 3) })
+            {
+                var s = State();
+                var p = (StageRewardPayload)Finish(s, "s1", true, sent).Payload;
+                Assert.AreEqual(kept, StarsOf(s, "s1"), $"sent {sent}");
+                Assert.AreEqual(kept, p.Stars, $"payload, sent {sent}");
+                Assert.AreEqual(1, s.StageStars.Count, $"one entry, sent {sent}");
+            }
+        }
+
+        [Test]
+        public void CompleteStage_Won_FewerStarsLater_KeepsBest()
+        {
+            var s = State();
+            Finish(s, "s1", true, 3);
+
+            var p2 = (StageRewardPayload)Finish(s, "s1", true, 2).Payload;
+            var p1 = (StageRewardPayload)Finish(s, "s1", true, 1).Payload;
+
+            Assert.AreEqual(3, StarsOf(s, "s1"));
+            Assert.AreEqual((3, 3), (p2.Stars, p1.Stars), "the payload reports the best, not this run");
+            Assert.AreEqual(1, s.StageStars.Count);
+        }
+
+        [Test]
+        public void CompleteStage_Won_MoreStarsLater_RaisesBest_PerStage()
+        {
+            var s = State();
+            Finish(s, "s1", true, 1);
+            Finish(s, "s2", true, 2);
+
+            var p = (StageRewardPayload)Finish(s, "s1", true, 3).Payload;
+
+            Assert.AreEqual(3, p.Stars);
+            Assert.AreEqual(3, StarsOf(s, "s1"));
+            Assert.AreEqual(2, StarsOf(s, "s2"), "another stage keeps its own stars");
+            Assert.AreEqual(2, s.StageStars.Count, "raised in place, not added twice");
+        }
+
+        [Test]
+        public void CompleteStage_Lost_RecordsNoStars()
+        {
+            var s = State();
+            Finish(s, "s1", true, 1);
+
+            var p = (StageRewardPayload)Finish(s, "s1", false, 3).Payload;
+
+            Assert.AreEqual(1, StarsOf(s, "s1"), "a loss never raises stars, whatever the client sends");
+            Assert.AreEqual(0, p.Stars);
+            var fresh = State();
+            Finish(fresh, "s1", false, 3);
+            Assert.IsEmpty(fresh.StageStars);
+        }
+
+        [Test]
+        public void CompleteStage_Rejected_LeavesStarsUntouched()
+        {
+            var data = Data();
+            var s = State();
+            Finish(s, "s1", true, 1);
+            ServerHandlers.EnterStage(s, data, Ctx(), "s1", Team("a"));
+            var snap = Snap(s);
+
+            AssertRejected(ServerHandlers.CompleteStage(s, data, Ctx(), "wrong", true, 3), CommandCode.TicketMismatch, s, snap, "wrong ticket");
+            Assert.AreEqual(1, StarsOf(s, "s1"));
+        }
+
+        [Test]
+        public void Story_HasNoStars()
+        {
+            var s = State("s1", "s2");
+            Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStory(s, Data(), "st").Code);
+            Assert.IsEmpty(s.StageStars);
+        }
+
+        [Test]
+        public void ResetState_ClearsStars()
+        {
+            var s = State();
+            Finish(s, "s1", true, 3);
+            Assert.IsNotEmpty(s.StageStars, "setup");
+
+            Assert.IsEmpty(ServerHandlers.ResetState(Data(), "keep").StageStars);
         }
 
         [Test]

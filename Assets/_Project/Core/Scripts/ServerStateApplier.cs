@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace BunDauPeo.Core
 {
-    // Cầu nối PlayerSave (máy) ↔ ServerState (server giữ, spec con 4.3): server là bản chính của 8 field này.
+    // Cầu nối PlayerSave (máy) ↔ ServerState (server giữ, spec con 4.3): server là bản chính của 9 field này.
     public static class ServerStateApplier
     {
-        // Chép 8 field server giữ vào save; Gem nằm trong Balances nên thay mục cũ.
+        // Chép 9 field server giữ vào save; Gem nằm trong Balances nên thay mục cũ.
         public static void Apply(PlayerSave save, ServerState state)
         {
             SetGem(save, state.Gem);
@@ -20,6 +20,7 @@ namespace BunDauPeo.Core
             ServerHandlers.TrimHistory(save.GachaHistory);
             save.Stamina = new StaminaState { Current = state.Stamina.Current, AnchorUtcTicks = state.Stamina.AnchorUtcTicks };
             save.ClearedStages = new List<string>(state.ClearedStages);
+            save.StageStars = new List<StageStar>(state.StageStars);
             save.Missions = (state.Missions ?? new MissionState()).Clone();
         }
 
@@ -39,6 +40,7 @@ namespace BunDauPeo.Core
                 GachaHistory = new List<GachaHistoryEntry>(save.GachaHistory.ConvertAll(HistoryToTicks)),
                 Stamina = new StaminaState { Current = save.Stamina.Current, AnchorUtcTicks = save.Stamina.AnchorUtcTicks },
                 ClearedStages = new List<string>(save.ClearedStages),
+                StageStars = new List<StageStar>(save.StageStars),
                 Missions = (save.Missions ?? new MissionState()).Clone(),
             };
             ServerHandlers.TrimHistory(state.GachaHistory);
@@ -66,6 +68,7 @@ namespace BunDauPeo.Core
             copy.GachaHistory = new List<GachaHistoryEntry>();
             copy.Stamina = new StaminaState();
             copy.ClearedStages = new List<string>();
+            copy.StageStars = new List<StageStar>();
             copy.Missions = new MissionState();
             return JsonUtility.ToJson(copy);
         }

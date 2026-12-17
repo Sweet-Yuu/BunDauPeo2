@@ -349,7 +349,7 @@ public class ItchAuthTests
         Assert.That((int)ItchLoginStatus.Switch, Is.EqualTo(1));
         Assert.That((int)ItchLoginStatus.InvalidCode, Is.EqualTo(2));
         Assert.That((int)ItchLoginStatus.Unavailable, Is.EqualTo(3));
-        Assert.That(ServerProtocol.Version, Is.EqualTo(3));
+        Assert.That(ServerProtocol.Version, Is.EqualTo(4));
         Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(3));
         await Task.CompletedTask;
     }

@@ -64,9 +64,9 @@ public class ServerModule
 
     [CloudCodeFunction(ServerProtocol.CompleteStage)]
     public Task<CommandResponse> CompleteStage(IExecutionContext ctx, IGameApiClient api,
-        int protocolVersion, string sessionId, string requestId, string ticket, bool won) =>
+        int protocolVersion, string sessionId, string requestId, string ticket, bool won, int stars = 0) =>
         Command(ctx, api, protocolVersion, sessionId, requestId,
-            (s, c) => ServerHandlers.CompleteStage(s, GameDataSource.Data, c, ticket, won));
+            (s, c) => ServerHandlers.CompleteStage(s, GameDataSource.Data, c, ticket, won, stars));
 
     [CloudCodeFunction(ServerProtocol.CompleteStory)]
     public Task<CommandResponse> CompleteStory(IExecutionContext ctx, IGameApiClient api,

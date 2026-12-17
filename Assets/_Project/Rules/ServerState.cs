@@ -26,6 +26,8 @@ namespace BunDauPeo.Rules
         public string LastRequestId = "";
         public string LastResultJson = "";
         public List<string> ClaimedGiftIds = new();
+        // Sao tốt nhất mỗi màn Battle (Combat 2, phương án B); chỉ tăng. Màn đã qua mà chưa có mục: hiển thị 1 sao, không migrate.
+        public List<StageStar> StageStars = new();
 
         // Sao chép sâu: thêm field List mới mà quên chép thì ServerStateTests.Clone_IsDeep_ForEveryListField đỏ.
         public ServerState Clone()
@@ -46,6 +48,7 @@ namespace BunDauPeo.Rules
             c.ClearedStages = new List<string>(ClearedStages);
             c.Missions = Missions.Clone();
             c.ClaimedGiftIds = new List<string>(ClaimedGiftIds);
+            c.StageStars = new List<StageStar>(StageStars);
             return c;
         }
 

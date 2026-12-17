@@ -19,6 +19,8 @@ namespace BunDauPeo.Rules
         public long Gem;
         public long Material;
         public long ExpPotion;
+        // Sao tốt nhất của màn sau lượt này (thua: 0).
+        public int Stars;
     }
 
     // Màn, thể lực, reset. Handler nhận state đã là bản sao (CommandRunner); từ chối thì không để lại thay đổi nào trên state.
@@ -52,7 +54,10 @@ namespace BunDauPeo.Rules
             return HandlerOutcome.Ok(s, new EnterStagePayload { Ticket = s.PendingTicket, StaminaCost = stage.StaminaCost });
         }
 
-        public static HandlerOutcome CompleteStage(ServerState s, GameData data, ServerContext ctx, string ticket, bool won)
+        const int MaxStars = 3;
+
+        // stars là số client tự tính (như won): server tin, chỉ kẹp 1..3 khi thắng và giữ số cao nhất (kế hoạch Combat 2, Task 8 (g)).
+        public static HandlerOutcome CompleteStage(ServerState s, GameData data, ServerContext ctx, string ticket, bool won, int stars = 0)
         {
             // Hai chuỗi rỗng không được coi là khớp.
             if (string.IsNullOrEmpty(ticket) || ticket != s.PendingTicket) return HandlerOutcome.Reject(CommandCode.TicketMismatch);
@@ -70,7 +75,18 @@ namespace BunDauPeo.Rules
             if (first) s.ClearedStages.Add(stage.Id);
             MissionRules.RollDay(s.Missions, ctx.NowUtc);
             s.Missions.DailyWins = Math.Min(s.Missions.DailyWins + 1, MissionRules.CounterCap(data, MissionRules.CounterWins));
-            return HandlerOutcome.Ok(s, new StageRewardPayload { FirstClear = first, Gem = reward.Gem, Material = reward.Material, ExpPotion = reward.ExpPotion });
+            var best = RecordStars(s, stage.Id, Math.Clamp(stars, 1, MaxStars));
+            return HandlerOutcome.Ok(s, new StageRewardPayload { FirstClear = first, Gem = reward.Gem, Material = reward.Material, ExpPotion = reward.ExpPotion, Stars = best });
+        }
+
+        // Ghi khi cao hơn số đã có; trả số tốt nhất sau lần này.
+        static int RecordStars(ServerState s, string stageId, int stars)
+        {
+            var at = s.StageStars.FindIndex(e => e.Id == stageId);
+            if (at < 0) s.StageStars.Add(new StageStar { Id = stageId, Stars = stars });
+            else if (stars > s.StageStars[at].Stars) s.StageStars[at] = new StageStar { Id = stageId, Stars = stars };
+            else return s.StageStars[at].Stars;
+            return stars;
         }
 
         public static HandlerOutcome CompleteStory(ServerState s, GameData data, string stageId)

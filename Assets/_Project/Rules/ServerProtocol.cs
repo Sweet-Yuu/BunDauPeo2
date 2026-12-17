@@ -31,7 +31,8 @@ namespace BunDauPeo.Rules
         public const string ClaimAllGifts = "ClaimAllGifts";
 
         // Máy gửi Version; server từ chối bản dưới MinProtocolVersion (hàng rào bản cũ, spec con 3.3).
-        public const int Version = 3;
+        // 4: CompleteStage nhận "stars" (Combat 2). Bản 3 vẫn được nhận: thiếu "stars" thì module coi là 0.
+        public const int Version = 4;
         public const int MinProtocolVersion = 3;
 
         // Message của ClientTooOldException bắt đầu bằng chuỗi này để máy nhận ra qua lỗi Cloud Code.

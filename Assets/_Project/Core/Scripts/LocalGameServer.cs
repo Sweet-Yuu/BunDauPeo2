@@ -240,8 +240,8 @@ namespace BunDauPeo.Core
             Command(nameof(EnterStageAsync), requestId,
                 (s, c) => ServerHandlers.EnterStage(s, _data, c, stageId, new List<string>(team ?? new List<string>())));
 
-        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won) =>
-            Command(nameof(CompleteStageAsync), requestId, (s, c) => ServerHandlers.CompleteStage(s, _data, c, ticket, won));
+        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won, int stars) =>
+            Command(nameof(CompleteStageAsync), requestId, (s, c) => ServerHandlers.CompleteStage(s, _data, c, ticket, won, stars));
 
         public Task<OnlineResult<CommandResponse>> CompleteStoryAsync(string requestId, string stageId) =>
             Command(nameof(CompleteStoryAsync), requestId, (s, c) => ServerHandlers.CompleteStory(s, _data, stageId));

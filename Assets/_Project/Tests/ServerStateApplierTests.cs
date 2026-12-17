@@ -9,9 +9,9 @@ namespace BunDauPeo.Tests
 {
     public class ServerStateApplierTests
     {
-        // Bảng "server giữ" của spec con 4.3: đúng 8 field của ServerState chảy sang PlayerSave.
+        // Bảng "server giữ" của spec con 4.3 (thêm sao màn ở Combat 2): đúng 9 field của ServerState chảy sang PlayerSave.
         private static readonly string[] ServerHeld =
-            { "Gem", "OwnedCharacterIds", "Fragments", "StarUps", "GachaPity", "GachaHistory", "Stamina", "ClearedStages" };
+            { "Gem", "OwnedCharacterIds", "Fragments", "StarUps", "GachaPity", "GachaHistory", "Stamina", "ClearedStages", "StageStars" };
 
         private static ServerState Sample() => new ServerState
         {
@@ -23,6 +23,7 @@ namespace BunDauPeo.Tests
             GachaHistory = new List<GachaHistoryEntry> { new() { Utc = 638_000_000_000_000_000L, BannerId = "b1", Count = 1, CharacterIds = new[] { "a" } } },
             Stamina = new StaminaState { Current = 40, AnchorUtcTicks = 777 },
             ClearedStages = new List<string> { "s1" },
+            StageStars = new List<StageStar> { new() { Id = "s1", Stars = 2 } },
         };
 
         [Test]
@@ -147,6 +148,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, upload.GachaPity.Count);
             Assert.AreEqual(0, upload.GachaHistory.Count);
             Assert.AreEqual(0, upload.ClearedStages.Count);
+            Assert.AreEqual(0, upload.StageStars.Count);
             Assert.AreEqual(0, upload.Stamina.Current);
             Assert.AreEqual(50, new Wallet(upload).Get(CurrencyType.Coin));
             Assert.AreEqual(7, new Wallet(upload).Get(CurrencyType.Material));
@@ -189,6 +191,53 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, save.CharacterLevels.Count);
             Assert.AreEqual(("a", 4), (save.CharacterLevels[0].CharacterId, save.CharacterLevels[0].Level));
             Assert.IsFalse(ServerStateApplier.PruneUnowned(save));
+        }
+
+        // Sao gắn với id màn, không với nhân vật: bỏ nhân vật không còn sở hữu không được đụng sao (kể cả id màn lạ).
+        [Test]
+        public void Prune_KeepsStageStars()
+        {
+            var save = new PlayerSave();
+            save.OwnedCharacterIds.Add("a");
+            save.BattleTeam.Add("x");
+            save.StageStars.Add(new StageStar { Id = "s1", Stars = 3 });
+            save.StageStars.Add(new StageStar { Id = "gone", Stars = 1 });
+
+            Assert.IsTrue(ServerStateApplier.PruneUnowned(save), "setup: something else was pruned");
+
+            Assert.AreEqual(2, save.StageStars.Count);
+            Assert.AreEqual(("s1", 3), (save.StageStars[0].Id, save.StageStars[0].Stars));
+        }
+
+        // Apply thay cả danh sách bằng bản của server (server là bản chính), không gộp với sao cũ trong máy.
+        [Test]
+        public void Apply_ReplacesStageStars_WithServerCopy()
+        {
+            var save = new PlayerSave();
+            save.StageStars.Add(new StageStar { Id = "edited", Stars = 3 });
+
+            ServerStateApplier.Apply(save, new ServerState { StageStars = { new StageStar { Id = "s1", Stars = 1 } } });
+            Assert.AreEqual(1, save.StageStars.Count);
+            Assert.AreEqual(("s1", 1), (save.StageStars[0].Id, save.StageStars[0].Stars));
+
+            ServerStateApplier.Apply(save, new ServerState());
+            Assert.IsEmpty(save.StageStars, "a reset server state empties the copy");
+        }
+
+        // Save trên đĩa trước Combat 2 không có field StageStars: nạp ra rỗng, phần khác giữ nguyên.
+        [Test]
+        public void OldSave_WithoutStageStars_LoadsEmpty()
+        {
+            var json = JsonUtility.ToJson(new PlayerSave { PlayerName = "Peo", ClearedStages = { "s1" } });
+            var stripped = System.Text.RegularExpressions.Regex.Replace(json, ",?\"StageStars\":\\[[^\\]]*\\]", "");
+            Assert.AreNotEqual(json, stripped, "the old JSON must really lack StageStars, or this test proves nothing");
+
+            var save = JsonUtility.FromJson<PlayerSave>(stripped);
+
+            Assert.IsNotNull(save.StageStars);
+            Assert.IsEmpty(save.StageStars);
+            Assert.AreEqual("Peo", save.PlayerName);
+            CollectionAssert.AreEqual(new[] { "s1" }, save.ClearedStages);
         }
 
         [Test]

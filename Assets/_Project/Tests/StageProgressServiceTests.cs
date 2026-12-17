@@ -199,6 +199,36 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(80, rig.Stamina.Current, "each entry paid 10");
         }
 
+        // Combat 2 phương án B: thắng thì save nhận bản chép sao từ state server (thắng là ít nhất 1 sao).
+        [Test]
+        public void CompleteBattle_Won_CopiesServerStarsToSave()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+
+            rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
+
+            var stars = rig.Save.StageStars.Single(e => e.Id == "b1").Stars;
+            Assert.GreaterOrEqual(stars, 1);
+            Assert.AreEqual(rig.Server.State.StageStars.Single(e => e.Id == "b1").Stars, stars, "the save holds the server's number");
+        }
+
+        // LocalGameServer chuyển đúng số sao vào handler (UgsGameServer gửi cùng số qua tham số "stars").
+        [Test]
+        public void LocalServer_CompleteStage_PassesStars()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+            var won = CombatTestData.PaidWin(rig.Service, "b1");
+
+            var result = rig.Server.CompleteStageAsync("stars-1", won.Ticket, true, 3).Sync();
+
+            Assert.IsTrue(result.Ok);
+            Assert.AreEqual((int)CommandCode.Ok, result.Value.Code);
+            Assert.AreEqual(3, rig.Server.State.StageStars.Single(e => e.Id == "b1").Stars);
+            Assert.AreEqual(3, JsonUtility.FromJson<StageRewardPayload>(result.Value.ResultJson).Stars);
+        }
+
         [Test]
         public void CompleteBattle_PersistOnce_AfterAllChanges()
         {

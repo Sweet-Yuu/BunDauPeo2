@@ -35,7 +35,8 @@ namespace BunDauPeo.Core
         // Cùng requestId thì server chạy một lần và trả lại kết quả đã ghi (spec con 6.1).
         Task<OnlineResult<CommandResponse>> GachaPullAsync(string requestId, string bannerId, int count);
         Task<OnlineResult<CommandResponse>> EnterStageAsync(string requestId, string stageId, IReadOnlyList<string> team);
-        Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won);
+        // stars: sao client tính cho trận này (Combat 2); server kẹp và giữ số cao nhất.
+        Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won, int stars);
         Task<OnlineResult<CommandResponse>> CompleteStoryAsync(string requestId, string stageId);
         Task<OnlineResult<CommandResponse>> StarUpAsync(string requestId, string characterId);
         Task<OnlineResult<CommandResponse>> DevAddGemAsync(string requestId, long amount);

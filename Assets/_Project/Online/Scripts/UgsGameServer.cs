@@ -131,8 +131,8 @@ namespace BunDauPeo.Online
         public Task<OnlineResult<CommandResponse>> EnterStageAsync(string requestId, string stageId, IReadOnlyList<string> team) =>
             Command(ServerProtocol.EnterStage, requestId, ("stageId", stageId), ("team", new List<string>(team ?? new List<string>())));
 
-        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won) =>
-            Command(ServerProtocol.CompleteStage, requestId, ("ticket", ticket), ("won", won));
+        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won, int stars) =>
+            Command(ServerProtocol.CompleteStage, requestId, ("ticket", ticket), ("won", won), ("stars", stars));
 
         public Task<OnlineResult<CommandResponse>> CompleteStoryAsync(string requestId, string stageId) =>
             Command(ServerProtocol.CompleteStory, requestId, ("stageId", stageId));
