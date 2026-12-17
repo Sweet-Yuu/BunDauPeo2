@@ -14,7 +14,7 @@ namespace BunDauPeo.UI
 
         private TaskCompletionSource<bool> _pending;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
         private void OnEnable()
         {
@@ -41,7 +41,7 @@ namespace BunDauPeo.UI
             Resolve(false);
             _body.text = UiText.Format("stamina.cap_body", have, granted, cap, wasted);
             _pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
             return _pending.Task;
         }
 
@@ -51,7 +51,7 @@ namespace BunDauPeo.UI
 
         private void Resolve(bool answer)
         {
-            if (_root != null) _root.SetActive(false);
+            if (_root != null) PopupMotion.Close(_root);
             var pending = _pending;
             _pending = null;
             pending?.TrySetResult(answer);

@@ -321,11 +321,68 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        // Hiện/ẩn 17 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.
+        public static readonly string[] PopupMotionRoots =
+        {
+            "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "AfkPopupRoot", "SmallConfirmRoot", "NotifyPopup",
+            "IconicIntroRoot", "StoryUnlockRoot", "LevelUpPopupRoot", "ProfilePopup", "StaminaCapConfirmRoot", "HistoryPopup",
+            "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot",
+        };
+
+        public static void EnsurePopupMotion()
+        {
+            var scene = EditorSceneManager.OpenScene(RestaurantScenePath, OpenSceneMode.Single);
+            WirePopupMotion(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        // Hộp kín màn chỉ mờ (_box trống); hộp có nền riêng chỉ định tên hộp; còn lại hộp là con duy nhất.
+        public static void WirePopupMotion(Scene scene)
+        {
+            var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToArray();
+            foreach (var name in PopupMotionRoots)
+            {
+                var root = all.Single(t => t.name == name).gameObject;
+                var box = name switch
+                {
+                    "StoryPlayerRoot" or "MemoryGameRoot" or "WordleGameRoot" or "ConnectGameRoot" => null,
+                    "ProfilePopup" => (RectTransform)root.transform.Find("ProfileBox_PH_1500x800"),
+                    "NotifyPopup" => (RectTransform)root.transform.Find("NotifyBox_PH_640x560"),
+                    _ => root.transform.childCount == 1
+                        ? (RectTransform)root.transform.GetChild(0)
+                        : throw new InvalidOperationException($"{name}: expected exactly one child box, found {root.transform.childCount}."),
+                };
+                if (box == null && name is "ProfilePopup" or "NotifyPopup") throw new InvalidOperationException($"{name}: box child not found.");
+                if (root.GetComponent<CanvasGroup>() == null) root.AddComponent<CanvasGroup>();
+                var motion = root.GetComponent<PopupMotion>();
+                if (motion == null) motion = root.AddComponent<PopupMotion>();
+                var so = new SerializedObject(motion);
+                var prop = so.FindProperty("_box");
+                if (prop.objectReferenceValue == box) continue;
+                prop.objectReferenceValue = box;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        // Bố cục StageInfo (user chốt 2026-12-17): hàng ô thưởng giãn theo RewardGap (cả màn kết quả trận dùng chung), nội dung StageInfo neo mép trên.
+        // Vá tại chỗ Restaurant.unity và Battle.unity (L-079). Chạy lại được.
+        public static void FixStageInfoLayout()
+        {
+            var restaurant = EditorSceneManager.OpenScene(RestaurantScenePath, OpenSceneMode.Single);
+            var info = restaurant.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RectTransform>(true)).Single(t => t.name == "InfoBox");
+            StageSelectSceneBuilder.AnchorInfoToTop(info);
+            GachaSceneBuilder.LayoutRewardRow((RectTransform)info.GetComponentInChildren<RewardRow>(true).transform);
+            EditorSceneManager.MarkSceneDirty(restaurant);
+            EditorSceneManager.SaveScene(restaurant);
+
+            var battle = EditorSceneManager.OpenScene(BattleScenePath, OpenSceneMode.Single);
+            GachaSceneBuilder.LayoutRewardRow((RectTransform)battle.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RewardRow>(true)).Single().transform);
+            EditorSceneManager.MarkSceneDirty(battle);
+            EditorSceneManager.SaveScene(battle);
+        }
+
         [MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]
         public static void RebuildRestaurantScene() => RestaurantSceneBuilder.Create(RestaurantScenePath);
-
-        [MenuItem("Tools/BunDauPeo/Rebuild Title Scene")]
-        public static void RebuildTitleScene() => TitleSceneBuilder.Create(TitleScenePath);
 
         [MenuItem("Tools/BunDauPeo/Rebuild Battle Scene")]
         public static void RebuildBattleScene() => BattleSceneBuilder.Create(BattleScenePath);

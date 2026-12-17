@@ -65,14 +65,14 @@ namespace BunDauPeo.UI
         // Chỉ nhận cú kết thúc gõ khi hộp mở: InputField còn focus bắn onEndEdit lúc bị tắt (Close, nạp lại scene).
         private bool _open;
 
-        public bool IsOpen => gameObject.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(gameObject);
 
         public void Open()
         {
             if (!HasAllReferences()) return;
 
             Wire();
-            gameObject.SetActive(true);
+            PopupMotion.Open(gameObject);
             if (_profile == null || _roster == null) return;
 
             _open = true;
@@ -96,7 +96,7 @@ namespace BunDauPeo.UI
             _open = false;
             _renameInput.DeactivateInputField();
             _renameBox.SetActive(false);
-            gameObject.SetActive(false);
+            PopupMotion.Close(gameObject);
         }
 
         // Root kéo giãn theo canvas: đổi tỉ lệ màn thì chia lại cột.

@@ -98,13 +98,13 @@ namespace BunDauPeo.UI
             if (_deleteItchNote != null) _deleteItchNote.SetActive(linked);
         }
 
-        private void AskItchLogout() => _itchLogoutConfirmRoot.SetActive(true);
+        private void AskItchLogout() => PopupMotion.Open(_itchLogoutConfirmRoot);
 
-        private void CancelItchLogout() => _itchLogoutConfirmRoot.SetActive(false);
+        private void CancelItchLogout() => PopupMotion.Close(_itchLogoutConfirmRoot);
 
         private void ConfirmItchLogout()
         {
-            _itchLogoutConfirmRoot.SetActive(false);
+            PopupMotion.Close(_itchLogoutConfirmRoot);
             _hub.CloseOpenPages();
             _ = ItchLogoutAsync();
         }
@@ -168,14 +168,14 @@ namespace BunDauPeo.UI
             SceneManager.LoadScene(BattleView.RestaurantScene);
         }
 
-        private void AskReset() => _resetConfirmRoot.SetActive(true);
+        private void AskReset() => PopupMotion.Open(_resetConfirmRoot);
 
-        private void CancelReset() => _resetConfirmRoot.SetActive(false);
+        private void CancelReset() => PopupMotion.Close(_resetConfirmRoot);
 
         // Chỉ chạy sau khi bấm Xoá hết (D-005). Thành công: về Lobby như game mới, không ô chờ.
         private void ConfirmReset()
         {
-            _resetConfirmRoot.SetActive(false);
+            PopupMotion.Close(_resetConfirmRoot);
             // Trang đang mở (Chọn đội...) giữ ảnh chụp đội cũ: đóng trước, kẻo Huỷ sau Reset lỗi ghi đội cũ vào save mới (D-005, L-035).
             _hub.CloseOpenPages();
             _ = ResetAsync(_resetter);
@@ -216,14 +216,14 @@ namespace BunDauPeo.UI
             Debug.LogError($"MenuView: Reset Save Data FAILED ({status}).");
         }
 
-        private void AskDelete() => _deleteConfirmRoot.SetActive(true);
+        private void AskDelete() => PopupMotion.Open(_deleteConfirmRoot);
 
-        private void CancelDelete() => _deleteConfirmRoot.SetActive(false);
+        private void CancelDelete() => PopupMotion.Close(_deleteConfirmRoot);
 
         // Chỉ chạy sau khi bấm Xoá trong hộp xác nhận. Thành công: về Tiêu đề, chạm thì đăng nhập thành người chơi mới.
         private void ConfirmDelete()
         {
-            _deleteConfirmRoot.SetActive(false);
+            PopupMotion.Close(_deleteConfirmRoot);
             _hub.CloseOpenPages();
             _ = DeleteAsync(_deleter);
         }

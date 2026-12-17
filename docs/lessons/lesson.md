@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-082 — Ảnh `Capture1080` chụp khi Editor đang ở Device Simulator: UI to sai tỉ lệ (2026-12-17)  #ui #process
+- Triệu chứng: ảnh 1920×1080 của U-a có UI to ~1,16 lần, nút Back trông như đè tiêu đề StageInfo dù ở 16:9 thật thì không.
+- Nguyên nhân gốc: `CanvasScaler` (match 0.5) tính scale theo màn Play đang chạy; Editor mở Device Simulator 2260×1080 nên ảnh chụp mang bố cục màn rộng chứ không phải 16:9.
+- Luật từ nay: trước khi chụp 16:9, đặt `PlayModeWindow.SetViewType(GameView)` + `SetCustomRenderingResolution(1920, 1080, ...)`, chụp xong trả về `SimulatorView`. Lỗi bố cục màn rộng thì kiểm bằng test EditMode đặt kích thước hộp (vd `StageInfoLayoutTests`), không dựa vào ảnh.
+
 ### L-081 — Subagent review đọc `Library/PackageCache` để tra GUID script (2026-12-16)  #process
 - Sai: review cuối D-022 bước 2 (subagent chỉ đọc) grep `.meta` trong `Library/PackageCache` để tìm script theo GUID, trái luật CLAUDE.md "không đụng `Library/`".
 - Nguyên nhân gốc: prompt review không nhắc luật thư mục cấm; subagent không tự đọc CLAUDE.md.

@@ -190,7 +190,7 @@ namespace BunDauPeo.UI
 
         private void HideConfirms()
         {
-            _smallConfirmRoot.SetActive(false);
+            PopupMotion.Close(_smallConfirmRoot);
         }
 
         private void OnStartClicked()
@@ -204,7 +204,7 @@ namespace BunDauPeo.UI
                     return;
                 case TeamEntryStatus.NeedsConfirm:
                     _smallConfirmText.text = CombatViewText.ConfirmSmallTeam(count);
-                    _smallConfirmRoot.SetActive(true);
+                    PopupMotion.Open(_smallConfirmRoot);
                     return;
                 default:
                     Enter();
@@ -214,7 +214,7 @@ namespace BunDauPeo.UI
 
         private void OnSmallYes()
         {
-            _smallConfirmRoot.SetActive(false);
+            PopupMotion.Close(_smallConfirmRoot);
             Enter();
         }
 

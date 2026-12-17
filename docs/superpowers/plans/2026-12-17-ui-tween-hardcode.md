@@ -168,11 +168,11 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 - Consumes: `PopupTween.Show/Hide` (box null → chỉ mờ, Task 1), `PopupTweenSettings.Load()`.
 - Produces: `public class PopupMotion : MonoBehaviour` (`[RequireComponent(typeof(CanvasGroup))]`, `[SerializeField] RectTransform _box` có thể null): `OnEnable` → `PopupTween.Show(_box, group, settings)`; `bool IsOpen` (true từ `OnEnable` tới lúc bắt đầu đóng); `static void Close(GameObject root, Action done = null)`: có `PopupMotion` và `activeInHierarchy` → `IsOpen = false`, `PopupTween.Hide(..., () => { root.SetActive(false); done?.Invoke(); })`; ngược lại `SetActive(false)` + `done` ngay. `static bool IsOpen(GameObject root)` (không có component → `root.activeSelf`). `ProjectSetup.EnsurePopupMotion()`: mở `Restaurant.unity`, với 17 tên gốc: thiếu `CanvasGroup`/`PopupMotion` thì thêm, đặt `_box` (null cho `MemoryGameRoot`, `WordleGameRoot`, `ConnectGameRoot`, `StoryPlayerRoot`; `ProfileBox_PH_1500x800` cho `ProfilePopup`; `NotifyBox_PH_640x560` cho `NotifyPopup`; còn lại là con duy nhất), lưu scene; chạy lại không đổi gì. `NavBarBuilder.OverBar(RectTransform box)` thêm `CanvasGroup` + `PopupMotion` (builder gọi `OverBar` tự đặt `_box` sau khi dựng hộp con, hoặc `PopupMotion` tự tìm con đầu khi `_box` null và cờ `_fadeOnly` false: 🔨 chọn một, ghi vào báo cáo).
 
-- [ ] **Step 1: Lập danh sách** (ghi vào thư mục ghi chú): với mỗi gốc, mọi chỗ `SetActive(false)` của gốc và mọi chỗ đọc `activeSelf`/`activeInHierarchy` của gốc để quyết định việc (grep trong view sở hữu + `HubNav`, `MenuBlocker`, `StoryUnlockPresenter`, `Playtest/`).
-- [ ] **Step 2: Viết test đỏ** EditMode `PopupMotionTests.RestaurantScene_17Roots_HavePopupMotion`: mở `Restaurant.unity` như `RestaurantSceneTests.WithScene`; 17 tên có `PopupMotion` + `CanvasGroup`; 4 gốc kín màn có `_box` null, còn lại `_box` là con của gốc.
-- [ ] **Step 3: Viết test đỏ** PlayMode: `QuanPopup_CloseThenOpenAnother_NoBlock` (mở Thông báo → đóng → mở hộp Hồ sơ ngay: `UiDriver` bấm trúng nút trong hộp Hồ sơ; sau `HideDuration + 0.05` s gốc Thông báo tắt); `QuanPopup_ReopenDuringHide_ShowsFull` (mở → đóng → mở lại sau 0.05 s → sau `ShowDuration + 0.05` s: gốc bật, `CanvasGroup.alpha` = 1, scale hộp = 1, `IsOpen` true).
-- [ ] **Step 4:** Cài `PopupMotion`, sửa `PopupTween` nếu cần, đổi mọi chỗ ở danh sách Step 1 sang `PopupMotion.Close` / `PopupMotion.IsOpen`. Lưu diff trước → chạy `ProjectSetup.EnsurePopupMotion` → so diff (chỉ thêm 17 × 2 component). Chạy lại lần 2: `git diff` scene không đổi.
-- [ ] **Step 5:** Sửa test PlayMode cũ đỏ vì gốc còn bật trong lúc ẩn: chờ `HideDuration` hoặc đọc `PopupMotion.IsOpen` (không đổi ý test). EditMode **2044** (2043 đạt); PlayMode **130** (119 đạt), 0 đỏ.
+- [x] **Step 1: Lập danh sách** (ghi vào thư mục ghi chú): với mỗi gốc, mọi chỗ `SetActive(false)` của gốc và mọi chỗ đọc `activeSelf`/`activeInHierarchy` của gốc để quyết định việc (grep trong view sở hữu + `HubNav`, `MenuBlocker`, `StoryUnlockPresenter`, `Playtest/`).
+- [x] **Step 2: Viết test đỏ** EditMode `PopupMotionTests.RestaurantScene_17Roots_HavePopupMotion`: mở `Restaurant.unity` như `RestaurantSceneTests.WithScene`; 17 tên có `PopupMotion` + `CanvasGroup`; 4 gốc kín màn có `_box` null, còn lại `_box` là con của gốc.
+- [x] **Step 3: Viết test đỏ** PlayMode: `QuanPopup_CloseThenOpenAnother_NoBlock` (mở Thông báo → đóng → mở hộp Hồ sơ ngay: `UiDriver` bấm trúng nút trong hộp Hồ sơ; sau `HideDuration + 0.05` s gốc Thông báo tắt); `QuanPopup_ReopenDuringHide_ShowsFull` (mở → đóng → mở lại sau 0.05 s → sau `ShowDuration + 0.05` s: gốc bật, `CanvasGroup.alpha` = 1, scale hộp = 1, `IsOpen` true).
+- [x] **Step 4:** Cài `PopupMotion`, sửa `PopupTween` nếu cần, đổi mọi chỗ ở danh sách Step 1 sang `PopupMotion.Close` / `PopupMotion.IsOpen`. Lưu diff trước → chạy `ProjectSetup.EnsurePopupMotion` → so diff (chỉ thêm 17 × 2 component). Chạy lại lần 2: `git diff` scene không đổi.
+- [x] **Step 5:** Sửa test PlayMode cũ đỏ vì gốc còn bật trong lúc ẩn: chờ `HideDuration` hoặc đọc `PopupMotion.IsOpen` (không đổi ý test). EditMode **2044** (2043 đạt); PlayMode **130** (119 đạt), 0 đỏ.
 
 ### Task 6: `OnlineOverlay`, `WaitOverlay` thành prefab (spec 4.2 H1, H2)
 
@@ -184,10 +184,10 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 **Interfaces:**
 - Produces: API tĩnh của `OnlineOverlay` và `WaitOverlay` **giữ nguyên chữ ký** (`ShowConnectFailed`, `ShowLost`, `ShowTooOld`, `ShowOtherDevice`, `Hide`, `IsShown`, `Watch`, `SetWaiting`, `IsWaiting`, `IsBlocking`, `IsSpinnerShown`, `SortingOrder`). `Build()` thay phần dựng bằng `Instantiate(Resources.Load<GameObject>(…))` + `DontDestroyOnLoad`; view giữ tham chiếu (`[SerializeField]`) tới dim, box, chữ, nút / blocker, ô xoay, nhãn. Thiếu prefab → `InvalidOperationException` như `AccountBoxes.cs:303`. Danh sách `Text` tĩnh xoá khi gốc bị huỷ (L-046). `WaitDriver` (public, file riêng) chứa phần Task 4 đã chuyển sang DOTween. `OverlayPrefabBuilder.Build()` dựng 2 prefab **đúng bố cục, cỡ, màu, font, sortingOrder cũ** (chép từ code dựng cũ, kể cả tên object `_PH_`); màu nằm trong prefab, không vào `UiPalette`.
 
-- [ ] **Step 1: Viết test đỏ** EditMode `OverlayPrefabTests`: `OnlineOverlayPrefab_HasReferences_NoMissingScript`, `WaitOverlayPrefab_HasReferences_NoMissingScript` (theo mẫu `AccountBoxesPrefabTests`; đọc file prefab không có `!u!115`; Canvas `sortingOrder` = 1100 / 1099).
-- [ ] **Step 2: Viết test đỏ** PlayMode: `WaitOverlay_ShowsSpinnerAfterDelay_AndSpins` (`SetWaiting(owner, true)` → trước `ShowAfterSeconds` ô xoay tắt; sau đó bật, góc z đổi giữa hai khung; `SetWaiting(owner, false)` → tắt hết); `OnlineOverlay_Prefab_ShowHide` (`ShowConnectFailed(cb)` → `IsShown` true, bấm Thử lại qua `UiDriver` gọi `cb`; `Hide()` → `IsShown` false ngay).
-- [ ] **Step 3:** Cài; chạy `OverlayPrefabBuilder.Build`. Chụp 16:9 hai overlay, so với ảnh chụp trước khi sửa (chụp trước Step 3).
-- [ ] **Step 4:** `OnlineWaitTests`, `AccountPlayTests`, `ItchPlayTests`, `SmokeLoopTests` xanh. EditMode **2046** (2045 đạt); PlayMode **132** (121 đạt), 0 đỏ.
+- [x] **Step 1: Viết test đỏ** EditMode `OverlayPrefabTests`: `OnlineOverlayPrefab_HasReferences_NoMissingScript`, `WaitOverlayPrefab_HasReferences_NoMissingScript` (theo mẫu `AccountBoxesPrefabTests`; đọc file prefab không có `!u!115`; Canvas `sortingOrder` = 1100 / 1099).
+- [x] **Step 2: Viết test đỏ** PlayMode: `WaitOverlay_ShowsSpinnerAfterDelay_AndSpins` (`SetWaiting(owner, true)` → trước `ShowAfterSeconds` ô xoay tắt; sau đó bật, góc z đổi giữa hai khung; `SetWaiting(owner, false)` → tắt hết); `OnlineOverlay_Prefab_ShowHide` (`ShowConnectFailed(cb)` → `IsShown` true, bấm Thử lại qua `UiDriver` gọi `cb`; `Hide()` → `IsShown` false ngay).
+- [x] **Step 3:** Cài; chạy `OverlayPrefabBuilder.Build`. Chụp 16:9 hai overlay, so với ảnh chụp trước khi sửa (chụp trước Step 3).
+- [x] **Step 4:** `OnlineWaitTests`, `AccountPlayTests`, `ItchPlayTests`, `SmokeLoopTests` xanh. EditMode **2046** (2045 đạt); PlayMode **132** (121 đạt), 0 đỏ.
 
 ### Task 7: Bỏ menu `Rebuild Title Scene` (spec 4.2 H3)
 
@@ -195,9 +195,9 @@ Task 3 và Task 4 không chung file với Task 2 (trừ một dòng `BattleView.
 - Modify: `Assets/_Project/Editor/ProjectSetup.cs:317-318`, `docs/guides/asset-setup-manual.md` (mục lệnh dựng lại scene)
 - Test: `Tests/UiTuningTests.cs` (hoặc `ProjectSetupTests` nếu có)
 
-- [ ] **Step 1: Viết test đỏ** `ProjectSetup_HasNoRebuildTitleSceneMenu`: không method nào của `ProjectSetup` có `[MenuItem]` chứa `"Rebuild Title Scene"`, và không có method `RebuildTitleScene` (reflection).
-- [ ] **Step 2:** Xoá menu + hàm; giữ `ProjectSetup.cs:1064`. Grep `RebuildTitleScene` trong `Assets/` = 0.
-- [ ] **Step 3:** EditMode **2047** (2046 đạt, 1 skip), 0 đỏ. Điểm dừng U-b.
+- [x] **Step 1: Viết test đỏ** `ProjectSetup_HasNoRebuildTitleSceneMenu`: không method nào của `ProjectSetup` có `[MenuItem]` chứa `"Rebuild Title Scene"`, và không có method `RebuildTitleScene` (reflection).
+- [x] **Step 2:** Xoá menu + hàm; giữ `ProjectSetup.cs:1064`. Grep `RebuildTitleScene` trong `Assets/` = 0.
+- [x] **Step 3:** EditMode **2047** (2046 đạt, 1 skip), 0 đỏ. Điểm dừng U-b.
 
 ### Task 8: `UiPalette` (spec 4.3)
 

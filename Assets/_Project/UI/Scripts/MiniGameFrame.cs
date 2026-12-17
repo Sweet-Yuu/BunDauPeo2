@@ -37,7 +37,7 @@ namespace BunDauPeo.UI
         // Gọi mỗi khung khi ván đang mở, sau khi đã chạy giờ: màn vẽ lại.
         public event Action Refresh;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
         public bool Finished => _finished;
         public bool InputBlocked => _session == null || _finished || _quitConfirm.activeSelf;
         public Text InfoText => _infoText;
@@ -97,7 +97,7 @@ namespace BunDauPeo.UI
             _nameText.text = guest.Definition.DisplayName;
             _quitConfirm.SetActive(false);
             _resultRoot.SetActive(false);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
             _timerWarning.Reset();
             AudioPlayer.Sound.PlayMusic(MusicTrack.MiniGame);
             AudioPlayer.Sound.Play(SoundCue.MgStart);
@@ -163,8 +163,7 @@ namespace BunDauPeo.UI
         private void CloseResult()
         {
             AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
-            _resultRoot.SetActive(false);
-            _root.SetActive(false);
+            PopupMotion.Close(_root, () => _resultRoot.SetActive(false));
             _session = null;
             _guest = null;
         }
@@ -175,7 +174,7 @@ namespace BunDauPeo.UI
             AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
             if (_resultRoot != null) _resultRoot.SetActive(false);
             if (_quitConfirm != null) _quitConfirm.SetActive(false);
-            if (_root != null) _root.SetActive(false);
+            if (_root != null) PopupMotion.Close(_root);
             _session = null;
             _guest = null;
         }

@@ -2,29 +2,18 @@ using System;
 using BunDauPeo.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
     // Hộp mạng (spec 5.4, ảnh mô phỏng bản 1 ở mục 10): Không kết nối được, Mất kết nối, Tài khoản đang dùng ở máy khác.
     // Một hộp giữ cỡ, đổi chữ; nền mờ kín màn chặn mọi chạm, vẽ trên mọi scene, thanh dưới, nút Thông báo và panel DEV.
-    // Dựng bằng code như DevOverlay để có trên mọi scene mà không builder nào phải nhớ.
+    // Prefab Resources/OnlineOverlay sống qua mọi scene (DontDestroyOnLoad) mà không builder scene nào phải nhớ.
     public static class OnlineOverlay
     {
         public const int SortingOrder = 1100;
-        private static readonly Vector2 BoxSize = new(900, 420);
-        private static readonly Vector2 ButtonSize = new(340, 110);
-        private static readonly Color Dim = new(0, 0, 0, 0.6f);
-        private static readonly Color Panel = new(0.13f, 0.16f, 0.22f);
-        private static readonly Color Gold = new(1f, 0.85f, 0.4f);
-        private static readonly Color ButtonColor = new(0.22f, 0.55f, 0.32f);
+        public const string ResourcePath = "OnlineOverlay";
 
-        private static GameObject _root;
-        private static GameObject _dim;
-        private static Text _title;
-        private static Text _body;
-        private static Text _buttonLabel;
-        private static GameObject _button;
+        private static OnlineOverlayView _view;
         private static Action _action;
         private static IGameStarter _watched;
         private static CommandGate _gate;
@@ -35,16 +24,14 @@ namespace BunDauPeo.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
-            _root = null;
-            _dim = null;
+            _view = null;
             _action = null;
             _watched = null;
             _gate = null;
             _forCommand = false;
-            _button = null;
         }
 
-        public static bool IsShown => _dim != null && _dim.activeSelf;
+        public static bool IsShown => _view != null && _view.Dim.activeSelf;
 
         public static void ShowConnectFailed(Action retry) => Show("online.connect_failed_title", "online.connect_failed_body", "online.retry", retry);
 
@@ -67,7 +54,7 @@ namespace BunDauPeo.UI
         {
             _action = null;
             _forCommand = false;
-            if (_dim != null) _dim.SetActive(false);
+            if (_view != null) _view.Dim.SetActive(false);
         }
 
         // Hộp giữa game: starter sống suốt app (qua Shutdown), nên nghe nó một lần; Tiêu đề gọi trước khi dựng session.
@@ -150,16 +137,15 @@ namespace BunDauPeo.UI
         private static void Show(string titleKey, string bodyKey, string buttonKey, Action action)
         {
             Build();
-            _title.text = UiText.Get(titleKey);
-            _body.text = UiText.Get(bodyKey);
+            _view.Title.text = UiText.Get(titleKey);
+            _view.Body.text = UiText.Get(bodyKey);
             // Hộp không nút (Cần cập nhật) dùng cả phần dưới cho chữ: bản tiếng Anh dài hơn hai dòng.
-            _button.SetActive(buttonKey != null);
-            if (buttonKey != null) _buttonLabel.text = UiText.Get(buttonKey);
-            _body.rectTransform.sizeDelta = new Vector2(820, buttonKey != null ? 140 : 240);
-            _body.rectTransform.anchoredPosition = new Vector2(0, buttonKey != null ? -195 : -245);
+            _view.Button.gameObject.SetActive(buttonKey != null);
+            if (buttonKey != null) _view.ButtonLabel.text = UiText.Get(buttonKey);
+            _view.LayoutBody(buttonKey != null);
             _action = action;
             _forCommand = false;
-            _dim.SetActive(true);
+            _view.Dim.SetActive(true);
         }
 
         private static void OnButton()
@@ -168,74 +154,18 @@ namespace BunDauPeo.UI
             action?.Invoke();
         }
 
+        // Nạp prefab một lần; đổi scene hay test dọn mà object bị huỷ thì nạp lại (L-046).
         private static void Build()
         {
-            if (_root != null) return;
+            if (_view != null) return;
+            var prefab = Resources.Load<GameObject>(ResourcePath);
+            if (prefab == null) throw new InvalidOperationException($"Missing Resources/{ResourcePath} prefab (Tools: OverlayPrefabBuilder.Build).");
 
-            _root = new GameObject("OnlineOverlay", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            UnityEngine.Object.DontDestroyOnLoad(_root);
-            var canvas = _root.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = SortingOrder;
-            var scaler = _root.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 1f;
-            var font = UiFont.Load();
-
-            var dim = NewRect("OnlineDim", _root.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            AddImage(dim, Dim, raycast: true);
-            _dim = dim.gameObject;
-
-            var center = new Vector2(0.5f, 0.5f);
-            var box = NewRect("OnlineBox_PH_900x420", dim, center, center, Vector2.zero, BoxSize);
-            AddImage(box, Panel, raycast: true);
-
-            var top = new Vector2(0.5f, 1f);
-            _title = NewText("OnlineTitle", box, font, 52, Gold, top, new Vector2(0, -75), new Vector2(840, 90));
-            _title.fontStyle = FontStyle.Bold;
-            _body = NewText("OnlineBody", box, font, 36, Color.white, top, new Vector2(0, -195), new Vector2(820, 140));
-
-            var bottom = new Vector2(0.5f, 0f);
-            var button = NewRect("OnlineRetryBtn_PH_340x110", box, bottom, bottom, new Vector2(0, 40 + ButtonSize.y / 2), ButtonSize);
-            var image = AddImage(button, ButtonColor, raycast: true);
-            var click = button.gameObject.AddComponent<Button>();
-            click.targetGraphic = image;
-            click.onClick.AddListener(OnButton);
-            _button = button.gameObject;
-            _buttonLabel = NewText("Label", button, font, 40, Color.white, center, Vector2.zero, ButtonSize);
-
-            _dim.SetActive(false);
-        }
-
-        private static RectTransform NewRect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size)
-        {
-            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-            rect.SetParent(parent, false);
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            return rect;
-        }
-
-        private static Image AddImage(RectTransform rect, Color color, bool raycast)
-        {
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = raycast;
-            return image;
-        }
-
-        private static Text NewText(string name, Transform parent, Font font, int size, Color color, Vector2 anchor, Vector2 position, Vector2 box)
-        {
-            var text = NewRect(name, parent, anchor, anchor, position, box).gameObject.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = size;
-            text.color = color;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.raycastTarget = false;
-            return text;
+            var root = UnityEngine.Object.Instantiate(prefab);
+            root.name = prefab.name;
+            UnityEngine.Object.DontDestroyOnLoad(root);
+            _view = root.GetComponent<OnlineOverlayView>();
+            _view.Button.onClick.AddListener(OnButton);
         }
     }
 }

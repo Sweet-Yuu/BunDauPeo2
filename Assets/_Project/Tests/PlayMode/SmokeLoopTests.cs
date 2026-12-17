@@ -440,6 +440,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(1, UiDriver.FindButtons("ResetYesBtn_PH_340x110").Count, Where("hộp xác nhận Reset phải hiện"));
             yield return ClickWhenReady("ResetNoBtn_PH_340x110");
             Assert.AreEqual(played, session.Wallet.Get(CurrencyType.Gem), Where("Huỷ mà vẫn reset"));
+            yield return WaitPopupHidden();
             Assert.AreEqual(0, UiDriver.FindButtons("ResetYesBtn_PH_340x110").Count, Where("Huỷ phải đóng hộp xác nhận"));
             Assert.IsTrue(File.Exists(_savePath), Where("Huỷ mà file save mất"));
             Assert.AreEqual(1, UiDriver.FindButtons("MenuResetBtn_PH_700x100").Count, Where("Huỷ xong Menu vẫn mở"));
@@ -623,6 +624,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(FindAny("NotifyEmpty").activeSelf, Where("có thưởng mà dòng trống vẫn bật"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("hộp nổi không được đổi bố cục Lobby"));
             yield return ClickWhenReady("NotifyDim");
+            yield return WaitPopupHidden();
             Assert.IsFalse(FindAny(popup).activeSelf, Where("bấm nền mờ phải đóng hộp"));
 
             // AFK (nay tự cộng ví), thể lực đầy, đủ mảnh không còn làm chấm đỏ hay thêm dòng.
@@ -643,6 +645,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(ClickStatus.Clicked, result.Status, Where(result.ToString()));
             yield return null;
             yield return null;
+            yield return WaitPopupHidden();
             Assert.IsFalse(FindAny(popup).activeSelf, Where("bấm dòng phải đóng hộp"));
             Assert.AreEqual(HubTab.Restaurant, hub.State.Current, Where("thưởng nhiệm vụ phải về ô Quán"));
             Assert.IsTrue(FindAny("MissionsPageRoot").activeInHierarchy, Where("phải mở trang Nhiệm vụ"));
@@ -687,6 +690,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(ClickStatus.Clicked, staleResult.Status, Where(staleResult.ToString()));
             yield return null;
             Assert.AreEqual(HubTab.Restaurant, hub.State.Current, Where("thưởng đã nhận vẫn phải về ô Quán"));
+            yield return WaitPopupHidden();
             Assert.IsFalse(FindAny(popup).activeSelf, Where("hộp phải đóng"));
             // Nút Thông báo ẩn cùng thanh dưới khi trang Nhiệm vụ mở nên chấm chỉ cập nhật sau khi đóng trang.
             CloseMissionsPage();
@@ -743,6 +747,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("HistoryNextButton_PH_90x60");
             StringAssert.Contains(" 2/", pageText.text, Where("bấm ▶ sang trang 2"));
             yield return ClickWhenReady("CloseButton");
+            yield return WaitPopupHidden();
             Assert.IsFalse(FindAny("HistoryPopup").activeInHierarchy, Where("Đóng phải tắt hộp lịch sử"));
         }
 
@@ -810,6 +815,7 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "P4 Đóng hộp, nạp lại save";
             yield return ClickWhenReady("CloseButton");
+            yield return WaitPopupHidden();
             Assert.IsFalse(FindAny(popup).activeSelf, Where("Đóng phải tắt hộp"));
             Assert.AreEqual("0123456789AB", profile.Name, Where("tên giữ nguyên"));
             var saved = new SaveService(_savePath).Load();
@@ -824,7 +830,7 @@ namespace BunDauPeo.PlayModeTests
             input.text = "Zed";
             var oldHub = Object.FindFirstObjectByType<HubNav>();
             Assert.AreEqual(OnlineStatus.Ok, Done(DevOverlay.ResetAll()), Where("Reset"));
-            Assert.IsFalse(FindAny(popup).activeSelf, Where("Reset phải đóng hộp Hồ sơ trước khi chạy"));
+            Assert.IsFalse(PopupMotion.IsShown(FindAny(popup)), Where("Reset phải đóng hộp Hồ sơ trước khi chạy"));
             Assert.AreEqual("", profile.Name, Where("tên sau Reset phải về mặc định"));
             Assert.AreEqual("", profile.AvatarId, Where("avatar sau Reset phải về trống"));
             SceneManager.LoadScene(BattleView.RestaurantScene);
@@ -1512,6 +1518,7 @@ namespace BunDauPeo.PlayModeTests
                 LogAssert.Expect(LogType.Error, new Regex("MenuView: Reset Save Data FAILED"));
                 yield return ClickWhenReady("ResetYesBtn_PH_340x110");
                 Assert.AreEqual(played, session.Wallet.Get(CurrencyType.Gem), Where("reset thất bại mà bộ nhớ vẫn đổi"));
+                yield return WaitPopupHidden();
                 Assert.AreEqual(0, UiDriver.FindButtons("ResetYesBtn_PH_340x110").Count, Where("reset thất bại thì hộp xác nhận phải đóng"));
                 Assert.AreEqual(1, UiDriver.FindButtons("MenuResetBtn_PH_700x100").Count, Where("reset thất bại thì Menu phải còn mở"));
                 var status = GameObject.Find("MenuStatus").GetComponent<Text>().text;
@@ -2084,6 +2091,12 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(0, UiDriver.FindButtons("Reset dữ liệuButton").Count, Where("reset thành công thì panel phải đóng"));
         }
 #endif
+
+        // Hộp ở Quán ẩn dần (PopupMotion, D-022 bước 3+4) rồi mới tắt gốc.
+        private static IEnumerator WaitPopupHidden()
+        {
+            yield return new WaitForSecondsRealtime(PopupTweenSettings.Load().HideDuration + 0.05f);
+        }
 
         private string Where(string message) => $"[bước {_step}] {message}";
 
@@ -2880,6 +2893,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("MenuDeleteAccountBtn_PH_700x100");
             Assert.AreEqual(1, UiDriver.FindButtons("DeleteYesBtn_PH_340x110").Count, Where("hộp xác nhận hiện"));
             yield return ClickWhenReady("DeleteNoBtn_PH_340x110");
+            yield return WaitPopupHidden();
             Assert.AreEqual(0, UiDriver.FindButtons("DeleteYesBtn_PH_340x110").Count, Where("Huỷ đóng hộp"));
             Assert.AreEqual(oldId, _server.PlayerId, Where("Huỷ không xoá"));
             Assert.AreEqual(newCoins + 7, session.Wallet.Get(CurrencyType.Coin), Where("Huỷ không đổi gì"));

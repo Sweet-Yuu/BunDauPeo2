@@ -33,7 +33,7 @@ namespace BunDauPeo.UI
         private bool _notice;
         private Text _watchLabel;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
         // Luật chặn thuần (test được): chỉ hiện khi đang xem quán và không popup nào khác mở.
         public static bool Blocked(bool watching, bool eventOpen, bool introOpen, bool playerOpen, bool popupOpen) =>
@@ -115,7 +115,7 @@ namespace BunDauPeo.UI
             _needText.text = UiText.Format("story.stage_need", label);
             if (_giftText != null) _giftText.gameObject.SetActive(false);
             SetButtons(watch: "story.watch", cancel: true);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
         }
 
         private void ShowNotice(int level)
@@ -128,7 +128,7 @@ namespace BunDauPeo.UI
             _needText.text = "";
             if (_giftText != null) _giftText.gameObject.SetActive(false);
             SetButtons(watch: "level.cap_ok", cancel: false);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
         }
 
         private void SetButtons(string watch, bool cancel)
@@ -152,7 +152,7 @@ namespace BunDauPeo.UI
             _lineText.text = IconicText.StoryLine(customer, unlock.Index);
             _needText.text = UiText.Format("story.unlock_need", IconicText.LevelName(unlock.Index + 1));
             ShowGift(customer, unlock.Index);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
         }
 
         private void ShowGift(IconicCustomerDefinition customer, int index)
@@ -164,7 +164,7 @@ namespace BunDauPeo.UI
             if (has && _service.Furniture.Catalog.TryGet(customer.GiftFurnitureId, out gift)) _giftText.text = UiText.Format("story.unlock_gift", gift.DisplayName);
         }
 
-        private void Close() => _root.SetActive(false);
+        private void Close() => PopupMotion.Close(_root);
 
         private void WatchStage()
         {

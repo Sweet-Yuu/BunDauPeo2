@@ -25,6 +25,7 @@ namespace BunDauPeo.EditorTools
 
         private static readonly Vector2 Center = new(0.5f, 0.5f);
         private static readonly Vector2 TopLeft = new(0, 1);
+        private static readonly Vector2 Top = new(0.5f, 1);
         private static readonly Vector2 BottomLeft = new(0, 0);
         private static readonly Vector2 BottomRight = new(1, 0);
 
@@ -374,6 +375,7 @@ namespace BunDauPeo.EditorTools
 
             var cancel = BackButton("CancelButton", box, sprite, font);
             var challenge = BattleSceneBuilder.LabelButton("ChallengeButton", box, sprite, font, "combat.challenge", ButtonColor, new Vector2(1, 0), new Vector2(-60, 50), new Vector2(300, 100));
+            AnchorInfoToTop(box);
             root.gameObject.SetActive(false);
 
             var popup = holder.gameObject.AddComponent<StageInfoPopup>();
@@ -390,6 +392,19 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_challengeButton").objectReferenceValue = challenge;
             so.ApplyModifiedPropertiesWithoutUndo();
             return popup;
+        }
+
+        // Màn rộng hơn 16:9 thì hộp thấp hơn 960: neo theo tâm làm tên màn trôi lên dưới nút Quay lại (user chốt 2026-12-17: sửa cho cả màn rộng).
+        // Đổi con neo tâm sang neo mép trên, giữ đúng chỗ ở 16:9. Chạy lại được (con đã neo mép trên thì bỏ qua): ProjectSetup.FixStageInfoLayout.
+        internal static void AnchorInfoToTop(RectTransform box)
+        {
+            var halfHeight = (box.GetComponentInParent<CanvasScaler>().referenceResolution.y - HubNav.BarHeight) / 2;
+            foreach (RectTransform child in box)
+            {
+                if (child.anchorMin != Center || child.anchorMax != Center) continue;
+                child.anchorMin = child.anchorMax = Top;
+                child.anchoredPosition -= new Vector2(0, halfHeight);
+            }
         }
 
         private static StoryPlaceholderPopup BuildStoryPopup(RectTransform canvas, Sprite sprite, Font font)

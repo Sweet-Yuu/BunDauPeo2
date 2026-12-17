@@ -45,7 +45,7 @@ namespace BunDauPeo.UI
         private readonly TimerWarning _timerWarning = new();
         private bool _backgrounded;
 
-        public override bool IsOpen => _root != null && _root.activeSelf;
+        public override bool IsOpen => PopupMotion.IsShown(_root);
 
         private void OnEnable()
         {
@@ -122,7 +122,7 @@ namespace BunDauPeo.UI
             }
             _quitConfirm.SetActive(false);
             _resultRoot.SetActive(false);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
             _timerWarning.Reset();
             AudioPlayer.Sound.PlayMusic(MusicTrack.MiniGame);
             AudioPlayer.Sound.Play(SoundCue.MgStart);
@@ -205,8 +205,7 @@ namespace BunDauPeo.UI
         private void CloseResult()
         {
             AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
-            _resultRoot.SetActive(false);
-            _root.SetActive(false);
+            PopupMotion.Close(_root, () => _resultRoot.SetActive(false));
             _session = null;
             _game = null;
             _guest = null;
@@ -218,7 +217,7 @@ namespace BunDauPeo.UI
             AudioPlayer.Sound.PlayMusic(MusicTrack.Restaurant);
             if (_resultRoot != null) _resultRoot.SetActive(false);
             if (_quitConfirm != null) _quitConfirm.SetActive(false);
-            if (_root != null) _root.SetActive(false);
+            if (_root != null) PopupMotion.Close(_root);
             _session = null;
             _game = null;
             _guest = null;

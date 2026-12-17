@@ -48,7 +48,7 @@ namespace BunDauPeo.PlayModeTests
             GameLanguage.Current = Language.Vi;
             var bootstrap = Object.FindFirstObjectByType<GameBootstrap>();
             if (bootstrap != null) Object.Destroy(bootstrap.gameObject);
-            foreach (var name in new[] { "DevOverlay", "OnlineOverlay" })
+            foreach (var name in new[] { "DevOverlay", "OnlineOverlay", "WaitOverlay" })
             {
                 var overlay = GameObject.Find(name);
                 if (overlay != null) Object.Destroy(overlay);
@@ -174,6 +174,104 @@ namespace BunDauPeo.PlayModeTests
             yield return new WaitForSecondsRealtime(UiTuning.Current.Gacha.FlashSeconds + 0.1f);
             Assert.AreEqual(0f, flash.color.a, 1e-4f, Where("hết lóe thì trong suốt"));
             Assert.AreEqual(Vector3.one, panel.transform.localScale, Where("thẻ về cỡ thật"));
+        }
+
+        // Review Focus 1: đóng Thông báo rồi mở Hồ sơ ngay, hộp đang ẩn không che hay chặn chạm hộp sau.
+        [UnityTest]
+        public IEnumerator QuanPopup_CloseThenOpenAnother_NoBlock()
+        {
+            _step = "Boot → Lobby";
+            yield return BootToLobby();
+            var tween = PopupTweenSettings.Load();
+
+            _step = "mở rồi đóng Thông báo";
+            yield return ClickWhenReady("NotifyBtn_PH_110x100");
+            var notify = GameObject.Find("NotifyPopup");
+            Assert.IsNotNull(notify, Where("hộp Thông báo mở"));
+            yield return new WaitForSecondsRealtime(tween.ShowDuration);
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("NotifyDim").Status, Where("bấm nền mờ"));
+            Assert.IsFalse(PopupMotion.IsShown(notify), Where("bắt đầu đóng thì không còn tính là mở"));
+            Assert.IsTrue(notify.activeSelf, Where("đang ẩn dở thì gốc còn bật"));
+
+            _step = "mở Hồ sơ ngay, bấm nút trong hộp";
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("Avatar_PH_140x140").Status, Where("bấm avatar xuyên hộp đang ẩn"));
+            yield return null;
+            var pen = UiDriver.Click("NameEditBtn_PH_70x70");
+            Assert.AreEqual(ClickStatus.Clicked, pen.Status, Where(pen.ToString()));
+            yield return new WaitForSecondsRealtime(tween.HideDuration + 0.05f);
+            Assert.IsFalse(notify.activeSelf, Where("ẩn xong thì gốc Thông báo tắt"));
+            Assert.IsTrue(PopupMotion.IsShown(GameObject.Find("ProfilePopup")), Where("Hồ sơ vẫn mở"));
+        }
+
+        // Mở lại giữa lúc đang ẩn: hộp hiện đủ (không bị lượt ẩn cũ tắt mất).
+        [UnityTest]
+        public IEnumerator QuanPopup_ReopenDuringHide_ShowsFull()
+        {
+            _step = "Boot → Lobby";
+            yield return BootToLobby();
+            var tween = PopupTweenSettings.Load();
+
+            _step = "mở, đóng, mở lại sau 0.05 s";
+            yield return ClickWhenReady("NotifyBtn_PH_110x100");
+            var notify = GameObject.Find("NotifyPopup");
+            yield return new WaitForSecondsRealtime(tween.ShowDuration);
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("NotifyDim").Status, Where("bấm nền mờ"));
+            yield return new WaitForSecondsRealtime(0.05f);
+            Assert.IsTrue(notify.activeSelf, Where("lúc mở lại hộp còn đang ẩn dở"));
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("NotifyBtn_PH_110x100").Status, Where("mở lại"));
+
+            yield return new WaitForSecondsRealtime(Mathf.Max(tween.ShowDuration, tween.DimFadeIn) + 0.05f);
+            Assert.IsTrue(notify.activeSelf, Where("gốc còn bật"));
+            Assert.AreEqual(1f, notify.GetComponent<CanvasGroup>().alpha, 1e-4f, Where("hiện đủ"));
+            Assert.AreEqual(Vector3.one, notify.transform.Find("NotifyBox_PH_640x560").localScale, Where("hộp đúng cỡ"));
+            Assert.IsTrue(notify.GetComponent<PopupMotion>().IsOpen, Where("IsOpen"));
+        }
+
+        // H2 + E16: prefab WaitOverlay, ô xoay hiện sau ShowAfterSeconds và quay; nhả chờ thì tắt hết.
+        [UnityTest]
+        public IEnumerator WaitOverlay_ShowsSpinnerAfterDelay_AndSpins()
+        {
+            var owner = new object();
+            _step = "bật chờ";
+            WaitOverlay.SetWaiting(owner, true);
+            try
+            {
+                Assert.IsTrue(WaitOverlay.IsBlocking, Where("chặn chạm ngay"));
+                yield return null;
+                Assert.IsFalse(WaitOverlay.IsSpinnerShown, Where("chưa tới ShowAfterSeconds thì ô xoay tắt"));
+                yield return new WaitForSecondsRealtime(WaitOverlay.ShowAfterSeconds + 0.1f);
+                Assert.IsTrue(WaitOverlay.IsSpinnerShown, Where("quá ShowAfterSeconds thì ô xoay bật"));
+                var spinner = GameObject.Find("WaitSpinner_PH_64x64").transform;
+                var z = spinner.eulerAngles.z;
+                yield return null;
+                yield return null;
+                Assert.AreNotEqual(z, spinner.eulerAngles.z, Where("ô xoay quay"));
+            }
+            finally
+            {
+                WaitOverlay.SetWaiting(owner, false);
+            }
+
+            Assert.IsFalse(WaitOverlay.IsBlocking || WaitOverlay.IsSpinnerShown, Where("nhả chờ thì tắt hết"));
+        }
+
+        // H1: prefab OnlineOverlay hiện/ẩn ngay (không hiệu ứng), nút Thử lại bấm qua raycast thật gọi đúng hành động.
+        [UnityTest]
+        public IEnumerator OnlineOverlay_Prefab_ShowHide()
+        {
+            _step = "Boot → Lobby";
+            yield return BootToLobby();
+
+            _step = "hiện Không kết nối được";
+            var retried = 0;
+            OnlineOverlay.ShowConnectFailed(() => retried++);
+            Assert.IsTrue(OnlineOverlay.IsShown, Where("IsShown ngay"));
+            yield return null;
+            var click = UiDriver.Click("OnlineRetryBtn_PH_340x110");
+            Assert.AreEqual(ClickStatus.Clicked, click.Status, Where(click.ToString()));
+            Assert.AreEqual(1, retried, Where("Thử lại gọi hành động"));
+            OnlineOverlay.Hide();
+            Assert.IsFalse(OnlineOverlay.IsShown, Where("Hide tắt ngay"));
         }
 
         private static T Field<T>(object owner, string name) where T : class =>

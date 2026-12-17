@@ -333,26 +333,26 @@ namespace BunDauPeo.EditorTools
             return button;
         }
 
-        // Hàng ô thưởng: nhãn 200 px bên trái, ô 96×96 cách 24, số 28 px dưới ô. Vị trí là góc trên trái của hàng.
+        // Hàng ô thưởng: nhãn 200 px bên trái, ô 96×96 cách RewardGap, số 28 px dưới ô. Vị trí là góc trên trái của hàng.
         internal static RewardRow BuildRewardRow(RectTransform parent, string name, Font font, Vector2 anchor, Vector2 position)
         {
-            const float cell = 96, gap = 24, labelWidth = 200;
             var root = NewRect(name, parent);
-            Place(root, anchor, TopLeft, position, new Vector2(labelWidth + RewardRow.MaxCells * (cell + gap), cell + 44));
+            Place(root, anchor, TopLeft, position, Vector2.zero);
             var label = NewText("Label", root, font, "", 32, TextAnchor.MiddleLeft, Color.white);
-            Place(label.rectTransform, TopLeft, TopLeft, Vector2.zero, new Vector2(labelWidth, cell));
+            Place(label.rectTransform, TopLeft, TopLeft, Vector2.zero, new Vector2(RewardLabelWidth, RewardCell));
             var cells = new Image[RewardRow.MaxCells];
             var amounts = new Text[RewardRow.MaxCells];
             for (var i = 0; i < RewardRow.MaxCells; i++)
             {
                 var rect = NewRect($"Cell{i}", root);
-                Place(rect, TopLeft, TopLeft, new Vector2(labelWidth + i * (cell + gap), 0), new Vector2(cell, cell));
+                Place(rect, TopLeft, TopLeft, Vector2.zero, new Vector2(RewardCell, RewardCell));
                 cells[i] = AddImage(rect, null, Color.white, raycast: false);
                 amounts[i] = NewText("Amount", rect, font, "", 24, TextAnchor.UpperCenter, Color.white);
-                // Ô chỉ rộng 120: "30 Material" bị cắt mất chữ Material nếu để ngắt dòng.
+                // Một dòng: ô chỉ cao 40 cho chữ, ngắt dòng thì mất nửa sau ("Material").
                 amounts[i].horizontalOverflow = HorizontalWrapMode.Overflow;
-                Place(amounts[i].rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(cell + gap, 40));
+                Place(amounts[i].rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(RewardCell, 40));
             }
+            LayoutRewardRow(root);
             var row = root.gameObject.AddComponent<RewardRow>();
             var so = new SerializedObject(row);
             so.FindProperty("_label").objectReferenceValue = label;
@@ -360,6 +360,24 @@ namespace BunDauPeo.EditorTools
             Fill(so.FindProperty("_amounts"), amounts);
             so.ApplyModifiedPropertiesWithoutUndo();
             return row;
+        }
+
+        private const float RewardCell = 96, RewardLabelWidth = 200;
+        // Khoảng giữa hai ô: đủ cho hai số dài nhất cạnh nhau ("1000 Material", "10 EXP Potion", VI "10 Thuốc EXP") không đè (user chốt 2026-12-17: giãn ô).
+        internal const float RewardGap = 64;
+
+        // Đặt ô theo RewardGap; chạy lại được trên hàng đã có trong scene (ProjectSetup.FixStageInfoLayout).
+        internal static void LayoutRewardRow(RectTransform root)
+        {
+            var pitch = RewardCell + RewardGap;
+            root.sizeDelta = new Vector2(RewardLabelWidth + RewardRow.MaxCells * pitch, RewardCell + 44);
+            for (var i = 0; i < RewardRow.MaxCells; i++)
+            {
+                var cell = (RectTransform)root.Find($"Cell{i}");
+                cell.anchoredPosition = new Vector2(RewardLabelWidth + i * pitch, 0);
+                var amount = (RectTransform)cell.Find("Amount");
+                amount.sizeDelta = new Vector2(pitch, amount.sizeDelta.y);
+            }
         }
 
         private static void Fill(SerializedProperty array, UnityEngine.Object[] items)

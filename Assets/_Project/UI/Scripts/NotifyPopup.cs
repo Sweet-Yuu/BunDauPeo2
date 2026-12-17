@@ -24,7 +24,7 @@ namespace BunDauPeo.UI
         // Bấm một dòng: hộp đã đóng trước khi phát.
         public event Action<NotifyKind> RowClicked;
 
-        public bool IsOpen => gameObject.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(gameObject);
 
         public void Open(NotifySnapshot snapshot)
         {
@@ -33,7 +33,7 @@ namespace BunDauPeo.UI
             Wire();
             _kinds.Clear();
             _kinds.AddRange(NotifyRule.Rows(snapshot));
-            gameObject.SetActive(true);
+            PopupMotion.Open(gameObject);
             for (var i = 0; i < _rows.Length; i++)
             {
                 var on = i < _kinds.Count;
@@ -44,7 +44,7 @@ namespace BunDauPeo.UI
             _emptyText.SetActive(_kinds.Count == 0);
         }
 
-        public void Close() => gameObject.SetActive(false);
+        public void Close() => PopupMotion.Close(gameObject);
 
         // Panel che quán nên không sinh sự cố mới trong lúc hộp mở (như trang của quán; cờ nhiều chủ, L-015).
         private void OnEnable()

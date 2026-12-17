@@ -28,7 +28,7 @@ namespace BunDauPeo.UI
         private RestaurantService _service;
         private IconicGuest _guest;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
         private void OnEnable()
         {
@@ -89,7 +89,7 @@ namespace BunDauPeo.UI
             var config = _service.Config.Iconic;
             _ruleText.text = IconicText.Rule(config, definition.MiniGameId, level);
             _rewardText.text = IconicText.RewardLine(definition, affinity);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
         }
 
         private void Play()
@@ -104,7 +104,7 @@ namespace BunDauPeo.UI
         public void Close()
         {
             _guest = null;
-            if (_root != null) _root.SetActive(false);
+            if (_root != null) PopupMotion.Close(_root);
         }
     }
 }

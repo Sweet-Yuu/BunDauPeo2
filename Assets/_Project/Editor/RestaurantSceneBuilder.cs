@@ -250,6 +250,7 @@ namespace BunDauPeo.EditorTools
             menu.Root.SetAsLastSibling();
             WireBuildHud(canvas, lobbyHud, placeController);
 
+            ProjectSetup.WirePopupMotion(scene);
             UiArt.Apply(scene);
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);

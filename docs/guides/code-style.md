@@ -20,7 +20,7 @@
 - Màu, kích thước, vị trí, font: prefab/scene, hoặc `ScriptableObject` bảng màu UI.
 - Thời gian, độ mạnh, easing của hiệu ứng: `ScriptableObject` hiệu ứng; hiệu ứng UI dùng DOTween.
 - Được để trong code: hằng số toán học, chỉ số 0/1, giá trị phải khớp server; đặt `const` có tên + chú thích vì sao.
-- UI không dựng bằng code lúc chạy: dùng prefab (`AccountBoxes`, `OnlineOverlay`, `WaitOverlay` đang nợ, sửa theo D-022).
+- UI không dựng bằng code lúc chạy: dùng prefab (như `AccountBoxes`, `OnlineOverlay`, `WaitOverlay` trong `UI/Resources`).
 
 ## Service, tiền và save
 

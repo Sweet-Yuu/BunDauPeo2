@@ -296,7 +296,7 @@ Mỗi lần kiểm khoảng **2–5 phút**; kiểm sau mỗi nhóm nhỏ.
 7. Kiểm bản web (kích thước, âm trong trình duyệt) do 🔨 build và đo; **không** việc của user.
 
 ## 2.5 (e) CẢNH BÁO (đọc kỹ)
-**1. Lệnh dựng lại scene xoá gán tay trong scene.** Các lệnh trong menu **Tools ▸ BunDauPeo**: **Rebuild Restaurant Scene**, **Rebuild Title Scene**, **Rebuild Battle Scene**, **Setup Project** dựng scene từ code (tạo scene mới rồi lưu đè). Mọi thứ **bạn gán tay trong scene** (hình vào `Image`/`SpriteRenderer` của đối tượng trong Hierarchy, vị trí kéo tay, chữ sửa trong scene) **mất**. Ai chạy các lệnh này: 🔨 (khi sửa tính năng) và 👑/🧭 (khi build bản web). Hỏi 🧭 trước khi gán hình trong scene; mặc định **đừng làm** (xem 2.1c).
+**1. Lệnh dựng lại scene xoá gán tay trong scene.** Các lệnh trong menu **Tools ▸ BunDauPeo**: **Rebuild Restaurant Scene**, **Rebuild Battle Scene**, **Setup Project** dựng scene từ code (tạo scene mới rồi lưu đè). Lệnh **Rebuild Title Scene** đã bị xoá (D-022 bước 4, 2026-12-17): Tiêu đề có animation user tự làm mà builder không dựng; **Setup Project** chỉ dựng Tiêu đề khi chưa có scene. Mọi thứ **bạn gán tay trong scene** (hình vào `Image`/`SpriteRenderer` của đối tượng trong Hierarchy, vị trí kéo tay, chữ sửa trong scene) **mất**. Ai chạy các lệnh này: 🔨 (khi sửa tính năng) và 👑/🧭 (khi build bản web). Hỏi 🧭 trước khi gán hình trong scene; mặc định **đừng làm** (xem 2.1c).
 **2. Cái gì AN TOÀN, cái gì KHÔNG:**
 | Nằm ở | Ví dụ | Dựng lại scene có mất không |
 |---|---|---|

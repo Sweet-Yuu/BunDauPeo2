@@ -578,6 +578,8 @@ namespace BunDauPeo.EditorTools
             canvas.sortingOrder = 10;
             box.gameObject.AddComponent<GraphicRaycaster>();
             box.gameObject.AddComponent<PopupSound>();
+            box.gameObject.AddComponent<CanvasGroup>();
+            box.gameObject.AddComponent<PopupMotion>(); // _box đặt sau khi dựng hộp con: ProjectSetup.WirePopupMotion
         }
 
         // Panel Menu: kín màn, nằm trên panel đang mở và dưới thanh. Bố cục theo spec 5.6; Task 4 nối Ngôn ngữ và Reset.

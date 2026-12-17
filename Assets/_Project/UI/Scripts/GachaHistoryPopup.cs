@@ -51,7 +51,7 @@ namespace BunDauPeo.UI
         {
             _all = GachaHistoryPages.Build(history, nameOf, rarityOf);
             Show(0);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
         }
 
         private void Show(int page)
@@ -77,8 +77,8 @@ namespace BunDauPeo.UI
             _nextButton.interactable = _page < pages - 1;
         }
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
-        public void Close() => _root.SetActive(false);
+        public void Close() => PopupMotion.Close(_root);
     }
 }

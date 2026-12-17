@@ -28,6 +28,16 @@ namespace BunDauPeo.Tests
             AssetDatabase.DeleteAsset(TempBanner);
         }
 
+        // Spec bước 3+4 H3: dựng lại Tiêu đề xoá art user làm tay, nên không còn menu hay hàm làm việc đó.
+        [Test]
+        public void ProjectSetup_HasNoRebuildTitleSceneMenu()
+        {
+            var methods = typeof(ProjectSetup).GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.IsFalse(methods.Any(m => m.Name == "RebuildTitleScene"), "còn hàm RebuildTitleScene");
+            var menus = methods.SelectMany(m => m.GetCustomAttributes(typeof(MenuItem), false).Cast<MenuItem>()).Select(a => a.menuItem);
+            Assert.IsFalse(menus.Any(p => p.Contains("Rebuild Title Scene")), "còn menu Rebuild Title Scene");
+        }
+
         // Boot không được nạp scene đã xoá: mọi tên scene trong RemovedScenePaths (không chỉ "Gacha") phải được sửa; scene còn sống thì giữ.
         [Test]
         public void IsStaleStartScene_EmptyAndEveryRemovedScene_ButNotLiveOnes()

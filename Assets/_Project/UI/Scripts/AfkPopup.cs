@@ -20,7 +20,7 @@ namespace BunDauPeo.UI
 
         private RestaurantService _service;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
         private void OnEnable()
         {
@@ -69,7 +69,7 @@ namespace BunDauPeo.UI
             // "Chưa lưu được" chỉ hiện khi lưu lỗi; Coin vẫn đã vào ví.
             _messageText.text = RestaurantViewText.SaveWarning(report.Saved);
             _laterLabel.text = UiText.Get("common.close");
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
             AudioPlayer.Sound.Play(SoundCue.AfkReport);
         }
 
@@ -79,6 +79,6 @@ namespace BunDauPeo.UI
             if (IsOpen) Close();
         }
 
-        private void Close() => _root.SetActive(false);
+        private void Close() => PopupMotion.Close(_root);
     }
 }

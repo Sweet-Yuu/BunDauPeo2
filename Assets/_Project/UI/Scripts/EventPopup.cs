@@ -25,7 +25,7 @@ namespace BunDauPeo.UI
         private RestaurantService _service;
         private ActiveEvent _shown;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
         private void OnEnable()
         {
@@ -73,11 +73,11 @@ namespace BunDauPeo.UI
             if (!show)
             {
                 _shown = null;
-                if (IsOpen) _root.SetActive(false);
+                if (IsOpen) PopupMotion.Close(_root);
                 return;
             }
             if (!ReferenceEquals(active, _shown)) Bind(active);
-            if (!IsOpen) _root.SetActive(true);
+            if (!IsOpen) PopupMotion.Open(_root);
             _timerText.text = UiText.Format("event.time_left", Mathf.CeilToInt(Mathf.Max(0f, active.Remaining)));
             RefreshChoices(active);
         }

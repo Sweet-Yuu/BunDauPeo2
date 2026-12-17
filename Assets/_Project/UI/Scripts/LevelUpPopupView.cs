@@ -21,7 +21,7 @@ namespace BunDauPeo.UI
         private Wallet _wallet;
         private LevelConfig _config;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
         private void OnEnable()
         {
@@ -70,14 +70,14 @@ namespace BunDauPeo.UI
             {
                 // Hạ cấp (Reset) hoặc không đổi: không còn gì để báo.
                 _shownLevel = level;
-                _root.SetActive(false);
+                PopupMotion.Close(_root);
                 return;
             }
 
             // _shownLevel chỉ đổi khi người chơi đóng popup: lên cấp lúc vào trận (đổi sang Battle) vẫn được báo khi về Lobby.
             var (coin, potion) = Reward(_config, _shownLevel, level);
             _bodyText.text = UiText.Format("level.up_body", level, coin, potion);
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
             Fx.BurstScreenCenter(FxId.LevelUp);
         }
 
@@ -97,7 +97,7 @@ namespace BunDauPeo.UI
         public void Close()
         {
             if (_service != null) _shownLevel = _service.Level;
-            _root.SetActive(false);
+            PopupMotion.Close(_root);
         }
     }
 }

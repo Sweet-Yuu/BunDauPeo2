@@ -20,7 +20,7 @@ namespace BunDauPeo.UI
         private Action _onDone;
         private Sprite _defaultPortrait;
 
-        public bool IsOpen => _root != null && _root.activeSelf;
+        public bool IsOpen => PopupMotion.IsShown(_root);
 
         private void Awake()
         {
@@ -48,7 +48,7 @@ namespace BunDauPeo.UI
             _script = script;
             _playback = new StoryPlayback(script);
             _onDone = onDone;
-            _root.SetActive(true);
+            PopupMotion.Open(_root);
             Show();
         }
 
@@ -70,7 +70,7 @@ namespace BunDauPeo.UI
         private void Finish()
         {
             _playback = null;
-            _root.SetActive(false);
+            PopupMotion.Close(_root);
             var done = _onDone;
             _onDone = null;
             done?.Invoke();
