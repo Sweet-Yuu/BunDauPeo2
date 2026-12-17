@@ -76,6 +76,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void SkillButton_ShowsRemainingCooldown()
         {
+            // So với chính nó thì thiếu key vẫn qua; GameText trả "#key" khi thiếu nên kiểm tiền tố, không so với key trần.
+            foreach (var key in new[] { "combat.skill", "combat.skill_cd" })
+                Assert.IsFalse(UiText.Get(key).StartsWith("#"), $"missing key '{key}'");
             Assert.AreEqual(UiText.Get("combat.skill"), CombatViewText.SkillButton(0));
             Assert.AreEqual(UiText.Format("combat.skill_cd", 2), CombatViewText.SkillButton(2));
             Assert.AreEqual(UiText.Format("combat.skill_cd", 3), CombatViewText.SkillButton(3));
@@ -95,8 +98,24 @@ namespace BunDauPeo.Tests
         [Test]
         public void UltimateReadyTag_OnlyWhenReady()
         {
+            Assert.IsFalse(UiText.Get("combat.ultimate_ready").StartsWith("#"), "missing key 'combat.ultimate_ready'");
             Assert.AreEqual(UiText.Get("combat.ultimate_ready"), CombatViewText.UltimateReadyTag(true));
             Assert.AreEqual("", CombatViewText.UltimateReadyTag(false));
+        }
+
+        [Test]
+        public void CurrencyName_EveryType_HasText_UnknownThrows()
+        {
+            GameLanguage.Current = Language.En;
+            var names = new System.Collections.Generic.HashSet<string>();
+            foreach (CurrencyType type in System.Enum.GetValues(typeof(CurrencyType)))
+            {
+                var name = CombatViewText.CurrencyName(type);
+                Assert.IsFalse(name.StartsWith("#"), $"type = {type}: missing key '{name}'");
+                Assert.IsTrue(names.Add(name), $"type = {type}: '{name}' shared with another currency");
+            }
+
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => CombatViewText.CurrencyName((CurrencyType)99));
         }
 
         [Test]

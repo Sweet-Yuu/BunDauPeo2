@@ -56,24 +56,30 @@ namespace BunDauPeo.UI
         [Tooltip("Người ra đòn nhích tới bao nhiêu px (đi rồi về trong một đòn).")]
         public float StrikeDistance = 60f;
         [Tooltip("Thời gian một đòn ở tốc độ x1 (giây). Đây là nhịp trận: đòn chạm ở nửa thời gian.")]
+        [Min(0.01f)]
         public float ActionSeconds = 0.6f;
         [Tooltip("Thời gian một đòn ở tốc độ x2 (giây).")]
+        [Min(0.01f)]
         public float FastActionSeconds = 0.3f;
         [Tooltip("Easing mỗi lượt đi/về của cú nhích. OutSine = đường sin cũ.")]
         public Ease StrikeEase = Ease.OutSine;
         [Tooltip("Số bay lên bao nhiêu px trong cả đời.")]
         public float FloatRise = 90f;
         [Tooltip("Đời của số bay = thời gian một đòn × hệ số này.")]
+        [Min(0.01f)]
         public float FloatLifeFactor = 1.5f;
         [Tooltip("Easing mờ dần của số bay. InQuad = 1 − t² như cũ.")]
         public Ease FloatFadeEase = Ease.InQuad;
         [Tooltip("Băng \"Đợt n\" hiện bao lâu (giây, theo đồng hồ trận).")]
         public float WaveBannerSeconds = 1f;
         [Tooltip("Thanh máu chạy bao nhiêu thanh mỗi giây.")]
+        [Min(0.01f)]
         public float HpFillPerSecond = 2.5f;
         [Tooltip("Chớp màu khi trúng đòn nhạt dần trong bao lâu (giây).")]
+        [Min(0.01f)]
         public float HitFlashSeconds = 0.25f;
         [Tooltip("Mờ dần khi chết trong bao lâu (giây).")]
+        [Min(0.01f)]
         public float DeathFadeSeconds = 0.4f;
     }
 
@@ -83,6 +89,7 @@ namespace BunDauPeo.UI
         [Tooltip("Biên độ rung ngang (px).")]
         public float Amplitude;
         [Tooltip("Thời gian rung (giây).")]
+        [Min(0.01f)]
         public float Seconds;
 
         public ShakePreset(float amplitude, float seconds)
@@ -104,6 +111,7 @@ namespace BunDauPeo.UI
         [Tooltip("Thua trận.")]
         public ShakePreset Lose = new(12f, 0.3f);
         [Tooltip("Số nửa nhịp rung mỗi giây (vibrato của DOTween). 22 ≈ 11 lần qua lại mỗi giây như rung cũ.")]
+        [Min(1)]
         public int Vibrato = 22;
     }
 
@@ -111,12 +119,14 @@ namespace BunDauPeo.UI
     public sealed class GachaTuning
     {
         [Tooltip("Lóe sáng khi lộ thẻ: cả lên và xuống (giây).")]
+        [Min(0.01f)]
         public float FlashSeconds = 1f;
         [Tooltip("Độ đậm cao nhất của lóe (0–1).")]
         public float FlashPeak = 0.85f;
         [Tooltip("Easing mỗi lượt lên/xuống của lóe. OutSine = đường sin cũ.")]
         public Ease FlashEase = Ease.OutSine;
         [Tooltip("Thẻ phóng về cỡ thật trong bao lâu (giây).")]
+        [Min(0.01f)]
         public float PopSeconds = 0.35f;
         [Tooltip("Thẻ bắt đầu ở cỡ này.")]
         public float PopFromScale = 0.88f;
@@ -132,16 +142,20 @@ namespace BunDauPeo.UI
     public sealed class RestaurantTuning
     {
         [Tooltip("Số \"+Coin\" bay trong bao lâu (giây).")]
+        [Min(0.01f)]
         public float CoinFloatSeconds = 1f;
         [Tooltip("Số \"+Coin\" bay lên bao nhiêu px.")]
         public float CoinFloatRise = 90f;
         [Tooltip("Món nội thất trượt về chỗ trong bao lâu (giây).")]
+        [Min(0.01f)]
         public float FurnitureSlideSeconds = 0.15f;
         [Tooltip("Easing trượt món nội thất.")]
         public Ease FurnitureSlideEase = Ease.InOutSine;
         [Tooltip("Người/mèo đi một ô hết bao lâu (giây).")]
+        [Min(0.01f)]
         public float WalkSeconds = 1.5f;
         [Tooltip("Dáng đi: số bước mỗi giây.")]
+        [Min(0.01f)]
         public float StepsPerSecond = 2f;
         [Tooltip("Dáng đi: nhún lên bao nhiêu px mỗi bước.")]
         public float LiftPx = 6f;
@@ -152,10 +166,12 @@ namespace BunDauPeo.UI
         [Tooltip("Đứng yên: thở phồng bao nhiêu (tỉ lệ).")]
         public float BreatheAmount = 0.03f;
         [Tooltip("Đứng yên: số lần thở mỗi giây.")]
+        [Min(0.01f)]
         public float BreathePerSecond = 0.35f;
         [Tooltip("Nhấp nhô: lên bao nhiêu px.")]
         public float BounceLiftPx = 3f;
         [Tooltip("Nhấp nhô: số lần mỗi giây.")]
+        [Min(0.01f)]
         public float BouncePerSecond = 1.6f;
     }
 
@@ -165,6 +181,7 @@ namespace BunDauPeo.UI
         [Tooltip("Dấu màn kế nhấp nháy: độ mờ thấp nhất (0–1).")]
         public float MarkerMinAlpha = 0.35f;
         [Tooltip("Dấu màn kế nhấp nháy: thời gian mỗi chiều (giây).")]
+        [Min(0.01f)]
         public float MarkerHalfPeriod = 0.6667f;
         [Tooltip("Chữ gợi ý hiện bao lâu (giây).")]
         public float HintSeconds = 2f;
@@ -176,6 +193,7 @@ namespace BunDauPeo.UI
         [Tooltip("Chữ \"Chạm để vào\" nhấp nháy: độ mờ thấp nhất (0–1).")]
         public float PulseMinAlpha = 0.35f;
         [Tooltip("Thời gian mỗi chiều nhấp nháy (giây).")]
+        [Min(0.01f)]
         public float PulseHalfPeriod = 0.8f;
         [Tooltip("Easing nhấp nháy. InSine = |cos| như cũ.")]
         public Ease PulseEase = Ease.InSine;
@@ -187,6 +205,7 @@ namespace BunDauPeo.UI
         [Tooltip("Chờ bao lâu mới hiện ô xoay (giây).")]
         public float ShowAfterSeconds = 0.5f;
         [Tooltip("Ô xoay quay bao nhiêu độ mỗi giây.")]
+        [Min(0.01f)]
         public float SpinDegreesPerSecond = 360f;
     }
 

@@ -388,6 +388,7 @@ namespace BunDauPeo.UI
             var b = UiTuning.Current.Battle;
             var life = ActionSeconds(_service != null && _service.FastEnabled) * b.FloatLifeFactor;
             HideFloat(entry);
+            if (life <= 0f) return; // UiTween.Alpha trả null khi ≤ 0: không có OnComplete để tắt, số sẽ bật mãi.
             entry.text = text;
             entry.color = color;
             entry.rectTransform.anchoredPosition = anchoredPosition;

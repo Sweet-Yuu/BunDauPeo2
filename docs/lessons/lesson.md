@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-083 — Test chữ so `UiText.Get(key)` với chính nó, hoặc với key trần, không bắt được key thiếu (2026-12-17)  #script #ui
+- Triệu chứng: `CombatViewTextTests` so `UiText.Get("combat.skill")` với kết quả hàm dùng cùng bảng nên thiếu key vẫn xanh; `AreNotEqual(key, Get(key))` cũng vô dụng vì `GameText.Get` trả `"#key"` khi thiếu (luôn khác key trần).
+- Luật từ nay: kiểm key tồn tại bằng `Assert.IsFalse(text.StartsWith("#"))`; `switch` trên enum không có nhánh mặc định "gán đại một giá trị" (ném `ArgumentOutOfRangeException` như `RarityColor`/`CurrencyName`); trường thời gian/tốc độ của `UiTuning` có `[Min(0.01f)]`.
+
 ### L-082 — Ảnh `Capture1080` chụp khi Editor đang ở Device Simulator: UI to sai tỉ lệ (2026-12-17)  #ui #process
 - Triệu chứng: ảnh 1920×1080 của U-a có UI to ~1,16 lần, nút Back trông như đè tiêu đề StageInfo dù ở 16:9 thật thì không.
 - Nguyên nhân gốc: `CanvasScaler` (match 0.5) tính scale theo màn Play đang chạy; Editor mở Device Simulator 2260×1080 nên ảnh chụp mang bố cục màn rộng chứ không phải 16:9.

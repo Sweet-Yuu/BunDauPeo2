@@ -96,7 +96,8 @@ namespace BunDauPeo.UI
             CurrencyType.Coin => "currency.coin",
             CurrencyType.Gem => "currency.gem",
             CurrencyType.Material => "currency.material",
-            _ => "level.potion",
+            CurrencyType.ExpPotion => "level.potion",
+            _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         });
 
         public static string CurrencyCell(CurrencyAmount line) =>
