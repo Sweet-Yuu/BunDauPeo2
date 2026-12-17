@@ -41,6 +41,8 @@ So snapshot: `diff D:/bdp_BunDauPeo/d023/before.txt D:/bdp_BunDauPeo/d023/<tên>
 
 **Số gốc:** đo ở Task 1 và ghi vào đây cùng báo cáo: EditMode **E0** (đạt/skip), PlayMode **P0** (đạt/skip), 0 đỏ. Số mong đợi các task ghi dạng E0+k.
 
+**Số gốc đo 2026-12-18 (🔨 H-a, batch, Editor đóng):** **E0 = 2105** (2104 đạt, 1 skip, 0 đỏ); **P0 = 132** (121 đạt, 11 skip, 0 đỏ). 2 test sửa theo f04d3f9 (user 2026-12-18): `NavBar_SixTabs_BottomAnchored_EqualWidths` (thanh cao 130), `UiPalette_AssetExists_MatchesOldColors` (`Common.Accent`, `Hub.NavTab` theo `UiPalette.asset`). Ảnh gốc: 41 ảnh `hubb-*`/`hubc-*` của lượt P0 chép vào `D:/bdp_BunDauPeo/d023/before/` (test chụp ghi tên `hubb-`/`hubc-`, không phải `hub-`).
+
 ## Review Focus
 
 1. **Thứ tự vẽ và tham chiếu không đổi:** snapshot `diff` rỗng sau Task 3, 4, 5, 6, 7 (spec 6.3). Reviewer đọc `HierarchySnapshot` xem có bỏ sót loại ô nào không (mảng tham chiếu, `UnityEvent` persistent call).
@@ -91,43 +93,45 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 **Files:** tạo `Assets/_Project/Editor/HierarchySnapshot.cs`, `Assets/_Project/Tests/HierarchySnapshotTests.cs`.
 
-- [ ] **Số gốc.** Kiểm Console sạch. EditMode bằng `unity command test run --mode EditMode`: ghi E0 (tổng/đạt/skip). Nhờ user đóng Editor, chạy PlayMode toàn bộ: ghi P0. Đỏ có sẵn thì dừng, báo 🧭, không làm tiếp.
-- [ ] **Ảnh gốc** (Editor vẫn đóng): chạy lệnh `--filter Hub_Screenshots_VietnameseAndEnglish`, chép `D:/bdp_BunDauPeo/shots/hub-*.png` sang `D:/bdp_BunDauPeo/d023/before/`. Nhờ user mở lại Editor.
-- [ ] **Test trước (đỏ):** `HierarchySnapshotTests`:
+- [x] **Số gốc.** Kiểm Console sạch. EditMode bằng `unity command test run --mode EditMode`: ghi E0 (tổng/đạt/skip). Nhờ user đóng Editor, chạy PlayMode toàn bộ: ghi P0. Đỏ có sẵn thì dừng, báo 🧭, không làm tiếp.
+- [x] **Ảnh gốc** (Editor vẫn đóng): chạy lệnh `--filter Hub_Screenshots_VietnameseAndEnglish`, chép `D:/bdp_BunDauPeo/shots/hub-*.png` sang `D:/bdp_BunDauPeo/d023/before/`. Nhờ user mở lại Editor.
+- [x] **Test trước (đỏ):** `HierarchySnapshotTests`:
   - `Canonical_SkipsGroupAndHolderAncestors`: dựng cây tạm `Canvas/Hud/LobbyHud/Btn` và `Canvas/Panels/MailPage/MailPageRoot/Box` với tập bỏ `{Hud, Panels}` và cặp `{MailPage → MailPageRoot}`. Đường chuẩn hoá ra `Canvas/LobbyHud/Btn`, `Canvas/MailPageRoot/Box`, còn chính `MailPage` ra `Canvas/MailPage`. Object không bao giờ tự bỏ chính nó.
   - `Lines_DepthFirst_WithValuesAndReferences`: cây 3 object có `Image` (màu) và một MonoBehaviour tham chiếu object anh em. Dòng ra theo chiều sâu, có màu, tham chiếu ghi bằng đường chuẩn hoá, không có `m_Father`/`m_Children`.
-- [ ] **Cài `HierarchySnapshot`** (spec 6.3): `public static string Write(string scenePath, string outFile)` mở scene cộng thêm (Additive), ghi rồi đóng, trả `"OK <số dòng>"` hoặc `"ERROR: …"`. `internal static string Canonical(Transform t, ISet<string> groupNames, IReadOnlyDictionary<string,string> holderToRoot)` và `internal static IEnumerable<string> Lines(Transform canvasRoot, …)` cho test. Nhóm và cặp lấy từ `RestaurantHierarchy` (Task 3 tạo); tới lúc đó dùng mảng rỗng, ghi `// Task 3 nối RestaurantHierarchy.Groups/Pairs`. Duyệt `SerializedObject` với `NextVisible(true)` hay `Next(true)` để lấy đủ ô ẩn, gồm `UnityEvent` persistent calls và mảng. Bỏ các ô spec 6.3 nêu. Ô tham chiếu: object trong scene → đường chuẩn hoá + kiểu; asset → `AssetDatabase.GetAssetPath` + tên sub-asset.
-- [ ] Test xanh. Ghi **`before.txt`**: chạy lệnh snapshot với `before.txt`. Ghi số dòng vào báo cáo. Chạy lại ra `before2.txt`; `diff` phải rỗng (snapshot ổn định), rồi xoá `before2.txt`.
-- [ ] EditMode: **E0+2**, 0 đỏ.
+- [x] **Cài `HierarchySnapshot`** (spec 6.3): `public static string Write(string scenePath, string outFile)` mở scene cộng thêm (Additive), ghi rồi đóng, trả `"OK <số dòng>"` hoặc `"ERROR: …"`. `internal static string Canonical(Transform t, ISet<string> groupNames, IReadOnlyDictionary<string,string> holderToRoot)` và `internal static IEnumerable<string> Lines(Transform canvasRoot, …)` cho test. Nhóm và cặp lấy từ `RestaurantHierarchy` (Task 3 tạo); tới lúc đó dùng mảng rỗng, ghi `// Task 3 nối RestaurantHierarchy.Groups/Pairs`. Duyệt `SerializedObject` với `NextVisible(true)` hay `Next(true)` để lấy đủ ô ẩn, gồm `UnityEvent` persistent calls và mảng. Bỏ các ô spec 6.3 nêu. Ô tham chiếu: object trong scene → đường chuẩn hoá + kiểu; asset → `AssetDatabase.GetAssetPath` + tên sub-asset.
+- [x] Test xanh. Ghi **`before.txt`**: chạy lệnh snapshot với `before.txt`. Ghi số dòng vào báo cáo. Chạy lại ra `before2.txt`; `diff` phải rỗng (snapshot ổn định), rồi xoá `before2.txt`.
+- [x] EditMode: **E0+2**, 0 đỏ.
 
 ### Task 2: `DrawIndex` và 10 test giả định "con trực tiếp của Canvas" (spec 7.3)
 
 **Files:** `Tests/RestaurantSceneTests.cs`, `Tests/LobbySceneTests.cs`, `Tests/LobbyPagesTests.cs`.
 
-- [ ] **Test trước:** `RestaurantSceneTests.DrawIndex_FollowsDepthFirstOrder`: cây tạm Canvas → A(A1, A2), B. Thứ tự ra A, A1, A2, B; đổi sibling của A/B thì thứ tự đổi theo.
-- [ ] Cài `internal static int DrawIndex(Scene scene, RectTransform rect)`: vị trí trong danh sách duyệt chiều sâu mọi `RectTransform` (kể cả đang tắt) dưới Canvas gốc **không** `overrideSorting` (như `DrawOrder_PanelsMenuBar` đang chọn).
-- [ ] Sửa đúng các chỗ ở spec 7.3 (Lobby 127, 338-358, 513, 618, 623-624, 783, 1008-1009; LobbyPages 29-32). "Thuộc Canvas gốc" viết `Assert.AreSame(canvas, x.GetComponentInParent<Canvas>(true).transform)`. So thứ tự dùng `DrawIndex`. Giữ nguyên thông điệp assert. Không sửa chỗ spec ghi "vẫn đúng".
-- [ ] EditMode trên scene **cũ** vẫn xanh: **E0+3**, 0 đỏ. Đây là bằng chứng test mới không phụ thuộc cây.
+- [x] **Test trước:** `RestaurantSceneTests.DrawIndex_FollowsDepthFirstOrder`: cây tạm Canvas → A(A1, A2), B. Thứ tự ra A, A1, A2, B; đổi sibling của A/B thì thứ tự đổi theo.
+- [x] Cài `internal static int DrawIndex(Scene scene, RectTransform rect)`: vị trí trong danh sách duyệt chiều sâu mọi `RectTransform` (kể cả đang tắt) dưới Canvas gốc **không** `overrideSorting` (như `DrawOrder_PanelsMenuBar` đang chọn).
+- [x] Sửa đúng các chỗ ở spec 7.3 (Lobby 127, 338-358, 513, 618, 623-624, 783, 1008-1009; LobbyPages 29-32). "Thuộc Canvas gốc" viết `Assert.AreSame(canvas, x.GetComponentInParent<Canvas>(true).transform)`. So thứ tự dùng `DrawIndex`. Giữ nguyên thông điệp assert. Không sửa chỗ spec ghi "vẫn đúng".
+- [x] EditMode trên scene **cũ** vẫn xanh: **E0+3**, 0 đỏ. Đây là bằng chứng test mới không phụ thuộc cây.
 
 ### Task 3: Bước 1 — 8 nhóm (spec 4.2, 6.1 bước 1)
 
 **Files:** tạo `Assets/_Project/Editor/RestaurantHierarchy.cs`, `Assets/_Project/Tests/RestaurantHierarchyTests.cs`; sửa `Restaurant.unity` (qua hàm).
 
-- [ ] Khai dữ liệu trong `RestaurantHierarchy` đúng spec 4.2: `Groups` (tên nhóm → tên con theo thứ tự, map số cũ ở spec 4.2: `Hud` 1–8 … `Alerts` 55–61; `FxLayer` không vào nhóm) và `Pairs` (19 cặp `X → XRoot`, spec 6.1 bước 2). Nối `HierarchySnapshot` vào hai danh sách này.
-- [ ] **Test trước (đỏ):** `RestaurantHierarchyTests.Canvas_IsEightGroupsThenFxLayer_FullStretchNoGraphic`: con của Canvas gốc đúng `Hud, Panels, Build, Pages, TopBar, Popups, MiniGames, Alerts, FxLayer`; mỗi nhóm anchor (0,0)–(1,1), `offsetMin/Max` 0, scale 1, rotation 0, không `Graphic`/`Canvas`/`CanvasGroup`/`MonoBehaviour`; con của mỗi nhóm đúng `Groups` theo thứ tự (lúc này chưa lồng cặp, nên có cả `XRoot` và `X`).
-- [ ] Cài `public static string Group()`: kiểm scene bẩn (`ERROR:`), mở `Restaurant.unity` (Single), tạo nhóm còn thiếu theo thứ tự, chuyển con bằng `SetParent(nhóm, false)` theo `Groups`. Con lạ (không có trong bảng) hoặc thiếu con thì trả `ERROR:` liệt kê tên, không lưu. Chạy lần hai không đổi gì (trả `"OK nothing to do"`). Lưu scene.
-- [ ] Chạy `Group()` qua `unity command eval`. Snapshot `after-group.txt` → `diff` với `before.txt` **rỗng**. Chạy `Group()` lần hai → `git diff --stat Assets/_Project/Scenes/Restaurant.unity` không đổi so với lần một.
-- [ ] EditMode: **E0+4**, 0 đỏ.
+- [x] Khai dữ liệu trong `RestaurantHierarchy` đúng spec 4.2: `Groups` (tên nhóm → tên con theo thứ tự, map số cũ ở spec 4.2: `Hud` 1–8 … `Alerts` 55–61; `FxLayer` không vào nhóm) và `Pairs` (19 cặp `X → XRoot`, spec 6.1 bước 2). Nối `HierarchySnapshot` vào hai danh sách này.
+- [x] **Test trước (đỏ):** `RestaurantHierarchyTests.Canvas_IsEightGroupsThenFxLayer_FullStretchNoGraphic`: con của Canvas gốc đúng `Hud, Panels, Build, Pages, TopBar, Popups, MiniGames, Alerts, FxLayer`; mỗi nhóm anchor (0,0)–(1,1), `offsetMin/Max` 0, scale 1, rotation 0, không `Graphic`/`Canvas`/`CanvasGroup`/`MonoBehaviour`; con của mỗi nhóm đúng `Groups` theo thứ tự (lúc này chưa lồng cặp, nên có cả `XRoot` và `X`).
+- [x] Cài `public static string Group()`: kiểm scene bẩn (`ERROR:`), mở `Restaurant.unity` (Single), tạo nhóm còn thiếu theo thứ tự, chuyển con bằng `SetParent(nhóm, false)` theo `Groups`. Con lạ (không có trong bảng) hoặc thiếu con thì trả `ERROR:` liệt kê tên, không lưu. Chạy lần hai không đổi gì (trả `"OK nothing to do"`). Lưu scene.
+- [x] Chạy `Group()` qua `unity command eval`. Snapshot `after-group.txt` → `diff` với `before.txt` **rỗng**. Chạy `Group()` lần hai → `git diff --stat Assets/_Project/Scenes/Restaurant.unity` không đổi so với lần một.
+- [x] EditMode: **E0+4**, 0 đỏ.
 
 ### Task 4: Bước 2 — lồng 19 cặp (spec 4.1, 6.1 bước 2)
 
 **Files:** `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity`.
 
-- [ ] **Test trước (đỏ):** `Pairs_ViewIsFullStretchParentOfItsRoot`: với mỗi cặp ở `Pairs`, `XRoot.parent == X`, `X` có đúng 1 con, `X` phủ kín (như nhóm) và không `Graphic`; `X` nằm đúng chỗ trong nhóm. Sửa test Task 3: con của nhóm không còn `XRoot`.
-- [ ] Cài `public static string NestPairs()`: kiểm scene bẩn; với mỗi cặp chưa lồng: đặt `X` phủ kín, đặt `X` vào chỗ của cặp trong nhóm (sibling index của cái đứng trước trong hai), rồi `XRoot.SetParent(X, false)`. Chạy lại được.
-- [ ] Chạy `NestPairs()`. Snapshot `after-nest.txt` → `diff` với `before.txt` **rỗng**. Chạy lần hai không đổi file.
-- [ ] EditMode: **E0+5**, 0 đỏ. Nhờ user đóng Editor, chạy PlayMode toàn bộ: **P0**, 0 đỏ. Nhờ user mở lại Editor.
-- [ ] **Hết Phiên H-a.** Báo 🧭: số test, 2 `diff` rỗng, ảnh Hierarchy (Canvas 9 dòng).
+- [x] **Test trước (đỏ):** `Pairs_ViewIsFullStretchParentOfItsRoot`: với mỗi cặp ở `Pairs`, `XRoot.parent == X`, `X` có đúng 1 con, `X` phủ kín (như nhóm) và không `Graphic`; `X` nằm đúng chỗ trong nhóm. Sửa test Task 3: con của nhóm không còn `XRoot`.
+- [x] Cài `public static string NestPairs()`: kiểm scene bẩn; với mỗi cặp chưa lồng: đặt `X` phủ kín, đặt `X` vào chỗ của cặp trong nhóm (sibling index của cái đứng trước trong hai), rồi `XRoot.SetParent(X, false)`. Chạy lại được.
+- [x] Chạy `NestPairs()`. Snapshot `after-nest.txt` → `diff` với `before.txt` **rỗng**. Chạy lần hai không đổi file.
+- [x] EditMode: **E0+5**, 0 đỏ. Nhờ user đóng Editor, chạy PlayMode toàn bộ: **P0**, 0 đỏ. Nhờ user mở lại Editor.
+- **Ghi chú H-a (2026-12-18):** (1) Snapshot ghi các `X` ở cuối file và bỏ `RectTransform` của chúng: lồng cặp dời `X` lên trước `XRoot` và đặt `X` phủ kín; `X` phủ kín do `Pairs_ViewIsFullStretchParentOfItsRoot` kiểm. Vì vậy `before.txt` ghi lại sau khi nối `Groups/Pairs` (scene chưa đổi; bản Task 1 lưu `before-t1.txt`). (2) Batch (Editor đóng): `unity run . -- -executeMethod BunDauPeo.EditorTools.HierarchySnapshot.WriteFromCommandLine -snapshotOut <file>` và `...RestaurantHierarchy.RunFromCommandLine -hierarchyStep group|nest`. (3) Lồng `NavBar` vào `HubNav` làm 2 test PlayMode Gacha đỏ lúc rời scene; sửa `GachaView.OnDisable` (`scene.isLoaded`), L-084. (4) `WorldDrag_PansCamera`: "`DrawIndex == 0`" thành "không `Graphic` nào vẽ trước `WorldDrag`" (nhóm `Hud` chiếm chỉ số 0). (5) Ảnh `hubb-*/hubc-*` khác ảnh gốc ở 26/41 ảnh chỉ do khách đi và hộp đang mờ dần (cả màn Tiêu đề không đụng cũng khác): so ảnh "khác 0 điểm ảnh" của H-b cần cố định hoạt ảnh hoặc che vùng động.
+
+- [x] **Hết Phiên H-a.** Báo 🧭: số test, 2 `diff` rỗng, ảnh Hierarchy (Canvas 9 dòng).
 
 ### Task 5: Bước 3a — prefab nhóm `Panels` và `Build` (9 prefab)
 

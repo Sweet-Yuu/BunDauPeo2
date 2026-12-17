@@ -200,6 +200,47 @@ namespace BunDauPeo.Tests
             return new Rect(pivotPosition - Vector2.Scale(rt.pivot, size), size);
         }
 
+        // Thứ tự vẽ dưới Canvas gốc: vị trí trong danh sách chiều sâu mọi RectTransform (kể cả đang tắt), không phụ thuộc rect là con trực tiếp của Canvas (D-023).
+        internal static int DrawIndex(Scene scene, RectTransform rect) =>
+            DrawIndex(All<Canvas>(scene).Single(c => !c.overrideSorting).transform, rect);
+
+        private static int DrawIndex(Transform canvas, RectTransform rect)
+        {
+            var index = System.Array.IndexOf(canvas.GetComponentsInChildren<RectTransform>(true), rect);
+            Assert.GreaterOrEqual(index, 0, $"{rect.name} is not under {canvas.name}");
+            return index;
+        }
+
+        [Test]
+        public void DrawIndex_FollowsDepthFirstOrder()
+        {
+            var canvas = new GameObject("Canvas", typeof(Canvas)).transform;
+            try
+            {
+                RectTransform Make(string name, Transform parent)
+                {
+                    var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+                    rect.SetParent(parent, false);
+                    return rect;
+                }
+
+                var a = Make("A", canvas);
+                var a1 = Make("A1", a);
+                var a2 = Make("A2", a);
+                var b = Make("B", canvas);
+                var order = new[] { a, a1, a2, b };
+                CollectionAssert.AreEqual(order.Select(r => r.name), order.OrderBy(r => DrawIndex(canvas, r)).Select(r => r.name));
+
+                b.SetAsFirstSibling();
+                Assert.Less(DrawIndex(canvas, b), DrawIndex(canvas, a), "B now draws under A");
+                Assert.Greater(DrawIndex(canvas, a2), DrawIndex(canvas, a1), "a later sibling draws over an earlier one");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvas.gameObject);
+            }
+        }
+
         [Test]
         public void RestaurantScene_HudAndColumnInsideCanvas() =>
             WithScene(ProjectSetup.RestaurantScenePath, scene =>

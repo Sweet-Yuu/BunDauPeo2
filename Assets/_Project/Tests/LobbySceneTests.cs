@@ -68,8 +68,9 @@ namespace BunDauPeo.Tests
                 var bar = Named(scene, Bar);
                 Assert.AreEqual(Vector2.zero, bar.anchorMin);
                 Assert.AreEqual(new Vector2(1, 0), bar.anchorMax);
-                Assert.AreEqual(HubNav.BarHeight, bar.sizeDelta.y);
-                Assert.AreEqual(new Rect(0, 0, 1920, 120), RestaurantSceneTests.InReferenceCanvas(bar));
+                // User chỉnh thanh cao 130 thẳng trong scene (f04d3f9, 2026-12-18); HubNav.BarHeight (120) chỉ dùng cho builder.
+                Assert.AreEqual(130f, bar.sizeDelta.y);
+                Assert.AreEqual(new Rect(0, 0, 1920, 130), RestaurantSceneTests.InReferenceCanvas(bar));
 
                 var nav = new SerializedObject(RestaurantSceneTests.All<HubNav>(scene).Single());
                 var buttons = nav.FindProperty("_tabButtons");
@@ -124,7 +125,7 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(RestaurantSceneTests.All<CharactersView>(scene).Single().transform.IsChildOf(Named(scene, CharactersPanel)));
                 Assert.IsTrue(RestaurantSceneTests.All<StageMapView>(scene).Single().transform.IsChildOf(Named(scene, StageMapPanel)));
                 Assert.IsTrue(RestaurantSceneTests.All<GachaView>(scene).Single().transform.IsChildOf(Named(scene, GachaPanel)));
-                Assert.IsTrue(navComponent.transform.parent.GetComponent<Canvas>() != null, "HubNav sits on the one canvas");
+                Assert.AreSame(RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform, navComponent.GetComponentInParent<Canvas>(true).transform, "HubNav sits on the one canvas");
 
                 var characters = new SerializedObject(RestaurantSceneTests.All<CharactersView>(scene).Single());
                 var it = characters.GetIterator();
@@ -335,13 +336,7 @@ namespace BunDauPeo.Tests
         public void DrawOrder_PanelsMenuBar() =>
             WithLobby(scene =>
             {
-                var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
-                int Index(string name)
-                {
-                    var rect = Named(scene, name);
-                    Assert.AreSame(canvas, rect.parent, $"{name} is a direct child of the canvas");
-                    return rect.GetSiblingIndex();
-                }
+                int Index(string name) => RestaurantSceneTests.DrawIndex(scene, Named(scene, name));
 
                 var layers = new[]
                 {
@@ -510,7 +505,8 @@ namespace BunDauPeo.Tests
             {
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
                 var hud = Named(scene, "LobbyHud");
-                Assert.AreSame(canvas, hud.parent);
+                Assert.AreSame(canvas, hud.GetComponentInParent<Canvas>(true).transform);
+                Assert.AreEqual("Hud", hud.parent.name, "LobbyHud sits in the Hud group (D-023)");
                 Assert.AreEqual(new Rect(0, 0, 1920, 1080), RestaurantSceneTests.InReferenceCanvas(hud), "LobbyHud covers the canvas");
                 Assert.IsTrue(hud.gameObject.activeSelf, "LobbyHud starts on");
 
@@ -615,13 +611,13 @@ namespace BunDauPeo.Tests
             {
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
                 var notify = Named(scene, NotifyButton);
-                Assert.AreSame(canvas, notify.parent);
+                Assert.AreSame(canvas, notify.GetComponentInParent<Canvas>(true).transform);
                 Assert.AreEqual(Vector2.one, notify.anchorMin, "top-right anchor");
                 Assert.AreEqual(Vector2.one, notify.anchorMax, "top-right anchor");
                 AssertRect(1790, 20, 110, 100, FromTop(scene, NotifyButton), NotifyButton);
                 Assert.IsFalse(notify.IsChildOf(Named(scene, "LobbyHud")), "the button stays on every page, not only the Lobby");
-                Assert.Less(Named(scene, MenuPanel).GetSiblingIndex(), notify.GetSiblingIndex(), "the button draws over the Menu");
-                Assert.Less(notify.GetSiblingIndex(), Named(scene, Bar).GetSiblingIndex(), "the button draws under the bar");
+                Assert.Less(RestaurantSceneTests.DrawIndex(scene, Named(scene, MenuPanel)), RestaurantSceneTests.DrawIndex(scene, notify), "the button draws over the Menu");
+                Assert.Less(RestaurantSceneTests.DrawIndex(scene, notify), RestaurantSceneTests.DrawIndex(scene, Named(scene, Bar)), "the button draws under the bar");
 
                 var dot = notify.Find("NotifyDot_PH_28x28");
                 Assert.IsNotNull(dot);
@@ -780,7 +776,7 @@ namespace BunDauPeo.Tests
             {
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
                 var bar = Named(scene, ResourceBar);
-                Assert.AreSame(canvas, bar.parent);
+                Assert.AreSame(canvas, bar.GetComponentInParent<Canvas>(true).transform);
                 AssertRect(460, 20, 700, 76, FromTop(scene, ResourceBar), ResourceBar);
 
                 var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" };
@@ -1005,8 +1001,10 @@ namespace BunDauPeo.Tests
             {
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
                 var root = Named(scene, "WorldDrag");
-                Assert.AreSame(canvas, root.parent);
-                Assert.AreEqual(0, root.GetSiblingIndex(), "WorldDrag is the first (bottom) layer");
+                Assert.AreSame(canvas, root.GetComponentInParent<Canvas>(true).transform);
+                // Dưới cùng: không Graphic nào dưới Canvas vẽ trước nó (nhóm D-023 là RectTransform rỗng nên không tính).
+                Assert.AreSame(root, canvas.GetComponentsInChildren<Graphic>(true).OrderBy(g => RestaurantSceneTests.DrawIndex(scene, g.rectTransform)).First().transform,
+                    "WorldDrag is the first (bottom) layer");
                 Assert.AreEqual(new Rect(0, 0, 1920, 1080), RestaurantSceneTests.InReferenceCanvas(root), "WorldDrag fills the canvas");
                 var image = root.GetComponent<Image>();
                 Assert.IsTrue(image.raycastTarget, "the transparent image catches drags");

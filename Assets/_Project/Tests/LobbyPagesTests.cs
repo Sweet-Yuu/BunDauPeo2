@@ -26,10 +26,7 @@ namespace BunDauPeo.Tests
             Assert.GreaterOrEqual(image.color.a, 0.99f, $"{rootName} must be an opaque page, not a dim");
             Assert.IsFalse(root.GetComponentsInParent<Canvas>(true).Any(c => c.overrideSorting), $"{rootName} must draw under the bar");
 
-            var canvas = root.GetComponentInParent<Canvas>(true).transform;
-            var top = root;
-            while (top.parent != canvas) top = (RectTransform)top.parent;
-            Assert.Less(top.GetSiblingIndex(), Named(scene, Bar).GetSiblingIndex(), $"{rootName} draws under the bar");
+            Assert.Less(RestaurantSceneTests.DrawIndex(scene, root), RestaurantSceneTests.DrawIndex(scene, Named(scene, Bar)), $"{rootName} draws under the bar");
 
             var back = root.Find(backPath) as RectTransform;
             Assert.IsNotNull(back, $"{rootName}/{backPath}");

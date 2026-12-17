@@ -236,7 +236,7 @@ namespace BunDauPeo.Tests
             { "Characters.AvatarNone", new[] { 0.55f, 0.57f, 0.62f, 1f } },
             { "Characters.NoPortrait", new[] { 0.54f, 0.56f, 0.61f, 1f } },
             { "Characters.SelectedFrame", new[] { 1f, 0.82f, 0.25f, 1f } },
-            { "Common.Accent", new[] { 0.3f, 0.5f, 0.9f, 1f } },
+            { "Common.Accent", new[] { 0.3921569f, 0.5843138f, 0.9294118f, 1f } }, // user chỉnh trong f04d3f9 (2026-12-18)
             { "Common.Cleared", new[] { 0.3f, 0.7f, 0.4f, 1f } },
             { "Common.EnemyRed", new[] { 0.55f, 0.12f, 0.15f, 1f } },
             { "Common.FrameOff", new[] { 0.3f, 0.33f, 0.45f, 1f } },
@@ -264,7 +264,7 @@ namespace BunDauPeo.Tests
             { "Hub.MissionGoto", new[] { 0.92f, 0.93f, 0.96f, 1f } },
             { "Hub.MissionGotoText", new[] { 0.2f, 0.22f, 0.3f, 1f } },
             { "Hub.MissionTabOff", new[] { 0.3f, 0.33f, 0.42f, 1f } },
-            { "Hub.NavTab", new[] { 0.2f, 0.23f, 0.31f, 1f } },
+            { "Hub.NavTab", new[] { 1f, 1f, 1f, 1f } }, // user chỉnh trong f04d3f9 (2026-12-18)
             { "Hub.StoryTabOn", new[] { 0.35f, 0.31f, 0.66f, 1f } },
             { "Hub.StoryWatch", new[] { 0.2f, 0.44f, 0.85f, 1f } },
             { "Hub.StoryWatchNew", new[] { 0.18f, 0.54f, 0.23f, 1f } },

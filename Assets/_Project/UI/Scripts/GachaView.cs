@@ -77,8 +77,9 @@ namespace BunDauPeo.UI
         {
             if (!_subscribed) return;
             _subscribed = false;
-            // Panel tắt giữa lượt quay (nạp lại scene...) thì trả chủ ẩn thanh, để thanh không kẹt.
-            _hub.SetBarHidden(this, false);
+            // Panel tắt giữa lượt quay thì trả chủ ẩn thanh, để thanh không kẹt. Rời scene thì thanh bị huỷ cùng scene: không bật lại,
+            // vì NavBar nay là con của HubNav (D-023) nên bật lúc huỷ sẽ chạy OnEnable của chấm ô khi dịch vụ đã gỡ.
+            if (gameObject.scene.isLoaded) _hub.SetBarHidden(this, false);
             _wallet.Changed -= Redraw;
             _roster.Changed -= Redraw;
             _singleButton.onClick.RemoveListener(PullSingle);

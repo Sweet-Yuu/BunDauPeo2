@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-084 — Đổi cha của object làm `SetActive(true)` lúc rời scene chạy `OnEnable` (2026-12-18)  #scene-prefab #ui
+- Triệu chứng: D-023 lồng `NavBar` vào `HubNav`; snapshot `diff` rỗng, EditMode xanh, nhưng 2 test PlayMode Gacha đỏ ở TearDown: `GachaView.OnDisable` lúc huỷ scene trả chủ ẩn thanh → `NavBar.SetActive(true)` → `CharactersTabDot.OnEnable` báo lỗi "Roster is not registered" (dịch vụ đã gỡ).
+- Nguyên nhân gốc: lúc huỷ scene, bật lại object có cha trực tiếp là `Canvas` gốc không chạy `OnEnable`, còn có cha là object chưa bị tắt tới (anh em vẽ sau) thì chạy. Đổi cha đổi hành vi lúc rời scene, snapshot không thấy.
+- Luật từ nay: `OnDisable` mà bật/tắt object khác thì bỏ qua khi rời scene (`if (gameObject.scene.isLoaded)`; `isLoaded` đã false trong lúc huỷ). Đổi cây scene thì chạy PlayMode toàn bộ, không chỉ EditMode + snapshot.
+
 ### L-083 — Test chữ so `UiText.Get(key)` với chính nó, hoặc với key trần, không bắt được key thiếu (2026-12-17)  #script #ui
 - Triệu chứng: `CombatViewTextTests` so `UiText.Get("combat.skill")` với kết quả hàm dùng cùng bảng nên thiếu key vẫn xanh; `AreNotEqual(key, Get(key))` cũng vô dụng vì `GameText.Get` trả `"#key"` khi thiếu (luôn khác key trần).
 - Luật từ nay: kiểm key tồn tại bằng `Assert.IsFalse(text.StartsWith("#"))`; `switch` trên enum không có nhánh mặc định "gán đại một giá trị" (ném `ArgumentOutOfRangeException` như `RarityColor`/`CurrencyName`); trường thời gian/tốc độ của `UiTuning` có `[Min(0.01f)]`.
