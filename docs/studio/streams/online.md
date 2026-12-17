@@ -31,6 +31,7 @@ UGS (Cloud Code .NET 8, assembly `Rules` dùng chung), phải có mạng mới c
 
 ## Nhật ký
 
+- 2026-12-17 — (👑 ghi thay theo 🧭 Combat 2) Combat 2 Task 8 (`96f1ff1`, `user/temp`): `ServerProtocol.Version` 4 (Min giữ 3). `CompleteStage` thêm tham số `stars` (module mặc định 0, máy bản 3 vẫn chạy); `ServerState` thêm `StageStars` (`List<StageStar> {Id, Stars}`, ở cuối, JSON mẫu hai phía đã cập nhật); `StageRewardPayload` thêm `Stars`. Server tin số sao client gửi (như `won`). Module dựng từ `user/temp` gồm cả ItchLogin D-021 (`878c270`). Deploy `development`: chờ user. Cần deploy module trước client mới trên mỗi môi trường.
 - 2026-11-28 — User merge [PR #25](https://github.com/Sweet-Yuu/BunDauPeo2/pull/25) vào `main` (`8ab0757`): đợt 4 xong (O4-a..c, review xhigh sửa xong). Bước kế: Thời tiết cắt từ `main`; việc user: nội dung quà 31/12, kiểm tay.
 - 2026-11-25 — User merge [PR #23](https://github.com/Sweet-Yuu/BunDauPeo2/pull/23) vào `main` (`fce613b`): đợt 3 xong (O3-a..e, review xhigh sửa xong, Major 2 làm hộp xác nhận). Google dời sau (Unity 6.5). Bước kế: đợt 4 Hộp quà (~28/12), mở 🎨 spec.
 - 2026-11-21 — User playtest đạt, PR #22 merge `54dd0be`. Cắt `feature/online-3` từ `main`, merge nhánh spec đợt 3 . CEO cấp khoá Unity cho O3-a.
