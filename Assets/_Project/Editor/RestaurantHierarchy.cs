@@ -60,11 +60,50 @@ namespace BunDauPeo.EditorTools
 
         public const string PrefabRoot = "Assets/_Project/UI/Prefabs/Restaurant";
 
+        // Điểm hiệu ứng (spec 8.3). Prefab = null: điểm nằm trong scene, Parent là đường từ Canvas; ngược lại Prefab = "<Nhóm>/<Tên>" của màn
+        // và Parent là đường từ gốc prefab. Host: object giữ ô [SerializeField] (đường như Parent; "" = gốc prefab), Field null = không code gọi.
+        public sealed class FxSpotDef
+        {
+            public readonly string Name, Prefab, Parent, Fx, Host, Field;
+            public readonly bool On;
+            public readonly System.Type HostType;
+            public readonly Vector2 Anchor;
+
+            public FxSpotDef(string name, string prefab, string parent, string fx, bool on, string host = null, System.Type hostType = null, string field = null, Vector2? anchor = null)
+            {
+                Name = name; Prefab = prefab; Parent = parent; Fx = fx; On = on; Host = host; HostType = hostType; Field = field;
+                Anchor = anchor ?? new Vector2(0.5f, 0.5f);
+            }
+        }
+
+        public const string FxFolder = "Assets/_Project/Art/Fx";
+
+        public static string FxPath(string fx) => $"{FxFolder}/{fx}.prefab";
+
+        public static readonly FxSpotDef[] FxSpots =
+        {
+            // Mưa neo mép trên giữa màn như lần gọi FxLayer cũ (PlayAtScreen(Rain, giữa-trên)); WeatherView bật/tắt WeatherTint_PH nên không cần code.
+            new("FxRainSpot", null, "Hud/WeatherTint_PH", "FxRain_PH", true, anchor: new Vector2(0.5f, 1f)),
+            new("FxCoinSpot", null, "Hud/FloatLayer/FloatOrigin", "FxCoinBurst_PH", false, "Hud/RestaurantHud", typeof(UI.RestaurantHud), "_coinFx"),
+            new("FxIconicArriveSpot", null, "Hud", "FxIconicArrive_PH", false, "FxLayer", typeof(UI.FxHooks), "_iconicFx"),
+            new("FxPlacePuffSpot", null, "Build", "FxPlacePuff_PH", false, "FxLayer", typeof(UI.FxHooks), "_placeFx"),
+            // Điểm trong prefab: trong hộp (_box) của popup có PopupMotion, hoặc trong gốc màn khi _box null (mini game, spec 8.3).
+            new("FxUpgradeSpot", "Panels/UpgradeTestPanel", "UpgradePanelRoot/Box", "FxUpgrade_PH", false, "", typeof(UI.UpgradeTestPanel), "_upgradeFx"),
+            new("FxLevelUpSpot", "Popups/LevelUpPopup", "LevelUpPopupRoot/LevelUpPopupBox_PH_900x560", "FxLevelUp_PH", true),
+            new("FxStoryUnlockSpot", "Alerts/StoryUnlockPresenter", "StoryUnlockRoot/StoryUnlockBox_PH_800x540", "FxStoryUnlock_PH", false, "", typeof(UI.StoryUnlockPresenter), "_unlockFx"),
+            new("FxWinSpot", "MiniGames/MemoryGameScreen", "MemoryGameRoot", "FxConfetti_PH", false, "", typeof(UI.MemoryGameScreen), "_winFx"),
+            new("FxWinSpot", "MiniGames/ConnectGameScreen", "ConnectGameRoot", "FxConfetti_PH", false, "", typeof(UI.MiniGameFrame), "_winFx"),
+            new("FxWinSpot", "MiniGames/WordleGameScreen", "WordleGameRoot", "FxConfetti_PH", false, "", typeof(UI.MiniGameFrame), "_winFx"),
+            new("FxRevealLowSpot", "Pages/GachaPanel_PH_1920x1080", "RevealRoot", "FxGachaRevealLow_PH", false, "RevealRoot", typeof(UI.GachaRevealView), "_revealLowFx"),
+            new("FxRevealMidSpot", "Pages/GachaPanel_PH_1920x1080", "RevealRoot", "FxGachaRevealMid_PH", false, "RevealRoot", typeof(UI.GachaRevealView), "_revealMidFx"),
+            new("FxRevealTopSpot", "Pages/GachaPanel_PH_1920x1080", "RevealRoot", "FxGachaRevealTop_PH", false, "RevealRoot", typeof(UI.GachaRevealView), "_revealTopFx"),
+        };
+
         public static string PrefabPath(string group, string name) => $"{PrefabRoot}/{group}/{name}.prefab";
 
         public static readonly ISet<string> GroupNames = new HashSet<string>(Groups.Select(g => g.Group));
 
-        // Batch, Editor đóng: unity run . -- -executeMethod BunDauPeo.EditorTools.RestaurantHierarchy.RunFromCommandLine -hierarchyStep group|nest
+        // Batch, Editor đóng: unity run . -- -executeMethod BunDauPeo.EditorTools.RestaurantHierarchy.RunFromCommandLine -hierarchyStep group|nest|fx
         // hoặc -hierarchyStep prefab -prefabGroups Panels,Build
         public static void RunFromCommandLine()
         {
@@ -74,6 +113,7 @@ namespace BunDauPeo.EditorTools
                 "group" => Group(),
                 "nest" => NestPairs(),
                 "prefab" => string.Join(" | ", (Arg("-prefabGroups") ?? "").Split(',').Select(MakePrefabs)),
+                "fx" => AddFxSpots(),
                 _ => "ERROR: -hierarchyStep must be group, nest or prefab",
             };
             Debug.Log("RestaurantHierarchy: " + result);
@@ -180,6 +220,90 @@ namespace BunDauPeo.EditorTools
                 EditorSceneManager.SaveScene(scene);
             }
             return error ?? (made.Count == 0 ? $"OK {group}: nothing to do" : $"OK {group} prefabs: {string.Join(", ", made)}");
+        }
+
+        // Bước 4: thêm điểm hiệu ứng còn thiếu (FxSpot + prefab hiệu ứng làm con), nối ô [SerializeField] của view. Chạy lại không đổi gì.
+        public static string AddFxSpots()
+        {
+            if (!TryOpen(out var scene, out var error)) return error;
+            var canvas = CanvasOf(scene);
+            var made = new List<string>();
+            foreach (var def in FxSpots.Where(d => d.Prefab == null))
+            {
+                var parent = canvas.Find(def.Parent);
+                if (parent == null) return $"ERROR: {def.Parent} not found for {def.Name}.";
+                if (EnsureSpot(parent, canvas, def, out var err)) made.Add(def.Name);
+                if (err != null) return err;
+            }
+            if (made.Count > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+
+            foreach (var group in FxSpots.Where(d => d.Prefab != null).GroupBy(d => d.Prefab))
+            {
+                var path = $"{PrefabRoot}/{group.Key}.prefab";
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var madeHere = false;
+                    foreach (var def in group)
+                    {
+                        var parent = root.transform.Find(def.Parent);
+                        if (parent == null) return $"ERROR: {def.Parent} not found in {path} for {def.Name}.";
+                        if (EnsureSpot(parent, root.transform, def, out var err)) { made.Add(def.Name); madeHere = true; }
+                        if (err != null) return err;
+                    }
+                    if (madeHere) PrefabUtility.SaveAsPrefabAsset(root, path);
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+            return made.Count == 0 ? "OK nothing to do" : $"OK fx spots: {string.Join(", ", made)}";
+        }
+
+        // true khi vừa tạo điểm. Nối ô của view mỗi lần (chạy lại sửa được ô trống).
+        private static bool EnsureSpot(Transform parent, Transform root, FxSpotDef def, out string error)
+        {
+            error = null;
+            var created = false;
+            var spot = parent.Find(def.Name);
+            if (spot == null)
+            {
+                var fx = AssetDatabase.LoadAssetAtPath<GameObject>(FxPath(def.Fx));
+                if (fx == null) { error = $"ERROR: {FxPath(def.Fx)} not found."; return false; }
+                var go = new GameObject(def.Name, typeof(RectTransform), typeof(UI.FxSpot));
+                var rect = (RectTransform)go.transform;
+                rect.SetParent(parent, false);
+                rect.anchorMin = rect.anchorMax = def.Anchor;
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.sizeDelta = Vector2.zero;
+                rect.anchoredPosition = Vector2.zero;
+                var so = new SerializedObject(go.GetComponent<UI.FxSpot>());
+                so.FindProperty("_playOnEnable").boolValue = def.On;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.InstantiatePrefab(fx, rect);
+                go.SetActive(def.On);
+                spot = rect;
+                created = true;
+            }
+            if (def.Field == null) return created;
+            var host = string.IsNullOrEmpty(def.Host) ? root : root.Find(def.Host);
+            var view = host != null ? host.GetComponent(def.HostType) : null;
+            if (view == null) { error = $"ERROR: {def.Host} has no {def.HostType?.Name} for {def.Name}."; return created; }
+            var viewSo = new SerializedObject(view);
+            var prop = viewSo.FindProperty(def.Field);
+            if (prop == null) { error = $"ERROR: {def.HostType.Name}.{def.Field} not found."; return created; }
+            if (prop.objectReferenceValue != spot.GetComponent<UI.FxSpot>())
+            {
+                prop.objectReferenceValue = spot.GetComponent<UI.FxSpot>();
+                viewSo.ApplyModifiedPropertiesWithoutUndo();
+                created = true;
+            }
+            return created;
         }
 
         private static void EnsureFolder(string folder)

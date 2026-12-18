@@ -33,6 +33,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _resultAffinity;
         [SerializeField] private Text _resultLevelUp;
         [SerializeField] private Button _resultClose;
+        // Điểm hiệu ứng thắng trong màn (D-023 mục 8.3); null thì không có hiệu ứng.
+        [SerializeField] private FxSpot _winFx;
 
         private static Color BackColor => UiPalette.Current.Common.Accent;
         private static Color MatchedColor => UiPalette.Current.MiniGames.MemoryMatched;
@@ -185,7 +187,7 @@ namespace BunDauPeo.UI
         {
             if (_finished) return;
             _finished = true;
-            if (win) Fx.BurstScreenCenter(FxId.Confetti);
+            if (win && _winFx != null) _winFx.Play();
             var definition = _guest.Definition;
             var affinity = _service.Affinity;
             var before = affinity.Points(definition.Id);

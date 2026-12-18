@@ -15,6 +15,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _warningIcon;
         [SerializeField] private Image[] _stars;
         [SerializeField] private RectTransform _floatOrigin;
+        // Điểm hiệu ứng xu ở FloatOrigin (D-023 mục 8.3): code chỉ biết lúc nào, hiệu ứng là con kéo thả.
+        [SerializeField] private FxSpot _coinFx;
         // Bể 8 đối tượng, dùng vòng tròn: chữ cũ nhất bị ghi đè khi có quá nhiều khoản thu cùng lúc.
         [SerializeField] private Text[] _floatTexts;
 
@@ -97,7 +99,7 @@ namespace BunDauPeo.UI
 
         private void OnCustomerPaid(int customerId, long coins)
         {
-            Fx.BurstAt(FxId.CoinBurst, _floatOrigin);
+            if (_coinFx != null) _coinFx.Play();
             var i = _nextFloat;
             _nextFloat = (_nextFloat + 1) % _floatTexts.Length;
             var text = _floatTexts[i];

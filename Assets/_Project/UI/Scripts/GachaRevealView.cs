@@ -20,6 +20,10 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _portrait;
         [SerializeField] private Text _nameText;
         [SerializeField] private Text _starsText;
+        // Điểm hiệu ứng theo độ hiếm trong trang Gacha (D-023 mục 8.3); null thì không có hiệu ứng.
+        [SerializeField] private FxSpot _revealTopFx;
+        [SerializeField] private FxSpot _revealMidFx;
+        [SerializeField] private FxSpot _revealLowFx;
 
         private IReadOnlyList<GachaPullEntry> _entries;
         private Func<string, int> _starsOf;
@@ -101,7 +105,8 @@ namespace BunDauPeo.UI
         {
             var character = entry.Character;
             AudioPlayer.Sound.Play(character.Rarity == Characters.Rarity.SSR ? SoundCue.GachaRevealTop : character.Rarity == Characters.Rarity.SR ? SoundCue.GachaRevealMid : SoundCue.GachaRevealLow);
-            Fx.BurstScreenCenter(character.Rarity == Characters.Rarity.SSR ? FxId.GachaRevealTop : character.Rarity == Characters.Rarity.SR ? FxId.GachaRevealMid : FxId.GachaRevealLow);
+            var fx = character.Rarity == Characters.Rarity.SSR ? _revealTopFx : character.Rarity == Characters.Rarity.SR ? _revealMidFx : _revealLowFx;
+            if (fx != null) fx.Play();
             _portrait.sprite = character.Portrait;
             _nameText.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;
             _starsText.text = GachaViewText.StarsText(_starsOf?.Invoke(character.Id) ?? character.Stars);

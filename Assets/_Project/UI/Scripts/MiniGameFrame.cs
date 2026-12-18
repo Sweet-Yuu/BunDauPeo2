@@ -27,6 +27,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _resultAffinity;
         [SerializeField] private Text _resultLevelUp;
         [SerializeField] private Button _resultClose;
+        // Điểm hiệu ứng thắng trong màn (D-023 mục 8.3); null thì không có hiệu ứng.
+        [SerializeField] private FxSpot _winFx;
 
         private RestaurantService _service;
         private IconicGuest _guest;
@@ -156,7 +158,7 @@ namespace BunDauPeo.UI
             if (up) _resultLevelUp.text = UiText.Format("iconic.level_up", IconicText.LevelName(reward.Change.NewLevel));
             _resultRoot.SetActive(true);
             AudioPlayer.Sound.Play(win ? SoundCue.MgWin : SoundCue.MgLose);
-            if (win) Fx.BurstScreenCenter(FxId.Confetti);
+            if (win && _winFx != null) _winFx.Play();
             if (up) AudioPlayer.Sound.Play(SoundCue.AffinityUp);
         }
 

@@ -20,6 +20,8 @@ namespace BunDauPeo.UI
         // shortcut: lưới 3×2 cố định cho 6 nâng cấp, thêm cái thứ 7 thì làm cuộn.
         [SerializeField] private RectTransform[] _cardSlots;
         [SerializeField] private UpgradeCardView _cardTemplate;
+        // Điểm hiệu ứng trong hộp (D-023 mục 8.3); null thì không có hiệu ứng.
+        [SerializeField] private FxSpot _upgradeFx;
 
         private sealed class Row
         {
@@ -141,7 +143,7 @@ namespace BunDauPeo.UI
         private void Buy(UpgradeDefinition upgrade)
         {
             var result = _service.Upgrades.TryBuy(upgrade.Id);
-            if (result.Status == UpgradeBuyStatus.Success) Fx.BurstScreenCenter(FxId.Upgrade);
+            if (result.Status == UpgradeBuyStatus.Success && _upgradeFx != null) _upgradeFx.Play();
             _messageText.text = RestaurantViewText.UpgradeStatus(result.Status, result.Saved);
             Refresh();
         }

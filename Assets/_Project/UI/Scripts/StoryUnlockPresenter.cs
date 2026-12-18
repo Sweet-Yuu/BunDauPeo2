@@ -26,6 +26,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _cancelButton;
         [SerializeField] private StoryPlayerPopup _player;
         [SerializeField] private IconicIntroPopup _intro;
+        // Điểm hiệu ứng trong hộp (D-023 mục 8.3); null thì không có hiệu ứng.
+        [SerializeField] private FxSpot _unlockFx;
 
         private RestaurantService _service;
         private StoryUnlock _current;
@@ -107,7 +109,7 @@ namespace BunDauPeo.UI
         {
             _notice = false;
             _currentStage = stageId;
-            Fx.BurstScreenCenter(FxId.StoryUnlock);
+            if (_unlockFx != null) _unlockFx.Play();
             var label = StageLabel(stageId);
             _titleText.text = UiText.Get("story.unlock_title");
             _bodyText.text = UiText.Get("story.unlock_body");
@@ -145,7 +147,7 @@ namespace BunDauPeo.UI
             var customer = _service.Config.Iconic?.Find(unlock.CustomerId);
             if (customer == null) return;
             _current = unlock;
-            Fx.BurstScreenCenter(FxId.StoryUnlock);
+            if (_unlockFx != null) _unlockFx.Play();
             if (customer.Sprite != null) _portrait.sprite = customer.Sprite;
             _titleText.text = UiText.Get("story.unlock_title");
             _bodyText.text = UiText.Get("story.unlock_body");

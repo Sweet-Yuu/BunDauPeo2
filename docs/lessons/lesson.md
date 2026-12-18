@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-085 — Ảnh UI có hoạt ảnh không chấm theo số điểm ảnh khác (2026-12-18)  #process #ui
+- Triệu chứng: D-023 H-b chấm ảnh `hubb-*`/`hubc-*` theo số điểm ảnh khác ảnh gốc, tiêu chí sai 2 lần: lượt chụp sau luôn lệch nhịp hoạt ảnh (khách đi, hộp mờ dần, chữ "Touch to start" nhấp nháy) với lượt gốc, kể cả màn Tiêu đề không đụng tới.
+- Luật từ nay: kiểm cấu trúc bằng snapshot `diff` (thứ tự vẽ, `activeSelf`, mọi giá trị serialized); ảnh chỉ để mắt người soát (ảnh ghép gốc | sau | vùng khác tô đỏ), không đặt ngưỡng điểm ảnh.
+
 ### L-084 — Đổi cha của object làm `SetActive(true)` lúc rời scene chạy `OnEnable` (2026-12-18)  #scene-prefab #ui
 - Triệu chứng: D-023 lồng `NavBar` vào `HubNav`; snapshot `diff` rỗng, EditMode xanh, nhưng 2 test PlayMode Gacha đỏ ở TearDown: `GachaView.OnDisable` lúc huỷ scene trả chủ ẩn thanh → `NavBar.SetActive(true)` → `CharactersTabDot.OnEnable` báo lỗi "Roster is not registered" (dịch vụ đã gỡ).
 - Nguyên nhân gốc: lúc huỷ scene, bật lại object có cha trực tiếp là `Canvas` gốc không chạy `OnEnable`, còn có cha là object chưa bị tắt tới (anh em vẽ sau) thì chạy. Đổi cha đổi hành vi lúc rời scene, snapshot không thấy.

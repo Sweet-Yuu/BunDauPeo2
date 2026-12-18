@@ -6,7 +6,7 @@ namespace BunDauPeo.UI
 {
     // Một cụm hạt vẽ bằng Image con (Canvas overlay không hiện ParticleSystem): hạt dựng sẵn trong prefab `Fx<Tên>_PH`, thay prefab/sprite/số liệu
     // qua Inspector. Chạy bằng thời gian không co giãn; hết đời thì tự tắt (hồ chứa của FxLayer dùng lại). Loop = mưa: hạt tái sinh liên tục.
-    public class UiFxBurst : MonoBehaviour
+    public class UiFxBurst : MonoBehaviour, IFxPlayable
     {
         // Trần số hạt của một vụ nổ (spec mục 7).
         public const int MaxParts = 30;
@@ -37,6 +37,9 @@ namespace BunDauPeo.UI
         public bool IsPlaying => _active;
 
         public bool HasAllReferences => _parts != null && _parts.Length > 0 && Array.TrueForAll(_parts, p => p != null && p.GetComponent<Graphic>() != null);
+
+        // Chạy tại tâm điểm hiệu ứng (FxSpot).
+        public void Play() => Play(Vector2.zero);
 
         // Đặt tại anchoredPosition của cha (FxLayer) rồi phát.
         public void Play(Vector2 anchoredPosition)

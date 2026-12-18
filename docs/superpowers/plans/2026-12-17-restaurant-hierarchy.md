@@ -194,52 +194,54 @@ EOF
 
 **Files:** tạo `Assets/_Project/UI/Scripts/FxSpot.cs`, `Assets/_Project/UI/Scripts/IFxPlayable.cs`, `Assets/_Project/Tests/FxSpotTests.cs`; sửa `UiFxBurst.cs`.
 
-- [ ] **Test trước (đỏ)**, `FxSpotTests`:
+- [x] **Test trước (đỏ)**, `FxSpotTests`:
   - `PlayChildren_StartsBurstAndParticles`: spot có con `UiFxBurst` (1 phần có `Image`) và con `ParticleSystem`. `FxSpot.PlayChildren(spot)` → burst `IsPlaying`, particle `isPlaying`.
   - `StopChildren_StopsAll_AndReplayStartsFresh`: chạy, `Advance` nửa đời, `StopChildren`, `PlayChildren` lần nữa → burst `IsPlaying`, tuổi các phần về 0 (đọc qua `Advance` nhỏ: chưa phần nào tắt).
   - `PlayAt_MovesSpotToScreenPoint`: spot trong Canvas tạm overlay 1920×1080; `PlayAt(new Vector2(300, 200))` → `anchoredPosition` khớp `ScreenPointToLocalPointInRectangle` của cha.
-- [ ] `IFxPlayable { void Play(); void Stop(); }`. `UiFxBurst : IFxPlayable` thêm `public void Play() => Play(Vector2.zero);` (`Stop` đã có).
-- [ ] `FxSpot : MonoBehaviour`: `OnEnable → PlayChildren(transform)`, `OnDisable → StopChildren(transform)`; `internal static` hai hàm đó duyệt `GetComponentsInChildren<IFxPlayable>(true)` và `GetComponentsInChildren<ParticleSystem>(true)` (chỉ hệ gốc: `transform.parent` không có `ParticleSystem`). `public void Play()` = `SetActive(false); SetActive(true)`; `public void PlayAt(Vector2 screenPoint)` đổi `anchoredPosition` rồi `Play()`. Comment `// shortcut: gọi lại khi đang chạy thì chạy lại từ đầu, không chồng vụ; cần chồng thì làm pool ở đây.`
-- [ ] `FxAndCueTests` cũ vẫn xanh (`UiFxBurst.Play(Vector2)` không đổi).
-- [ ] EditMode: **E0+10**, 0 đỏ.
+- [x] `IFxPlayable { void Play(); void Stop(); }`. `UiFxBurst : IFxPlayable` thêm `public void Play() => Play(Vector2.zero);` (`Stop` đã có).
+- [x] `FxSpot : MonoBehaviour`: `OnEnable → PlayChildren(transform)`, `OnDisable → StopChildren(transform)`; `internal static` hai hàm đó duyệt `GetComponentsInChildren<IFxPlayable>(true)` và `GetComponentsInChildren<ParticleSystem>(true)` (chỉ hệ gốc: `transform.parent` không có `ParticleSystem`). `public void Play()` = `SetActive(false); SetActive(true)`; `public void PlayAt(Vector2 screenPoint)` đổi `anchoredPosition` rồi `Play()`. Comment `// shortcut: gọi lại khi đang chạy thì chạy lại từ đầu, không chồng vụ; cần chồng thì làm pool ở đây.`
+- [x] `FxAndCueTests` cũ vẫn xanh (`UiFxBurst.Play(Vector2)` không đổi).
+- [x] EditMode: **E0+10**, 0 đỏ.
 
 ### Task 10: Điểm hiệu ứng ở HUD scene: mưa, xu, khách đặc biệt, bụi đặt đồ (spec 8.3 dòng 1–4, 8.4)
 
 **Files:** `UI/Scripts/RestaurantHud.cs`, `UI/Scripts/FxHooks.cs`, `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity`.
 
-- [ ] Khai `FxSpots` trong `RestaurantHierarchy` đúng bảng spec 8.3: tên điểm, cha (đường trong scene hoặc prefab + đường bên trong), prefab hiệu ứng con mặc định (`Assets/_Project/Art/Fx/Fx*_PH.prefab`), bật sẵn hay không, view + tên ô `[SerializeField]` cần nối (hoặc không có).
-- [ ] **Test trước (đỏ):** `FxSpots_InPlace_WithEffect_AndWired`: với mỗi điểm **đã tới lượt** (`FxSpotsDone`, Task 10 = 4 điểm HUD): object tồn tại đúng cha, có `FxSpot`, có ≥1 con `IFxPlayable` hoặc `ParticleSystem`, `activeSelf` đúng bảng, ô của view trỏ đúng spot; điểm không là con trực tiếp của gốc có `PopupMotion` (spec 8.3).
-- [ ] Code (grep tên field trong `Tests/` trước, L-078):
+- [x] Khai `FxSpots` trong `RestaurantHierarchy` đúng bảng spec 8.3: tên điểm, cha (đường trong scene hoặc prefab + đường bên trong), prefab hiệu ứng con mặc định (`Assets/_Project/Art/Fx/Fx*_PH.prefab`), bật sẵn hay không, view + tên ô `[SerializeField]` cần nối (hoặc không có).
+- [x] **Test trước (đỏ):** `FxSpots_InPlace_WithEffect_AndWired`: với mỗi điểm **đã tới lượt** (`FxSpotsDone`, Task 10 = 4 điểm HUD): object tồn tại đúng cha, có `FxSpot`, có ≥1 con `IFxPlayable` hoặc `ParticleSystem`, `activeSelf` đúng bảng, ô của view trỏ đúng spot; điểm không là con trực tiếp của gốc có `PopupMotion` (spec 8.3).
+- [x] Code (grep tên field trong `Tests/` trước, L-078):
   - `RestaurantHud`: thêm `[SerializeField] private FxSpot _coinFx;` thay `Fx.BurstAt(FxId.CoinBurst, _floatOrigin)` (dòng 100) bằng `if (_coinFx != null) _coinFx.Play();`.
   - `FxHooks`: thêm `[SerializeField] private FxSpot _iconicFx, _placeFx;`. Khách đặc biệt: `_iconicFx.PlayAt(Camera.main.WorldToScreenPoint(RestaurantSpots.DoorSpot))`. Bụi: `_placeFx.PlayAt(screen)`. Bỏ `_rainOn`, `OnWeather` và phần nối `r.Weather`, vì mưa giờ là con của `WeatherTint_PH`.
-- [ ] Cài `public static string AddFxSpots()`: kiểm scene bẩn; mỗi điểm thuộc lượt và chưa có thì tạo `RectTransform` (cỡ 0, anchor giữa), `FxSpot`, `PrefabUtility.InstantiatePrefab` hiệu ứng làm con, nối ô bằng `SerializedObject`. Chạy lại được. Chạy, rồi snapshot `after-fx-hud.txt`: `diff` chỉ có dòng của 4 điểm + hiệu ứng con + 3 ô mới. Liệt kê trong báo cáo.
-- [ ] EditMode: **E0+11**, 0 đỏ.
+- [x] Cài `public static string AddFxSpots()`: kiểm scene bẩn; mỗi điểm thuộc lượt và chưa có thì tạo `RectTransform` (cỡ 0, anchor giữa), `FxSpot`, `PrefabUtility.InstantiatePrefab` hiệu ứng làm con, nối ô bằng `SerializedObject`. Chạy lại được. Chạy, rồi snapshot `after-fx-hud.txt`: `diff` chỉ có dòng của 4 điểm + hiệu ứng con + 3 ô mới. Liệt kê trong báo cáo.
+- [x] EditMode: **E0+11**, 0 đỏ.
 
 ### Task 11: Điểm hiệu ứng trong prefab: nâng cấp, lên cấp, mở khoá truyện, thắng mini game ×3, lộ thẻ ×3 (spec 8.3 dòng 5–9)
 
 **Files:** `UpgradeTestPanel.cs`, `LevelUpPopupView.cs`, `StoryUnlockPresenter.cs`, `MemoryGameScreen.cs`, `MiniGameFrame.cs`, `GachaRevealView.cs`, `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`; prefab `UpgradeTestPanel`, `LevelUpPopup`, `StoryUnlockPresenter`, `MemoryGameScreen`, `ConnectGameScreen`, `WordleGameScreen`, `GachaPanel_PH_1920x1080`.
 
-- [ ] `FxSpotsDone` thêm 9 điểm còn lại (đỏ trước).
-- [ ] Code:
+- [x] `FxSpotsDone` thêm 9 điểm còn lại (đỏ trước).
+- [x] Code:
   - `UpgradeTestPanel`: `_upgradeFx.Play()` thay dòng 144.
   - `LevelUpPopupView`: xoá `Fx.BurstScreenCenter(FxId.LevelUp)` (dòng 81). Điểm bật sẵn trong hộp nên tự chạy.
   - `StoryUnlockPresenter`: `_unlockFx.Play()` thay dòng 110 và 148 (dòng 131 vẫn không có hiệu ứng).
   - `MemoryGameScreen:188`, `MiniGameFrame:159`: `if (win && _winFx != null) _winFx.Play();`.
   - `GachaRevealView:104`: chọn `_revealTopFx`/`_revealMidFx`/`_revealLowFx` theo độ hiếm như dòng cũ, rồi `Play()`.
   - Sau đổi, `grep -rn "Fx\.Burst\|FxId\." Assets/_Project/UI/Scripts` chỉ còn `BattleView.cs`, `BattleResultView.cs` và chính `FxLayer.cs` (spec 8.4).
-- [ ] `AddFxSpots()` mở rộng cho điểm trong prefab: `PrefabUtility.LoadPrefabContents` → tạo điểm trong hộp (`_box` của `PopupMotion` nếu gốc có; không làm con trực tiếp của gốc) → nối ô trên gốc prefab (view `X`) → `SaveAsPrefabAsset` → `UnloadPrefabContents`. Chạy lại được.
-- [ ] Snapshot `after-fx-all.txt`: `diff` với `after-fx-hud.txt` chỉ có dòng của 9 điểm + hiệu ứng con + các ô mới.
-- [ ] `PopupMotionTests` vẫn xanh (gốc popup vẫn đúng 1 con).
-- [ ] EditMode: **E0+11**, 0 đỏ (test Task 10 mở rộng, không thêm test).
+- [x] `AddFxSpots()` mở rộng cho điểm trong prefab: `PrefabUtility.LoadPrefabContents` → tạo điểm trong hộp (`_box` của `PopupMotion` nếu gốc có; không làm con trực tiếp của gốc) → nối ô trên gốc prefab (view `X`) → `SaveAsPrefabAsset` → `UnloadPrefabContents`. Chạy lại được.
+- [x] Snapshot `after-fx-all.txt`: `diff` với `after-fx-hud.txt` chỉ có dòng của 9 điểm + hiệu ứng con + các ô mới.
+- [x] `PopupMotionTests` vẫn xanh (gốc popup vẫn đúng 1 con).
+- [x] EditMode: **E0+11**, 0 đỏ (test Task 10 mở rộng, không thêm test).
+- **Ghi chú H-c (2026-12-18, Task 9–11):** (1) `FxSpot` thêm ô `[SerializeField] bool _playOnEnable` (mặc định bật; điểm không bật sẵn tắt ô này, chỉ `Play()` mới chạy) vì nếu không, điểm đã `Play()` một lần ở lại `activeSelf = true` và phát lại hiệu ứng cũ mỗi lần mở lại màn (bảng Nâng cấp, mini game). `Play()` đặt cờ tạm `_armed` nên gọi khi màn cha đang đóng thì chạy khi màn mở. (2) `PlayChildren`/`StopChildren` là `public static` (Tests là assembly khác, không có `InternalsVisibleTo`). (3) `RestaurantHierarchy.FxSpots` là bảng 13 điểm (kiểu `FxSpotDef`); `AddFxSpots()` chạy bằng `-hierarchyStep fx`, làm cả điểm trong scene lẫn trong prefab (`LoadPrefabContents`), nối ô mỗi lần chạy. Điểm mưa neo mép trên giữa màn như `PlayAtScreen(Rain, giữa-trên)` cũ. (4) Test Task 10 mở rộng cho cả 13 điểm; nhóm `Hud`/`Build` có thêm điểm ở cuối nên test nhóm đã cộng điểm vào danh sách con. Điểm trong gốc có `PopupMotion` chỉ cấm khi gốc đó có `_box` (mini game `_box = null` thì để trong gốc theo spec 8.3). (5) Snapshot: `before-fx` = `after-prefab-c`; `after-fx-hud` chỉ thêm dòng (0 dòng bị xoá): 4 điểm + hiệu ứng con + 3 ô; `after-fx-all` chỉ thêm 9 điểm + hiệu ứng con + 8 ô (`LevelUp` không có ô). Batch `-hierarchyStep fx` lần hai sập Unity khi khởi động hai lần liền (`BuildReportRestService`), lần thứ ba chạy được, kết quả "OK nothing to do". (6) EditMode **E0+11 = 2116** (2115 đạt, 1 skip, 0 đỏ).
 
 ### Task 12: PlayMode — hiệu ứng vẽ trong màn của nó
 
 **Files:** tạo `Assets/_Project/Tests/PlayMode/FxSpotPlayTests.cs`.
 
-- [ ] `FxSpots_PlayInsideTheirScreen` (một test, nhiều bước, ghi `_step` như `SmokeLoopTests`): `BootToLobby()`. (1) Bật mưa qua `WeatherService` của bản DEV/hàm test có sẵn (tra `SmokeLoopTests`, không thêm hook mới) → `FxRainSpot` `activeInHierarchy`, hiệu ứng con `IsPlaying`; mở trang Gacha bằng `ClickButton("NavTabGacha…")` → `DrawIndex(FxRainSpot) < DrawIndex(GachaPanel)` (trang che mưa). (2) Mở hộp Lên cấp bằng đường test có sẵn (`LevelFlowPlayTests`) → `FxLevelUpSpot` chạy; đóng → dừng; mở lại → chạy từ đầu. (3) Hết mưa → `FxRainSpot` tắt theo lớp mưa.
-- [ ] Nhờ user đóng Editor; PlayMode toàn bộ: **P0+1**, 0 đỏ (gồm `SmokeLoopTests.Fx_Layer_Bursts_Run_And_Expire` cũ).
-- [ ] Chụp `Capture1080` 4 ảnh vào `D:/bdp_BunDauPeo/shots/d023-fx-*.png`: Quán đang mưa, trang Gacha lúc mưa (không thấy mưa), hộp Lên cấp, lộ thẻ Gacha.
+- [x] `FxSpots_PlayInsideTheirScreen` (một test, nhiều bước, ghi `_step` như `SmokeLoopTests`): `BootToLobby()`. (1) Bật mưa qua `WeatherService` của bản DEV/hàm test có sẵn (tra `SmokeLoopTests`, không thêm hook mới) → `FxRainSpot` `activeInHierarchy`, hiệu ứng con `IsPlaying`; mở trang Gacha bằng `ClickButton("NavTabGacha…")` → `DrawIndex(FxRainSpot) < DrawIndex(GachaPanel)` (trang che mưa). (2) Mở hộp Lên cấp bằng đường test có sẵn (`LevelFlowPlayTests`) → `FxLevelUpSpot` chạy; đóng → dừng; mở lại → chạy từ đầu. (3) Hết mưa → `FxRainSpot` tắt theo lớp mưa.
+- [x] Nhờ user đóng Editor; PlayMode toàn bộ: **P0+1**, 0 đỏ (gồm `SmokeLoopTests.Fx_Layer_Bursts_Run_And_Expire` cũ).
+- [x] Chụp `Capture1080` 4 ảnh vào `D:/bdp_BunDauPeo/shots/d023-fx-*.png`: Quán đang mưa, trang Gacha lúc mưa (không thấy mưa), hộp Lên cấp, lộ thẻ Gacha.
 - [ ] **Hết Phiên H-c. Dừng playtest:** 🧭 mời user xem theo spec 8.3 cột "Khác người chơi thấy", và thử kéo một prefab hiệu ứng khác vào `FxUpgradeSpot` trong Prefab Mode.
+- **Ghi chú H-c (Task 12):** Test viết thêm bước lộ thẻ Gacha (Gem cộng qua `_server.State`, chờ một trong ba điểm `FxReveal*Spot` chạy) và `Play()` hai lần liền trên `FxCoinSpot`; gọi `PopupMotion.Open` để mở lại hộp Lên cấp sau khi đóng (không dựa vào cấp 3). Lần chạy đầu cả bộ đỏ 1 (`TotalCancelButton` bị che: trang Total vừa bật cần vài khung để nhận raycast, L-058), thêm chờ 3 khung. PlayMode **P0+1 = 133** (122 đạt, 11 skip, 0 đỏ). 4 ảnh ở `D:/bdp_BunDauPeo/shots/d023-fx-{rain-lobby,rain-gacha,levelup,gacha-reveal}.png`: mưa vẽ dưới nút HUD và hộp Lên cấp; trang Gacha che hẳn mưa; ảnh lộ thẻ chụp lúc hạt `FxGachaRevealLow_PH` mới ra (một hạt nhỏ ở giữa).
 
 ### Task 13: Docs (spec 6.2, 8, 9)
 
