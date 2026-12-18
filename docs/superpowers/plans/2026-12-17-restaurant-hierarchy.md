@@ -6,7 +6,7 @@
 
 **Architecture:** Một lớp Editor `RestaurantHierarchy` chuyển scene đang có, ba bước chạy lại được (nhóm → lồng cặp → prefab), không dựng lại từ code. `HierarchySnapshot` ghi cấu trúc + mọi giá trị serialized theo thứ tự vẽ để `diff` trước/sau. Hiệu ứng: `FxSpot` (bật thì chạy các con `IFxPlayable`/`ParticleSystem`, tắt thì dừng). Code chỉ gọi `FxSpot.Play()/PlayAt()`; prefab hiệu ứng là con kéo thả.
 
-**Tech Stack:** Unity 6000.3.15f1, C#, uGUI, Test Framework, CLI `unity`, Python 3 + PIL (so ảnh).
+**Tech Stack:** Unity 6000.3.15f1, C#, uGUI, Test Framework, CLI `unity`, Python 3 + PIL (ghép ảnh so sánh).
 
 **Spec:** [2026-12-17-restaurant-hierarchy-design](../specs/2026-12-17-restaurant-hierarchy-design.md) (user duyệt 2026-12-18). "Spec 6.3" = mục 6.3 của spec. Tên nhóm, danh sách thành viên, danh sách prefab, bảng điểm hiệu ứng: lấy **đúng** bảng của spec, không tự chọn.
 
@@ -186,6 +186,7 @@ EOF
 ```
 
   **Đạt** khi mọi ảnh `real` ≤ số của `hubc-title.png` và `hubc-title-en.png` (Tiêu đề không đổi, nên số đó là mức nhiễu nền), hoặc `real = 0`. Ảnh vượt mức thì mở `before/`, `after-a/` cùng tên tại `box` và giải thích. Chỉ chấp nhận khách/hộp mờ trùng vị trí ở cả hai lần chụp. Không chấp nhận: hình thiếu, đè sai, lệch chỗ. Ghi bảng `real`/`noise` vào báo cáo.
+- **Thay bằng Task 14 (2026-12-18):** tiêu chí "real ≤ mức Tiêu đề" ở trên không ổn định, dùng cách soát bằng mắt ở Task 14.
 - **Ghi chú H-b (2026-12-18):** (1) Test Task 8 viết cùng lúc Task 5, nên từ Task 5 EditMode đã là E0+7 = 2112 (2111 đạt, 1 skip). (2) `MakePrefabs` chạy batch: `RunFromCommandLine -hierarchyStep prefab -prefabGroups Panels,Build` (nhiều nhóm cách bởi dấu phẩy). (3) `QualityPopup.prefab` kiểm bằng đọc file prefab + `m_Modifications` của scene thay cho `LoadPrefabContents`: 4 ô `_openButton`, `_shop`, `_place`, `_upgradeOpenButton` trống trong asset, có giá trị ở instance. (4) So ảnh: hai lần chụp sau trùng nhịp hoạt ảnh với nhau nhưng lệch nhịp với lượt gốc, nên lọc `a == b` không loại hết nhiễu: ngay `hubc-title-en` (không đụng) có `real` 6188, `noise` 0 (chữ "Touch to start" nhấp nháy). 13 ảnh vượt mức này, đã xem từng ảnh: chỉ khác khách đi, xu bay, số xu 525/526, hộp mờ dần (Lịch sử Gacha, Hồ sơ, Thông báo) và nút `<` chương đang chuyển màu sang xám; không hình thiếu, đè sai hay lệch chỗ.
 - [x] **Hết Phiên H-b.** Báo 🧭: số test, 3 `diff` rỗng, bảng so ảnh, 25 prefab.
 
@@ -251,7 +252,26 @@ EOF
 ### Task 14: Kiểm cuối (spec 12)
 
 - [ ] Snapshot cuối `final.txt`: `diff` với `before.txt` chỉ có phần hiệu ứng đã liệt kê ở Task 10–11.
-- [ ] EditMode **E0+11**, PlayMode **P0+1**, 0 đỏ. So ảnh `hubb-*`/`hubc-*` lần cuối: chụp hai lần mới vào `after-a/`, `after-b/`, chạy lại script và áp tiêu chí ở Task 8. Từ Task 10–12, mưa và hiệu ứng có thể làm ảnh Quán khác thật; ảnh nào vượt mức thì giải thích theo bảng spec 8.3.
+- [ ] EditMode **E0+11**, PlayMode **P0+1**, 0 đỏ.
+- [ ] **Ảnh: soát bằng mắt, không chấm điểm ảnh.** Cách "chụp 2 lần, lọc a == b" ở Task 8 không dùng được (H-b: 13/41 ảnh vượt mức, Tiêu đề không đụng mà vẫn real 6188). Lý do: các lần chụp sau trùng nhịp hoạt ảnh với nhau nhưng lệch nhịp so với lượt gốc. Chụp lại bản gốc thì phải checkout commit cũ, việc này luồng không được làm. Thứ tự vẽ, mất hình, lệch chỗ đã được snapshot `diff` chứng minh chính xác (thứ tự chiều sâu, `activeSelf`, mọi giá trị serialized). Ảnh chỉ để mắt người xác nhận. Chụp `Hub_Screenshots_VietnameseAndEnglish` **một lần** vào `D:/bdp_BunDauPeo/d023/after/`, rồi ghép ảnh so sánh:
+
+```bash
+python - <<'EOF'
+from PIL import Image, ImageChops
+import glob, os
+D = "D:/bdp_BunDauPeo/d023/"; os.makedirs(D + "compare", exist_ok=True)
+for p in sorted(glob.glob(D + "before/hub[bc]-*.png")):
+    n = os.path.basename(p)
+    g, a = (Image.open(D + d + n).convert("RGB") for d in ("before/", "after/"))
+    m = ImageChops.difference(g, a).convert("L").point(lambda v: 255 if v > 8 else 0)
+    red = Image.composite(Image.new("RGB", a.size, (255, 0, 0)), a, m)      # chỗ khác tô đỏ trên ảnh sau
+    sheet = Image.new("RGB", (a.width * 3, a.height)); [sheet.paste(x, (k * a.width, 0)) for k, x in enumerate((g, a, red))]
+    sheet.resize((sheet.width // 2, sheet.height // 2)).save(D + "compare/" + n)
+    print(n, m.getbbox())
+EOF
+```
+
+  🔨 mở từng ảnh `compare/*.png` (gốc | sau | vùng khác tô đỏ), ghi bảng "ảnh: vùng khác → lý do". **Đạt** khi mọi vùng đỏ chỉ là khách đi, hộp đang phóng/mờ dần, hoặc hiệu ứng theo spec 8.3. **Không đạt:** thiếu hình, thiếu nút, đè sai lớp, lệch chỗ, sai chữ/màu. Gặp chỗ không đạt thì đối chiếu snapshot `diff` rồi báo 🧭. 🧭 xem lại `compare/` trước khi báo user.
 - [ ] Đo theo [performance.md](../../studio/performance.md): `PerfRestaurantTests`, `GcMeasureTests` (Quán đứng yên 0 B/khung); build WebGL Release (lệnh ở unity-workflow) ≤ 50 MB. Ghi một dòng sổ đo.
 - [ ] `git status --short`: chỉ file của kế hoạch + file user. Xoá file tạm ngoài repo không cần giữ (giữ `D:/bdp_BunDauPeo/d023/` tới khi 🧭 đóng luồng).
 - [ ] Báo cáo cuối kênh (mẫu [brief.md](../../studio/brief.md)) cho 📋 và 🧭: số test, các `diff`, bảng so ảnh, 25 prefab, 13 điểm hiệu ứng, dòng docs cần 👑 sửa, việc "Để sau" ở spec 11.
