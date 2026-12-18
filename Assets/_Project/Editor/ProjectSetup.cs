@@ -495,9 +495,6 @@ namespace BunDauPeo.EditorTools
             EditorSceneManager.SaveScene(battle);
         }
 
-        [MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]
-        public static void RebuildRestaurantScene() => RestaurantSceneBuilder.Create(RestaurantScenePath);
-
         [MenuItem("Tools/BunDauPeo/Rebuild Battle Scene")]
         public static void RebuildBattleScene() => BattleSceneBuilder.Create(BattleScenePath);
 
@@ -1229,6 +1226,7 @@ namespace BunDauPeo.EditorTools
         private static void CreateRestaurantScene()
         {
             var migrating = RemovedScenePaths.Any(path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null);
+            // shortcut: cứu hộ dựng ra bản phẳng cũ, không có nhóm/prefab/hiệu ứng theo màn (D-023); nâng cấp khi dọn code dựng.
             if (migrating || AssetDatabase.LoadAssetAtPath<SceneAsset>(RestaurantScenePath) == null) RestaurantSceneBuilder.Create(RestaurantScenePath);
         }
 

@@ -137,36 +137,36 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 **Files:** `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity`, tạo `Assets/_Project/UI/Prefabs/Restaurant/Panels/*.prefab`, `.../Build/*.prefab`.
 
-- [ ] Khai `Prefabs` (nhóm → tên gốc) đúng bảng spec 4.3.
-- [ ] **Test trước (đỏ):** `Screens_ArePrefabInstancesInTheirFolder`: với mỗi tên trong `Prefabs` **đã tới lượt** (biến `PrefabGroupsDone`, Task 5 = `Panels, Build`), object là gốc của một prefab instance (`PrefabUtility.IsOutermostPrefabInstanceRoot`), asset ở `UI/Prefabs/Restaurant/<Nhóm>/<Tên>.prefab`. Object ngoài danh sách 25 dưới `Canvas` không là prefab instance, trừ `CommonSummon`/`LegendarySummon` lồng trong Gacha.
-- [ ] Cài `public static string MakePrefabs(string group)`: kiểm scene bẩn; tạo thư mục bằng `AssetDatabase.CreateFolder`; mỗi màn chưa là instance thì `PrefabUtility.SaveAsPrefabAssetAndConnect(go, path, InteractionMode.AutomatedAction)`; lưu scene. Chạy lại được.
-- [ ] Chạy `MakePrefabs("Panels")`, `MakePrefabs("Build")`. Snapshot `after-prefab-a.txt` → `diff` **rỗng**. Nếu `diff` có tham chiếu ra ngoài bị trống: dừng, báo 🧭. Không sửa bằng code tìm lúc chạy (spec 6.2).
-- [ ] Mở thử `QualityPopup.prefab` trong Prefab Mode (qua `PrefabUtility.LoadPrefabContents`, đọc rồi `UnloadPrefabContents`). Ghi vào báo cáo: 4 ô tham chiếu ra ngoài trống trong asset, có giá trị ở instance (spec 6.2).
-- [ ] EditMode: **E0+6**, 0 đỏ.
+- [x] Khai `Prefabs` (nhóm → tên gốc) đúng bảng spec 4.3.
+- [x] **Test trước (đỏ):** `Screens_ArePrefabInstancesInTheirFolder`: với mỗi tên trong `Prefabs` **đã tới lượt** (biến `PrefabGroupsDone`, Task 5 = `Panels, Build`), object là gốc của một prefab instance (`PrefabUtility.IsOutermostPrefabInstanceRoot`), asset ở `UI/Prefabs/Restaurant/<Nhóm>/<Tên>.prefab`. Object ngoài danh sách 25 dưới `Canvas` không là prefab instance, trừ `CommonSummon`/`LegendarySummon` lồng trong Gacha.
+- [x] Cài `public static string MakePrefabs(string group)`: kiểm scene bẩn; tạo thư mục bằng `AssetDatabase.CreateFolder`; mỗi màn chưa là instance thì `PrefabUtility.SaveAsPrefabAssetAndConnect(go, path, InteractionMode.AutomatedAction)`; lưu scene. Chạy lại được.
+- [x] Chạy `MakePrefabs("Panels")`, `MakePrefabs("Build")`. Snapshot `after-prefab-a.txt` → `diff` **rỗng**. Nếu `diff` có tham chiếu ra ngoài bị trống: dừng, báo 🧭. Không sửa bằng code tìm lúc chạy (spec 6.2).
+- [x] Mở thử `QualityPopup.prefab` trong Prefab Mode (qua `PrefabUtility.LoadPrefabContents`, đọc rồi `UnloadPrefabContents`). Ghi vào báo cáo: 4 ô tham chiếu ra ngoài trống trong asset, có giá trị ở instance (spec 6.2).
+- [x] EditMode: **E0+6**, 0 đỏ.
 
 ### Task 6: Bước 3b — prefab `Pages` và `MenuPanel` (6 prefab)
 
 **Files:** như Task 5; thư mục `.../Pages/`, `.../TopBar/`.
 
-- [ ] `PrefabGroupsDone` thêm `Pages, TopBar` (đỏ trước khi chạy).
-- [ ] Chạy `MakePrefabs("Pages")`, `MakePrefabs("TopBar")` (`TopBar` chỉ có `MenuPanel_PH_1920x1080` trong `Prefabs`). Kiểm `GachaPanel_PH_1920x1080.prefab` lồng `CommonSummon`/`LegendarySummon` dạng nested prefab, không bị tách khỏi prefab gốc.
-- [ ] Snapshot `after-prefab-b.txt` → `diff` **rỗng**.
-- [ ] EditMode: **E0+6**, 0 đỏ.
+- [x] `PrefabGroupsDone` thêm `Pages, TopBar` (đỏ trước khi chạy).
+- [x] Chạy `MakePrefabs("Pages")`, `MakePrefabs("TopBar")` (`TopBar` chỉ có `MenuPanel_PH_1920x1080` trong `Prefabs`). Kiểm `GachaPanel_PH_1920x1080.prefab` lồng `CommonSummon`/`LegendarySummon` dạng nested prefab, không bị tách khỏi prefab gốc.
+- [x] Snapshot `after-prefab-b.txt` → `diff` **rỗng**.
+- [x] EditMode: **E0+6**, 0 đỏ.
 
 ### Task 7: Bước 3c — prefab `Popups`, `MiniGames`, `Alerts` (10 prefab)
 
-- [ ] `PrefabGroupsDone` thêm 3 nhóm (đỏ trước).
-- [ ] Chạy `MakePrefabs` cho 3 nhóm. Snapshot `after-prefab-c.txt` → `diff` **rỗng**. Đủ 25 file prefab.
-- [ ] EditMode: **E0+6**, 0 đỏ.
+- [x] `PrefabGroupsDone` thêm 3 nhóm (đỏ trước).
+- [x] Chạy `MakePrefabs` cho 3 nhóm. Snapshot `after-prefab-c.txt` → `diff` **rỗng**. Đủ 25 file prefab.
+- [x] EditMode: **E0+6**, 0 đỏ.
 
 ### Task 8: Vệ sinh prefab, gỡ menu dựng lại (spec 7.3 cuối, 9)
 
 **Files:** `Tests/RestaurantHierarchyTests.cs`, `Editor/ProjectSetup.cs`.
 
-- [ ] **Test:** `ScreenPrefabs_NoEmbeddedScript_NoOldRefs`: mỗi file trong `UI/Prefabs/Restaurant/**` không chứa `!u!115` (L-076); `AssetDatabase.GetDependencies(path, true)` không có đường chứa `/_Old/`.
-- [ ] Xoá `[MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]` và `RebuildRestaurantScene` (`ProjectSetup.cs:498-499`). `grep -rn RebuildRestaurantScene Assets/` chỉ còn 0 dòng code. Docs sửa ở Task 13. Thêm dòng `// shortcut: …` ở `ProjectSetup.cs:1232` đúng spec 9.
-- [ ] EditMode: **E0+7**, 0 đỏ. Nhờ user đóng Editor: PlayMode toàn bộ **P0**, 0 đỏ.
-- [ ] **So ảnh có lọc nhiễu** (kiểm phụ; kiểm chính là snapshot `diff`). Ảnh của `Hub_Screenshots_VietnameseAndEnglish` tên là `hubb-*.png`, `hubc-*.png` (41 ảnh, gốc ở `D:/bdp_BunDauPeo/d023/before/`). Ảnh có khách đi và hộp đang mờ dần, nên mỗi lần chụp khác nhau một chút, kể cả màn Tiêu đề không đụng tới (H-a đo: 26/41 ảnh khác gốc chỉ vì nhiễu). Cách lọc không cần thêm code Unity: chạy `--filter Hub_Screenshots_VietnameseAndEnglish` **hai lần**, sau mỗi lần chép `D:/bdp_BunDauPeo/shots/hub[bc]-*.png` sang `D:/bdp_BunDauPeo/d023/after-a/` rồi `after-b/`. Một điểm ảnh tính là **lệch thật** khi nó giống nhau ở hai lần chụp sau (`a == b`) nhưng khác ảnh gốc. Lỗi thứ tự vẽ hay mất hình thì lần nào chụp cũng ra như nhau, còn khách và hộp mờ thì đổi giữa hai lần.
+- [x] **Test:** `ScreenPrefabs_NoEmbeddedScript_NoOldRefs`: mỗi file trong `UI/Prefabs/Restaurant/**` không chứa `!u!115` (L-076); `AssetDatabase.GetDependencies(path, true)` không có đường chứa `/_Old/`.
+- [x] Xoá `[MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]` và `RebuildRestaurantScene` (`ProjectSetup.cs:498-499`). `grep -rn RebuildRestaurantScene Assets/` chỉ còn 0 dòng code. Docs sửa ở Task 13. Thêm dòng `// shortcut: …` ở `ProjectSetup.cs:1232` đúng spec 9.
+- [x] EditMode: **E0+7**, 0 đỏ. Nhờ user đóng Editor: PlayMode toàn bộ **P0**, 0 đỏ.
+- [x] **So ảnh có lọc nhiễu** (kiểm phụ; kiểm chính là snapshot `diff`). Ảnh của `Hub_Screenshots_VietnameseAndEnglish` tên là `hubb-*.png`, `hubc-*.png` (41 ảnh, gốc ở `D:/bdp_BunDauPeo/d023/before/`). Ảnh có khách đi và hộp đang mờ dần, nên mỗi lần chụp khác nhau một chút, kể cả màn Tiêu đề không đụng tới (H-a đo: 26/41 ảnh khác gốc chỉ vì nhiễu). Cách lọc không cần thêm code Unity: chạy `--filter Hub_Screenshots_VietnameseAndEnglish` **hai lần**, sau mỗi lần chép `D:/bdp_BunDauPeo/shots/hub[bc]-*.png` sang `D:/bdp_BunDauPeo/d023/after-a/` rồi `after-b/`. Một điểm ảnh tính là **lệch thật** khi nó giống nhau ở hai lần chụp sau (`a == b`) nhưng khác ảnh gốc. Lỗi thứ tự vẽ hay mất hình thì lần nào chụp cũng ra như nhau, còn khách và hộp mờ thì đổi giữa hai lần.
 
 ```bash
 python - <<'EOF'
@@ -186,7 +186,8 @@ EOF
 ```
 
   **Đạt** khi mọi ảnh `real` ≤ số của `hubc-title.png` và `hubc-title-en.png` (Tiêu đề không đổi, nên số đó là mức nhiễu nền), hoặc `real = 0`. Ảnh vượt mức thì mở `before/`, `after-a/` cùng tên tại `box` và giải thích. Chỉ chấp nhận khách/hộp mờ trùng vị trí ở cả hai lần chụp. Không chấp nhận: hình thiếu, đè sai, lệch chỗ. Ghi bảng `real`/`noise` vào báo cáo.
-- [ ] **Hết Phiên H-b.** Báo 🧭: số test, 3 `diff` rỗng, bảng so ảnh, 25 prefab.
+- **Ghi chú H-b (2026-12-18):** (1) Test Task 8 viết cùng lúc Task 5, nên từ Task 5 EditMode đã là E0+7 = 2112 (2111 đạt, 1 skip). (2) `MakePrefabs` chạy batch: `RunFromCommandLine -hierarchyStep prefab -prefabGroups Panels,Build` (nhiều nhóm cách bởi dấu phẩy). (3) `QualityPopup.prefab` kiểm bằng đọc file prefab + `m_Modifications` của scene thay cho `LoadPrefabContents`: 4 ô `_openButton`, `_shop`, `_place`, `_upgradeOpenButton` trống trong asset, có giá trị ở instance. (4) So ảnh: hai lần chụp sau trùng nhịp hoạt ảnh với nhau nhưng lệch nhịp với lượt gốc, nên lọc `a == b` không loại hết nhiễu: ngay `hubc-title-en` (không đụng) có `real` 6188, `noise` 0 (chữ "Touch to start" nhấp nháy). 13 ảnh vượt mức này, đã xem từng ảnh: chỉ khác khách đi, xu bay, số xu 525/526, hộp mờ dần (Lịch sử Gacha, Hồ sơ, Thông báo) và nút `<` chương đang chuyển màu sang xám; không hình thiếu, đè sai hay lệch chỗ.
+- [x] **Hết Phiên H-b.** Báo 🧭: số test, 3 `diff` rỗng, bảng so ảnh, 25 prefab.
 
 ### Task 9: `FxSpot` + `IFxPlayable` (spec 8.2)
 

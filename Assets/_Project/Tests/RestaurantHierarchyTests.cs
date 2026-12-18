@@ -1,6 +1,7 @@
 using System.Linq;
 using BunDauPeo.EditorTools;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -62,6 +63,51 @@ namespace BunDauPeo.Tests
                     Assert.IsNull(holder.GetComponent<CanvasGroup>(), $"{holderName} has no canvas group");
                     Assert.IsTrue(holder.gameObject.activeSelf, $"{holderName} stays on to listen for events");
                 }
+            });
+
+        // Nhóm đã tách prefab (kế hoạch D-023: Task 5 Panels, Build; Task 6 Pages, TopBar; Task 7 Popups, MiniGames, Alerts).
+        private static readonly string[] PrefabGroupsDone = { "Panels", "Build", "Pages", "TopBar", "Popups", "MiniGames", "Alerts" };
+        private static readonly string[] Summons = { "CommonSummon", "LegendarySummon" };
+
+        // L-076: prefab màn không giữ script nhúng (!u!115); không kéo theo hình cũ trong _Old/.
+        [Test]
+        public void ScreenPrefabs_NoEmbeddedScript_NoOldRefs()
+        {
+            var paths = AssetDatabase.FindAssets("t:Prefab", new[] { RestaurantHierarchy.PrefabRoot }).Select(AssetDatabase.GUIDToAssetPath).ToList();
+            CollectionAssert.AreEquivalent(RestaurantHierarchy.Prefabs.Where(p => PrefabGroupsDone.Contains(p.Group)).SelectMany(p => p.Names.Select(n => RestaurantHierarchy.PrefabPath(p.Group, n))),
+                paths, "one prefab file per finished screen");
+            foreach (var path in paths)
+            {
+                StringAssert.DoesNotContain("!u!115", System.IO.File.ReadAllText(path), $"{path} embeds a script");
+                CollectionAssert.IsEmpty(AssetDatabase.GetDependencies(path, true).Where(d => d.Contains("/_Old/")), $"{path} depends on _Old/");
+            }
+        }
+
+        // Spec 4.3: mỗi màn là gốc một prefab instance ở UI/Prefabs/Restaurant/<Nhóm>/<Tên>.prefab; ngoài 25 màn không gì dưới Canvas là prefab,
+        // trừ 2 cảnh triệu hồi có sẵn, và khi Gacha đã là prefab thì chúng lồng trong nó.
+        [Test]
+        public void Screens_ArePrefabInstancesInTheirFolder() =>
+            WithRestaurant((scene, canvas) =>
+            {
+                Assert.AreEqual(25, RestaurantHierarchy.Prefabs.Sum(p => p.Names.Length), "spec 4.3 lists 25 screens");
+                var done = RestaurantHierarchy.Prefabs.Where(p => PrefabGroupsDone.Contains(p.Group)).ToList();
+                foreach (var (group, names) in done)
+                    foreach (var name in names)
+                    {
+                        var go = canvas.Find($"{group}/{name}")?.gameObject;
+                        Assert.IsNotNull(go, $"{name} sits directly in {group}");
+                        Assert.IsTrue(PrefabUtility.IsOutermostPrefabInstanceRoot(go), $"{name} is a prefab instance root");
+                        Assert.AreEqual(RestaurantHierarchy.PrefabPath(group, name), PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(go), $"{name} asset");
+                    }
+
+                var allowed = done.SelectMany(p => p.Names).Concat(Summons).ToHashSet();
+                var stray = canvas.GetComponentsInChildren<Transform>(true)
+                    .Where(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject) && !allowed.Contains(t.name)).Select(t => t.name);
+                CollectionAssert.IsEmpty(stray, "only the 25 screens are prefab instances");
+
+                if (!PrefabGroupsDone.Contains("Pages")) return;
+                foreach (var summon in canvas.GetComponentsInChildren<Transform>(true).Where(t => Summons.Contains(t.name)))
+                    Assert.AreEqual("GachaPanel_PH_1920x1080", PrefabUtility.GetOutermostPrefabInstanceRoot(summon.gameObject).name, $"{summon.name} nested in Gacha prefab");
             });
     }
 }

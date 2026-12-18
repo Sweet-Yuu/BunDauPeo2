@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -45,22 +46,45 @@ namespace BunDauPeo.EditorTools
             ["IconicIntroPopup"] = "IconicIntroRoot", ["EventPopup"] = "EventPopupRoot", ["StoryUnlockPresenter"] = "StoryUnlockRoot",
         };
 
+        // Spec 4.3: 25 màn thành prefab, gốc trùng tên file, ở UI/Prefabs/Restaurant/<Nhóm>/. Còn lại ở scene.
+        public static readonly (string Group, string[] Names)[] Prefabs =
+        {
+            ("Panels", new[] { "CastPanel", "UpgradeTestPanel", "StoryPlayerPopup", "GuestProfilePage", "MissionsPage", "MailPage", "QualityPopup" }),
+            ("Build", new[] { "FurnitureShopPanel", "FurnitureStoragePanel" }),
+            ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel" }),
+            ("TopBar", new[] { "MenuPanel_PH_1920x1080" }),
+            ("Popups", new[] { "NotifyPopup", "ProfilePopup", "AfkPopup", "LevelUpPopup" }),
+            ("MiniGames", new[] { "MemoryGameScreen", "ConnectGameScreen", "WordleGameScreen" }),
+            ("Alerts", new[] { "IconicIntroPopup", "EventPopup", "StoryUnlockPresenter" }),
+        };
+
+        public const string PrefabRoot = "Assets/_Project/UI/Prefabs/Restaurant";
+
+        public static string PrefabPath(string group, string name) => $"{PrefabRoot}/{group}/{name}.prefab";
+
         public static readonly ISet<string> GroupNames = new HashSet<string>(Groups.Select(g => g.Group));
 
         // Batch, Editor đóng: unity run . -- -executeMethod BunDauPeo.EditorTools.RestaurantHierarchy.RunFromCommandLine -hierarchyStep group|nest
+        // hoặc -hierarchyStep prefab -prefabGroups Panels,Build
         public static void RunFromCommandLine()
         {
-            var args = System.Environment.GetCommandLineArgs();
-            var i = System.Array.IndexOf(args, "-hierarchyStep");
-            var step = i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+            var step = Arg("-hierarchyStep");
             var result = step switch
             {
                 "group" => Group(),
                 "nest" => NestPairs(),
-                _ => "ERROR: -hierarchyStep must be group or nest",
+                "prefab" => string.Join(" | ", (Arg("-prefabGroups") ?? "").Split(',').Select(MakePrefabs)),
+                _ => "ERROR: -hierarchyStep must be group, nest or prefab",
             };
             Debug.Log("RestaurantHierarchy: " + result);
-            if (result.StartsWith("ERROR")) UnityEditor.EditorApplication.Exit(1);
+            if (result.Contains("ERROR")) EditorApplication.Exit(1);
+        }
+
+        private static string Arg(string name)
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            var i = System.Array.IndexOf(args, name);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
 
         // Bước 1: tạo nhóm còn thiếu, chuyển con của Canvas vào nhóm theo bảng (giá trị cục bộ giữ nguyên vì nhóm phủ kín).
@@ -127,6 +151,43 @@ namespace BunDauPeo.EditorTools
                 changed = true;
             }
             return Save(scene, canvas, changed);
+        }
+
+        // Bước 3: màn chưa là prefab instance thì lưu thành prefab và nối lại. Ô trỏ ra ngoài màn ở lại làm ghi đè của instance (spec 6.2).
+        public static string MakePrefabs(string group)
+        {
+            var names = Prefabs.FirstOrDefault(p => p.Group == group).Names;
+            if (names == null) return $"ERROR: unknown prefab group '{group}'.";
+            if (!TryOpen(out var scene, out var error)) return error;
+            var canvas = CanvasOf(scene);
+            var made = new List<string>();
+            foreach (var name in names)
+            {
+                var go = canvas.Find($"{group}/{name}")?.gameObject;
+                if (go == null) { error = $"ERROR: {group}/{name} not found; run Group() and NestPairs() first."; break; }
+                if (PrefabUtility.IsOutermostPrefabInstanceRoot(go)) continue;
+                var path = PrefabPath(group, name);
+                if (AssetDatabase.LoadMainAssetAtPath(path) != null) { error = $"ERROR: {path} exists but {name} is not its instance."; break; }
+                EnsureFolder($"{PrefabRoot}/{group}");
+                PrefabUtility.SaveAsPrefabAssetAndConnect(go, path, InteractionMode.AutomatedAction, out var ok);
+                if (!ok) { error = $"ERROR: saving {path} failed."; break; }
+                made.Add(name);
+            }
+            // Đã tạo prefab nào thì lưu scene cả khi lỗi giữa chừng, để file prefab và instance không lệch nhau.
+            if (made.Count > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+            return error ?? (made.Count == 0 ? $"OK {group}: nothing to do" : $"OK {group} prefabs: {string.Join(", ", made)}");
+        }
+
+        private static void EnsureFolder(string folder)
+        {
+            if (AssetDatabase.IsValidFolder(folder)) return;
+            var parent = folder.Substring(0, folder.LastIndexOf('/'));
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, folder.Substring(parent.Length + 1));
         }
 
         internal static void FullStretch(RectTransform rect)
