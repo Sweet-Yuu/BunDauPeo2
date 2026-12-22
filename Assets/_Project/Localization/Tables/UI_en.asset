@@ -2206,6 +2206,18 @@ MonoBehaviour:
     m_Localized: Assassin
     m_Metadata:
       m_Items: []
+  - m_Id: 1530137303543808
+    m_Localized: Inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1530137504870400
+    m_Localized: Stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1530137504870401
+    m_Localized: Inventory
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

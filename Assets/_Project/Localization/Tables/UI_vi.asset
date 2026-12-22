@@ -2244,6 +2244,18 @@ MonoBehaviour:
     m_Localized: "S\xE1t th\u1EE7"
     m_Metadata:
       m_Items: []
+  - m_Id: 1530137303543808
+    m_Localized: "Kho \u0111\u1ED3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1530137504870400
+    m_Localized: "Th\u1EC3 l\u1EF1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1530137504870401
+    m_Localized: "Kho \u0111\u1ED3"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

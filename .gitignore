@@ -31,6 +31,13 @@
 # They also could contain extremely sensitive data
 /[Mm]emoryCaptures/
 
+# Graphify: cache tạm, giữ graph.json, GRAPH_REPORT.md và graph.html
+/graphify-out/cache/
+/graphify-out/.graphify_*
+
+# Archify: bản nháp/phiếu kiểm tra cục bộ; bản HTML giao nằm ở docs/diagrams/
+/.archify/
+
 # Recordings can get excessive in size
 /[Rr]ecordings/
 

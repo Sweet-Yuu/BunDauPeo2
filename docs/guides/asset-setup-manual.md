@@ -13,7 +13,7 @@
 
 ## Checklist trước khi đăng demo (tick từng dòng)
 **Hình BẮT BUỘC**
-- [ ] 4 hình mèo `Cat_*` (Bunny, Cow, Mush, Siamese) trong `Assets/_Project/Art/Restaurant/` đã thay bằng hình có bản quyền rõ; bản cũ đã xoá qua Unity (mục 2.1)
+- [ ] 4 hình mèo `Cat_*` (Bunny, Cow, Mush, Siamese) trong `Assets/_Project/Art/new/Restaurant/` đã thay bằng hình có bản quyền rõ; bản cũ đã xoá qua Unity (mục 2.1)
 - [ ] Các hình khác ở mục 1.1, 1.2 ghi "BẮT BUỘC" đã thay (thiếu thì demo vẫn chạy bằng hình tạm, nhưng không đạt chỉ tiêu D-019)
 - [ ] Mọi hình/âm lấy từ nguồn ngoài đã ghi công trong `docs/release/credits.md`
 
@@ -35,12 +35,12 @@
 ## 1.0 Con số đếm lại từ thư mục thật (2026-12-11)
 | Loại | Số | Ở đâu | Ghi chú |
 |---|---|---|---|
-| File PNG `_PH` của thế giới quán | **59** | `Assets/_Project/Art/Restaurant/` | bảng 1.1 |
-| Prefab hiệu ứng `Fx*_PH` | **14** (+ 1 bảng `FxBank_PH.asset`) | `Assets/_Project/Art/Fx/` | mục 1.4 |
+| File PNG `_PH` của thế giới quán | **59** | `Assets/_Project/Art/new/Restaurant/` | bảng 1.1 |
+| Prefab hiệu ứng `Fx*_PH` | **14** (+ 1 bảng `FxBank_PH.asset`) | `Assets/_Project/Art/new/Fx/` | mục 1.4 |
 | Bảng âm thanh `SoundBank_PH.asset` | **1** (54 slot tiếng động + 4 slot nhạc nền, **tất cả đang trống**) | `Assets/_Project/Audio/` | mục 1.3 |
-| Đối tượng UI có tên `_PH_<rộng>x<cao>` | khoảng **174** tên (đếm trong code dựng scene; chưa đếm tên ghép bằng biến) | trong scene, đang dùng hình có sẵn của Unity; **hình thật thả vào `Assets/_Project/Art/UI/`** (đã có, sau Hình-1) | mục 1.2 |
-| Truyện màn đánh | **20** asset | `Assets/_Project/Combat/Data/Stories/` | mục 1.5 |
-| Truyện khách quen | **12** asset | `Assets/_Project/Restaurant/Data/Stories/` | mục 1.5 |
+| Đối tượng UI có tên `_PH_<rộng>x<cao>` | khoảng **174** tên (đếm trong code dựng scene; chưa đếm tên ghép bằng biến) | trong scene, đang dùng hình có sẵn của Unity; **hình thật thả vào `Assets/_Project/Art/new/UI/`** (đã có, sau Hình-1) | mục 1.2 |
+| Truyện màn đánh | **20** asset | `Assets/_Project/Combat/Data/new/Stories/` | mục 1.5 |
+| Truyện khách quen | **12** asset | `Assets/_Project/Restaurant/Data/new/Stories/` | mục 1.5 |
 Số `_PH` trong các spec cũ (59 PNG, 179 đối tượng UI) lệch nhẹ so với bây giờ vì code đã đổi; bảng này là số thật.
 
 **Cách hiểu cột "Ưu tiên":**
@@ -124,12 +124,14 @@ Toàn bộ 59 file (xếp theo tên):
 | `WallLeftSeg_PH_73x317.png` | 73x317 | Tường (sau, trái, bếp, nắp, lanh-tô) | Nên có |
 | `WallLeftTop_PH_73x206.png` | 73x206 | Tường (sau, trái, bếp, nắp, lanh-tô) | Nên có |
 
-**Nội thất:** chỉ **5 loại** (`table`, `kitchen`, `cashier`, `plant`, `shelf`) có hình PNG. **15 món còn lại** (tổng 20 asset `Furniture_*.asset`) đang là **khối màu**; **đã có ô hình** (Hình-1): thả `Furniture_<id>_r0.png` (và `_r1.png` khi xoay) vào `Assets/_Project/Art/Restaurant/`, `<id>` là mã trong tên asset (`alarm_bell`, `broom`, `camera`, `cold_bar`, `gift_flower_pot`, `gift_helmet`, `gift_word_board`, `karaoke`, `robot_vacuum`, `toilet`, `towel_tray`, `tv_speaker`, `umbrella_stand`, `waiting_chairs`, `water_cooler`), rồi nhờ 🔨 dựng lại scene Quán. Thiếu file thì vẫn là khối màu (đúng cho từng hướng).
+**Nội thất:** chỉ **5 loại** (`table`, `kitchen`, `cashier`, `plant`, `shelf`) có hình PNG. **15 món còn lại** (tổng 20 asset `Furniture_*.asset`) đang là **khối màu**; **đã có ô hình** (Hình-1): thả `Furniture_<id>_r0.png` (và `_r1.png` khi xoay) vào `Assets/_Project/Art/new/Restaurant/`, `<id>` là mã trong tên asset (`alarm_bell`, `broom`, `camera`, `cold_bar`, `gift_flower_pot`, `gift_helmet`, `gift_word_board`, `karaoke`, `robot_vacuum`, `toilet`, `towel_tray`, `tv_speaker`, `umbrella_stand`, `waiting_chairs`, `water_cooler`), rồi nhờ 🔨 dựng lại scene Quán. Thiếu file thì vẫn là khối màu (đúng cho từng hướng).
 Công thức kích thước hình nội thất: rộng = `192 × (w + 0,26 × h)` px (w, h là dấu chân của hướng đó, xoay 90° đổi chỗ w và h); cao do hình quyết định.
 
 ## 1.2 Hình UI (trong scene, khoảng 174 đối tượng)
 Mọi nút, khung, thanh, ô thanh dưới, ô tài nguyên... đang là `Image` dùng hình có sẵn của Unity, tên dạng `NavTabGacha_PH_320x120` (320×120 là kích thước thiết kế ở khung **1920×1080**). **Không có file** để thay; muốn thay phải gán Sprite vào ô `Source Image` của từng đối tượng.
-**Chỗ bền để thả hình UI thật: `Assets/_Project/Art/UI/`** (Hình-1 đã làm). Đặt file `<Tên>.png` với `<Tên>` là phần trước `_PH_` của tên đối tượng (ví dụ đối tượng `NavTabGacha_PH_320x120` ↔ `NavTabGacha.png`; giữ cả tên `NavTabGacha_PH_320x120.png` cũng được, tên thật được ưu tiên). Khi 🔨 dựng lại scene, mọi Image trùng tên tự nhận hình, **không mất** ở các lần dựng sau. Hình thật làm **mất màu nhuộm tạm** của Image (độ trong suốt giữ nguyên); thiếu file thì diện mạo y như cũ. Lưu ý: ô nào code nhuộm màu lúc chạy (ví dụ ô thanh dưới đang chọn) vẫn nhân màu đó lên hình, nên hình ô nên **nền sáng/trắng** để màu lúc chạy ra đúng. Dựng lại scene Tiêu đề sẽ ghi đè sprite chỉnh tay: nhờ 🧭 trước.
+**Chỗ bền để thả hình UI thật: `Assets/_Project/Art/new/UI/`** (Hình-1 đã làm). Đặt file `<Tên>.png` với `<Tên>` là phần trước `_PH_` của tên đối tượng (ví dụ đối tượng `NavTabGacha_PH_320x120` ↔ `NavTabGacha.png`; giữ cả tên `NavTabGacha_PH_320x120.png` cũng được, tên thật được ưu tiên). Khi 🔨 dựng lại scene, mọi Image trùng tên tự nhận hình, **không mất** ở các lần dựng sau. Image UI để màu trắng nên **hình thật giữ nguyên màu gốc** (các màu nhuộm ảnh UI cũ đã bỏ khỏi code và `UiPalette`; độ trong suốt giữ nguyên); thiếu file thì vẫn dùng hình tạm như cũ. Dựng lại scene Tiêu đề sẽ ghi đè sprite chỉnh tay: nhờ 🧭 trước.
+
+**Kho đồ (5 item prefab, thay ảnh trực tiếp trong prefab):** `Assets/_Project/UI/Prefabs/new/Items/Item_Coin.prefab`, `Item_Gem.prefab`, `Item_Material.prefab`, `Item_ExpPotion.prefab`, `Item_Stamina.prefab` (mỗi prefab 200×230, icon `Coin_PH_128x128`, `Gem_PH_128x128`, `Material_PH_128x128`, `ExpPotion_PH_128x128`, `Stamina_PH_128x128`). Để thay ảnh: mở prefab `Item_*`, chọn object icon, kéo PNG vào ô **Source Image** của `Image` (màu để trắng, `Preserve Aspect` bật). Panel `UI/Resources/new/InventoryPanel.prefab` chứa 5 bản thể lồng của các prefab này nên sửa một prefab là mọi chỗ dùng đổi theo; mở Kho đồ từ Menu → **Kho đồ**. Không chạy lại `InventoryPrefabBuilder.Build` sau khi đã gán ảnh thủ công: builder ghi đè lại prefab (icon về `Knob.psd` của Unity).
 Nhóm đáng làm trước (ưu tiên đề xuất; cỡ px = cỡ thiết kế 1920×1080, PNG nền trong, 9-slice cho khung/nút co giãn):
 | Nhóm | Đối tượng chính (tên → px) | Ưu tiên |
 |---|---|---|
@@ -183,7 +185,7 @@ Quy tắc nhạc ngắn: khi phát các jingle trên, nhạc nền tự hạ cò
 Lưu ý bản web: trình duyệt chặn âm thanh tới khi người chơi chạm lần đầu; game đã xử lý (không phải việc của bạn).
 
 ## 1.4 Hiệu ứng (FX), 14 prefab `Fx*_PH`
-Đang là hạt ô vuông màu, **chạy được ngay**, không bắt buộc thay. Thay bằng hình hạt đẹp hơn (nên có) hoặc giữ nguyên. Danh sách: `FxCoinBurst`, `FxLevelUp`, `FxStoryUnlock`, `FxUpgrade`, `FxPlacePuff`, `FxIconicArrive`, `FxHit`, `FxHeal`, `FxDown`, `FxConfetti`, `FxGachaRevealLow/Mid/Top`, `FxRain` (thư mục `Assets/_Project/Art/Fx/`). Hình hạt nên là PNG nền trong nhỏ (≈ 16–64 px, một hình dùng chung được).
+Đang là hạt ô vuông màu, **chạy được ngay**, không bắt buộc thay. Thay bằng hình hạt đẹp hơn (nên có) hoặc giữ nguyên. Danh sách: `FxCoinBurst`, `FxLevelUp`, `FxStoryUnlock`, `FxUpgrade`, `FxPlacePuff`, `FxIconicArrive`, `FxHit`, `FxHeal`, `FxDown`, `FxConfetti`, `FxGachaRevealLow/Mid/Top`, `FxRain` (thư mục `Assets/_Project/Art/new/Fx/`). Hình hạt nên là PNG nền trong nhỏ (≈ 16–64 px, một hình dùng chung được).
 
 ## 1.5 Chữ truyện
 | Cái gì | Số | Ở đâu | Trạng thái |
@@ -205,7 +207,7 @@ Chân dung nhân vật khi nói: gán ở từng dòng (mục 2.3); không gán 
 6. **Không bao giờ** mở, sửa, xoá file `.meta` (file cùng tên đuôi `.meta` cạnh mỗi file). Unity tự tạo. Đổi tên/xoá/di chuyển file **chỉ làm trong cửa sổ Project của Unity** (không làm trong Explorer), trừ bước "ghi đè file cùng tên" ở mục 2.1 B.
 
 ## 2.1 (a) Thay hình thế giới quán (59 PNG, kể cả 4 mèo)
-**Hình đặt ở:** `Assets/_Project/Art/Restaurant/`. Thư mục này có trình nhập tự động (`RestaurantArtImporter`) nên **bạn không phải chỉnh Import Settings**; nó tự đặt: Texture Type = Sprite (2D and UI), Pixels Per Unit = **192**, Filter Mode = Bilinear, Compression = None, Generate Mip Maps tắt, pivot giữa, Alpha Is Transparency bật.
+**Hình đặt ở:** `Assets/_Project/Art/new/Restaurant/`. Thư mục này có trình nhập tự động (`RestaurantArtImporter`) nên **bạn không phải chỉnh Import Settings**; nó tự đặt: Texture Type = Sprite (2D and UI), Pixels Per Unit = **192**, Filter Mode = Bilinear, Compression = None, Generate Mip Maps tắt, pivot giữa, Alpha Is Transparency bật.
 
 **Cách A: ghi đè file cùng tên, giữ nguyên tên có `_PH`.** Vẫn dùng được. Từ Hình-1, lệnh dựng scene tìm **tên thật trước** (`Cat_Mush.png`) rồi mới tới `Cat_Mush_PH_*.png`; thiếu cả hai mới báo lỗi "Missing art".
 1. Chuẩn bị file PNG mới, đặt tên **y hệt** file cũ (ví dụ `Cat_Mush_PH_152x152.png`); khung hình **đúng px** như trong tên, nền trong.
@@ -221,17 +223,17 @@ Chân dung nhân vật khi nói: gán ở từng dòng (mục 2.3); không gán 
 **Nội thất:** mỗi loại 2 file (`_r0` ngang, `_r1` xoay). Tên và công thức cỡ ở mục 1.1. 15 món còn lại **chưa gán được hình bằng tay** (🔨 kiểm).
 
 ### 2.1b Hình trong asset dữ liệu (nhân vật, khách, món, nâng cấp, kỹ năng, chương)
-Các hình này đặt **bất kỳ đâu**, đề nghị `Assets/_Project/Art/Portraits/`, `Art/Icons/`... (tạo thư mục: chuột phải trong Project ▸ **Create ▸ Folder**).
+Các hình này đặt **bất kỳ đâu**, đề nghị `Assets/_Project/Art/new/Portraits/`, `Art/new/Icons/`... (tạo thư mục: chuột phải trong Project ▸ **Create ▸ Folder**).
 1. Kéo file PNG từ Explorer thả vào cửa sổ **Project**, vào thư mục đó. Unity nhập, tự tạo `.meta`.
 2. Chọn file vừa nhập. Ở **Inspector** đặt: **Texture Type = Sprite (2D and UI)**; **Sprite Mode = Single**; **Pixels Per Unit = 100** (hình UI/chân dung, không phụ thuộc cỡ thế giới); **Mesh Type = Full Rect**; **Filter Mode = Bilinear**; **Compression = None** (hình nhỏ, nét) hoặc *Normal Quality* nếu hình to; **Generate Mip Maps** tắt; **Alpha Is Transparency** bật. Bấm **Apply** (nút dưới Inspector).
-3. Mở asset đích trên Project (đường dẫn ở bảng 1.2b), vd `Assets/_Project/Characters/Data/Characters/char_bun_la.asset`. Inspector hiện các ô. Kéo file hình từ Project thả vào ô **Portrait** (và **Battle Sprite**). Hoặc bấm vòng tròn nhỏ bên phải ô, chọn hình trong hộp "Select Sprite".
+3. Mở asset đích trên Project (đường dẫn ở bảng 1.2b), vd `Assets/_Project/Characters/Data/new/Characters/char_bun_la.asset`. Inspector hiện các ô. Kéo file hình từ Project thả vào ô **Portrait** (và **Battle Sprite**). Hoặc bấm vòng tròn nhỏ bên phải ô, chọn hình trong hộp "Select Sprite".
 4. **File ▸ Save Project**.
 **Khung 9-slice** (nút/khung co giãn): chọn hình ▸ Inspector ▸ **Sprite Editor** ▸ kéo 4 đường xanh lá để đặt viền ▸ Apply. Cần khi hình thật là khung có bo/viền.
 
 ### 2.1c Hình UI (làm trong `Art/UI`, không gán tay vào scene)
 1. Chuẩn bị PNG nền trong, đúng cỡ thiết kế (px trong tên đối tượng, khung 1920×1080); khung/nút co giãn nên làm 9-slice (mục 2.1b).
-2. Đặt tên `<Tên>.png` (`<Tên>` = phần trước `_PH_` của đối tượng, bảng 1.2) rồi kéo vào `Assets/_Project/Art/UI/` trong cửa sổ Project. Unity tự đặt Sprite, 100 px/đơn vị, nét, nén thường; **đừng chỉnh Import Settings** (viền 9-slice đặt trong Sprite Editor thì được, trình nhập không đụng).
-3. Nhờ 🔨 dựng lại scene (Quán, Trận; Tiêu đề hỏi 🧭). Mở scene kiểm: Image đã nhận hình, nhuộm màu tạm đã bỏ.
+2. Đặt tên `<Tên>.png` (`<Tên>` = phần trước `_PH_` của đối tượng, bảng 1.2) rồi kéo vào `Assets/_Project/Art/new/UI/` trong cửa sổ Project. Unity tự đặt Sprite, 100 px/đơn vị, nét, nén thường; **đừng chỉnh Import Settings** (viền 9-slice đặt trong Sprite Editor thì được, trình nhập không đụng).
+3. Nhờ 🔨 dựng lại scene (Quán, Trận; Tiêu đề hỏi 🧭). Mở scene kiểm: Image đã nhận hình, màu để trắng nên ảnh giữ màu gốc. Với 5 icon Kho đồ, có thể gán thẳng vào prefab `Item_*` thay vì qua `Art/UI` (mục 1.2).
 4. Muốn một Image **giữ màu nhuộm** thì nhờ 🔨 gắn `UiArtKeepTint`.
 
 Gán tay vào scene vẫn **mất** khi dựng lại; chỉ dùng để xem thử nhanh một nút:
@@ -242,7 +244,7 @@ Gán tay vào scene vẫn **mất** khi dựng lại; chỉ dùng để xem th�
 
 ## 2.2 (b) Thay âm thanh và hiệu ứng
 ### Nạp file âm
-1. Thư mục `Assets/_Project/Audio/Sfx` (tiếng động) và `Audio/Music` (nhạc nền) đã có sẵn.
+1. Thư mục `Assets/_Project/Audio/new/Sfx` (tiếng động) và `Audio/Music` (nhạc nền) đã có sẵn.
 2. Kéo file `.ogg`/`.wav` từ Explorer vào đúng thư mục Project.
 3. Bảng giá trị mà trình nhập tự đặt (chỉ để đối chiếu, không phải làm tay):
 | | Tiếng động (`Sfx`) | Nhạc nền (`Music`) |
@@ -254,7 +256,7 @@ Gán tay vào scene vẫn **mất** khi dựng lại; chỉ dùng để xem th�
 | **Compression Format** | **Vorbis** (clip < 0,5 s có thể chọn **PCM**) | **Vorbis** |
 | **Quality** | 70 | 50–70 |
 | **Sample Rate Setting** | Preserve Sample Rate | Preserve Sample Rate |
-**Trình nhập tự động (Hình-1):** file trong `Assets/_Project/Audio/Sfx/` và `Assets/_Project/Audio/Music/` tự nhận đúng các giá trị của bảng (mono hay không, Load Type, Vorbis, Quality 0,7 cho tiếng động và 0,6 cho nhạc, giữ Sample Rate) ngay khi thả vào; **không phải đặt tay**. Thư mục `Sfx` và `Music` đã có sẵn. Nhạc **không** dùng Streaming (bản web không phát luồng được). Chọn file để xem thử Inspector; file đã nằm sẵn trước Hình-1 thì bấm chuột phải ▸ **Reimport**.
+**Trình nhập tự động (Hình-1):** file trong `Assets/_Project/Audio/new/Sfx/` và `Assets/_Project/Audio/new/Music/` tự nhận đúng các giá trị của bảng (mono hay không, Load Type, Vorbis, Quality 0,7 cho tiếng động và 0,6 cho nhạc, giữ Sample Rate) ngay khi thả vào; **không phải đặt tay**. Thư mục `Sfx` và `Music` đã có sẵn. Nhạc **không** dùng Streaming (bản web không phát luồng được). Chọn file để xem thử Inspector; file đã nằm sẵn trước Hình-1 thì bấm chuột phải ▸ **Reimport**.
 ### Gán vào `SoundBank_PH`
 1. Project ▸ `Assets/_Project/Audio/SoundBank_PH.asset` ▸ chọn (một click).
 2. Inspector hiện hai danh sách: **Cues** (54 dòng) và **Tracks** (4 dòng). Bấm mũi tên mở rộng từng dòng để thấy các ô: **Label** (chỉ để đọc, vd `ui_click_PH`), **Cue**, **Clips**, **Volume**, **Pitch Jitter**, **Cooldown Ms**, **Loop**, **Duck**.
@@ -264,7 +266,7 @@ Gán tay vào scene vẫn **mất** khi dựng lại; chỉ dùng để xem th�
 6. **File ▸ Save Project**. **Đừng đổi ô Cue/Id** và **đừng xoá dòng** (nếu lỡ xoá, menu **Tools ▸ BunDauPeo ▸ Ensure Sound Bank** thêm lại dòng thiếu, vẫn giữ clip đã gán).
 7. Clip để trống = im lặng, không lỗi.
 ### Hiệu ứng (FX)
-Mỗi hiệu ứng là prefab `Assets/_Project/Art/Fx/Fx<Tên>_PH.prefab` (nhiều hạt là `Image` con). Bảng nối id → prefab là `Assets/_Project/Art/Fx/FxBank_PH.asset` (14 dòng, ô **Prefab**).
+Mỗi hiệu ứng là prefab `Assets/_Project/Art/new/Fx/Fx<Tên>_PH.prefab` (nhiều hạt là `Image` con). Bảng nối id → prefab là `Assets/_Project/Art/new/Fx/FxBank_PH.asset` (14 dòng, ô **Prefab**).
 - **Đổi hình hạt (đơn giản):** nhập PNG hạt như mục 2.1b ▸ bấm đúp prefab (vào chế độ Prefab) ▸ trên Hierarchy bấm vào con đầu, giữ **Shift** bấm con cuối (chọn hết hạt) ▸ Inspector ▸ **Image ▸ Source Image** kéo hình vào (sửa nhiều đối tượng cùng lúc) ▸ bấm **‹** (mũi tên quay lại) hoặc Ctrl+S để thoát và lưu.
 - **Chỉnh tốc độ/độ rơi:** chọn gốc prefab ▸ component **Ui Fx Burst**: **Lifetime**, **Speed Min/Max**, **Gravity**, **Start/End Scale**, **Spread Degrees**... (có thể thử, **tối đa 30 hạt** mỗi hiệu ứng).
 - **Thay cả prefab bằng cái khác:** làm prefab mới có component **Ui Fx Burst** (nhân đôi một prefab cũ bằng **Ctrl+D**, đổi tên **không còn `_PH`**) ▸ mở `FxBank_PH` ▸ kéo prefab mới vào ô **Prefab** của dòng đúng (`fx_<Tên>_PH`).
@@ -272,14 +274,14 @@ Mỗi hiệu ứng là prefab `Assets/_Project/Art/Fx/Fx<Tên>_PH.prefab` (nhi�
 
 ## 2.3 (c) Sửa chữ truyện
 ### 20 đoạn truyện màn đánh
-1. Project ▸ `Assets/_Project/Combat/Data/Stories/`. Có 20 file `StageStory_st_1_1.asset` … `StageStory_st_1_10.asset`, `StageStory_st_2_1.asset` … `StageStory_st_2_10.asset` (đúng tên theo mã màn).
+1. Project ▸ `Assets/_Project/Combat/Data/new/Stories/`. Có 20 file `StageStory_st_1_1.asset` … `StageStory_st_1_10.asset`, `StageStory_st_2_1.asset` … `StageStory_st_2_10.asset` (đúng tên theo mã màn).
 2. Chọn một file ▸ Inspector hiện: **Title Vi** (tên đoạn tiếng Việt, ví dụ "Màn 1-1"), **Title En** (tiếng Anh), danh sách **Lines**.
 3. Mở **Lines ▸ Element 0** (mỗi phần tử là 1 dòng thoại): **Speaker Vi/En** (người nói; để trống = người dẫn), **Text Vi** (**câu tiếng Việt**), **Text En** (**câu tiếng Anh**), **Portrait** (chân dung bên trái hộp thoại; trống = hiện chân dung tạm).
 4. Sửa chữ trong ô **Text Vi/Text En** (ô nhiều dòng). Muốn thêm câu: tăng **Size** của **Lines** hoặc bấm **+**, điền thêm phần tử. **Giữ ít nhất 1 dòng** mỗi file.
 5. Làm lần lượt 20 file; nháp gốc để đối chiếu: [battle-story-lines-draft.md](../superpowers/specs/2026-12-10-battle-story-lines-draft.md) (cột Tiếng Việt / English; mã màn trùng tên file).
 6. **File ▸ Save Project**. Chữ truyện nằm ở **client**, không phải sửa dữ liệu server.
 ### 12 đoạn truyện khách quen
-`Assets/_Project/Restaurant/Data/Stories/Story_mai_1.asset` … `Story_mai_4.asset`, `Story_tu_1..4`, `Story_khoa_1..4`. Cùng cấu trúc (Title Vi/En, Lines ▸ Text Vi/En, Speaker Vi/En, Portrait). Mỗi đoạn có thể nhiều dòng và có người nói (Cô Mai, Chú Tư, Thầy Khoa).
+`Assets/_Project/Restaurant/Data/new/Stories/Story_mai_1.asset` … `Story_mai_4.asset`, `Story_tu_1..4`, `Story_khoa_1..4`. Cùng cấu trúc (Title Vi/En, Lines ▸ Text Vi/En, Speaker Vi/En, Portrait). Mỗi đoạn có thể nhiều dòng và có người nói (Cô Mai, Chú Tư, Thầy Khoa).
 ### Gán chân dung cho dòng thoại
 Nhập hình theo mục 2.1b (đề xuất 420×560 hoặc 420×420), rồi kéo vào ô **Portrait** của dòng cần. Một chân dung có thể dùng cho nhiều dòng/đoạn.
 ### Đừng làm

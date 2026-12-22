@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7d5bb054-b850-4173-a301-e6ea45d370e0",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "D:\\Unity\\BunDauPeo\\.archify\\folder-bundaupeo-20261222\\candidate.json",
+  "output": "D:\\Unity\\BunDauPeo\\docs\\diagrams\\bundaupeo-folder-map.html",
+  "specification": {
+    "sha256": "57f85296ebb669b1c92a578fad805ad1c96e5565da2c17b0fb90e46f4337c9b9",
+    "bytes": 27585
+  },
+  "artifact": {
+    "sha256": "5f09107e5d21951fdefab09f00cb1a4d5f2806e57d7e10b9cf06e2b5ce09233f",
+    "bytes": 1570354
+  }
+}

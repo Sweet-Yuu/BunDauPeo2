@@ -6,7 +6,11 @@ Tài liệu được chia nhỏ để agent chỉ nạp đúng thứ cần cho t
 
 | Task | Đọc (theo thứ tự) |
 |---|---|
+| **Luật kiến trúc & quy trình làm việc (đọc đầu tiên)** | [guides/architecture.md](guides/architecture.md) |
 | Hiểu dự án là gì, đi về đâu | [vision/vision.md](vision/vision.md) |
+| Nắm nhanh kiến trúc dự án bằng sơ đồ | [diagrams/bundaupeo-architecture.html](diagrams/bundaupeo-architecture.html) (kiến trúc tổng thể) và [diagrams/bundaupeo-folder-map.html](diagrams/bundaupeo-folder-map.html) (cây folder `new/`/`old/`) — Archify, mở bằng trình duyệt; luật cập nhật song song với thiết kế game ở [guides/architecture.md](guides/architecture.md) mục 2.2 |
+| Tra quan hệ mã nguồn, node trung tâm (Graphify) | `graphify-out/GRAPH_REPORT.md`, `graphify-out/graph.html`; CLI: `graphify query "..."`, `graphify explain "..."`, `graphify path "A" "B"`; sau khi sửa code/folder chạy `graphify update .` (cập nhật Archify cùng task) |
+| Xem báo cáo tổ chức lại folder `new/`/`old/` (2026-12-22) | [reports/2026-12-22-folder-architecture.md](reports/2026-12-22-folder-architecture.md) |
 | Làm / sửa gameplay, tính năng mới | vision → [design/game-design.md](design/game-design.md) → [roadmap.md](roadmap.md) → [project/structure.md](project/structure.md) → [guides/code-style.md](guides/code-style.md) |
 | Cân bằng số liệu, hỏi luật chơi | [design/game-design.md](design/game-design.md) |
 | Luồng màn (Lobby đi đâu, nút nào, quay về ra sao), sổ ý tưởng | [design/screen-flow.md](design/screen-flow.md), [design/ideas.md](design/ideas.md) |
@@ -43,11 +47,15 @@ docs/
   studio/history.md        lịch sử điều phối trước 2026-11-16 (lưu trữ)
   vision/vision.md         ý tưởng, mục tiêu, phạm vi dự án
   design/game-design.md    luật chơi: tiền tệ, nhân vật, quán, AFK, chiến đấu, gacha
+  diagrams/bundaupeo-architecture.html  sơ đồ kiến trúc tổng thể (Archify, mở bằng trình duyệt)
+  diagrams/bundaupeo-folder-map.html    cây folder new/old & chia theo tính năng (Archify)
+  reports/                 báo cáo refactor/tổ chức lại dự án (2026-12-22-folder-architecture.md)
   superpowers/             spec và kế hoạch triển khai theo từng đợt
   project/
     tech-stack.md          engine, package, pipeline (sự thật kỹ thuật)
     structure.md           cấu trúc thư mục Assets/, quy ước đặt tên
   guides/
+    architecture.md        luật kiến trúc, pattern theo ngữ cảnh, quy trình sửa code/Unity (đọc đầu tiên)
     code-style.md          quy ước viết C#
     unity-workflow.md      Unity CLI, skills plugin Unity, thao tác an toàn với file Unity
     doc-maintenance.md     khi nào đọc / sửa doc nào
@@ -62,3 +70,4 @@ docs/
 - Mỗi file có dòng **Đọc khi / Cập nhật khi** ở đầu — nhìn là biết có cần mở không.
 - Một sự thật chỉ ghi ở **một** nơi; chỗ khác chỉ link.
 - Mục nào chưa biết ghi `TODO(user)` thay vì đoán.
+- Thiết kế/sửa game xong phải cập nhật **Archify** (`docs/diagrams/`) và **Graphify** (`graphify update .`) song song; cấu trúc folder theo `new/`/`old/` và chia theo tính năng, xem [project/structure.md](project/structure.md).

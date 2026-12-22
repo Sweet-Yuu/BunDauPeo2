@@ -1,0 +1,27 @@
+# Graphify chỉ lập bản đồ mã nguồn game, không quét plugin/skill hay thư viện bên thứ ba.
+.claude/
+.archify/
+graphify-out/
+.utmp/
+.vscode/
+
+# Thư viện / package bên thứ ba
+Assets/Plugins/
+Packages/
+Library/
+Temp/
+Logs/
+obj/
+bin/
+
+# Server build output (đã có trong .gitignore)
+ServerModule/**/bin/
+ServerModule/**/obj/
+
+# Noi dung cu/khong dung (quy uoc old/) + thu muc tam
+Assets/_Project/**/old/
+.agents/
+.codex/
+_Scratch/
+__Vux/
+test-results.xml

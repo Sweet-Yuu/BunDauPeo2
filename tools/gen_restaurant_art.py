@@ -2,7 +2,7 @@
 """Sinh hình tạm (_PH) cho thế giới quán: sàn, tường, lưới Build, nội thất, người, khu vườn.
 
 Chạy:  python tools/gen_restaurant_art.py            (cần Pillow: pip install pillow)
-Xuất:  Assets/_Project/Art/Restaurant/*.png  (192 px = 1 đơn vị thế giới)
+Xuất:  Assets/_Project/Art/new/Restaurant/*.png  (192 px = 1 đơn vị thế giới)
 Sau khi chạy, mở Unity để nhập ảnh (AssetPostprocessor RestaurantArtImporter đặt import settings), rồi Tools ▸ Rebuild Restaurant Scene.
 
 Vẽ vector khử răng cưa (supersample 4×). Hình học khớp GridMath (sàn chữ nhật nghiêng): CellToWorld(c, r) = (c − 0,26·r, −0,153·c − 0,585·r).

@@ -2167,6 +2167,18 @@ MonoBehaviour:
     m_Key: combat.class_assassin
     m_Metadata:
       m_Items: []
+  - m_Id: 1530137303543808
+    m_Key: inventory.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1530137504870400
+    m_Key: inventory.stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1530137504870401
+    m_Key: hub.inventory
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

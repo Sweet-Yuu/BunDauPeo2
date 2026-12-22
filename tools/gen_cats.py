@@ -3,7 +3,7 @@
 
 Chạy:  python tools/gen_cats.py    (cần Pillow + scipy)
 Đọc:   ReferenceImages/restaurant-layout-catmart-en.webp (1344×757)
-Xuất:  Assets/_Project/Art/Restaurant/Cat_<Tên>_PH_<w>x<h>.png  (192 px = 1 đơn vị thế giới, cao CAT_H đơn vị)
+Xuất:  Assets/_Project/Art/new/Restaurant/Cat_<Tên>_PH_<w>x<h>.png  (192 px = 1 đơn vị thế giới, cao CAT_H đơn vị)
 
 Cách làm: phóng 4× → nét viền tối làm hàng rào → tô loang từ mép ảnh để ra nền → phần còn lại là mèo
 → mở hình (bỏ mảnh vật dính kèm) → xoá tay vài mảnh lẫn (CLIPS, toạ độ ảnh đã cắt) → thu về cỡ đích.
