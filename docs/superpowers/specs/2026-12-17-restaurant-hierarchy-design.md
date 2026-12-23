@@ -142,7 +142,7 @@ Restaurant.unity
 
 ### 4.3 25 prefab
 
-Thư mục: `Assets/_Project/UI/Prefabs/Restaurant/<Nhóm>/<Tên gốc>.prefab`.
+Thư mục: `Assets/_Project/UI/Prefabs/new/Restaurant/<Nhóm>/<Tên gốc>.prefab`.
 
 | Nhóm | Prefab (gốc = tên file) |
 |---|---|
@@ -214,21 +214,23 @@ Ghi bản **trước** khi chuyển (ra `D:/bdp_BunDauPeo/d023/before.txt`, ngo�
 
 ## 7. Chỗ tìm object theo tên/đường dẫn phải sửa
 
+> Đường dẫn file trong spec sửa 2026-12-23 theo `8be3186` (folder `new/<tính năng>/`). Số dòng là số lúc đo, có thể đã lệch: tìm lại bằng `graphify def <Tên>`.
+
 Đo 2026-12-18 bằng grep trên `Assets/_Project`. **Tên không đổi** (mục 4.1), nên chỗ tìm **theo tên** (`Named`, `UiDriver.FindButtons`, `ClickButton`, `GetComponentsInChildren(...).Single(t => t.name == …)`) và chỗ tìm **theo đường dẫn tương đối bên trong một màn** (`root.Find("Box/Frame/…")`) vẫn đúng. Chỉ phải sửa chỗ giả định "là con trực tiếp của `Canvas`" hoặc so `GetSiblingIndex` giữa các con của `Canvas`.
 
 ### 7.1 Code lúc chạy (21 dòng khớp grep) → không sửa
 
 | File:dòng | Tìm gì | Vì sao vẫn đúng |
 |---|---|---|
-| `UI/Scripts/RestaurantView.cs:289-300` | `StatusBubble_PH_64x44`, `NameText`, `Figure/Body`, `FoodDots`, `PayCoin` trong mẫu khách | đường dẫn bên trong mẫu |
-| `UI/Scripts/MailPage.cs:293-296` | `Title`, `Sender`, `Star`, `Dot` trong hàng thư | bên trong hàng |
-| `UI/Scripts/GachaTotalView.cs:86,89` | `Portrait`, `Label` trong ô | bên trong ô |
-| `UI/Scripts/IconicWorldView.cs:176` | `Figure/Body` | bên trong mẫu |
-| `UI/Scripts/CastPanel.cs:122` | `CastTick_PH_36x36` trong thẻ | bên trong thẻ |
-| `UI/Scripts/ProfilePopup.cs:309` | vòng chọn trong ô | bên trong ô |
-| `UI/Scripts/IconicWorldView.cs:58`, `DevOverlay.cs:89` | `FindFirstObjectByType<HubNav>` | theo kiểu, không theo chỗ |
-| `Playtest/UiDriver.cs:96,101` | nút theo tên | theo tên |
-| `Playtest/ScreenCapture1080.cs:55,63` | mọi `Canvas` | theo kiểu |
+| `UI/Scripts/new/Restaurant/RestaurantView.cs:289-300` | `StatusBubble_PH_64x44`, `NameText`, `Figure/Body`, `FoodDots`, `PayCoin` trong mẫu khách | đường dẫn bên trong mẫu |
+| `UI/Scripts/new/Tasks/MailPage.cs:293-296` | `Title`, `Sender`, `Star`, `Dot` trong hàng thư | bên trong hàng |
+| `UI/Scripts/new/Gacha/GachaTotalView.cs:86,89` | `Portrait`, `Label` trong ô | bên trong ô |
+| `UI/Scripts/new/Guests/IconicWorldView.cs:176` | `Figure/Body` | bên trong mẫu |
+| `UI/Scripts/new/Restaurant/CastPanel.cs:122` | `CastTick_PH_36x36` trong thẻ | bên trong thẻ |
+| `UI/Scripts/new/Hub/ProfilePopup.cs:309` | vòng chọn trong ô | bên trong ô |
+| `UI/Scripts/new/Guests/IconicWorldView.cs:58`, `DevOverlay.cs:89` | `FindFirstObjectByType<HubNav>` | theo kiểu, không theo chỗ |
+| `Playtest/new/Runtime/UiDriver.cs:96,101` | nút theo tên | theo tên |
+| `Playtest/new/Runtime/ScreenCapture1080.cs:55,63` | mọi `Canvas` | theo kiểu |
 
 (Số "~39" của 👑 tính cả `GetComponentInChildren`, `GetChild` bên trong màn; các chỗ đó cũng không phụ thuộc cha của màn.)
 
@@ -236,10 +238,10 @@ Ghi bản **trước** khi chuyển (ra `D:/bdp_BunDauPeo/d023/before.txt`, ngo�
 
 | File:dòng | Ghi chú |
 |---|---|
-| `Editor/RestaurantSceneBuilder.cs:199, 1056, 1154` | chỉ chạy khi dựng lại scene; menu bị gỡ (mục 9) |
-| `Editor/MissionsPageBuilder.cs:216`, `Editor/GachaSceneBuilder.cs:378` | như trên (trong hàng/ô) |
-| `Editor/ProjectSetup.cs:459-464` (`WirePopupMotion`), `:486` (`FixStageInfoLayout`) | vá tại chỗ, đã chạy xong; tìm theo tên nên vẫn chạy được. Chạy lại sau khi tách thì ghi thành ghi đè instance; kế hoạch ghi "không chạy lại". `WirePopupMotion` đòi gốc popup có **đúng một con**: điểm hiệu ứng (mục 8) đặt **trong hộp**, không làm con trực tiếp của gốc |
-| `Editor/ProjectSetup.cs:430`, `Editor/TitleFirstRunSetup.cs` (3) | Battle/Title, ngoài phạm vi |
+| `Editor/new/SceneBuilders/RestaurantSceneBuilder.cs:199, 1056, 1154` | chỉ chạy khi dựng lại scene; menu bị gỡ (mục 9) |
+| `Editor/new/SceneBuilders/MissionsPageBuilder.cs:216`, `Editor/new/SceneBuilders/GachaSceneBuilder.cs:378` | như trên (trong hàng/ô) |
+| `Editor/new/Data/ProjectSetup.cs:459-464` (`WirePopupMotion`), `:486` (`FixStageInfoLayout`) | vá tại chỗ, đã chạy xong; tìm theo tên nên vẫn chạy được. Chạy lại sau khi tách thì ghi thành ghi đè instance; kế hoạch ghi "không chạy lại". `WirePopupMotion` đòi gốc popup có **đúng một con**: điểm hiệu ứng (mục 8) đặt **trong hộp**, không làm con trực tiếp của gốc |
+| `Editor/new/Data/ProjectSetup.cs:430`, `Editor/new/SceneBuilders/TitleFirstRunSetup.cs` (3) | Battle/Title, ngoài phạm vi |
 
 Code dựng **không xoá** lần này: test còn gọi hàm tĩnh và hằng số của chúng (`CharactersSceneBuilder.BuildPanel`, `BuildLevelUpPopup`, `GachaSceneBuilder.BuildRewardRow`, `RestaurantSceneBuilder.Art`, `AfkPopupSize`, `NavBarBuilder.ResetConfirmSize`…), và Battle chưa làm. Dọn code dựng: ghi "Để sau" (mục 11).
 
@@ -247,13 +249,13 @@ Code dựng **không xoá** lần này: test còn gọi hàm tĩnh và hằng s�
 
 | File:dòng | Test | Giả định cũ | Sửa |
 |---|---|---|---|
-| `Tests/LobbySceneTests.cs:127` | `Panels_StartInactive_HubNavWired` | cha của `HubNav` có `Canvas` | `GetComponentInParent<Canvas>(true)` là Canvas gốc duy nhất |
-| `Tests/LobbySceneTests.cs:338-358` | `DrawOrder_PanelsMenuBar` | `Index` đòi con trực tiếp của Canvas + `GetSiblingIndex` | dùng `DrawIndex` |
-| `Tests/LobbySceneTests.cs:513` | `LobbyHud_ObjectsNamedSizedPlaced` | `LobbyHud.parent == canvas` | thuộc Canvas gốc (`GetComponentInParent<Canvas>`) và nằm trong nhóm `Hud` |
-| `Tests/LobbySceneTests.cs:618, 623-624` | `NotifyButton_PlacedAboveMenu_ClearOfEveryButton` | con trực tiếp + so sibling với Menu, Bar | thuộc Canvas gốc + `DrawIndex` |
-| `Tests/LobbySceneTests.cs:783` | `ResourceBar_SlotsWired` | `bar.parent == canvas` | thuộc Canvas gốc |
-| `Tests/LobbySceneTests.cs:1008-1009` | `WorldDrag_PansCamera` | con trực tiếp, sibling 0 | `DrawIndex == 0` (dưới cùng) |
-| `Tests/LobbyPagesTests.cs:29-32` | helper `FullScreenPage`, dùng bởi 5 test: `UpgradePage_FullScreen_BackTopLeft`, `LobbyPagesTests:118` (Quality), `PanelPagesTests:18,22,26` (Info, Team, Story) | leo tới con trực tiếp của Canvas rồi so sibling với Bar | `DrawIndex(root) < DrawIndex(Bar)` |
+| `Tests/new/EditMode/Hub/LobbySceneTests.cs:127` | `Panels_StartInactive_HubNavWired` | cha của `HubNav` có `Canvas` | `GetComponentInParent<Canvas>(true)` là Canvas gốc duy nhất |
+| `Tests/new/EditMode/Hub/LobbySceneTests.cs:338-358` | `DrawOrder_PanelsMenuBar` | `Index` đòi con trực tiếp của Canvas + `GetSiblingIndex` | dùng `DrawIndex` |
+| `Tests/new/EditMode/Hub/LobbySceneTests.cs:513` | `LobbyHud_ObjectsNamedSizedPlaced` | `LobbyHud.parent == canvas` | thuộc Canvas gốc (`GetComponentInParent<Canvas>`) và nằm trong nhóm `Hud` |
+| `Tests/new/EditMode/Hub/LobbySceneTests.cs:618, 623-624` | `NotifyButton_PlacedAboveMenu_ClearOfEveryButton` | con trực tiếp + so sibling với Menu, Bar | thuộc Canvas gốc + `DrawIndex` |
+| `Tests/new/EditMode/Hub/LobbySceneTests.cs:783` | `ResourceBar_SlotsWired` | `bar.parent == canvas` | thuộc Canvas gốc |
+| `Tests/new/EditMode/Hub/LobbySceneTests.cs:1008-1009` | `WorldDrag_PansCamera` | con trực tiếp, sibling 0 | `DrawIndex == 0` (dưới cùng) |
+| `Tests/new/EditMode/Hub/LobbyPagesTests.cs:29-32` | helper `FullScreenPage`, dùng bởi 5 test: `UpgradePage_FullScreen_BackTopLeft`, `LobbyPagesTests:118` (Quality), `PanelPagesTests:18,22,26` (Info, Team, Story) | leo tới con trực tiếp của Canvas rồi so sibling với Bar | `DrawIndex(root) < DrawIndex(Bar)` |
 
 `DrawIndex(scene, rect)`: vị trí của object trong danh sách duyệt theo chiều sâu mọi `RectTransform` dưới Canvas gốc. Đặt trong `RestaurantSceneTests` cạnh `InReferenceCanvas`.
 
@@ -273,7 +275,7 @@ Code dựng **không xoá** lần này: test còn gọi hàm tĩnh và hằng s�
 
 ### 8.1 Hôm nay
 
-14 hiệu ứng là prefab `Assets/_Project/Art/Fx/Fx*_PH.prefab` (`UiFxBurst`), chọn qua `FxBank_PH.asset` theo `enum FxId`. Code gọi `Fx.BurstAt/BurstWorld/BurstScreenCenter(FxId.X)`, và mọi hiệu ứng vẽ ở **một** lớp `FxLayer` trên cùng, đè mọi màn. Thêm hiệu ứng mới phải sửa `enum`, bank và chỗ gọi.
+14 hiệu ứng là prefab `Assets/_Project/Art/new/Fx/Fx*_PH.prefab` (`UiFxBurst`), chọn qua `FxBank_PH.asset` theo `enum FxId`. Code gọi `Fx.BurstAt/BurstWorld/BurstScreenCenter(FxId.X)`, và mọi hiệu ứng vẽ ở **một** lớp `FxLayer` trên cùng, đè mọi màn. Thêm hiệu ứng mới phải sửa `enum`, bank và chỗ gọi.
 
 ### 8.2 Mới
 
@@ -322,7 +324,7 @@ Quy định đặt: điểm hiệu ứng trong popup có `PopupMotion` thì nằ
 1. **Âm thanh:** `SoundCue` enum + `SoundBank` + `SoundTriggers`/`AudioPlayer` → điểm âm thanh trong màn (component phát `AudioSource` con khi bật). User đã làm mẫu kiểu này: `Assets/PlaySoundOnEnter.cs` (StateMachineBehaviour của Tiêu đề). `PopupSound` đã là component.
 2. **Hiệu ứng Trận** (Hit/Heal/Down/Confetti) → điểm hiệu ứng trên ô nhân vật, làm cùng lượt sắp xếp Battle; sau đó xoá `FxBank`/`FxId`.
 3. **Rung** (`ShakePreset` trong `UiTuning`, gọi theo code) → component trên object cần rung.
-4. **Hình nhặt theo tên** (`ArtLookup`, `RestaurantSceneBuilder.Art`, `Art/UI/<Tên>.png`): sau D-023, Quán gán hình thẳng trong prefab. Cách nhặt theo tên chỉ còn cho Battle.
+4. **Hình nhặt theo tên** (`ArtLookup`, `RestaurantSceneBuilder.Art`, `Art/new/UI/<Tên>.png`): sau D-023, Quán gán hình thẳng trong prefab. Cách nhặt theo tên chỉ còn cho Battle.
 
 ## 11. Để sau (ngoài D-023 lần này)
 

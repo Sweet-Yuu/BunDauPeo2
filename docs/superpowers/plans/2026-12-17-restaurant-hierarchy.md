@@ -10,6 +10,8 @@
 
 **Spec:** [2026-12-17-restaurant-hierarchy-design](../specs/2026-12-17-restaurant-hierarchy-design.md) (user duyệt 2026-12-18). "Spec 6.3" = mục 6.3 của spec. Tên nhóm, danh sách thành viên, danh sách prefab, bảng điểm hiệu ứng: lấy **đúng** bảng của spec, không tự chọn.
 
+**Đường dẫn (sửa 2026-12-23 theo commit `8be3186`, tổ chức lại folder `new/`/`old/`):** mọi đường dẫn file trong kế hoạch và spec đã đổi sang chỗ mới, kể cả ở các task đã xong (ví dụ `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `UI/Prefabs/new/Restaurant/<Nhóm>/`). Namespace không đổi, nên lệnh `unity command eval` / `-executeMethod BunDauPeo.EditorTools.…` vẫn dùng được. Số dòng `file:line` là số lúc viết, có thể đã lệch: tìm lại bằng `graphify def <Tên>`.
+
 ## Global Constraints
 
 - Nhánh `user/temp`, checkout chung `D:\Unity\BunDauPeo`. Không tạo nhánh, không đổi nhánh, không stash, không commit. Khoá Unity do 🧭 Sắp xếp Hierarchy cấp.
@@ -43,6 +45,8 @@ So snapshot: `diff D:/bdp_BunDauPeo/d023/before.txt D:/bdp_BunDauPeo/d023/<tên>
 
 **Số gốc đo 2026-12-18 (🔨 H-a, batch, Editor đóng):** **E0 = 2105** (2104 đạt, 1 skip, 0 đỏ); **P0 = 132** (121 đạt, 11 skip, 0 đỏ). 2 test sửa theo f04d3f9 (user 2026-12-18): `NavBar_SixTabs_BottomAnchored_EqualWidths` (thanh cao 130), `UiPalette_AssetExists_MatchesOldColors` (`Common.Accent`, `Hub.NavTab` theo `UiPalette.asset`). Ảnh gốc: 41 ảnh `hubb-*`/`hubc-*` của lượt P0 chép vào `D:/bdp_BunDauPeo/d023/before/` (test chụp ghi tên `hubb-`/`hubc-`, không phải `hub-`).
 
+**Số gốc cho H-d:** 2105/132 ở trên đo **trước** `8be3186`. Commit đó chuyển cả test, nên H-d **không** dùng E0+11/P0+1 theo số cũ. 🧭 ghi số gốc mới vào đây sau khi phiên 🔨 sửa hậu quả `8be3186` xong. Task 14 so với số đó.
+
 ## Review Focus
 
 1. **Thứ tự vẽ và tham chiếu không đổi:** snapshot `diff` rỗng sau Task 3, 4, 5, 6, 7 (spec 6.3). Reviewer đọc `HierarchySnapshot` xem có bỏ sót loại ô nào không (mảng tham chiếu, `UnityEvent` persistent call).
@@ -53,7 +57,7 @@ So snapshot: `diff D:/bdp_BunDauPeo/d023/before.txt D:/bdp_BunDauPeo/d023/<tên>
 
 ## Điều hướng agent
 
-- **Đọc:** spec mục 4, 6, 7, 8; `Editor/ProjectSetup.cs:438-500` (mẫu vá tại chỗ), `Editor/OverlayPrefabBuilder.cs` (mẫu prefab), `UI/Scripts/FxLayer.cs`, `UiFxBurst.cs`, `FxHooks.cs`; `Tests/RestaurantSceneTests.cs` (`WithScene`, `All<T>`, `InReferenceCanvas`), `Tests/LobbySceneTests.cs:36-42`.
+- **Đọc:** spec mục 4, 6, 7, 8; `Editor/new/Data/ProjectSetup.cs:438-500` (mẫu vá tại chỗ), `Editor/new/SceneBuilders/OverlayPrefabBuilder.cs` (mẫu prefab), `UI/Scripts/new/Shared/FxLayer.cs`, `UiFxBurst.cs`, `FxHooks.cs`; `Tests/new/EditMode/Restaurant/RestaurantSceneTests.cs` (`WithScene`, `All<T>`, `InReferenceCanvas`), `Tests/new/EditMode/Hub/LobbySceneTests.cs:36-42`.
 - **Lesson:** `Grep "#scene-prefab\|#ui\|#unity-files\|#process" docs/lessons/lesson.md -A 4`; nhất là L-013, L-029, L-047, L-053, L-058, L-076, L-078, L-079, L-080, L-081.
 - **Skill Unity:** `unity:unity-cli` cho lệnh CLI; `unity:ui-ugui` cho RectTransform/Canvas. Docs dự án thắng khi mâu thuẫn.
 
@@ -61,17 +65,17 @@ So snapshot: `diff D:/bdp_BunDauPeo/d023/before.txt D:/bdp_BunDauPeo/d023/<tên>
 
 | Task | Chạm |
 |---|---|
-| 1 Số gốc + snapshot | `Editor/HierarchySnapshot.cs` (mới), `Tests/HierarchySnapshotTests.cs` (mới); ngoài repo: `D:/bdp_BunDauPeo/d023/` |
-| 2 `DrawIndex` + 10 test | `Tests/RestaurantSceneTests.cs`, `Tests/LobbySceneTests.cs`, `Tests/LobbyPagesTests.cs` |
-| 3 Nhóm | `Editor/RestaurantHierarchy.cs` (mới), `Tests/RestaurantHierarchyTests.cs` (mới), `Restaurant.unity` |
-| 4 Lồng cặp | `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity` |
-| 5–7 Prefab | `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity`, `UI/Prefabs/Restaurant/**` (mới) |
-| 8 Vệ sinh prefab + gỡ menu | `Tests/RestaurantHierarchyTests.cs`, `Editor/ProjectSetup.cs` |
-| 9 `FxSpot` | `UI/Scripts/FxSpot.cs`, `IFxPlayable.cs` (mới), `UiFxBurst.cs`, `Tests/FxSpotTests.cs` (mới) |
-| 10 Điểm hiệu ứng ở HUD | `RestaurantHud.cs`, `FxHooks.cs`, `Editor/RestaurantHierarchy.cs`, `Restaurant.unity`, `Tests/RestaurantHierarchyTests.cs` |
-| 11 Điểm hiệu ứng trong prefab | `UpgradeTestPanel.cs`, `LevelUpPopupView.cs`, `StoryUnlockPresenter.cs`, `MemoryGameScreen.cs`, `MiniGameFrame.cs`, `GachaRevealView.cs`, `Editor/RestaurantHierarchy.cs`, 7 prefab, `Tests/RestaurantHierarchyTests.cs` |
-| 12 PlayMode hiệu ứng | `Tests/PlayMode/FxSpotPlayTests.cs` (mới) |
-| 13 Docs | `docs/guides/unity-workflow.md`, `docs/guides/asset-setup-manual.md`, `docs/guides/code-style.md`, `docs/project/structure.md` |
+| 1 Số gốc + snapshot | `Editor/new/Tools/HierarchySnapshot.cs` (mới), `Tests/new/EditMode/EditorBuild/HierarchySnapshotTests.cs` (mới); ngoài repo: `D:/bdp_BunDauPeo/d023/` |
+| 2 `DrawIndex` + 10 test | `Tests/new/EditMode/Restaurant/RestaurantSceneTests.cs`, `Tests/new/EditMode/Hub/LobbySceneTests.cs`, `Tests/new/EditMode/Hub/LobbyPagesTests.cs` |
+| 3 Nhóm | `Editor/new/SceneBuilders/RestaurantHierarchy.cs` (mới), `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs` (mới), `Restaurant.unity` |
+| 4 Lồng cặp | `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`, `Restaurant.unity` |
+| 5–7 Prefab | `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`, `Restaurant.unity`, `UI/Prefabs/new/Restaurant/**` (mới) |
+| 8 Vệ sinh prefab + gỡ menu | `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`, `Editor/new/Data/ProjectSetup.cs` |
+| 9 `FxSpot` | `UI/Scripts/new/Shared/FxSpot.cs`, `IFxPlayable.cs` (mới), `UiFxBurst.cs`, `Tests/new/EditMode/Core/FxSpotTests.cs` (mới) |
+| 10 Điểm hiệu ứng ở HUD | `RestaurantHud.cs`, `FxHooks.cs`, `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Restaurant.unity`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs` |
+| 11 Điểm hiệu ứng trong prefab | `UpgradeTestPanel.cs`, `LevelUpPopupView.cs`, `StoryUnlockPresenter.cs`, `MemoryGameScreen.cs`, `MiniGameFrame.cs`, `GachaRevealView.cs`, `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, 7 prefab, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs` |
+| 12 PlayMode hiệu ứng | `Tests/PlayMode/new/Restaurant/FxSpotPlayTests.cs` (mới) |
+| 13 Docs | `docs/guides/unity-workflow.md`, `docs/guides/asset-setup-manual.md`, `docs/guides/code-style.md`, `docs/project/structure.md`, `docs/diagrams/bundaupeo-folder-map.html`, `docs/diagrams/bundaupeo-architecture.html` (Archify), `graphify-out/` (`graphify update .`); comment ở `Editor/new/SceneBuilders/RestaurantHierarchy.cs:49`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs:95` |
 | 14 Kiểm cuối | `docs/studio/performance.md` (dòng sổ đo); ngoài repo: ảnh, snapshot |
 
 ## Chia phiên 🔨
@@ -83,7 +87,7 @@ Mỗi phiên kết thúc với scene chạy được, EditMode + PlayMode xanh. 
 | **H-a** Nhóm + lồng | 1, 2, 3, 4 | Opus 5.5 high (đổi cây scene, snapshot) | có | Snapshot `diff` rỗng sau Task 3 và 4. **Cuối phiên:** EditMode E0+5, PlayMode P0, 0 đỏ (PlayMode cần user đóng Editor). |
 | **H-b** Prefab | 5, 6, 7, 8 | Opus 5.5 high (tham chiếu chéo prefab ↔ scene) | có | Snapshot `diff` rỗng sau Task 5, 6, 7. **Cuối phiên:** EditMode E0+7, PlayMode P0, 0 đỏ; so ảnh `hubb-*`/`hubc-*` có lọc nhiễu (chụp 2 lần, Task 8) đạt mức nhiễu nền của ảnh Tiêu đề. |
 | **H-c** Hiệu ứng | 9, 10, 11, 12 | Sonnet 5.5 high | có | **Cuối phiên:** EditMode E0+11, PlayMode P0+1, 0 đỏ. **Dừng playtest:** user xem mưa, xu bay, Lên cấp, thắng mini game, lộ thẻ Gacha (spec 8.3 cột "Khác người chơi thấy"). |
-| **H-d** Docs + kiểm cuối | 13, 14 | Sonnet 5.5 medium | có (Task 14 build WebGL) | EditMode E0+11, PlayMode P0+1, 0 đỏ; đo hiệu năng; báo cáo cuối kênh. |
+| **H-d** Docs + kiểm cuối | 13, 14 | Sonnet 5.5 medium | có (Task 14 build WebGL) | EditMode/PlayMode bằng số gốc mới sau `8be3186`, 0 đỏ; Archify + `graphify update .`; đo hiệu năng; báo cáo cuối kênh. |
 
 Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5–8, chạy subagent song song trong Phiên H-b được nếu 🧭 muốn; khi đó Phiên H-c bắt đầu từ Task 10. Task 2 độc lập với Task 1. Các task khác nối tiếp (cùng `Restaurant.unity`).
 
@@ -91,7 +95,7 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 ### Task 1: Số gốc, `HierarchySnapshot`, ảnh gốc (spec 6.3, 12)
 
-**Files:** tạo `Assets/_Project/Editor/HierarchySnapshot.cs`, `Assets/_Project/Tests/HierarchySnapshotTests.cs`.
+**Files:** tạo `Assets/_Project/Editor/new/Tools/HierarchySnapshot.cs`, `Assets/_Project/Tests/new/EditMode/EditorBuild/HierarchySnapshotTests.cs`.
 
 - [x] **Số gốc.** Kiểm Console sạch. EditMode bằng `unity command test run --mode EditMode`: ghi E0 (tổng/đạt/skip). Nhờ user đóng Editor, chạy PlayMode toàn bộ: ghi P0. Đỏ có sẵn thì dừng, báo 🧭, không làm tiếp.
 - [x] **Ảnh gốc** (Editor vẫn đóng): chạy lệnh `--filter Hub_Screenshots_VietnameseAndEnglish`, chép `D:/bdp_BunDauPeo/shots/hub[bc]-*.png` (41 ảnh `hubb-*`, `hubc-*`) sang `D:/bdp_BunDauPeo/d023/before/`. Nhờ user mở lại Editor.
@@ -104,7 +108,7 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 ### Task 2: `DrawIndex` và 10 test giả định "con trực tiếp của Canvas" (spec 7.3)
 
-**Files:** `Tests/RestaurantSceneTests.cs`, `Tests/LobbySceneTests.cs`, `Tests/LobbyPagesTests.cs`.
+**Files:** `Tests/new/EditMode/Restaurant/RestaurantSceneTests.cs`, `Tests/new/EditMode/Hub/LobbySceneTests.cs`, `Tests/new/EditMode/Hub/LobbyPagesTests.cs`.
 
 - [x] **Test trước:** `RestaurantSceneTests.DrawIndex_FollowsDepthFirstOrder`: cây tạm Canvas → A(A1, A2), B. Thứ tự ra A, A1, A2, B; đổi sibling của A/B thì thứ tự đổi theo.
 - [x] Cài `internal static int DrawIndex(Scene scene, RectTransform rect)`: vị trí trong danh sách duyệt chiều sâu mọi `RectTransform` (kể cả đang tắt) dưới Canvas gốc **không** `overrideSorting` (như `DrawOrder_PanelsMenuBar` đang chọn).
@@ -113,7 +117,7 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 ### Task 3: Bước 1 — 8 nhóm (spec 4.2, 6.1 bước 1)
 
-**Files:** tạo `Assets/_Project/Editor/RestaurantHierarchy.cs`, `Assets/_Project/Tests/RestaurantHierarchyTests.cs`; sửa `Restaurant.unity` (qua hàm).
+**Files:** tạo `Assets/_Project/Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Assets/_Project/Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`; sửa `Restaurant.unity` (qua hàm).
 
 - [x] Khai dữ liệu trong `RestaurantHierarchy` đúng spec 4.2: `Groups` (tên nhóm → tên con theo thứ tự, map số cũ ở spec 4.2: `Hud` 1–8 … `Alerts` 55–61; `FxLayer` không vào nhóm) và `Pairs` (19 cặp `X → XRoot`, spec 6.1 bước 2). Nối `HierarchySnapshot` vào hai danh sách này.
 - [x] **Test trước (đỏ):** `RestaurantHierarchyTests.Canvas_IsEightGroupsThenFxLayer_FullStretchNoGraphic`: con của Canvas gốc đúng `Hud, Panels, Build, Pages, TopBar, Popups, MiniGames, Alerts, FxLayer`; mỗi nhóm anchor (0,0)–(1,1), `offsetMin/Max` 0, scale 1, rotation 0, không `Graphic`/`Canvas`/`CanvasGroup`/`MonoBehaviour`; con của mỗi nhóm đúng `Groups` theo thứ tự (lúc này chưa lồng cặp, nên có cả `XRoot` và `X`).
@@ -123,7 +127,7 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 ### Task 4: Bước 2 — lồng 19 cặp (spec 4.1, 6.1 bước 2)
 
-**Files:** `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity`.
+**Files:** `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`, `Restaurant.unity`.
 
 - [x] **Test trước (đỏ):** `Pairs_ViewIsFullStretchParentOfItsRoot`: với mỗi cặp ở `Pairs`, `XRoot.parent == X`, `X` có đúng 1 con, `X` phủ kín (như nhóm) và không `Graphic`; `X` nằm đúng chỗ trong nhóm. Sửa test Task 3: con của nhóm không còn `XRoot`.
 - [x] Cài `public static string NestPairs()`: kiểm scene bẩn; với mỗi cặp chưa lồng: đặt `X` phủ kín, đặt `X` vào chỗ của cặp trong nhóm (sibling index của cái đứng trước trong hai), rồi `XRoot.SetParent(X, false)`. Chạy lại được.
@@ -135,10 +139,10 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 ### Task 5: Bước 3a — prefab nhóm `Panels` và `Build` (9 prefab)
 
-**Files:** `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity`, tạo `Assets/_Project/UI/Prefabs/Restaurant/Panels/*.prefab`, `.../Build/*.prefab`.
+**Files:** `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`, `Restaurant.unity`, tạo `Assets/_Project/UI/Prefabs/new/Restaurant/Panels/*.prefab`, `.../Build/*.prefab`.
 
 - [x] Khai `Prefabs` (nhóm → tên gốc) đúng bảng spec 4.3.
-- [x] **Test trước (đỏ):** `Screens_ArePrefabInstancesInTheirFolder`: với mỗi tên trong `Prefabs` **đã tới lượt** (biến `PrefabGroupsDone`, Task 5 = `Panels, Build`), object là gốc của một prefab instance (`PrefabUtility.IsOutermostPrefabInstanceRoot`), asset ở `UI/Prefabs/Restaurant/<Nhóm>/<Tên>.prefab`. Object ngoài danh sách 25 dưới `Canvas` không là prefab instance, trừ `CommonSummon`/`LegendarySummon` lồng trong Gacha.
+- [x] **Test trước (đỏ):** `Screens_ArePrefabInstancesInTheirFolder`: với mỗi tên trong `Prefabs` **đã tới lượt** (biến `PrefabGroupsDone`, Task 5 = `Panels, Build`), object là gốc của một prefab instance (`PrefabUtility.IsOutermostPrefabInstanceRoot`), asset ở `UI/Prefabs/new/Restaurant/<Nhóm>/<Tên>.prefab`. Object ngoài danh sách 25 dưới `Canvas` không là prefab instance, trừ `CommonSummon`/`LegendarySummon` lồng trong Gacha.
 - [x] Cài `public static string MakePrefabs(string group)`: kiểm scene bẩn; tạo thư mục bằng `AssetDatabase.CreateFolder`; mỗi màn chưa là instance thì `PrefabUtility.SaveAsPrefabAssetAndConnect(go, path, InteractionMode.AutomatedAction)`; lưu scene. Chạy lại được.
 - [x] Chạy `MakePrefabs("Panels")`, `MakePrefabs("Build")`. Snapshot `after-prefab-a.txt` → `diff` **rỗng**. Nếu `diff` có tham chiếu ra ngoài bị trống: dừng, báo 🧭. Không sửa bằng code tìm lúc chạy (spec 6.2).
 - [x] Mở thử `QualityPopup.prefab` trong Prefab Mode (qua `PrefabUtility.LoadPrefabContents`, đọc rồi `UnloadPrefabContents`). Ghi vào báo cáo: 4 ô tham chiếu ra ngoài trống trong asset, có giá trị ở instance (spec 6.2).
@@ -161,9 +165,9 @@ Song song: Task 9 (`FxSpot`, chỉ code + test) không chung file với Task 5�
 
 ### Task 8: Vệ sinh prefab, gỡ menu dựng lại (spec 7.3 cuối, 9)
 
-**Files:** `Tests/RestaurantHierarchyTests.cs`, `Editor/ProjectSetup.cs`.
+**Files:** `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`, `Editor/new/Data/ProjectSetup.cs`.
 
-- [x] **Test:** `ScreenPrefabs_NoEmbeddedScript_NoOldRefs`: mỗi file trong `UI/Prefabs/Restaurant/**` không chứa `!u!115` (L-076); `AssetDatabase.GetDependencies(path, true)` không có đường chứa `/_Old/`.
+- [x] **Test:** `ScreenPrefabs_NoEmbeddedScript_NoOldRefs`: mỗi file trong `UI/Prefabs/new/Restaurant/**` không chứa `!u!115` (L-076); `AssetDatabase.GetDependencies(path, true)` không có đường chứa `/_Old/`.
 - [x] Xoá `[MenuItem("Tools/BunDauPeo/Rebuild Restaurant Scene")]` và `RebuildRestaurantScene` (`ProjectSetup.cs:498-499`). `grep -rn RebuildRestaurantScene Assets/` chỉ còn 0 dòng code. Docs sửa ở Task 13. Thêm dòng `// shortcut: …` ở `ProjectSetup.cs:1232` đúng spec 9.
 - [x] EditMode: **E0+7**, 0 đỏ. Nhờ user đóng Editor: PlayMode toàn bộ **P0**, 0 đỏ.
 - [x] **So ảnh có lọc nhiễu** (kiểm phụ; kiểm chính là snapshot `diff`). Ảnh của `Hub_Screenshots_VietnameseAndEnglish` tên là `hubb-*.png`, `hubc-*.png` (41 ảnh, gốc ở `D:/bdp_BunDauPeo/d023/before/`). Ảnh có khách đi và hộp đang mờ dần, nên mỗi lần chụp khác nhau một chút, kể cả màn Tiêu đề không đụng tới (H-a đo: 26/41 ảnh khác gốc chỉ vì nhiễu). Cách lọc không cần thêm code Unity: chạy `--filter Hub_Screenshots_VietnameseAndEnglish` **hai lần**, sau mỗi lần chép `D:/bdp_BunDauPeo/shots/hub[bc]-*.png` sang `D:/bdp_BunDauPeo/d023/after-a/` rồi `after-b/`. Một điểm ảnh tính là **lệch thật** khi nó giống nhau ở hai lần chụp sau (`a == b`) nhưng khác ảnh gốc. Lỗi thứ tự vẽ hay mất hình thì lần nào chụp cũng ra như nhau, còn khách và hộp mờ thì đổi giữa hai lần.
@@ -192,7 +196,7 @@ EOF
 
 ### Task 9: `FxSpot` + `IFxPlayable` (spec 8.2)
 
-**Files:** tạo `Assets/_Project/UI/Scripts/FxSpot.cs`, `Assets/_Project/UI/Scripts/IFxPlayable.cs`, `Assets/_Project/Tests/FxSpotTests.cs`; sửa `UiFxBurst.cs`.
+**Files:** tạo `Assets/_Project/UI/Scripts/new/Shared/FxSpot.cs`, `Assets/_Project/UI/Scripts/new/Shared/IFxPlayable.cs`, `Assets/_Project/Tests/new/EditMode/Core/FxSpotTests.cs`; sửa `UiFxBurst.cs`.
 
 - [x] **Test trước (đỏ)**, `FxSpotTests`:
   - `PlayChildren_StartsBurstAndParticles`: spot có con `UiFxBurst` (1 phần có `Image`) và con `ParticleSystem`. `FxSpot.PlayChildren(spot)` → burst `IsPlaying`, particle `isPlaying`.
@@ -205,9 +209,9 @@ EOF
 
 ### Task 10: Điểm hiệu ứng ở HUD scene: mưa, xu, khách đặc biệt, bụi đặt đồ (spec 8.3 dòng 1–4, 8.4)
 
-**Files:** `UI/Scripts/RestaurantHud.cs`, `UI/Scripts/FxHooks.cs`, `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`, `Restaurant.unity`.
+**Files:** `UI/Scripts/new/Restaurant/RestaurantHud.cs`, `UI/Scripts/new/Shared/FxHooks.cs`, `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`, `Restaurant.unity`.
 
-- [x] Khai `FxSpots` trong `RestaurantHierarchy` đúng bảng spec 8.3: tên điểm, cha (đường trong scene hoặc prefab + đường bên trong), prefab hiệu ứng con mặc định (`Assets/_Project/Art/Fx/Fx*_PH.prefab`), bật sẵn hay không, view + tên ô `[SerializeField]` cần nối (hoặc không có).
+- [x] Khai `FxSpots` trong `RestaurantHierarchy` đúng bảng spec 8.3: tên điểm, cha (đường trong scene hoặc prefab + đường bên trong), prefab hiệu ứng con mặc định (`Assets/_Project/Art/new/Fx/Fx*_PH.prefab`), bật sẵn hay không, view + tên ô `[SerializeField]` cần nối (hoặc không có).
 - [x] **Test trước (đỏ):** `FxSpots_InPlace_WithEffect_AndWired`: với mỗi điểm **đã tới lượt** (`FxSpotsDone`, Task 10 = 4 điểm HUD): object tồn tại đúng cha, có `FxSpot`, có ≥1 con `IFxPlayable` hoặc `ParticleSystem`, `activeSelf` đúng bảng, ô của view trỏ đúng spot; điểm không là con trực tiếp của gốc có `PopupMotion` (spec 8.3).
 - [x] Code (grep tên field trong `Tests/` trước, L-078):
   - `RestaurantHud`: thêm `[SerializeField] private FxSpot _coinFx;` thay `Fx.BurstAt(FxId.CoinBurst, _floatOrigin)` (dòng 100) bằng `if (_coinFx != null) _coinFx.Play();`.
@@ -217,7 +221,7 @@ EOF
 
 ### Task 11: Điểm hiệu ứng trong prefab: nâng cấp, lên cấp, mở khoá truyện, thắng mini game ×3, lộ thẻ ×3 (spec 8.3 dòng 5–9)
 
-**Files:** `UpgradeTestPanel.cs`, `LevelUpPopupView.cs`, `StoryUnlockPresenter.cs`, `MemoryGameScreen.cs`, `MiniGameFrame.cs`, `GachaRevealView.cs`, `Editor/RestaurantHierarchy.cs`, `Tests/RestaurantHierarchyTests.cs`; prefab `UpgradeTestPanel`, `LevelUpPopup`, `StoryUnlockPresenter`, `MemoryGameScreen`, `ConnectGameScreen`, `WordleGameScreen`, `GachaPanel_PH_1920x1080`.
+**Files:** `UpgradeTestPanel.cs`, `LevelUpPopupView.cs`, `StoryUnlockPresenter.cs`, `MemoryGameScreen.cs`, `MiniGameFrame.cs`, `GachaRevealView.cs`, `Editor/new/SceneBuilders/RestaurantHierarchy.cs`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs`; prefab `UpgradeTestPanel`, `LevelUpPopup`, `StoryUnlockPresenter`, `MemoryGameScreen`, `ConnectGameScreen`, `WordleGameScreen`, `GachaPanel_PH_1920x1080`.
 
 - [x] `FxSpotsDone` thêm 9 điểm còn lại (đỏ trước).
 - [x] Code:
@@ -235,7 +239,7 @@ EOF
 
 ### Task 12: PlayMode — hiệu ứng vẽ trong màn của nó
 
-**Files:** tạo `Assets/_Project/Tests/PlayMode/FxSpotPlayTests.cs`.
+**Files:** tạo `Assets/_Project/Tests/PlayMode/new/Restaurant/FxSpotPlayTests.cs`.
 
 - [x] `FxSpots_PlayInsideTheirScreen` (một test, nhiều bước, ghi `_step` như `SmokeLoopTests`): `BootToLobby()`. (1) Bật mưa qua `WeatherService` của bản DEV/hàm test có sẵn (tra `SmokeLoopTests`, không thêm hook mới) → `FxRainSpot` `activeInHierarchy`, hiệu ứng con `IsPlaying`; mở trang Gacha bằng `ClickButton("NavTabGacha…")` → `DrawIndex(FxRainSpot) < DrawIndex(GachaPanel)` (trang che mưa). (2) Mở hộp Lên cấp bằng đường test có sẵn (`LevelFlowPlayTests`) → `FxLevelUpSpot` chạy; đóng → dừng; mở lại → chạy từ đầu. (3) Hết mưa → `FxRainSpot` tắt theo lớp mưa.
 - [x] Nhờ user đóng Editor; PlayMode toàn bộ: **P0+1**, 0 đỏ (gồm `SmokeLoopTests.Fx_Layer_Bursts_Run_And_Expire` cũ).
@@ -245,16 +249,23 @@ EOF
 
 ### Task 13: Docs (spec 6.2, 8, 9)
 
-- [ ] `docs/guides/unity-workflow.md`: bỏ `RebuildRestaurantScene` ở dòng 54, chỉ còn `RebuildBattleScene`. Thêm mục ngắn "Scene Quán sửa trong Unity": cây 9 dòng (trỏ spec 4.2); màn mới là prefab trong `UI/Prefabs/Restaurant/<Nhóm>/`, đặt vào nhóm theo lớp vẽ; ô trỏ ra scene là ghi đè instance, không Apply All; snapshot dùng khi đổi cây.
+- [ ] `docs/guides/unity-workflow.md`: bỏ `RebuildRestaurantScene` ở dòng 54, chỉ còn `RebuildBattleScene`. Thêm mục ngắn "Scene Quán sửa trong Unity": cây 9 dòng (trỏ spec 4.2); màn mới là prefab trong `UI/Prefabs/new/Restaurant/<Nhóm>/`, đặt vào nhóm theo lớp vẽ; ô trỏ ra scene là ghi đè instance, không Apply All; snapshot dùng khi đổi cây.
 - [ ] `docs/guides/asset-setup-manual.md` mục 2.5: Quán không còn lệnh dựng lại, nên gán hình tay trong scene/prefab Quán **an toàn**; Trận vẫn mất khi dựng lại. Mục 2.1c/10 chỉnh theo.
 - [ ] `docs/guides/code-style.md` mục "Không hard code": hiệu ứng ở Quán dùng `FxSpot` (code gọi điểm theo khoảnh khắc, không `FxId`); hiệu ứng mới không thêm `enum`.
-- [ ] `docs/project/structure.md`: thư mục `UI/Prefabs/Restaurant/`.
+- [ ] `docs/project/structure.md`: trong cây, thay `Prefabs/new/{...}/` của `UI/` bằng `Prefabs/new/{Items, Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/`. Nhóm `Hud` ở lại scene, không có thư mục.
+- [ ] `asset-setup-manual.md` mục 2.1c còn ghi `Art/UI` (cũ, trước `8be3186`): khi sửa mục đó, lấy đường dẫn đúng theo `docs/project/structure.md`.
+- [ ] Hai comment code còn ghi `UI/Prefabs/Restaurant` (cũ): `Editor/new/SceneBuilders/RestaurantHierarchy.cs:49`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs:95`. Đổi thành `UI/Prefabs/new/Restaurant`. Chỉ sửa comment.
+- [ ] **Archify** (luật 2026-12-22, nạp skill `archify`): sửa nguồn rồi xuất lại.
+  - `docs/diagrams/bundaupeo-folder-map.html` (nguồn `.archify/folder-bundaupeo-20261222/`): thêm `UI/Prefabs/new/Restaurant/` và 7 nhóm con.
+  - `docs/diagrams/bundaupeo-architecture.html` (nguồn `.archify/architecture-bundaupeo-20261221-205814/`): ghi ngắn trong card/nhãn. (1) Scene Quán: `Canvas` gồm 8 nhóm + `FxLayer`, 25 màn là prefab. (2) Hiệu ứng ở Quán: code gọi `FxSpot.Play()`, prefab hiệu ứng là con kéo thả; Trận vẫn dùng `FxLayer`/`FxId`.
+  - Ghi lại theo đúng code thật (tra `graphify def FxSpot`, `graphify def RestaurantHierarchy`), không vẽ theo spec.
+- [ ] **Graphify:** chạy `graphify update .` sau khi sửa comment code và docs. Ghi kết quả vào báo cáo.
 - [ ] Không sửa `decisions.md`, `docs/studio/**` (việc của 👑/🧭): ghi vào báo cáo những dòng cần đổi (D-023 trạng thái, roadmap).
 
 ### Task 14: Kiểm cuối (spec 12)
 
 - [ ] Snapshot cuối `final.txt`: `diff` với `before.txt` chỉ có phần hiệu ứng đã liệt kê ở Task 10–11.
-- [ ] EditMode **E0+11**, PlayMode **P0+1**, 0 đỏ.
+- [ ] EditMode và PlayMode bằng **số gốc mới sau `8be3186`** (🧭 ghi ở mục Lệnh dùng chung), 0 đỏ. Chưa có số đó thì hỏi 🧭, không tự lấy E0+11/P0+1 cũ.
 - [ ] **Ảnh: soát bằng mắt, không chấm điểm ảnh.** Cách "chụp 2 lần, lọc a == b" ở Task 8 không dùng được (H-b: 13/41 ảnh vượt mức, Tiêu đề không đụng mà vẫn real 6188). Lý do: các lần chụp sau trùng nhịp hoạt ảnh với nhau nhưng lệch nhịp so với lượt gốc. Chụp lại bản gốc thì phải checkout commit cũ, việc này luồng không được làm. Thứ tự vẽ, mất hình, lệch chỗ đã được snapshot `diff` chứng minh chính xác (thứ tự chiều sâu, `activeSelf`, mọi giá trị serialized). Ảnh chỉ để mắt người xác nhận. Chụp `Hub_Screenshots_VietnameseAndEnglish` **một lần** vào `D:/bdp_BunDauPeo/d023/after/`, rồi ghép ảnh so sánh:
 
 ```bash
