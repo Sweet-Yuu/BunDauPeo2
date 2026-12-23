@@ -275,7 +275,7 @@ namespace BunDauPeo.EditorTools
             Debug.Log("ProjectSetup: done.");
         }
 
-        // Run giữ scene Restaurant đã có; lệnh này dựng lại từ builder (ghi đè cùng đường dẫn nên GUID và Build Settings không đổi).
+        // Run giữ scene Restaurant đã có, không dựng lại (xem ShouldBuildRestaurantScene).
         // Chỉ tạo/vá dữ liệu quán (không đụng scene): `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.ApplyRestaurantData`.
         public static void ApplyRestaurantData()
         {
@@ -1229,13 +1229,21 @@ namespace BunDauPeo.EditorTools
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
         }
 
-        // Dựng khi chưa có, và dựng lại một lần khi còn scene cũ (Run đầu tiên sau UI hub): Restaurant.unity cũ chưa có panel,
-        // xoá 3 scene trước khi dựng lại thì mất đường lui. Sau khi scene cũ biến mất thì Run giữ scene hiện có như trước.
+        // Chỉ dựng khi chưa có file. Scene đã có thì không bao giờ dựng lại, kể cả khi còn scene cũ: bản dựng phẳng sẽ đè nhóm Canvas,
+        // prefab màn, FxSpot và phần user chỉnh (D-023). Vẫn dọn scene cũ ở DeleteRemovedScenes.
+        public static bool ShouldBuildRestaurantScene(bool sceneExists) => !sceneExists;
+
         private static void CreateRestaurantScene()
         {
-            var migrating = RemovedScenePaths.Any(path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null);
-            // shortcut: cứu hộ dựng ra bản phẳng cũ, không có nhóm/prefab/hiệu ứng theo màn (D-023); nâng cấp khi dọn code dựng.
-            if (migrating || AssetDatabase.LoadAssetAtPath<SceneAsset>(RestaurantScenePath) == null) RestaurantSceneBuilder.Create(RestaurantScenePath);
+            var exists = AssetDatabase.LoadAssetAtPath<SceneAsset>(RestaurantScenePath) != null;
+            if (ShouldBuildRestaurantScene(exists))
+            {
+                RestaurantSceneBuilder.Create(RestaurantScenePath);
+                return;
+            }
+
+            if (RemovedScenePaths.Any(path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null))
+                Debug.LogError($"ProjectSetup: {RestaurantScenePath} đã có nên KHÔNG dựng lại (giữ phần đã sắp xếp/chỉnh); chỉ dọn scene cũ. Muốn dựng lại thì xoá file scene tay rồi chạy lại.");
         }
 
         // Chỉ qua AssetDatabase.DeleteAsset (xoá kèm .meta); gọi sau khi Restaurant.unity đã dựng xong.

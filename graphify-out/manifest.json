@@ -682,9 +682,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ProjectSetup.cs": {
-    "mtime": 1798011360.395267,
-    "seen": 1798012973.6817572,
-    "ast_hash": "6b305efa019ad49fdb6dc9ee19136327",
+    "mtime": 1798022540.1267986,
+    "seen": 1798022587.269293,
+    "ast_hash": "303a1aff25bcc432b6c53c0ca180afe4",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ServerDataExport.cs": {
@@ -1936,9 +1936,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/ProjectSetupTests.cs": {
-    "mtime": 1797924192.9688697,
-    "seen": 1797925135.2873814,
-    "ast_hash": "203734513348e01dbba77e2d789e7d16",
+    "mtime": 1798022540.127825,
+    "seen": 1798022587.2699986,
+    "ast_hash": "398a71f44aaaab2ab369b32b744c797b",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/ResetSaveDataTests.cs": {
@@ -3694,9 +3694,9 @@
     "semantic_hash": ""
   },
   "docs/decisions/decisions.md": {
-    "mtime": 1797529434.519832,
-    "seen": 1797925135.2888687,
-    "ast_hash": "c9a10d1dd722cb25c0d78ffa8f27c91b",
+    "mtime": 1798021885.6300342,
+    "seen": 1798022587.2710505,
+    "ast_hash": "e50ab17cdbf83268db90656f71dcad1c",
     "semantic_hash": ""
   },
   "docs/design/game-design.md": {
@@ -3754,9 +3754,9 @@
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
-    "mtime": 1797571121.2527273,
-    "seen": 1797925135.288914,
-    "ast_hash": "eee8efc35367801ca7932bc33e5983b0",
+    "mtime": 1798021926.1823974,
+    "seen": 1798022587.271089,
+    "ast_hash": "d23ed80fe1d24146c77d13682c1eee8c",
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
@@ -3778,9 +3778,9 @@
     "semantic_hash": ""
   },
   "docs/references/ui-screens.md": {
-    "mtime": 1796875724.4486232,
-    "seen": 1797925135.2889326,
-    "ast_hash": "82d8d488690c820d21a7271fac553ee5",
+    "mtime": 1798021885.632368,
+    "seen": 1798022587.2711024,
+    "ast_hash": "0d59b74434be695821ce058c997ffd11",
     "semantic_hash": ""
   },
   "docs/release/demo-deploy.md": {
@@ -3814,9 +3814,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1798017985.9488895,
-    "seen": 1798018810.3607116,
-    "ast_hash": "04806cd2bf06c1d90d2383757415fba9",
+    "mtime": 1798021885.6346653,
+    "seen": 1798022587.2711294,
+    "ast_hash": "0cc395b623d038d7bd34ffbf54066db8",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -3832,9 +3832,9 @@
     "semantic_hash": ""
   },
   "docs/studio/board.md": {
-    "mtime": 1798011463.3758314,
-    "seen": 1798012973.6835845,
-    "ast_hash": "6d800489545927aa482658148840fa21",
+    "mtime": 1798021866.9407074,
+    "seen": 1798022587.2711394,
+    "ast_hash": "542da6f42292c4bf630ae65d3581364b",
     "semantic_hash": ""
   },
   "docs/studio/brief.md": {
@@ -3904,9 +3904,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/hierarchy.md": {
-    "mtime": 1798014000.682899,
-    "seen": 1798014212.0268877,
-    "ast_hash": "2c2183b09a401e83be1ac449ce11d660",
+    "mtime": 1798020319.3126428,
+    "seen": 1798022587.2711847,
+    "ast_hash": "bd2adae2e4a346cb54935fd1f6dfa1da",
     "semantic_hash": ""
   },
   "docs/studio/streams/online.md": {
@@ -4468,9 +4468,9 @@
     "semantic_hash": ""
   },
   "docs/vision/vision.md": {
-    "mtime": 1797489188.1271503,
-    "seen": 1797925135.2895548,
-    "ast_hash": "d0766e53bff69a7b8d1adcbe7cbbaf30",
+    "mtime": 1798021885.641764,
+    "seen": 1798022587.271507,
+    "ast_hash": "5cbba9ff9175bf25e0632ebff7730614",
     "semantic_hash": ""
   },
   "Assets/WebGLTemplates/BunDauPeoWeb/TemplateData/MemoryProfiler.png": {
@@ -5221,6 +5221,24 @@
     "mtime": 1797935267.6708539,
     "seen": 1798012973.6835701,
     "ast_hash": "a7a8c867e26ccff0fb7ce895f335be2d",
+    "semantic_hash": ""
+  },
+  "docs/studio/streams/game-v2.md": {
+    "mtime": 1798021885.636485,
+    "seen": 1798022587.2711804,
+    "ast_hash": "ee45a8f74de0c68063e553104e3ae3eb",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
+    "mtime": 1798021885.6397529,
+    "seen": 1798022587.2715037,
+    "ast_hash": "e961f4f657e1928a0aaddc92a56f89e8",
+    "semantic_hash": ""
+  },
+  "ReferenceImages/title-storefront-city-isometric-en.jpg": {
+    "mtime": 1798021885.6275702,
+    "seen": 1798022587.271919,
+    "ast_hash": "31693c046dd809b251cea2f6dd816b58",
     "semantic_hash": ""
   }
 }

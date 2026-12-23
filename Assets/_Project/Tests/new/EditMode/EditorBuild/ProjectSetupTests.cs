@@ -38,6 +38,14 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(menus.Any(p => p.Contains("Rebuild Title Scene")), "còn menu Rebuild Title Scene");
         }
 
+        // D-023: scene Quán đã có (đã sắp xếp, user chỉnh) thì Setup Project không được dựng lại để đè.
+        [Test]
+        public void ShouldBuildRestaurantScene_OnlyWhenSceneMissing()
+        {
+            Assert.IsTrue(ProjectSetup.ShouldBuildRestaurantScene(false));
+            Assert.IsFalse(ProjectSetup.ShouldBuildRestaurantScene(true));
+        }
+
         // Boot không được nạp scene đã xoá: mọi tên scene trong RemovedScenePaths (không chỉ "Gacha") phải được sửa; scene còn sống thì giữ.
         [Test]
         public void IsStaleStartScene_EmptyAndEveryRemovedScene_ButNotLiveOnes()
