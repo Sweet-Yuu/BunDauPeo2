@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng màn Kho đồ (Inventory) Kattery v2 — 2026-12-23</title>
+<style>
+body{background:#222;color:#ddd;font:14px sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:1100px}
+.f{position:relative;overflow:hidden;background:#6b8f5a;border:1px solid #000;width:960px;height:540px;font-size:11px;color:#fff}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.dim{background:#0009;inset:0}
+.pop{background:#f4efe4;border:3px solid #c98a3a;border-radius:10px;color:#333}
+.head{background:#c98a3a;color:#fff;font-size:16px;font-weight:bold;border-radius:6px 6px 0 0}
+.tab{background:#fff;border:2px solid #c98a3a;color:#c98a3a;border-radius:16px;font-weight:bold}
+.tab.on{background:#c98a3a;color:#fff}
+.card{background:#fff;border:2px solid #d8cdb8;border-radius:6px;color:#333;flex-direction:column;justify-content:flex-start;padding-top:4px}
+.card.sel{border-color:#e07b00;box-shadow:0 0 0 2px #e07b00}
+.card .ic{width:48px;height:48px;background:#bbb;border-radius:6px;margin-bottom:3px}
+.card .nm{font-size:10px;line-height:12px;height:24px}
+.card .ct{font-size:11px;font-weight:bold;align-self:flex-end;margin-right:6px}
+.card .tag{position:absolute;left:3px;top:3px;font-size:8px;background:#7a5;color:#fff;padding:0 3px;border-radius:3px}
+.card .tag.key{background:#58a}
+.info{background:#fff;border:2px solid #d8cdb8;border-radius:8px;color:#333;flex-direction:column;justify-content:flex-start;padding:10px}
+.btn{background:#fff;border:2px solid #c98a3a;border-radius:8px;color:#c98a3a;font-weight:bold;font-size:13px}
+.cap{background:#fff;border:2px solid #d8cdb8;border-radius:6px;color:#333;justify-content:flex-start;padding-left:8px;font-weight:bold}
+.full{color:#d33}
+.ph{font-size:9px;color:#9ab;margin:2px 0 0}
+code{color:#fc6}
+</style></head><body>
+<h1>Ảnh mô phỏng màn Kho đồ (Inventory) — Kattery v2 Item + Inventory</h1>
+<p class="n">Khung thu nhỏ 0,5 của canvas 1920×1080 (màn ngang). Mở từ nút <b>Kho đồ</b> của Menu hub (giữ lối vào hiện có, <code>MenuView.OpenInventory</code>); thay panel 5 ô cũ (Coin/Gem/Material/thuốc/thể lực). Bố cục lấy theo Kho nội thất (<code>ReferenceImages/restaurant-furniture-storage.jpg</code>): tab loại trên, lưới thẻ ×N, đếm ở góc dưới, nút Đóng. <b>Không có nút Bán/Dùng</b> (bán/đổi ngoài phạm vi bản đầu). Tên Item là tên mẫu; danh sách thật do spec Quán/Trận chốt. Hình tạm là ô vuông/tròn có sẵn của Unity (component <code>Image</code>), tên object ghi dưới mỗi ảnh.</p>
+
+<p class="n"><b>User duyệt 2026-12-23</b>: "Duyệt và hãy cho inventory từ chỗ menu ra bên restaurant thành icon ấn vào đi" → lối vào chuyển sang icon trên màn quán (mục E), bỏ nút Kho đồ trong Menu hub.</p>
+
+<h2>E. Lối vào: icon Kho đồ ở cột nút phải của màn quán (thay chỗ Thu AFK)</h2>
+<p class="n">Cột nút phải giữ nguyên luật đặt (<code>RestaurantSceneBuilder.ColumnPos</code>): Alerts, Xây dựng (slot 0), <b>Kho đồ (slot 1, chỗ cũ của Thu AFK; AFK bỏ trong phần này)</b>. Ô 110×110, icon túi + nhãn ngắn. Bấm → popup Kho đồ (A). Kho đầy: chấm đỏ nhỏ góc trên-phải icon (đề xuất 🎨). Nút Kho đồ trong Menu hub bỏ.</p>
+<div class="f" id="E" style="height:300px;background:#6b8f5a"></div>
+<p class="ph"><code>InventoryButton_PH_110x110</code> (thay <code>Thu AFK</code>) · <code>InventoryFullDot_PH_24x24</code></p>
+
+<h2>A. Tab "Tất cả", đang chọn một Item</h2>
+<p class="n">Lưới 6 cột, cuộn dọc. Thẻ: icon, tên, số lượng ×N; nhãn nhỏ góc trên-trái theo nhóm (xanh lá = nguyên liệu, tính trần; xanh dương = đồ quan trọng, không tính trần). Bấm thẻ → khung bên phải hiện icon lớn, tên, nhóm, mô tả, "Nhận từ" (dữ liệu của Item). Mặc định chọn thẻ đầu. Thứ tự: theo nhóm rồi theo thứ tự trong danh mục (không có nút sắp xếp). Item số lượng 0 không hiện.</p>
+<div class="f" id="A"></div>
+<p class="ph"><code>InventoryPopup_PH_1500x860</code> · <code>InventoryTab_PH_180x56</code> ×5 · <code>ItemCard_PH_150x170</code> · <code>ItemIcon_PH_96x96</code> · <code>ItemInfo_PH_420x640</code> · <code>ItemInfoIcon_PH_200x200</code> · <code>CapCounter_PH_420x56</code> · <code>CloseButton_PH_300x80</code></p>
+
+<h2>B. Tab "Nguyên liệu", kho đầy</h2>
+<p class="n">Đếm "Nguyên liệu x/trần" chỉ cộng nguyên liệu farm + hiếm. Khi x ≥ trần: số chuyển đỏ và hiện dòng "Kho đầy: farm ngừng thu, thưởng mới vào Hộp quà". Thưởng vượt trần không mất, nằm trong Hộp quà (C).</p>
+<div class="f" id="B"></div>
+
+<h2>C. Hộp quà: thư thưởng vượt trần kho (dùng lại màn Hộp thư hiện có)</h2>
+<p class="n">Một thư cho mỗi lần thưởng bị tràn, tiêu đề "Kho đầy: thưởng còn giữ" + nguồn (vd "Ải 1-3"). Bấm Nhận: nhận được bao nhiêu thì nhận (tới trần), phần còn lại ở lại thư. Thư không hết hạn. Nhận hết mà kho vẫn đầy thì báo "Kho đầy". Không có hình mới; dùng dòng thư hiện có.</p>
+<div class="f" id="C" style="height:200px"></div>
+
+<h2>D. Tab trống</h2>
+<p class="n">Tab không có Item nào: dòng giữa lưới "Chưa có vật phẩm", khung thông tin ẩn.</p>
+<div class="f" id="D" style="height:300px"></div>
+
+<script>
+const S=0.5;
+function el(p,cls,x,y,w,h,html,st){const d=document.createElement('div');d.className='a '+cls;Object.assign(d.style,{left:x*S+'px',top:y*S+'px',width:w*S+'px',height:h*S+'px'},st||{});d.innerHTML=html||'';p.appendChild(d);return d}
+const items=[
+ ['Cá khô','ng',24],['Sữa tươi','ng',13],['Bột mì','ng',0],['Bạc hà mèo','ng',3],['Nấm sao','ng',1],
+ ['Bản TK Bếp cấp 2','key',1],['Bản TK Farm cá cấp 2','key',2],['NL thăng cấp 20→30','key',4],['Vé quét','key',7],
+ ['Mảnh Nem Chua','key',12],['Mảnh Mắm Tôm','key',3]
+].filter(i=>i[2]>0);
+function popup(f,tabOn,list,sel,full,count){
+ el(f,'dim',0,0,1920,1080);
+ const p=el(f,'pop',210,110,1500,860);
+ el(f,'head',213,113,1494,70,'KHO ĐỒ');
+ ['Tất cả','Nguyên liệu','Nâng cấp','Mảnh','Khác'].forEach((t,i)=>el(f,'tab'+(i==tabOn?' on':''),250+i*196,205,180,56,t));
+ if(!list.length){el(f,'',250,420,1000,60,'Chưa có vật phẩm',{color:'#888',fontSize:'14px'});}
+ list.forEach((it,i)=>{const c=i%6,r=Math.floor(i/6);
+  const d=el(f,'card'+(i==sel?' sel':''),250+c*166,290+r*186,150,170,
+   `<span class="tag ${it[1]=='key'?'key':''}">${it[1]=='key'?'quan trọng':'nguyên liệu'}</span><div class="ic"></div><div class="nm">${it[0]}</div><div class="ct">×${it[2]}</div>`);});
+ if(list.length){const it=list[sel];
+  el(f,'info',1260,205,420,640,
+  `<div style="width:100px;height:100px;background:#bbb;border-radius:10px;margin:6px auto"></div>
+   <div style="font-size:14px;font-weight:bold;margin:4px 0">${it[0]}</div>
+   <div style="font-size:10px;color:#7a5">${it[1]=='key'?'Đồ quan trọng · không tính trần kho':'Nguyên liệu · tính trần kho'}</div>
+   <div style="font-size:11px;margin:8px 0;text-align:left">Mô tả ngắn của Item (lấy từ Localization).</div>
+   <div style="font-size:11px;text-align:left;width:100%"><b>Có:</b> ×${it[2]}</div>
+   <div style="font-size:11px;text-align:left;width:100%"><b>Nhận từ:</b> ${it[1]=='key'?'Ải boss 1-10':'Farm cá (công trình)'}</div>`);}
+ const c=el(f,'cap',250,880,420,56,`Nguyên liệu <span class="${full?'full':''}" style="margin-left:8px">${count}</span>`);
+ if(full) el(f,'full',690,880,560,56,'Kho đầy: farm ngừng thu, thưởng mới vào Hộp quà',{justifyContent:'flex-start',fontSize:'12px',color:'#d33'});
+ el(f,'btn',1380,870,300,80,'Đóng');
+}
+popup(document.getElementById('A'),0,items,0,false,'41/50');
+popup(document.getElementById('B'),1,items.filter(i=>i[1]=='ng').map(i=>i[0]=='Cá khô'?['Cá khô','ng',33]:i),0,true,'50/50');
+(function(){const f=document.getElementById('C');
+ el(f,'pop',210,20,1500,360);el(f,'head',213,23,1494,60,'HỘP QUÀ');
+ el(f,'card',240,100,1440,110,'',{flexDirection:'row',justifyContent:'flex-start',padding:'0 10px'}).innerHTML='<div class="ic" style="margin:0 10px 0 0"></div><div style="text-align:left"><b>Kho đầy: thưởng còn giữ</b> · Ải 1-3<br>Cá khô ×6 · Nấm sao ×2</div><div class="btn a" style="position:static;margin-left:auto;width:120px;height:36px">Nhận</div>';
+ el(f,'card',240,230,1440,110,'',{flexDirection:'row',justifyContent:'flex-start',padding:'0 10px'}).innerHTML='<div class="ic" style="margin:0 10px 0 0"></div><div style="text-align:left"><b>Quà sự kiện</b> (quà Dashboard, như hiện nay)<br>Gem ×100 · Bạc hà mèo ×5</div><div class="btn a" style="position:static;margin-left:auto;width:120px;height:36px">Nhận</div>';
+})();
+(function(){const f=document.getElementById('E');
+ el(f,'',0,0,1920,600,'(quán)',{color:'#cde',fontSize:'14px'});
+ el(f,'btn',1790,20,110,100,'Alerts',{fontSize:'10px'});
+ el(f,'btn',1790,140,110,110,'Xây dựng',{fontSize:'10px'});
+ const b=el(f,'btn',1790,270,110,110,'<div style="width:28px;height:28px;background:#c98a3a;border-radius:6px;margin:0 auto 2px"></div>Kho đồ',{fontSize:'10px',flexDirection:'column',borderColor:'#e07b00',boxShadow:'0 0 0 2px #e07b00'});
+ el(f,'',1880,262,24,24,'',{background:'#e33',borderRadius:'50%'});
+})();
+(function(){const f=document.getElementById('D');popup(f,4,[],0,false,'0/50');
+ f.querySelectorAll('.a').forEach(d=>{d.style.top=(parseFloat(d.style.top)-60)+'px'});})();
+</script>
+</body></html>
