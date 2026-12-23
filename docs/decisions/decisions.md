@@ -15,6 +15,12 @@
 
 ## Danh sách
 
+### D-025 — Code C# trong `old/` tắt biên dịch bằng `BDP_OLD` (2026-12-23)
+- Bối cảnh: luật 2026-12-22 chuyển code không dùng vào `old/`, không xoá. Unity vẫn biên dịch `.cs` ở đó; code cũ (AFK, Kho đồ cũ…) gọi dữ liệu Kattery v2 đã bỏ nên làm hỏng biên dịch cả dự án.
+- Quyết định: thư mục `old/` có code thì có `.asmdef` riêng `BunDauPeo.<Tính năng>.Old` + `defineConstraints: ["BDP_OLD"]`, ký hiệu này không bật ở đâu cả. Luật đầy đủ: [architecture](../guides/architecture.md) mục 2.1.
+- Lý do / đánh đổi: giữ nguyên bản gốc, không vào build, không tốn công sửa theo code mới. Đổi lại: khôi phục phải chuyển về `new/` và sửa cho khớp; prefab cũ báo thiếu script.
+- Trạng thái: Accepted (user, kênh 👑: "Tắt biên dịch"). Áp lần đầu ở Task 8 kế hoạch Item + Inventory.
+
 ### D-024 — Kattery v2: tái thiết lõi Quán + Trận, server giữ mọi tài nguyên (2026-12-23)
 - Bối cảnh: user tái thiết lõi game và đổi tên BunDauPeo → Kattery (mèo, drama, trend, quán ăn), brainstorm với 🧭 Nội dung game v2 ngày 2026-12-23. Quán cũ tự chạy + AFK, trận cũ theo tốc độ + AUTO ít quyết định.
 - Quyết định: (1) Trận cờ 6×6 thay chiến đấu cũ và Combat 2 (không deploy `96f1ff1`); (2) Quán thoi 8×8 cố định + farm theo giờ thật + bếp + thực đơn 3 món hot/ngày, bỏ AFK, chất lượng, 6 nâng cấp; (3) bỏ Material và thuốc EXP (cấp nhân vật chỉ tốn Coin); mọi vật phẩm là Item trong một Inventory; (4) server giữ toàn bộ tài nguyên (Coin, Gem, Inventory, thể lực, cấp); (5) đổi tên hiển thị + mã gói Android sang Kattery trước CH Play công khai, giữ namespace/server/repo; (6) dựng lõi mới cạnh lõi cũ, code bị thay vào `old/` khi bản mới chạy, save v2 mới không chuyển save cũ, và xoá hết save cũ (server + máy) trước khi code v2; (7) làm Item + Inventory trước, phạm vi bản đầu ở spec mục 7.1.
