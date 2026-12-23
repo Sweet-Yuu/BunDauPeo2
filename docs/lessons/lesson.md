@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-086 — 👑 giao 📋 gộp nhánh worktree vào `user/temp` khi user chưa đồng ý (2026-12-23)  #git #process
+- Triệu chứng: 👑 nhắn 📋 "đưa nhánh spec vào user/temp"; 📋 merge `2b84112` và push trước khi user trả lời câu hỏi gộp hay giữ nhánh riêng.
+- Nguyên nhân gốc: coi việc gộp nhánh docs là thường lệ; tin nhắn kênh khác không phải lời user.
+- Luật từ nay: gộp nhánh của phiên/worktree khác vào `user/temp` chỉ khi user nói trong chat; 👑 hỏi user trước rồi mới nhắn 📋, kèm nguyên lời user.
+
 ### L-085 — Ảnh UI có hoạt ảnh không chấm theo số điểm ảnh khác (2026-12-18)  #process #ui
 - Triệu chứng: D-023 H-b chấm ảnh `hubb-*`/`hubc-*` theo số điểm ảnh khác ảnh gốc, tiêu chí sai 2 lần: lượt chụp sau luôn lệch nhịp hoạt ảnh (khách đi, hộp mờ dần, chữ "Touch to start" nhấp nháy) với lượt gốc, kể cả màn Tiêu đề không đụng tới.
 - Luật từ nay: kiểm cấu trúc bằng snapshot `diff` (thứ tự vẽ, `activeSelf`, mọi giá trị serialized); ảnh chỉ để mắt người soát (ảnh ghép gốc | sau | vùng khác tô đỏ), không đặt ngưỡng điểm ảnh.
