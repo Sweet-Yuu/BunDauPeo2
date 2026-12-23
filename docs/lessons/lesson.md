@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-087 — Đổi font cả game: quét `Text` mà quên `TextMesh` trong thế giới (2026-12-23)  #ui #scene-prefab
+- Triệu chứng: đổi sang Coiny bằng `ProjectSetup.ApplyUiFont`, chữ UI đổi hết nhưng tên nhân vật/chấm món trên sàn quán (`TextMesh`) vẫn LiberationSans; `UiFontTests.ScenesAndPrefabs_UseOnlyTheGameFont` bắt được.
+- Nguyên nhân gốc: chỉ nghĩ tới `UnityEngine.UI.Text`; `TextMesh` cũng giữ font, và renderer của nó giữ vật liệu của font.
+- Luật từ nay: đổi font thì quét cả `Text` lẫn `TextMesh` (đổi luôn `MeshRenderer.sharedMaterial = font.material`); kiểm bằng GUID font trong file scene/prefab, không kiểm theo kiểu component. Coiny vẽ `/` nghiêng trái như `\` và `V` như `U` (thiết kế của font, user đã biết chữ V).
+
 ### L-086 — 👑 giao 📋 gộp nhánh worktree vào `user/temp` khi user chưa đồng ý (2026-12-23)  #git #process
 - Triệu chứng: 👑 nhắn 📋 "đưa nhánh spec vào user/temp"; 📋 merge `2b84112` và push trước khi user trả lời câu hỏi gộp hay giữ nhánh riêng.
 - Nguyên nhân gốc: coi việc gộp nhánh docs là thường lệ; tin nhắn kênh khác không phải lời user.

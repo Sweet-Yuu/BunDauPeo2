@@ -682,9 +682,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ProjectSetup.cs": {
-    "mtime": 1798022540.1267986,
-    "seen": 1798022587.269293,
-    "ast_hash": "303a1aff25bcc432b6c53c0ca180afe4",
+    "mtime": 1798023676.2171023,
+    "seen": 1798024777.890059,
+    "ast_hash": "2b2fd3f892ff3c7d3c6f1c77520af2bb",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ServerDataExport.cs": {
@@ -2146,9 +2146,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/UiFontTests.cs": {
-    "mtime": 1797409823.4781065,
-    "seen": 1797925135.2875543,
-    "ast_hash": "c5fb5c4ce8c094e44efde5a4bdcca06a",
+    "mtime": 1798023044.969559,
+    "seen": 1798024777.890876,
+    "ast_hash": "6c822f5bb9f3c17fac54ddae3e38b4f0",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/UiTextTests.cs": {
@@ -3418,9 +3418,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiFont.cs": {
-    "mtime": 1797924193.032301,
-    "seen": 1797925135.288523,
-    "ast_hash": "ad3ecb7f4686fd05534369de1cefa28b",
+    "mtime": 1798023051.4210656,
+    "seen": 1798024777.891587,
+    "ast_hash": "e21068a5413dc41631e1990c599144fe",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiFxBurst.cs": {
@@ -3694,9 +3694,9 @@
     "semantic_hash": ""
   },
   "docs/decisions/decisions.md": {
-    "mtime": 1798021885.6300342,
-    "seen": 1798022587.2710505,
-    "ast_hash": "e50ab17cdbf83268db90656f71dcad1c",
+    "mtime": 1798022775.096531,
+    "seen": 1798024777.8918047,
+    "ast_hash": "9ba4dd9859f256c2f7a4ab61fa21e684",
     "semantic_hash": ""
   },
   "docs/design/game-design.md": {
@@ -3814,9 +3814,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1798021885.6346653,
-    "seen": 1798022587.2711294,
-    "ast_hash": "0cc395b623d038d7bd34ffbf54066db8",
+    "mtime": 1798022742.0533693,
+    "seen": 1798024777.8918827,
+    "ast_hash": "e7bbc23d44bc7fef001f55a6ee48fec6",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -3832,9 +3832,9 @@
     "semantic_hash": ""
   },
   "docs/studio/board.md": {
-    "mtime": 1798021866.9407074,
-    "seen": 1798022587.2711394,
-    "ast_hash": "542da6f42292c4bf630ae65d3581364b",
+    "mtime": 1798022819.5647304,
+    "seen": 1798024777.8918927,
+    "ast_hash": "b92c504485c2f72ce86ebdbd5f3ae508",
     "semantic_hash": ""
   },
   "docs/studio/brief.md": {
@@ -3904,9 +3904,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/hierarchy.md": {
-    "mtime": 1798020319.3126428,
-    "seen": 1798022587.2711847,
-    "ast_hash": "bd2adae2e4a346cb54935fd1f6dfa1da",
+    "mtime": 1798022742.051368,
+    "seen": 1798024777.891936,
+    "ast_hash": "976ff98e97509c7b079ca2925b6dfea6",
     "semantic_hash": ""
   },
   "docs/studio/streams/online.md": {
@@ -5224,9 +5224,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798021885.636485,
-    "seen": 1798022587.2711804,
-    "ast_hash": "ee45a8f74de0c68063e553104e3ae3eb",
+    "mtime": 1798023829.3753524,
+    "seen": 1798024777.8919332,
+    "ast_hash": "153419901e5b9df4d47282577de3ca5d",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
@@ -5239,6 +5239,30 @@
     "mtime": 1798021885.6275702,
     "seen": 1798022587.271919,
     "ast_hash": "31693c046dd809b251cea2f6dd816b58",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Resources/new/Fonts/Coiny-OFL.txt": {
+    "mtime": 1798023035.1283996,
+    "seen": 1798024777.8917763,
+    "ast_hash": "d41b699be54566bb8ee24afed983dd4c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-23-kattery-item-inventory.md": {
+    "mtime": 1798023829.3768666,
+    "seen": 1798024777.8920755,
+    "ast_hash": "bd4a42c2f4e3ff7986392a358d522e22",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-23-kattery-inventory-mockup.html": {
+    "mtime": 1798023829.377406,
+    "seen": 1798024777.892259,
+    "ast_hash": "1c583d620c9e08e2611a395860584b09",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-23-kattery-item-inventory-design.md": {
+    "mtime": 1798023829.3784192,
+    "seen": 1798024777.8922622,
+    "ast_hash": "adaf52c91232264527ebbc6f2f837b13",
     "semantic_hash": ""
   }
 }

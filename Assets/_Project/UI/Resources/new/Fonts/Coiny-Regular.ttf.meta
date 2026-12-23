@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: 72fb098d41bfe0649a7a858f2ac92b2b
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Coiny
+  - Liberation Sans
+  - Inter
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 331b02903e0fca640aac044b817c2357, type: 3}
+  - {fileID: 12800000, guid: 6889aa7b208f6734da7505e5241d8a95, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

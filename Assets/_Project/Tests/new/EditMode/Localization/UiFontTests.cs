@@ -51,6 +51,21 @@ namespace BunDauPeo.Tests
             Assert.IsEmpty(string.Join("\n", offenders));
         }
 
+        // Mọi chữ dùng một font của game (Coiny); font khác chỉ làm dự phòng trong import settings.
+        [Test]
+        public void ScenesAndPrefabs_UseOnlyTheGameFont()
+        {
+            var gameFont = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(UiFont.Load()));
+            var otherFonts = AssetDatabase.FindAssets("t:Font", new[] { "Assets/_Project" }).Where(guid => guid != gameFont).ToList();
+            var offenders = Directory.EnumerateFiles("Assets/_Project", "*.*", SearchOption.AllDirectories)
+                .Where(path => !path.Replace('\\', '/').Contains("/Tests/") && (path.EndsWith(".unity") || path.EndsWith(".prefab")))
+                .Where(path => { var text = File.ReadAllText(path); return otherFonts.Any(text.Contains); })
+                .ToList();
+
+            Assert.IsNotEmpty(otherFonts, "thiếu font dự phòng");
+            Assert.IsEmpty(string.Join("\n", offenders));
+        }
+
         private static IEnumerable<char> CharactersShown()
         {
             var tables = LocalizationEditorSettings.GetStringTableCollections()

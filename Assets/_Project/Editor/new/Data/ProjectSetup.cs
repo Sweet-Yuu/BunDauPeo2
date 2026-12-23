@@ -282,32 +282,69 @@ namespace BunDauPeo.EditorTools
             CreateRestaurantData();
         }
 
-        // L-075: đặt Inter làm font dự phòng (★) cho UiFont và đổi font tại chỗ trên Tiêu đề. Tiêu đề không dựng lại bằng builder
-        // vì scene có animation user tự làm mà TitleSceneBuilder không dựng. Chạy lại được.
+        // L-075: đặt font dự phòng cho UiFont (Coiny thiếu ★ →) rồi đổi tại chỗ mọi chữ trong prefab và scene sang UiFont.
+        // Không dựng lại bằng builder vì scene/prefab có phần user chỉnh tay (art, animation). Chạy lại được.
+        // `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.ApplyUiFont` (Editor đóng).
         public static void ApplyUiFont()
         {
             // Đặt cả tên lẫn tham chiếu như Inspector làm; setter của importer không tự đánh dấu dirty nên phải SetDirty mới ghi vào .meta.
             var path = AssetDatabase.GetAssetPath(UiFont.Load());
+            var folder = Path.GetDirectoryName(path).Replace('\\', '/');
+            var fallbacks = new[] { "LiberationSans.ttf", "Inter-Regular.ttf" }.Select(file => AssetDatabase.LoadAssetAtPath<Font>($"{folder}/{file}")).ToArray();
             var importer = (TrueTypeFontImporter)AssetImporter.GetAtPath(path);
-            var fallback = AssetDatabase.LoadAssetAtPath<Font>(path.Replace("LiberationSans", "Inter-Regular"));
-            if (importer.fontReferences == null || !importer.fontReferences.Contains(fallback))
+            if (importer.fontReferences == null || !importer.fontReferences.SequenceEqual(fallbacks))
             {
-                importer.fontNames = new[] { "Liberation Sans", "Inter" };
-                importer.fontReferences = new[] { fallback };
+                importer.fontNames = new[] { "Coiny", "Liberation Sans", "Inter" };
+                importer.fontReferences = fallbacks;
                 EditorUtility.SetDirty(importer);
                 importer.SaveAndReimport();
             }
 
-            var scene = EditorSceneManager.OpenScene(TitleScenePath, OpenSceneMode.Single);
             var font = UiFont.Load();
-            foreach (var text in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Text>(true)))
+            var prefabPaths = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project" })
+                .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".prefab")).ToList();
+            // Lượt 1 đổi chữ của chính prefab; lượt 2 chỉ còn chữ trong prefab lồng/variant mà prefab gốc chưa đổi, tránh override thừa.
+            foreach (var includeInstances in new[] { false, true })
             {
-                if (text.font != null && text.font.name != "LegacyRuntime") continue;
-                text.font = font;
-                EditorUtility.SetDirty(text);
+                foreach (var prefabPath in prefabPaths)
+                {
+                    var root = PrefabUtility.LoadPrefabContents(prefabPath);
+                    if (SetFont(root.GetComponentsInChildren<Text>(true), font, includeInstances)) PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
             }
 
-            EditorSceneManager.SaveScene(scene);
+            foreach (var scenePath in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/_Project/Scenes" }).Select(AssetDatabase.GUIDToAssetPath))
+            {
+                var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+                var roots = scene.GetRootGameObjects();
+                var changed = SetFont(roots.SelectMany(root => root.GetComponentsInChildren<Text>(true)), font, true);
+                // Chữ trong thế giới (tên quán, chấm món) là TextMesh: vật liệu của renderer phải là vật liệu của font.
+                foreach (var mesh in roots.SelectMany(root => root.GetComponentsInChildren<TextMesh>(true)).Where(m => m.font != font))
+                {
+                    mesh.font = font;
+                    mesh.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                    EditorUtility.SetDirty(mesh);
+                    EditorUtility.SetDirty(mesh.GetComponent<MeshRenderer>());
+                    changed = true;
+                }
+
+                if (changed) EditorSceneManager.SaveScene(scene);
+            }
+        }
+
+        private static bool SetFont(IEnumerable<Text> texts, Font font, bool includeInstances)
+        {
+            var changed = false;
+            foreach (var text in texts.Where(t => t.font != font && (includeInstances || !PrefabUtility.IsPartOfPrefabInstance(t))))
+            {
+                text.font = font;
+                if (PrefabUtility.IsPartOfPrefabInstance(text)) PrefabUtility.RecordPrefabInstancePropertyModifications(text);
+                EditorUtility.SetDirty(text);
+                changed = true;
+            }
+
+            return changed;
         }
 
         // Thông số hiện/ẩn hộp (spec 5.6). Đã có thì giữ số user chỉnh trong Inspector. Chạy lại được.

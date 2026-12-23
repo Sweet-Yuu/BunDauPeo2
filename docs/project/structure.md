@@ -67,7 +67,8 @@ Assets/
       Prefabs/new/{Items, Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/; Prefabs/old/
         (nhóm Hud của scene Quán ở lại trong scene, không có thư mục)
       Resources/new/{AccountBoxes,InventoryPanel,OnlineOverlay,WaitOverlay,
-                     PopupTween,UiPalette,UiTuning,Fonts/LiberationSans}; Resources/old/
+                     PopupTween,UiPalette,UiTuning,Fonts/{Coiny-Regular (UiFont),
+                     LiberationSans + Inter-Regular (dự phòng ★ →)}}; Resources/old/
       Data|Animations/{new/.gitkeep, old/.gitkeep}
     Editor/                  BunDauPeo.EditorTools
       new/{SceneBuilders,ArtQuality,Build,Tools,Data}/; old/
