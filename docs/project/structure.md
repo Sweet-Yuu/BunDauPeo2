@@ -64,7 +64,8 @@ Assets/
                    Restaurant,Guests,Story,Inventory,Text}/
       Scripts/old/
       Art/new/{Title.png, Sheet Title.png, Sheet Title new.png}/; Art/old/{Title 900x300.png}
-      Prefabs/new/{...}/; Prefabs/old/
+      Prefabs/new/{Items, Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/; Prefabs/old/
+        (nhóm Hud của scene Quán ở lại trong scene, không có thư mục)
       Resources/new/{AccountBoxes,InventoryPanel,OnlineOverlay,WaitOverlay,
                      PopupTween,UiPalette,UiTuning,Fonts/LiberationSans}; Resources/old/
       Data|Animations/{new/.gitkeep, old/.gitkeep}

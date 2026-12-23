@@ -19,6 +19,7 @@
 - Số cân bằng, giá, tỉ lệ: `ScriptableObject` hoặc `GameData`.
 - Màu, kích thước, vị trí, font: prefab/scene, hoặc `ScriptableObject` bảng màu UI. Màu hiển thị trong `UI/Scripts` nằm ở `UiPalette` (đọc qua `UiPalette.Current.<Mục>.<Ô>`; chỉ giữ màu chữ/trạng thái/alpha hiệu ứng, không giữ màu nhuộm ảnh UI — ảnh thật giữ màu gốc), `UiTuning.Layout` giữ số bố cục; `UiScripts_HaveNoColorLiterals` bắt `new Color(`, `Color32(` và `Color.white/black/...` (trừ ô `[SerializeField]` chỉnh trong Inspector và vài dòng trung tính ghi lý do trong test).
 - Thời gian, độ mạnh, easing của hiệu ứng: `UiTuning` (và `PopupTweenSettings` cho hộp); hiệu ứng UI dùng DOTween qua `UiTween` (lớp tĩnh bọc API lõi), hộp popup ở Quán hiện/ẩn qua `PopupMotion` + `PopupMotion.Close`. Test quét `UiScripts_HaveNoHandWrittenAnimation` chặn vòng hiệu ứng viết tay.
+- Hiệu ứng ở Quán: code gọi điểm theo khoảnh khắc (`FxSpot.Play()`/`PlayAt`), không dùng `FxId`; prefab hiệu ứng là con kéo thả của điểm. Hiệu ứng mới ở Quán không thêm giá trị `enum` (`FxId` chỉ còn cho Trận).
 - Được để trong code: hằng số toán học, chỉ số 0/1, giá trị phải khớp server; đặt `const` có tên + chú thích vì sao.
 - UI không dựng bằng code lúc chạy: dùng prefab (như `AccountBoxes`, `OnlineOverlay`, `WaitOverlay`, `InventoryPanel` trong `UI/Resources`; item Kho đồ là prefab lồng trong `UI/Prefabs/Items`). Ngoại lệ: `DevOverlay` dựng bằng code (chỉ có trong Editor/Development; user chốt 2026-12-17), màu của nó vẫn nằm trong `UiPalette.Dev`.
 

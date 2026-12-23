@@ -754,9 +754,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/RestaurantHierarchy.cs": {
-    "mtime": 1798010836.105153,
-    "seen": 1798012973.6817966,
-    "ast_hash": "b44519510f632b2f48898ab67068cbd3",
+    "mtime": 1798014113.161219,
+    "seen": 1798014212.02502,
+    "ast_hash": "16ef3ed8d234bbac1bb7173a39c82dd4",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/RestaurantSceneBuilder.cs": {
@@ -1360,9 +1360,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/SmokeLoopTests.cs": {
-    "mtime": 1798011971.137532,
-    "seen": 1798012973.6821313,
-    "ast_hash": "898948e37b3f2191379f3f04e5d32fcc",
+    "mtime": 1798018768.505088,
+    "seen": 1798018810.359202,
+    "ast_hash": "9f40d399f3c373c17269225a6658beac",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/TitleFirstRunPlayTests.cs": {
@@ -2278,9 +2278,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs": {
-    "mtime": 1797924192.9847786,
-    "seen": 1797925135.2876554,
-    "ast_hash": "0c3364066a4766f1c24f026838636c50",
+    "mtime": 1798014113.5103955,
+    "seen": 1798014212.0258844,
+    "ast_hash": "f1ad2aa079795cfc65193216b711af64",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Restaurant/RestaurantInvariantTests.cs": {
@@ -3718,9 +3718,9 @@
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
-    "mtime": 1797861821.7529562,
-    "seen": 1797925135.2888868,
-    "ast_hash": "f4aa0befa01bb751b702fac49bcdb407",
+    "mtime": 1798014180.7514687,
+    "seen": 1798014212.0267706,
+    "ast_hash": "5bc86792dbb766d154b31c528c787366",
     "semantic_hash": ""
   },
   "docs/guides/architecture.md": {
@@ -3730,15 +3730,15 @@
     "semantic_hash": ""
   },
   "docs/guides/asset-setup-manual.md": {
-    "mtime": 1797925483.21121,
-    "seen": 1797926708.3129818,
-    "ast_hash": "e933588f76776c1dd7421a21314e597c",
+    "mtime": 1798014108.1029055,
+    "seen": 1798014212.026781,
+    "ast_hash": "8dfd717c4d89151b5e9fe5d6d9980f4f",
     "semantic_hash": ""
   },
   "docs/guides/code-style.md": {
-    "mtime": 1797859124.6658328,
-    "seen": 1797925135.2889006,
-    "ast_hash": "d08fbae67a1e37da197bf24923021e03",
+    "mtime": 1798014108.1039138,
+    "seen": 1798014212.0267847,
+    "ast_hash": "dd7506a295557756829ca20c6876beea",
     "semantic_hash": ""
   },
   "docs/guides/doc-maintenance.md": {
@@ -3748,9 +3748,9 @@
     "semantic_hash": ""
   },
   "docs/guides/unity-workflow.md": {
-    "mtime": 1797859124.6042085,
-    "seen": 1797925135.2889092,
-    "ast_hash": "f5c9fcea9c34bd216977058faf1c25a1",
+    "mtime": 1798014108.1013572,
+    "seen": 1798014212.0267916,
+    "ast_hash": "5c6b9589224c599d9c74d22a709d6fed",
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
@@ -3760,9 +3760,9 @@
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
-    "mtime": 1797925035.572476,
-    "seen": 1797925135.2889183,
-    "ast_hash": "24a54592826bcff8067bfe8b5fd22429",
+    "mtime": 1798014108.1049316,
+    "seen": 1798014212.026798,
+    "ast_hash": "000d5cae2683ccef5e2546cd9373aa73",
     "semantic_hash": ""
   },
   "docs/project/tech-stack.md": {
@@ -3814,9 +3814,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1798009556.7496846,
-    "seen": 1798012973.6835744,
-    "ast_hash": "10b17701a69457cfb7ab7dabe2167f6c",
+    "mtime": 1798017985.9488895,
+    "seen": 1798018810.3607116,
+    "ast_hash": "04806cd2bf06c1d90d2383757415fba9",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -3850,9 +3850,9 @@
     "semantic_hash": ""
   },
   "docs/studio/performance.md": {
-    "mtime": 1797486752.2021904,
-    "seen": 1797925135.2889879,
-    "ast_hash": "bf6392dff0b1f5cf95dd65e50df51158",
+    "mtime": 1798017985.9498372,
+    "seen": 1798018810.3607326,
+    "ast_hash": "6132a59c3d34d0275bb0d771a557526b",
     "semantic_hash": ""
   },
   "docs/studio/roles/ceo.md": {
@@ -3904,9 +3904,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/hierarchy.md": {
-    "mtime": 1798009567.1102514,
-    "seen": 1798012973.6836252,
-    "ast_hash": "e54464d7e8915b205fb93ee26d91448f",
+    "mtime": 1798014000.682899,
+    "seen": 1798014212.0268877,
+    "ast_hash": "2c2183b09a401e83be1ac449ce11d660",
     "semantic_hash": ""
   },
   "docs/studio/streams/online.md": {
@@ -4138,9 +4138,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-17-restaurant-hierarchy.md": {
-    "mtime": 1798009519.5073192,
-    "seen": 1798012973.6837559,
-    "ast_hash": "1b08183cf1e2ca4963e17335f567404d",
+    "mtime": 1798018785.2009702,
+    "seen": 1798018810.3608942,
+    "ast_hash": "6e8fefab96c0d240509f21b16015025f",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-17-ui-tween-hardcode.md": {
@@ -5200,15 +5200,15 @@
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-folder-map.delivery.json": {
-    "mtime": 1797925437.8697672,
-    "seen": 1797926708.3128886,
-    "ast_hash": "0155988d391208f1a3d2fcebaa330fa9",
+    "mtime": 1798014152.583204,
+    "seen": 1798014212.0266926,
+    "ast_hash": "df2e1560d5fc315710a8f679369ac79e",
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-folder-map.html": {
-    "mtime": 1797925436.609245,
-    "seen": 1797926708.312974,
-    "ast_hash": "9e519cf93093f950b63bb3466ad18fc2",
+    "mtime": 1798014151.286738,
+    "seen": 1798014212.0267737,
+    "ast_hash": "5c385aa6a75d4b1a29b552bb2e022042",
     "semantic_hash": ""
   },
   "docs/reports/2026-12-22-folder-architecture.md": {

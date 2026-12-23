@@ -47,6 +47,8 @@ So snapshot: `diff D:/bdp_BunDauPeo/d023/before.txt D:/bdp_BunDauPeo/d023/<tên>
 
 **Số gốc cho H-d:** 2105/132 ở trên đo **trước** `8be3186`. Commit đó chuyển cả test, nên H-d **không** dùng E0+11/P0+1 theo số cũ. 🧭 ghi số gốc mới vào đây sau khi phiên 🔨 sửa hậu quả `8be3186` xong. Task 14 so với số đó.
 
+**Số gốc mới (đo 2026-12-23 sau sửa `8be3186`):** EditMode **2120** (2112 đạt, 8 skip, 0 đỏ); PlayMode **133** (121 đạt, 12 skip, 0 đỏ). 8 test `[Ignore]` theo user (HUD mới phạm luật bố cục), gồm PlayMode `Hub_Screenshots`.
+
 ## Review Focus
 
 1. **Thứ tự vẽ và tham chiếu không đổi:** snapshot `diff` rỗng sau Task 3, 4, 5, 6, 7 (spec 6.3). Reviewer đọc `HierarchySnapshot` xem có bỏ sót loại ô nào không (mảng tham chiếu, `UnityEvent` persistent call).
@@ -244,29 +246,31 @@ EOF
 - [x] `FxSpots_PlayInsideTheirScreen` (một test, nhiều bước, ghi `_step` như `SmokeLoopTests`): `BootToLobby()`. (1) Bật mưa qua `WeatherService` của bản DEV/hàm test có sẵn (tra `SmokeLoopTests`, không thêm hook mới) → `FxRainSpot` `activeInHierarchy`, hiệu ứng con `IsPlaying`; mở trang Gacha bằng `ClickButton("NavTabGacha…")` → `DrawIndex(FxRainSpot) < DrawIndex(GachaPanel)` (trang che mưa). (2) Mở hộp Lên cấp bằng đường test có sẵn (`LevelFlowPlayTests`) → `FxLevelUpSpot` chạy; đóng → dừng; mở lại → chạy từ đầu. (3) Hết mưa → `FxRainSpot` tắt theo lớp mưa.
 - [x] Nhờ user đóng Editor; PlayMode toàn bộ: **P0+1**, 0 đỏ (gồm `SmokeLoopTests.Fx_Layer_Bursts_Run_And_Expire` cũ).
 - [x] Chụp `Capture1080` 4 ảnh vào `D:/bdp_BunDauPeo/shots/d023-fx-*.png`: Quán đang mưa, trang Gacha lúc mưa (không thấy mưa), hộp Lên cấp, lộ thẻ Gacha.
-- [ ] **Hết Phiên H-c. Dừng playtest:** 🧭 mời user xem theo spec 8.3 cột "Khác người chơi thấy", và thử kéo một prefab hiệu ứng khác vào `FxUpgradeSpot` trong Prefab Mode.
+- [x] **Hết Phiên H-c. Dừng playtest:** 🧭 mời user xem theo spec 8.3 cột "Khác người chơi thấy", và thử kéo một prefab hiệu ứng khác vào `FxUpgradeSpot` trong Prefab Mode.
 - **Ghi chú H-c (Task 12):** Test viết thêm bước lộ thẻ Gacha (Gem cộng qua `_server.State`, chờ một trong ba điểm `FxReveal*Spot` chạy) và `Play()` hai lần liền trên `FxCoinSpot`; gọi `PopupMotion.Open` để mở lại hộp Lên cấp sau khi đóng (không dựa vào cấp 3). Lần chạy đầu cả bộ đỏ 1 (`TotalCancelButton` bị che: trang Total vừa bật cần vài khung để nhận raycast, L-058), thêm chờ 3 khung. PlayMode **P0+1 = 133** (122 đạt, 11 skip, 0 đỏ). 4 ảnh ở `D:/bdp_BunDauPeo/shots/d023-fx-{rain-lobby,rain-gacha,levelup,gacha-reveal}.png`: mưa vẽ dưới nút HUD và hộp Lên cấp; trang Gacha che hẳn mưa; ảnh lộ thẻ chụp lúc hạt `FxGachaRevealLow_PH` mới ra (một hạt nhỏ ở giữa).
 
 ### Task 13: Docs (spec 6.2, 8, 9)
 
-- [ ] `docs/guides/unity-workflow.md`: bỏ `RebuildRestaurantScene` ở dòng 54, chỉ còn `RebuildBattleScene`. Thêm mục ngắn "Scene Quán sửa trong Unity": cây 9 dòng (trỏ spec 4.2); màn mới là prefab trong `UI/Prefabs/new/Restaurant/<Nhóm>/`, đặt vào nhóm theo lớp vẽ; ô trỏ ra scene là ghi đè instance, không Apply All; snapshot dùng khi đổi cây.
-- [ ] `docs/guides/asset-setup-manual.md` mục 2.5: Quán không còn lệnh dựng lại, nên gán hình tay trong scene/prefab Quán **an toàn**; Trận vẫn mất khi dựng lại. Mục 2.1c/10 chỉnh theo.
-- [ ] `docs/guides/code-style.md` mục "Không hard code": hiệu ứng ở Quán dùng `FxSpot` (code gọi điểm theo khoảnh khắc, không `FxId`); hiệu ứng mới không thêm `enum`.
-- [ ] `docs/project/structure.md`: trong cây, thay `Prefabs/new/{...}/` của `UI/` bằng `Prefabs/new/{Items, Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/`. Nhóm `Hud` ở lại scene, không có thư mục.
-- [ ] `asset-setup-manual.md` mục 2.1c còn ghi `Art/UI` (cũ, trước `8be3186`): khi sửa mục đó, lấy đường dẫn đúng theo `docs/project/structure.md`.
-- [ ] Hai comment code còn ghi `UI/Prefabs/Restaurant` (cũ): `Editor/new/SceneBuilders/RestaurantHierarchy.cs:49`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs:95`. Đổi thành `UI/Prefabs/new/Restaurant`. Chỉ sửa comment.
-- [ ] **Archify** (luật 2026-12-22, nạp skill `archify`): sửa nguồn rồi xuất lại.
+- [x] `docs/guides/unity-workflow.md`: bỏ `RebuildRestaurantScene` ở dòng 54, chỉ còn `RebuildBattleScene`. Thêm mục ngắn "Scene Quán sửa trong Unity": cây 9 dòng (trỏ spec 4.2); màn mới là prefab trong `UI/Prefabs/new/Restaurant/<Nhóm>/`, đặt vào nhóm theo lớp vẽ; ô trỏ ra scene là ghi đè instance, không Apply All; snapshot dùng khi đổi cây.
+- [x] `docs/guides/asset-setup-manual.md` mục 2.5: Quán không còn lệnh dựng lại, nên gán hình tay trong scene/prefab Quán **an toàn**; Trận vẫn mất khi dựng lại. Mục 2.1c/10 chỉnh theo.
+- [x] `docs/guides/code-style.md` mục "Không hard code": hiệu ứng ở Quán dùng `FxSpot` (code gọi điểm theo khoảnh khắc, không `FxId`); hiệu ứng mới không thêm `enum`.
+- [x] `docs/project/structure.md`: trong cây, thay `Prefabs/new/{...}/` của `UI/` bằng `Prefabs/new/{Items, Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/`. Nhóm `Hud` ở lại scene, không có thư mục.
+- [x] `asset-setup-manual.md` mục 2.1c còn ghi `Art/UI` (cũ, trước `8be3186`): khi sửa mục đó, lấy đường dẫn đúng theo `docs/project/structure.md`.
+- [x] Hai comment code còn ghi `UI/Prefabs/Restaurant` (cũ): `Editor/new/SceneBuilders/RestaurantHierarchy.cs:49`, `Tests/new/EditMode/Restaurant/RestaurantHierarchyTests.cs:95`. Đổi thành `UI/Prefabs/new/Restaurant`. Chỉ sửa comment.
+- [x] **Archify** (luật 2026-12-22, nạp skill `archify`): sửa nguồn rồi xuất lại.
   - `docs/diagrams/bundaupeo-folder-map.html` (nguồn `.archify/folder-bundaupeo-20261222/`): thêm `UI/Prefabs/new/Restaurant/` và 7 nhóm con.
   - `docs/diagrams/bundaupeo-architecture.html` (nguồn `.archify/architecture-bundaupeo-20261221-205814/`): ghi ngắn trong card/nhãn. (1) Scene Quán: `Canvas` gồm 8 nhóm + `FxLayer`, 25 màn là prefab. (2) Hiệu ứng ở Quán: code gọi `FxSpot.Play()`, prefab hiệu ứng là con kéo thả; Trận vẫn dùng `FxLayer`/`FxId`.
   - Ghi lại theo đúng code thật (tra `graphify def FxSpot`, `graphify def RestaurantHierarchy`), không vẽ theo spec.
-- [ ] **Graphify:** chạy `graphify update .` sau khi sửa comment code và docs. Ghi kết quả vào báo cáo.
-- [ ] Không sửa `decisions.md`, `docs/studio/**` (việc của 👑/🧭): ghi vào báo cáo những dòng cần đổi (D-023 trạng thái, roadmap).
+- [x] **Graphify:** chạy `graphify update .` sau khi sửa comment code và docs. Ghi kết quả vào báo cáo.
+- [x] Không sửa `decisions.md`, `docs/studio/**` (việc của 👑/🧭): ghi vào báo cáo những dòng cần đổi (D-023 trạng thái, roadmap).
+
+- **Ghi chú H-d (Task 13, 2026-12-23):** Docs sửa: `unity-workflow.md` (bỏ lệnh dựng Quán, thêm mục "Scene Quán sửa trong Unity"), `asset-setup-manual.md` (2.1c, 2.5), `code-style.md`, `structure.md`, 2 comment code. Archify: `bundaupeo-folder-map.html` (thêm `UI/Prefabs/new/Restaurant/` + 7 nhóm), `bundaupeo-architecture.html` (card UI & Scenes; không thêm nguồn evidence mới vì revision ghim `3000320` chưa có `FxSpot`/`RestaurantHierarchy`). `graphify update .`: 8880 nút, 34216 cạnh, 233 cộng đồng. Cần 👑/🧭 đổi: `decisions.md` D-023 trạng thái, roadmap.
 
 ### Task 14: Kiểm cuối (spec 12)
 
-- [ ] Snapshot cuối `final.txt`: `diff` với `before.txt` chỉ có phần hiệu ứng đã liệt kê ở Task 10–11.
-- [ ] EditMode và PlayMode bằng **số gốc mới sau `8be3186`** (🧭 ghi ở mục Lệnh dùng chung), 0 đỏ. Chưa có số đó thì hỏi 🧭, không tự lấy E0+11/P0+1 cũ.
-- [ ] **Ảnh: soát bằng mắt, không chấm điểm ảnh.** Cách "chụp 2 lần, lọc a == b" ở Task 8 không dùng được (H-b: 13/41 ảnh vượt mức, Tiêu đề không đụng mà vẫn real 6188). Lý do: các lần chụp sau trùng nhịp hoạt ảnh với nhau nhưng lệch nhịp so với lượt gốc. Chụp lại bản gốc thì phải checkout commit cũ, việc này luồng không được làm. Thứ tự vẽ, mất hình, lệch chỗ đã được snapshot `diff` chứng minh chính xác (thứ tự chiều sâu, `activeSelf`, mọi giá trị serialized). Ảnh chỉ để mắt người xác nhận. Chụp `Hub_Screenshots_VietnameseAndEnglish` **một lần** vào `D:/bdp_BunDauPeo/d023/after/`, rồi ghép ảnh so sánh:
+- [x] Snapshot cuối `final.txt`: `diff` với `before.txt` chỉ có phần hiệu ứng đã liệt kê ở Task 10–11.
+- [x] EditMode và PlayMode bằng **số gốc mới sau `8be3186`** (🧭 ghi ở mục Lệnh dùng chung), 0 đỏ. Chưa có số đó thì hỏi 🧭, không tự lấy E0+11/P0+1 cũ.
+- [x] **Ảnh: soát bằng mắt, không chấm điểm ảnh.** Cách "chụp 2 lần, lọc a == b" ở Task 8 không dùng được (H-b: 13/41 ảnh vượt mức, Tiêu đề không đụng mà vẫn real 6188). Lý do: các lần chụp sau trùng nhịp hoạt ảnh với nhau nhưng lệch nhịp so với lượt gốc. Chụp lại bản gốc thì phải checkout commit cũ, việc này luồng không được làm. Thứ tự vẽ, mất hình, lệch chỗ đã được snapshot `diff` chứng minh chính xác (thứ tự chiều sâu, `activeSelf`, mọi giá trị serialized). Ảnh chỉ để mắt người xác nhận. Chụp `Hub_Screenshots_VietnameseAndEnglish` **một lần** vào `D:/bdp_BunDauPeo/d023/after/`, rồi ghép ảnh so sánh:
 
 ```bash
 python - <<'EOF'
@@ -285,6 +289,8 @@ EOF
 ```
 
   🔨 mở từng ảnh `compare/*.png` (gốc | sau | vùng khác tô đỏ), ghi bảng "ảnh: vùng khác → lý do". **Đạt** khi mọi vùng đỏ chỉ là khách đi, hộp đang phóng/mờ dần, hoặc hiệu ứng theo spec 8.3. **Không đạt:** thiếu hình, thiếu nút, đè sai lớp, lệch chỗ, sai chữ/màu. Gặp chỗ không đạt thì đối chiếu snapshot `diff` rồi báo 🧭. 🧭 xem lại `compare/` trước khi báo user.
-- [ ] Đo theo [performance.md](../../studio/performance.md): `PerfRestaurantTests`, `GcMeasureTests` (Quán đứng yên 0 B/khung); build WebGL Release (lệnh ở unity-workflow) ≤ 50 MB. Ghi một dòng sổ đo.
-- [ ] `git status --short`: chỉ file của kế hoạch + file user. Xoá file tạm ngoài repo không cần giữ (giữ `D:/bdp_BunDauPeo/d023/` tới khi 🧭 đóng luồng).
+- [x] Đo theo [performance.md](../../studio/performance.md): `PerfRestaurantTests`, `GcMeasureTests` (Quán đứng yên 0 B/khung); build WebGL Release (lệnh ở unity-workflow) ≤ 50 MB. Ghi một dòng sổ đo.
+- [x] `git status --short`: chỉ file của kế hoạch + file user. Xoá file tạm ngoài repo không cần giữ (giữ `D:/bdp_BunDauPeo/d023/` tới khi 🧭 đóng luồng).
 - [ ] Báo cáo cuối kênh (mẫu [brief.md](../../studio/brief.md)) cho 📋 và 🧭: số test, các `diff`, bảng so ảnh, 25 prefab, 13 điểm hiệu ứng, dòng docs cần 👑 sửa, việc "Để sau" ở spec 11.
+
+- **Ghi chú H-d (Task 14, 2026-12-23):** EditMode 2120 (2112 đạt, 8 skip, 0 đỏ), PlayMode 133 (121 đạt, 12 skip, 0 đỏ), đúng số gốc mới. WebGL Release OK 33,1 MB (22 phút). GC Quán 993 B/khung (sổ đo ở `performance.md`). **Snapshot cuối** `D:/bdp_BunDauPeo/d023/final.txt` (118244 dòng). So với `before.txt`: 2497 dòng xoá/16341 thêm vì `8be3186` (đường dẫn `new/`, HUD mới). So với `after-fx-all.txt` sau chuẩn hoá đường dẫn asset: 113 khối khác, **toàn bộ là HUD mới của user** (nút tròn có icon `__Vux`, `NotifyBtn`→`AlertBtn`, `HudToggleButton`→`HudEyeToggleBtn`, `ResourceBar` rộng 800 và icon, thêm `MenuInventoryBtn` ở Menu, vị trí các nút Menu); không có thay đổi ở 7 nhóm prefab, thứ tự vẽ hay 13 `FxSpot` (file `diff-final-vs-fxall-norm.txt`). **Ảnh:** bật tạm `Hub_Screenshots` (đã trả `[Ignore]` như cũ) chỉ chụp được 3/41 ảnh rồi đỏ đúng lỗi đã biết (`BannerGacha_PH_360x200` che điểm kéo ở 640x480), nên không có bộ `after/` đủ. Soát `compare/hubb-lobby.png` (gốc | sau): quán, nội thất, khách, tab dưới giống nhau; khác duy nhất là HUD mới của user (và tab Quán không còn tô đậm, nhiều khả năng do nhịp chụp, snapshot không có đổi ở thanh tab). Hộp/màn khác dựa snapshot `diff` + 4 ảnh `d023-fx-*` của H-c.

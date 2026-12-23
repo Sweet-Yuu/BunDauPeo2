@@ -92,7 +92,7 @@ namespace BunDauPeo.Tests
             }
         }
 
-        // Spec 4.3: mỗi màn là gốc một prefab instance ở UI/Prefabs/Restaurant/<Nhóm>/<Tên>.prefab; ngoài 25 màn không gì dưới Canvas là prefab,
+        // Spec 4.3: mỗi màn là gốc một prefab instance ở UI/Prefabs/new/Restaurant/<Nhóm>/<Tên>.prefab; ngoài 25 màn không gì dưới Canvas là prefab,
         // trừ 2 cảnh triệu hồi có sẵn, và khi Gacha đã là prefab thì chúng lồng trong nó.
         [Test]
         public void Screens_ArePrefabInstancesInTheirFolder() =>

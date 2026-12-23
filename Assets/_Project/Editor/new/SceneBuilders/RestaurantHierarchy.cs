@@ -46,7 +46,7 @@ namespace BunDauPeo.EditorTools
             ["IconicIntroPopup"] = "IconicIntroRoot", ["EventPopup"] = "EventPopupRoot", ["StoryUnlockPresenter"] = "StoryUnlockRoot",
         };
 
-        // Spec 4.3: 25 màn thành prefab, gốc trùng tên file, ở UI/Prefabs/Restaurant/<Nhóm>/. Còn lại ở scene.
+        // Spec 4.3: 25 màn thành prefab, gốc trùng tên file, ở UI/Prefabs/new/Restaurant/<Nhóm>/. Còn lại ở scene.
         public static readonly (string Group, string[] Names)[] Prefabs =
         {
             ("Panels", new[] { "CastPanel", "UpgradeTestPanel", "StoryPlayerPopup", "GuestProfilePage", "MissionsPage", "MailPage", "QualityPopup" }),

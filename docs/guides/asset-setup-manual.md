@@ -230,13 +230,13 @@ Các hình này đặt **bất kỳ đâu**, đề nghị `Assets/_Project/Art/n
 4. **File ▸ Save Project**.
 **Khung 9-slice** (nút/khung co giãn): chọn hình ▸ Inspector ▸ **Sprite Editor** ▸ kéo 4 đường xanh lá để đặt viền ▸ Apply. Cần khi hình thật là khung có bo/viền.
 
-### 2.1c Hình UI (làm trong `Art/UI`, không gán tay vào scene)
+### 2.1c Hình UI (làm trong `Art/new/UI`; scene Quán gán tay được)
 1. Chuẩn bị PNG nền trong, đúng cỡ thiết kế (px trong tên đối tượng, khung 1920×1080); khung/nút co giãn nên làm 9-slice (mục 2.1b).
 2. Đặt tên `<Tên>.png` (`<Tên>` = phần trước `_PH_` của đối tượng, bảng 1.2) rồi kéo vào `Assets/_Project/Art/new/UI/` trong cửa sổ Project. Unity tự đặt Sprite, 100 px/đơn vị, nét, nén thường; **đừng chỉnh Import Settings** (viền 9-slice đặt trong Sprite Editor thì được, trình nhập không đụng).
-3. Nhờ 🔨 dựng lại scene (Quán, Trận; Tiêu đề hỏi 🧭). Mở scene kiểm: Image đã nhận hình, màu để trắng nên ảnh giữ màu gốc. Với 5 icon Kho đồ, có thể gán thẳng vào prefab `Item_*` thay vì qua `Art/UI` (mục 1.2).
+3. Quán: không cần dựng lại, mở `Restaurant.unity` hoặc prefab màn trong `UI/Prefabs/new/Restaurant/` rồi gán hình (mục 2.5). Trận: nhờ 🔨 dựng lại scene (Tiêu đề hỏi 🧭). Mở scene kiểm: Image đã nhận hình, màu để trắng nên ảnh giữ màu gốc. Với 5 icon Kho đồ, có thể gán thẳng vào prefab `Item_*` thay vì qua `Art/UI` (mục 1.2).
 4. Muốn một Image **giữ màu nhuộm** thì nhờ 🔨 gắn `UiArtKeepTint`.
 
-Gán tay vào scene vẫn **mất** khi dựng lại; chỉ dùng để xem thử nhanh một nút:
+Gán tay vào scene **Trận** vẫn mất khi dựng lại; chỉ dùng để xem thử nhanh một nút:
 1. Mở scene: Project ▸ `Assets/_Project/Scenes/Restaurant.unity` (bấm đúp). Nếu hỏi lưu scene cũ, bấm Save hoặc Don't Save.
 2. Trên **Hierarchy** gõ tên đối tượng vào ô tìm (vd `NavTabGacha_PH_320x120`), bấm chọn.
 3. Inspector ▸ component **Image** ▸ kéo hình thật vào ô **Source Image**. Chọn **Image Type**: Simple cho hình thường, Sliced cho khung đã 9-slice.
@@ -298,12 +298,12 @@ Mỗi lần kiểm khoảng **2–5 phút**; kiểm sau mỗi nhóm nhỏ.
 7. Kiểm bản web (kích thước, âm trong trình duyệt) do 🔨 build và đo; **không** việc của user.
 
 ## 2.5 (e) CẢNH BÁO (đọc kỹ)
-**1. Lệnh dựng lại scene xoá gán tay trong scene.** Các lệnh trong menu **Tools ▸ BunDauPeo**: **Rebuild Restaurant Scene**, **Rebuild Battle Scene**, **Setup Project** dựng scene từ code (tạo scene mới rồi lưu đè). Lệnh **Rebuild Title Scene** đã bị xoá (D-022 bước 4, 2026-12-17): Tiêu đề có animation user tự làm mà builder không dựng; **Setup Project** chỉ dựng Tiêu đề khi chưa có scene. Mọi thứ **bạn gán tay trong scene** (hình vào `Image`/`SpriteRenderer` của đối tượng trong Hierarchy, vị trí kéo tay, chữ sửa trong scene) **mất**. Ai chạy các lệnh này: 🔨 (khi sửa tính năng) và 👑/🧭 (khi build bản web). Hỏi 🧭 trước khi gán hình trong scene; mặc định **đừng làm** (xem 2.1c).
+**1. Lệnh dựng lại scene Trận xoá gán tay trong scene Trận.** Scene **Quán không còn lệnh dựng lại** (D-023, menu Rebuild Restaurant Scene đã xoá): gán hình tay trong `Restaurant.unity` và prefab trong `UI/Prefabs/new/Restaurant/` là **an toàn**. Các lệnh còn lại trong menu **Tools ▸ BunDauPeo**: **Rebuild Battle Scene**, **Setup Project** dựng scene từ code (tạo scene mới rồi lưu đè). Lệnh **Rebuild Title Scene** đã bị xoá (D-022 bước 4, 2026-12-17): Tiêu đề có animation user tự làm mà builder không dựng; **Setup Project** chỉ dựng Tiêu đề khi chưa có scene. Mọi thứ **bạn gán tay trong scene** (hình vào `Image`/`SpriteRenderer` của đối tượng trong Hierarchy, vị trí kéo tay, chữ sửa trong scene) **mất**. Ai chạy các lệnh này: 🔨 (khi sửa tính năng) và 👑/🧭 (khi build bản web). Hỏi 🧭 trước khi gán hình trong scene; mặc định **đừng làm** (xem 2.1c).
 **2. Cái gì AN TOÀN, cái gì KHÔNG:**
 | Nằm ở | Ví dụ | Dựng lại scene có mất không |
 |---|---|---|
 | **Asset** (file `.asset`/`.png`/`.prefab` trong Project) | `SoundBank_PH.asset` (clip), `FxBank_PH.asset` + prefab `Fx*_PH`, file PNG trong `Art/Restaurant/`, `StoryScript` truyện (20 + 12), `char_*.asset` (Portrait, Battle Sprite), `Customer_*`/`Iconic_*` (Sprite), `Dish_*`/`Upgrade_*`/`Skill_*` (Icon), `ch0_*.asset` (Map Sprite) | **An toàn.** Code dùng `GetOrCreateAsset` (không ghi đè asset đã có) và `AudioBuilder` ghi rõ "không bao giờ xoá clip đã gán" (🔨 kiểm lại trước khi làm hàng loạt) |
-| **Scene** (`Restaurant.unity`, `Title.unity`, `Battle.unity`) | hình gán vào đối tượng UI `_PH`, vị trí/kích thước đối tượng UI, hình gán tay vào mèo trong scene | **MẤT** |
+| **Scene Trận** (`Battle.unity`; Quán và Tiêu đề không bị dựng lại) | hình gán vào đối tượng UI `_PH`, vị trí/kích thước đối tượng UI, hình gán tay vào mèo trong scene | **MẤT** |
 | **Scene trỏ tới asset** | scene giữ liên kết tới `SoundBank_PH` và `FxBank_PH` | lệnh dựng **nối lại đúng asset đó** nên clip trong asset vẫn còn |
 **3. Đổi tên file `Xxx_PH_*.png`** thành `Xxx.png` (bỏ `_PH` và kích thước) là **được** từ Hình-1; sai tên gốc (gõ nhầm chữ) thì lệnh dựng không thấy file và rơi về `_PH` (hoặc báo "Missing art" nếu đã xoá `_PH`).
 **4. Không sửa/xoá `.meta`.** Đổi tên, di chuyển, xoá file **trong cửa sổ Project của Unity** (chuột phải ▸ **Rename**/**Delete**, hoặc phím F2/Delete). Xoá trong Explorer để lại `.meta` mồ côi và gãy liên kết.
