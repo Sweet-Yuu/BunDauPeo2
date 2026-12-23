@@ -105,6 +105,8 @@ Lời user: "đẩy hết lên server đi, cái gì nằm trong inventory thì �
 
 ## 4. Trận cờ (khung; chi tiết ở spec Trận)
 
+> **Chi tiết và bản mới nhất: [spec Trận cờ](2026-12-24-kattery-chess-battle-design.md) (user duyệt 2026-12-24).** Spec đó thay các ý sau của mục này: hồi chiêu tính theo nước của **bên mình**; **bỏ** bắt tốt qua đường; chỉ thắng khi **Vua địch chết**; **50 lượt** cố định mọi màn; Vua không có ngoại lệ đánh 2 đòn.
+
 Tất cả dưới đây user chốt 2026-12-23 (ghi chú Leader, "CHỐT TRẬN" và vòng 2–4), trừ chỗ ghi đề xuất.
 
 - **Bàn:** 6×6. Đặt tối đa 6 quân; bắt buộc có **Vua** (tạm = nhân vật chính). **Hậu** rất mạnh, chiếm 2 slot, tối đa 1.
