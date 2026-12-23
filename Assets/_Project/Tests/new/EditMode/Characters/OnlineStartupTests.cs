@@ -122,17 +122,38 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(ServiceLocator.Get<Roster>().IsOwned("a"), "starter from server state");
         }
 
-        // Coin trừ trên server, món nằm trong save: mua xong phải lên server ngay, không chờ gộp lượt 5 giây.
+        // Tải save lỗi rồi Thử lại: máy khác có thể vừa chơi, nên state cũng phải lấy lại.
         [Test]
-        public async Task BuyFurniture_UploadsSaveAtOnce()
+        public async Task SaveLoadFails_RetryTakesFreshState()
         {
+            _server.FailNextOn(nameof(IGameServer.LoadSaveAsync), OnlineStatus.NetworkError);
+            Assert.AreEqual(OnlineStatus.NetworkError, await _startup.StartAsync());
+            _server.State.Coin = 123;
+
             Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
 
-            var bought = await _startup.Restaurant.Furniture.BuyAsync("plant", false);
+            Assert.AreEqual(123, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin));
+        }
 
-            Assert.AreEqual(FurnitureStatus.Success, bought.Status);
-            Assert.AreEqual(300, _server.State.Coin);
-            StringAssert.Contains("\"plant\"", _server.StoredSave);
+        // Server đã trừ Coin và ghi món, trả lời mất, app bị tắt: mở lại phải có món, Coin chỉ trừ một lần. gifted: số món cùng loại đã được tặng.
+        [Test]
+        public async Task BuyFurniture_ReplyLost_AppClosed_ItemIsThereAfterRestart([Values(0, 1)] int gifted)
+        {
+            Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
+            for (var i = 0; i < gifted; i++) Assert.IsTrue(_startup.Restaurant.Furniture.Grant("plant"));
+            await _startup.Sync.FlushAsync();
+
+            _server.LoseNextReply();
+            Assert.AreEqual(FurnitureStatus.Offline, (await _startup.Restaurant.Furniture.BuyAsync("plant", false)).Status);
+            Assert.AreEqual(gifted, _startup.Restaurant.Furniture.OwnedCount("plant"), "setup: the client does not know yet");
+
+            for (var restart = 0; restart < 2; restart++)
+            {
+                _startup.Shutdown();
+                Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
+                Assert.AreEqual(gifted + 1, _startup.Restaurant.Furniture.OwnedCount("plant"), $"restart {restart}");
+                Assert.AreEqual((300L, 300L), (_server.State.Coin, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin)));
+            }
         }
 
         [Test]

@@ -27,6 +27,7 @@ namespace BunDauPeo.Core
             save.ClearedStages = new List<string>(state.ClearedStages);
             save.StageStars = new List<StageStar>(state.StageStars);
             save.Missions = (state.Missions ?? new MissionState()).Clone();
+            save.Furniture.Receive(state.FurnitureBought);
         }
 
         // Ngược lại của Apply, cho LocalGameServer.Seed: bản đệm đầy đủ thành state (Revision 0, chưa có phiên).
@@ -55,6 +56,7 @@ namespace BunDauPeo.Core
                 ClearedStages = new List<string>(save.ClearedStages),
                 StageStars = new List<StageStar>(save.StageStars),
                 Missions = (save.Missions ?? new MissionState()).Clone(),
+                FurnitureBought = new List<ItemCount>(save.Furniture.BoughtReceived),
             };
             ServerHandlers.TrimHistory(state.GachaHistory);
             return state.Clone();

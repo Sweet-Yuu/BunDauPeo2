@@ -12,7 +12,7 @@ namespace BunDauPeo.Tests
         // Bảng "server giữ" của spec con 4.3 và spec Item 8.1: mọi field của ServerState chảy sang PlayerSave.
         private static readonly string[] ServerHeld =
             { "Gem", "OwnedCharacterIds", "Items", "StarUps", "GachaPity", "GachaHistory", "Stamina", "ClearedStages", "StageStars",
-              "Coin", "PlayerExp", "CharacterLevels", "RewardMails" };
+              "Coin", "PlayerExp", "CharacterLevels", "RewardMails", "FurnitureBought" };
 
         private static ServerState Sample() => new ServerState
         {
@@ -29,6 +29,7 @@ namespace BunDauPeo.Tests
             Stamina = new StaminaState { Current = 40, AnchorUtcTicks = 777 },
             ClearedStages = new List<string> { "s1" },
             StageStars = new List<StageStar> { new() { Id = "s1", Stars = 2 } },
+            FurnitureBought = new List<ItemCount> { new ItemCount("plant", 2) },
         };
 
         [Test]
@@ -309,6 +310,49 @@ namespace BunDauPeo.Tests
             Assert.IsEmpty(save.Missions.DailyClaimed);
             Assert.AreEqual(321, new Wallet(save).Get(CurrencyType.Gem));
             CollectionAssert.AreEqual(new[] { "a", "b" }, save.OwnedCharacterIds);
+        }
+
+        private static int Owned(PlayerSave save, string id) => save.Furniture.Owned.Find(o => o.DefId == id).Count;
+
+        [Test]
+        public void Apply_FurnitureBought_AddsOnlyWhatIsMissing_SameStateTwiceAddsNothing()
+        {
+            var save = new PlayerSave();
+            save.Furniture.Owned.Add(new FurnitureOwned { DefId = "plant", Count = 1 }); // được tặng, server không biết
+            var state = new ServerState { FurnitureBought = { new ItemCount("plant", 1), new ItemCount("shelf", 2) } };
+
+            ServerStateApplier.Apply(save, state);
+            ServerStateApplier.Apply(save, state);
+            Assert.AreEqual((2, 2), (Owned(save, "plant"), Owned(save, "shelf")));
+
+            state.FurnitureBought[0] = new ItemCount("plant", 3);
+            ServerStateApplier.Apply(save, state);
+            Assert.AreEqual((4, 2), (Owned(save, "plant"), Owned(save, "shelf")));
+        }
+
+        // Reset xong trên server nhưng máy chưa áp, rồi mua: món vừa trả tiền không bị số đã nhận của game cũ nuốt mất.
+        [Test]
+        public void Apply_ServerCountRestarted_NewPurchaseStillArrives()
+        {
+            var save = new PlayerSave();
+            ServerStateApplier.Apply(save, new ServerState { FurnitureBought = { new ItemCount("plant", 2) } });
+
+            ServerStateApplier.Apply(save, new ServerState { FurnitureBought = { new ItemCount("plant", 1) } });
+
+            Assert.AreEqual(3, Owned(save, "plant"));
+        }
+
+        // Máy nạp lại save tải lên TRƯỚC khi mua: Owned và BoughtReceived lùi về cùng nhau nên món được trả lại đúng một lần.
+        [Test]
+        public void Apply_OlderSaveFromServer_GetsTheBoughtItemBackOnce()
+        {
+            var save = new PlayerSave();
+            ServerStateApplier.Apply(save, new ServerState { FurnitureBought = { new ItemCount("plant", 1) } });
+            var older = JsonUtility.FromJson<PlayerSave>(ServerStateApplier.ToUploadJson(save));
+
+            ServerStateApplier.Apply(older, new ServerState { FurnitureBought = { new ItemCount("plant", 2) } });
+
+            Assert.AreEqual(2, Owned(older, "plant"));
         }
 
         [Test]

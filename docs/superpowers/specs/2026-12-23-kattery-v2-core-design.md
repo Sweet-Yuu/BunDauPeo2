@@ -92,8 +92,8 @@ Chi tiết từng khâu:
 
 Lời user: "đẩy hết lên server đi, cái gì nằm trong inventory thì đẩy hết lên. Tôi muốn kiểm soát được toàn bộ tài nguyên cũng như bảo mật chúng".
 
-- Server giữ: Coin, Gem, Inventory, thể lực, vé, nhân vật, mảnh, sao, cấp người chơi, cấp nhân vật, tiến độ ải, công trình (loại, cấp, giờ xây xong), hàng nấu và hàng sản xuất (giờ bắt đầu).
-- Máy chỉ giữ: cài đặt, vị trí nội thất trang trí, cờ đã xem, bộ nhớ đệm hiển thị.
+- Server giữ: Coin, Gem, Inventory, thể lực, vé, nhân vật, mảnh, sao, cấp người chơi, cấp nhân vật, tiến độ ải, công trình (loại, cấp, giờ xây xong), hàng nấu và hàng sản xuất (giờ bắt đầu), số món nội thất trang trí đã mua.
+- Máy chỉ giữ: cài đặt, vị trí nội thất trang trí và món được khách quen tặng, cờ đã xem, bộ nhớ đệm hiển thị.
 - **Đề xuất 🎨 cách server kiểm chuỗi Quán** (để Coin không vượt số món đã nấu, dù khách đến vẫn do máy mô phỏng):
   1. Thu farm: server tính số nguyên liệu theo giờ server từ lúc bắt đầu sản xuất, cộng vào Inventory (trần kho).
   2. Nấu: server trừ nguyên liệu, ghi giờ bắt đầu; hết giờ thì món ra quầy (trần quầy).

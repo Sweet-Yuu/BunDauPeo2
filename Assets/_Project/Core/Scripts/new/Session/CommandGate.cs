@@ -141,9 +141,14 @@ namespace BunDauPeo.Core
         {
             try
             {
-                var result = await AttemptAsync(background.Call, background.RequestId, background.Abort.Task);
-                if (background.Abort.Task.IsCompleted || IsUnknown(result)) return;
-                Settle(background, Resolve(result));
+                // while: như RunAsync, lô cũ xong thì gửi luôn lô kế, nếu không hàng chờ mãi chậm một lô sau một lần mất trả lời.
+                while (background != null)
+                {
+                    var result = await AttemptAsync(background.Call, background.RequestId, background.Abort.Task);
+                    if (background.Abort.Task.IsCompleted || IsUnknown(result)) return;
+                    Settle(background, Resolve(result));
+                    background = _background;
+                }
             }
             finally
             {

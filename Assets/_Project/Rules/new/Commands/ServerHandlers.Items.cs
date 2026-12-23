@@ -61,7 +61,8 @@ namespace BunDauPeo.Rules
             return HandlerOutcome.Ok(s, new LevelUpCharacterPayload { CharacterId = characterId, Level = target, CoinSpent = cost });
         }
 
-        // Server chỉ trừ Coin; máy nhận Ok mới thêm món vào PlayerSave.Furniture (spec Item 7.3).
+        // Trừ Coin và ghi món đã mua trong một lần ghi state; máy nhận phần còn thiếu khi áp state (spec Item 7.3).
+        // Không chặn MaxOwned: máy chặn trước khi gửi, còn mua dư chỉ tốn Coin của chính người chơi.
         public static HandlerOutcome BuyFurniture(ServerState s, GameData data, string furnitureId)
         {
             var price = string.IsNullOrEmpty(furnitureId) ? null : data.FurniturePrices.Find(f => f.Id == furnitureId);
@@ -69,6 +70,7 @@ namespace BunDauPeo.Rules
             if (s.Coin < price.CoinCost) return HandlerOutcome.Reject(CommandCode.NotEnoughCoin);
 
             s.Coin -= price.CoinCost;
+            InventoryRules.Merge(s.FurnitureBought, furnitureId, 1);
             return HandlerOutcome.Ok(s, new BuyFurniturePayload { FurnitureId = furnitureId, CoinSpent = price.CoinCost });
         }
 

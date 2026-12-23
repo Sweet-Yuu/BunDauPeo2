@@ -31,7 +31,6 @@ namespace BunDauPeo.Boot
         private readonly IAccountService _account;
 
         private bool _signedIn;
-        private bool _bootstrapped;
         private bool _saveLoaded;
         private PlayerSave _serverSave;
         private BootstrapResponse _bootstrap;
@@ -122,7 +121,6 @@ namespace BunDauPeo.Boot
             // Lệnh đang chờ Thử lại thuộc phiên cũ: nhả cổng, không thì Busy kẹt sang phiên sau.
             _gate.Abort();
             TearDownGame();
-            _bootstrapped = false;
             _saveLoaded = false;
             _serverSave = null;
             _bootstrap = null;
@@ -182,7 +180,8 @@ namespace BunDauPeo.Boot
                 await _account.RefreshAsync();
             }
 
-            if (!_bootstrapped)
+            // State và save luôn tải lại cùng nhau: ghép state cũ với save mới hơn (máy khác vừa ghi) thì món đã mua bị cộng hai lần.
+            if (!_saveLoaded)
             {
                 var boot = await _server.BootstrapAsync();
                 if (!boot.Ok) return boot.Status;
@@ -198,11 +197,7 @@ namespace BunDauPeo.Boot
                 if (boot.Value.DataHash != expected)
                     Debug.LogWarning($"{nameof(OnlineStartup)}: server data hash {boot.Value.DataHash} differs from this build {expected}");
                 _bootstrap = boot.Value;
-                _bootstrapped = true;
-            }
 
-            if (!_saveLoaded)
-            {
                 var load = await _server.LoadSaveAsync();
                 if (!load.Ok) return load.Status;
                 PlayerSave save = null;
@@ -363,11 +358,6 @@ namespace BunDauPeo.Boot
             var sync = new CloudSync(_server, () => ServerStateApplier.ToUploadJson(session.Save), () => session.Save.SaveRevision++,
                 () => sessionId);
             session.Persisted += sync.MarkDirty;
-            // Server đã trừ Coin nhưng món mua chỉ nằm trong khoá save: đẩy ngay, tắt app trong lúc chờ gộp lượt là mất món.
-            restaurant.Furniture.Acted += action =>
-            {
-                if (action == FurnitureAction.Bought) _ = sync.FlushAsync();
-            };
             // Game mới đã ghi bản đệm trong constructor, trước khi có người nghe Persisted: tự đánh dấu để server có save.
             if (session.IsNewGame || pruned) sync.MarkDirty();
             sync.Lost += () => ConnectionProblem.SafeInvoke(OnlineStatus.NetworkError);

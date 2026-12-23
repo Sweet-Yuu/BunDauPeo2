@@ -260,6 +260,7 @@ public class ServerModuleTests
             CharacterLevels = { new BunDauPeo.Core.CharacterLevelEntry { CharacterId = "a", Level = 2 } },
             RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
             RestaurantCoinAnchorUtcTicks = 11,
+            FurnitureBought = { new ItemCount("plant", 2) },
         };
 
         Assert.That(JsonConvert.SerializeObject(state), Is.EqualTo(ServerStateJsonSample.Expected));
@@ -565,5 +566,5 @@ public static class ServerStateJsonSample
         + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
         + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
         + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
-        + "\"RestaurantCoinAnchorUtcTicks\":11}";
+        + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}]}";
 }

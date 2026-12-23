@@ -37,7 +37,7 @@ namespace BunDauPeo.Tests
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
             var config = RestaurantTestData.Config(null, extraFurniture);
             Service = new RestaurantService(config, Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
-                ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return PersistOk; }, payFurniture: Wallet.PayFrom(config));
+                ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return PersistOk; }, payFurniture: Wallet.PayFrom(config, Save));
             ServiceLocator.Register(Service);
             ServiceLocator.Register(Wallet);
         }

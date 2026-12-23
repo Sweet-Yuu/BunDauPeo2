@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
@@ -25,11 +26,22 @@ namespace BunDauPeo.Tests
             if (count > 0) save.Items.Add(new ItemCount(FragmentItems.Id(characterId), count));
         }
 
-        // Đứng thay FurniturePurchase: server đồng ý và trừ Coin theo catalog.
-        public static Func<string, Task<FurnitureStatus>> PayFrom(this Wallet wallet, RestaurantConfig config) => id =>
+        // Đứng thay server: ghi thêm một món đã mua rồi máy nhận về.
+        public static void ReceiveBought(this PlayerSave save, string id)
+        {
+            var bought = new List<ItemCount>(save.Furniture.BoughtReceived);
+            var at = bought.FindIndex(b => b.Id == id);
+            if (at < 0) bought.Add(new ItemCount(id, 1));
+            else bought[at] = new ItemCount(id, bought[at].Count + 1);
+            save.Furniture.Receive(bought);
+        }
+
+        // Đứng thay FurniturePurchase: server đồng ý, trừ Coin theo catalog và trao món.
+        public static Func<string, Task<FurnitureStatus>> PayFrom(this Wallet wallet, RestaurantConfig config, PlayerSave save) => id =>
         {
             config.Furniture.TryGet(id, out var def);
             wallet.Grant(CurrencyType.Coin, -def.CoinCost);
+            save.ReceiveBought(id);
             return Task.FromResult(FurnitureStatus.Success);
         };
     }

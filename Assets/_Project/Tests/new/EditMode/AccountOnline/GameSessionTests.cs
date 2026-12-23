@@ -508,9 +508,10 @@ namespace BunDauPeo.Tests
         }
 
         // Session như Boot dựng: save trên server, CloudSync nghe Persisted.
-        private (GameSession Session, LocalGameServer Server, CloudSync Sync) OnlineSession()
+        private (GameSession Session, LocalGameServer Server, CloudSync Sync) OnlineSession(Func<DateTime> now = null)
         {
-            var server = new LocalGameServer(new GameData { NewGame = new NewGameData { StartingCoin = 500 } });
+            var server = new LocalGameServer(now ?? (() => DateTime.UtcNow),
+                new GameData { NewGame = new NewGameData { StartingCoin = 500 }, RestaurantCoinPerMinuteCap = 6000 });
             Assert.AreEqual(OnlineStatus.Ok, server.SignInAsync().Result);
             var session = new GameSession(_service, _catalog, _config, null);
             session.Roster.Add("a"); // như bản server đã cấp
@@ -585,7 +586,9 @@ namespace BunDauPeo.Tests
             server.State.RewardMails.Add(new RewardMail { Id = "m1" });
             server.State.PlayerExp = 999;
             server.State.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 9 });
+            server.State.FurnitureBought.Add(new ItemCount("plant", 2));
             session.ApplyServerState(server.State.Clone());
+            Assert.AreEqual(1, session.Save.Furniture.Owned.Count, "setup");
             var coins = new RestaurantCoinQueue(server, new CommandGate(_ => new System.Threading.Tasks.TaskCompletionSource<bool>().Task), session.Wallet, session.ApplyServerState);
             coins.Add(50);
             Assert.AreEqual((4371L, 7L, 1), (session.Wallet.Get(CurrencyType.Coin), session.Inventory.Count("item_farm"), session.Inventory.Mails.Count));
@@ -600,6 +603,33 @@ namespace BunDauPeo.Tests
             Assert.AreEqual((0L, 0), (session.Save.PlayerExp, session.Save.CharacterLevels.Count));
             Assert.AreEqual((500L, 0, 0, 0L, 0), (server.State.Coin, server.State.Items.Count, server.State.RewardMails.Count, server.State.PlayerExp, server.State.CharacterLevels.Count));
             Assert.Greater(inventoryChanged, 0, "an open Inventory page redraws");
+            Assert.AreEqual((0, 0, 0), (session.Save.Furniture.Owned.Count, session.Save.Furniture.BoughtReceived.Count, server.State.FurnitureBought.Count));
+        }
+
+        // Reset lúc một lượt báo Coin quán đang bay: lượt đó tới server trước hay sau Reset thì game mới vẫn đúng StartingCoin (D-005).
+        [Test]
+        public void Reset_WhileCoinReportInFlight_OldCoinNeverEntersTheNewGame([Values] bool reportArrivesAfterReset)
+        {
+            var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var (session, server, sync) = OnlineSession(() => now);
+            Assert.IsTrue(server.BootstrapAsync().Result.Ok);
+            session.ApplyServerState(server.State.Clone());
+            var timeout = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            var coins = new RestaurantCoinQueue(server, new CommandGate(_ => timeout.Task), session.Wallet, session.ApplyServerState);
+            var hold = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            server.DelayNext(hold);
+            coins.Add(50);
+            _ = coins.FlushAsync();
+
+            var reset = session.ResetToDefaultsAsync(server, sync, coins);
+            Assert.IsFalse(reset.IsCompleted, "waits for the report in flight");
+            if (reportArrivesAfterReset) timeout.SetResult(true);
+            else hold.SetResult(true);
+            Assert.AreEqual(OnlineStatus.Ok, reset.Sync());
+            if (reportArrivesAfterReset) hold.SetResult(true);
+            coins.FlushAsync().Sync();
+
+            Assert.AreEqual((500L, 500L, 0L), (server.State.Coin, session.Wallet.Get(CurrencyType.Coin), coins.Pending));
         }
 
         // Inventory phát Changed mỗi lần áp state, để trang đang mở vẽ lại.

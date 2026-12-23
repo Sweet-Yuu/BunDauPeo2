@@ -102,6 +102,7 @@ Thêm (giữ thứ tự field cố định như hiện nay, `Clone()` chép sâu
 - `List<CharacterLevelEntry> CharacterLevels` (kiểu đã có)
 - `List<RewardMail> RewardMails` (`{string Id; string SourceKey; string SourceArg; long CreatedUtcTicks; List<ItemCount> Items}`)
 - `long RestaurantCoinAnchorUtcTicks` (lệnh tạm 7.6)
+- `List<ItemCount> FurnitureBought` (tổng số từng món nội thất đã mua, 7.3)
 
 Bỏ: `Fragments` (thành Item nhóm `Fragment`). `NewGame` cấp `Coin = StartingCoin`, `Items = StartingItems`.
 
@@ -149,7 +150,14 @@ Phải sở hữu (`NotOwned`); cấp hiện tại < `CharacterLevelCap` (`MaxLe
 
 ### 7.3 `BuyFurniture(furnitureId)`
 
-Giá lấy từ `FurniturePrices` (Id lạ → `Invalid`); trừ Coin (`NotEnoughCoin`). Máy nhận `Ok` mới thêm món vào `PlayerSave.Furniture` như hiện nay. Sở hữu nội thất vẫn ở máy (spec tổng 3.3: máy giữ vị trí nội thất trang trí); sửa save để có nội thất miễn phí là rủi ro chấp nhận vì chỉ trang trí (đề xuất 🎨).
+Giá lấy từ `FurniturePrices` (Id lạ → `Invalid`); trừ Coin (`NotEnoughCoin`). Cùng lần ghi đó cộng 1 vào `ServerState.FurnitureBought[furnitureId]`.
+
+**Server giữ danh sách món đã mua (user chốt 2026-12-23, thay cách cũ "máy nhận `Ok` rồi tự thêm món"):** mất phản hồi hoặc tắt app sau khi mua thì mở lại vẫn có món, Coin chỉ trừ một lần.
+
+- Máy nhớ `PlayerSave.Furniture.BoughtReceived` = số món mua đã nhận. Mỗi lần áp state, máy cộng vào `Owned` phần chênh `FurnitureBought − BoughtReceived`, nên áp lại cùng state không cộng thêm. Hai danh sách nằm cùng khoá save nên save cũ hơn luôn lùi cả hai về cùng nhau.
+- Món được tặng (`StoryGift`) và vị trí đặt vẫn do máy giữ.
+- `MaxOwned`: máy chặn trước khi gửi; server không chặn. Món đã trả tiền luôn được nhận, kể cả khi cộng với món tặng thì vượt trần.
+- Sửa save để có nội thất miễn phí vẫn là rủi ro chấp nhận vì chỉ trang trí.
 
 ### 7.4 `ClaimRewardMail(mailId)`, `ClaimAllRewardMails()`
 

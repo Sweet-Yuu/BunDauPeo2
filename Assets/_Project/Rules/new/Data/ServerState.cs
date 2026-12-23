@@ -39,6 +39,8 @@ namespace BunDauPeo.Rules
         public List<RewardMail> RewardMails = new();
         // Lệnh tạm ReportRestaurantCoin (spec Item 7.6): lần cộng Coin quán gần nhất.
         public long RestaurantCoinAnchorUtcTicks;
+        // Tổng số từng món nội thất đã mua, chỉ tăng (spec Item 7.3). Vị trí đặt và món được tặng do máy giữ.
+        public List<ItemCount> FurnitureBought = new();
 
         // Sao chép sâu: thêm field List mới mà quên chép thì ServerStateTests.Clone_IsDeep_ForEveryListField đỏ.
         public ServerState Clone()
@@ -62,6 +64,7 @@ namespace BunDauPeo.Rules
             c.Items = new List<ItemCount>(Items);
             c.CharacterLevels = new List<CharacterLevelEntry>(CharacterLevels);
             c.RewardMails = RewardMails.ConvertAll(m => m.Clone());
+            c.FurnitureBought = new List<ItemCount>(FurnitureBought);
             return c;
         }
 

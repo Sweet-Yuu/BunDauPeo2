@@ -2989,7 +2989,7 @@ namespace BunDauPeo.PlayModeTests
 
                 Assert.AreEqual(1, loads.Count(n => n == "Restaurant"), Where($"Restaurant nạp {loads.Count(n => n == "Restaurant")} lần: {string.Join(",", loads)}"));
                 Assert.AreEqual(1, Object.FindObjectsByType<HubNav>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length, Where("đúng một HubNav"));
-                Assert.AreEqual(2, _server.BootstrapCalls, Where("Bootstrap không gọi thêm"));
+                Assert.AreEqual(3, _server.BootstrapCalls, Where("tải save lỗi thì lấy lại cả state, đúng một lần"));
                 Assert.AreEqual(playerId, _server.PlayerId, Where("cùng người chơi"));
                 Assert.IsFalse(OnlineOverlay.IsShown, Where("hộp đóng"));
                 var save = Object.FindFirstObjectByType<GameBootstrap>().Session.Save;
@@ -3044,11 +3044,11 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "RC1 chờ khách trả tiền";
             var end = Time.realtimeSinceStartup + 90f;
-            Time.timeScale = 10f;
+            var runner = Object.FindFirstObjectByType<RestaurantRunner>();
             try
             {
                 while (session.Wallet.PendingCoin <= 0 && Time.realtimeSinceStartup < end) yield return null;
-                Time.timeScale = 0f; // không ai trả thêm trong lúc so số
+                runner.enabled = false; // không ai trả thêm trong lúc so số
                 var earned = session.Wallet.PendingCoin;
                 Assert.Greater(earned, 0, Where("phải có khách trả tiền"));
                 var shown = session.Wallet.Get(CurrencyType.Coin);
@@ -3064,7 +3064,7 @@ namespace BunDauPeo.PlayModeTests
             }
             finally
             {
-                Time.timeScale = 1f;
+                runner.enabled = true;
             }
         }
 

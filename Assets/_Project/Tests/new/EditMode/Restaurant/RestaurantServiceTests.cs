@@ -54,7 +54,7 @@ namespace BunDauPeo.Tests
             config = config != null ? config : RestaurantTestData.Config();
             fixture.Service = new RestaurantService(config, save, fixture.Wallet, roster,
                 random ?? new ScriptedRandom(0.99, 0.0, 0.0, 0.0), fixture.Clock, ScriptableObject.CreateInstance<LevelConfig>(), fixture.Persist,
-                payFurniture: fixture.Wallet.PayFrom(config));
+                payFurniture: fixture.Wallet.PayFrom(config, fixture.Save));
             return fixture;
         }
 

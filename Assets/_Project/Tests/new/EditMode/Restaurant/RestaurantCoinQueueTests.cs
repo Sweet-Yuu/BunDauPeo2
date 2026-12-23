@@ -85,11 +85,23 @@ namespace BunDauPeo.Tests
 
             _queue.Add(5);
             _queue.FlushAsync().Sync();
-            AssertCoin(server: 10, pending: 5);
-
-            _now = _now.AddMinutes(1);
-            _queue.FlushAsync().Sync();
             AssertCoin(server: 15, pending: 0);
+        }
+
+        // Sau một lần mất trả lời, mọi lượt gửi kế tiếp phải gửi hết, không chậm mãi một lô.
+        [Test]
+        public void LostReply_ThenGoodNetwork_EveryTickSendsEverything()
+        {
+            _server.LoseNextReply();
+            _queue.Add(10);
+            _queue.FlushAsync().Sync();
+
+            for (var tick = 1; tick <= 3; tick++)
+            {
+                _queue.Add(10);
+                _queue.Tick(RestaurantCoinQueue.SendSeconds);
+                AssertCoin(server: 10 + 10 * tick, pending: 0);
+            }
         }
 
         [Test]

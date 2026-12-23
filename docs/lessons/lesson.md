@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-090 — Sửa hàng chờ ở một đường gửi mà bỏ sót đường kia (2026-12-24)  #script #process
+- Triệu chứng: sau một lần mất trả lời, hàng chờ Coin quán mãi chậm một lô: tạm dừng app không gửi hết. Vòng "lô cũ xong thì gửi lô kế" chỉ được thêm ở `CommandGate.RunAsync`, thiếu ở `SendOnceAsync`; test cũ lại ghi luôn số sai làm mong đợi.
+- Luật từ nay: sửa cách gửi hay chốt lô thì sửa cả hai đường của `CommandGate` (lệnh người chơi và gửi nền), kèm test "lỗi một lần rồi mạng tốt nhiều lượt" kiểm số chờ về 0.
+
 ### L-089 — Sự kiện của scene cũ tới sau `Shutdown` gửi lệnh server bằng phiên đã bỏ (2026-12-23)  #script #process
 - Triệu chứng: bị máy khác chiếm phiên, về Tiêu đề thì hộp "Máy khác" bật lại: `RestaurantService.Left` bắn lúc scene quán huỷ, hàng chờ Coin gửi tiếp qua `CommandGate` dùng chung. Chỉ PlayMode bắt được.
 - Luật từ nay: thứ gì tự gửi lệnh nền (hàng chờ, đẩy save) phải bị dừng trong `OnlineStartup.TearDownGame`, không dựa vào việc bỏ tham chiếu; handler đã gắn vẫn giữ object cũ.

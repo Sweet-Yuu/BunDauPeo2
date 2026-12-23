@@ -121,7 +121,7 @@ namespace BunDauPeo.Tests
             var config = RestaurantTestData.Config();
             TestData.SetRef(config, "_furniture", RestaurantTestData.FurnitureCatalog(extra));
             var service = new RestaurantService(config, save, wallet, roster, new System.Random(1), new FakeClock(),
-                ScriptableObject.CreateInstance<LevelConfig>(), () => true, payFurniture: wallet.PayFrom(config));
+                ScriptableObject.CreateInstance<LevelConfig>(), () => true, payFurniture: wallet.PayFrom(config, save));
             return (service, save, wallet);
         }
 

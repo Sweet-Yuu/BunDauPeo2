@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
             var config = RestaurantTestData.Config();
             TestData.SetRef(config, "_furniture", RestaurantTestData.FurnitureCatalog(extra));
             var f = new Fixture { Save = save, Wallet = wallet };
-            f.Service = new FurnitureService(save, wallet, config, () => 3, () => true, () => f.Level, wallet.PayFrom(config));
+            f.Service = new FurnitureService(save, wallet, config, () => 3, () => true, () => f.Level, wallet.PayFrom(config, save));
             f.Service.Changed += () => f.Changes++;
             return f;
         }

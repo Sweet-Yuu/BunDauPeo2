@@ -123,7 +123,7 @@ namespace BunDauPeo.Restaurant
         // Báo view vẽ lại khi bố cục đổi mà không qua service (số bàn đổi).
         public void Refresh() => Changed.SafeInvoke();
 
-        // Server trừ Coin trước; chỉ khi thành công mới thêm món vào save (spec Item 7.3).
+        // Server trừ Coin và ghi món; _pay trả Success là state đã áp, món đã nằm trong save (FurnitureState.Receive, spec Item 7.3).
         public async Task<FurnitureResult> BuyAsync(string id, bool place)
         {
             var check = CheckBuy(id);
@@ -132,7 +132,6 @@ namespace BunDauPeo.Restaurant
             if (paid != FurnitureStatus.Success) return Failure(paid);
 
             Catalog.TryGet(id, out var def);
-            SetOwned(id, OwnedCount(id) + 1);
             var status = FurnitureStatus.Success;
             if (place)
             {

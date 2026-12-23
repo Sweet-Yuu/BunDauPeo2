@@ -247,7 +247,7 @@ namespace BunDauPeo.Tests
             var config = RestaurantTestData.Config();
             return new RestaurantService(config, save, wallet,
                 new Roster(save, TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0))), new ScriptedRandom(0.0), new FakeClock(), levels, () => true,
-                payFurniture: wallet.PayFrom(config));
+                payFurniture: wallet.PayFrom(config, save));
         }
 
         [Test]
@@ -257,7 +257,7 @@ namespace BunDauPeo.Tests
             var wallet = new Wallet(save);
             wallet.Grant(CurrencyType.Coin, 100000);
             var config = RestaurantTestData.Config();
-            var service = new FurnitureService(save, wallet, config, () => 3, () => true, pay: wallet.PayFrom(config));
+            var service = new FurnitureService(save, wallet, config, () => 3, () => true, pay: wallet.PayFrom(config, save));
             var acts = new List<FurnitureAction>();
             service.Acted += acts.Add;
 

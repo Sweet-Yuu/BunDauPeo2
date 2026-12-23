@@ -113,6 +113,10 @@ namespace BunDauPeo.Tests
             var p = (BuyFurniturePayload)r.Payload;
             Assert.AreEqual(("chair", 300L), (p.FurnitureId, p.CoinSpent));
             Assert.AreEqual(700, s.Coin);
+            CollectionAssert.AreEqual(new[] { new ItemCount("chair", 1) }, s.FurnitureBought);
+
+            ServerHandlers.BuyFurniture(s, Data(), "chair");
+            CollectionAssert.AreEqual(new[] { new ItemCount("chair", 2) }, s.FurnitureBought, "one line per item");
         }
 
         [Test]
@@ -346,6 +350,7 @@ namespace BunDauPeo.Tests
         {
             var after = RunTwice(State(), s => ServerHandlers.BuyFurniture(s, Data(), "chair"));
             Assert.AreEqual(700, after.Coin);
+            CollectionAssert.AreEqual(new[] { new ItemCount("chair", 1) }, after.FurnitureBought);
         }
 
         [Test]

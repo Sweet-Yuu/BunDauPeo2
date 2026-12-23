@@ -33,7 +33,7 @@ namespace BunDauPeo.Tests
             TestData.Edit(plant, so => so.FindProperty("_maxOwned").intValue = plantMax);
             var f = new Fixture { Save = save, Wallet = wallet, Config = config };
             f.Service = new FurnitureService(save, wallet, config, () => f.Tables, persist ?? (() => { f.Persists++; return true; }),
-                pay: pay ?? wallet.PayFrom(config));
+                pay: pay ?? wallet.PayFrom(config, save));
             f.Service.Changed += () => f.Changes++;
             return f;
         }
@@ -69,7 +69,13 @@ namespace BunDauPeo.Tests
         public void FurnitureService_Buy_AddsOnlyAfterServerOk()
         {
             var reply = new TaskCompletionSource<FurnitureStatus>();
-            var f = Make(pay: _ => reply.Task);
+            Fixture f = null;
+            f = Make(pay: async id =>
+            {
+                var status = await reply.Task;
+                f.Save.ReceiveBought(id);
+                return status;
+            });
 
             var buying = f.Service.BuyAsync("plant", place: true);
             AssertNothingChanged(f, 10000);
@@ -104,6 +110,19 @@ namespace BunDauPeo.Tests
             rig.Server.State.Coin = 500;
             Assert.AreEqual(FurnitureStatus.Success, (await f.Service.BuyAsync("plant", place: true)).Status);
             Assert.AreEqual((300L, 300L, 1), (rig.Server.State.Coin, f.Wallet.Get(CurrencyType.Coin), f.Service.OwnedCount("plant")));
+        }
+
+        // Đã được tặng 1, trần 1, vẫn có món đã trả tiền từ lượt mất phản hồi: món đã mua luôn được nhận, chỉ chặn mua tiếp.
+        [Test]
+        public void BoughtItem_AboveMaxOwned_IsStillReceived_ThenBuyIsBlocked()
+        {
+            var f = Make(plantMax: 1);
+            Assert.IsTrue(f.Service.Grant("plant"));
+
+            f.Save.ReceiveBought("plant");
+
+            Assert.AreEqual(2, f.Service.OwnedCount("plant"));
+            Assert.AreEqual(FurnitureStatus.MaxOwned, f.Service.CheckBuy("plant"));
         }
 
         [Test]

@@ -5,7 +5,7 @@ using BunDauPeo.Rules;
 
 namespace BunDauPeo.Restaurant
 {
-    // Trừ Coin mua nội thất trên server (spec Item 7.3); FurnitureService chỉ thêm món khi trả Success.
+    // Mua nội thất trên server (spec Item 7.3): server trừ Coin và ghi món, áp state trả về là món vào save.
     public sealed class FurniturePurchase
     {
         private readonly IGameServer _server;

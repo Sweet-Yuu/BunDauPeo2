@@ -45,6 +45,7 @@ namespace BunDauPeo.Tests
                 new RewardMail { Id = "m1", SourceKey = "mail.source.stage", SourceArg = "1-1", CreatedUtcTicks = 5, Items = new List<ItemCount> { new ItemCount("item_x", 2) } },
             },
             RestaurantCoinAnchorUtcTicks = 6,
+            FurnitureBought = new List<ItemCount> { new ItemCount("plant", 2) },
         };
 
         [Test]
@@ -108,7 +109,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(ReferenceEquals(f.GetValue(orig), f.GetValue(clone)), f.Name + " dùng chung tham chiếu");
                 checkedFields++;
             }
-            Assert.AreEqual(11, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
+            Assert.AreEqual(12, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
             Assert.IsFalse(ReferenceEquals(orig.Missions, clone.Missions));
             Assert.IsFalse(ReferenceEquals(orig.Missions.DailyClaimed, clone.Missions.DailyClaimed));
             Assert.IsFalse(ReferenceEquals(orig.Missions.NewbieClaimed, clone.Missions.NewbieClaimed));
@@ -164,6 +165,7 @@ namespace BunDauPeo.Tests
                 CharacterLevels = { new CharacterLevelEntry { CharacterId = "a", Level = 2 } },
                 RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
                 RestaurantCoinAnchorUtcTicks = 11,
+                FurnitureBought = { new ItemCount("plant", 2) },
             };
             const string expected =
                 "{\"Version\":2,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
@@ -176,7 +178,7 @@ namespace BunDauPeo.Tests
                 + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
                 + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
                 + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
-                + "\"RestaurantCoinAnchorUtcTicks\":11}";
+                + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}]}";
             Assert.AreEqual(expected, JsonUtility.ToJson(state));
         }
 
@@ -187,6 +189,7 @@ namespace BunDauPeo.Tests
             var s = JsonUtility.FromJson<ServerState>(phase3);
             Assert.IsNotNull(s.ClaimedGiftIds);
             Assert.AreEqual(0, s.ClaimedGiftIds.Count);
+            Assert.AreEqual(0, s.FurnitureBought.Count);
             Assert.AreEqual(50, s.Gem);
             CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
             Assert.AreEqual("r", s.LastRequestId);
