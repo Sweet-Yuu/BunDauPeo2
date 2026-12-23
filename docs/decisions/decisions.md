@@ -15,6 +15,12 @@
 
 ## Danh sách
 
+### D-024 — Kattery v2: tái thiết lõi Quán + Trận, server giữ mọi tài nguyên (2026-12-23)
+- Bối cảnh: user tái thiết lõi game và đổi tên BunDauPeo → Kattery (mèo, drama, trend, quán ăn), brainstorm với 🧭 Nội dung game v2 ngày 2026-12-23. Quán cũ tự chạy + AFK, trận cũ theo tốc độ + AUTO ít quyết định.
+- Quyết định: (1) Trận cờ 6×6 thay chiến đấu cũ và Combat 2 (không deploy `96f1ff1`); (2) Quán thoi 8×8 cố định + farm theo giờ thật + bếp + thực đơn 3 món hot/ngày, bỏ AFK, chất lượng, 6 nâng cấp; (3) bỏ Material và thuốc EXP (cấp nhân vật chỉ tốn Coin); mọi vật phẩm là Item trong một Inventory; (4) server giữ toàn bộ tài nguyên (Coin, Gem, Inventory, thể lực, cấp); (5) đổi tên hiển thị + mã gói Android sang Kattery trước CH Play công khai, giữ namespace/server/repo; (6) dựng lõi mới cạnh lõi cũ, code bị thay vào `old/` khi bản mới chạy, save v2 mới không chuyển save cũ, và xoá hết save cũ (server + máy) trước khi code v2; (7) làm Item + Inventory trước, phạm vi bản đầu ở spec mục 7.1.
+- Lý do / đánh đổi: vòng chơi tròn, Quán và Trận cần nhau; nhiều quyết định hơn cho người chơi; thêm vật phẩm bằng dữ liệu; chống gian lận toàn bộ. Đổi lại: Coin, quán, cấp chuyển từ máy lên server (thêm việc server, mọi thao tác quán cần mạng); bỏ code Combat 2 đã làm; save cũ mất.
+- Trạng thái: Accepted (user duyệt spec 2026-12-23: "Duyệt spec"). Spec: [2026-12-23-kattery-v2-core-design](../superpowers/specs/2026-12-23-kattery-v2-core-design.md). Thay một phần D-016 (cấp tính trên máy) và D-019/D-020 (demo, xét lại).
+
 ### D-023 — Sắp xếp Hierarchy: mỗi màn lớn thành prefab riêng (2026-12-17)
 - Bối cảnh: user thấy Hierarchy quá loạn, khó chỉnh (2026-12-17, kênh 👑). 👑 đo: `Restaurant.unity` 2991 object, `Canvas` 62 con nằm phẳng lẫn HUD/trang/popup/mini game; mỗi màn tách 2 object (`XRoot` chứa hình, `X` chứa script); chỉ 2 prefab instance. Code tìm object theo tên: ~39 chỗ lúc chạy, 5 file builder Editor, ~205 chỗ trong test.
 - Quyết định (user chọn "Tách mỗi màn ra prefab"): `Canvas` chia nhóm (HUD, Trang, Popup, MiniGame, Xây dựng, Lớp phủ); mỗi trang/popup/mini game lớn thành prefab riêng, sửa trong Prefab Mode; gộp cặp `XRoot`/`X`; tên thống nhất. Giữ thứ tự vẽ. Áp cho Restaurant trước, Battle sau khi Combat 2 Task 6 xong.

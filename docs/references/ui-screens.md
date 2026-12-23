@@ -17,6 +17,7 @@
 | Nhóm | File (trong `ReferenceImages/`) | Xem gì |
 |---|---|---|
 | Vào game | `title-touch-to-start.jpg` | Màn tiêu đề: logo, "Touch To Start", nút menu góc trên |
+| Vào game | `title-storefront-city-isometric-en.jpg` | **Kattery v2** (user gửi 2026-12-23): menu game là mặt tiền lối vào quán trong phố isometric, nhân vật mèo/thú nhỏ; chỉ lấy bố cục và góc nhìn. Bấm Start: camera thu nhỏ, mờ 2 tường trước, thấy trong quán ([spec tổng Kattery v2](../superpowers/specs/2026-12-23-kattery-v2-core-design.md)) |
 | Hub | `hub-home-annotated-en.png` | **Xem trước:** màn chính có nhãn tiếng Anh cho từng vùng và 7 mục thanh điều hướng dưới |
 | Hub | `hub-home.jpg` | Màn chính bản không nhãn, bố cục tương tự |
 | Quest | `quest-mode-select.jpg` | Chọn chế độ: thẻ lớn "Main Quest", các chế độ phụ có khoá |
