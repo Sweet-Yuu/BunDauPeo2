@@ -19,10 +19,10 @@ Mô hình user chốt 2026-11-16, thay mô hình 🎯 📐 🔨 🔍 ngày 2026-
 
 | Vai | Đọc khi mở kênh | Được ghi | Model |
 |---|---|---|---|
-| 👑 CEO | [roles/ceo.md](roles/ceo.md), [board.md](board.md), roadmap mục "Đang làm"/"Tiếp theo" | `docs/studio/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.claude/skills/`, `.agents/skills/`, `docs/decisions/` (khi user chốt) | Opus 5.5 medium |
+| 👑 CEO | [roles/ceo.md](roles/ceo.md), [board.md](board.md), roadmap mục "Đang làm"/"Tiếp theo" | `docs/studio/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.claude/skills/`, `.agents/skills/`, `docs/decisions/` (khi user chốt) | Opus 5.6 medium |
 | 🧭 Leader | [roles/leader.md](roles/leader.md), `streams/<luồng>.md` | `streams/<luồng>.md`, dòng roadmap của luồng mình | Sonnet 5.5 medium |
-| 🎨 Designer | [roles/designer.md](roles/designer.md), `streams/<luồng>.md`, file brief nêu | `docs/design/*`, spec, kế hoạch, `docs/references/ui-screens.md`, `ReferenceImages/`, scene/prefab khi được giao thay ảnh | Opus 5.5 high |
-| 🔨 Kỹ thuật | [roles/engineer.md](roles/engineer.md), kế hoạch + file brief nêu | code, test, scene/asset của task, roadmap dòng "Đang làm", lesson | Sonnet 5.5 high (Opus 5.5 high khi đụng tiền, save, server) |
+| 🎨 Designer | [roles/designer.md](roles/designer.md), `streams/<luồng>.md`, file brief nêu | `docs/design/*`, spec, kế hoạch, `docs/references/ui-screens.md`, `ReferenceImages/`, scene/prefab khi được giao thay ảnh | Opus 5.6 high |
+| 🔨 Kỹ thuật | [roles/engineer.md](roles/engineer.md), kế hoạch + file brief nêu | code, test, scene/asset của task, roadmap dòng "Đang làm", lesson | Sonnet 5.5 high (Opus 5.6 high khi đụng tiền, save, server) |
 | 📋 Thư ký | [roles/secretary.md](roles/secretary.md) | chỉ git: commit, push | Sonnet 5.5 low |
 
 Chi tiết chọn model cho subagent: [agent-routing.md](agent-routing.md). Mẫu prompt mở kênh: [brief.md](brief.md). Kiểm dung lượng và hiệu năng bằng Profiler: [performance.md](performance.md).

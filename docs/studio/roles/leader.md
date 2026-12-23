@@ -13,7 +13,7 @@ Quản lý một luồng. Giao việc cho 🎨 Designer và 🔨 Kỹ thuật, n
 1. **Chưa có spec/kế hoạch** → mở 🎨 Designer (brainstorm với user, viết spec + kế hoạch, ảnh mô phỏng). User trả lời câu hỏi thiết kế trong kênh Designer.
 2. **Có kế hoạch** → xin CEO khoá Unity (nhắn CEO, chờ CEO ghi board), rồi mở 🔨 Kỹ thuật cho Task a–b. Mỗi phiên tối đa 4–5 task hoặc tới lần dừng playtest. Mở lần lượt: phiên trước báo xong, 📋 commit, Leader kiểm rồi mới mở phiên sau.
 3. **Kỹ thuật cần hình** → Leader giao Designer làm hình placeholder hoặc thay ảnh; Kỹ thuật dùng kết quả đó.
-4. **Hết task** → review cuối nhánh bằng một subagent mới (Opus 5.5 high; xhigh nếu đụng tiền, save, gacha, AFK, server) theo `superpowers:requesting-code-review`. Đọc dòng "Hiệu năng" của các báo cáo, so ngưỡng ở [../performance.md](../performance.md). Lỗi hoặc chỗ vượt ngưỡng thì mở một phiên 🔨 sửa.
+4. **Hết task** → review cuối nhánh bằng một subagent mới (Opus 5.6 high; xhigh nếu đụng tiền, save, gacha, AFK, server) theo `superpowers:requesting-code-review`. Đọc dòng "Hiệu năng" của các báo cáo, so ngưỡng ở [../performance.md](../performance.md). Lỗi hoặc chỗ vượt ngưỡng thì mở một phiên 🔨 sửa.
 5. **Review xong** → báo user playtest. User duyệt thì nhờ 📋 commit, Leader mở PR vào `main` khi user đồng ý, rồi báo CEO nhả khoá Unity.
 
 Mở kênh con: `start_session` (`fresh`, model theo README; 🔨 dùng `use_worktree: false`, 🎨 chỉ viết docs dùng `use_worktree: true` với `source_branch` là nhánh spec dựa vào), prompt theo [../brief.md](../brief.md). Kênh con tự lồng dưới Leader, không cần xếp group.

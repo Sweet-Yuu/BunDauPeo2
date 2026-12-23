@@ -32,7 +32,7 @@ Mức effort: `low`, `medium`, `high`, `xhigh`, `max`.
 
 | Loại việc | Model | Effort | Ví dụ trong dự án |
 |---|---|---|---|
-| Toàn cảnh, chia luồng, viết luật agent | Opus 5.5 | medium | Kênh 👑 CEO |
+| Toàn cảnh, chia luồng, viết luật agent | Opus 5.6 | medium | Kênh 👑 CEO |
 | Quản lý một luồng, viết brief, kiểm kết quả | Sonnet 5.5 | medium | Kênh 🧭 Leader |
 | Báo cáo tiến độ, commit + push | Sonnet 5.5 | low | Kênh 📋 Thư ký (ghi git nên không dùng Haiku, user chốt 2026-11-06) |
 | Tra cứu, đọc log, tìm file | Haiku 5.5 | low | Tìm nơi dùng `Wallet`, đọc log Unity |
@@ -42,18 +42,18 @@ Mức effort: `low`, `medium`, `high`, `xhigh`, `max`.
 | Logic dễ sai, ảnh hưởng tiến độ người chơi | Sonnet 5.5 | high | `SaveService`, AFK, roll gacha, `BattleSession` |
 | Thao tác Editor, scene, ProjectSettings | Sonnet 5.5 | medium | `unity command`, Player Settings |
 | Debug lỗi rõ triệu chứng | Sonnet 5.5 | high | Test đỏ, lỗi compile |
-| Debug lỗi khó hoặc đã sửa 2 lần không xong | Opus 5.5 | xhigh | Lỗi chỉ xuất hiện khi Play |
-| Viết spec, brainstorm, viết kế hoạch | Opus 5.5 | high | Spec Combat, spec Restaurant |
+| Debug lỗi khó hoặc đã sửa 2 lần không xong | Opus 5.6 | xhigh | Lỗi chỉ xuất hiện khi Play |
+| Viết spec, brainstorm, viết kế hoạch | Opus 5.6 | high | Spec Combat, spec Restaurant |
 | Review từng task | Sonnet 5.5 | medium | Khi dùng subagent-driven |
-| Review cuối nhánh | Opus 5.5 | high | Mọi nhánh trước khi coi là xong |
-| Review phần tiền, save, gacha, AFK | Opus 5.5 | xhigh | Thêm cho các nhánh đụng các phần đó |
+| Review cuối nhánh | Opus 5.6 | high | Mọi nhánh trước khi coi là xong |
+| Review phần tiền, save, gacha, AFK | Opus 5.6 | xhigh | Thêm cho các nhánh đụng các phần đó |
 | Cân bằng số liệu | Sonnet 5.5 | medium | Tỉ lệ gacha, hệ số AFK |
 
 Fable 5.1 và effort `max` không dùng mặc định: chỉ dùng khi Opus `xhigh` đã thất bại, hoặc khi bạn yêu cầu. Chưa có số liệu so sánh chi phí cho dự án này.
 
 ## Model của phiên chính
 
-- Lập spec và kế hoạch: Opus 5.5.
+- Lập spec và kế hoạch: Opus 5.6.
 - Làm theo kế hoạch: đổi sang Sonnet 5.5, vì kế hoạch đã chứa quyết định thiết kế.
 - Model phiên chính do bạn đổi bằng `/model`. Model và effort của subagent được đặt khi gọi.
 
