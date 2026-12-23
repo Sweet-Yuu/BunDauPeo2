@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bố cục quán Kattery 16×16</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Coiny&display=swap">
+<style>
+:root{--bg:#fbf5ec;--panel:#fff;--ink:#2b1d12;--muted:#7a6350;--band:#c8733a;--acc:#e8503a;--chip:#f3e4d0;--chipOn:#2b1d12;--chipOnInk:#fff;--ok:#2f8a4a;--bad:#c8372a;
+--fl1:#e3ad72;--fl2:#d79e60;--path:#f7d77c;--res:#f1c28e;--staff:#b97d45;--wall:#f4e2c8;--door:#3b7aa6;--tbl:#6e3f20;--chair:#f2a65a;--stair:#9a6440;--grass:#93cf6c;--tree:#3f8a4a;--sand:#ecd8a6;color-scheme:light}
+:root[data-theme=dark]{--bg:#1c1712;--panel:#272019;--ink:#f5ebde;--muted:#c2ab93;--band:#8f4f24;--chip:#3a2f25;--chipOn:#f5ebde;--chipOnInk:#1c1712;--ok:#6fd08a;--bad:#ff7a6b;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1712;--panel:#272019;--ink:#f5ebde;--muted:#c2ab93;--band:#8f4f24;--chip:#3a2f25;--chipOn:#f5ebde;--chipOnInk:#1c1712;--ok:#6fd08a;--bad:#ff7a6b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+header{background:var(--band);color:#fff;padding:22px 0 18px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+h1{font-family:Coiny,'Be Vietnam Pro',sans-serif;font-weight:400;font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 6px}
+header p{margin:0;max-width:760px;opacity:.95}
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:20px;margin:20px auto 40px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.view{position:static!important}}
+.q{background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.q h3{margin:0 0 8px;font-size:15px}
+.opt{border:0;border-radius:999px;padding:6px 12px;background:var(--chip);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;margin:0 6px 6px 0;text-align:left}
+.opt.on{background:var(--chipOn);color:var(--chipOnInk)}
+.rec{font-size:11px;font-weight:700;color:var(--acc);margin-left:4px}
+.opt.on .rec{color:#ffb19f}
+:root[data-theme=dark] .opt.on .rec{color:var(--acc)}
+.why{font-size:13px;color:var(--muted);margin:2px 0 0}
+.view{background:var(--panel);border-radius:16px;padding:12px;position:sticky;top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.tab{font-family:Coiny,sans-serif;border:0;border-radius:10px;padding:6px 14px;background:var(--chip);color:var(--ink);cursor:pointer;font-size:15px}
+.tab.on{background:#3b6fd1;color:#fff}
+.sp{flex:1}
+.small{font-size:12px;color:var(--muted)}
+svg{width:100%;height:auto;display:block}
+.lb{font-family:'Be Vietnam Pro',sans-serif;font-weight:700;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2.6px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.co{font-family:'Be Vietnam Pro',sans-serif;font-size:8px;fill:var(--muted);text-anchor:middle;dominant-baseline:middle}
+#tip{min-height:22px;font-size:13px;font-weight:600}
+.checks{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px}
+.checks li{padding:3px 0}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.sum{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.notes{font-size:13px;color:var(--muted);margin:10px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Bố cục quán Kattery</h1>
+<p>Quán 16×16 trên sân 48×48, cùng một lưới. Bên trái là các điểm user đã chốt ngày 2026-12-23, bên phải là hình 1F, 2F và sân. Khối màu chỉ thể hiện chỗ đặt và số ô, chưa phải art.</p>
+</div></header>
+<div class="wrap grid">
+<div id="qs"></div>
+<div class="view">
+<div class="bar">
+<button class="tab" data-view="1F">1F</button><button class="tab" data-view="2F">2F</button><button class="tab" data-view="yard">Sân 48×48</button>
+<span class="sp"></span>
+<span class="small">Tường trước:</span><button class="opt" data-wall="show">Hiện (menu)</button><button class="opt" data-wall="fade">Mờ (sau Start)</button>
+</div>
+<svg id="svg" viewBox="0 0 700 450"></svg>
+<div id="tip" class="small">Rê chuột lên một ô để xem toạ độ (x, y) và thứ đặt ở đó.</div>
+<ul class="checks" id="checks"></ul>
+<div class="sum" id="sum"></div>
+<ul class="notes">
+<li>Toạ độ: (0,0) ở góc sau; x tăng xuống phải, y tăng xuống trái. Tầng 1 và sân dùng chung kích thước ô.</li>
+<li>Bộ bàn 1×2 ô: bàn ở giữa, 2 ghế ở 2 đầu, mỗi bộ 2 khách.</li>
+<li>Không kẻ lối đi: cửa chỉ có thảm đỏ 1×2. Ô cam nhạt là chân thang, để trống.</li>
+<li>Tường tạm cao 3 ô; mèo chibi rộng khoảng 1 ô. Kích thước 4 công trình trên sân chỉ là ví dụ.</li>
+</ul>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const S={door:'R2',counter:'opp4',stairs:'back',table:'set',ring:3,place:24,view:'1F',wall:'fade'};
+const Q=[
+ {k:'door',t:'1. Lối vào',lock:1,o:[['R2','Giữa tường trước phải, rộng 2 ô; bên trong chỉ có thảm 1×2, không kẻ lối đi']]},
+ {k:'counter',t:'2. Quầy order',lock:1,o:[['opp4','Tường sau, đối diện cửa, 4 ô; sau quầy 1 hàng cho mèo bán']]},
+ {k:'stairs',t:'3. Cầu thang 3×3',lock:1,o:[['back','Góc sau, cùng chỗ ở mọi tầng']]},
+ {k:'table',t:'4. Bàn ghế',lock:1,o:[['set','Bộ 1×2 ô: 1 bàn + 2 ghế (2 khách); 12 bộ, mỗi bên 6, căn giữa, mở sẵn hết']]},
+ {k:'ring',t:'5. Vành cấm quanh quán (sân)',lock:1,o:[[3,'Bằng chiều cao tường: tường 3 ô → vành 3 ô, tường đổi thì vành đổi theo']],view:'yard'},
+ {k:'place',t:'6. Quán trên sân 48×48',lock:1,o:[[24,'Dịch về phía cửa, cách mép sân 8 ô; lối khách 2×8 ô luôn để trống']],view:'yard'}
+];
+const K=(x,y)=>x+','+y;
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const shade='stroke="rgba(0,0,0,.35)" stroke-width=".7" stroke-linejoin="round"';
+function box(P,x0,y0,x1,y1,h,fill,dash){
+ const T=[P(x0,y0,h),P(x1,y0,h),P(x1,y1,h),P(x0,y1,h)];
+ if(dash)return `<polygon points="${pts(T)}" fill="${fill}" fill-opacity=".25" stroke="${fill}" stroke-width="1.3" stroke-dasharray="3 2"/>`;
+ const R=[P(x1,y0),P(x1,y1),P(x1,y1,h),P(x1,y0,h)],L=[P(x0,y1),P(x1,y1),P(x1,y1,h),P(x0,y1,h)];
+ return `<polygon points="${pts(L)}" fill="${fill}" ${shade}/><polygon points="${pts(L)}" fill="#000" opacity=".28"/><polygon points="${pts(R)}" fill="${fill}" ${shade}/><polygon points="${pts(R)}" fill="#000" opacity=".13"/><polygon points="${pts(T)}" fill="${fill}" ${shade}/>`;
+}
+const text=(P,x,y,z,t,sz=9,c='lb')=>{const [a,b]=P(x,y,z);return `<text class="${c}" x="${a.toFixed(1)}" y="${b.toFixed(1)}" font-size="${sz}">${t}</text>`};
+function chibi(P,x,y,col,W){const [a,b]=P(x+.5,y+.5),r=W*.27,k='stroke="#2b1d12" stroke-width=".9"';
+ return `<ellipse cx="${a}" cy="${b}" rx="${r*1.1}" ry="${r*.45}" fill="#000" opacity=".2"/><ellipse cx="${a}" cy="${b-r*1.05}" rx="${r*.72}" ry="${r*.9}" fill="${col}" ${k}/><circle cx="${a}" cy="${b-r*2.55}" r="${r}" fill="${col}" ${k}/><path d="M${a-r*.95},${b-r*2.9}L${a-r*.8},${b-r*3.85}L${a-r*.2},${b-r*3.45}ZM${a+r*.95},${b-r*2.9}L${a+r*.8},${b-r*3.85}L${a+r*.2},${b-r*3.45}Z" fill="${col}" ${k}/>`}
+// Painter order for iso boxes: A drawn before B when A lies fully behind B on x or y.
+function depthSort(items){
+ const behind=(a,b)=>(a.x1<=b.x0&&!(b.y1<=a.y0))||(a.y1<=b.y0&&!(b.x1<=a.x0));
+ const out=[],left=items.slice();
+ while(left.length){
+  let i=left.findIndex(b=>!left.some(a=>a!==b&&behind(a,b)));
+  if(i<0)i=0; // shortcut: cycle (overlapping boxes) falls back to list order; only seen with bad input.
+  out.push(left.splice(i,1)[0]);
+ }
+ return out;
+}
+const DOOR_ROWS=w=>w===2?[7,8]:[6,7,8];
+
+/* ---------- Tầng 1 ---------- */
+function stairsOf(S){return {back:[0,0,'y'],left:[0,13,'x'],right:[13,0,'y']}[S.stairs]}
+function floorModel(S){
+ const Lm=false,dw=2,door=DOOR_ROWS(dw).map(y=>[15,y]);
+ const ctr=[],staff=[];[6,7,8,9].forEach(y=>{ctr.push([1,y]);staff.push([0,y])});
+ const [sx,sy,so]=stairsOf(S),stairs=[],foot=[];
+ for(let i=0;i<3;i++){for(let j=0;j<3;j++)stairs.push([sx+i,sy+j]);foot.push(so==='y'?[sx+i,sy+3]:[sx+3,sy+i])}
+ // 12 bộ bàn 1×2, 6 mỗi bên, đối xứng qua trục cửa → quầy; căn giữa khoảng trống trước quầy (x 4..15). Mở sẵn hết (user chốt).
+ const tables=[];let n=0;
+ for(const x of[5,9,13])for(const y of[5,10,2,13])tables.push({x,y,n:++n,init:true});
+ let minGap=99;
+ for(const a of tables)for(const b of tables)if(a!==b){
+  const gx=Math.max(b.x-(a.x+2),a.x-(b.x+2)),gy=Math.max(b.y-(a.y+1),a.y-(b.y+1));
+  minGap=Math.min(minGap,Math.max(gx,gy));
+ }
+ const free=256-stairs.length-ctr.length-staff.length-tables.length*2-door.length;
+ const name={};
+ stairs.forEach(p=>name[K(...p)]='Cầu thang 3×3');foot.forEach(p=>name[K(...p)]='Chân thang (để trống)');
+ ctr.forEach(p=>name[K(...p)]='Quầy order');staff.forEach(p=>name[K(...p)]='Sau quầy (mèo bán hàng)');
+ door.forEach(p=>name[K(...p)]='Thảm lối vào 1×2');
+ tables.forEach(u=>{const t=`Bộ bàn ${u.n}${u.init?'':' (mở thêm)'}`;name[K(u.x,u.y)]=t+' · ghế';name[K(u.x+1,u.y)]=t+' · ghế'});
+ return {Lm,dw,door,ctr,staff,stairs,foot,so,tables,minGap,free,name};
+}
+const W=40,H=20,OX=345,OY=100,HW=60,HD=42;
+const P=(x,y,z=0)=>[OX+(x-y)*W/2,OY+(x+y)*H/2-z];
+function backWalls(P,HW,windows){
+ let s=`<polygon points="${pts([P(0,16),P(0,0),P(0,0,HW),P(0,16,HW)])}" fill="var(--wall)" ${shade}/><polygon points="${pts([P(0,16),P(0,0),P(0,0,HW),P(0,16,HW)])}" fill="#000" opacity=".1"/>`;
+ s+=`<polygon points="${pts([P(0,0),P(16,0),P(16,0,HW),P(0,0,HW)])}" fill="var(--wall)" ${shade}/>`;
+ if(windows){for(const a of[5,10])s+=`<polygon points="${pts([P(a,0,22),P(a+2,0,22),P(a+2,0,46),P(a,0,46)])}" fill="#bfe3f2" ${shade}/>`;
+  for(const a of[6])s+=`<polygon points="${pts([P(0,a,22),P(0,a+2,22),P(0,a+2,46),P(0,a,46)])}" fill="#a9d2e3" ${shade}/>`}
+ return s;
+}
+function frontWalls(P,HW,doorSet,mode){
+ let s='';
+ const seg=(a,b,isDoor,dark)=>{
+  const poly=(z0,z1)=>`<polygon points="${pts([P(...a,z0),P(...b,z0),P(...b,z1),P(...a,z1)])}" fill="var(--wall)" ${shade}/>`+(dark?`<polygon points="${pts([P(...a,z0),P(...b,z0),P(...b,z1),P(...a,z1)])}" fill="#000" opacity=".1"/>`:'');
+  return isDoor?poly(HD,HW):poly(0,HW);
+ };
+ for(let j=0;j<16;j++)s+=seg([16,j],[16,j+1],doorSet.has(K(15,j)),false);
+ for(let i=0;i<16;i++)s+=seg([i,16],[i+1,16],doorSet.has(K(i,15)),true);
+ const outline=`<polyline points="${pts([P(0,16,HW),P(16,16,HW),P(16,0,HW)])}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 3" opacity=".55"/>`;
+ return mode==='show'?`<g>${s}</g>`:`<g opacity=".12">${s}</g>${outline}`;
+}
+function stairsItems(P,sx,sy,so,dash,lab){
+ const it=[];
+ for(let k=0;k<3;k++){
+  const h=36-12*k; // k=0 farthest from foot = highest
+  const b=so==='y'?{x0:sx,y0:sy+k,x1:sx+3,y1:sy+k+1}:{x0:sx+k,y0:sy,x1:sx+k+1,y1:sy+3};
+  it.push({...b,draw:()=>box(P,b.x0,b.y0,b.x1,b.y1,h,'var(--stair)',dash)+(k===2?text(P,sx+1.5,sy+1.5,40,lab,9):'')});
+ }
+ return it;
+}
+function hiddenByFront(x,y,h){const d=Math.min(16-(x+.5),16-(y+.5));return d*H+h<=HW}
+function drawFloor1(M){
+ let s='',fl='';
+ const typ={};M.foot.forEach(p=>typ[K(...p)]='var(--res)');M.staff.forEach(p=>typ[K(...p)]='var(--staff)');
+ for(let x=0;x<16;x++)for(let y=0;y<16;y++)fl+=`<polygon points="${pts([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)])}" fill="${typ[K(x,y)]||((x+y)%2?'var(--fl1)':'var(--fl2)')}" stroke="rgba(0,0,0,.12)" stroke-width=".6"/>`;
+ s+=backWalls(P,HW,true)+fl;
+ // doormat outside + label
+ const mid=(M.dw===2?8:7.5);
+ if(M.Lm)s+=`<polygon points="${pts([P(DOOR_ROWS(M.dw)[0],16),P(DOOR_ROWS(M.dw).at(-1)+1,16),P(DOOR_ROWS(M.dw).at(-1)+1,17),P(DOOR_ROWS(M.dw)[0],17)])}" fill="var(--door)" opacity=".85"/>`+text(P,mid,17.9,0,'LỐI VÀO',10);
+ else s+=`<polygon points="${pts([P(16,DOOR_ROWS(M.dw)[0]),P(16,DOOR_ROWS(M.dw).at(-1)+1),P(17,DOOR_ROWS(M.dw).at(-1)+1),P(17,DOOR_ROWS(M.dw)[0])])}" fill="var(--door)" opacity=".85"/>`+text(P,17.9,mid,0,'LỐI VÀO',10);
+ const items=[];
+ const bb=ps=>({x0:Math.min(...ps.map(p=>p[0])),y0:Math.min(...ps.map(p=>p[1])),x1:Math.max(...ps.map(p=>p[0]))+1,y1:Math.max(...ps.map(p=>p[1]))+1});
+ const c=bb(M.ctr);items.push({...c,draw:()=>box(P,c.x0,c.y0,c.x1,c.y1,18,'var(--acc)')+text(P,(c.x0+c.x1)/2,(c.y0+c.y1)/2,18,'QUẦY',10)});
+ const sf=M.staff[1];items.push({x0:sf[0],y0:sf[1],x1:sf[0]+1,y1:sf[1]+1,draw:()=>chibi(P,sf[0],sf[1],'#f7f1e6',W)});
+ items.push(...stairsItems(P,...stairsOf(S),false,'THANG ↑2F'));
+ M.tables.forEach(u=>{const d=!u.init,x=u.x,y=u.y;
+  items.push({x0:x,y0:y,x1:x+.45,y1:y+1,draw:()=>box(P,x+.05,y+.2,x+.45,y+.8,8,'var(--chair)',d)});
+  items.push({x0:x+.45,y0:y,x1:x+1.55,y1:y+1,draw:()=>box(P,x+.5,y+.1,x+1.5,y+.9,13,'var(--tbl)',d)+text(P,x+1,y+.5,13,u.n,8)});
+  items.push({x0:x+1.55,y0:y,x1:x+2,y1:y+1,draw:()=>box(P,x+1.55,y+.2,x+1.95,y+.8,8,'var(--chair)',d)});
+ });
+ s+=`<polygon points="${pts([P(15.1,7.1),P(15.9,7.1),P(15.9,8.9),P(15.1,8.9)])}" fill="#c0392b" stroke="#f1c40f" stroke-width="1.5"/>`;
+ items.push({x0:15,y0:8,x1:16,y1:9,draw:()=>chibi(P,15,8,'#ffd166',W)});
+ items.push({x0:8,y0:5,x1:9,y1:6,draw:()=>chibi(P,8,5,'#7fc8f8',W)});
+ depthSort(items).forEach(i=>s+=i.draw());
+ s+=frontWalls(P,HW,new Set(M.door.map(p=>K(...p))),S.wall);
+ for(let i=0;i<16;i++)s+=text(P,i+.5,-.4,HW+8,i,8,'co')+text(P,-.4,i+.5,HW+8,i,8,'co');
+ s+=text(P,8,-1.4,HW+10,'x →',9,'co')+text(P,-1.4,8,HW+10,'y →',9,'co');
+ return s;
+}
+/* ---------- Tầng 2 ---------- */
+function drawFloor2(){
+ let s=backWalls(P,HW,true);
+ const [sx,sy,so]=stairsOf(S);
+ for(let x=0;x<16;x++)for(let y=0;y<16;y++)s+=`<polygon points="${pts([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)])}" fill="${(x+y)%2?'var(--fl1)':'var(--fl2)'}" stroke="rgba(0,0,0,.12)" stroke-width=".6"/>`;
+ for(let i=0;i<3;i++){const f=so==='y'?[sx+i,sy+3]:[sx+3,sy+i];s+=`<polygon points="${pts([P(...f),P(f[0]+1,f[1]),P(f[0]+1,f[1]+1),P(f[0],f[1]+1)])}" fill="var(--res)" stroke="rgba(0,0,0,.12)" stroke-width=".6"/>`}
+ const items=[...stairsItems(P,sx,sy,so,false,'THANG ↓1F')];
+ const ex=[['Thảm',7,7,10,10,1],['Sofa',6,3,8,4,14],['Kệ',12,6,13,8,30],['Bàn',4,10,5,12,12]];
+ ex.forEach(([n,x0,y0,x1,y1,h])=>items.push({x0,y0,x1,y1,draw:()=>box(P,x0,y0,x1,y1,h,'#8a7bd1',true)+text(P,(x0+x1)/2,(y0+y1)/2,h,n+' (ví dụ)',8)}));
+ depthSort(items).forEach(i=>s+=i.draw());
+ s+=frontWalls(P,HW,new Set(),S.wall);
+ for(let i=0;i<16;i++)s+=text(P,i+.5,-.4,HW+8,i,8,'co')+text(P,-.4,i+.5,HW+8,i,8,'co');
+ return s;
+}
+/* ---------- Sân ---------- */
+const YN=48,W2=14,H2=7,OX2=360,OY2=55;
+const P2=(x,y,z=0)=>[OX2+(x-y)*W2/2,OY2+(x+y)*H2/2-z];
+function yardModel(S){
+ const ox=S.place,oy=(YN-16)/2,r=S.ring,Lm=S.door[0]==='L',m=(x,y)=>Lm?[y,x]:[x,y],dw=S.door.endsWith('3')?3:2;
+ const used=new Set(),name={},ring=[],lane=[];
+ for(let x=0;x<YN;x++)for(let y=0;y<YN;y++){
+  const d=Math.max(ox-x,x-(ox+15),oy-y,y-(oy+15),0);
+  if(d===0){used.add(K(x,y));name[K(x,y)]=`Quán (ô quán ${x-ox},${y-oy})`}
+  else if(d<=r){used.add(K(x,y));ring.push([x,y]);name[K(x,y)]='Vành cấm'}
+ }
+ DOOR_ROWS(dw).forEach(y=>{for(let x=ox+16;x<YN;x++){const p=m(x,oy+y);lane.push(p);used.add(K(...p));if(!name[K(...p)]||name[K(...p)]==='Vành cấm')name[K(...p)]='Lối khách vào (để trống)'}});
+ const RX=ox+16+r,RY=oy+16+r,edge=YN-RX<4;
+ const defs=edge?[['Bếp',4,'var(--acc)',[ox+13,RY+3]],['Farm 1',4,'#e9c46a',[ox+7,RY+3]],['Farm 2',3,'#a8d672',[ox+1,RY+3]],['Farm 3',3,'#f4a3a8',[ox-6,oy+13]]]
+  :[['Bếp',4,'var(--acc)',[RX+2.5,oy+3]],['Farm 1',4,'#e9c46a',[RX+2.5,oy+13]],['Farm 2',3,'#a8d672',[ox+7,RY+2]],['Farm 3',3,'#f4a3a8',[RX+2,RY+2]]];
+ const blds=[];
+ const place=(s,t,gap)=>{let best=null;
+  for(let x=0;x<=YN-s;x++)for(let y=0;y<=YN-s;y++){let ok=true;
+   for(let i=-gap;i<s+gap&&ok;i++)for(let j=-gap;j<s+gap;j++){const inner=i>=0&&j>=0&&i<s&&j<s;const k=K(x+i,y+j);if(used.has(k)&&(inner||!name[k]||name[k].startsWith('CT:'))){ok=false;break}}
+   if(!ok)continue;const d=Math.hypot(x+s/2-t[0],y+s/2-t[1]);if(!best||d<best.d)best={x,y,d}}
+  return best};
+ for(const [n,s,c,t0] of defs){const t=m(...t0);const b=place(s,t,1);if(!b){blds.push({n,miss:true});continue}
+  blds.push({n,s,c,x:b.x,y:b.y});for(let i=0;i<s;i++)for(let j=0;j<s;j++){used.add(K(b.x+i,b.y+j));name[K(b.x+i,b.y+j)]='CT:'+n}}
+ const trees=[];
+ for(const t of[[ox-5,oy+4],[ox-9,oy+9],[ox+4,oy-5],[ox+11,oy-6],[3,YN-5],[5,8],[ox+4,RY+9],[ox-9,RY+4]]){const b=place(1,t,0);if(b&&b.d<4){trees.push(b);used.add(K(b.x,b.y));name[K(b.x,b.y)]='Cây trang trí (đặt tự do)'}}
+ return {ox,oy,r,Lm,dw,ring,lane,blds,trees,name,used:lane.filter(p=>p[0]>=RX).length,left:oy-r,rear:ox-r,front:Math.max(0,YN-RX)};
+}
+function drawYard(Y){
+ let s=`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f6b3a6"/><line x1="0" y1="0" x2="0" y2="5" stroke="#e8503a" stroke-width="1.6"/></pattern></defs>`;
+ s+=`<rect x="12" y="22" width="696" height="400" rx="28" fill="var(--grass)"/>`;
+ for(const [a,b] of[[50,60],[80,90],[640,60],[670,95],[45,380],[90,400],[650,385],[690,350]])s+=`<circle cx="${a}" cy="${b}" r="11" fill="var(--tree)"/><circle cx="${a-4}" cy="${b-4}" r="4" fill="#fff" opacity=".15"/>`;
+ s+=`<text class="co" x="360" y="414" font-size="10">Nền vuông to: chỉ trang trí, không đặt đồ</text>`;
+ s+=`<polygon points="${pts([P2(0,0),P2(YN,0),P2(YN,YN),P2(0,YN)])}" fill="var(--grass)" stroke="rgba(0,0,0,.35)" stroke-dasharray="5 4"/>`;
+ for(let i=0;i<=YN;i++)s+=`<line x1="${P2(i,0)[0]}" y1="${P2(i,0)[1]}" x2="${P2(i,YN)[0]}" y2="${P2(i,YN)[1]}" stroke="rgba(0,0,0,.07)"/><line x1="${P2(0,i)[0]}" y1="${P2(0,i)[1]}" x2="${P2(YN,i)[0]}" y2="${P2(YN,i)[1]}" stroke="rgba(0,0,0,.07)"/>`;
+ const cell=(x,y,f,o='')=>`<polygon points="${pts([P2(x,y),P2(x+1,y),P2(x+1,y+1),P2(x,y+1)])}" fill="${f}" ${o}/>`;
+ Y.ring.forEach(p=>s+=cell(...p,'url(#hatch)','opacity=".85"'));
+ Y.lane.forEach(p=>s+=cell(...p,'var(--sand)'));
+ const ox=Y.ox,oy=Y.oy,QH=3*H2; // tường cao 3 ô, bằng vành cấm
+ 
+ const items=[{x0:ox,y0:oy,x1:ox+16,y1:oy+16,draw:()=>{
+  let q=`<polygon points="${pts([P2(ox,oy),P2(ox+16,oy),P2(ox+16,oy+16),P2(ox,oy+16)])}" fill="var(--fl1)" ${shade}/>`;
+  q+=`<polygon points="${pts([P2(ox,oy+16),P2(ox,oy),P2(ox,oy,QH),P2(ox,oy+16,QH)])}" fill="var(--wall)" ${shade}/><polygon points="${pts([P2(ox,oy),P2(ox+16,oy),P2(ox+16,oy,QH),P2(ox,oy,QH)])}" fill="var(--wall)" ${shade}/>`;
+  q+=`<polyline points="${pts([P2(ox,oy+16,QH),P2(ox+16,oy+16,QH),P2(ox+16,oy,QH)])}" fill="none" stroke="var(--ink)" stroke-dasharray="4 3" opacity=".5"/>`;
+  q+=text(P2,ox+8,oy+8,0,'QUÁN 16×16',12)+text(P2,ox-.6,oy-.6,QH+6,`(${ox},${oy})`,9,'co');
+  return q}}];
+ Y.blds.filter(b=>!b.miss).forEach(b=>items.push({x0:b.x,y0:b.y,x1:b.x+b.s,y1:b.y+b.s,draw:()=>box(P2,b.x,b.y,b.x+b.s,b.y+b.s,16,b.c)+text(P2,b.x+b.s/2,b.y+b.s/2,16,`${b.n} ${b.s}×${b.s}`,10)}));
+ Y.trees.forEach(t=>items.push({x0:t.x,y0:t.y,x1:t.x+1,y1:t.y+1,draw:()=>{const [a,b]=P2(t.x+.5,t.y+.5);return `<ellipse cx="${a}" cy="${b}" rx="7" ry="3" fill="#000" opacity=".2"/><rect x="${a-1.5}" y="${b-10}" width="3" height="10" fill="#7a4b2a"/><circle cx="${a}" cy="${b-15}" r="8" fill="var(--tree)"/>`}}));
+ depthSort(items).forEach(i=>s+=i.draw());
+ const mid=DOOR_ROWS(Y.dw).reduce((a,b)=>a+b,0)/Y.dw+.5;
+ s+=Y.Lm?text(P2,ox+mid,YN-4,0,'lối khách',9):text(P2,Y.front?YN-3:YN+3,oy+mid,0,'lối khách',9);
+ s+=text(P2,-.8,-.8,4,'(0,0)',9,'co')+text(P2,YN+1,YN+1,0,`(${YN-1},${YN-1})`,9,'co');
+ return s;
+}
+/* ---------- UI ---------- */
+function renderControls(){
+ $('#qs').innerHTML=Q.map(q=>`<div class="q" data-k="${q.k}"><h3>${q.t}${q.lock?' <span class="rec">đã chốt</span>':''}</h3><div>${q.o.map(([v,l,r])=>`<button class="opt${S[q.k]===v?' on':''}" data-v="${v}">${l}${r?'<span class="rec">đề xuất</span>':''}</button>`).join('')}</div>${q.why?`<p class="why">${q.why}</p>`:''}</div>`).join('');
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.view===S.view));
+ document.querySelectorAll('[data-wall]').forEach(b=>b.classList.toggle('on',b.dataset.wall===S.wall));
+}
+let M,Y;
+function render(){
+ renderControls();
+ M=floorModel(S);Y=yardModel(S);
+ const svg=$('#svg');
+ if(S.view==='yard'){svg.setAttribute('viewBox','0 0 720 430');svg.innerHTML=drawYard(Y)}
+ else{svg.setAttribute('viewBox','0 0 700 450');svg.innerHTML=S.view==='1F'?drawFloor1(M):drawFloor2()}
+ const ck=(ok,t)=>`<li><span class="${ok?'ok':'bad'}">${ok?'✓':'✗'}</span> ${t}</li>`;
+ let c='';
+ if(S.view==='yard'){
+  const miss=Y.blds.filter(b=>b.miss).map(b=>b.n);
+  c+=ck(!miss.length,miss.length?`Không đủ chỗ cho: ${miss.join(', ')}`:'Đặt được cả 4 công trình (Bếp + 3 farm), cách nhau ít nhất 1 ô, không chạm vành cấm và lối khách.');
+  c+=ck(true,`Lối khách dài ${Y.lane.length/2} ô, lấy mất ${Y.used} ô đặt được. Ngoài vành cấm còn: phía sau trái ${Y.rear} ô, phía sau phải và trước trái mỗi bên ${Y.left} ô, phía cửa ${Y.front} ô.`);
+  c+=ck(true,`Vành cấm rộng ${Y.r} ô (bằng chiều cao tường), tổng ${Y.ring.length} ô không đặt được gì (gạch đỏ). Tường che đúng phần này, ô ngoài vành luôn nhìn thấy.`);
+ }else if(S.view==='2F'){
+  c+=ck(true,'Tầng 2: phòng trống 16×16, cầu thang 3×3 cùng góc với tầng 1. Còn 244 ô sắp xếp tự do (trừ thang 9 ô + chân thang 3 ô).');
+  c+=ck(true,'Đồ tím nét đứt chỉ là ví dụ người chơi tự đặt.');
+ }else{
+  c+=ck(true,'12 bộ bàn (24 khách), mỗi bên trục cửa → quầy 6 bộ, căn giữa, mở sẵn hết. Lên cấp chỉ thêm và nâng công trình ngoài sân.');
+  c+=ck(M.minGap>=1,`Khoảng hở hẹp nhất giữa hai bộ bàn: ${M.minGap} ô. Mèo chibi khoảng 1 ô (xanh) đi lọt thoải mái.`);
+  c+=ck(true,`Ô trống còn lại cho trang trí: ${M.free} / 256.`);
+  c+=ck(true,'Món trên quầy và đồ sát tường sau không bị tường che (tường sau nằm phía sau đồ).');
+  c+=ck(true,'Tường trước chỉ hiện ở menu; vào game thì mờ rồi ẩn hẳn (user chốt), nên không che gì.');
+ }
+ $('#checks').innerHTML=c;
+ const lab=k=>{const q=Q.find(q=>q.k===k);return q.o.find(o=>o[0]===S[k])[1]};
+ $('#sum').innerHTML=`<b>Đã chốt:</b> ${Q.map(q=>`${q.t.split('. ')[1]}: <b>${lab(q.k)}</b>`).join(' · ')}`;
+}
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.closest('.q').dataset.k,q=Q.find(q=>q.k===k);
+ S[k]=q.o.find(o=>String(o[0])===b.dataset.v)[0];if(q.view)S.view=q.view;else if(S.view==='yard'&&k!=='door')S.view='1F';
+ render()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;render()});
+document.querySelectorAll('[data-wall]').forEach(b=>b.onclick=()=>{S.wall=b.dataset.wall;if(S.view==='yard')S.view='1F';render()});
+$('#svg').addEventListener('mousemove',e=>{
+ const svg=$('#svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+ const yard=S.view==='yard',w=yard?W2:W,h=yard?H2:H,ox=yard?OX2:OX,oy=yard?OY2:OY,n=yard?YN:16;
+ const a=(p.x-ox)/(w/2),b=(p.y-oy)/(h/2),x=Math.floor((a+b)/2),y=Math.floor((b-a)/2);
+ if(x<0||y<0||x>=n||y>=n){$('#tip').textContent='Rê chuột lên một ô để xem toạ độ (x, y) và thứ đặt ở đó.';return}
+ let t=yard?(Y.name[K(x,y)]||'Sân trống (đặt công trình / trang trí tự do)').replace('CT:',''):S.view==='2F'?'Tầng 2, ô tự do':(M.name[K(x,y)]||'Ô trống (trang trí)');
+ $('#tip').textContent=`Ô (${x}, ${y}) · ${t}`;
+});
+render();
+</script>
+</body>
+</html>
