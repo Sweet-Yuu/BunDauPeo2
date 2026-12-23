@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
@@ -12,6 +13,9 @@ namespace BunDauPeo.Boot
         private readonly NewGameConfig _newGame;
 
         public PlayerSave Save { get; }
+
+        // Danh mục Item của GameData: ServerStateApplier suy mảnh nhân vật từ Item nhóm Fragment (tới Task 6 Kattery v2).
+        public IReadOnlyList<ItemData> ItemData { get; set; }
         public Wallet Wallet { get; }
         public Roster Roster { get; }
         public bool IsNewGame { get; private set; }
@@ -156,7 +160,7 @@ namespace BunDauPeo.Boot
         // Server là bản chính của 8 field nó giữ (spec con 4.3): chép vào save, lưu bản đệm, báo view.
         public bool ApplyServerState(ServerState state)
         {
-            ServerStateApplier.Apply(Save, state);
+            ServerStateApplier.Apply(Save, state, ItemData);
             var saved = Persist();
             Wallet.NotifyChanged();
             Roster.NotifyChanged();

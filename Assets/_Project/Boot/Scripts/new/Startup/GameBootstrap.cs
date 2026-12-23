@@ -5,6 +5,7 @@ using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Missions;
 using BunDauPeo.Gacha;
+using BunDauPeo.Items;
 using BunDauPeo.Restaurant;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,6 +22,7 @@ namespace BunDauPeo.Boot
         [SerializeField] private StarConfig _starConfig;
         [SerializeField] private LevelConfig _levelConfig;
         [SerializeField] private MissionCatalog _missionCatalog;
+        [SerializeField] private ItemCatalog _itemCatalog;
         [SerializeField] private string _startScene;
         // Quá hạn này mà bảng chữ chưa nạp xong (mạng web lỗi) thì vẫn vào Tiêu đề.
         [SerializeField] private float _textLoadTimeoutSeconds;
@@ -105,6 +107,12 @@ namespace BunDauPeo.Boot
                 return;
             }
 
+            if (_itemCatalog == null)
+            {
+                Debug.LogError($"{nameof(GameBootstrap)}: field {nameof(_itemCatalog)} is not assigned.", this);
+                return;
+            }
+
             if (_active != null && _active != this)
             {
                 Destroy(gameObject);
@@ -117,7 +125,8 @@ namespace BunDauPeo.Boot
             GameLanguage.Current = GameLanguage.Resolve(cached?.Language ?? "");
 
             // Dữ liệu cân bằng dựng một lần từ các SO: server Local dùng để chạy luật, máy so mã băm với server thật.
-            var gameData = GameDataBuilder.Build(_catalog, _bannerCatalog, _starConfig, _combatConfig, _newGameConfig, _missionCatalog);
+            var gameData = GameDataBuilder.Build(_catalog, _bannerCatalog, _starConfig, _combatConfig, _newGameConfig, _missionCatalog,
+                _itemCatalog, _levelConfig, _restaurantConfig);
 
             var server = ServerFactory != null
                 ? ServerFactory()

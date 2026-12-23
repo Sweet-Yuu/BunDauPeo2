@@ -2260,6 +2260,150 @@ MonoBehaviour:
     m_Localized: "C\u1EA7n {0} Coin"
     m_Metadata:
       m_Items: []
+  - m_Id: 2657667399249920
+    m_Localized: "M\u1EA3nh Nem Chua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667550244864
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng sao Nem Chua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667550244865
+    m_Localized: "Nh\u1EADn t\u1EEB: quay tr\xF9ng nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286656
+    m_Localized: "M\u1EA3nh Ch\u1EA3 C\u1ED1m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286657
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng sao Ch\u1EA3 C\u1ED1m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286658
+    m_Localized: "Nh\u1EADn t\u1EEB: quay tr\xF9ng nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356928
+    m_Localized: "M\u1EA3nh \u0110\u1EADu Ph\u1EE5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356929
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng sao \u0110\u1EADu Ph\u1EE5."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356930
+    m_Localized: "Nh\u1EADn t\u1EEB: quay tr\xF9ng nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981632
+    m_Localized: "M\u1EA3nh M\u1EAFm T\xF4m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981633
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng sao M\u1EAFm T\xF4m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981634
+    m_Localized: "Nh\u1EADn t\u1EEB: quay tr\xF9ng nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383552
+    m_Localized: "M\u1EA3nh L\xF2ng D\u1ED3i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383553
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng sao L\xF2ng D\u1ED3i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383554
+    m_Localized: "Nh\u1EADn t\u1EEB: quay tr\xF9ng nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003200
+    m_Localized: "M\u1EA3nh B\xFAn L\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003201
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng sao B\xFAn L\xE1."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003202
+    m_Localized: "Nh\u1EADn t\u1EEB: quay tr\xF9ng nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086784
+    m_Localized: "Rau th\u1EED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086785
+    m_Localized: "Item th\u1EED cho Editor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086786
+    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379840
+    m_Localized: "N\u1EA5m hi\u1EBFm th\u1EED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379841
+    m_Localized: "Item th\u1EED cho Editor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379842
+    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450112
+    m_Localized: "M\xF3n th\u1EED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450113
+    m_Localized: "Item th\u1EED cho Editor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450114
+    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714688
+    m_Localized: "B\u1EA3n thi\u1EBFt k\u1EBF th\u1EED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714689
+    m_Localized: "Item th\u1EED cho Editor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714690
+    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893824
+    m_Localized: "\u0110\xE1 th\u0103ng c\u1EA5p th\u1EED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893825
+    m_Localized: "Item th\u1EED cho Editor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893826
+    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712832
+    m_Localized: "V\xE9 qu\xE9t th\u1EED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712833
+    m_Localized: "Item th\u1EED cho Editor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712834
+    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

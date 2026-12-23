@@ -53,5 +53,15 @@ namespace BunDauPeo.Core
         Task<OnlineResult<CommandResponse>> ListGiftsAsync(string lang);
         Task<OnlineResult<CommandResponse>> ClaimGiftAsync(string requestId, string giftId);
         Task<OnlineResult<CommandResponse>> ClaimAllGiftsAsync(string requestId);
+
+        // Item + Inventory (spec Item 7). Coin, Item, cấp nhân vật chỉ đổi qua các lệnh này; Dev* chỉ ở môi trường dev.
+        Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId);
+        Task<OnlineResult<CommandResponse>> BuyFurnitureAsync(string requestId, string furnitureId);
+        Task<OnlineResult<CommandResponse>> ClaimRewardMailAsync(string requestId, string mailId);
+        Task<OnlineResult<CommandResponse>> ClaimAllRewardMailsAsync(string requestId);
+        // shortcut: lệnh tạm Coin quán cũ, xoá khi Quán v2 chạy (spec Item 7.6)
+        Task<OnlineResult<CommandResponse>> ReportRestaurantCoinAsync(string requestId, long amount);
+        Task<OnlineResult<CommandResponse>> DevAddCoinAsync(string requestId, long amount);
+        Task<OnlineResult<CommandResponse>> DevGrantItemAsync(string requestId, string itemId, long count);
     }
 }

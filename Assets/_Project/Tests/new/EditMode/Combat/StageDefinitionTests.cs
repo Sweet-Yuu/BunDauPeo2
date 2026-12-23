@@ -101,21 +101,35 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CoinRewardLine_StillRejected()
+        public void CoinRewardLine_IsAllowed()
         {
+            // Coin màn do server cộng (spec Item 5.2).
             var errors = Edited(Battle(), so => CombatTestData.SetRewards(so.FindProperty("_firstClearReward"),
-                Amount(CurrencyType.ExpPotion, 10), Amount(CurrencyType.Coin, 5)));
-            Assert.That(errors, Has.Some.StartsWith("FirstClearReward[1]"));
+                Amount(CurrencyType.Gem, 10), Amount(CurrencyType.Coin, 5)));
+            Assert.IsEmpty(errors);
         }
 
         [Test]
-        public void Validate_RewardWithCoin_Reported()
+        public void Validate_StoryWithItems_Reported()
+        {
+            var errors = Edited(CombatTestData.Story("s"), so =>
+            {
+                var items = so.FindProperty("_firstClearItems");
+                items.arraySize = 1;
+                items.GetArrayElementAtIndex(0).FindPropertyRelative("Id").stringValue = "item_x";
+                items.GetArrayElementAtIndex(0).FindPropertyRelative("Count").longValue = 1;
+            });
+            Assert.That(errors, Has.Some.StartsWith("Items"));
+        }
+
+        [Test]
+        public void Validate_RewardWithCoin_AllowedInBothLists()
         {
             foreach (var (field, name) in new[] { ("_firstClearReward", "FirstClearReward"), ("_repeatReward", "RepeatReward") })
             {
                 var errors = Edited(Battle(), so => CombatTestData.SetRewards(so.FindProperty(field),
-                    Amount(CurrencyType.Material, 5), Amount(CurrencyType.Coin, 5)));
-                Assert.That(errors, Has.Some.StartsWith($"{name}[1]"), name);
+                    Amount(CurrencyType.Gem, 5), Amount(CurrencyType.Coin, 5)));
+                Assert.IsEmpty(errors, name);
             }
         }
 

@@ -32,7 +32,9 @@ namespace BunDauPeo.Tests
 
         static string Json(ServerState s) => JsonUtility.ToJson(s);
 
-        static long FragmentsOf(ServerState s, string id) => s.Fragments.Where(f => f.CharacterId == id).Sum(f => f.Count);
+        static string Frag(string characterId) => FragmentItems.Id(characterId);
+
+        static long FragmentsOf(ServerState s, string id) => InventoryRules.Count(s, Frag(id));
 
         static int PityOf(ServerState s, string bannerId) => s.GachaPity.Single(p => p.BannerId == bannerId).Pulls;
 
@@ -288,7 +290,7 @@ namespace BunDauPeo.Tests
         {
             var s = State();
             s.OwnedCharacterIds.Add(id);
-            s.Fragments.Add(new FragmentCount { CharacterId = id, Count = fragments });
+            if (fragments > 0) s.Items.Add(new ItemCount(Frag(id), fragments));
             if (starUps > 0) s.StarUps.Add(new StarUpEntry { CharacterId = id, Count = starUps });
             return s;
         }
@@ -303,7 +305,7 @@ namespace BunDauPeo.Tests
 
             // 2. chưa sở hữu: NotOwned dù đủ mảnh.
             var notOwned = State();
-            notOwned.Fragments.Add(new FragmentCount { CharacterId = "r1", Count = 10 });
+            notOwned.Items.Add(new ItemCount(Frag("r1"), 10));
             AssertStarRejected(notOwned, "r1", CommandCode.NotOwned, "not owned");
 
             // 3. đã 5★: MaxStars dù đủ mảnh (1★ + 4 lần nâng).
@@ -348,7 +350,7 @@ namespace BunDauPeo.Tests
         public void StarUp_SpendsFragments_IncrementsCount()
         {
             var s = StarState("r0", 3);
-            s.Fragments.Add(new FragmentCount { CharacterId = "r1", Count = 9 });
+            s.Items.Add(new ItemCount(Frag("r1"), 9));
             s.StarUps.Add(new StarUpEntry { CharacterId = "r1", Count = 2 });
 
             var first = ServerHandlers.StarUp(s, _data, "r0");
@@ -359,7 +361,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, s.StarUps.Single(e => e.CharacterId == "r0").Count);
 
             // Lần hai: dòng cũ tăng lên, không thêm dòng mới.
-            s.Fragments[s.Fragments.FindIndex(f => f.CharacterId == "r0")] = new FragmentCount { CharacterId = "r0", Count = 4 };
+            s.Items[s.Items.FindIndex(i => i.Id == Frag("r0"))] = new ItemCount(Frag("r0"), 4);
             var second = ServerHandlers.StarUp(s, _data, "r0");
             Assert.AreEqual(3, ((StarUpPayload)second.Payload).NewStars);
             Assert.AreEqual(0, FragmentsOf(s, "r0"));
@@ -370,6 +372,97 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(9, FragmentsOf(s, "r1"));
             Assert.AreEqual(2, s.StarUps.Single(e => e.CharacterId == "r1").Count);
             Assert.AreEqual(2000, s.Gem);
+        }
+
+        [Test]
+        public void GachaPull_Duplicate_GrantsFragmentItem_NotCountedTowardCap()
+        {
+            _data.IngredientCap = 1;
+            _data.Items.Add(new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient });
+            var s = State();
+            s.OwnedCharacterIds.Add("x0");
+            s.Items.Add(new ItemCount("item_farm", 1));
+            _data.Banners[0].DupFragmentsSSR = 4;
+
+            var pull = Payload(ServerHandlers.GachaPull(s, _data, Ctx(new ScriptedRandom(0.0, 0.99, 0.0)), "b", 1)).Pulls[0];
+
+            Assert.AreEqual(("x0", false, 4L), (pull.CharacterId, pull.IsNew, pull.Fragments));
+            Assert.AreEqual(4, InventoryRules.Count(s, Frag("x0")), "full inventory still takes fragments");
+            CollectionAssert.IsEmpty(s.RewardMails);
+        }
+
+        [Test]
+        public void GachaPull_Duplicate_NoFragmentItemInData_GrantsNoFragments()
+        {
+            _data.Items.Clear();
+            var s = State();
+            s.OwnedCharacterIds.Add("x0");
+            _data.Banners[0].DupFragmentsSSR = 4;
+
+            var pull = Payload(ServerHandlers.GachaPull(s, _data, Ctx(new ScriptedRandom(0.0, 0.99, 0.0)), "b", 1)).Pulls[0];
+
+            Assert.AreEqual(("x0", 0L), (pull.CharacterId, pull.Fragments));
+            CollectionAssert.IsEmpty(s.Items);
+        }
+
+        [Test]
+        public void StarUp_SpendsFragmentItem()
+        {
+            var s = StarState("r0", 5);
+            Assert.AreEqual(CommandCode.Ok, ServerHandlers.StarUp(s, _data, "r0").Code);
+            CollectionAssert.AreEqual(new[] { new ItemCount(Frag("r0"), 3) }, s.Items);
+            Assert.AreEqual(CommandCode.Ok, ServerHandlers.StarUp(StarState("r0", 2), _data, "r0").Code);
+        }
+
+        [Test]
+        public void StarUp_NotEnough_NotEnoughFragments()
+        {
+            AssertStarRejected(StarState("r0", 1), "r0", CommandCode.NotEnoughFragments, "1 of 2");
+            // Mảnh nằm ở Item của nhân vật khác không được tính.
+            var other = StarState("r0", 0);
+            other.Items.Add(new ItemCount(Frag("r1"), 10));
+            AssertStarRejected(other, "r0", CommandCode.NotEnoughFragments, "other character's fragments");
+            // Dữ liệu không có Item mảnh của nhân vật: không nâng được.
+            var noItem = StarState("r0", 10);
+            _data.Items.Clear();
+            AssertStarRejected(noItem, "r0", CommandCode.NotEnoughFragments, "no fragment item in data");
+        }
+
+        [Test]
+        public void ResetPlayer_ClearsCoinItemsMailsExpLevels()
+        {
+            _data.NewGame.StartingCoin = 500;
+            var s = State();
+            s.Coin = 9999;
+            s.Items.Add(new ItemCount(Frag("r0"), 7));
+            s.PlayerExp = 300;
+            s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "r0", Level = 9 });
+            s.RewardMails.Add(new RewardMail { Id = "m" });
+            s.RestaurantCoinAnchorUtcTicks = 5;
+
+            var reset = ServerHandlers.ResetState(_data, "sess");
+
+            Assert.AreEqual((500L, 0L, 0L), (reset.Coin, reset.PlayerExp, reset.RestaurantCoinAnchorUtcTicks));
+            CollectionAssert.IsEmpty(reset.Items);
+            CollectionAssert.IsEmpty(reset.CharacterLevels);
+            CollectionAssert.IsEmpty(reset.RewardMails);
+            Assert.AreEqual(("sess", 2), (reset.ActiveSessionId, reset.Version));
+        }
+
+        [Test]
+        public void Bootstrap_StoredVersion1_CreatesNewVersion2State()
+        {
+            var old = State(77);
+            old.Version = 1;
+            old.Revision = 5;
+            old.OwnedCharacterIds.Add("s0");
+
+            var boot = ServerHandlers.Bootstrap(old, _data, Ctx(new ScriptedRandom()));
+
+            Assert.AreEqual(CommandCode.Ok, boot.Code);
+            Assert.AreEqual(ServerState.CurrentVersion, boot.State.Version);
+            Assert.AreEqual(1500, boot.State.Gem, "the v1 state is replaced by a new game");
+            CollectionAssert.AreEqual(new[] { "r0" }, boot.State.OwnedCharacterIds);
         }
 
         [Test]

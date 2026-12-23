@@ -118,3 +118,4 @@ MonoBehaviour:
   _maxChance: 0.9
   _rainArrivalMultiplier: 2
   _autosaveSeconds: 60
+  _coinPerMinuteCap: 2180

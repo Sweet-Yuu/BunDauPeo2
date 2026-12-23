@@ -60,7 +60,7 @@ namespace BunDauPeo.Tests
         private bool Apply(ServerState state)
         {
             _applyCalls++;
-            ServerStateApplier.Apply(_save, state);
+            ServerStateApplier.Apply(_save, state, FragmentItems.With(Data()).Items);
             _roster.NotifyChanged();
             return _applyResult;
         }
@@ -263,7 +263,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(StarUpStatus.Offline, result.Status);
             Assert.AreEqual(before, JsonUtility.ToJson(_save));
             Assert.AreEqual(0, _applyCalls);
-            Assert.AreEqual(3, rig.Server.State.Fragments[0].Count, "the failed command wrote nothing");
+            Assert.AreEqual(3, InventoryRules.Count(rig.Server.State, FragmentItems.Id("a")), "the failed command wrote nothing");
         }
 
         [Test]
@@ -278,7 +278,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(StarUpStatus.Success, result.Status);
             Assert.AreEqual(2, result.StarsAfter);
             Assert.AreEqual(3, _roster.GetFragments("a"), "charged 2 once, not 4");
-            Assert.AreEqual(3, rig.Server.State.Fragments[0].Count);
+            Assert.AreEqual(3, InventoryRules.Count(rig.Server.State, FragmentItems.Id("a")));
         }
 
         [Test]

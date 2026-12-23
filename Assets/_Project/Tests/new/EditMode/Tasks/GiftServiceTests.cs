@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 namespace BunDauPeo.Tests
 {
-    // Máy: giữ danh sách, gửi đúng giftId, áp state server, cộng Coin/Material một lần (Review Focus 2). Số lượng do server tính (HandlerGiftTests).
+    // Máy: giữ danh sách, gửi đúng giftId, áp state server, cộng Coin một lần (Review Focus 2). Số lượng do server tính (HandlerGiftTests).
     public class GiftServiceTests
     {
         static readonly DateTime Start = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc);
@@ -74,7 +74,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public async Task Claim_AppliesGemFromState_AndCoinMaterialToWallet()
+        public async Task Claim_AppliesGemFromState_AndCoinToWallet()
         {
             var rig = await MakeAsync(Gift("a", 300, 5000, 7));
             await rig.Service.RefreshAsync();
@@ -86,13 +86,13 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(gem + 300, Gem(rig));
             Assert.AreEqual(gem + 300, rig.Server.State.Gem, "Gem equals the server state");
             Assert.AreEqual(5000, rig.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(7, rig.Wallet.Get(CurrencyType.Material));
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material), "a Material row is no longer a gift reward: skipped");
             Assert.AreEqual(1, rig.Applies);
             Assert.IsTrue(rig.Service.Gifts[0].Claimed, "the list shows it claimed");
         }
 
         [Test]
-        public async Task Claim_CoinMaterialAppliedOnce_OnRetrySameRequest()
+        public async Task Claim_CoinAppliedOnce_OnRetrySameRequest()
         {
             var rig = await MakeAsync(Gift("a", 300, 5000, 7));
             await rig.Service.RefreshAsync();
@@ -111,7 +111,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(GiftClaimStatus.Ok, r.Status);
             Assert.AreEqual(gem + 300, Gem(rig), "Gem once");
             Assert.AreEqual(5000, rig.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(7, rig.Wallet.Get(CurrencyType.Material));
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material), "a Material row is no longer a gift reward: skipped");
             Assert.AreEqual(1, rig.Applies);
         }
 
@@ -164,7 +164,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(GiftClaimStatus.Ok, r.Status);
             Assert.AreEqual(400, r.Gem);
             Assert.AreEqual(5000, r.Coin);
-            Assert.AreEqual(3, r.Material);
+            Assert.AreEqual(0, r.Material);
             Assert.AreEqual(gem + 400, Gem(rig));
             Assert.AreEqual(5000, rig.Wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(0, rig.Service.ClaimableCount);

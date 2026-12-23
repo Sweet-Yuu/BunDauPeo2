@@ -43,7 +43,7 @@ namespace BunDauPeo.Tests
                 DupFragmentsSSR = 1,
                 CharacterIds = new List<string> { "r0", "r1", "r2", "s0", "s1", "x0" },
             });
-            return data;
+            return FragmentItems.With(data);
         }
 
         [SetUp]

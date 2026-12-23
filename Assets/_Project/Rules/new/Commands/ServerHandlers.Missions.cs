@@ -11,6 +11,10 @@ namespace BunDauPeo.Rules
         public long Gem;
         public int Stamina;
         public int StaminaWasted;
+        public long Coin;
+        // Item đã vào kho / phần vượt trần vào một thư.
+        public List<ItemCount> Items = new();
+        public List<ItemCount> Mailed = new();
     }
 
     // Nhận thưởng nhiệm vụ (spec đợt 3 mục 6.1). Từ chối luôn đứng trước bước đổi đầu tiên: kiểm bằng MissionRules.View (không sửa state).
@@ -49,17 +53,27 @@ namespace BunDauPeo.Rules
             var stamina = new StaminaState { Current = s.Stamina.Current, AnchorUtcTicks = s.Stamina.AnchorUtcTicks };
             var regen = data.Stamina.RegenSeconds <= 0 ? 0 : data.Stamina.RegenSeconds * TimeSpan.TicksPerSecond;
             var payload = new MissionClaimPayload();
+            var items = new List<ItemCount>();
             foreach (var d in claims)
             {
                 payload.Gem += d.RewardGem;
+                payload.Coin += d.RewardCoin;
+                if (d.RewardItems != null) items.AddRange(d.RewardItems);
                 if (d.RewardStamina <= 0) continue;
                 var granted = StaminaRules.Add(stamina, d.RewardStamina, ctx.NowUtc.Ticks, data.Stamina.Max, regen, data.Stamina.RewardCap);
                 payload.Stamina += granted;
                 payload.StaminaWasted += d.RewardStamina - granted;
             }
 
+            // Một lần trao cho cả lượt nhận: phần dư gom vào một thư.
+            var grant = InventoryRules.Grant(s, data, items, MailSourceMission, claims.Count == 1 ? claims[0].Id : "", ctx);
+            if (grant.UnknownItem) return HandlerOutcome.Reject(CommandCode.UnknownItem);
+            payload.Items = grant.Stored;
+            payload.Mailed = grant.Mailed;
+
             MissionRules.RollDay(s.Missions, ctx.NowUtc);
             s.Gem += payload.Gem;
+            s.Coin += payload.Coin;
             s.Stamina = stamina;
             foreach (var d in claims) (d.Tab == 0 ? s.Missions.DailyClaimed : s.Missions.NewbieClaimed).Add(d.Id);
             return HandlerOutcome.Ok(s, payload);

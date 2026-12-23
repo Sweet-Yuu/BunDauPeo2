@@ -241,7 +241,6 @@ public class ServerModuleTests
             Revision = 2,
             Gem = 9_000_000_000,
             OwnedCharacterIds = { "a" },
-            Fragments = { new BunDauPeo.Core.FragmentCount { CharacterId = "a", Count = 3 } },
             StarUps = { new BunDauPeo.Core.StarUpEntry { CharacterId = "a", Count = 1 } },
             GachaPity = { new BunDauPeo.Core.PityEntry { BannerId = "b", Pulls = 4 } },
             GachaHistory = { new BunDauPeo.Core.GachaHistoryEntry { Utc = 5, BannerId = "b", Count = 1, CharacterIds = new[] { "a" } } },
@@ -255,6 +254,12 @@ public class ServerModuleTests
             LastResultJson = "{}",
             ClaimedGiftIds = { "g" },
             StageStars = { new BunDauPeo.Core.StageStar { Id = "s1", Stars = 2 } },
+            Coin = 500,
+            Items = { new ItemCount("item_frag_a", 3) },
+            PlayerExp = 7,
+            CharacterLevels = { new BunDauPeo.Core.CharacterLevelEntry { CharacterId = "a", Level = 2 } },
+            RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
+            RestaurantCoinAnchorUtcTicks = 11,
         };
 
         Assert.That(JsonConvert.SerializeObject(state), Is.EqualTo(ServerStateJsonSample.Expected));
@@ -296,8 +301,8 @@ public class ServerModuleTests
                      ServerProtocol.ListGifts, ServerProtocol.ClaimGift, ServerProtocol.ClaimAllGifts,
                  })
             Assert.That(names, Does.Contain(expected));
-        Assert.That(ServerProtocol.Version, Is.EqualTo(4));
-        Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(3), "the phase-2 client is refused so it cannot overwrite level data");
+        Assert.That(ServerProtocol.Version, Is.EqualTo(5));
+        Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(5), "a client without Item/Inventory is refused so it cannot spend Coin locally");
     }
 
     [Test]
@@ -355,7 +360,7 @@ public class ServerModuleTests
         var gifts = GiftJsonParser.Parse("[" + GiftJson("ok") + "]");
         var store = StoreWithGem(5);
         var ctx = ServerModule.NewContext(Now);
-        Func<ServerState, HandlerOutcome> claim = s => ServerHandlers.ClaimGift(s, gifts, ctx, "ok");
+        Func<ServerState, HandlerOutcome> claim = s => ServerHandlers.ClaimGift(s, GameDataSource.Data, gifts, ctx, "ok");
 
         var first = await ServerModule.Execute(store, Req("r1"), claim, () => Now);
         var replay = await ServerModule.Execute(store, Req("r1"), claim, () => Now);
@@ -409,13 +414,140 @@ public class ServerModuleTests
     }
 
     [Test]
-    public void ReadsGameDataWithoutExpPotionField_DefaultsToZero()
+    public void ReadsOldGameDataWithMaterial_IgnoresIt_ItemsEmpty()
     {
         var data = JsonConvert.DeserializeObject<GameData>(
-            "{\"Stages\":[{\"Id\":\"s1\",\"FirstClear\":{\"Gem\":150,\"Material\":30},\"Repeat\":{\"Gem\":5}}]}")!;
-        Assert.That(data.Stages[0].FirstClear.Material, Is.EqualTo(30));
-        Assert.That(data.Stages[0].FirstClear.ExpPotion, Is.EqualTo(0));
-        Assert.That(data.Stages[0].Repeat.ExpPotion, Is.EqualTo(0));
+            "{\"Stages\":[{\"Id\":\"s1\",\"FirstClear\":{\"Gem\":150,\"Material\":30,\"ExpPotion\":3},\"Repeat\":{\"Gem\":5}}]}")!;
+        Assert.That(data.Stages[0].FirstClear.Gem, Is.EqualTo(150));
+        Assert.That(data.Stages[0].FirstClear.Coin, Is.EqualTo(0));
+        Assert.That(data.Stages[0].FirstClear.Items, Is.Empty);
+        Assert.That(data.Stages[0].Repeat.Items, Is.Empty);
+    }
+
+    // ---- Item + Inventory (Task 5) ----
+
+    [Test]
+    public void Module_HasEndpointForEveryItemCommand()
+    {
+        var names = typeof(ServerModule).GetMethods()
+            .SelectMany(m => m.CustomAttributes.Where(a => a.AttributeType.Name == "CloudCodeFunctionAttribute"))
+            .Select(a => (string?)a.ConstructorArguments[0].Value)
+            .ToList();
+
+        foreach (var expected in new[]
+                 {
+                     ServerProtocol.LevelUpCharacter, ServerProtocol.BuyFurniture, ServerProtocol.ClaimRewardMail,
+                     ServerProtocol.ClaimAllRewardMails, ServerProtocol.ReportRestaurantCoin, ServerProtocol.DevAddCoin,
+                     ServerProtocol.DevGrantItem,
+                 })
+            Assert.That(names, Does.Contain(expected));
+    }
+
+    [Test]
+    public void GameData_Items_HasOneFragmentPerBannerCharacter()
+    {
+        var data = GameDataSource.Data;
+        Assert.That(data.Items, Is.Not.Empty);
+        Assert.That(data.IngredientCap, Is.GreaterThan(0));
+        Assert.That(data.Leveling, Is.Not.Null);
+        Assert.That(data.Leveling.CharacterLevelCap, Is.EqualTo(20));
+        foreach (var id in data.Banners.SelectMany(b => b.CharacterIds).Distinct())
+            Assert.That(data.Items.Count(i => i.Group == (int)ItemGroup.Fragment && i.CharacterId == id), Is.EqualTo(1), id);
+    }
+
+    [Test]
+    public void ItemCommand_Protocol4_ClientTooOld()
+    {
+        var store = StoreWithGem(0);
+        store.State!.Coin = 1000;
+        Assert.ThrowsAsync<ClientTooOldException>(() =>
+            ServerModule.Execute(store, Req("r1", version: 4), s => ServerHandlers.DevAddCoin(s, 5), () => Now));
+        Assert.ThrowsAsync<ClientTooOldException>(() =>
+            ServerModule.ExecuteDev(store, "development", Req("r2", version: 4), s => ServerHandlers.DevAddCoin(s, 5), () => Now));
+        Assert.That(store.Saves, Is.EqualTo(0));
+    }
+
+    static GameData ItemData() => new()
+    {
+        Characters = { new CharacterData { Id = "a" } },
+        Items = { new ItemData { Id = "item_a", Group = (int)ItemGroup.FarmIngredient } },
+        IngredientCap = 10,
+        Leveling = new LevelingData { CharacterLevelCap = 20, CoinPerTargetLevel = 100 },
+        FurniturePrices = { new FurniturePriceData { Id = "f1", CoinCost = 300 } },
+        RestaurantCoinPerMinuteCap = 60,
+    };
+
+    [Test]
+    public async Task LevelUpAndBuyFurniture_ThroughExecute_SpendCoinOnce()
+    {
+        var data = ItemData();
+        var store = StoreWithGem(0);
+        store.State!.Coin = 1000;
+        store.State.OwnedCharacterIds.Add("a");
+
+        var level = await ServerModule.Execute(store, Req("r1"), s => ServerHandlers.LevelUpCharacter(s, data, "a"), () => Now);
+        var replay = await ServerModule.Execute(store, Req("r1"), s => ServerHandlers.LevelUpCharacter(s, data, "a"), () => Now);
+        var buy = await ServerModule.Execute(store, Req("r2"), s => ServerHandlers.BuyFurniture(s, data, "f1"), () => Now);
+
+        Assert.That(level.Code, Is.EqualTo((int)CommandCode.Ok));
+        Assert.That(replay.ResultJson, Is.EqualTo(level.ResultJson));
+        Assert.That(buy.Code, Is.EqualTo((int)CommandCode.Ok));
+        Assert.That(store.State!.Coin, Is.EqualTo(1000 - 200 - 300));
+        Assert.That(store.Saves, Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task ClaimRewardMail_ThroughExecute_StoresAndDeletesMail()
+    {
+        var data = ItemData();
+        var store = StoreWithGem(0);
+        store.State!.RewardMails.Add(new RewardMail { Id = "m1", Items = { new ItemCount("item_a", 4) } });
+
+        var r = await ServerModule.Execute(store, Req("r1"), s => ServerHandlers.ClaimRewardMail(s, data, "m1"), () => Now);
+        var all = await ServerModule.Execute(store, Req("r2"), s => ServerHandlers.ClaimAllRewardMails(s, data), () => Now);
+
+        Assert.That(r.Code, Is.EqualTo((int)CommandCode.Ok));
+        Assert.That(all.Code, Is.EqualTo((int)CommandCode.NothingToClaim));
+        Assert.That(InventoryRules.Count(store.State!, "item_a"), Is.EqualTo(4));
+        Assert.That(store.State.RewardMails, Is.Empty);
+    }
+
+    [Test]
+    public async Task ReportRestaurantCoin_ThroughExecute_CappedByElapsedTime()
+    {
+        var data = ItemData();
+        var store = StoreWithGem(0);
+        store.State!.RestaurantCoinAnchorUtcTicks = Now.AddMinutes(-2).Ticks;
+        var ctx = ServerModule.NewContext(Now);
+
+        var r = await ServerModule.Execute(store, Req("r1"), s => ServerHandlers.ReportRestaurantCoin(s, data, ctx, 1000), () => Now);
+
+        Assert.That(r.Code, Is.EqualTo((int)CommandCode.Ok));
+        Assert.That(JsonConvert.DeserializeObject<ReportRestaurantCoinPayload>(r.ResultJson)!.Accepted, Is.EqualTo(120));
+        Assert.That(store.State!.Coin, Is.EqualTo(120));
+        Assert.That(store.State.RestaurantCoinAnchorUtcTicks, Is.EqualTo(Now.Ticks));
+    }
+
+    [Test]
+    public async Task DevItemCommands_OnlyInDevelopment()
+    {
+        var data = ItemData();
+        foreach (var env in new string?[] { "production", null })
+        {
+            var store = StoreWithGem(0);
+            var coin = await ServerModule.ExecuteDev(store, env, Req("r1"), s => ServerHandlers.DevAddCoin(s, 50), () => Now);
+            var item = await ServerModule.ExecuteDev(store, env, Req("r2"),
+                s => ServerHandlers.DevGrantItem(s, data, ServerModule.NewContext(Now), "item_a", 2), () => Now);
+            Assert.That(coin.Code, Is.EqualTo((int)CommandCode.DevOnly), env);
+            Assert.That(item.Code, Is.EqualTo((int)CommandCode.DevOnly), env);
+            Assert.That(store.Saves, Is.EqualTo(0), env);
+        }
+
+        var dev = StoreWithGem(0);
+        var ok = await ServerModule.ExecuteDev(dev, "development", Req("r1"),
+            s => ServerHandlers.DevGrantItem(s, data, ServerModule.NewContext(Now), "item_a", 2), () => Now);
+        Assert.That(ok.Code, Is.EqualTo((int)CommandCode.Ok));
+        Assert.That(InventoryRules.Count(dev.State!, "item_a"), Is.EqualTo(2));
     }
 }
 
@@ -423,12 +555,15 @@ public class ServerModuleTests
 public static class ServerStateJsonSample
 {
     public const string Expected =
-        "{\"Version\":1,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
-        + "\"Fragments\":[{\"CharacterId\":\"a\",\"Count\":3}],\"StarUps\":[{\"CharacterId\":\"a\",\"Count\":1}],"
+        "{\"Version\":2,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
+        + "\"StarUps\":[{\"CharacterId\":\"a\",\"Count\":1}],"
         + "\"GachaPity\":[{\"BannerId\":\"b\",\"Pulls\":4}],"
         + "\"GachaHistory\":[{\"Utc\":5,\"BannerId\":\"b\",\"Count\":1,\"CharacterIds\":[\"a\"]}],"
         + "\"Stamina\":{\"Current\":40,\"AnchorUtcTicks\":638700000000000123},\"ClearedStages\":[\"s1\"],"
         + "\"Missions\":{\"DailyDay\":740000,\"DailyWins\":2,\"DailyPulls\":1,\"DailyClaimed\":[\"d\"],\"FreePullDay\":739999,\"NewbieClaimed\":[\"n\"]},"
         + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"],"
-        + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}]}";
+        + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
+        + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
+        + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
+        + "\"RestaurantCoinAnchorUtcTicks\":11}";
 }

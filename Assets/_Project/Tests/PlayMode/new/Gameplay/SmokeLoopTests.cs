@@ -2807,10 +2807,12 @@ namespace BunDauPeo.PlayModeTests
         private static void ServerFragments(GameSession session, string id, long amount)
         {
             var server = (LocalGameServer)ServiceLocator.Get<IGameServer>();
-            var list = server.State.Fragments;
-            var index = list.FindIndex(f => f.CharacterId == id);
+            // Mảnh là Item nhóm Fragment (Kattery v2, spec Item 5.1).
+            var itemId = session.ItemData.First(i => i.Group == (int)ItemGroup.Fragment && i.CharacterId == id).Id;
+            var list = server.State.Items;
+            var index = list.FindIndex(i => i.Id == itemId);
             var total = (index < 0 ? 0 : list[index].Count) + amount;
-            var entry = new FragmentCount { CharacterId = id, Count = total };
+            var entry = new ItemCount(itemId, total);
             if (index < 0) list.Add(entry);
             else list[index] = entry;
             session.ApplyServerState(server.State);

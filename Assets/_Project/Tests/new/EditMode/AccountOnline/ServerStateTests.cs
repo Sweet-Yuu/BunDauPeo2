@@ -12,11 +12,10 @@ namespace BunDauPeo.Tests
     {
         static ServerState Filled() => new ServerState
         {
-            Version = 1,
+            Version = 2,
             Revision = 7,
             Gem = 123,
             OwnedCharacterIds = new List<string> { "a", "b" },
-            Fragments = new List<FragmentCount> { new FragmentCount { CharacterId = "a", Count = 5 } },
             StarUps = new List<StarUpEntry> { new StarUpEntry { CharacterId = "a", Count = 2 } },
             GachaPity = new List<PityEntry> { new PityEntry { BannerId = "x", Pulls = 9 } },
             GachaHistory = new List<GachaHistoryEntry>
@@ -37,13 +36,23 @@ namespace BunDauPeo.Tests
             LastResultJson = "{}",
             ClaimedGiftIds = new List<string> { "g1" },
             StageStars = new List<StageStar> { new StageStar { Id = "s1", Stars = 2 } },
+            Coin = 77,
+            Items = new List<ItemCount> { new ItemCount("item_frag_a", 5) },
+            PlayerExp = 12,
+            CharacterLevels = new List<CharacterLevelEntry> { new CharacterLevelEntry { CharacterId = "a", Level = 3 } },
+            RewardMails = new List<RewardMail>
+            {
+                new RewardMail { Id = "m1", SourceKey = "mail.source.stage", SourceArg = "1-1", CreatedUtcTicks = 5, Items = new List<ItemCount> { new ItemCount("item_x", 2) } },
+            },
+            RestaurantCoinAnchorUtcTicks = 6,
         };
 
         [Test]
         public void Defaults_MatchSpec()
         {
             var s = new ServerState();
-            Assert.AreEqual(1, s.Version);
+            Assert.AreEqual(2, s.Version);
+            Assert.AreEqual(ServerState.CurrentVersion, s.Version);
             Assert.AreEqual(0, s.Revision);
             Assert.AreEqual(0, s.Gem);
             Assert.AreEqual("", s.PendingTicket);
@@ -99,7 +108,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(ReferenceEquals(f.GetValue(orig), f.GetValue(clone)), f.Name + " dùng chung tham chiếu");
                 checkedFields++;
             }
-            Assert.AreEqual(9, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
+            Assert.AreEqual(11, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
             Assert.IsFalse(ReferenceEquals(orig.Missions, clone.Missions));
             Assert.IsFalse(ReferenceEquals(orig.Missions.DailyClaimed, clone.Missions.DailyClaimed));
             Assert.IsFalse(ReferenceEquals(orig.Missions.NewbieClaimed, clone.Missions.NewbieClaimed));
@@ -107,6 +116,11 @@ namespace BunDauPeo.Tests
             // Mảng trong mục lịch sử cũng phải là bản riêng.
             clone.GachaHistory[0].CharacterIds[0] = "changed";
             Assert.AreEqual("a", orig.GachaHistory[0].CharacterIds[0]);
+
+            // Thư thưởng: mỗi thư và danh sách Item trong thư cũng là bản riêng.
+            Assert.IsFalse(ReferenceEquals(orig.RewardMails[0], clone.RewardMails[0]));
+            clone.RewardMails[0].Items.Add(new ItemCount("item_y", 1));
+            Assert.AreEqual(1, orig.RewardMails[0].Items.Count);
         }
 
         [Test]
@@ -131,7 +145,6 @@ namespace BunDauPeo.Tests
                 Revision = 2,
                 Gem = 9_000_000_000,
                 OwnedCharacterIds = { "a" },
-                Fragments = { new FragmentCount { CharacterId = "a", Count = 3 } },
                 StarUps = { new StarUpEntry { CharacterId = "a", Count = 1 } },
                 GachaPity = { new PityEntry { BannerId = "b", Pulls = 4 } },
                 GachaHistory = { new GachaHistoryEntry { Utc = 5, BannerId = "b", Count = 1, CharacterIds = new[] { "a" } } },
@@ -145,16 +158,25 @@ namespace BunDauPeo.Tests
                 LastResultJson = "{}",
                 ClaimedGiftIds = { "g" },
                 StageStars = { new StageStar { Id = "s1", Stars = 2 } },
+                Coin = 500,
+                Items = { new ItemCount("item_frag_a", 3) },
+                PlayerExp = 7,
+                CharacterLevels = { new CharacterLevelEntry { CharacterId = "a", Level = 2 } },
+                RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
+                RestaurantCoinAnchorUtcTicks = 11,
             };
             const string expected =
-                "{\"Version\":1,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
-                + "\"Fragments\":[{\"CharacterId\":\"a\",\"Count\":3}],\"StarUps\":[{\"CharacterId\":\"a\",\"Count\":1}],"
+                "{\"Version\":2,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
+                + "\"StarUps\":[{\"CharacterId\":\"a\",\"Count\":1}],"
                 + "\"GachaPity\":[{\"BannerId\":\"b\",\"Pulls\":4}],"
                 + "\"GachaHistory\":[{\"Utc\":5,\"BannerId\":\"b\",\"Count\":1,\"CharacterIds\":[\"a\"]}],"
                 + "\"Stamina\":{\"Current\":40,\"AnchorUtcTicks\":638700000000000123},\"ClearedStages\":[\"s1\"],"
                 + "\"Missions\":{\"DailyDay\":740000,\"DailyWins\":2,\"DailyPulls\":1,\"DailyClaimed\":[\"d\"],\"FreePullDay\":739999,\"NewbieClaimed\":[\"n\"]},"
                 + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"],"
-                + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}]}";
+                + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
+                + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
+                + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
+                + "\"RestaurantCoinAnchorUtcTicks\":11}";
             Assert.AreEqual(expected, JsonUtility.ToJson(state));
         }
 
@@ -181,6 +203,25 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(s.StageStars);
             Assert.IsEmpty(s.StageStars);
             CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
+        }
+
+        [Test]
+        public void NewGame_Version2_StartingCoinAndItems()
+        {
+            var data = new GameData
+            {
+                Stamina = new StaminaData { Max = 100 },
+                NewGame = new NewGameData { StartingCoin = 500, StartingItems = new List<ItemCount> { new ItemCount("item_a", 3) } },
+            };
+            var s = ServerState.NewGame(data);
+            Assert.AreEqual(2, s.Version);
+            Assert.AreEqual(500, s.Coin);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_a", 3) }, s.Items);
+            Assert.AreEqual(0, s.PlayerExp);
+            Assert.IsEmpty(s.RewardMails);
+            // Danh sách Item của state là bản riêng.
+            s.Items.Add(new ItemCount("item_b", 1));
+            Assert.AreEqual(1, data.NewGame.StartingItems.Count);
         }
 
         [Test]

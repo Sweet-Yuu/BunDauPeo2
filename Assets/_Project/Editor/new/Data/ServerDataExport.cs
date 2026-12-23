@@ -5,9 +5,12 @@ using BunDauPeo.Boot;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Gacha;
+using BunDauPeo.Items;
 using BunDauPeo.Missions;
+using BunDauPeo.Restaurant;
 using BunDauPeo.Rules;
 using UnityEditor;
+using UnityEditor.Localization;
 using UnityEngine;
 
 namespace BunDauPeo.EditorTools
@@ -28,8 +31,24 @@ namespace BunDauPeo.EditorTools
             var combat = Load<CombatConfig>(ProjectSetup.CombatConfigPath);
             var newGame = Load<NewGameConfig>(ProjectSetup.NewGameConfigPath);
             var missions = Load<MissionCatalog>(ProjectSetup.MissionCatalogPath);
-            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions);
-            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions);
+            var items = Load<ItemCatalog>(ProjectSetup.ItemCatalogPath);
+            var leveling = Load<LevelConfig>(ProjectSetup.LevelConfigPath);
+            var restaurant = Load<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
+            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, HasUiText);
+            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant);
+        }
+
+        // Chữ Item nằm ở bảng UI; thiếu dòng hoặc để trống ở vi hay en đều là lỗi (spec Item 5.2).
+        public static bool HasUiText(string key)
+        {
+            var collection = LocalizationEditorSettings.GetStringTableCollection("UI");
+            foreach (var code in new[] { "vi", "en" })
+            {
+                var entry = (collection?.GetTable(code) as UnityEngine.Localization.Tables.StringTable)?.GetEntry(key);
+                if (entry == null || string.IsNullOrEmpty(entry.Value)) return false;
+            }
+
+            return true;
         }
 
         [MenuItem("Tools/BunDauPeo/Export Server Data")]

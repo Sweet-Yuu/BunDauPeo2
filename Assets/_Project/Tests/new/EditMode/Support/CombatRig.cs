@@ -14,9 +14,9 @@ namespace BunDauPeo.Tests
     // Ảnh chụp bộ nhớ ngay lúc persist chạy: để test thấy "đã đổi xong chưa" và "đã có trận mới chưa".
     internal readonly struct PersistSnapshot
     {
-        public PersistSnapshot(long material, long gem, string cleared, int staminaCurrent, long staminaAnchor, bool hasBattle, bool? watchedClaimed)
+        public PersistSnapshot(long coin, long gem, string cleared, int staminaCurrent, long staminaAnchor, bool hasBattle, bool? watchedClaimed)
         {
-            Material = material;
+            Coin = coin;
             Gem = gem;
             Cleared = cleared;
             StaminaCurrent = staminaCurrent;
@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
             WatchedClaimed = watchedClaimed;
         }
 
-        public long Material { get; }
+        public long Coin { get; }
         public long Gem { get; }
         public string Cleared { get; }
         public int StaminaCurrent { get; }
@@ -119,8 +119,8 @@ namespace BunDauPeo.Tests
         private static RewardData Reward(IReadOnlyList<CurrencyAmount> lines) => new()
         {
             Gem = lines.Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount),
-            Material = lines.Where(l => l.Type == CurrencyType.Material).Sum(l => l.Amount),
-            ExpPotion = lines.Where(l => l.Type == CurrencyType.ExpPotion).Sum(l => l.Amount),
+            // Như GameDataBuilder: Material/thuốc không còn là thưởng server (spec Item 5.2).
+            Coin = lines.Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount),
         };
 
         public DateTime Now { get; set; }
@@ -148,7 +148,7 @@ namespace BunDauPeo.Tests
         {
             PersistCalls++;
             if (PersistThrows) throw new InvalidOperationException("boom");
-            _snapshots.Add(new PersistSnapshot(Wallet.Get(CurrencyType.Material), Wallet.Get(CurrencyType.Gem),
+            _snapshots.Add(new PersistSnapshot(Wallet.Get(CurrencyType.Coin), Wallet.Get(CurrencyType.Gem),
                 string.Join(",", Save.ClearedStages), Save.Stamina.Current, Save.Stamina.AnchorUtcTicks,
                 Service?.Current != null, Watched?.RewardsClaimed));
             return PersistResult;
@@ -166,7 +166,7 @@ namespace BunDauPeo.Tests
         public string State()
         {
             _ = Stamina.Current; // chốt phần hồi trước khi đọc số thô, vì đọc là chốt
-            return string.Join("|", Wallet.Get(CurrencyType.Material), Wallet.Get(CurrencyType.Gem),
+            return string.Join("|", Wallet.Get(CurrencyType.Coin), Wallet.Get(CurrencyType.Gem),
                 string.Join(",", Save.ClearedStages), Save.Stamina.Current, Save.Stamina.AnchorUtcTicks, PersistCalls);
         }
 

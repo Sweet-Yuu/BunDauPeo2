@@ -2222,6 +2222,150 @@ MonoBehaviour:
     m_Localized: Need {0} Coin
     m_Metadata:
       m_Items: []
+  - m_Id: 2657667399249920
+    m_Localized: Nem Chua Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667550244864
+    m_Localized: Used to raise Nem Chua's stars.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667550244865
+    m_Localized: 'From: duplicate summons'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286656
+    m_Localized: Cha Com Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286657
+    m_Localized: Used to raise Cha Com's stars.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286658
+    m_Localized: 'From: duplicate summons'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356928
+    m_Localized: Dau Phu Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356929
+    m_Localized: Used to raise Dau Phu's stars.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356930
+    m_Localized: 'From: duplicate summons'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981632
+    m_Localized: Mam Tom Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981633
+    m_Localized: Used to raise Mam Tom's stars.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981634
+    m_Localized: 'From: duplicate summons'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383552
+    m_Localized: Long Doi Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383553
+    m_Localized: Used to raise Long Doi's stars.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383554
+    m_Localized: 'From: duplicate summons'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003200
+    m_Localized: Bun La Fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003201
+    m_Localized: Used to raise Bun La's stars.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003202
+    m_Localized: 'From: duplicate summons'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086784
+    m_Localized: Test Greens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086785
+    m_Localized: Test item for the Editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086786
+    m_Localized: 'From: DEV button'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379840
+    m_Localized: Test Rare Mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379841
+    m_Localized: Test item for the Editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379842
+    m_Localized: 'From: DEV button'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450112
+    m_Localized: Test Dish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450113
+    m_Localized: Test item for the Editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450114
+    m_Localized: 'From: DEV button'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714688
+    m_Localized: Test Blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714689
+    m_Localized: Test item for the Editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714690
+    m_Localized: 'From: DEV button'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893824
+    m_Localized: Test Ascension Stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893825
+    m_Localized: Test item for the Editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893826
+    m_Localized: 'From: DEV button'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712832
+    m_Localized: Test Sweep Ticket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712833
+    m_Localized: Test item for the Editor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712834
+    m_Localized: 'From: DEV button'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

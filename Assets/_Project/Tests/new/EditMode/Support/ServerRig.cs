@@ -22,11 +22,13 @@ namespace BunDauPeo.Tests
         public LocalGameServer Server { get; }
         public CommandGate Gate { get; }
         public ServerState Booted { get; private set; }
+        public System.Collections.Generic.IReadOnlyList<ItemData> Items { get; private set; }
 
         // seed dựng phần server giữ (Gem, nhân vật, mảnh, sao...) của người chơi trước khi Bootstrap.
         public static async Task<ServerRig> CreateAsync(GameData data, Action<PlayerSave> seed = null)
         {
-            var rig = new ServerRig(new LocalGameServer(data));
+            var rig = new ServerRig(new LocalGameServer(FragmentItems.With(data)));
+            rig.Items = data.Items;
             await rig.Server.SignInAsync();
             var save = new PlayerSave();
             seed?.Invoke(save);
@@ -42,7 +44,7 @@ namespace BunDauPeo.Tests
                 new CommandGate(_ => new TaskCompletionSource<bool>().Task), _ => true);
 
         // Máy khớp server lúc mở app: cùng việc OnlineStartup làm sau Bootstrap.
-        public void ApplyTo(PlayerSave save) => ServerStateApplier.Apply(save, Booted);
+        public void ApplyTo(PlayerSave save) => ServerStateApplier.Apply(save, Booted, Items);
     }
 }
 

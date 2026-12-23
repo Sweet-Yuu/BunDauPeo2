@@ -29,11 +29,19 @@ namespace BunDauPeo.Rules
         public const string ListGifts = "ListGifts";
         public const string ClaimGift = "ClaimGift";
         public const string ClaimAllGifts = "ClaimAllGifts";
+        // Kattery v2 Item + Inventory (spec Item 7).
+        public const string LevelUpCharacter = "LevelUpCharacter";
+        public const string BuyFurniture = "BuyFurniture";
+        public const string ClaimRewardMail = "ClaimRewardMail";
+        public const string ClaimAllRewardMails = "ClaimAllRewardMails";
+        public const string ReportRestaurantCoin = "ReportRestaurantCoin";
+        public const string DevAddCoin = "DevAddCoin";
+        public const string DevGrantItem = "DevGrantItem";
 
         // Máy gửi Version; server từ chối bản dưới MinProtocolVersion (hàng rào bản cũ, spec con 3.3).
-        // 4: CompleteStage nhận "stars" (Combat 2). Bản 3 vẫn được nhận: thiếu "stars" thì module coi là 0.
-        public const int Version = 4;
-        public const int MinProtocolVersion = 3;
+        // 5: state v2 (Item + Inventory, spec Item 6.1); không đọc save cũ nên bản 4 trở xuống bị chặn (hộp "Cần cập nhật").
+        public const int Version = 5;
+        public const int MinProtocolVersion = 5;
 
         // Message của ClientTooOldException bắt đầu bằng chuỗi này để máy nhận ra qua lỗi Cloud Code.
         public const string ClientTooOldTag = "ClientTooOld";

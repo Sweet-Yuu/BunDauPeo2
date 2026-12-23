@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-088 — Builder sinh asset theo `Id` sửa được: test đổi `Id` để lại asset rác trong dữ liệu thật (2026-12-23)  #unity-files #script
+- Triệu chứng: `ProjectSetupTests.Run_AfterSampleIdWasRenamed_DoesNotThrow` đổi Id nhân vật rồi chạy `ProjectSetup.Run`; `CreateItemData` đặt tên mảnh theo `character.Id` nên tạo hẳn `item_frag_renamed_by_test` (asset, danh mục, 3 khoá chữ). Lượt test đầu xanh, lượt sau mới đỏ.
+- Luật từ nay: hàm mà `ProjectSetup.Run` gọi phải đặt tên asset theo thứ cố định (tên file), không theo field sửa được. Thêm bước dựng asset vào `Run` thì chạy EditMode **hai lượt** và xem `git status` sau test.
+
 ### L-087 — Đổi font cả game: quét `Text` mà quên `TextMesh` trong thế giới (2026-12-23)  #ui #scene-prefab
 - Triệu chứng: đổi sang Coiny bằng `ProjectSetup.ApplyUiFont`, chữ UI đổi hết nhưng tên nhân vật/chấm món trên sàn quán (`TextMesh`) vẫn LiberationSans; `UiFontTests.ScenesAndPrefabs_UseOnlyTheGameFont` bắt được.
 - Nguyên nhân gốc: chỉ nghĩ tới `UnityEngine.UI.Text`; `TextMesh` cũng giữ font, và renderer của nó giữ vật liệu của font.

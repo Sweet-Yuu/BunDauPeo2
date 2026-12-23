@@ -1,0 +1,6 @@
+{
+  "name": "BunDauPeo.Items",
+  "rootNamespace": "BunDauPeo.Items",
+  "references": ["BunDauPeo.Core", "BunDauPeo.Rules"],
+  "autoReferenced": true
+}

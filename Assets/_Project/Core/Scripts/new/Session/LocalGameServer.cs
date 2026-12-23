@@ -118,7 +118,7 @@ namespace BunDauPeo.Core
             StoredSave = saveJson;
             // null/rỗng = server trống (test xoá dữ liệu): cả state cũng không còn.
             var save = string.IsNullOrEmpty(saveJson) ? null : JsonUtility.FromJson<PlayerSave>(saveJson);
-            State = save == null ? null : ServerStateApplier.FromSave(save);
+            State = save == null ? null : ServerStateApplier.FromSave(save, _data.Items);
         }
 
         public Task<OnlineStatus> SignInAsync()
@@ -314,7 +314,7 @@ namespace BunDauPeo.Core
             var request = new ServerRequest { ProtocolVersion = ProtocolVersion, SessionId = _sessionId };
             try
             {
-                var response = CommandRunner.RunReadOnly(State, request, s => ServerHandlers.ListGifts(s, gifts, ctx, lang), o => JsonUtility.ToJson(o));
+                var response = CommandRunner.RunReadOnly(State, request, s => ServerHandlers.ListGifts(s, _data, gifts, ctx, lang), o => JsonUtility.ToJson(o));
                 response.ServerUtcTicks = _utcNow().Ticks;
                 return Task.FromResult(OnlineResult<CommandResponse>.Success(response));
             }
@@ -327,12 +327,35 @@ namespace BunDauPeo.Core
         public Task<OnlineResult<CommandResponse>> ClaimGiftAsync(string requestId, string giftId) =>
             !LoadGifts(out var gifts)
                 ? Task.FromResult(OnlineResult<CommandResponse>.Fail(OnlineStatus.ServerError))
-                : Command(nameof(ClaimGiftAsync), requestId, (s, c) => ServerHandlers.ClaimGift(s, gifts, c, giftId));
+                : Command(nameof(ClaimGiftAsync), requestId, (s, c) => ServerHandlers.ClaimGift(s, _data, gifts, c, giftId));
 
         public Task<OnlineResult<CommandResponse>> ClaimAllGiftsAsync(string requestId) =>
             !LoadGifts(out var gifts)
                 ? Task.FromResult(OnlineResult<CommandResponse>.Fail(OnlineStatus.ServerError))
-                : Command(nameof(ClaimAllGiftsAsync), requestId, (s, c) => ServerHandlers.ClaimAllGifts(s, gifts, c));
+                : Command(nameof(ClaimAllGiftsAsync), requestId, (s, c) => ServerHandlers.ClaimAllGifts(s, _data, gifts, c));
+
+        public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId) =>
+            Command(nameof(LevelUpCharacterAsync), requestId, (s, c) => ServerHandlers.LevelUpCharacter(s, _data, characterId));
+
+        public Task<OnlineResult<CommandResponse>> BuyFurnitureAsync(string requestId, string furnitureId) =>
+            Command(nameof(BuyFurnitureAsync), requestId, (s, c) => ServerHandlers.BuyFurniture(s, _data, furnitureId));
+
+        public Task<OnlineResult<CommandResponse>> ClaimRewardMailAsync(string requestId, string mailId) =>
+            Command(nameof(ClaimRewardMailAsync), requestId, (s, c) => ServerHandlers.ClaimRewardMail(s, _data, mailId));
+
+        public Task<OnlineResult<CommandResponse>> ClaimAllRewardMailsAsync(string requestId) =>
+            Command(nameof(ClaimAllRewardMailsAsync), requestId, (s, c) => ServerHandlers.ClaimAllRewardMails(s, _data));
+
+        public Task<OnlineResult<CommandResponse>> ReportRestaurantCoinAsync(string requestId, long amount) =>
+            Command(nameof(ReportRestaurantCoinAsync), requestId, (s, c) => ServerHandlers.ReportRestaurantCoin(s, _data, c, amount));
+
+        public Task<OnlineResult<CommandResponse>> DevAddCoinAsync(string requestId, long amount) =>
+            Command(nameof(DevAddCoinAsync), requestId,
+                (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevAddCoin(s, amount));
+
+        public Task<OnlineResult<CommandResponse>> DevGrantItemAsync(string requestId, string itemId, long count) =>
+            Command(nameof(DevGrantItemAsync), requestId,
+                (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevGrantItem(s, _data, c, itemId, count));
 
         private async Task<OnlineResult<CommandResponse>> Command(string name, string requestId,
             Func<ServerState, ServerContext, HandlerOutcome> handler)

@@ -156,6 +156,7 @@ MonoBehaviour:
   _starConfig: {fileID: 11400000, guid: 747b3a665150ff34ca99ca9b2a765714, type: 2}
   _levelConfig: {fileID: 11400000, guid: 08913f11e5a835b42964854dbcaa3a8d, type: 2}
   _missionCatalog: {fileID: 11400000, guid: f50dcfc6509cfc345ba5c093f442340f, type: 2}
+  _itemCatalog: {fileID: 11400000, guid: 444c5fc0cdb62db41be717f8c348ab52, type: 2}
   _startScene: Title
   _textLoadTimeoutSeconds: 15
 --- !u!4 &1435306805

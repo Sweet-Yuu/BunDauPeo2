@@ -1,10 +1,12 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using BunDauPeo.Boot;
 using BunDauPeo.Core;
 using BunDauPeo.Playtest;
+using BunDauPeo.Rules;
 using BunDauPeo.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -205,7 +207,8 @@ namespace BunDauPeo.PlayModeTests
             var cost = stars.GetNextCost(id);
             Assert.Greater(cost, 0, "nhân vật đầu đã tối đa sao");
             // Đủ mảnh cho hai lần nâng: lần bấm hai mà lọt qua thì server nhận hai lệnh.
-            _server.State.Fragments.Add(new FragmentCount { CharacterId = id, Count = cost * 2 });
+            var fragment = session.ItemData.First(i => i.Group == (int)ItemGroup.Fragment && i.CharacterId == id).Id;
+            _server.State.Items.Add(new ItemCount(fragment, cost * 2));
             session.ApplyServerState(_server.State);
             var before = stars.GetStars(id);
             yield return ClickWhenReady("NavTabCharacters_PH_320x120");

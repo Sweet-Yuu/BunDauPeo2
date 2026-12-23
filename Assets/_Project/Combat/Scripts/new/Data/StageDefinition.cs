@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using UnityEngine;
 
 namespace BunDauPeo.Combat
@@ -17,6 +18,9 @@ namespace BunDauPeo.Combat
         [SerializeField] private int _staminaCost;
         [SerializeField] private CurrencyAmount[] _firstClearReward = Array.Empty<CurrencyAmount>();
         [SerializeField] private CurrencyAmount[] _repeatReward = Array.Empty<CurrencyAmount>();
+        // Item thưởng (spec Item 5.2): Id phải có trong ItemCatalog, không nhóm Dish (GameDataBuilder.Validate).
+        [SerializeField] private ItemCount[] _firstClearItems = Array.Empty<ItemCount>();
+        [SerializeField] private ItemCount[] _repeatItems = Array.Empty<ItemCount>();
         // Cờ trên màn đánh, không phải loại màn mới; chỉ để Bản đồ vẽ nút thủ lĩnh (server không biết).
         [SerializeField] private bool _isBoss;
         // Đoạn cốt truyện mở khi thắng màn lần đầu (demo, dữ liệu tạm); trống = màn không có truyện.
@@ -28,6 +32,8 @@ namespace BunDauPeo.Combat
         public int StaminaCost => _staminaCost;
         public IReadOnlyList<CurrencyAmount> FirstClearReward => _firstClearReward;
         public IReadOnlyList<CurrencyAmount> RepeatReward => _repeatReward;
+        public IReadOnlyList<ItemCount> FirstClearItems => _firstClearItems;
+        public IReadOnlyList<ItemCount> RepeatItems => _repeatItems;
         public bool IsBoss => _isBoss;
         public StoryScript Story => _story;
 
@@ -50,6 +56,7 @@ namespace BunDauPeo.Combat
                 if (_staminaCost != 0) errors.Add("StaminaCost: a Story must be 0");
                 if (_firstClearReward.Length != 0) errors.Add("FirstClearReward: a Story has no reward");
                 if (_repeatReward.Length != 0) errors.Add("RepeatReward: a Story has no reward");
+                if (_firstClearItems.Length != 0 || _repeatItems.Length != 0) errors.Add("Items: a Story has no reward");
                 if (_isBoss) errors.Add("IsBoss: only a Battle can be a boss stage");
             }
 
@@ -73,13 +80,12 @@ namespace BunDauPeo.Combat
             }
         }
 
-        // Coin chỉ đến từ quán (game-design, mục Tiền tệ).
+        // Coin thưởng màn được phép từ Kattery v2 (spec Item 5.2).
         private static void CheckRewardLines(List<string> errors, string field, CurrencyAmount[] lines)
         {
             for (var i = 0; i < lines.Length; i++)
             {
                 if (lines[i].Amount <= 0) errors.Add($"{field}[{i}]: Amount must be > 0");
-                if (lines[i].Type == CurrencyType.Coin) errors.Add($"{field}[{i}]: Coin is not allowed");
             }
         }
 

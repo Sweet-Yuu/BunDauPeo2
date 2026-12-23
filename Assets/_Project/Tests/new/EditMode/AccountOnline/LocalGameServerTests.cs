@@ -359,6 +359,73 @@ namespace BunDauPeo.Tests
             CollectionAssert.IsEmpty(server.State.Missions.NewbieClaimed);
         }
 
+        // ---- Lệnh Item + Coin (Task 5): đi qua CommandRunner như lệnh khác ----
+
+        private static async Task<LocalGameServer> ItemServerAsync()
+        {
+            var data = ItemCommandTests.Data();
+            data.NewGame = new NewGameData { StarterCharacterIds = new List<string> { "a" }, StartingCoin = 1000 };
+            var server = new LocalGameServer(() => new System.DateTime(2026, 12, 23, 9, 0, 0, System.DateTimeKind.Utc), data);
+            await server.SignInAsync();
+            await server.BootstrapAsync();
+            return server;
+        }
+
+        // Gửi hỏng thì không đổi gì; mất trả lời rồi gửi lại cùng mã thì server không áp lần hai.
+        private static async Task AssertLostReplyAppliesOnce(
+            System.Func<LocalGameServer, string, Task<OnlineResult<CommandResponse>>> send, System.Action<ServerState> seed = null)
+        {
+            var server = await ItemServerAsync();
+            seed?.Invoke(server.State);
+            var before = JsonUtility.ToJson(server.State);
+
+            server.FailNext(OnlineStatus.NetworkError);
+            Assert.AreEqual(OnlineStatus.NetworkError, (await send(server, "r0")).Status);
+            Assert.AreEqual(before, JsonUtility.ToJson(server.State), "a failed send changes nothing");
+
+            server.LoseNextReply();
+            Assert.AreEqual(OnlineStatus.NetworkError, (await send(server, "r1")).Status);
+            var written = JsonUtility.ToJson(server.State);
+            Assert.AreNotEqual(before, written, "the server already applied the command whose reply was lost");
+
+            var retry = await send(server, "r1");
+            Assert.IsTrue(retry.Ok);
+            Assert.AreEqual((int)CommandCode.Ok, retry.Value.Code);
+            Assert.AreEqual(server.State.LastResultJson, retry.Value.ResultJson, "the retry returns the stored result");
+            Assert.AreEqual(written, JsonUtility.ToJson(server.State), "applied once");
+        }
+
+        private static void AddMail(ServerState s) =>
+            s.RewardMails.Add(new RewardMail { Id = "m", Items = new List<ItemCount> { new ItemCount("A", 4) } });
+
+        [Test]
+        public Task Local_LostReply_LevelUpCharacter_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.LevelUpCharacterAsync(id, "a"));
+
+        [Test]
+        public Task Local_LostReply_BuyFurniture_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.BuyFurnitureAsync(id, "chair"));
+
+        [Test]
+        public Task Local_LostReply_ClaimRewardMail_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.ClaimRewardMailAsync(id, "m"), AddMail);
+
+        [Test]
+        public Task Local_LostReply_ClaimAllRewardMails_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.ClaimAllRewardMailsAsync(id), AddMail);
+
+        [Test]
+        public Task Local_LostReply_ReportRestaurantCoin_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.ReportRestaurantCoinAsync(id, 100));
+
+        [Test]
+        public Task Local_LostReply_DevAddCoin_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.DevAddCoinAsync(id, 50));
+
+        [Test]
+        public Task Local_LostReply_DevGrantItem_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.DevGrantItemAsync(id, "A", 2));
+
         [Test]
         public async Task ClaimMission_NullClientDone_NotReady()
         {

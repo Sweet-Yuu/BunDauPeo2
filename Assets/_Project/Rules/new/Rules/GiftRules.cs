@@ -9,12 +9,21 @@ namespace BunDauPeo.Rules
         public const int MaxGifts = 200, MaxRewards = 10, MaxIdLength = 40;
         public const long MaxAmount = 1_000_000;
 
-        public const string Gem = "Gem", Coin = "Coin", Material = "Material";
+        // Type hợp lệ: "Gem", "Coin" hoặc Id Item có trong GameData.Items (spec Item 7.1). "Material" đã bỏ.
+        public const string Gem = "Gem", Coin = "Coin";
 
         // startUtc <= now < endUtc.
         public static bool InWindow(GiftData g, long nowTicks) => nowTicks >= g.StartUtcTicks && nowTicks < g.EndUtcTicks;
 
         static bool IsIdChar(char c) => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+
+        // Món (Dish) không nằm trong Inventory (spec Item 5.1): dòng quà Dish bỏ như Type lạ.
+        static bool IsKnownType(string type, GameData data)
+        {
+            if (type == Gem || type == Coin) return true;
+            var item = data == null ? null : InventoryRules.Find(data, type);
+            return item != null && ItemGroups.InInventory((ItemGroup)item.Group);
+        }
 
         static bool IsValid(GiftData g)
         {
@@ -26,19 +35,29 @@ namespace BunDauPeo.Rules
             foreach (var r in g.Rewards)
             {
                 if (r == null || r.Amount < 1 || r.Amount > MaxAmount) return false;
-                if (r.Type != Gem && r.Type != Coin && r.Type != Material) return false;
             }
             return true;
         }
 
         // Bỏ riêng quà vi phạm; trùng id giữ quà đầu; tối đa MaxGifts quà đầu. Không ném lỗi với null.
-        public static List<GiftData> Validate(IReadOnlyList<GiftData> raw)
+        // Dòng thưởng Type lạ (Dashboard gõ sai, "Material" cũ) chỉ bỏ dòng đó, không hỏng cả quà; quà không còn dòng nào thì bỏ.
+        // Trả bản sao: không sửa danh sách thô.
+        public static List<GiftData> Validate(IReadOnlyList<GiftData> raw, GameData data = null)
         {
             var result = new List<GiftData>();
             if (raw == null) return result;
             var seen = new HashSet<string>();
             for (var i = 0; i < raw.Count && i < MaxGifts; i++)
-                if (IsValid(raw[i]) && seen.Add(raw[i].Id)) result.Add(raw[i]);
+            {
+                var g = raw[i];
+                if (!IsValid(g)) continue;
+                var known = g.Rewards.FindAll(r => IsKnownType(r.Type, data));
+                if (known.Count == 0 || !seen.Add(g.Id)) continue;
+                result.Add(new GiftData
+                {
+                    Id = g.Id, TitleVi = g.TitleVi, TitleEn = g.TitleEn, Rewards = known, StartUtcTicks = g.StartUtcTicks, EndUtcTicks = g.EndUtcTicks,
+                });
+            }
             return result;
         }
 

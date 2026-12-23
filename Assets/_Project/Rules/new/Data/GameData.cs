@@ -31,13 +31,13 @@ namespace BunDauPeo.Rules
         public bool FreePullDaily;
     }
 
+    // Thưởng màn (spec Item 5.2): Gem, Coin và Item đều do server cộng; Item qua InventoryRules.Grant.
     [Serializable]
     public class RewardData
     {
         public long Gem;
-        public long Material;
-        // Thuốc EXP: server chỉ trả số lượng, máy cộng vào ví như Material. Dữ liệu cũ thiếu field = 0.
-        public long ExpPotion;
+        public long Coin;
+        public List<ItemCount> Items = new();
     }
 
     [Serializable]
@@ -71,6 +71,8 @@ namespace BunDauPeo.Rules
         public int RewardStamina;
         public int WindowStartHour;
         public int WindowEndHour;
+        public long RewardCoin;
+        public List<ItemCount> RewardItems = new();
     }
 
     [Serializable]
@@ -78,6 +80,27 @@ namespace BunDauPeo.Rules
     {
         public long StartingGem;
         public List<string> StarterCharacterIds = new();
+        public long StartingCoin;
+        public List<ItemCount> StartingItems = new();
+    }
+
+    // Cấp người chơi và cấp nhân vật (spec Item 5.2); số chuyển từ LevelConfig.
+    [Serializable]
+    public class LevelingData
+    {
+        public int MaxPlayerLevel;
+        public long ExpBase;
+        public long ExpPerLevel;
+        public long LevelUpRewardCoinPerLevel;
+        public int CharacterLevelCap;
+        public long CoinPerTargetLevel;
+    }
+
+    [Serializable]
+    public class FurniturePriceData
+    {
+        public string Id = "";
+        public long CoinCost;
     }
 
     [Serializable]
@@ -93,5 +116,12 @@ namespace BunDauPeo.Rules
         public List<StageData> Stages = new();
         public NewGameData NewGame = new();
         public List<MissionData> Missions = new();
+        public List<ItemData> Items = new();
+        // Trần tổng số nguyên liệu (nhóm tính trần) trong Inventory.
+        public int IngredientCap;
+        public LevelingData Leveling = new();
+        public List<FurniturePriceData> FurniturePrices = new();
+        // Lệnh tạm ReportRestaurantCoin (spec Item 7.6).
+        public long RestaurantCoinPerMinuteCap;
     }
 }

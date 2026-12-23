@@ -7,6 +7,7 @@ using BunDauPeo.Core;
 using BunDauPeo.EditorTools;
 using BunDauPeo.Gacha;
 using BunDauPeo.Missions;
+using BunDauPeo.Rules;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -14,7 +15,7 @@ namespace BunDauPeo.Tests
 {
     public class GameDataBuilderTests
     {
-        private static CurrencyAmount[] Lines(params (CurrencyType type, long amount)[] lines)
+        internal static CurrencyAmount[] Lines(params (CurrencyType type, long amount)[] lines)
         {
             var result = new CurrencyAmount[lines.Length];
             for (var i = 0; i < lines.Length; i++) result[i] = new CurrencyAmount(lines[i].type, lines[i].amount);
@@ -46,7 +47,7 @@ namespace BunDauPeo.Tests
             }
         }
 
-        private static CombatConfig MakeCombat(params StageDefinition[] stages)
+        internal static CombatConfig MakeCombat(params StageDefinition[] stages)
         {
             var catalog = ScriptableObject.CreateInstance<StageCatalog>();
             TestData.Edit(catalog, so =>
@@ -60,7 +61,7 @@ namespace BunDauPeo.Tests
             return config;
         }
 
-        private class Rig
+        internal class Rig
         {
             public CharacterCatalog Characters;
             public GachaBannerCatalog Banners;
@@ -69,7 +70,7 @@ namespace BunDauPeo.Tests
             public NewGameConfig NewGame;
         }
 
-        private static Rig MakeRig(CurrencyAmount[] singleCost = null, CurrencyAmount[] firstReward = null)
+        internal static Rig MakeRig(CurrencyAmount[] singleCost = null, CurrencyAmount[] firstReward = null)
         {
             var chars = TestData.GachaCharacters();
             var banner = TestData.Banner("b1", chars);
@@ -122,9 +123,9 @@ namespace BunDauPeo.Tests
             Assert.AreEqual((int)StageKind.Battle, data.Stages[0].Kind);
             Assert.AreEqual(10, data.Stages[0].StaminaCost);
             Assert.AreEqual(50, data.Stages[0].FirstClear.Gem);
-            Assert.AreEqual(3, data.Stages[0].FirstClear.Material);
+            Assert.AreEqual(0, data.Stages[0].FirstClear.Coin, "the Material line is dropped, not turned into Coin");
+            Assert.IsEmpty(data.Stages[0].FirstClear.Items);
             Assert.AreEqual(5, data.Stages[0].Repeat.Gem);
-            Assert.AreEqual(0, data.Stages[0].Repeat.Material);
             Assert.AreEqual("s2", data.Stages[1].Id);
             Assert.AreEqual((int)StageKind.Story, data.Stages[1].Kind);
             Assert.AreEqual(0, data.Stages[1].FirstClear.Gem);
@@ -135,7 +136,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Validate_RejectsNonGemCost_AndCoinReward()
+        public void Validate_RejectsNonGemCost_AndNegativeReward()
         {
             var ok = MakeRig();
             Assert.IsEmpty(GameDataBuilder.Validate(ok.Characters, ok.Banners, ok.Stars, ok.Combat, ok.NewGame));
@@ -145,19 +146,20 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, errors.Count);
             StringAssert.Contains("b1", errors[0]);
 
-            var badStage = MakeRig(firstReward: Lines((CurrencyType.Coin, 10)));
+            var badStage = MakeRig(firstReward: Lines((CurrencyType.Gem, -10)));
             errors = GameDataBuilder.Validate(badStage.Characters, badStage.Banners, badStage.Stars, badStage.Combat, badStage.NewGame);
             Assert.AreEqual(1, errors.Count);
             StringAssert.Contains("s1", errors[0]);
         }
 
         [Test]
-        public void Build_MapsExpPotionLine()
+        public void Build_MapsCoinLine()
         {
-            var r = MakeRig(firstReward: Lines((CurrencyType.Gem, 50), (CurrencyType.ExpPotion, 10)));
+            var r = MakeRig(firstReward: Lines((CurrencyType.Gem, 50), (CurrencyType.Coin, 30), (CurrencyType.ExpPotion, 10)));
             var data = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame);
-            Assert.AreEqual(10, data.Stages[0].FirstClear.ExpPotion);
-            Assert.AreEqual(0, data.Stages[0].Repeat.ExpPotion);
+            Assert.AreEqual(30, data.Stages[0].FirstClear.Coin);
+            Assert.AreEqual(0, data.Stages[0].Repeat.Coin);
+            StringAssert.DoesNotContain("ExpPotion", GameDataBuilder.ToJson(data));
         }
 
         [Test]
@@ -168,10 +170,10 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Validate_StillRejectsCoinInStageReward()
+        public void Validate_AllowsCoinInStageReward()
         {
-            var r = MakeRig(firstReward: Lines((CurrencyType.ExpPotion, 10), (CurrencyType.Coin, 10)));
-            Assert.IsNotEmpty(GameDataBuilder.Validate(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame));
+            var r = MakeRig(firstReward: Lines((CurrencyType.Gem, 10), (CurrencyType.Coin, 10)));
+            Assert.IsEmpty(GameDataBuilder.Validate(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame));
         }
 
         [Test]
@@ -323,13 +325,88 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ExportedJson_ContainsExpPotionForBattleStages()
+        public void ExportedJson_HasFragmentForEveryBannerCharacter()
         {
             var data = ServerDataExport.BuildFromProject(out _);
-            var battles = data.Stages.Where(s => s.Kind == (int)StageKind.Battle).ToArray();
-            Assert.AreEqual(20, battles.Length);
-            Assert.IsTrue(battles.All(s => s.FirstClear.ExpPotion == 10 && s.Repeat.ExpPotion == 3));
-            StringAssert.Contains("\"ExpPotion\":10", File.ReadAllText(ServerDataExport.FullOutputPath));
+            var fragments = data.Items.Where(i => i.Group == (int)ItemGroup.Fragment).Select(i => i.CharacterId).ToArray();
+            CollectionAssert.AreEquivalent(data.Banners.SelectMany(b => b.CharacterIds).Distinct(), fragments);
+            Assert.AreEqual(50, data.IngredientCap);
+            Assert.AreEqual(20, data.Leveling.CharacterLevelCap);
+            Assert.AreEqual(500, data.NewGame.StartingCoin);
+        }
+
+        [Test]
+        public void Build_ExportsItems_IdGroupCharacterId_NoNameOrIcon()
+        {
+            var r = MakeRig();
+            var items = ItemCatalogTests.Catalog(7, ItemCatalogTests.Item("item_a", ItemGroup.RareIngredient), ItemCatalogTests.Item("item_frag_r0", ItemGroup.Fragment, "r0"));
+
+            var data = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, null, items);
+
+            Assert.AreEqual(7, data.IngredientCap);
+            Assert.AreEqual(2, data.Items.Count);
+            Assert.AreEqual(("item_a", (int)ItemGroup.RareIngredient, ""), (data.Items[0].Id, data.Items[0].Group, data.Items[0].CharacterId));
+            Assert.AreEqual(("item_frag_r0", (int)ItemGroup.Fragment, "r0"), (data.Items[1].Id, data.Items[1].Group, data.Items[1].CharacterId));
+            var json = JsonUtility.ToJson(data.Items[0]);
+            StringAssert.DoesNotContain("Name", json);
+            StringAssert.DoesNotContain("Icon", json);
+        }
+
+        [Test]
+        public void Build_Leveling_CopiesLevelConfig()
+        {
+            var r = MakeRig();
+            var level = ScriptableObject.CreateInstance<LevelConfig>();
+            TestData.Edit(level, so =>
+            {
+                so.FindProperty("_maxPlayerLevel").intValue = 21;
+                so.FindProperty("_expBase").intValue = 101;
+                so.FindProperty("_expPerLevel").intValue = 22;
+                so.FindProperty("_levelUpRewardCoinPerLevel").intValue = 203;
+                so.FindProperty("_characterLevelCap").intValue = 19;
+                so.FindProperty("_coinPerTargetLevel").intValue = 105;
+            });
+
+            var l = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, null, null, level).Leveling;
+
+            Assert.AreEqual((21, 101L, 22L, 203L, 19, 105L), (l.MaxPlayerLevel, l.ExpBase, l.ExpPerLevel, l.LevelUpRewardCoinPerLevel, l.CharacterLevelCap, l.CoinPerTargetLevel));
+        }
+
+        [Test]
+        public void Build_FurniturePrices_FromCatalog()
+        {
+            var r = MakeRig();
+            var restaurant = RestaurantTestData.Config();
+            TestData.Edit(restaurant, so => so.FindProperty("_coinPerMinuteCap").longValue = 333);
+
+            var data = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, null, null, null, restaurant);
+
+            // Bàn, bếp, thu ngân giá 0 không bán; chậu 200, kệ 450.
+            CollectionAssert.AreEqual(new[] { "plant:200", "shelf:450" }, data.FurniturePrices.Select(f => $"{f.Id}:{f.CoinCost}"));
+            Assert.AreEqual(333, data.RestaurantCoinPerMinuteCap);
+            TestData.Edit(restaurant, so => so.FindProperty("_coinPerMinuteCap").longValue = 0);
+            StringAssert.Contains("CoinPerMinuteCap",
+                string.Join("|", GameDataBuilder.Validate(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, null, null, null, restaurant)));
+        }
+
+        [Test]
+        public void Build_StartingCoin_FromNewGameConfig()
+        {
+            // Rig: Gem 1000 + 500, Coin 7; dòng Coin không lẫn vào Gem.
+            var r = MakeRig();
+            TestData.Edit(r.NewGame, so =>
+            {
+                var items = so.FindProperty("_startingItems");
+                items.arraySize = 1;
+                items.GetArrayElementAtIndex(0).FindPropertyRelative("Id").stringValue = "item_a";
+                items.GetArrayElementAtIndex(0).FindPropertyRelative("Count").longValue = 4;
+            });
+
+            var data = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame);
+
+            Assert.AreEqual(7, data.NewGame.StartingCoin);
+            Assert.AreEqual(1500, data.NewGame.StartingGem);
+            Assert.AreEqual("item_a:4", string.Join(",", data.NewGame.StartingItems.Select(i => $"{i.Id}:{i.Count}")));
         }
 
         [Test]

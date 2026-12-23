@@ -9,6 +9,8 @@ namespace BunDauPeo.Rules
         Ok, Invalid, NotEnoughGem, Locked, WrongKind, EmptyTeam, NotOwned, NotEnoughStamina,
         NotEnoughFragments, MaxStars, AlreadyCleared, TicketMismatch, OtherDevice, NoState, DevOnly,
         NotReady, AlreadyClaimed, NotInWindow, NothingToClaim, FreePullUsed,
+        // Kattery v2 Item + Inventory (spec Item 7).
+        NotEnoughCoin, MaxLevel, InventoryFull, UnknownItem, NotEnoughItems,
     }
 
     [Serializable]

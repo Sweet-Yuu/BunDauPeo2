@@ -134,7 +134,7 @@ public class ServerModule
     {
         var gifts = await new CloudSaveGiftSource(ctx, api).LoadAsync();
         return await Command(ctx, api, protocolVersion, sessionId, requestId,
-            (s, c) => ServerHandlers.ClaimGift(s, gifts, c, giftId));
+            (s, c) => ServerHandlers.ClaimGift(s, GameDataSource.Data, gifts, c, giftId));
     }
 
     [CloudCodeFunction(ServerProtocol.ClaimAllGifts)]
@@ -143,8 +143,53 @@ public class ServerModule
     {
         var gifts = await new CloudSaveGiftSource(ctx, api).LoadAsync();
         return await Command(ctx, api, protocolVersion, sessionId, requestId,
-            (s, c) => ServerHandlers.ClaimAllGifts(s, gifts, c));
+            (s, c) => ServerHandlers.ClaimAllGifts(s, GameDataSource.Data, gifts, c));
     }
+
+    // ---- Item + Inventory (spec Item 7) ----
+
+    [CloudCodeFunction(ServerProtocol.LevelUpCharacter)]
+    public Task<CommandResponse> LevelUpCharacter(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string characterId) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.LevelUpCharacter(s, GameDataSource.Data, characterId));
+
+    [CloudCodeFunction(ServerProtocol.BuyFurniture)]
+    public Task<CommandResponse> BuyFurniture(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string furnitureId) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.BuyFurniture(s, GameDataSource.Data, furnitureId));
+
+    [CloudCodeFunction(ServerProtocol.ClaimRewardMail)]
+    public Task<CommandResponse> ClaimRewardMail(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string mailId) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.ClaimRewardMail(s, GameDataSource.Data, mailId));
+
+    [CloudCodeFunction(ServerProtocol.ClaimAllRewardMails)]
+    public Task<CommandResponse> ClaimAllRewardMails(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.ClaimAllRewardMails(s, GameDataSource.Data));
+
+    // shortcut: lệnh tạm Coin quán cũ, xoá khi Quán v2 chạy (spec Item 7.6)
+    [CloudCodeFunction(ServerProtocol.ReportRestaurantCoin)]
+    public Task<CommandResponse> ReportRestaurantCoin(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, long amount) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.ReportRestaurantCoin(s, GameDataSource.Data, c, amount));
+
+    [CloudCodeFunction(ServerProtocol.DevAddCoin)]
+    public Task<CommandResponse> DevAddCoin(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, long amount) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.DevAddCoin(s, amount), ctx.EnvironmentName);
+
+    [CloudCodeFunction(ServerProtocol.DevGrantItem)]
+    public Task<CommandResponse> DevGrantItem(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string itemId, long count) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.DevGrantItem(s, GameDataSource.Data, c, itemId, count), ctx.EnvironmentName);
 
     // Không phải lệnh game (không SessionId/CommandCode, không đụng ServerState); spec 6.4.
     [CloudCodeFunction(ServerProtocol.ItchLogin)]
@@ -163,7 +208,7 @@ public class ServerModule
         var (state, _) = await store.LoadAsync();
         var request = new ServerRequest { ProtocolVersion = protocolVersion, SessionId = sessionId ?? "" };
         var ctx = NewContext(now());
-        var response = CommandRunner.RunReadOnly(state, request, s => ServerHandlers.ListGifts(s, gifts, ctx, lang), ToJson);
+        var response = CommandRunner.RunReadOnly(state, request, s => ServerHandlers.ListGifts(s, GameDataSource.Data, gifts, ctx, lang), ToJson);
         response.ServerUtcTicks = now().Ticks;
         return response;
     }

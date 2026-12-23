@@ -286,6 +286,58 @@ namespace BunDauPeo.Tests
             CollectionAssert.AreEquivalent(new[] { "daily_win_5", "daily_pull_1", "daily_login_am" }, s.Missions.DailyClaimed);
         }
 
+        // daily_win_5: 30 Coin + 2 rau; daily_pull_1: 20 Coin + 3 rau. Kho nguyên liệu chứa 4.
+        static GameData ItemRewards()
+        {
+            var data = Data();
+            data.Items.Add(new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient });
+            data.IngredientCap = 4;
+            void Reward(string id, long coin, long count)
+            {
+                var mission = data.Missions.Find(m => m.Id == id);
+                mission.RewardCoin = coin;
+                mission.RewardItems = new List<ItemCount> { new ItemCount("item_farm", count) };
+            }
+            Reward("daily_win_5", 30, 2);
+            Reward("daily_pull_1", 20, 3);
+            return data;
+        }
+
+        [Test]
+        public void ClaimMission_RewardCoinAndItems()
+        {
+            var s = State();
+            s.Coin = 5;
+            s.Missions.DailyWins = 5;
+
+            var r = ServerHandlers.ClaimMission(s, ItemRewards(), Ctx(Morning), "daily_win_5", new List<string>());
+
+            Assert.AreEqual(CommandCode.Ok, r.Code);
+            var payload = (MissionClaimPayload)r.Payload;
+            Assert.AreEqual((20L, 30L), (payload.Gem, payload.Coin));
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 2) }, payload.Items);
+            CollectionAssert.IsEmpty(payload.Mailed);
+            Assert.AreEqual((35L, 2L), (r.State.Coin, InventoryRules.Count(r.State, "item_farm")));
+        }
+
+        [Test]
+        public void ClaimAllMissions_SumsCoinAndItems()
+        {
+            var s = State();
+            s.Missions.DailyWins = 5;
+            s.Missions.DailyPulls = 1;
+
+            var r = ServerHandlers.ClaimAllMissions(s, ItemRewards(), Ctx(Morning), 0, new List<string>());
+
+            Assert.AreEqual(CommandCode.Ok, r.Code);
+            var payload = (MissionClaimPayload)r.Payload;
+            Assert.AreEqual(50, payload.Coin);
+            Assert.AreEqual((50L, 4L), (r.State.Coin, InventoryRules.Count(r.State, "item_farm")), "the store fills to its cap");
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 1) }, payload.Mailed);
+            Assert.AreEqual(1, r.State.RewardMails.Count, "one mail for the whole claim");
+            Assert.AreEqual(ServerHandlers.MailSourceMission, r.State.RewardMails[0].SourceKey);
+        }
+
         [Test]
         public void ClaimAll_NothingReady_NothingToClaim()
         {

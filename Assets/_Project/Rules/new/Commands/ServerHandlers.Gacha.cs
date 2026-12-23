@@ -31,11 +31,13 @@ namespace BunDauPeo.Rules
     {
         public const int MaxHistoryPulls = 100;
         public const long MaxDevGem = 100000;
+        const string MailSourceGacha = "mail.source.gacha";
 
         // Không qua CommandRunner (chưa có phiên): luôn cấp phiên mới và tăng Revision tại đây.
+        // State Version < 2 (save trước Kattery v2, Bước 0 sót) coi như chưa có: tạo game mới, không migrate (spec Item 12).
         public static HandlerOutcome Bootstrap(ServerState stateOrNull, GameData data, ServerContext ctx)
         {
-            var state = stateOrNull == null ? ServerState.NewGame(data) : stateOrNull.Clone();
+            var state = stateOrNull == null || stateOrNull.Version < ServerState.CurrentVersion ? ServerState.NewGame(data) : stateOrNull.Clone();
             state.ActiveSessionId = ctx.NewId();
             state.Revision++;
             return HandlerOutcome.Ok(state);
@@ -67,7 +69,7 @@ namespace BunDauPeo.Rules
 
             s.Gem -= cost;
             var payload = new GachaPullPayload();
-            foreach (var id in drawn) payload.Pulls.Add(Grant(s, banner, id, GachaRules.RarityOf(data, id)));
+            foreach (var id in drawn) payload.Pulls.Add(Grant(s, data, ctx, banner, id, GachaRules.RarityOf(data, id)));
             SetPity(s, banner.Id, pulls);
             AppendHistory(s, banner.Id, drawn, ctx.NowUtc.Ticks);
             return payload;
@@ -93,10 +95,9 @@ namespace BunDauPeo.Rules
                 return HandlerOutcome.Reject(CommandCode.Invalid);
             var cost = data.StarCosts[costIndex];
 
-            var fragIndex = s.Fragments.FindIndex(f => f.CharacterId == characterId);
-            if (fragIndex < 0 || s.Fragments[fragIndex].Count < cost) return HandlerOutcome.Reject(CommandCode.NotEnoughFragments);
+            var fragment = FragmentItem(data, characterId);
+            if (fragment == null || !InventoryRules.TryRemove(s, fragment.Id, cost)) return HandlerOutcome.Reject(CommandCode.NotEnoughFragments);
 
-            s.Fragments[fragIndex] = new FragmentCount { CharacterId = characterId, Count = s.Fragments[fragIndex].Count - cost };
             var entry = new StarUpEntry { CharacterId = characterId, Count = ups + 1 };
             if (starUpIndex < 0) s.StarUps.Add(entry);
             else s.StarUps[starUpIndex] = entry;
@@ -131,8 +132,16 @@ namespace BunDauPeo.Rules
             else s.GachaPity[index] = entry;
         }
 
+        // Mảnh của nhân vật là Item nhóm Fragment trỏ CharacterId (Validate bắt mỗi nhân vật banner đúng 1 mảnh).
+        public static ItemData FragmentItem(GameData data, string characterId)
+        {
+            foreach (var item in data.Items)
+                if (item.Group == (int)ItemGroup.Fragment && item.CharacterId == characterId) return item;
+            return null;
+        }
+
         // "Đã sở hữu" kiểm sau mỗi lần trao, nên bản thứ hai của cùng nhân vật trong lần quay 10 là trùng.
-        static PulledEntry Grant(ServerState s, BannerData banner, string id, int rarity)
+        static PulledEntry Grant(ServerState s, GameData data, ServerContext ctx, BannerData banner, string id, int rarity)
         {
             if (!s.OwnedCharacterIds.Contains(id))
             {
@@ -141,20 +150,12 @@ namespace BunDauPeo.Rules
             }
 
             var fragments = rarity switch { 0 => banner.DupFragmentsR, 1 => banner.DupFragmentsSR, _ => banner.DupFragmentsSSR };
-            if (fragments <= 0) return new PulledEntry { CharacterId = id };
+            // Thiếu Item mảnh chỉ khi dữ liệu xuất hỏng (Validate chặn): không trao mảnh thay vì làm hỏng cả lượt quay đã trừ Gem.
+            var fragment = FragmentItem(data, id);
+            if (fragments <= 0 || fragment == null) return new PulledEntry { CharacterId = id };
 
-            var index = s.Fragments.FindIndex(f => f.CharacterId == id);
-            if (index < 0)
-            {
-                s.Fragments.Add(new FragmentCount { CharacterId = id, Count = fragments });
-            }
-            else
-            {
-                var current = s.Fragments[index].Count;
-                var updated = current > long.MaxValue - fragments ? long.MaxValue : current + fragments;
-                s.Fragments[index] = new FragmentCount { CharacterId = id, Count = updated };
-            }
-
+            // Mảnh không tính trần nên luôn vào kho, không sinh thư.
+            InventoryRules.Grant(s, data, new[] { new ItemCount(fragment.Id, fragments) }, MailSourceGacha, banner.Id, ctx);
             return new PulledEntry { CharacterId = id, Fragments = fragments };
         }
 

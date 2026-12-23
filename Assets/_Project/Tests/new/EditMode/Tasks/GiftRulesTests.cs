@@ -35,7 +35,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Validate_KeepsGoodGift()
         {
-            var r = GiftRules.Validate(new List<GiftData> { Gift("a_1", 1_000_000, "Material") });
+            var r = GiftRules.Validate(new List<GiftData> { Gift("a_1", 1_000_000, "Coin") });
             Assert.AreEqual(1, r.Count);
         }
 

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 867b7271774437044a308b5eb1b805fb, type: 3}
+  m_Name: ItemCatalog
+  m_EditorClassIdentifier: BunDauPeo.Items::BunDauPeo.Items.ItemCatalog
+  _items:
+  - {fileID: 11400000, guid: 874afb0049220984aa5287420bbc81bb, type: 2}
+  - {fileID: 11400000, guid: 6260c8c3d6d97c24581ed8abfafa072f, type: 2}
+  - {fileID: 11400000, guid: fb05b660971872f41b5faeb04d8c0129, type: 2}
+  - {fileID: 11400000, guid: 591e0bfeace12d146b68e002354d9fe3, type: 2}
+  - {fileID: 11400000, guid: 0f6ebad40f21c3c41b6d57a2eb3363a3, type: 2}
+  - {fileID: 11400000, guid: 924ffce2548872c499f572560e8ec64a, type: 2}
+  _ingredientCap: 50

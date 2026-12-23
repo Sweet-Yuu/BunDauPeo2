@@ -9,11 +9,12 @@ namespace BunDauPeo.Core
     public static class ServerStateApplier
     {
         // Chép 9 field server giữ vào save; Gem nằm trong Balances nên thay mục cũ.
-        public static void Apply(PlayerSave save, ServerState state)
+        // items: GameData.Items để suy mảnh từ Item nhóm Fragment (null = không có mảnh).
+        public static void Apply(PlayerSave save, ServerState state, IReadOnlyList<ItemData> items = null)
         {
             SetGem(save, state.Gem);
             save.OwnedCharacterIds = new List<string>(state.OwnedCharacterIds);
-            save.Fragments = new List<FragmentCount>(state.Fragments);
+            save.Fragments = FragmentsOf(state.Items, items);
             save.StarUps = new List<StarUpEntry>(state.StarUps);
             save.GachaPity = new List<PityEntry>(state.GachaPity);
             save.GachaHistory = new List<GachaHistoryEntry>(state.Clone().GachaHistory);
@@ -25,7 +26,7 @@ namespace BunDauPeo.Core
         }
 
         // Ngược lại của Apply, cho LocalGameServer.Seed: bản đệm đầy đủ thành state (Revision 0, chưa có phiên).
-        public static ServerState FromSave(PlayerSave save)
+        public static ServerState FromSave(PlayerSave save, IReadOnlyList<ItemData> items = null)
         {
             var gem = 0L;
             foreach (var b in save.Balances)
@@ -34,7 +35,7 @@ namespace BunDauPeo.Core
             {
                 Gem = gem,
                 OwnedCharacterIds = new List<string>(save.OwnedCharacterIds),
-                Fragments = new List<FragmentCount>(save.Fragments),
+                Items = FragmentItemsOf(save.Fragments, items),
                 StarUps = new List<StarUpEntry>(save.StarUps),
                 GachaPity = new List<PityEntry>(save.GachaPity),
                 GachaHistory = new List<GachaHistoryEntry>(save.GachaHistory.ConvertAll(HistoryToTicks)),
@@ -45,6 +46,30 @@ namespace BunDauPeo.Core
             };
             ServerHandlers.TrimHistory(state.GachaHistory);
             return state.Clone();
+        }
+
+        // shortcut: máy còn giữ mảnh ở PlayerSave.Fragments (Roster/StarService đọc); suy qua lại với Item nhóm Fragment tới khi
+        // Task 6 (Kattery v2 I-b) đổi sang lớp Inventory và bỏ PlayerSave.Fragments.
+        private static List<FragmentCount> FragmentsOf(List<ItemCount> owned, IReadOnlyList<ItemData> items)
+        {
+            var result = new List<FragmentCount>();
+            if (items == null) return result;
+            foreach (var line in owned)
+                foreach (var item in items)
+                    if (item.Id == line.Id && item.Group == (int)ItemGroup.Fragment && line.Count > 0)
+                        result.Add(new FragmentCount { CharacterId = item.CharacterId, Count = line.Count });
+            return result;
+        }
+
+        private static List<ItemCount> FragmentItemsOf(List<FragmentCount> fragments, IReadOnlyList<ItemData> items)
+        {
+            var result = new List<ItemCount>();
+            if (items == null) return result;
+            foreach (var f in fragments)
+                foreach (var item in items)
+                    if (item.Group == (int)ItemGroup.Fragment && item.CharacterId == f.CharacterId && f.Count > 0)
+                        result.Add(new ItemCount(item.Id, Math.Min(f.Count, InventoryRules.MaxCount)));
+            return result;
         }
 
         // Đợt 1 ghi giây Unix (~1,7 tỉ); ticks của mọi ngày sau năm 0001 đều lớn hơn 1e11 nhiều. Dưới ngưỡng là giây.

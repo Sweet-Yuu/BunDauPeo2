@@ -17,13 +17,13 @@ namespace BunDauPeo.Tests
         [SetUp]
         public void SetUp() => _ids = 0;
 
-        static StageData Stage(string id, int kind, int cost, long firstGem, long firstMat, long repeatGem, long repeatMat) => new StageData
+        static StageData Stage(string id, int kind, int cost, long firstGem, long firstCoin, long repeatGem, long repeatCoin) => new StageData
         {
             Id = id,
             Kind = kind,
             StaminaCost = cost,
-            FirstClear = new RewardData { Gem = firstGem, Material = firstMat },
-            Repeat = new RewardData { Gem = repeatGem, Material = repeatMat },
+            FirstClear = new RewardData { Gem = firstGem, Coin = firstCoin },
+            Repeat = new RewardData { Gem = repeatGem, Coin = repeatCoin },
         };
 
         static GameData Data() => new GameData
@@ -38,6 +38,14 @@ namespace BunDauPeo.Tests
                 Stage("s3", 0, 30, 300, 9, 30, 3),
             },
             NewGame = new NewGameData { StartingGem = 1500, StarterCharacterIds = new List<string> { "a", "b" } },
+            // Cấp 1→2 cần 10 EXP, 2→3 cần 15; thưởng 5 Coin × cấp mới; tối đa cấp 3.
+            Leveling = new LevelingData { MaxPlayerLevel = 3, ExpBase = 5, ExpPerLevel = 5, LevelUpRewardCoinPerLevel = 5 },
+            Items = new List<ItemData>
+            {
+                new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient },
+                new ItemData { Id = "item_frag_a", Group = (int)ItemGroup.Fragment, CharacterId = "a" },
+            },
+            IngredientCap = 50,
         };
 
         static ServerState State(params string[] cleared)
@@ -54,7 +62,7 @@ namespace BunDauPeo.Tests
 
         // Mọi field của state, để so "từ chối thì không đổi gì" (Clone phòng handler sửa tại chỗ rồi mới từ chối).
         static string Snap(ServerState s) =>
-            $"{s.Revision}|{s.Gem}|{string.Join(",", s.OwnedCharacterIds)}|{s.Fragments.Count}|{s.StarUps.Count}|{s.GachaPity.Count}|{s.GachaHistory.Count}" +
+            $"{s.Revision}|{s.Gem}|{string.Join(",", s.OwnedCharacterIds)}|{s.Coin}|{s.PlayerExp}|{s.Items.Count}|{s.RewardMails.Count}|{s.StarUps.Count}|{s.GachaPity.Count}|{s.GachaHistory.Count}" +
             $"|{s.Stamina.Current}|{s.Stamina.AnchorUtcTicks}|{string.Join(",", s.ClearedStages)}|{s.PendingTicket}|{s.PendingStageId}|{s.ActiveSessionId}" +
             $"|{string.Join(",", s.StageStars.ConvertAll(e => e.Id + ":" + e.Stars))}";
 
@@ -222,7 +230,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(CommandCode.Ok, first.Code);
             var p1 = (StageRewardPayload)first.Payload;
-            Assert.AreEqual((true, 100L, 5L), (p1.FirstClear, p1.Gem, p1.Material));
+            Assert.AreEqual((true, 100L, 5L), (p1.FirstClear, p1.Gem, p1.Coin));
             Assert.AreEqual(1100, s.Gem);
             CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
             Assert.AreEqual(("", ""), (s.PendingTicket, s.PendingStageId), "the ticket is spent");
@@ -231,23 +239,23 @@ namespace BunDauPeo.Tests
             var repeat = ServerHandlers.CompleteStage(s, data, Ctx(), ((EnterStagePayload)again.Payload).Ticket, true);
 
             var p2 = (StageRewardPayload)repeat.Payload;
-            Assert.AreEqual((false, 10L, 1L), (p2.FirstClear, p2.Gem, p2.Material));
+            Assert.AreEqual((false, 10L, 1L), (p2.FirstClear, p2.Gem, p2.Coin));
             Assert.AreEqual(1110, s.Gem);
             CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages, "cleared once, not twice");
 
             // Màn khác có số khác: thưởng lấy đúng màn đã vào, không phải màn đầu danh sách.
             var s2 = ServerHandlers.EnterStage(s, data, ctx, "s2", Team("a"));
             var p3 = (StageRewardPayload)ServerHandlers.CompleteStage(s, data, Ctx(), ((EnterStagePayload)s2.Payload).Ticket, true).Payload;
-            Assert.AreEqual((true, 200L, 7L), (p3.FirstClear, p3.Gem, p3.Material));
+            Assert.AreEqual((true, 200L, 7L), (p3.FirstClear, p3.Gem, p3.Coin));
             Assert.AreEqual(1310, s.Gem);
         }
 
-        // Màn s1 có thuốc EXP: lần đầu 10, đánh lại 3.
-        static GameData PotionData()
+        // Màn s1 thưởng Item: lần đầu 4 nguyên liệu + 3 mảnh, đánh lại 1 nguyên liệu.
+        static GameData ItemData()
         {
             var data = Data();
-            data.Stages[0].FirstClear.ExpPotion = 10;
-            data.Stages[0].Repeat.ExpPotion = 3;
+            data.Stages[0].FirstClear.Items = new List<ItemCount> { new ItemCount("item_farm", 4), new ItemCount("item_frag_a", 3) };
+            data.Stages[0].Repeat.Items = new List<ItemCount> { new ItemCount("item_farm", 1) };
             return data;
         }
 
@@ -258,36 +266,94 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CompleteStage_FirstClear_ReturnsExpPotion()
+        public void CompleteStage_Won_GrantsGemCoinItems_ThroughGrant()
         {
             var s = State();
             s.Gem = 1000;
-            var before = Snap(s);
-            var p = Complete(s, PotionData(), true);
-            Assert.AreEqual((true, 10L), (p.FirstClear, p.ExpPotion));
+            var coin = s.Coin;
+            var p = Complete(s, ItemData(), true);
+            Assert.AreEqual((true, 100L, 5L), (p.FirstClear, p.Gem, p.Coin));
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 4), new ItemCount("item_frag_a", 3) }, p.Items);
+            CollectionAssert.IsEmpty(p.Mailed);
             Assert.AreEqual(1100, s.Gem);
-            CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
-            Assert.AreNotEqual(before, Snap(s));
+            Assert.AreEqual(coin + 10 + 5, s.Coin, "entry level-up 10 + stage Coin 5");
+            Assert.AreEqual((4L, 3L), (InventoryRules.Count(s, "item_farm"), InventoryRules.Count(s, "item_frag_a")));
+
+            var repeat = Complete(s, ItemData(), true);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 1) }, repeat.Items);
+            Assert.AreEqual(5L, InventoryRules.Count(s, "item_farm"));
         }
 
         [Test]
-        public void CompleteStage_Repeat_ReturnsExpPotion()
-        {
-            var s = State("s1");
-            s.Gem = 1000;
-            var p = Complete(s, PotionData(), true);
-            Assert.AreEqual((false, 3L), (p.FirstClear, p.ExpPotion));
-        }
-
-        [Test]
-        public void CompleteStage_Lost_ReturnsNoPotion()
+        public void CompleteStage_KhoDay_PayloadHasMailed()
         {
             var s = State();
             s.Gem = 1000;
-            var p = Complete(s, PotionData(), false);
-            Assert.AreEqual(0L, p.ExpPotion);
+            s.Items.Add(new ItemCount("item_farm", 48));
+            var p = Complete(s, ItemData(), true);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 2), new ItemCount("item_frag_a", 3) }, p.Items, "the fragment does not count toward the cap");
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 2) }, p.Mailed);
+            Assert.AreEqual(1, s.RewardMails.Count);
+            Assert.AreEqual((ServerHandlers.MailSourceStage, "s1"), (s.RewardMails[0].SourceKey, s.RewardMails[0].SourceArg));
+            Assert.AreEqual(50L, InventoryRules.Count(s, "item_farm"));
+        }
+
+        [Test]
+        public void CompleteStage_Lost_GrantsNothing()
+        {
+            var s = State();
+            s.Gem = 1000;
+            var coin = s.Coin;
+            var p = Complete(s, ItemData(), false);
+            Assert.AreEqual((0L, 0L), (p.Gem, p.Coin));
+            CollectionAssert.IsEmpty(p.Items);
+            CollectionAssert.IsEmpty(s.Items);
             Assert.AreEqual(1000, s.Gem);
+            Assert.AreEqual(coin + 10, s.Coin, "only the entry level-up Coin, no stage Coin");
             CollectionAssert.IsEmpty(s.ClearedStages);
+        }
+
+        // ---- EXP người chơi khi vào màn (spec Item 7.1) ----
+
+        [Test]
+        public void EnterStage_AddsStaminaCostAsExp()
+        {
+            var s = State("s1", "s2", "st");
+            var r = Enter(s, "s3", "a");
+            Assert.AreEqual(CommandCode.Ok, r.Code);
+            Assert.AreEqual(30, s.PlayerExp);
+        }
+
+        [Test]
+        public void EnterStage_LevelUp_AddsCoinPerLevelTimesNewLevel()
+        {
+            var s = State();
+            var coin = s.Coin;
+            var p = (EnterStagePayload)Enter(s, "s1", "a").Payload;
+            Assert.AreEqual((1, 10L), (p.PlayerLevelsGained, p.LevelUpCoin), "10 EXP: level 1 -> 2, 5 Coin x 2");
+            Assert.AreEqual(coin + 10, s.Coin);
+        }
+
+        [Test]
+        public void EnterStage_TwoLevelsAtOnce_SumsBoth()
+        {
+            var s = State("s1", "s2", "st");
+            var coin = s.Coin;
+            var p = (EnterStagePayload)Enter(s, "s3", "a").Payload;
+            Assert.AreEqual((2, 25L), (p.PlayerLevelsGained, p.LevelUpCoin), "30 EXP: level 1 -> 3, 5 x 2 + 5 x 3");
+            Assert.AreEqual(coin + 25, s.Coin);
+        }
+
+        [Test]
+        public void EnterStage_AtMaxPlayerLevel_ExpAddsNoCoin()
+        {
+            var s = State("s1", "s2", "st");
+            s.PlayerExp = 25;
+            var coin = s.Coin;
+            var p = (EnterStagePayload)Enter(s, "s3", "a").Payload;
+            Assert.AreEqual((0, 0L), (p.PlayerLevelsGained, p.LevelUpCoin));
+            Assert.AreEqual(55, s.PlayerExp, "EXP still adds past the max level");
+            Assert.AreEqual(coin, s.Coin);
         }
 
         [Test]
@@ -303,7 +369,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(CommandCode.Ok, lost.Code);
             var p = (StageRewardPayload)lost.Payload;
-            Assert.AreEqual((false, 0L, 0L), (p.FirstClear, p.Gem, p.Material));
+            Assert.AreEqual((false, 0L, 0L), (p.FirstClear, p.Gem, p.Coin));
             Assert.AreEqual(1000, s.Gem);
             CollectionAssert.IsEmpty(s.ClearedStages);
             Assert.AreEqual(("", ""), (s.PendingTicket, s.PendingStageId));

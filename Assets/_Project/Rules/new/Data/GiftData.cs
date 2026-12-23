@@ -40,12 +40,13 @@ namespace BunDauPeo.Rules
         public List<GiftRow> Gifts = new();
     }
 
-    // Coin và Material máy cộng vào Wallet; Gem server đã cộng vào state.
+    // Gem, Coin và Item server đã cộng vào state (spec Item 7.1); Mailed = phần Item vượt trần đã vào một thư.
     [Serializable]
     public class GiftClaimPayload
     {
         public long Gem;
         public long Coin;
-        public long Material;
+        public List<ItemCount> Items = new();
+        public List<ItemCount> Mailed = new();
     }
 }

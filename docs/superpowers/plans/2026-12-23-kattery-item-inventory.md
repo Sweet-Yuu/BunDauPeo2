@@ -38,6 +38,7 @@ unity test . --mode PlayMode --output ../../bdp_BunDauPeo/playtests.xml --timeou
 ```
 
 **Số gốc:** Task 1 đo và ghi vào đây: EditMode **E0**, PlayMode **P0**, dotnet **D0** (đạt/skip/đỏ). Đỏ có sẵn thì dừng, báo 🧭. Số mong đợi ghi dạng E0+k−r (r = test chuyển `old/`/xoá, ghi tên trong báo cáo).
+Đo 2026-12-23 (trước Task 1): **E0 = 2122** (2114 đạt / 8 skip / 0 đỏ), **P0 = 133** (121 đạt / 12 skip / 0 đỏ), **D0 = 44** (44 đạt / 0 đỏ). Sau I-a (2026-12-23): EditMode **2202** (2194 đạt / 8 skip / 0 đỏ), dotnet **51** (0 đỏ), PlayMode chưa chạy.
 
 ## Review Focus
 
@@ -73,12 +74,12 @@ unity test . --mode PlayMode --output ../../bdp_BunDauPeo/playtests.xml --timeou
 
 ## Chia phiên 🔨
 
-Đụng server, save, tiền: **Opus 5.5 high** cho phiên I-a, I-b; **review độc lập xhigh** (subagent mới, Opus 5.5) cuối phiên I-a và I-b trước khi 🧭 nhận. Mỗi phiên kết thúc với game chạy được, test xanh.
+Đụng server, save, tiền: **Opus 5.6 high** cho phiên I-a, I-b; **review độc lập xhigh** (subagent mới, Opus 5.6) cuối phiên I-a và I-b trước khi 🧭 nhận. Mỗi phiên kết thúc với game chạy được, test xanh.
 
 | Phiên | Task | Model/effort | Khoá Unity | Điểm dừng kiểm |
 |---|---|---|---|---|
-| **I-a** Luật server | 1, 2, 3, 4, 5 | Opus 5.5 high; review xhigh | có | EditMode E0+~45−r, dotnet D0+~8, 0 đỏ. Review xhigh theo Review Focus 1–3. Game **chưa** chạy được với server thật (máy chưa đổi) — chạy bằng `LocalGameServer`. |
-| **I-b** Máy | 6, 7, 8 | Opus 5.5 high; review xhigh | có | EditMode E0+~60−r, PlayMode P0−r', 0 đỏ. Review xhigh theo Review Focus 4. Trước Task 8: 🧭 hỏi 👑 về asmdef `old/` (spec 10). |
+| **I-a** Luật server | 1, 2, 3, 4, 5 | Opus 5.6 high; review xhigh | có | EditMode E0+~45−r, dotnet D0+~8, 0 đỏ. Review xhigh theo Review Focus 1–3. Game **chưa** chạy được với server thật (máy chưa đổi) — chạy bằng `LocalGameServer`. |
+| **I-b** Máy | 6, 7, 8 | Opus 5.6 high; review xhigh | có | EditMode E0+~60−r, PlayMode P0−r', 0 đỏ. Review xhigh theo Review Focus 4. Trước Task 8: 🧭 hỏi 👑 về asmdef `old/` (spec 10). |
 | **I-c** UI | 9, 10 | Sonnet 5.5 high | có | EditMode E0+~70−r, PlayMode P0+3−r'. **Dừng playtest:** user mở Kho đồ từ icon quán, nhận thưởng khi kho đầy (nút dev `DevGrantItem`), nhận thư trong Hộp quà, lên cấp nhân vật bằng Coin. |
 | **I-d** Docs + kiểm cuối | 11, 12 | Sonnet 5.5 medium | có (Task 12) | Archify + `graphify update .`; số test cuối; đo `state` (spec 6.3); báo cáo cuối kênh. |
 
@@ -96,17 +97,17 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
 - `Items`: `ItemDefinition : ScriptableObject` (`Id`, `Group`, `NameKey`, `DescKey`, `SourceKey`, `Icon`, `CharacterId`); `ItemCatalog : ScriptableObject` (`IReadOnlyList<ItemDefinition> Items`, `int IngredientCap`, `ItemDefinition Find(string id)`).
 - `ProjectSetup.ItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog.asset"`.
 
-- [ ] **Số gốc** E0, P0, D0 (ghi vào phần Lệnh dùng chung). Ghi danh sách test sẽ bỏ ở Task 3/7/8 (AFK, Material, thuốc, panel cũ) để biết r.
-- [ ] **Test trước (đỏ)** `ItemCatalogTests` + `GameDataBuilderTests`:
+- [x] **Số gốc** E0, P0, D0 (ghi vào phần Lệnh dùng chung). Ghi danh sách test sẽ bỏ ở Task 3/7/8 (AFK, Material, thuốc, panel cũ) để biết r.
+- [x] **Test trước (đỏ)** `ItemCatalogTests` + `GameDataBuilderTests`:
   - `Validate_DuplicateId_Error`, `Validate_BadIdPattern_Error` (mẫu `^item_[a-z0-9_]+$`), `Validate_MissingLocalizationKey_ViOrEn_Error`.
   - `Validate_EveryBannerCharacter_HasExactlyOneFragment` (thiếu → lỗi; 2 mảnh cùng nhân vật → lỗi; mảnh trỏ nhân vật lạ → lỗi).
   - `Validate_RewardItem_NotInCatalog_Error`, `Validate_RewardItem_DishGroup_Error`, `Validate_IngredientCap_LessThan1_Error`.
   - `Build_ExportsItems_IdGroupCharacterId_NoNameOrIcon`, `Build_Leveling_CopiesLevelConfig`, `Build_FurniturePrices_FromCatalog`, `Build_StartingCoin_FromNewGameConfig`.
   - `ItemGroups_CountsTowardCap_OnlyFarmAndRare`, `ItemGroups_InInventory_AllButDish`.
-- [ ] **Cài** kiểu dữ liệu, SO, `GameDataBuilder.Validate/Build`, `ServerDataExport.BuildFromProject` nạp thêm `ItemCatalog`. `LevelConfig`: thêm `_characterLevelCap = 20`, bỏ `_potionPerTargetLevel`, `_levelUpRewardPotion`, `_restaurantPotionChancePercent`, `_afkCoinPerPotion`. `RestaurantConfig`: thêm `_coinPerMinuteCap` (tính theo spec 7.6, ghi công thức vào comment một dòng + báo cáo). `NewGameConfig` bỏ Material/thuốc khỏi `_startingCurrency`.
-- [ ] **Dữ liệu** bằng `ProjectSetup` (hàm chạy lại được): `ItemCatalog.asset` (`IngredientCap = 50`) + 1 `ItemDefinition` mảnh cho mỗi nhân vật banner (`item_frag_<id bỏ "char_">`, icon tạm `<Id>_PH_96x96`), khoá `item.<id>.name/.desc/.source` vi+en. Catalog thử `ItemCatalog_Dev_PH.asset` (1 Item mỗi nhóm trừ `Fragment`) **không** gán vào Boot, chỉ để `DevGrantItem` dùng trong Editor (spec 5.4).
-- [ ] `Export Server Data` → `GameData.json` mới; `CommittedJson_*` xanh.
-- [ ] EditMode **E0+~13**, 0 đỏ (test cũ dùng `RewardData.Material/ExpPotion` sửa theo kiểu mới, không bỏ).
+- [x] **Cài** kiểu dữ liệu, SO, `GameDataBuilder.Validate/Build`, `ServerDataExport.BuildFromProject` nạp thêm `ItemCatalog`. `LevelConfig`: thêm `_characterLevelCap = 20`, bỏ `_potionPerTargetLevel`, `_levelUpRewardPotion`, `_restaurantPotionChancePercent`, `_afkCoinPerPotion`. `RestaurantConfig`: thêm `_coinPerMinuteCap` (tính theo spec 7.6, ghi công thức vào comment một dòng + báo cáo). `NewGameConfig` bỏ Material/thuốc khỏi `_startingCurrency`. *(I-a: phần **bỏ** field thuốc của `LevelConfig` và Material/thuốc của `NewGameConfig` dời sang Task 7, vì máy còn dùng; icon mảnh tạm là sprite có sẵn của Unity, `_PH_96x96` để Task 9.)*
+- [x] **Dữ liệu** bằng `ProjectSetup` (hàm chạy lại được): `ItemCatalog.asset` (`IngredientCap = 50`) + 1 `ItemDefinition` mảnh cho mỗi nhân vật banner (`item_frag_<id bỏ "char_">`, icon tạm `<Id>_PH_96x96`), khoá `item.<id>.name/.desc/.source` vi+en. Catalog thử `ItemCatalog_Dev_PH.asset` (1 Item mỗi nhóm trừ `Fragment`) **không** gán vào Boot, chỉ để `DevGrantItem` dùng trong Editor (spec 5.4).
+- [x] `Export Server Data` → `GameData.json` mới; `CommittedJson_*` xanh.
+- [x] EditMode **E0+~13**, 0 đỏ (test cũ dùng `RewardData.Material/ExpPotion` sửa theo kiểu mới, không bỏ).
 
 ### Task 2: `ServerState` v2 và `InventoryRules` (spec 6)
 
@@ -121,8 +122,8 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
   - `ClaimResult ClaimMail(ServerState s, GameData d, string mailId)`; `class ClaimResult { bool Found; List<ItemCount> Stored; bool MailEmptied; }`
   - `const long MaxCount = 1_000_000_000`.
 
-- [ ] **Test trước** `ServerStateTests` (sửa): `Clone_IsDeep_ForEveryListField` phủ `Items`, `CharacterLevels`, `RewardMails` (cả `RewardMail.Items`); `Json_Shape_MatchesNewtonsoftSample` với state v2; `NewGame_Version2_StartingCoinAndItems`.
-- [ ] **Test trước** `InventoryRulesTests`:
+- [x] **Test trước** `ServerStateTests` (sửa): `Clone_IsDeep_ForEveryListField` phủ `Items`, `CharacterLevels`, `RewardMails` (cả `RewardMail.Items`); `Json_Shape_MatchesNewtonsoftSample` với state v2; `NewGame_Version2_StartingCoinAndItems`.
+- [x] **Test trước** `InventoryRulesTests`:
   - `Grant_UnderCap_AllStored_NoMail`
   - `Grant_PartialFit_OneMailForRemainder_KeyItemsAlwaysIn` (cap 50, đang 45, thưởng nguyên liệu A ×4 + B ×4 + mảnh ×3 → kho A4 B1, thư {B3}, mảnh 3)
   - `Grant_Full_AllIngredientsToMail`, `Grant_NonCapItemsWhenFull_Stored`
@@ -130,8 +131,8 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
   - `Grant_ZeroOrNegativeCount_Ignored`, `Grant_ClampsAtMaxCount`
   - `TryRemove_Enough_RemovesAndDeletesZeroRow`, `TryRemove_NotEnough_FalseNoChange`
   - `ClaimMail_FitsAll_MailDeleted`, `ClaimMail_PartialFit_RemainderStays`, `ClaimMail_NothingFits_StoredEmpty_MailKept`, `ClaimMail_UnknownMail_FoundFalse`
-- [ ] **Cài**. Thứ tự gộp thư: theo thứ tự dòng thưởng. Mail Id = `c.NewId()`, `CreatedUtcTicks = c.NowUtc.Ticks`.
-- [ ] EditMode **+~17**, 0 đỏ. (Gacha/StarUp còn dùng `Fragments` thì Task 3 sửa; tạm cho biên dịch không được thì làm Task 2 và 3 liền một lượt, chạy test sau Task 3.)
+- [x] **Cài**. Thứ tự gộp thư: theo thứ tự dòng thưởng. Mail Id = `c.NewId()`, `CreatedUtcTicks = c.NowUtc.Ticks`.
+- [x] EditMode **+~17**, 0 đỏ. (Gacha/StarUp còn dùng `Fragments` thì Task 3 sửa; tạm cho biên dịch không được thì làm Task 2 và 3 liền một lượt, chạy test sau Task 3.)
 
 ### Task 3: Sửa lệnh có sẵn (spec 7.1)
 
@@ -140,7 +141,7 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
 - `static class PlayerLevelRules { int LevelOf(long exp, LevelingData l); long AddExp(ServerState s, GameData d, long exp, out int levelsGained); }` (trả Coin thưởng đã cộng).
 - `EnterStagePayload` thêm `int PlayerLevelsGained; long LevelUpCoin`. `StageRewardPayload` = `{bool FirstClear; long Gem; long Coin; List<ItemCount> Items; List<ItemCount> Mailed; int Stars}`. `MissionClaimPayload`/`GiftClaimPayload` thêm `long Coin; List<ItemCount> Items; List<ItemCount> Mailed` (bỏ `Material`).
 
-- [ ] **Test trước:**
+- [x] **Test trước:**
   - `EnterStage_AddsStaminaCostAsExp`, `EnterStage_LevelUp_AddsCoinPerLevelTimesNewLevel`, `EnterStage_TwoLevelsAtOnce_SumsBoth`, `EnterStage_AtMaxPlayerLevel_ExpAddsNoCoin`.
   - `CompleteStage_Won_GrantsGemCoinItems_ThroughGrant`, `CompleteStage_KhoDay_PayloadHasMailed`, `CompleteStage_Lost_GrantsNothing`.
   - `ClaimMission_RewardCoinAndItems`, `ClaimAllMissions_SumsCoinAndItems`.
@@ -148,8 +149,8 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
   - `GachaPull_Duplicate_GrantsFragmentItem_NotCountedTowardCap`, `StarUp_SpendsFragmentItem`, `StarUp_NotEnough_NotEnoughFragments`.
   - `ResetPlayer_ClearsCoinItemsMailsExpLevels`.
   - `Bootstrap_StoredVersion1_CreatesNewVersion2State` (spec 12).
-- [ ] **Cài.** `GiftRules`: Type hợp lệ = `"Gem"`, `"Coin"`, hoặc Id có trong `data.Items`; bỏ `"Material"`.
-- [ ] EditMode **+~18−r1** (r1 = test Material/ExpPotion của handler bị thay, ghi tên), 0 đỏ.
+- [x] **Cài.** `GiftRules`: Type hợp lệ = `"Gem"`, `"Coin"`, hoặc Id có trong `data.Items`; bỏ `"Material"`.
+- [x] EditMode **+~18−r1** (r1 = test Material/ExpPotion của handler bị thay, ghi tên), 0 đỏ.
 
 ### Task 4: Lệnh mới (spec 7.2–7.7)
 
@@ -161,7 +162,7 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
 - `DevAddCoin(ServerState s, long amount)`, `DevGrantItem(ServerState s, GameData d, ServerContext c, string itemId, long count)` (môi trường dev như `DevAddGem`).
 - `ServerProtocol`: hằng tên lệnh mới; `Version = 5`, `MinProtocolVersion = 5`.
 
-- [ ] **Test trước** `ItemCommandTests`:
+- [x] **Test trước** `ItemCommandTests`:
   - `LevelUpCharacter_SpendsCoinPerTargetLevelTimesTarget`, `_NotOwned`, `_AtCap20_MaxLevel`, `_NotEnoughCoin_NoChange`.
   - `BuyFurniture_SpendsPrice`, `_UnknownId_Invalid`, `_NotEnoughCoin_NoChange`.
   - `ClaimRewardMail_*` (Ok, `InventoryFull` khi không vào được gì, `Invalid` khi không có thư); `ClaimAllRewardMails_OldestFirst_StopsWhenFull`.
@@ -169,16 +170,16 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
   - `DevGrantItem_OverCap_GoesToMail`, `DevCommands_Production_DevOnly`.
   - Review Focus 2: `LevelUpCharacter_SameRequestId_AppliesOnce`, `BuyFurniture_SameRequestId_AppliesOnce`, `ReportRestaurantCoin_SameRequestId_AppliesOnce`, `ClaimRewardMail_SameRequestId_AppliesOnce` (qua `CommandRunner.Run`).
   - `ClientVersion4_Rejected_ClientTooOld`.
-- [ ] **Cài.**
-- [ ] EditMode **+~20**, 0 đỏ.
+- [x] **Cài.**
+- [x] EditMode **+~20**, 0 đỏ.
 
 ### Task 5: Nối module Cloud Code, `IGameServer`, `LocalGameServer`, `UgsGameServer`
 
 **Interfaces — Produces:** `IGameServer` thêm `LevelUpCharacterAsync(string requestId, string characterId)`, `BuyFurnitureAsync(string requestId, string furnitureId)`, `ClaimRewardMailAsync(string requestId, string mailId)`, `ClaimAllRewardMailsAsync(string requestId)`, `ReportRestaurantCoinAsync(string requestId, long amount)`, `DevAddCoinAsync(string requestId, long amount)`, `DevGrantItemAsync(string requestId, string itemId, long count)` — đều `Task<OnlineResult<CommandResponse>>`.
 
-- [ ] **Test trước** dotnet `ServerModuleTests`: mỗi endpoint mới gọi đúng handler (dùng `FakeStore`), `GameDataSource.Data.Items` không rỗng và có mảnh, `ClientTooOld` với protocol 4; EditMode `LocalGameServerTests`: mỗi lệnh mới đi qua `CommandRunner` (lỗi mạng giả, mất phản hồi → gửi lại cùng `RequestId` một lần).
-- [ ] **Cài** endpoint `[CloudCodeFunction]` theo mẫu có sẵn; `UgsGameServer` gọi đúng tên hằng.
-- [ ] dotnet **D0+~8**, EditMode **+~7**, 0 đỏ. **Không deploy.** Báo cáo phiên I-a gửi 🧭, kèm review xhigh.
+- [x] **Test trước** dotnet `ServerModuleTests`: mỗi endpoint mới gọi đúng handler (dùng `FakeStore`), `GameDataSource.Data.Items` không rỗng và có mảnh, `ClientTooOld` với protocol 4; EditMode `LocalGameServerTests`: mỗi lệnh mới đi qua `CommandRunner` (lỗi mạng giả, mất phản hồi → gửi lại cùng `RequestId` một lần).
+- [x] **Cài** endpoint `[CloudCodeFunction]` theo mẫu có sẵn; `UgsGameServer` gọi đúng tên hằng.
+- [x] dotnet **D0+~8**, EditMode **+~7**, 0 đỏ. **Không deploy.** Báo cáo phiên I-a gửi 🧭, kèm review xhigh.
 
 ### Task 6: Bản chép trên máy, `Wallet`, `Inventory`, Reset (spec 8.1, 8.2)
 
@@ -196,6 +197,8 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
 **Interfaces — Produces:** `RestaurantCoinQueue` (Restaurant): `void Add(long coin)`, `long Pending`, `Task FlushAsync()` (gửi khi `Pending > 0` mỗi 30 giây, khi rời scene Quán và `OnApplicationPause(true)`; lỗi mạng giữ `Pending`; reset xoá `Pending`); HUD Coin hiện `Wallet.Get(Coin) + Pending`.
 
 - [ ] **Test trước:** `CharacterLevelService_LevelUp_CallsServer_NoLocalSpend`, `_Cap20`; `PlayerLevelService_LevelFromStateExp`; `StageProgressService_Payload_ItemsAndMailed`; `GiftService_ItemRewards`; `FurnitureService_Buy_AddsOnlyAfterServerOk`, `_ServerRejects_NoFurniture`; `RestaurantCoinQueue_Batches30s`, `_FlushOnLeave`, `_NetworkFail_KeepsPending`, `_Reset_ClearsPending`; `IconicDirector_NoMaterialNoPotion`; `ResourceBar_NoMaterialSlot`; `Missions_NewAfkAndFirstUpgrade_Locked`.
+- [ ] **Lưu ý từ review I-a (2026-12-23):** (a) server chỉ nhớ `LastRequestId` — `RestaurantCoinQueue` gửi nền phải đi qua cùng `CommandGate` và **bỏ lượt khi cổng đang bận** (mất phản hồi đang chờ Thử lại), nếu không lệnh Coin gửi lại sẽ chạy hai lần; Coin quán chưa gửi được thì gửi lại cùng `RequestId`, không gộp vào mã mới. (b) `GameData` chỉ có catalog thật, nên `DevGrantItem("item_dev_*")` trả `UnknownItem`: muốn `DevOverlay` chọn Item từ `ItemCatalog_Dev_PH` thì gộp catalog thử vào `GameData` của `LocalGameServer`/Editor (không vào bản xuất production).
+- [ ] **Dời từ Task 1:** bỏ `_potionPerTargetLevel`, `_levelUpRewardPotion`, `_restaurantPotionChancePercent`, `_afkCoinPerPotion` khỏi `LevelConfig`; bỏ Material/thuốc khỏi `NewGameConfig._startingCurrency`; `SmokeLoopTests` W4 còn đòi Material thưởng lần đầu (server không trả nữa), sửa theo Coin/Item.
 - [ ] **Cài.** Ẩn nút mở bảng 6 nâng cấp quán (hàm vá scene chạy lại được, không dựng lại scene). `DevOverlay`: thay nút Material bằng `DevAddCoin` và `DevGrantItem` (chọn Item từ `ItemCatalog_Dev_PH`).
 - [ ] EditMode **+~14−r3**, 0 đỏ. Game chạy được với `LocalGameServer` (Editor chế độ Local): chơi màn, lên cấp nhân vật, mua nội thất, quán cũ cộng Coin.
 

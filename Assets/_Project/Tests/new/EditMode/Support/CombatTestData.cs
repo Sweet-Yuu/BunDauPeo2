@@ -157,9 +157,9 @@ namespace BunDauPeo.Tests
                 }
 
                 SetRewards(so.FindProperty("_firstClearReward"),
-                    new CurrencyAmount(CurrencyType.Material, 30), new CurrencyAmount(CurrencyType.Gem, 150));
+                    new CurrencyAmount(CurrencyType.Coin, 30), new CurrencyAmount(CurrencyType.Gem, 150));
                 SetRewards(so.FindProperty("_repeatReward"),
-                    new CurrencyAmount(CurrencyType.Material, 30), new CurrencyAmount(CurrencyType.Gem, 30));
+                    new CurrencyAmount(CurrencyType.Coin, 30), new CurrencyAmount(CurrencyType.Gem, 30));
             });
             return stage;
         }

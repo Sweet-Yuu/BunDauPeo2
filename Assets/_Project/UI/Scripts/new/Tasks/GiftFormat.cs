@@ -38,7 +38,6 @@ namespace BunDauPeo.UI
                 if (r == null) continue;
                 if (r.Type == GiftRules.Gem) gem += r.Amount;
                 else if (r.Type == GiftRules.Coin) coin += r.Amount;
-                else if (r.Type == GiftRules.Material) material += r.Amount;
             }
 
             return Lines(gem, coin, material);

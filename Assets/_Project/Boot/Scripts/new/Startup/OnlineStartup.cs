@@ -277,7 +277,7 @@ namespace BunDauPeo.Boot
 
         private void Build()
         {
-            var session = new GameSession(new SaveService(_savePath), _catalog, _newGame, _serverSave);
+            var session = new GameSession(new SaveService(_savePath), _catalog, _newGame, _serverSave) { ItemData = _data.Items };
             // Server là bản chính của Gem, nhân vật, mảnh… (spec con 4.3); save đợt 1 còn đội/nhân viên/avatar trỏ tới nhân vật server không biết.
             session.ApplyServerState(_bootstrap.State);
             var pruned = ServerStateApplier.PruneUnowned(session.Save);

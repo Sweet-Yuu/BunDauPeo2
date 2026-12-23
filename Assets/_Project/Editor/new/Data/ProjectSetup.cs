@@ -7,6 +7,7 @@ using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Gacha;
+using BunDauPeo.Items;
 using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
 using BunDauPeo.UI;
@@ -18,6 +19,7 @@ using UnityEngine.Localization.Tables;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
+using ItemGroup = BunDauPeo.Rules.ItemGroup;
 
 namespace BunDauPeo.EditorTools
 {
@@ -49,6 +51,11 @@ namespace BunDauPeo.EditorTools
         private const string MissionsFolder = "Assets/_Project/Missions/Data/new/Missions";
         public const string StarConfigPath = "Assets/_Project/Characters/Data/new/StarConfig.asset";
         public const string LevelConfigPath = "Assets/_Project/Characters/Data/new/LevelConfig.asset";
+        public const string ItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog.asset";
+        // Catalog thử chỉ cho Editor/dev (spec Item 5.4), không gán vào Boot, không xuất ra server.
+        public const string DevItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog_Dev_PH.asset";
+        private const string ItemsFolder = "Assets/_Project/Items/Data/new/Items";
+        private const string DevItemsFolder = "Assets/_Project/Items/Data/new/Dev";
 
         private const string CharacterData = "Assets/_Project/Characters/Data/new";
         private const string SkillsFolder = CharacterData + "/Skills";
@@ -260,6 +267,7 @@ namespace BunDauPeo.EditorTools
             EnsureHardcodedTextKeys();
             EnsureFurnitureTextKeys();
             EnsureCombat2Data();
+            CreateItemData();
 
             CreateRestaurantData();
             CreateCombatData();
@@ -281,6 +289,99 @@ namespace BunDauPeo.EditorTools
         {
             CreateRestaurantData();
         }
+
+        // Item (Kattery v2 Task 1): danh mục, mảnh của nhân vật banner, catalog thử, chữ; rồi gán ItemCatalog vào Boot. Chạy lại được.
+        // `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.SetupItems` (Editor đóng).
+        public static void SetupItems()
+        {
+            CreateItemData();
+            WireBootScene();
+        }
+
+        // shortcut: catalog thử có 1 Item mỗi nhóm (trừ Fragment) để xem màn Kho đồ trước khi Quán/Trận có nội dung; xoá khi spec Quán thêm Item thật.
+        private static readonly (string Id, ItemGroup Group, string Vi, string En)[] DevItemTable =
+        {
+            ("item_dev_farm", ItemGroup.FarmIngredient, "Rau thử", "Test Greens"),
+            ("item_dev_rare", ItemGroup.RareIngredient, "Nấm hiếm thử", "Test Rare Mushroom"),
+            ("item_dev_dish", ItemGroup.Dish, "Món thử", "Test Dish"),
+            ("item_dev_blueprint", ItemGroup.Blueprint, "Bản thiết kế thử", "Test Blueprint"),
+            ("item_dev_ascension", ItemGroup.AscensionMaterial, "Đá thăng cấp thử", "Test Ascension Stone"),
+            ("item_dev_ticket", ItemGroup.SweepTicket, "Vé quét thử", "Test Sweep Ticket"),
+        };
+
+        // Mảnh: 1 Item mỗi nhân vật trong banner (item_frag_<id bỏ "char_">, spec Item 5.4). Asset đã có thì giữ (L-047); danh mục chỉ thêm mảnh còn thiếu.
+        public static void CreateItemData()
+        {
+            EnsureFolderPath(ItemsFolder);
+            EnsureFolderPath(DevItemsFolder);
+            var icon = AssetDatabase.GetBuiltinExtraResource<Sprite>(IconSprite);
+            var names = LocalizationEditorSettings.GetStringTableCollection("Names");
+            string NameOf(string file, string code) =>
+                ((StringTable)names.GetTable(code))?.GetEntry($"{file}.name")?.Value is { Length: > 0 } text ? text : file;
+
+            var fragments = new List<Object>();
+            var banner = AssetDatabase.LoadAssetAtPath<GachaBannerDefinition>(BannerPath);
+            foreach (var character in banner != null ? banner.Characters : (IReadOnlyList<CharacterDefinition>)Array.Empty<CharacterDefinition>())
+            {
+                if (character == null) continue;
+                // Theo tên file, không theo Id: Id Item nằm trong state người chơi nên đổi Id nhân vật không được sinh thêm mảnh thứ hai.
+                var file = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(character));
+                var id = "item_frag_" + (file.StartsWith("char_") ? file.Substring("char_".Length) : file);
+                fragments.Add(CreateItem($"{ItemsFolder}/{id}.asset", id, ItemGroup.Fragment, character.Id, icon));
+                var vi = NameOf(file, "vi");
+                var en = NameOf(file, "en");
+                AddTextRow("UI", $"item.{id}.name", $"Mảnh {vi}", $"{en} Fragment");
+                AddTextRow("UI", $"item.{id}.desc", $"Dùng để nâng sao {vi}.", $"Used to raise {en}'s stars.");
+                AddTextRow("UI", $"item.{id}.source", "Nhận từ: quay trùng nhân vật", "From: duplicate summons");
+            }
+
+            AddMissingObjects(GetOrCreateAsset<ItemCatalog>(ItemCatalogPath, null), "_items", fragments);
+
+            var devItems = new List<Object>();
+            foreach (var row in DevItemTable)
+            {
+                devItems.Add(CreateItem($"{DevItemsFolder}/{row.Id}.asset", row.Id, row.Group, "", icon));
+                AddTextRow("UI", $"item.{row.Id}.name", row.Vi, row.En);
+                AddTextRow("UI", $"item.{row.Id}.desc", "Item thử cho Editor.", "Test item for the Editor.");
+                AddTextRow("UI", $"item.{row.Id}.source", "Nhận từ: nút DEV", "From: DEV button");
+            }
+
+            AddMissingObjects(GetOrCreateAsset<ItemCatalog>(DevItemCatalogPath, null), "_items", devItems);
+            AssetDatabase.SaveAssets();
+        }
+
+        // Chỉ nối thêm phần tử còn thiếu ở cuối: Item user/spec sau thêm vào danh mục không bị xoá khi chạy lại.
+        private static void AddMissingObjects(Object asset, string field, List<Object> wanted)
+        {
+            var so = new SerializedObject(asset);
+            var array = so.FindProperty(field);
+            var have = new HashSet<Object>();
+            for (var i = 0; i < array.arraySize; i++) have.Add(array.GetArrayElementAtIndex(i).objectReferenceValue);
+            var added = false;
+            foreach (var item in wanted)
+            {
+                if (have.Contains(item)) continue;
+                array.arraySize++;
+                array.GetArrayElementAtIndex(array.arraySize - 1).objectReferenceValue = item;
+                added = true;
+            }
+
+            if (!added) return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+        }
+
+        private static ItemDefinition CreateItem(string path, string id, ItemGroup group, string characterId, Sprite icon) =>
+            GetOrCreateAsset<ItemDefinition>(path, asset => Apply(asset, so =>
+            {
+                so.FindProperty("_id").stringValue = id;
+                so.FindProperty("_group").enumValueIndex = (int)group;
+                so.FindProperty("_nameKey").stringValue = $"item.{id}.name";
+                so.FindProperty("_descKey").stringValue = $"item.{id}.desc";
+                so.FindProperty("_sourceKey").stringValue = $"item.{id}.source";
+                so.FindProperty("_icon").objectReferenceValue = icon;
+                so.FindProperty("_characterId").stringValue = characterId;
+            }));
 
         // L-075: đặt font dự phòng cho UiFont (Coiny thiếu ★ →) rồi đổi tại chỗ mọi chữ trong prefab và scene sang UiFont.
         // Không dựng lại bằng builder vì scene/prefab có phần user chỉnh tay (art, animation). Chạy lại được.
@@ -622,6 +723,13 @@ namespace BunDauPeo.EditorTools
                     if (missions.objectReferenceValue == null)
                     {
                         missions.objectReferenceValue = AssetDatabase.LoadAssetAtPath<MissionCatalog>(MissionCatalogPath);
+                        changed = true;
+                    }
+
+                    var itemCatalog = so.FindProperty("_itemCatalog");
+                    if (itemCatalog.objectReferenceValue == null)
+                    {
+                        itemCatalog.objectReferenceValue = AssetDatabase.LoadAssetAtPath<ItemCatalog>(ItemCatalogPath);
                         changed = true;
                     }
 

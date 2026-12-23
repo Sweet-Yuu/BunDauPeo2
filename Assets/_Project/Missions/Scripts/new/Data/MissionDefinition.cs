@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using UnityEngine;
 
 namespace BunDauPeo.Missions
@@ -25,6 +26,9 @@ namespace BunDauPeo.Missions
         // Giờ VN [start, end); cả hai 0 = không có khung giờ.
         [SerializeField] private int _windowStartHour;
         [SerializeField] private int _windowEndHour;
+        // Thưởng Coin và Item (spec Item 5.2); Item qua InventoryRules.Grant trên server.
+        [SerializeField] private long _rewardCoin;
+        [SerializeField] private ItemCount[] _rewardItems = System.Array.Empty<ItemCount>();
 
         public MissionTab Tab => _tab;
         public MissionCounter Counter => _counter;
@@ -34,6 +38,8 @@ namespace BunDauPeo.Missions
         public int RewardStamina => _rewardStamina;
         public int WindowStartHour => _windowStartHour;
         public int WindowEndHour => _windowEndHour;
+        public long RewardCoin => _rewardCoin;
+        public IReadOnlyList<ItemCount> RewardItems => _rewardItems;
 
         // Mỗi lỗi bắt đầu bằng tên field.
         public List<string> Validate()
@@ -42,6 +48,7 @@ namespace BunDauPeo.Missions
             if (string.IsNullOrWhiteSpace(Id)) errors.Add("Id: must not be blank");
             if (_rewardGem < 0) errors.Add("RewardGem: must be >= 0");
             if (_rewardStamina < 0) errors.Add("RewardStamina: must be >= 0");
+            if (_rewardCoin < 0) errors.Add("RewardCoin: must be >= 0");
             if (!_locked && _target <= 0) errors.Add("Target: an unlocked mission needs >= 1");
             if (_windowStartHour < 0 || _windowEndHour > 24 || _windowEndHour < _windowStartHour)
                 errors.Add("Window: hours must satisfy 0 <= start <= end <= 24");

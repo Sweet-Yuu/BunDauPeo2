@@ -476,6 +476,7 @@ namespace BunDauPeo.Tests
             try
             {
                 Assert.DoesNotThrow(ProjectSetup.Run);
+                CollectionAssert.IsEmpty(AssetDatabase.FindAssets("renamed_by_test", new[] { "Assets/_Project/Items" }), "renaming a character must not create a second fragment item");
             }
             finally
             {

@@ -17,6 +17,8 @@ namespace BunDauPeo.Characters
         // Giá nâng nhân vật lên cấp đích T = T × mỗi khoản.
         [SerializeField] private int _potionPerTargetLevel = 2;
         [SerializeField] private int _coinPerTargetLevel = 100;
+        // Trần cấp nhân vật (spec tổng 7.1), không còn gắn cấp người chơi; server chặn bằng MaxLevel.
+        [SerializeField] private int _characterLevelCap = 20;
         // Thưởng lên cấp người chơi: Coin × cấp mới, và số thuốc cố định.
         [SerializeField] private int _levelUpRewardCoinPerLevel = 200;
         [SerializeField] private int _levelUpRewardPotion = 5;
@@ -29,6 +31,7 @@ namespace BunDauPeo.Characters
         public int StatPercentPerLevel => _statPercentPerLevel;
         public int PotionPerTargetLevel => _potionPerTargetLevel;
         public int CoinPerTargetLevel => _coinPerTargetLevel;
+        public int CharacterLevelCap => _characterLevelCap;
         public int LevelUpRewardCoinPerLevel => _levelUpRewardCoinPerLevel;
         public int LevelUpRewardPotion => _levelUpRewardPotion;
         public int RestaurantPotionChancePercent => _restaurantPotionChancePercent;
@@ -50,6 +53,7 @@ namespace BunDauPeo.Characters
             if (_statPercentPerLevel < 0) errors.Add("StatPercentPerLevel: must be >= 0");
             if (_potionPerTargetLevel < 0) errors.Add("PotionPerTargetLevel: must be >= 0");
             if (_coinPerTargetLevel < 0) errors.Add("CoinPerTargetLevel: must be >= 0");
+            if (_characterLevelCap < 1) errors.Add("CharacterLevelCap: must be >= 1");
             if (_levelUpRewardCoinPerLevel < 0) errors.Add("LevelUpRewardCoinPerLevel: must be >= 0");
             if (_levelUpRewardPotion < 0) errors.Add("LevelUpRewardPotion: must be >= 0");
             if (_restaurantPotionChancePercent < 0 || _restaurantPotionChancePercent > 100)

@@ -171,8 +171,8 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(result.Saved);
             Assert.AreEqual(10, result.StaminaSpent);
             CollectionAssert.AreEqual(
-                new[] { new CurrencyAmount(CurrencyType.Material, 30), new CurrencyAmount(CurrencyType.Gem, 150) }, result.Rewards.ToArray());
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Material));
+                new[] { new CurrencyAmount(CurrencyType.Coin, 30), new CurrencyAmount(CurrencyType.Gem, 150) }, result.Rewards.ToArray());
+            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem));
             CollectionAssert.AreEqual(new[] { "s1", "b1" }, rig.Save.ClearedStages);
             Assert.IsTrue(won.RewardsClaimed);
@@ -192,8 +192,8 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsFalse(result.FirstClear);
             CollectionAssert.AreEqual(
-                new[] { new CurrencyAmount(CurrencyType.Material, 30), new CurrencyAmount(CurrencyType.Gem, 30) }, result.Rewards.ToArray());
-            Assert.AreEqual(60, rig.Wallet.Get(CurrencyType.Material));
+                new[] { new CurrencyAmount(CurrencyType.Coin, 30), new CurrencyAmount(CurrencyType.Gem, 30) }, result.Rewards.ToArray());
+            Assert.AreEqual(60, rig.Wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(180, rig.Wallet.Get(CurrencyType.Gem), "150 first time, only +30 the second time");
             Assert.AreEqual(1, rig.Save.ClearedStages.Count(id => id == "b1"));
             Assert.AreEqual(80, rig.Stamina.Current, "each entry paid 10");
@@ -245,7 +245,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(persistBefore + 1, rig.PersistCalls, "exactly one persist");
             CollectionAssert.AreEqual(new[] { "changed:1" }, order, "Changed fires once, after the single persist");
             var seen = rig.Snapshots.Last();
-            Assert.AreEqual((30L, 150L, "s1,b1"), (seen.Material, seen.Gem, seen.Cleared), "everything was already changed when persist ran");
+            Assert.AreEqual((30L, 150L, "s1,b1"), (seen.Coin, seen.Gem, seen.Cleared), "everything was already changed when persist ran");
             Assert.AreEqual(true, seen.WatchedClaimed);
             Assert.AreEqual(90, seen.StaminaCurrent);
         }
@@ -262,7 +262,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsFalse(result.Saved);
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Material), "memory keeps the reward; OnApplicationPause will save it again");
+            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin), "memory keeps the reward; OnApplicationPause will save it again");
             Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem));
             CollectionAssert.AreEqual(new[] { "s1", "b1" }, rig.Save.ClearedStages);
             Assert.IsTrue(won.RewardsClaimed);
@@ -343,7 +343,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, rig.Server.CommandCalls, "a DEV battle never reaches the server");
             Assert.AreEqual(0, changed);
             Assert.IsFalse(trial.RewardsClaimed);
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material));
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Coin));
         }
 
         [Test]
@@ -414,7 +414,7 @@ namespace BunDauPeo.Tests
             CollectionAssert.IsEmpty(result.Rewards);
             Assert.AreEqual(0, result.StaminaSpent);
             CollectionAssert.AreEqual(new[] { "s1" }, rig.Save.ClearedStages);
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material) + rig.Wallet.Get(CurrencyType.Gem));
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Coin) + rig.Wallet.Get(CurrencyType.Gem));
             Assert.AreEqual(100, rig.Stamina.Current);
             Assert.AreEqual(0, rig.Save.Stamina.AnchorUtcTicks, "stamina bar is still full");
             Assert.AreEqual(1, rig.PersistCalls);
@@ -462,6 +462,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, rig.PersistCalls);
         }
 
+        // Màn còn dòng Material + thuốc EXP trong StageDefinition: server không còn trao (spec Item 5.2), máy không cộng.
         private static CombatRig PotionRig()
         {
             var b1 = Battle("b1");
@@ -471,28 +472,31 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CompleteStage_AddsExpPotionToWallet()
+        public void CompleteStage_PotionAndMaterialLines_NotAddedToWallet()
         {
             var rig = PotionRig();
             rig.Clear("s1");
             rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
-            Assert.AreEqual(10, rig.Wallet.Get(CurrencyType.ExpPotion));
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.ExpPotion));
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material));
+            Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem));
         }
 
         [Test]
-        public void CompleteStage_ResultListsExpPotionLine()
+        public void CompleteStage_ResultListsNoPotionOrMaterialLine()
         {
             var rig = PotionRig();
             rig.Clear("s1");
             var result = rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
-            CollectionAssert.Contains(result.Rewards.ToArray(), new CurrencyAmount(CurrencyType.ExpPotion, 10));
+            CollectionAssert.AreEqual(new[] { new CurrencyAmount(CurrencyType.Gem, 150) }, result.Rewards.ToArray());
         }
 
         [Test]
-        public void CompleteStage_ReplyWithoutExpPotionField_AddsNothing()
+        public void CompleteStage_OldReplyWithMaterialField_ParsesCoinZero()
         {
-            var old = JsonUtility.FromJson<StageRewardPayload>("{\"FirstClear\":true,\"Gem\":150,\"Material\":30}");
-            Assert.AreEqual(0, old.ExpPotion);
+            var old = JsonUtility.FromJson<StageRewardPayload>("{\"FirstClear\":true,\"Gem\":150,\"Material\":30,\"ExpPotion\":3}");
+            Assert.AreEqual((150L, 0L), (old.Gem, old.Coin));
+            Assert.IsNotNull(old.Items);
 
             var rig = Rig();
             rig.Clear("s1");
@@ -521,7 +525,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, lost, "the player saw the Lost box once and pressed Retry");
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsTrue(result.FirstClear);
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Material), "Material added once, not twice");
+            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin), "Coin added once, not twice");
             Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem), "Gem added once");
             Assert.AreEqual(150, rig.Server.State.Gem);
             CollectionAssert.AreEqual(new[] { "s1", "b1" }, rig.Save.ClearedStages);
@@ -543,7 +547,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(before, rig.State());
             Assert.IsFalse(won.RewardsClaimed);
             Assert.AreEqual(StageCompleteStatus.Success, rig.Progress.CompleteBattleAsync(won).Sync().Status, "the ticket is still pending on the server");
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Material));
+            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin));
         }
 
         [Test]
@@ -560,7 +564,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(StageCompleteStatus.NotPaid, result.Status);
             Assert.AreEqual(before, rig.State());
             Assert.IsFalse(won.RewardsClaimed);
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material));
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Coin));
         }
 
         // Máy tưởng chưa qua nhưng server đã ghi (phiên trước mất trả lời): server là bản chính.

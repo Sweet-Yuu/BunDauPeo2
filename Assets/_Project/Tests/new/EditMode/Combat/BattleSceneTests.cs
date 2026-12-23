@@ -177,7 +177,7 @@ namespace BunDauPeo.Tests
                 var so = new SerializedObject(view);
                 var row = (RewardRow)so.FindProperty("_rewardRow").objectReferenceValue;
                 Assert.IsTrue(row.gameObject.activeSelf);
-                Assert.AreEqual("30 Material", row.transform.Find("Cell0/Amount").GetComponent<Text>().text);
+                Assert.AreEqual("30 Coin", row.transform.Find("Cell0/Amount").GetComponent<Text>().text);
                 Assert.AreEqual("150 Gem", row.transform.Find("Cell1/Amount").GetComponent<Text>().text);
                 Assert.IsFalse(row.transform.Find("Cell2").gameObject.activeSelf);
                 Assert.AreEqual("Lần đầu", row.transform.Find("Label").GetComponent<Text>().text);

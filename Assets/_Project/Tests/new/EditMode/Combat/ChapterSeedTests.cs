@@ -75,34 +75,33 @@ namespace BunDauPeo.Tests
             var data = ServerDataExport.BuildFromProject(out var errors);
             CollectionAssert.IsEmpty(errors);
             var battle = (int)StageKind.Battle;
-            var potion1 = ProjectSetup.FirstClearExpPotion;
-            var potion2 = ProjectSetup.RepeatExpPotion;
-            // id | kind | thể lực | thưởng lần đầu (Material, Gem, ExpPotion) | thưởng đánh lại (Material, Gem, ExpPotion): bản trước chapter.
+            // id | kind | thể lực | thưởng lần đầu (Coin, Gem, số dòng Item) | thưởng đánh lại (Coin, Gem, số dòng Item).
+            // Material/thuốc trong StageDefinition không còn xuất (spec Item 5.2): thưởng màn hiện chỉ có Gem tới khi thiết kế thêm Coin/Item.
             var expected = new[]
             {
-                $"st_1_1|{battle}|10|30,150,{potion1}|30,30,{potion2}",
-                $"st_1_2|{battle}|10|40,150,{potion1}|40,30,{potion2}",
-                $"st_1_3|{battle}|10|50,150,{potion1}|50,30,{potion2}",
-                $"st_1_4|{battle}|10|60,150,{potion1}|60,30,{potion2}",
-                $"st_1_5|{battle}|10|70,200,{potion1}|70,40,{potion2}",
-                $"st_1_6|{battle}|10|80,200,{potion1}|80,40,{potion2}",
-                $"st_1_7|{battle}|10|90,200,{potion1}|90,40,{potion2}",
-                $"st_1_8|{battle}|10|100,200,{potion1}|100,40,{potion2}",
-                $"st_1_9|{battle}|10|110,200,{potion1}|110,40,{potion2}",
-                $"st_1_10|{battle}|10|150,500,{potion1}|150,100,{potion2}",
-                $"st_2_1|{battle}|10|120,250,{potion1}|120,50,{potion2}",
-                $"st_2_2|{battle}|10|130,250,{potion1}|130,50,{potion2}",
-                $"st_2_3|{battle}|10|140,250,{potion1}|140,50,{potion2}",
-                $"st_2_4|{battle}|10|150,250,{potion1}|150,50,{potion2}",
-                $"st_2_5|{battle}|10|160,250,{potion1}|160,50,{potion2}",
-                $"st_2_6|{battle}|10|170,250,{potion1}|170,50,{potion2}",
-                $"st_2_7|{battle}|10|180,250,{potion1}|180,50,{potion2}",
-                $"st_2_8|{battle}|10|190,250,{potion1}|190,50,{potion2}",
-                $"st_2_9|{battle}|10|200,250,{potion1}|200,50,{potion2}",
-                $"st_2_10|{battle}|10|250,500,{potion1}|250,100,{potion2}",
+                $"st_1_1|{battle}|10|0,150,0|0,30,0",
+                $"st_1_2|{battle}|10|0,150,0|0,30,0",
+                $"st_1_3|{battle}|10|0,150,0|0,30,0",
+                $"st_1_4|{battle}|10|0,150,0|0,30,0",
+                $"st_1_5|{battle}|10|0,200,0|0,40,0",
+                $"st_1_6|{battle}|10|0,200,0|0,40,0",
+                $"st_1_7|{battle}|10|0,200,0|0,40,0",
+                $"st_1_8|{battle}|10|0,200,0|0,40,0",
+                $"st_1_9|{battle}|10|0,200,0|0,40,0",
+                $"st_1_10|{battle}|10|0,500,0|0,100,0",
+                $"st_2_1|{battle}|10|0,250,0|0,50,0",
+                $"st_2_2|{battle}|10|0,250,0|0,50,0",
+                $"st_2_3|{battle}|10|0,250,0|0,50,0",
+                $"st_2_4|{battle}|10|0,250,0|0,50,0",
+                $"st_2_5|{battle}|10|0,250,0|0,50,0",
+                $"st_2_6|{battle}|10|0,250,0|0,50,0",
+                $"st_2_7|{battle}|10|0,250,0|0,50,0",
+                $"st_2_8|{battle}|10|0,250,0|0,50,0",
+                $"st_2_9|{battle}|10|0,250,0|0,50,0",
+                $"st_2_10|{battle}|10|0,500,0|0,100,0",
             };
             var actual = data.Stages.Select(st =>
-                $"{st.Id}|{st.Kind}|{st.StaminaCost}|{st.FirstClear.Material},{st.FirstClear.Gem},{st.FirstClear.ExpPotion}|{st.Repeat.Material},{st.Repeat.Gem},{st.Repeat.ExpPotion}").ToArray();
+                $"{st.Id}|{st.Kind}|{st.StaminaCost}|{st.FirstClear.Coin},{st.FirstClear.Gem},{st.FirstClear.Items.Count}|{st.Repeat.Coin},{st.Repeat.Gem},{st.Repeat.Items.Count}").ToArray();
             CollectionAssert.AreEqual(expected, actual);
         }
 

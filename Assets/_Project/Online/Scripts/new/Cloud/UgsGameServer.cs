@@ -170,6 +170,27 @@ namespace BunDauPeo.Online
         public Task<OnlineResult<CommandResponse>> ClaimAllGiftsAsync(string requestId) =>
             Command(ServerProtocol.ClaimAllGifts, requestId);
 
+        public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId) =>
+            Command(ServerProtocol.LevelUpCharacter, requestId, ("characterId", characterId));
+
+        public Task<OnlineResult<CommandResponse>> BuyFurnitureAsync(string requestId, string furnitureId) =>
+            Command(ServerProtocol.BuyFurniture, requestId, ("furnitureId", furnitureId));
+
+        public Task<OnlineResult<CommandResponse>> ClaimRewardMailAsync(string requestId, string mailId) =>
+            Command(ServerProtocol.ClaimRewardMail, requestId, ("mailId", mailId));
+
+        public Task<OnlineResult<CommandResponse>> ClaimAllRewardMailsAsync(string requestId) =>
+            Command(ServerProtocol.ClaimAllRewardMails, requestId);
+
+        public Task<OnlineResult<CommandResponse>> ReportRestaurantCoinAsync(string requestId, long amount) =>
+            Command(ServerProtocol.ReportRestaurantCoin, requestId, ("amount", amount));
+
+        public Task<OnlineResult<CommandResponse>> DevAddCoinAsync(string requestId, long amount) =>
+            Command(ServerProtocol.DevAddCoin, requestId, ("amount", amount));
+
+        public Task<OnlineResult<CommandResponse>> DevGrantItemAsync(string requestId, string itemId, long count) =>
+            Command(ServerProtocol.DevGrantItem, requestId, ("itemId", itemId), ("count", count));
+
         private Task<OnlineResult<CommandResponse>> Command(string name, string requestId, params (string key, object value)[] args) =>
             Run(name, async () =>
             {

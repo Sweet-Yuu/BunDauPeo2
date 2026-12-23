@@ -124,8 +124,8 @@ namespace BunDauPeo.Missions
 
             if (payload == null || response.State == null) return Fail(GiftClaimStatus.Offline);
 
+            // shortcut: Coin máy còn giữ ở ví tới Task 7 Kattery v2 (đọc Coin từ state); server cũng đã cộng vào state.Coin.
             if (payload.Coin > 0) _wallet.Add(CurrencyType.Coin, payload.Coin);
-            if (payload.Material > 0) _wallet.Add(CurrencyType.Material, payload.Material);
             _apply(response.State);
             // Làm mới thất bại thì ít nhất đánh dấu đã nhận theo state server (ClaimedGiftIds) để nút không gửi lại.
             foreach (var g in _gifts)
@@ -133,7 +133,7 @@ namespace BunDauPeo.Missions
             await RefreshAsync();
             Changed.SafeInvoke();
             Claimed.SafeInvoke();
-            return new GiftClaimResult { Status = GiftClaimStatus.Ok, Gem = payload.Gem, Coin = payload.Coin, Material = payload.Material };
+            return new GiftClaimResult { Status = GiftClaimStatus.Ok, Gem = payload.Gem, Coin = payload.Coin };
         }
 
         private static GiftClaimStatus Map(CommandCode code)

@@ -1,6 +1,6 @@
 {
   "name": "BunDauPeo.Boot",
   "rootNamespace": "BunDauPeo.Boot",
-  "references": ["BunDauPeo.Core", "BunDauPeo.Rules", "BunDauPeo.Online", "BunDauPeo.Characters", "BunDauPeo.Gacha", "BunDauPeo.Restaurant", "BunDauPeo.Combat", "BunDauPeo.Missions"],
+  "references": ["BunDauPeo.Core", "BunDauPeo.Rules", "BunDauPeo.Online", "BunDauPeo.Characters", "BunDauPeo.Gacha", "BunDauPeo.Restaurant", "BunDauPeo.Combat", "BunDauPeo.Missions", "BunDauPeo.Items"],
   "autoReferenced": true
 }

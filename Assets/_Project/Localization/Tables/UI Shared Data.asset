@@ -2183,6 +2183,150 @@ MonoBehaviour:
     m_Key: furniture.need_coin
     m_Metadata:
       m_Items: []
+  - m_Id: 2657667399249920
+    m_Key: item.item_frag_nem_chua.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667550244864
+    m_Key: item.item_frag_nem_chua.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667550244865
+    m_Key: item.item_frag_nem_chua.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286656
+    m_Key: item.item_frag_cha_com.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286657
+    m_Key: item.item_frag_cha_com.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657667961286658
+    m_Key: item.item_frag_cha_com.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356928
+    m_Key: item.item_frag_dau_phu.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356929
+    m_Key: item.item_frag_dau_phu.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668351356930
+    m_Key: item.item_frag_dau_phu.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981632
+    m_Key: item.item_frag_mam_tom.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981633
+    m_Key: item.item_frag_mam_tom.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657668774981634
+    m_Key: item.item_frag_mam_tom.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383552
+    m_Key: item.item_frag_long_doi.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383553
+    m_Key: item.item_frag_long_doi.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669215383554
+    m_Key: item.item_frag_long_doi.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003200
+    m_Key: item.item_frag_bun_la.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003201
+    m_Key: item.item_frag_bun_la.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657669790003202
+    m_Key: item.item_frag_bun_la.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086784
+    m_Key: item.item_dev_farm.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086785
+    m_Key: item.item_dev_farm.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670612086786
+    m_Key: item.item_dev_farm.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379840
+    m_Key: item.item_dev_rare.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379841
+    m_Key: item.item_dev_rare.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657670985379842
+    m_Key: item.item_dev_rare.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450112
+    m_Key: item.item_dev_dish.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450113
+    m_Key: item.item_dev_dish.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671375450114
+    m_Key: item.item_dev_dish.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714688
+    m_Key: item.item_dev_blueprint.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714689
+    m_Key: item.item_dev_blueprint.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657671769714690
+    m_Key: item.item_dev_blueprint.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893824
+    m_Key: item.item_dev_ascension.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893825
+    m_Key: item.item_dev_ascension.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672226893826
+    m_Key: item.item_dev_ascension.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712832
+    m_Key: item.item_dev_ticket.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712833
+    m_Key: item.item_dev_ticket.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2657672654712834
+    m_Key: item.item_dev_ticket.source
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -11,13 +11,13 @@ namespace BunDauPeo.Tests
     {
         // Bảng "server giữ" của spec con 4.3 (thêm sao màn ở Combat 2): đúng 9 field của ServerState chảy sang PlayerSave.
         private static readonly string[] ServerHeld =
-            { "Gem", "OwnedCharacterIds", "Fragments", "StarUps", "GachaPity", "GachaHistory", "Stamina", "ClearedStages", "StageStars" };
+            { "Gem", "OwnedCharacterIds", "Items", "StarUps", "GachaPity", "GachaHistory", "Stamina", "ClearedStages", "StageStars" };
 
         private static ServerState Sample() => new ServerState
         {
             Gem = 321,
             OwnedCharacterIds = new List<string> { "a", "b" },
-            Fragments = new List<FragmentCount> { new() { CharacterId = "a", Count = 4 } },
+            Items = new List<ItemCount> { new ItemCount("item_frag_a", 4) },
             StarUps = new List<StarUpEntry> { new() { CharacterId = "a", Count = 2 } },
             GachaPity = new List<PityEntry> { new() { BannerId = "b1", Pulls = 9 } },
             GachaHistory = new List<GachaHistoryEntry> { new() { Utc = 638_000_000_000_000_000L, BannerId = "b1", Count = 1, CharacterIds = new[] { "a" } } },
@@ -25,6 +25,10 @@ namespace BunDauPeo.Tests
             ClearedStages = new List<string> { "s1" },
             StageStars = new List<StageStar> { new() { Id = "s1", Stars = 2 } },
         };
+
+        // shortcut cầu mảnh (tới Task 6): Item nhóm Fragment ↔ PlayerSave.Fragments.
+        private static readonly List<ItemData> Fragments = new List<ItemData>
+            { new ItemData { Id = "item_frag_a", Group = (int)ItemGroup.Fragment, CharacterId = "a" } };
 
         [Test]
         public void Apply_CopiesEveryServerField()
@@ -43,13 +47,26 @@ namespace BunDauPeo.Tests
             save.Balances.Add(new CurrencyAmount(CurrencyType.Coin, 50));
             save.OwnedCharacterIds.Add("old");
 
-            ServerStateApplier.Apply(save, state);
+            ServerStateApplier.Apply(save, state, Fragments);
 
+            Assert.AreEqual(4, save.Fragments.Single(f => f.CharacterId == "a").Count, "fragment item becomes save fragments");
             Assert.AreEqual(1, save.Balances.FindAll(b => b.Type == CurrencyType.Gem).Count, "the old Gem entry is replaced, not added to");
             Assert.AreEqual(321, new Wallet(save).Get(CurrencyType.Gem));
             Assert.AreEqual(50, new Wallet(save).Get(CurrencyType.Coin));
             // Đi vòng về state: nếu thiếu field nào thì JSON lệch.
-            Assert.AreEqual(JsonUtility.ToJson(state), JsonUtility.ToJson(ServerStateApplier.FromSave(save)));
+            Assert.AreEqual(JsonUtility.ToJson(state), JsonUtility.ToJson(ServerStateApplier.FromSave(save, Fragments)));
+        }
+
+        [Test]
+        public void Apply_WithoutItemData_NoFragments_UnknownItemsIgnored()
+        {
+            var state = Sample();
+            state.Items.Add(new ItemCount("item_farm", 9));
+            var save = new PlayerSave();
+            ServerStateApplier.Apply(save, state, Fragments);
+            Assert.AreEqual(1, save.Fragments.Count, "only Fragment-group items become fragments");
+            ServerStateApplier.Apply(save, state);
+            Assert.AreEqual(0, save.Fragments.Count);
         }
 
         // Bản đệm đợt 1 ghi giây Unix; GachaViewText đọc ticks, nên FromSave đổi sang ticks, còn ticks thật giữ nguyên.

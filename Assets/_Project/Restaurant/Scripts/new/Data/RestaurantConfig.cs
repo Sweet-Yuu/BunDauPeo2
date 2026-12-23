@@ -94,6 +94,8 @@ namespace BunDauPeo.Restaurant
 
         [Header("Lưu")]
         [SerializeField] private float _autosaveSeconds = 60f;
+        // Trần Coin/phút của lệnh tạm ReportRestaurantCoin (spec Item 7.6) = 2 × 60/(15 × 0.59 × 0.7) khách/phút × 40 × 1,5 × 1,5 × 1,25 Coin ≈ 2 × 1090.
+        [SerializeField] private long _coinPerMinuteCap = 2180;
 
         public IReadOnlyList<DishDefinition> Dishes => _dishes;
         public IReadOnlyList<CustomerDefinition> Customers => _customers;
@@ -130,6 +132,7 @@ namespace BunDauPeo.Restaurant
         public float AfkFixedFactor => _afkFixedFactor;
         public float AfkPopupMinSeconds => _afkPopupMinSeconds;
         public float AutosaveSeconds => _autosaveSeconds;
+        public long CoinPerMinuteCap => _coinPerMinuteCap;
         public float RainMinutes => _rainMinutes;
         public float AwayResetMinutes => _awayResetMinutes;
         public float RollIntervalMinutes => _rollIntervalMinutes;

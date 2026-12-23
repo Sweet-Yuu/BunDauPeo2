@@ -110,7 +110,9 @@ namespace BunDauPeo.Tests
         public void UiKeys_FollowFormat()
         {
             foreach (var (key, _, _) in Rows(GameText.TableUi))
-                Assert.IsTrue(Regex.IsMatch(key, @"^[a-z]+\.[a-z0-9_]+$"), $"key sai dạng: {key}");
+                // Ngoại lệ duy nhất: khoá Item theo spec Item 9 `item.<id>.name|desc|source` (id đã có dạng item_...).
+                Assert.IsTrue(Regex.IsMatch(key, @"^[a-z]+\.[a-z0-9_]+$") || Regex.IsMatch(key, @"^item\.item_[a-z0-9_]+\.(name|desc|source)$"),
+                    $"key sai dạng: {key}");
         }
 
         [Test]

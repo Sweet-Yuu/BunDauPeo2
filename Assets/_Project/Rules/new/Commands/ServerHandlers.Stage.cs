@@ -10,6 +10,9 @@ namespace BunDauPeo.Rules
     {
         public string Ticket = "";
         public int StaminaCost;
+        // EXP người chơi = thể lực đã tốn (spec Item 7.1); Coin thưởng lên cấp server đã cộng vào state.
+        public int PlayerLevelsGained;
+        public long LevelUpCoin;
     }
 
     [Serializable]
@@ -17,8 +20,10 @@ namespace BunDauPeo.Rules
     {
         public bool FirstClear;
         public long Gem;
-        public long Material;
-        public long ExpPotion;
+        public long Coin;
+        // Item đã vào kho / phần vượt trần đã vào một thư (Hộp quà).
+        public List<ItemCount> Items = new();
+        public List<ItemCount> Mailed = new();
         // Sao tốt nhất của màn sau lượt này (thua: 0).
         public int Stars;
     }
@@ -51,10 +56,19 @@ namespace BunDauPeo.Rules
             s.Stamina = stamina;
             s.PendingTicket = ctx.NewId();
             s.PendingStageId = stageId;
-            return HandlerOutcome.Ok(s, new EnterStagePayload { Ticket = s.PendingTicket, StaminaCost = stage.StaminaCost });
+            var levelUpCoin = PlayerLevelRules.AddExp(s, data, stage.StaminaCost, out var levels);
+            return HandlerOutcome.Ok(s, new EnterStagePayload
+            {
+                Ticket = s.PendingTicket, StaminaCost = stage.StaminaCost, PlayerLevelsGained = levels, LevelUpCoin = levelUpCoin,
+            });
         }
 
         const int MaxStars = 3;
+        // Khoá chữ nguồn của thư vượt trần (máy dựng tiêu đề, spec Item 6.3).
+        public const string MailSourceStage = "mail.source.stage";
+        public const string MailSourceMission = "mail.source.mission";
+        public const string MailSourceGift = "mail.source.gift";
+        public const string MailSourceDev = "mail.source.dev";
 
         // stars là số client tự tính (như won): server tin, chỉ kẹp 1..3 khi thắng và giữ số cao nhất (kế hoạch Combat 2, Task 8 (g)).
         public static HandlerOutcome CompleteStage(ServerState s, GameData data, ServerContext ctx, string ticket, bool won, int stars = 0)
@@ -71,12 +85,19 @@ namespace BunDauPeo.Rules
             var stage = data.Stages[index];
             var first = !s.ClearedStages.Contains(stage.Id);
             var reward = first ? stage.FirstClear : stage.Repeat;
+            // Id lạ chỉ có khi dữ liệu xuất hỏng (Validate chặn); từ chối trước bước đổi đầu tiên.
+            var grant = InventoryRules.Grant(s, data, reward.Items, MailSourceStage, stage.Id, ctx);
+            if (grant.UnknownItem) return HandlerOutcome.Reject(CommandCode.UnknownItem);
             s.Gem += reward.Gem;
+            s.Coin += reward.Coin;
             if (first) s.ClearedStages.Add(stage.Id);
             MissionRules.RollDay(s.Missions, ctx.NowUtc);
             s.Missions.DailyWins = Math.Min(s.Missions.DailyWins + 1, MissionRules.CounterCap(data, MissionRules.CounterWins));
             var best = RecordStars(s, stage.Id, Math.Clamp(stars, 1, MaxStars));
-            return HandlerOutcome.Ok(s, new StageRewardPayload { FirstClear = first, Gem = reward.Gem, Material = reward.Material, ExpPotion = reward.ExpPotion, Stars = best });
+            return HandlerOutcome.Ok(s, new StageRewardPayload
+            {
+                FirstClear = first, Gem = reward.Gem, Coin = reward.Coin, Items = grant.Stored, Mailed = grant.Mailed, Stars = best,
+            });
         }
 
         // Ghi khi cao hơn số đã có; trả số tốt nhất sau lần này.
