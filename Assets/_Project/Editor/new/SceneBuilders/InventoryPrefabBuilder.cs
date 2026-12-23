@@ -33,8 +33,6 @@ namespace BunDauPeo.EditorTools
         {
             (InventoryItemKind.Coin, "Item_Coin", "Coin_PH_128x128", "currency.coin"),
             (InventoryItemKind.Gem, "Item_Gem", "Gem_PH_128x128", "currency.gem"),
-            (InventoryItemKind.Material, "Item_Material", "Material_PH_128x128", "currency.material"),
-            (InventoryItemKind.ExpPotion, "Item_ExpPotion", "ExpPotion_PH_128x128", "level.potion"),
             (InventoryItemKind.Stamina, "Item_Stamina", "Stamina_PH_128x128", "inventory.stamina"),
         };
 
@@ -111,7 +109,7 @@ namespace BunDauPeo.EditorTools
                 amount.fontStyle = FontStyle.Bold;
 
                 var so = new SerializedObject(view);
-                so.FindProperty("_kind").enumValueIndex = (int)def.Kind;
+                so.FindProperty("_kind").intValue = (int)def.Kind;
                 Set(so, "_icon", icon);
                 Set(so, "_name", name);
                 Set(so, "_amount", amount);
@@ -173,7 +171,7 @@ namespace BunDauPeo.EditorTools
                     rect.anchorMin = Center;
                     rect.anchorMax = Center;
                     rect.pivot = Center;
-                    rect.anchoredPosition = new Vector2(-440 + i * 220, -35);
+                    rect.anchoredPosition = ItemPos(i);
                     var item = instance.GetComponent<InventoryItemView>() ?? throw new InvalidOperationException($"{instance.name} has no InventoryItemView.");
                     items.Add(item);
                 }
@@ -196,6 +194,8 @@ namespace BunDauPeo.EditorTools
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }
+
+        internal static Vector2 ItemPos(int index) => new((index - 1) * 300, -35);
 
         private static void PatchMenu()
         {

@@ -5,6 +5,7 @@ using BunDauPeo.Boot;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Gacha;
+using BunDauPeo.Restaurant;
 using BunDauPeo.Rules;
 using NUnit.Framework;
 using UnityEngine;
@@ -40,11 +41,11 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void NewGame_GrantsDeviceCurrencyOnly_AndWritesFile()
+        public void NewGame_GrantsNothing_AndWritesFile()
         {
             var session = new GameSession(_service, _catalog, _config);
             Assert.IsTrue(session.IsNewGame);
-            Assert.AreEqual(500, session.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Coin), "Coin comes from the server state");
             Assert.IsFalse(session.Roster.IsOwned("a"), "starters come from the server state");
             Assert.IsTrue(File.Exists(_path));
         }
@@ -53,7 +54,7 @@ namespace BunDauPeo.Tests
         public void Reopen_DoesNotGrantStarterAgain()
         {
             var first = new GameSession(_service, _catalog, _config);
-            first.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, 100));
+            first.Wallet.Grant(CurrencyType.Coin, 400);
             first.Persist();
             var second = new GameSession(_service, _catalog, _config);
             Assert.IsFalse(second.IsNewGame);
@@ -73,18 +74,19 @@ namespace BunDauPeo.Tests
         public void ResetToDefaults_RestoresNewGameState_AndPersistsIt()
         {
             var session = new GameSession(_service, _catalog, _config);
-            session.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, 200));
+            session.Wallet.Grant(CurrencyType.Coin, 200);
+            session.Wallet.AddPendingCoin(30);
             session.Roster.Add("a");
             session.Roster.AddToTeam("a");
 
             Assert.IsTrue(session.ResetToDefaults());
 
-            Assert.AreEqual(500, session.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual((0L, 0L), (session.Wallet.Get(CurrencyType.Coin), session.Wallet.PendingCoin));
             CollectionAssert.IsEmpty(session.Roster.GetBattleTeam());
             Assert.IsFalse(session.Roster.IsOwned("a"), "the server hands the starter back (ApplyServerState)");
             var reopened = new GameSession(_service, _catalog, _config);
             Assert.IsFalse(reopened.IsNewGame);
-            Assert.AreEqual(500, reopened.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(0, reopened.Wallet.Get(CurrencyType.Coin));
             CollectionAssert.IsEmpty(reopened.Roster.GetBattleTeam());
         }
 
@@ -111,7 +113,8 @@ namespace BunDauPeo.Tests
             session.Save.BattleTeam.Add("ghost");
             session.Save.RestaurantCast.Add("ghost");
             session.Save.RestaurantCastCustomized = true;
-            session.Save.Fragments.Add(new FragmentCount { CharacterId = "a", Count = 3 });
+            session.Save.SetFragments("a", 3);
+            session.Save.RewardMails.Add(new RewardMail { Id = "m1" });
             session.Save.GachaPity.Add(new PityEntry { BannerId = "b", Pulls = 7 });
             session.Save.GachaHistory.Add(new GachaHistoryEntry { BannerId = "b", Count = 1, CharacterIds = new[] { "a" } });
             session.Save.Language = "en";
@@ -129,7 +132,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, session.Save.BattleTeam.Count);
             Assert.AreEqual(0, session.Save.RestaurantCast.Count);
             Assert.IsFalse(session.Save.RestaurantCastCustomized);
-            Assert.AreEqual(0, session.Save.Fragments.Count);
+            Assert.AreEqual((0, 0), (session.Save.Items.Count, session.Save.RewardMails.Count));
             Assert.AreEqual(0, session.Save.GachaPity.Count);
             Assert.AreEqual(0, session.Save.GachaHistory.Count);
             Assert.AreEqual(0, session.Roster.GetFragments("a"));
@@ -144,9 +147,6 @@ namespace BunDauPeo.Tests
             session.Save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = 7300, Seconds = 120.5 });
             session.Save.RecentServe.Add(0.2f);
             session.Save.Affinity.Add(new AffinityEntry { CustomerId = "mai", Points = 90, HighestLevel = 2, StorySeen = 1 });
-            session.Save.Afk.LastActiveUtcTicks = 99;
-            session.Save.Afk.RatePerSecond = 1.5;
-            session.Save.Afk.PendingTheoretical = 90;
 
             Assert.IsTrue(session.ResetToDefaults());
 
@@ -154,10 +154,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, session.Save.DailyPresence.Count);
             Assert.AreEqual(0, session.Save.RecentServe.Count);
             Assert.AreEqual(0, session.Save.Affinity.Count, "Reset clears affinity (D-005)");
-            Assert.IsNotNull(session.Save.Afk);
-            Assert.AreEqual(0, session.Save.Afk.LastActiveUtcTicks);
-            Assert.AreEqual(0, session.Save.Afk.RatePerSecond);
-            Assert.AreEqual(0, session.Save.Afk.PendingTheoretical);
         }
 
         [Test]
@@ -226,7 +222,7 @@ namespace BunDauPeo.Tests
         public void ResetToDefaults_RemovesBackups_SoNothingComesBack()
         {
             var session = new GameSession(_service, _catalog, _config);
-            session.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, 100));
+            session.Wallet.Grant(CurrencyType.Coin, 100);
             session.Persist();
             File.WriteAllText(_path + ".corrupt", "x");
 
@@ -241,9 +237,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void ResetToDefaults_NotifiesViews_WithTheFinalState()
         {
-            // Cấp đồ ban đầu cũng bắn Changed nên có thể nhiều hơn một lần; thông báo cuối phải thấy trạng thái đã reset xong.
+            // Changed có thể bắn nhiều hơn một lần; thông báo cuối phải thấy trạng thái đã reset xong.
             var session = new GameSession(_service, _catalog, _config);
-            session.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, 200));
+            session.Wallet.Grant(CurrencyType.Coin, 200);
             session.Roster.AddToTeam("a");
             long lastCoinSeen = -1;
             var lastTeamSizeSeen = -1;
@@ -252,7 +248,7 @@ namespace BunDauPeo.Tests
 
             session.ResetToDefaults();
 
-            Assert.AreEqual(500, lastCoinSeen);
+            Assert.AreEqual(0, lastCoinSeen);
             Assert.AreEqual(0, lastTeamSizeSeen);
         }
 
@@ -260,7 +256,7 @@ namespace BunDauPeo.Tests
         public void ResetToDefaults_WhenFilesLocked_ChangesNothing()
         {
             var session = new GameSession(_service, _catalog, _config);
-            session.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, 200));
+            session.Wallet.Grant(CurrencyType.Coin, 300);
             LogAssert.Expect(LogType.Error, new Regex("Reset failed"));
             using (new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.None))
                 Assert.IsFalse(session.ResetToDefaults());
@@ -456,23 +452,23 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(OnlineStartup.TryParseSave("", out _));
         }
 
-        // Gem và nhân vật khởi đầu là của server: game mới và Reset trên máy chỉ cấp phần máy giữ (Coin, Material).
+        // Coin, Gem và nhân vật khởi đầu là của server: game mới và Reset trên máy không cấp gì.
         [Test]
-        public void ResetToDefaults_NoGemNoStarters()
+        public void ResetToDefaults_NoCurrencyNoStarters()
         {
             var a = TestData.Character("a");
             var config = TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500), new CurrencyAmount(CurrencyType.Gem, 100) }, a);
             var session = new GameSession(_service, TestData.Catalog(a), config);
             Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Gem), "new game: no Gem from the device");
             Assert.IsFalse(session.Roster.IsOwned("a"), "new game: no starter from the device");
-            Assert.AreEqual(500, session.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Coin), "new game: no Coin from the device");
 
-            session.Wallet.Add(CurrencyType.Coin, 9);
+            session.Wallet.Grant(CurrencyType.Coin, 9);
             Assert.IsTrue(session.ResetToDefaults());
 
             Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Gem));
             Assert.IsFalse(session.Roster.IsOwned("a"));
-            Assert.AreEqual(500, session.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Coin));
         }
 
         // Task 8: Reset online lấy game mới từ server (Gem khởi đầu của server, không cộng thêm của máy).
@@ -483,7 +479,7 @@ namespace BunDauPeo.Tests
             var config = TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500), new CurrencyAmount(CurrencyType.Gem, 100) }, a);
             var data = new GameData
             {
-                NewGame = new NewGameData { StartingGem = 300, StarterCharacterIds = { "a" } },
+                NewGame = new NewGameData { StartingGem = 300, StartingCoin = 700, StarterCharacterIds = { "a" } },
                 Stamina = new StaminaData { Max = 100, RegenSeconds = 300 },
             };
             var server = new LocalGameServer(data);
@@ -507,20 +503,20 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, resets);
             Assert.AreEqual(300, session.Wallet.Get(CurrencyType.Gem), "the server's new game, not 300 + the device's 100");
             Assert.IsTrue(session.Roster.IsOwned("a"), "starter comes from the server state");
-            Assert.AreEqual(500, session.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(300, server.State.Gem);
+            Assert.AreEqual(700, session.Wallet.Get(CurrencyType.Coin), "StartingCoin of the server, not the device config");
+            Assert.AreEqual((300L, 700L), (server.State.Gem, server.State.Coin));
         }
 
         // Session như Boot dựng: save trên server, CloudSync nghe Persisted.
         private (GameSession Session, LocalGameServer Server, CloudSync Sync) OnlineSession()
         {
-            var server = new LocalGameServer();
+            var server = new LocalGameServer(new GameData { NewGame = new NewGameData { StartingCoin = 500 } });
             Assert.AreEqual(OnlineStatus.Ok, server.SignInAsync().Result);
             var session = new GameSession(_service, _catalog, _config, null);
             session.Roster.Add("a"); // như bản server đã cấp
             var sync = new CloudSync(server, () => JsonUtility.ToJson(session.Save), () => session.Save.SaveRevision++, () => "");
             session.Persisted += sync.MarkDirty;
-            session.Wallet.Add(CurrencyType.Coin, 5);
+            session.Wallet.Grant(CurrencyType.Coin, 5);
             Assert.IsTrue(session.Persist());
             Assert.IsTrue(sync.FlushAsync().IsCompleted);
             return (session, server, sync);
@@ -541,16 +537,16 @@ namespace BunDauPeo.Tests
 
             Assert.IsTrue(reset.IsCompleted);
             Assert.AreEqual(OnlineStatus.ServerError, reset.Result);
-            Assert.AreEqual(505, session.Wallet.Get(CurrencyType.Coin), "memory kept");
+            Assert.AreEqual(5, session.Wallet.Get(CurrencyType.Coin), "memory kept");
             Assert.IsTrue(session.Roster.IsOwned("a"));
             Assert.AreEqual(cache, File.ReadAllText(_path), "cache file kept");
             Assert.AreEqual(stored, server.StoredSave, "server save kept");
             Assert.AreEqual(0, resets, "ResetCompleted not raised");
 
-            session.Wallet.Add(CurrencyType.Coin, 1);
+            session.Wallet.Grant(CurrencyType.Coin, 1);
             session.Persist();
             Assert.IsTrue(sync.FlushAsync().IsCompleted);
-            Assert.AreEqual(506, new Wallet(JsonUtility.FromJson<PlayerSave>(server.StoredSave)).Get(CurrencyType.Coin), "sync runs again after the failed reset");
+            Assert.AreEqual(6, new Wallet(JsonUtility.FromJson<PlayerSave>(server.StoredSave)).Get(CurrencyType.Coin), "sync runs again after the failed reset");
         }
 
         // Reset xong trên server nhưng mất trả lời: không được đẩy save cũ lên đè dữ liệu vừa Reset; Thử lại Reset xong mới đẩy tiếp.
@@ -558,13 +554,13 @@ namespace BunDauPeo.Tests
         public void Reset_LostReply_DoesNotPushOldSave_RetryFinishes()
         {
             var (session, server, sync) = OnlineSession();
-            session.Wallet.Add(CurrencyType.Coin, 7);
+            session.Wallet.Grant(CurrencyType.Coin, 7);
             session.Persist();
             var uploads = server.UploadCalls;
             server.LoseNextResetReply();
 
             var first = session.ResetToDefaultsAsync(server, sync);
-            session.Wallet.Add(CurrencyType.Coin, 1);
+            session.Wallet.Grant(CurrencyType.Coin, 1);
             session.Persist();
             sync.Tick(CloudSync.DebounceSeconds + 1f);
             Assert.IsTrue(sync.FlushAsync().IsCompleted);
@@ -576,6 +572,45 @@ namespace BunDauPeo.Tests
             var retry = session.ResetToDefaultsAsync(server, sync);
             Assert.AreEqual(OnlineStatus.Ok, retry.Result);
             Assert.AreEqual(500, new Wallet(JsonUtility.FromJson<PlayerSave>(server.StoredSave)).Get(CurrencyType.Coin), "the server holds the new game");
+        }
+
+        // Trọng tâm D-005 của Item v2: Coin, Item, thư, EXP, cấp và Coin quán đang chờ đều mất; Coin về StartingCoin của server.
+        [Test]
+        public void ResetToDefaultsAsync_ClearsInventoryMailsCoinLevels()
+        {
+            var (session, server, sync) = OnlineSession();
+            Assert.IsTrue(server.BootstrapAsync().Result.Ok);
+            server.State.Coin = 4321;
+            server.State.Items.Add(new ItemCount("item_farm", 7));
+            server.State.RewardMails.Add(new RewardMail { Id = "m1" });
+            server.State.PlayerExp = 999;
+            server.State.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 9 });
+            session.ApplyServerState(server.State.Clone());
+            var coins = new RestaurantCoinQueue(server, new CommandGate(_ => new System.Threading.Tasks.TaskCompletionSource<bool>().Task), session.Wallet, session.ApplyServerState);
+            coins.Add(50);
+            Assert.AreEqual((4371L, 7L, 1), (session.Wallet.Get(CurrencyType.Coin), session.Inventory.Count("item_farm"), session.Inventory.Mails.Count));
+            var inventoryChanged = 0;
+            session.Inventory.Changed += () => inventoryChanged++;
+
+            Assert.AreEqual(OnlineStatus.Ok, session.ResetToDefaultsAsync(server, sync, coins).Result);
+            Assert.IsTrue(coins.FlushAsync().IsCompleted);
+
+            Assert.AreEqual((500L, 0L), (session.Wallet.Get(CurrencyType.Coin), coins.Pending));
+            Assert.AreEqual((0, 0), (session.Inventory.All.Count, session.Inventory.Mails.Count));
+            Assert.AreEqual((0L, 0), (session.Save.PlayerExp, session.Save.CharacterLevels.Count));
+            Assert.AreEqual((500L, 0, 0, 0L, 0), (server.State.Coin, server.State.Items.Count, server.State.RewardMails.Count, server.State.PlayerExp, server.State.CharacterLevels.Count));
+            Assert.Greater(inventoryChanged, 0, "an open Inventory page redraws");
+        }
+
+        // Inventory phát Changed mỗi lần áp state, để trang đang mở vẽ lại.
+        [Test]
+        public void Inventory_Changed_FiresOnApply()
+        {
+            var session = new GameSession(_service, _catalog, _config);
+            long seen = -1;
+            session.Inventory.Changed += () => seen = session.Inventory.Count("item_farm");
+            session.ApplyServerState(new ServerState { Items = { new ItemCount("item_farm", 3) } });
+            Assert.AreEqual(3, seen, "handlers already see the new copy");
         }
 
         [Test]

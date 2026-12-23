@@ -301,23 +301,6 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void BattleStages_HaveExpPotionRewards()
-        {
-            var stages = AssetDatabase.FindAssets("t:StageDefinition", new[] { "Assets/_Project/Combat/Data/new/Stages" })
-                .Select(g => AssetDatabase.LoadAssetAtPath<StageDefinition>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
-            var battles = stages.Where(s => s.Kind == StageKind.Battle).ToArray();
-            Assert.AreEqual(20, battles.Length);
-            foreach (var s in battles)
-            {
-                Assert.AreEqual(10, s.FirstClearReward.Single(r => r.Type == CurrencyType.ExpPotion).Amount, s.Id);
-                Assert.AreEqual(3, s.RepeatReward.Single(r => r.Type == CurrencyType.ExpPotion).Amount, s.Id);
-            }
-
-            foreach (var s in stages.Where(s => s.Kind == StageKind.Story))
-                Assert.IsFalse(s.FirstClearReward.Any(r => r.Type == CurrencyType.ExpPotion), s.Id);
-        }
-
-        [Test]
         public void WireBootScene_FillsMissingBannerCatalog()
         {
             try
@@ -508,19 +491,19 @@ namespace BunDauPeo.Tests
         }
 
         // Bảng viết thẳng từ spec 3.4, không dùng lại dữ liệu của ProjectSetup nên sửa nhầm một con số sẽ bị bắt.
-        private static readonly (string Id, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials, int[] Gates)[] SpecUpgrades =
+        private static readonly (string Id, UpgradeEffect Effect, float[] Values, long[] Coins, int[] Gates)[] SpecUpgrades =
         {
-            ("up_tables", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_cook_slots", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_serve_slots", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_cashier_slots", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_arrivals", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_prices", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_cook_speed", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_serve_speed", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_cashier_speed", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_waiting_line", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_menu_dishes", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 10L, 20, 30 }, new[] { 6, 12, 18 }),
+            ("up_tables", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_slots", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 6, 14 }),
+            ("up_serve_slots", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 6, 14 }),
+            ("up_cashier_slots", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 6, 14 }),
+            ("up_arrivals", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_prices", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_speed", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_serve_speed", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cashier_speed", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_waiting_line", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_menu_dishes", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 6, 12, 18 }),
         };
 
         // Bảng nội thất chất lượng viết thẳng từ spec 4.2 (2 món mỗi mục, điểm 40/60, Thời tiết xấu 50/50): id → mục, điểm, cấp mở.
@@ -577,6 +560,19 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("Lòng luộc", config.Dishes[5].DisplayName);
         }
 
+        // Thứ đang dùng (scene, prefab, dữ liệu trong new/) không được kéo theo gì trong old/ (architecture.md 2.1, D-025).
+        [Test]
+        public void Scenes_NoReferenceIntoOld()
+        {
+            var live = AssetDatabase.FindAssets("t:Scene t:Prefab t:ScriptableObject", new[] { "Assets/_Project" })
+                .Select(AssetDatabase.GUIDToAssetPath).Distinct().Where(p => !p.Contains("/old/")).ToArray();
+            Assert.Greater(live.Length, 50, "setup: tìm thấy asset");
+
+            var bad = live.SelectMany(p => AssetDatabase.GetDependencies(p, false).Where(d => d.Contains("/old/")).Select(d => $"{p} -> {d}")).ToArray();
+
+            CollectionAssert.IsEmpty(bad);
+        }
+
         [Test]
         public void SampleUpgrades_MatchSpecTable()
         {
@@ -593,7 +589,7 @@ namespace BunDauPeo.Tests
                     Assert.AreEqual(row.Gates[i], upgrade.Levels[i].RequiredPlayerLevel, $"{row.Id} level {i + 1} required player level");
                     Assert.AreEqual(row.Values[i], upgrade.Levels[i].Value, 1e-6f, $"{row.Id} level {i + 1} value");
                     CollectionAssert.AreEqual(
-                        new[] { new CurrencyAmount(CurrencyType.Coin, row.Coins[i]), new CurrencyAmount(CurrencyType.Material, row.Materials[i]) },
+                        new[] { new CurrencyAmount(CurrencyType.Coin, row.Coins[i]) },
                         upgrade.Levels[i].Cost, $"{row.Id} level {i + 1} cost");
                 }
             }
@@ -665,32 +661,30 @@ namespace BunDauPeo.Tests
         public void SampleStages_MatchSpecTable()
         {
             const string F = "Ruồi Bàn", R = "Chuột Bếp", G = "Gián Kho", C = "Thủ lĩnh Chuột", S = "Gián Thép", K = "Chuột Chúa";
-            CurrencyAmount M(long n) => new CurrencyAmount(CurrencyType.Material, n);
             CurrencyAmount Gem(long n) => new CurrencyAmount(CurrencyType.Gem, n);
-            CurrencyAmount P(long n) => new CurrencyAmount(CurrencyType.ExpPotion, n);
             // Viết thẳng theo spec Combat 3.5, theo đúng thứ tự nút.
             var expected = new (string Id, StageKind Kind, string[][] Waves, int Cost, CurrencyAmount[] First, CurrencyAmount[] Repeat)[]
             {
-                ("st_1_1", StageKind.Battle, new[] { new[] { F, F } }, 10, new[] { M(30), Gem(150), P(10) }, new[] { M(30), Gem(30), P(3) }),
-                ("st_1_2", StageKind.Battle, new[] { new[] { F, F }, new[] { F, F, F } }, 10, new[] { M(40), Gem(150), P(10) }, new[] { M(40), Gem(30), P(3) }),
-                ("st_1_3", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R }, new[] { F, R, R } }, 10, new[] { M(50), Gem(150), P(10) }, new[] { M(50), Gem(30), P(3) }),
-                ("st_1_4", StageKind.Battle, new[] { new[] { F, F, R }, new[] { R, R } }, 10, new[] { M(60), Gem(150), P(10) }, new[] { M(60), Gem(30), P(3) }),
-                ("st_1_5", StageKind.Battle, new[] { new[] { R, R }, new[] { F, R, R } }, 10, new[] { M(70), Gem(200), P(10) }, new[] { M(70), Gem(40), P(3) }),
-                ("st_1_6", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R } }, 10, new[] { M(80), Gem(200), P(10) }, new[] { M(80), Gem(40), P(3) }),
-                ("st_1_7", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R } }, 10, new[] { M(90), Gem(200), P(10) }, new[] { M(90), Gem(40), P(3) }),
-                ("st_1_8", StageKind.Battle, new[] { new[] { G, R }, new[] { R, R, R } }, 10, new[] { M(100), Gem(200), P(10) }, new[] { M(100), Gem(40), P(3) }),
-                ("st_1_9", StageKind.Battle, new[] { new[] { G, R }, new[] { G, R, R } }, 10, new[] { M(110), Gem(200), P(10) }, new[] { M(110), Gem(40), P(3) }),
-                ("st_1_10", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R }, new[] { C } }, 10, new[] { M(150), Gem(500), P(10) }, new[] { M(150), Gem(100), P(3) }),
-                ("st_2_1", StageKind.Battle, new[] { new[] { G, S, S }, new[] { S, S, S } }, 10, new[] { M(120), Gem(250), P(10) }, new[] { M(120), Gem(50), P(3) }),
-                ("st_2_2", StageKind.Battle, new[] { new[] { S, S, S, R }, new[] { G, S, S, G } }, 10, new[] { M(130), Gem(250), P(10) }, new[] { M(130), Gem(50), P(3) }),
-                ("st_2_3", StageKind.Battle, new[] { new[] { G, S, S, R }, new[] { S, S, S } }, 10, new[] { M(140), Gem(250), P(10) }, new[] { M(140), Gem(50), P(3) }),
-                ("st_2_4", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { M(150), Gem(250), P(10) }, new[] { M(150), Gem(50), P(3) }),
-                ("st_2_5", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { M(160), Gem(250), P(10) }, new[] { M(160), Gem(50), P(3) }),
-                ("st_2_6", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, G, G, G } }, 10, new[] { M(170), Gem(250), P(10) }, new[] { M(170), Gem(50), P(3) }),
-                ("st_2_7", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, S, G, G } }, 10, new[] { M(180), Gem(250), P(10) }, new[] { M(180), Gem(50), P(3) }),
-                ("st_2_8", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { M(190), Gem(250), P(10) }, new[] { M(190), Gem(50), P(3) }),
-                ("st_2_9", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { M(200), Gem(250), P(10) }, new[] { M(200), Gem(50), P(3) }),
-                ("st_2_10", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, S, S }, new[] { K } }, 10, new[] { M(250), Gem(500), P(10) }, new[] { M(250), Gem(100), P(3) }),
+                ("st_1_1", StageKind.Battle, new[] { new[] { F, F } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_2", StageKind.Battle, new[] { new[] { F, F }, new[] { F, F, F } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_3", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R }, new[] { F, R, R } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_4", StageKind.Battle, new[] { new[] { F, F, R }, new[] { R, R } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_5", StageKind.Battle, new[] { new[] { R, R }, new[] { F, R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_6", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_7", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_8", StageKind.Battle, new[] { new[] { G, R }, new[] { R, R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_9", StageKind.Battle, new[] { new[] { G, R }, new[] { G, R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_10", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R }, new[] { C } }, 10, new[] { Gem(500) }, new[] { Gem(100) }),
+                ("st_2_1", StageKind.Battle, new[] { new[] { G, S, S }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_2", StageKind.Battle, new[] { new[] { S, S, S, R }, new[] { G, S, S, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_3", StageKind.Battle, new[] { new[] { G, S, S, R }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_4", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_5", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_6", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, G, G, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_7", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, S, G, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_8", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_9", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_10", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, S, S }, new[] { K } }, 10, new[] { Gem(500) }, new[] { Gem(100) }),
             };
 
             var items = SampleCombatConfig().Stages.Items;

@@ -60,8 +60,7 @@ namespace BunDauPeo.UI
         {
             var multiplier = affinity.RewardMultiplier(customer.Id);
             var coin = (long)System.Math.Round(customer.RewardCoin * multiplier, System.MidpointRounding.AwayFromZero);
-            var potion = (int)System.Math.Floor(customer.RewardPotion * multiplier + 1e-9);
-            return UiText.Format("iconic.reward_line", coin, potion);
+            return UiText.Format("iconic.reward_line", coin);
         }
 
         // Giây còn lại dạng m:ss cho vòng đếm.

@@ -133,7 +133,7 @@ namespace BunDauPeo.UI
             var applied = 0;
             for (var i = 0; i < _rows.Length; i++) if (quality.Applies((QualityCategory)i)) applied++;
             _headlineText.text = UiText.Format("quality.headline", quality.Stars, UiText.Decimal(quality.Total, "0"), applied);
-            _effectText.text = RestaurantViewText.EffectBody(quality.Effect, _service.PotionChancePercent);
+            _effectText.text = RestaurantViewText.EffectBody(quality.Effect);
 
             for (var i = 0; i < _rows.Length; i++)
             {
@@ -145,6 +145,9 @@ namespace BunDauPeo.UI
                 row.Bar.fillAmount = applies ? (float)(score / QualityScore.Max) : 0f;
                 row.Score.text = applies ? UiText.Decimal(score, "0") : UiText.Get("quality.no_score");
                 row.Hint.text = HintFor(category, quality);
+                // Phục vụ nhanh mở bảng Nâng cấp: nút mở bảng đang ẩn ở Menu thì hàng này cũng không có nút.
+                if (category == QualityCategory.FastService)
+                    row.Button.gameObject.SetActive(_upgradeOpenButton != null && _upgradeOpenButton.gameObject.activeSelf);
                 row.ButtonLabel.text = UiText.Get(category == QualityCategory.FastService ? "quality.upgrade" : "quality.buy");
             }
         }

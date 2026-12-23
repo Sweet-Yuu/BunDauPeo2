@@ -37,15 +37,13 @@ namespace BunDauPeo.Restaurant
 
     public readonly struct IconicReward
     {
-        public IconicReward(long coin, int potion, AffinityChange change)
+        public IconicReward(long coin, AffinityChange change)
         {
             Coin = coin;
-            Potion = potion;
             Change = change;
         }
 
         public long Coin { get; }
-        public int Potion { get; }
         public AffinityChange Change { get; }
     }
 
@@ -126,26 +124,24 @@ namespace BunDauPeo.Restaurant
             if (guest != null && guest.State == IconicGuestState.Playing) guest.State = IconicGuestState.Waiting;
         }
 
-        // Thắng: quà theo hệ số mức hiện tại (Coin làm tròn, thuốc làm tròn xuống), +điểm, khách ăn rồi trả tiền. Thua: khách đi ngay.
+        // Thắng: quà theo hệ số mức hiện tại (Coin làm tròn), +điểm, khách ăn rồi trả tiền. Thua: khách đi ngay.
         public IconicReward Resolve(IconicGuest guest, bool win)
         {
             if (guest == null || guest.State == IconicGuestState.Eating || !_guests.Contains(guest)) return default;
             if (!win)
             {
                 var lost = Leave(guest, win: false, paid: false);
-                return new IconicReward(0, 0, lost);
+                return new IconicReward(0, lost);
             }
 
             var definition = guest.Definition;
             var multiplier = _affinity.RewardMultiplier(definition.Id);
             var coin = (long)Math.Round(definition.RewardCoin * multiplier, MidpointRounding.AwayFromZero);
-            var potion = (int)Math.Floor(definition.RewardPotion * multiplier + 1e-9);
-            if (coin > 0) _wallet.Add(CurrencyType.Coin, coin);
-            if (potion > 0) _wallet.Add(CurrencyType.ExpPotion, potion);
+            _wallet.AddPendingCoin(coin);
             var change = _affinity.Win(definition);
             guest.State = IconicGuestState.Eating;
             guest.EatRemaining = _config.EatSeconds;
-            return new IconicReward(coin, potion, change);
+            return new IconicReward(coin, change);
         }
 
         // Reset Save Data hoặc dọn trạng thái chạy: nhả bàn, không phạt.
@@ -162,7 +158,7 @@ namespace BunDauPeo.Restaurant
         private void Finish(IconicGuest guest)
         {
             var pay = (long)Math.Round(guest.Definition.PayCoin * _affinity.RewardMultiplier(guest.Definition.Id), MidpointRounding.AwayFromZero);
-            if (pay > 0) _wallet.Add(CurrencyType.Coin, pay);
+            _wallet.AddPendingCoin(pay);
             Leave(guest, win: true, paid: true);
         }
 

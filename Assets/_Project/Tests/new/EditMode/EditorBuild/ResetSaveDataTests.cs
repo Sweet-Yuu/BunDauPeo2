@@ -3,6 +3,7 @@ using System.IO;
 using BunDauPeo.Boot;
 using BunDauPeo.Core;
 using BunDauPeo.EditorTools;
+using BunDauPeo.Rules;
 using NUnit.Framework;
 
 namespace BunDauPeo.Tests
@@ -53,11 +54,11 @@ namespace BunDauPeo.Tests
             var a = TestData.Character("a");
             var config = TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a);
             var live = new GameSession(_service, TestData.Catalog(a), config);
-            live.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, 200));
+            live.Wallet.Grant(CurrencyType.Coin, 200);
 
             Assert.IsTrue(ResetSaveData.Run(() => true, _service, live));
 
-            Assert.AreEqual(500, live.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(0, live.Wallet.Get(CurrencyType.Coin), "StartingCoin comes with the server state");
         }
 
         [Test]
@@ -76,22 +77,23 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Reset_ClearsPlayerExpCharacterLevelsPotionAndAfkRemainder()
+        public void Reset_ClearsPlayerExpCharacterLevelsItemsMailsPendingCoin()
         {
             var a = TestData.Character("a");
             var config = TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a);
             var live = new GameSession(_service, TestData.Catalog(a), config);
             live.Save.PlayerExp = 77;
             live.Save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 5 });
-            live.Save.AfkPotionRemainderCoin = 123;
-            live.Wallet.Add(CurrencyType.ExpPotion, 9);
+            live.Save.Items.Add(new ItemCount("item_farm", 9));
+            live.Save.RewardMails.Add(new RewardMail { Id = "m1" });
+            live.Wallet.AddPendingCoin(9);
 
             Assert.IsTrue(ResetSaveData.Run(() => true, _service, live));
 
             Assert.AreEqual(0, live.Save.PlayerExp);
             Assert.AreEqual(0, live.Save.CharacterLevels.Count);
-            Assert.AreEqual(0, live.Save.AfkPotionRemainderCoin);
-            Assert.AreEqual(0, live.Wallet.Get(CurrencyType.ExpPotion));
+            Assert.AreEqual((0, 0), (live.Save.Items.Count, live.Save.RewardMails.Count));
+            Assert.AreEqual(0, live.Wallet.PendingCoin);
         }
 
         // D-005: sao màn (bản chép của server, Combat 2) cũng bị xoá ở máy.

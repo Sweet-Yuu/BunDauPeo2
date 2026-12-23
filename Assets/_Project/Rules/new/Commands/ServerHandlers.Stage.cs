@@ -122,10 +122,12 @@ namespace BunDauPeo.Rules
             return HandlerOutcome.Ok(s, null);
         }
 
-        public static ServerState ResetState(GameData data, string keepSessionId)
+        public static ServerState ResetState(GameData data, string keepSessionId, DateTime nowUtc)
         {
             var state = ServerState.NewGame(data);
             state.ActiveSessionId = keepSessionId;
+            // Lượt báo Coin quán cũ tới muộn sau Reset không được dùng trần 10 phút của game mới (D-005).
+            state.RestaurantCoinAnchorUtcTicks = nowUtc.Ticks;
             return state;
         }
 

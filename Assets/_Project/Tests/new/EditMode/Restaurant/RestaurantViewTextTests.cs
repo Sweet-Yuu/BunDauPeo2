@@ -53,7 +53,7 @@ namespace BunDauPeo.Tests
         private static UpgradeDefinition TablesUpgrade()
         {
             var upgrade = RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables,
-                RestaurantTestData.Level(4, 300, 5), RestaurantTestData.Level(5, 600, 10));
+                RestaurantTestData.Level(4, 300), RestaurantTestData.Level(5, 600));
             TestData.Label(upgrade, "Bàn");
             return upgrade;
         }
@@ -66,7 +66,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual("Cấp 0/2", RestaurantViewText.UpgradeLevel(upgrade, 0));
             Assert.AreEqual("Cấp 2/2", RestaurantViewText.UpgradeLevel(upgrade, 2));
-            Assert.AreEqual("300 Coin + 5 Material", RestaurantViewText.UpgradeCost(upgrade, 0));
+            Assert.AreEqual("300 Coin", RestaurantViewText.UpgradeCost(upgrade, 0));
             GameLanguage.Current = Language.En;
             Assert.AreEqual("Level 1/2", RestaurantViewText.UpgradeLevel(upgrade, 1));
             Assert.AreEqual("Max", RestaurantViewText.UpgradeCost(upgrade, 2));
@@ -78,14 +78,12 @@ namespace BunDauPeo.Tests
         {
             var upgrade = TablesUpgrade();
 
-            // Giá là của cấp kế tiếp: cấp 0 thấy 300 + 5, cấp 1 thấy 600 + 10.
+            // Giá là của cấp kế tiếp: cấp 0 thấy 300, cấp 1 thấy 600.
             var fresh = RestaurantViewText.UpgradeCost(upgrade, 0);
             StringAssert.Contains("300 Coin", fresh);
-            StringAssert.Contains("5 Material", fresh);
 
             var next = RestaurantViewText.UpgradeCost(upgrade, 1);
             StringAssert.Contains("600 Coin", next);
-            StringAssert.Contains("10 Material", next);
             StringAssert.DoesNotContain("300", next);
         }
 
@@ -96,43 +94,21 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual("Tối đa", text);
             StringAssert.DoesNotContain("Coin", text);
-            StringAssert.DoesNotContain("Material", text);
         }
 
         [Test]
-        public void UpgradeStatus_EveryFailureHasDistinctText_SuccessSavedIsEmpty_SuccessUnsavedWarns()
+        public void UpgradeStatus_EveryFailureHasDistinctText_SuccessIsEmpty()
         {
-            Assert.AreEqual("", RestaurantViewText.UpgradeStatus(UpgradeBuyStatus.Success, true));
-            Assert.IsNotEmpty(RestaurantViewText.UpgradeStatus(UpgradeBuyStatus.Success, false));
+            Assert.AreEqual("", RestaurantViewText.UpgradeStatus(UpgradeBuyStatus.Success));
 
-            var texts = new System.Collections.Generic.HashSet<string>
+            var texts = new System.Collections.Generic.HashSet<string>();
+            foreach (UpgradeBuyStatus status in System.Enum.GetValues(typeof(UpgradeBuyStatus)))
             {
-                RestaurantViewText.UpgradeStatus(UpgradeBuyStatus.Success, false),
-            };
-            foreach (var status in new[] { UpgradeBuyStatus.UnknownUpgrade, UpgradeBuyStatus.InvalidUpgrade, UpgradeBuyStatus.MaxLevel, UpgradeBuyStatus.NotEnoughCurrency })
-            {
-                var text = RestaurantViewText.UpgradeStatus(status, false);
+                if (status == UpgradeBuyStatus.Success) continue;
+                var text = RestaurantViewText.UpgradeStatus(status);
                 Assert.IsNotEmpty(text, status.ToString());
                 Assert.IsTrue(texts.Add(text), $"{status} shares its text with another status");
-                // Thất bại không lưu gì nên cờ Saved không được đổi chữ.
-                Assert.AreEqual(text, RestaurantViewText.UpgradeStatus(status, true), status.ToString());
             }
-        }
-
-        [Test]
-        public void AbsenceText_HoursAndMinutes()
-        {
-            Assert.AreEqual("5 giờ 12 phút", RestaurantViewText.AbsenceText(18720));
-            // Phút lẻ không làm tròn lên: 3 giờ 7 phút 59 giây vẫn là 7 phút.
-            Assert.AreEqual("3 giờ 7 phút", RestaurantViewText.AbsenceText(3 * 3600 + 7 * 60 + 59));
-            Assert.AreEqual("12 giờ 0 phút", RestaurantViewText.AbsenceText(12 * 3600));
-        }
-
-        [Test]
-        public void AbsenceText_UnderAnHour_MinutesOnly()
-        {
-            Assert.AreEqual("25 phút", RestaurantViewText.AbsenceText(25 * 60 + 40));
-            StringAssert.DoesNotContain("giờ", RestaurantViewText.AbsenceText(59 * 60 + 59));
         }
 
         [Test]
@@ -161,32 +137,6 @@ namespace BunDauPeo.Tests
         {
             Assert.AreEqual("", RestaurantViewText.SaveWarning(true));
             Assert.IsNotEmpty(RestaurantViewText.SaveWarning(false));
-            // Mua nâng cấp không lưu được dùng cùng một câu.
-            Assert.AreEqual(RestaurantViewText.SaveWarning(false), RestaurantViewText.UpgradeStatus(UpgradeBuyStatus.Success, false));
-        }
-
-        [Test]
-        public void AfkSummary_ShowsAbsenceCoinsAndPotions()
-        {
-            var report = new AfkReport(18720, 10221, 20, false, true);
-            var text = RestaurantViewText.AfkSummary(report);
-            StringAssert.Contains("5 giờ 12 phút", text);
-            StringAssert.Contains("10221 Coin", text);
-            StringAssert.Contains("+20 thuốc EXP", text);
-        }
-
-        [Test]
-        public void FullCapLine_OnlyWhenCapped()
-        {
-            Assert.AreEqual("", RestaurantViewText.FullCapLine(false, 12));
-            StringAssert.Contains("12 giờ", RestaurantViewText.FullCapLine(true, 12));
-        }
-
-        [Test]
-        public void TipLine_UsesDailyGoalMinutes()
-        {
-            StringAssert.Contains("5 phút", RestaurantViewText.TipLine(300));
-            StringAssert.Contains("10 phút", RestaurantViewText.TipLine(600));
         }
 
         [Test]
@@ -196,7 +146,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("Chuyên cần 32/100", RestaurantViewText.AttendanceLine(31.6));
             Assert.AreEqual("Trang trí 12/100", RestaurantViewText.DecorLine(11.6));
             Assert.AreEqual("Phục vụ nhanh 80/100", RestaurantViewText.FastServiceLine(80));
-            Assert.AreEqual("Khách đến ×1,25 · Kiên nhẫn ×1,00 · Coin +10%", RestaurantViewText.EffectLine(new QualityEffect(0.8, 1, 0.1, 1.1)));
+            Assert.AreEqual("Khách đến ×1,25 · Kiên nhẫn ×1,00 · Coin +10%", RestaurantViewText.EffectLine(new QualityEffect(0.8, 1, 0.1)));
             Assert.AreEqual("Hôm qua", RestaurantViewText.DayCellLabel(1));
             Assert.AreEqual("7 ngày", RestaurantViewText.DayCellLabel(7));
         }

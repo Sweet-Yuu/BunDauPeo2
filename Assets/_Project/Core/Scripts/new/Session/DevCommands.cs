@@ -29,6 +29,10 @@ namespace BunDauPeo.Core
 
         public Task<bool> AddStaminaAsync(int amount) => RunAsync("DevAddStamina", id => _server.DevAddStaminaAsync(id, amount));
 
+        public Task<bool> AddCoinAsync(long amount) => RunAsync("DevAddCoin", id => _server.DevAddCoinAsync(id, amount));
+
+        public Task<bool> GrantItemAsync(string itemId, long count) => RunAsync("DevGrantItem", id => _server.DevGrantItemAsync(id, itemId, count));
+
         private async Task<bool> RunAsync(string name, Func<string, Task<OnlineResult<CommandResponse>>> call)
         {
             var result = await _gate.RunAsync(call);

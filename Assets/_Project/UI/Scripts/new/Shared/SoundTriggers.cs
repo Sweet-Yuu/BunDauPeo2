@@ -7,7 +7,7 @@ namespace BunDauPeo.UI
 {
     // MỘT chỗ nối sự kiện service → cue (spec mục 2). Service không biết audio; thêm/bỏ âm chỉ sửa file này.
     // Cue không qua đây: affinity_up (MiniGameFrame), mini game (MiniGameCues ở từng màn), ui_*/tab_switch (SoundRoute), popup_* (PopupSound),
-    // afk_report (AfkPopup), notify_new (NotifyView), hit_heavy/boss_roar (BattleView).
+    // notify_new (NotifyView), hit_heavy/boss_roar (BattleView).
     public static class SoundTriggers
     {
         public static void Attach(ISoundPlayer sound, RestaurantService restaurant, PlayerLevelService level,
@@ -25,7 +25,6 @@ namespace BunDauPeo.UI
             }
 
             restaurant.ProfileChanged += CheckStars;
-            restaurant.Upgrades.Changed += CheckStars;
             if (restaurant.Furniture != null)
             {
                 restaurant.Furniture.Changed += CheckStars;
@@ -49,7 +48,6 @@ namespace BunDauPeo.UI
 
             if (restaurant.Events != null) restaurant.Events.Opened += () => sound.Play(SoundCue.EventGuest);
             if (restaurant.Affinity != null) restaurant.Affinity.StoryOpened += _ => sound.Play(SoundCue.StoryUnlock);
-            restaurant.Upgrades.Changed += () => sound.Play(SoundCue.UpgradeBuy);
             if (restaurant.Weather != null)
             {
                 var raining = false;

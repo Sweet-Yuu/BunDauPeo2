@@ -107,7 +107,7 @@ namespace BunDauPeo.Tests
             var before = rig.State();
             StageProgressService progress = null;
 
-            Assert.DoesNotThrow(() => progress = new StageProgressService(rig.Save, rig.Wallet, null, rig.Stamina, rig.Server, rig.Gate, rig.Apply));
+            Assert.DoesNotThrow(() => progress = new StageProgressService(rig.Save, null, rig.Stamina, rig.Server, rig.Gate, rig.Apply));
 
             Assert.AreEqual(StageStatus.Unknown, progress.GetStatus("s1"));
             Assert.AreEqual(StageEnterStatus.Unknown, progress.CanEnter("b1", 1));
@@ -370,7 +370,7 @@ namespace BunDauPeo.Tests
             rig.Clear("s1");
             var won = CombatTestData.PaidWin(rig.Service, "b1");
             var otherCatalog = CombatTestData.Catalog(CombatTestData.Story("s1"), Battle("b2"));
-            var progress = new StageProgressService(rig.Save, rig.Wallet, otherCatalog, rig.Stamina, rig.Server, rig.Gate, rig.Apply);
+            var progress = new StageProgressService(rig.Save, otherCatalog, rig.Stamina, rig.Server, rig.Gate, rig.Apply);
             var before = rig.State();
 
             var result = progress.CompleteBattleAsync(won).Sync();
@@ -462,33 +462,22 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, rig.PersistCalls);
         }
 
-        // Màn còn dòng Material + thuốc EXP trong StageDefinition: server không còn trao (spec Item 5.2), máy không cộng.
-        private static CombatRig PotionRig()
-        {
-            var b1 = Battle("b1");
-            TestData.Edit(b1, so => CombatTestData.SetRewards(so.FindProperty("_firstClearReward"),
-                new CurrencyAmount(CurrencyType.Material, 30), new CurrencyAmount(CurrencyType.Gem, 150), new CurrencyAmount(CurrencyType.ExpPotion, 10)));
-            return new CombatRig(new[] { CombatTestData.Story("s1"), b1, Battle("b2") });
-        }
-
+        // Item của màn: server cộng vào kho tới trần, phần dư vào thư; kết quả trận nói rõ hai phần.
         [Test]
-        public void CompleteStage_PotionAndMaterialLines_NotAddedToWallet()
+        public void StageProgressService_Payload_ItemsAndMailed()
         {
-            var rig = PotionRig();
+            var rig = Rig();
             rig.Clear("s1");
-            rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.ExpPotion));
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material));
-            Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem));
-        }
+            rig.Data.IngredientCap = 5;
+            rig.Data.Items.Add(new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient });
+            rig.Data.Stages.Single(s => s.Id == "b1").FirstClear.Items.Add(new ItemCount("item_farm", 8));
 
-        [Test]
-        public void CompleteStage_ResultListsNoPotionOrMaterialLine()
-        {
-            var rig = PotionRig();
-            rig.Clear("s1");
             var result = rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
-            CollectionAssert.AreEqual(new[] { new CurrencyAmount(CurrencyType.Gem, 150) }, result.Rewards.ToArray());
+
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 5) }, result.Items);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 3) }, result.Mailed);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 5) }, rig.Save.Items);
+            Assert.AreEqual(3, rig.Save.RewardMails.Single().Items.Single().Count);
         }
 
         [Test]
@@ -497,17 +486,11 @@ namespace BunDauPeo.Tests
             var old = JsonUtility.FromJson<StageRewardPayload>("{\"FirstClear\":true,\"Gem\":150,\"Material\":30,\"ExpPotion\":3}");
             Assert.AreEqual((150L, 0L), (old.Gem, old.Coin));
             Assert.IsNotNull(old.Items);
-
-            var rig = Rig();
-            rig.Clear("s1");
-            var result = rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.ExpPotion));
-            Assert.That(result.Rewards.Select(r => r.Type), Has.None.EqualTo(CurrencyType.ExpPotion));
         }
 
-        // Review Focus 2: thắng, mất trả lời CompleteStage, bấm Thử lại: Gem vào một lần, Material cộng một lần, màn đã qua.
+        // Review Focus 2: thắng, mất trả lời CompleteStage, bấm Thử lại: Gem và Coin vào một lần, màn đã qua.
         [Test]
-        public void CompleteBattle_LostReplyThenRetry_MaterialOnce()
+        public void CompleteBattle_LostReplyThenRetry_RewardOnce()
         {
             var rig = Rig();
             rig.Clear("s1");
@@ -610,7 +593,7 @@ namespace BunDauPeo.Tests
                 var now = CombatRig.T0;
                 var stamina = new StaminaService(session.Save, config, () => now);
                 var catalog = CombatTestData.Catalog(CombatTestData.Story("s1"), Battle("b1"));
-                var progress = new StageProgressService(session.Save, session.Wallet, catalog, stamina, new LocalGameServer(),
+                var progress = new StageProgressService(session.Save, catalog, stamina, new LocalGameServer(),
                     new CommandGate(_ => new System.Threading.Tasks.TaskCompletionSource<bool>().Task), _ => true);
                 // Server giữ cả hai; ở đây chỉ cần save đang có tiến độ và thể lực dở dang để Reset xoá.
                 session.Save.ClearedStages.Add("s1");

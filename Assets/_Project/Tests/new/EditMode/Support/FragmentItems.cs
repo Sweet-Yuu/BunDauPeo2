@@ -2,10 +2,10 @@ using BunDauPeo.Rules;
 
 namespace BunDauPeo.Tests
 {
-    // Như GameData xuất thật (spec Item 5.1): mỗi nhân vật một Item mảnh "item_frag_<id>".
+    // Như GameData xuất thật (spec Item 5.1) và Roster.FragmentItemOf: mỗi nhân vật một Item mảnh "item_frag_<id bỏ char_>".
     internal static class FragmentItems
     {
-        public static string Id(string characterId) => "item_frag_" + characterId;
+        public static string Id(string characterId) => "item_frag_" + (characterId.StartsWith("char_") ? characterId.Substring("char_".Length) : characterId);
 
         public static GameData With(GameData data)
         {

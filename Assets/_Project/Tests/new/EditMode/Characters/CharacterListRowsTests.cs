@@ -50,73 +50,65 @@ namespace BunDauPeo.Tests
             var config = ScriptableObject.CreateInstance<LevelConfig>();
             var starConfig = ScriptableObject.CreateInstance<StarConfig>();
             var catalog = TestData.Catalog(TestData.Character("a"), TestData.Character("b"));
-            // Người chơi Lv3 (tổng EXP của hai bậc đầu); "a" lưu Lv9 nhưng cấp hiệu lực kẹp ở 3.
-            _save.PlayerExp = config.ExpToNext(1) + config.ExpToNext(2);
+            // Người chơi Lv1: cấp nhân vật không còn kẹp theo cấp người chơi (spec Item 7.2).
             _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 9 });
-            var player = new PlayerLevelService(_save, new Wallet(_save), config, () => true);
-            var levels = new CharacterLevelService(_save, _roster, new Wallet(_save), catalog, config, player, () => true);
+            var levels = ServerRig.IdleLevels(_save, _roster, new Wallet(_save), catalog, config);
 
             var rows = CharacterListRows.Build(_roster, _stars, levels, config, starConfig);
 
-            Assert.AreEqual(3, rows[0].Level);
+            Assert.AreEqual(9, rows[0].Level);
             Assert.AreEqual(1, rows[1].Level);
-            Assert.AreEqual(1040, rows[0].Now.HP, "Lv3 = +4% on 1000");
+            Assert.AreEqual(1160, rows[0].Now.HP, "Lv9 = +16% on 1000");
             Object.DestroyImmediate(config);
             Object.DestroyImmediate(starConfig);
         }
 
-        // Dựng cấp cho người chơi Lv3 (tổng EXP hai bậc đầu); ví do test nạp.
+        // Ví do test nạp.
         private (CharacterLevelService Levels, Wallet Wallet, LevelConfig Config, StarConfig StarConfig) LevelRig()
         {
             var config = ScriptableObject.CreateInstance<LevelConfig>();
             var catalog = TestData.Catalog(TestData.Character("a"), TestData.Character("b"));
-            _save.PlayerExp = config.ExpToNext(1) + config.ExpToNext(2);
             var wallet = new Wallet(_save);
-            var player = new PlayerLevelService(_save, wallet, config, () => true);
-            var levels = new CharacterLevelService(_save, _roster, wallet, catalog, config, player, () => true);
+            var levels = ServerRig.IdleLevels(_save, _roster, wallet, catalog, config);
             return (levels, wallet, config, ScriptableObject.CreateInstance<StarConfig>());
         }
 
-        private void Fund(CharacterLevelService levels, Wallet wallet, string id, bool potion = true, bool coin = true)
-        {
-            var (p, c) = levels.GetNextCost(id);
-            if (potion) wallet.Add(CurrencyType.ExpPotion, p);
-            if (coin) wallet.Add(CurrencyType.Coin, c);
-        }
+        private static void Fund(CharacterLevelService levels, Wallet wallet, string id) =>
+            wallet.Grant(CurrencyType.Coin, levels.GetNextCost(id));
 
         [Test]
-        public void CanLevelUp_NeedsPotionCoinAndRoomUnderPlayerLevel()
+        public void CanLevelUp_NeedsCoinAndRoomUnderCap()
         {
             var (levels, wallet, config, starConfig) = LevelRig();
 
             Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "empty wallet");
-            Fund(levels, wallet, "a", coin: false);
-            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "potion but no coin");
-            wallet.Add(CurrencyType.Coin, levels.GetNextCost("a").Coin);
+            wallet.Grant(CurrencyType.Coin, levels.GetNextCost("a") - 1);
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "one coin short");
+            wallet.Grant(CurrencyType.Coin, 1);
             var rows = CharacterListRows.Build(_roster, _stars, levels, config, starConfig);
-            Assert.IsTrue(rows[0].CanLevelUp, "potion + coin, Lv1 < player Lv3");
-            Assert.IsFalse(rows[0].CanStarUp, "potion + coin only: no star-up dot");
+            Assert.IsTrue(rows[0].CanLevelUp, "enough coin, Lv1 < cap");
+            Assert.IsFalse(rows[0].CanStarUp, "coin only: no star-up dot");
             Assert.IsFalse(CharacterListRows.Build(_roster, _stars)[0].CanLevelUp, "no level service: no dot");
 
-            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "b", Level = 3 });
+            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "b", Level = config.CharacterLevelCap });
             Fund(levels, wallet, "b");
-            Assert.AreEqual(3, levels.GetLevel("b"));
-            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[1].CanLevelUp, "already at player level");
+            Assert.AreEqual(config.CharacterLevelCap, levels.GetLevel("b"));
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[1].CanLevelUp, "already at the cap");
             Object.DestroyImmediate(config);
             Object.DestroyImmediate(starConfig);
         }
 
-        // Chấm tab Nhân vật: có ít nhất một nhân vật sở hữu đủ mảnh nâng sao (đủ thuốc không tính).
+        // Chấm tab Nhân vật: có ít nhất một nhân vật sở hữu đủ mảnh nâng sao (đủ Coin nâng cấp không tính).
         [Test]
-        public void AnyCanStarUp_TrueOnlyWithEnoughFragments_NotForPotionOrMax()
+        public void AnyCanStarUp_TrueOnlyWithEnoughFragments_NotForCoinOrMax()
         {
             var (levels, wallet, config, starConfig) = LevelRig();
             Assert.IsFalse(CharacterListRows.AnyCanStarUp(_roster, _stars), "nothing");
             Fund(levels, wallet, "a");
-            Assert.IsFalse(CharacterListRows.AnyCanStarUp(_roster, _stars), "potion + coin only");
+            Assert.IsFalse(CharacterListRows.AnyCanStarUp(_roster, _stars), "coin only");
             _roster.AddFragments("a", 2);
             Assert.IsTrue(CharacterListRows.AnyCanStarUp(_roster, _stars), "fragments for a star");
-            _roster.SpendFragments("a", 2);
+            _save.SetFragments("a", 0); _roster.NotifyChanged();
             Assert.IsFalse(CharacterListRows.AnyCanStarUp(_roster, _stars), "spent again");
             _save.StarUps.Add(new StarUpEntry { CharacterId = "b", Count = 9 });
             _roster.AddFragments("b", 50);
@@ -126,7 +118,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CanStarUp_OnlyFragments_PotionAloneDoesNotCount_NotMaxed()
+        public void CanStarUp_OnlyFragments_CoinAloneDoesNotCount_NotMaxed()
         {
             var (levels, wallet, config, starConfig) = LevelRig();
 
@@ -138,9 +130,9 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(RowOf(0).CanLevelUp);
             Assert.IsTrue(RowOf(0).CanStarUp, "fragments only");
 
-            _roster.SpendFragments("a", 2);
+            _save.SetFragments("a", 0); _roster.NotifyChanged();
             Fund(levels, wallet, "a");
-            Assert.IsFalse(RowOf(0).CanStarUp, "potion + coin only: no dot");
+            Assert.IsFalse(RowOf(0).CanStarUp, "coin only: no dot");
             Assert.IsTrue(RowOf(0).CanLevelUp);
 
             _roster.AddFragments("a", 2);

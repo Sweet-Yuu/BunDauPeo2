@@ -1,0 +1,21 @@
+{
+  "name": "BunDauPeo.UI.Old",
+  "rootNamespace": "BunDauPeo.UI",
+  "references": [
+    "BunDauPeo.UI",
+    "BunDauPeo.Core",
+    "BunDauPeo.Rules",
+    "BunDauPeo.Characters",
+    "BunDauPeo.Gacha",
+    "BunDauPeo.Missions",
+    "BunDauPeo.Restaurant",
+    "BunDauPeo.Combat",
+    "UnityEngine.UI",
+    "Unity.InputSystem",
+    "BunDauPeo.Restaurant.Old"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "BDP_OLD"
+  ]
+}

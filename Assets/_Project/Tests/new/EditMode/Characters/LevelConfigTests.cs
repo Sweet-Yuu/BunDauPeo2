@@ -40,29 +40,18 @@ namespace BunDauPeo.Tests
         [Test]
         public void Validate_RejectsNegativeCostsAndRewards()
         {
-            Set("_potionPerTargetLevel", -1);
             Set("_coinPerTargetLevel", -1);
             Set("_levelUpRewardCoinPerLevel", -1);
-            Set("_levelUpRewardPotion", -1);
             var errors = _config.Validate();
-            foreach (var name in new[] { "PotionPerTargetLevel", "CoinPerTargetLevel", "LevelUpRewardCoinPerLevel", "LevelUpRewardPotion" })
+            foreach (var name in new[] { "CoinPerTargetLevel", "LevelUpRewardCoinPerLevel" })
                 Assert.IsTrue(errors.Any(e => e.StartsWith(name)), name);
         }
 
         [Test]
-        public void Validate_RejectsChanceOutsideZeroTo100()
+        public void Validate_RejectsCharacterLevelCapBelowOne()
         {
-            Set("_restaurantPotionChancePercent", -1);
-            Assert.IsTrue(_config.Validate().Any(e => e.StartsWith("RestaurantPotionChancePercent")));
-            Set("_restaurantPotionChancePercent", 101);
-            Assert.IsTrue(_config.Validate().Any(e => e.StartsWith("RestaurantPotionChancePercent")));
-        }
-
-        [Test]
-        public void Validate_RejectsAfkCoinPerPotionBelowOne()
-        {
-            Set("_afkCoinPerPotion", 0);
-            Assert.IsTrue(_config.Validate().Any(e => e.StartsWith("AfkCoinPerPotion")));
+            Set("_characterLevelCap", 0);
+            Assert.IsTrue(_config.Validate().Any(e => e.StartsWith("CharacterLevelCap")));
         }
     }
 }

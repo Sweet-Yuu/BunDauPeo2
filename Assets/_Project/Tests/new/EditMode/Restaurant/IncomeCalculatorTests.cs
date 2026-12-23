@@ -131,7 +131,7 @@ namespace BunDauPeo.Tests
         public void MoneyPerCustomer_UsesWeightedMeans()
         {
             var config = RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(
-                RestaurantTestData.Upgrade("up_prices", UpgradeEffect.DishPrice, RestaurantTestData.Level(1.1f, 1, 1))));
+                RestaurantTestData.Upgrade("up_prices", UpgradeEffect.DishPrice, RestaurantTestData.Level(1.1f, 1))));
             RestaurantTestData.SetList(config, "_dishes", RestaurantTestData.Dish(20, 5), RestaurantTestData.Dish(40, 5));
             RestaurantTestData.SetList(config, "_customers", RestaurantTestData.Customer(1, 40, 1.0f), RestaurantTestData.Customer(3, 40, 2.0f));
             TestData.Edit(config, so =>
@@ -151,7 +151,7 @@ namespace BunDauPeo.Tests
         public void ArrivalMultiplier_ScalesArrival()
         {
             var config = RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(
-                RestaurantTestData.Upgrade("up_arrivals", UpgradeEffect.ArrivalInterval, RestaurantTestData.Level(0.5f, 1, 1))));
+                RestaurantTestData.Upgrade("up_arrivals", UpgradeEffect.ArrivalInterval, RestaurantTestData.Level(0.5f, 1))));
             TestData.Edit(config, so => so.FindProperty("_baseTables").intValue = 100);
             var save = new PlayerSave();
             var before = Income(config, Staffed(config, new[] { 100 }, new[] { 100 }, new[] { 100 }, save));

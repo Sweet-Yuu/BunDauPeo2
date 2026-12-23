@@ -8,9 +8,8 @@ namespace BunDauPeo.UI
         None = 0,
         Stamina = 1,
         Coin = 2,
-        Material = 4,
-        Gem = 8,
-        All = Stamina | Coin | Material | Gem,
+        Gem = 4,
+        All = Stamina | Coin | Gem,
     }
 
     // Trang nào cần ô riêng trên thanh tài nguyên thì cài; trang không cài tính là None.

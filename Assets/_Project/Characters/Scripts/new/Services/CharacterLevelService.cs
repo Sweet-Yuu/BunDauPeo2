@@ -1,10 +1,11 @@
 using System;
+using System.Threading.Tasks;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
 
 namespace BunDauPeo.Characters
 {
-    // Nâng cấp bằng thuốc EXP và Coin, đồng bộ phía máy (server không biết cấp). Mẫu theo StarService.
+    // Nâng cấp bằng Coin qua lệnh server (spec Item 7.2, 8.3); server giữ cấp và trần cấp, máy chỉ đọc bản chép. Mẫu theo StarService.
     public sealed class CharacterLevelService
     {
         private readonly PlayerSave _save;
@@ -12,85 +13,81 @@ namespace BunDauPeo.Characters
         private readonly Wallet _wallet;
         private readonly CharacterCatalog _catalog;
         private readonly LevelConfig _config;
-        private readonly PlayerLevelService _player;
-        private readonly Func<bool> _persist;
+        private readonly IGameServer _server;
+        private readonly CommandGate _gate;
+        private readonly Func<ServerState, bool> _apply;
+        private readonly Action _stagePendingCoin;
 
         public bool IsConfigValid { get; }
-        public event Action Changed;
 
+        // apply chép state server vào PlayerSave và báo view (Wallet, Roster); trả false khi lưu bản đệm thất bại.
+        // stagePendingCoin: báo Coin quán đang chờ ngay trước lệnh, để server có đủ số Coin người chơi thấy.
         public CharacterLevelService(PlayerSave save, Roster roster, Wallet wallet, CharacterCatalog catalog,
-            LevelConfig config, PlayerLevelService player, Func<bool> persist)
+            LevelConfig config, IGameServer server, CommandGate gate, Func<ServerState, bool> apply, Action stagePendingCoin = null)
         {
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _roster = roster ?? throw new ArgumentNullException(nameof(roster));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             _config = config ?? throw new ArgumentNullException(nameof(config));
-            _player = player ?? throw new ArgumentNullException(nameof(player));
-            _persist = persist ?? throw new ArgumentNullException(nameof(persist));
-            IsConfigValid = _config.Validate().Count == 0 && _player.IsConfigValid;
+            _server = server ?? throw new ArgumentNullException(nameof(server));
+            _gate = gate ?? throw new ArgumentNullException(nameof(gate));
+            _apply = apply ?? throw new ArgumentNullException(nameof(apply));
+            _stagePendingCoin = stagePendingCoin;
+            IsConfigValid = _config.Validate().Count == 0;
         }
 
-        public int MaxLevel => _player.Level;
+        public int MaxLevel => _config.CharacterLevelCap;
 
-        // Cấp hiệu lực = min(cấp đã lưu, cấp người chơi, cấp tối đa), tối thiểu 1; không ghi đè cấp đã lưu.
+        // Không có mục = cấp 1; kẹp trong 1..trần phòng khi config hạ trần.
         public int GetLevel(string id)
         {
             if (id == null || !_catalog.TryGet(id, out _)) return 1;
-            var index = FindEntry(id);
-            var stored = index < 0 ? 1 : _save.CharacterLevels[index].Level;
-            return Math.Max(1, Math.Min(stored, Math.Min(_player.Level, _config.MaxPlayerLevel)));
+            var index = _save.CharacterLevels.FindIndex(e => e.CharacterId == id);
+            return index < 0 ? 1 : Math.Clamp(_save.CharacterLevels[index].Level, 1, Math.Max(1, MaxLevel));
         }
 
-        // Giá theo cấp đích GetLevel(id) + 1.
-        public (int Potion, int Coin) GetNextCost(string id)
+        // Giá Coin theo cấp đích GetLevel(id) + 1.
+        public long GetNextCost(string id) => (long)_config.CoinPerTargetLevel * (GetLevel(id) + 1);
+
+        // Cùng điều kiện với TryLevelUpAsync (chấm đỏ, nút Nâng cấp): bấm được là gửi được lệnh.
+        public bool CanLevelUp(string id) => Check(id) == LevelUpStatus.Success;
+
+        public LevelUpStatus Check(string id)
         {
-            var target = GetLevel(id) + 1;
-            return (_config.PotionPerTargetLevel * target, _config.CoinPerTargetLevel * target);
+            if (!IsConfigValid) return LevelUpStatus.InvalidConfig;
+            if (id == null || !_catalog.TryGet(id, out _)) return LevelUpStatus.Unknown;
+            if (!_roster.IsOwned(id)) return LevelUpStatus.NotOwned;
+            if (GetLevel(id) >= MaxLevel) return LevelUpStatus.MaxLevel;
+            return _wallet.Get(CurrencyType.Coin) < GetNextCost(id) ? LevelUpStatus.NotEnoughCoin : LevelUpStatus.Success;
         }
 
-        // Cùng điều kiện với TryLevelUp (chấm đỏ nâng cấp ở danh sách nhân vật): bấm được là nâng được.
-        public bool CanLevelUp(string id)
+        // Máy kiểm trước để không gửi lệnh thừa; server tính lại, trừ Coin và là bản chính.
+        public async Task<LevelUpResult> TryLevelUpAsync(string id)
         {
-            if (!IsConfigValid || id == null || !_catalog.TryGet(id, out _) || !_roster.IsOwned(id) || GetLevel(id) >= _player.Level) return false;
+            var check = Check(id);
+            if (check != LevelUpStatus.Success) return Rejected(check, id);
 
-            var (potion, coin) = GetNextCost(id);
-            return _wallet.Get(CurrencyType.ExpPotion) >= potion && _wallet.Get(CurrencyType.Coin) >= coin;
-        }
+            _stagePendingCoin?.Invoke();
+            var result = await _gate.RunAsync(requestId => _server.LevelUpCharacterAsync(requestId, id));
+            // Lỗi mạng cuối cùng (hộp mạng đã hiện) hoặc phiên hỏng: không đổi gì.
+            if (!result.Ok) return Rejected(LevelUpStatus.Offline, id);
 
-        public LevelUpResult TryLevelUp(string id)
-        {
-            if (!IsConfigValid) return Rejected(LevelUpStatus.InvalidConfig, id);
-            if (id == null || !_catalog.TryGet(id, out _)) return Rejected(LevelUpStatus.Unknown, id);
-            if (!_roster.IsOwned(id)) return Rejected(LevelUpStatus.NotOwned, id);
-            if (GetLevel(id) >= _player.Level) return Rejected(LevelUpStatus.AtPlayerLevel, id);
-
-            var (potion, coin) = GetNextCost(id);
-            if (_wallet.Get(CurrencyType.ExpPotion) < potion) return Rejected(LevelUpStatus.NotEnoughPotion, id);
-            if (_wallet.Get(CurrencyType.Coin) < coin) return Rejected(LevelUpStatus.NotEnoughCoin, id);
-
-            if (!_wallet.TrySpend(new CurrencyAmount(CurrencyType.ExpPotion, potion), new CurrencyAmount(CurrencyType.Coin, coin)))
-                return Rejected(LevelUpStatus.NotEnoughCoin, id);
-
-            var level = GetLevel(id) + 1;
-            var entry = new CharacterLevelEntry { CharacterId = id, Level = level };
-            var index = FindEntry(id);
-            if (index < 0) _save.CharacterLevels.Add(entry);
-            else _save.CharacterLevels[index] = entry;
-
-            var saved = _persist();
-            Changed.SafeInvoke();
-            return new LevelUpResult { Status = LevelUpStatus.Success, LevelAfter = level, Saved = saved };
+            var response = result.Value;
+            switch ((CommandCode)response.Code)
+            {
+                case CommandCode.Ok:
+                    if (response.State == null) return Rejected(LevelUpStatus.Offline, id);
+                    var saved = _apply(response.State);
+                    return new LevelUpResult { Status = LevelUpStatus.Success, LevelAfter = GetLevel(id), Saved = saved };
+                case CommandCode.NotOwned: return Rejected(LevelUpStatus.NotOwned, id);
+                case CommandCode.MaxLevel: return Rejected(LevelUpStatus.MaxLevel, id);
+                case CommandCode.NotEnoughCoin: return Rejected(LevelUpStatus.NotEnoughCoin, id);
+                default: return Rejected(LevelUpStatus.InvalidConfig, id);
+            }
         }
 
         private LevelUpResult Rejected(LevelUpStatus status, string id) =>
             new() { Status = status, LevelAfter = GetLevel(id), Saved = false };
-
-        private int FindEntry(string id)
-        {
-            for (var i = 0; i < _save.CharacterLevels.Count; i++)
-                if (_save.CharacterLevels[i].CharacterId == id) return i;
-            return -1;
-        }
     }
 }

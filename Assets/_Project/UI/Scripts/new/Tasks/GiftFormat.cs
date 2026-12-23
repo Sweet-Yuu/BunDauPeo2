@@ -29,10 +29,10 @@ namespace BunDauPeo.UI
             return GameLanguage.Current == Language.Vi ? text.Replace(',', '.') : text;
         }
 
-        // Gộp theo loại, thứ tự Gem, Coin, Material; bỏ loại tổng 0 hoặc loại lạ.
+        // Gộp theo loại, thứ tự Gem, Coin; bỏ loại tổng 0 hoặc loại lạ. Dòng Item thêm ở Task 10 của spec Item.
         public static List<string> Lines(IEnumerable<GiftReward> rewards)
         {
-            long gem = 0, coin = 0, material = 0;
+            long gem = 0, coin = 0;
             foreach (var r in rewards)
             {
                 if (r == null) continue;
@@ -40,15 +40,14 @@ namespace BunDauPeo.UI
                 else if (r.Type == GiftRules.Coin) coin += r.Amount;
             }
 
-            return Lines(gem, coin, material);
+            return Lines(gem, coin);
         }
 
-        public static List<string> Lines(long gem, long coin, long material)
+        public static List<string> Lines(long gem, long coin)
         {
-            var lines = new List<string>(3);
+            var lines = new List<string>(2);
             if (gem > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Gem) + " " + Amount(gem));
             if (coin > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Coin) + " " + Amount(coin));
-            if (material > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Material) + " " + Amount(material));
             return lines;
         }
     }

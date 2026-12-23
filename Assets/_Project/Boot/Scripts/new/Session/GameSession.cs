@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
+using BunDauPeo.Restaurant;
 using BunDauPeo.Rules;
 using UnityEngine;
 
@@ -10,15 +11,15 @@ namespace BunDauPeo.Boot
     public sealed class GameSession
     {
         private readonly SaveService _saveService;
-        private readonly NewGameConfig _newGame;
 
         public PlayerSave Save { get; }
-
-        // Danh mục Item của GameData: ServerStateApplier suy mảnh nhân vật từ Item nhóm Fragment (tới Task 6 Kattery v2).
-        public IReadOnlyList<ItemData> ItemData { get; set; }
         public Wallet Wallet { get; }
+        public Inventory Inventory { get; }
         public Roster Roster { get; }
         public bool IsNewGame { get; private set; }
+
+        // Mỗi lần state server vừa chép vào save (dịch vụ suy cấp, EXP nghe để báo view).
+        public event Action StateApplied;
 
         // Trạng thái chạy ngoài PlayerSave (D-005) nối vào đây để xoá theo.
         public event Action ResetCompleted;
@@ -29,22 +30,26 @@ namespace BunDauPeo.Boot
 
         // Server là bản chính (spec 5.3): fromServer null = server chưa có save nên là game mới, không đọc bản đệm;
         // có thì ghi đè bản đệm bằng nó.
-        public GameSession(SaveService cache, CharacterCatalog catalog, NewGameConfig newGame, PlayerSave fromServer)
-            : this(cache, catalog, newGame, fromServer, writeCache: true) { }
+        // data: danh mục Item và trần kho cho Inventory; null (test không đụng Item) = không có Item nào.
+        public GameSession(SaveService cache, CharacterCatalog catalog, NewGameConfig newGame, PlayerSave fromServer, GameData data = null)
+            : this(cache, catalog, newGame, fromServer, writeCache: true, data) { }
 
-        private GameSession(SaveService saveService, CharacterCatalog catalog, NewGameConfig newGame, PlayerSave loaded, bool writeCache)
+        private GameSession(SaveService saveService, CharacterCatalog catalog, NewGameConfig newGame, PlayerSave loaded, bool writeCache, GameData data = null)
         {
             _saveService = saveService ?? throw new ArgumentNullException(nameof(saveService));
             if (catalog == null) throw new ArgumentNullException(nameof(catalog));
-            _newGame = newGame != null ? newGame : throw new ArgumentNullException(nameof(newGame));
+            if (newGame == null) throw new ArgumentNullException(nameof(newGame));
+            data ??= new GameData();
 
             IsNewGame = loaded == null;
             Save = loaded ?? new PlayerSave();
             Wallet = new Wallet(Save);
+            Inventory = new Inventory(Save, id => InventoryRules.Find(data, id) is { } item ? (ItemGroup)item.Group : (ItemGroup?)null, data.IngredientCap);
             Roster = new Roster(Save, catalog);
+            if (data.Items.Count > 0)
+                Roster.FragmentItemOf = id => data.Items.Find(i => i.Group == (int)ItemGroup.Fragment && i.CharacterId == id)?.Id;
 
-            if (IsNewGame) GrantNewGame();
-            // Game mới lưu ngay để mở lại không bị cấp lại đồ ban đầu.
+            // Game mới lưu ngay để mở lại không bị coi là mới; Coin, Gem, nhân vật khởi đầu do server cấp (ServerState.NewGame).
             if (IsNewGame || writeCache) Persist();
         }
 
@@ -113,11 +118,13 @@ namespace BunDauPeo.Boot
             // Wallet và Roster giữ tham chiếu tới cùng object Save nên phải ghi đè tại chỗ.
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new PlayerSave()), Save);
             IsNewGame = true;
-            GrantNewGame();
+            Wallet.ClearPendingCoin();
             // Reset trong game ghi lại save ngay, nên dấu này cho Tiêu đề biết vẫn phải hiện hộp lần đầu (spec 5.7).
             Save.ShowFirstRunBox = true;
             Wallet.NotifyChanged();
+            Inventory.NotifyChanged();
             Roster.NotifyChanged();
+            StateApplied.SafeInvoke();
             // Save.Language vừa về "" nên quay về tiếng Anh (D-005 luật 3); làm trước ResetCompleted để view nạp lại thấy ngôn ngữ mới.
             ApplyLanguage();
             ResetCompleted.SafeInvoke();
@@ -135,43 +142,53 @@ namespace BunDauPeo.Boot
         // Reset online (spec 5.8, D-005): server xoá trước, rồi mới xoá máy. Server lỗi thì không xoá gì, đẩy save chạy lại.
         // Server xong mà xoá/ghi bản đệm lỗi: bản trong bộ nhớ vẫn được đẩy lên, nên server luôn khớp với máy.
         // Gem, nhân vật, thể lực… của game mới là của server (state mới trả về), không phải của máy.
-        public async System.Threading.Tasks.Task<OnlineStatus> ResetToDefaultsAsync(IGameServer server, CloudSync sync)
+        // coins: hàng chờ Coin quán, ngừng trước khi server xoá và chỉ chạy lại khi biết chắc dữ liệu là cũ hay mới.
+        public async System.Threading.Tasks.Task<OnlineStatus> ResetToDefaultsAsync(IGameServer server, CloudSync sync, RestaurantCoinQueue coins = null)
         {
             if (server == null) throw new ArgumentNullException(nameof(server));
             if (sync == null) throw new ArgumentNullException(nameof(sync));
             await sync.StopAsync();
+            if (coins != null) await coins.SuspendAsync();
             var result = await server.ResetPlayerAsync();
             if (!result.Ok)
             {
                 // Mất mạng thì server có thể đã xoá mà trả lời mất: đẩy lại save cũ lúc này sẽ dựng lại dữ liệu vừa Reset (D-005).
                 // Hộp Mất kết nối bắt Thử lại Reset; lần đó xong hoặc lỗi khác thì mới đẩy tiếp. Chưa chắc Cloud Save thật đối xử thế nào với lượt đẩy này.
-                if (result.Status != OnlineStatus.NetworkError) sync.Resume();
+                // Coin chờ cũng vậy: gửi tiếp là cộng Coin cũ vào dữ liệu có thể vừa Reset.
+                if (result.Status != OnlineStatus.NetworkError)
+                {
+                    sync.Resume();
+                    coins?.Resume();
+                }
+                else
+                {
+                    coins?.Clear();
+                }
+
                 return result.Status;
             }
+
+            coins?.Clear();
             var reset = ResetToDefaults();
             // Xoá bản đệm lỗi thì bộ nhớ giữ nguyên (không đổi nửa vời); Gem/nhân vật khớp server ở lần mở sau.
             if (reset && result.Value != null) ApplyServerState(result.Value);
             sync.Resume();
+            coins?.Resume();
             sync.MarkDirty();
             await sync.FlushAsync();
             return reset ? OnlineStatus.Ok : OnlineStatus.ServerError;
         }
 
-        // Server là bản chính của 8 field nó giữ (spec con 4.3): chép vào save, lưu bản đệm, báo view.
+        // Server là bản chính của mọi field nó giữ (spec con 4.3, spec Item 8.1): chép vào save, lưu bản đệm, báo view.
         public bool ApplyServerState(ServerState state)
         {
-            ServerStateApplier.Apply(Save, state, ItemData);
+            ServerStateApplier.Apply(Save, state);
             var saved = Persist();
             Wallet.NotifyChanged();
+            Inventory.NotifyChanged();
             Roster.NotifyChanged();
+            StateApplied.SafeInvoke();
             return saved;
-        }
-
-        // Gem và nhân vật khởi đầu do server cấp (ServerState.NewGame); máy chỉ cấp phần nó giữ (Coin, Material).
-        private void GrantNewGame()
-        {
-            foreach (var line in _newGame.StartingCurrency)
-                if (line.Amount > 0 && line.Type != CurrencyType.Gem) Wallet.Add(line.Type, line.Amount);
         }
     }
 }

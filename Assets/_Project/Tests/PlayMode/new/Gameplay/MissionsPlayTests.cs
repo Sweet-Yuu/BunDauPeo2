@@ -128,7 +128,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(ClickStatus.Clicked, tabClick.Status, tabClick.ToString());
             yield return null;
             Assert.AreEqual(8, ShownRows().Length, "newbie tab: 8 rows (no new_staff)");
-            Assert.AreEqual(0, ShownRows().Count(r => r.State == MissionButtonState.Locked));
+            Assert.AreEqual(2, ShownRows().Count(r => r.State == MissionButtonState.Locked), "new_afk, new_upgrade: features removed in Kattery v2");
             ScreenCapture1080.Capture("o3b-missions-newbie-en.png");
 
             // Quay lại → Lobby.

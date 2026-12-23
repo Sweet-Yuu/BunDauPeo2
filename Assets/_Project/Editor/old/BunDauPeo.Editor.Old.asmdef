@@ -1,0 +1,33 @@
+{
+  "name": "BunDauPeo.Editor.Old",
+  "rootNamespace": "BunDauPeo.EditorTools",
+  "references": [
+    "BunDauPeo.Editor",
+    "BunDauPeo.Core",
+    "BunDauPeo.Rules",
+    "BunDauPeo.Characters",
+    "BunDauPeo.Combat",
+    "BunDauPeo.Gacha",
+    "BunDauPeo.Restaurant",
+    "BunDauPeo.Missions",
+    "BunDauPeo.Items",
+    "BunDauPeo.UI",
+    "BunDauPeo.Boot",
+    "BunDauPeo.PlaytestKit",
+    "Unity.InputSystem",
+    "Unity.Localization",
+    "Unity.Localization.Editor",
+    "Unity.Addressables",
+    "Unity.Addressables.Editor",
+    "Unity.ResourceManager",
+    "UnityEngine.UI",
+    "BunDauPeo.UI.Old"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "BDP_OLD"
+  ]
+}

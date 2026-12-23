@@ -36,12 +36,13 @@ namespace BunDauPeo.UI
             return string.Join(" + ", lines);
         }
 
-        // Dùng chung cho mọi thao tác đã đổi dữ liệu trong bộ nhớ mà persist thất bại (mua nâng cấp, thu AFK).
+        // Dùng chung cho mọi thao tác đã đổi dữ liệu trong bộ nhớ mà persist thất bại (đặt, cất nội thất).
         public static string SaveWarning(bool saved) => saved ? "" : UiText.Get("restaurant.save_warning");
 
-        public static string UpgradeStatus(UpgradeBuyStatus status, bool saved) => status switch
+        public static string UpgradeStatus(UpgradeBuyStatus status) => status switch
         {
-            UpgradeBuyStatus.Success => SaveWarning(saved),
+            UpgradeBuyStatus.Success => "",
+            UpgradeBuyStatus.Unavailable => UiText.Get("restaurant.upgrade_unavailable"),
             UpgradeBuyStatus.UnknownUpgrade => UiText.Get("restaurant.upgrade_unknown"),
             UpgradeBuyStatus.InvalidUpgrade => UiText.Get("restaurant.upgrade_invalid"),
             UpgradeBuyStatus.MaxLevel => UiText.Get("restaurant.upgrade_max_level"),
@@ -52,20 +53,6 @@ namespace BunDauPeo.UI
 
         // Phần đầy 0..1 của ngôi sao thứ index (0..4) khi có `stars` sao.
         public static float StarFill(double stars, int index) => (float)Math.Clamp(stars - index, 0.0, 1.0);
-
-        // Phút lẻ cắt bỏ, không làm tròn lên.
-        public static string AbsenceText(double seconds)
-        {
-            var minutes = (long)(Math.Max(0.0, seconds) / 60.0);
-            return minutes >= 60 ? UiText.Format("restaurant.absence_hours", minutes / 60, minutes % 60) : UiText.Format("restaurant.absence_minutes", minutes);
-        }
-
-        public static string FullCapLine(bool capped, double maxHours) => capped ? UiText.Format("restaurant.full_cap", (long)maxHours) : "";
-
-        // Báo cáo AFK (spec redesign 7): vắng bao lâu và đã nhận gì (Coin đã tự cộng ví).
-        public static string AfkSummary(AfkReport report) =>
-            UiText.Format("restaurant.afk_absent", AbsenceText(report.AbsenceSeconds)) + "\n"
-            + UiText.Format("restaurant.afk_report", Whole(report.Coins), Whole(report.Potions));
 
         public static string AttendanceLine(double points) => UiText.Format("restaurant.attendance", Points(points), Points(100));
 
@@ -82,15 +69,12 @@ namespace BunDauPeo.UI
         // Tác dụng của điểm chung lên chơi thật (spec 4.3).
         public static string CategoryName(QualityCategory category) => UiText.Get($"quality.cat_{(int)category}");
 
-        public static string EffectBody(QualityEffect effect, double potionPercent) => UiText.Format("quality.effect_body",
+        public static string EffectBody(QualityEffect effect) => UiText.Format("quality.effect_body",
             UiText.Decimal(1.0 / effect.ArrivalInterval, "0.##"), UiText.Decimal(effect.Patience, "0.##"),
-            UiText.Decimal(effect.CoinBonus * 100.0, "0.#"), UiText.Decimal(potionPercent, "0.##"));
+            UiText.Decimal(effect.CoinBonus * 100.0, "0.#"));
 
         public static string EffectLine(QualityEffect effect) => UiText.Format("restaurant.quality_effect",
             UiText.Decimal(1.0 / effect.ArrivalInterval, "0.00"), UiText.Decimal(effect.Patience, "0.00"), Points(effect.CoinBonus * 100.0));
-
-        public static string TipLine(double dailyGoalSeconds) =>
-            UiText.Format("restaurant.tip", (long)(dailyGoalSeconds / 60.0));
 
         // Nhãn dưới ô ngày; daysAgo = 1 là hôm qua.
         public static string DayCellLabel(int daysAgo) => daysAgo == 1 ? UiText.Get("restaurant.day_yesterday") : UiText.Format("restaurant.day_ago", daysAgo);
@@ -102,7 +86,5 @@ namespace BunDauPeo.UI
             UiText.Format("restaurant.today", (long)(Math.Max(0.0, seconds) / 60.0), (long)(goalSeconds / 60.0));
 
         private static string Points(double value) => Math.Round(value).ToString(CultureInfo.InvariantCulture);
-
-        private static string Whole(long value) => value.ToString(CultureInfo.InvariantCulture);
     }
 }

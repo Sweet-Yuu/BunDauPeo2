@@ -27,10 +27,7 @@ namespace BunDauPeo.Tests
         {
             var none = Array.Empty<IHubPage>();
 
-            Assert.AreEqual(ResourceSlots.Stamina | ResourceSlots.Coin | ResourceSlots.Gem, ResourceBarRule.For(HubTab.Restaurant, false, none), "Quán: ba ô, không Vật liệu");
-            Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(HubTab.Restaurant, false, none) & ResourceSlots.Material);
-            foreach (HubTab tab in Enum.GetValues(typeof(HubTab)))
-                Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(tab, false, none) & ResourceSlots.Material, $"{tab}: Vật liệu chỉ ở trang Nâng cấp");
+            Assert.AreEqual(ResourceSlots.Stamina | ResourceSlots.Coin | ResourceSlots.Gem, ResourceBarRule.For(HubTab.Restaurant, false, none), "Quán: ba ô");
             Assert.AreEqual(ResourceSlots.Coin, ResourceBarRule.For(HubTab.Characters, false, none));
             Assert.AreEqual(ResourceSlots.Stamina, ResourceBarRule.For(HubTab.Stages, false, none));
             Assert.AreEqual(ResourceSlots.Gem, ResourceBarRule.For(HubTab.Gacha, false, none));
@@ -38,22 +35,30 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void ResourceBar_NoMaterialSlot()
+        {
+            CollectionAssert.AreEqual(new[] { "None", "Stamina", "Coin", "Gem", "All" }, Enum.GetNames(typeof(ResourceSlots)));
+            foreach (HubTab tab in Enum.GetValues(typeof(HubTab)))
+                Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(tab, false, Array.Empty<IHubPage>()) & ~ResourceSlots.All, tab.ToString());
+        }
+
+        [Test]
         public void MenuOpen_IsNone()
         {
-            var materialPage = new FakeResourcePage { PageSlots = ResourceSlots.Material };
+            var coinPage = new FakeResourcePage { PageSlots = ResourceSlots.Coin };
 
             foreach (HubTab tab in Enum.GetValues(typeof(HubTab)))
             {
                 Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(tab, true, Array.Empty<IHubPage>()), $"{tab} without page");
-                Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(tab, true, new IHubPage[] { materialPage }), $"{tab} with open page");
+                Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(tab, true, new IHubPage[] { coinPage }), $"{tab} with open page");
             }
         }
 
         [Test]
         public void OpenPages_OverrideTab_AndUnion()
         {
-            var material = new FakeResourcePage { PageSlots = ResourceSlots.Material };
-            Assert.AreEqual(ResourceSlots.Material, ResourceBarRule.For(HubTab.Restaurant, false, new IHubPage[] { material }), "page beats the tab");
+            var gem = new FakeResourcePage { PageSlots = ResourceSlots.Gem };
+            Assert.AreEqual(ResourceSlots.Gem, ResourceBarRule.For(HubTab.Restaurant, false, new IHubPage[] { gem }), "page beats the tab");
 
             var plain = new FakeHubPage { Open = true };
             Assert.AreEqual(ResourceSlots.None, ResourceBarRule.For(HubTab.Restaurant, false, new IHubPage[] { plain }), "open page without IResourcePage counts as None");

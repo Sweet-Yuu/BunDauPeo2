@@ -60,7 +60,7 @@ Quy tắc:
 
 - `Restaurant.unity` là scene sống: sửa trực tiếp trong Unity (hoặc hàm Editor chạy lại được, L-079). Menu "Rebuild Restaurant Scene" đã bị xoá; không dựng lại scene.
 - Cây ở gốc `Canvas` gồm 8 nhóm theo lớp vẽ (Hud, Panels, Build, Pages, TopBar, Popups, MiniGames, Alerts) cộng `FxLayer`; chi tiết ở [spec mục 4.2](../superpowers/specs/2026-12-17-restaurant-hierarchy-design.md). Nhóm `Hud` nằm trong scene; 7 nhóm còn lại chứa instance prefab.
-- 25 màn là prefab trong `Assets/_Project/UI/Prefabs/new/Restaurant/<Nhóm>/`. Màn mới: tạo prefab rồi đặt instance vào nhóm đúng lớp vẽ. Ô trỏ ra scene là ghi đè của instance: **không Apply All** trên các ô đó.
+- 24 màn là prefab trong `Assets/_Project/UI/Prefabs/new/Restaurant/<Nhóm>/`. Màn mới: tạo prefab rồi đặt instance vào nhóm đúng lớp vẽ. Ô trỏ ra scene là ghi đè của instance: **không Apply All** trên các ô đó.
 - Hiệu ứng ở Quán là `FxSpot` (điểm hiệu ứng, 13 điểm `Fx<Lúc>Spot`); code gọi `FxSpot.Play()`/`PlayAt`, prefab hiệu ứng là con của điểm, thay bằng kéo thả trong Prefab Mode. Trận vẫn dùng `FxLayer`/`FxId`.
 - Đổi cây (đổi cha, thêm/bớt nhóm): chụp snapshot trước và sau bằng `RestaurantHierarchy`/`HierarchySnapshot` rồi `diff`; thứ tự vẽ và giá trị serialized không được đổi ngoài ý muốn.
 

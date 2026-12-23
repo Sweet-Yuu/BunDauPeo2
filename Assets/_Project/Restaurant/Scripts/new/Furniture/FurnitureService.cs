@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using BunDauPeo.Core;
 using UnityEngine;
 
@@ -22,6 +23,8 @@ namespace BunDauPeo.Restaurant
         LevelTooLow,
         // Quà cốt truyện: không mua được (chỉ nhận qua Grant).
         NotForSale,
+        // Lệnh mua không tới được server hoặc phiên hỏng: không đổi gì.
+        Offline,
     }
 
     public enum FurnitureAction { Bought, Placed, PickedUp }
@@ -43,16 +46,19 @@ namespace BunDauPeo.Restaurant
         private readonly Func<bool> _persist;
         // null = sàn cũ cố định Size/YardDepth và không đòi cấp (test cũ).
         private readonly Func<int> _playerLevel;
+        private readonly Func<string, Task<FurnitureStatus>> _pay;
 
         public event Action Changed;
 
         // Một việc người chơi vừa làm thành công (cho âm/hiệu ứng); Changed gộp cả mua, đặt, nhấc, làm tươi nên không dùng được.
         public event Action<FurnitureAction> Acted;
 
+        // pay trừ Coin trên server theo id món (FurniturePurchase.PayAsync); null = không mua được (chỉ đọc bố cục).
         public FurnitureService(PlayerSave save, Wallet wallet, RestaurantConfig config, Func<int> tableCount, Func<bool> persist,
-            Func<int> playerLevel = null)
+            Func<int> playerLevel = null, Func<string, Task<FurnitureStatus>> pay = null)
         {
             _playerLevel = playerLevel;
+            _pay = pay ?? (_ => Task.FromResult(FurnitureStatus.Offline));
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _config = config ?? throw new ArgumentNullException(nameof(config));
@@ -117,18 +123,15 @@ namespace BunDauPeo.Restaurant
         // Báo view vẽ lại khi bố cục đổi mà không qua service (số bàn đổi).
         public void Refresh() => Changed.SafeInvoke();
 
-        // Thứ tự theo mẫu UpgradeService: mọi bước có thể thất bại đứng trước TrySpend.
-        public FurnitureResult Buy(string id, bool place)
+        // Server trừ Coin trước; chỉ khi thành công mới thêm món vào save (spec Item 7.3).
+        public async Task<FurnitureResult> BuyAsync(string id, bool place)
         {
-            if (!Catalog.TryGet(id, out var def)) return Failure(FurnitureStatus.UnknownFurniture);
-            if (def.IsFunctional) return Failure(FurnitureStatus.Functional);
-            if (def.StoryGift) return Failure(FurnitureStatus.NotForSale);
-            if (OwnedCount(id) >= def.MaxOwned) return Failure(FurnitureStatus.MaxOwned);
-            if (_playerLevel != null && def.RequiredPlayerLevel > _playerLevel()) return Failure(FurnitureStatus.LevelTooLow);
+            var check = CheckBuy(id);
+            if (check != FurnitureStatus.Success) return Failure(check);
+            var paid = await _pay(id);
+            if (paid != FurnitureStatus.Success) return Failure(paid);
 
-            var cost = new CurrencyAmount(CurrencyType.Coin, def.CoinCost);
-            if (!_wallet.CanAfford(cost) || !_wallet.TrySpend(cost)) return Failure(FurnitureStatus.NotEnoughCurrency);
-
+            Catalog.TryGet(id, out var def);
             SetOwned(id, OwnedCount(id) + 1);
             var status = FurnitureStatus.Success;
             if (place)

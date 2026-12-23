@@ -17,8 +17,6 @@ MonoBehaviour:
     DamageOnAlly: {r: 1, g: 0.55, b: 0.45, a: 1}
     Heal: {r: 0.55, g: 0.95, b: 0.55, a: 1}
     CurrencyCoin: {r: 0.95, g: 0.8, b: 0.25, a: 1}
-    CurrencyMaterial: {r: 0.65, g: 0.45, b: 0.28, a: 1}
-    CurrencyExpPotion: {r: 0.55, g: 0.85, b: 0.45, a: 1}
     CurrencyOther: {r: 0.35, g: 0.65, b: 0.95, a: 1}
   _gacha:
     RarityR: {r: 0.62, g: 0.62, b: 0.66, a: 1}

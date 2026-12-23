@@ -166,7 +166,7 @@ namespace BunDauPeo.Tests
         public void PriceMultiplier_Applies()
         {
             var config = RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(
-                RestaurantTestData.Upgrade("up_prices", UpgradeEffect.DishPrice, RestaurantTestData.Level(1.5f, 1, 1))));
+                RestaurantTestData.Upgrade("up_prices", UpgradeEffect.DishPrice, RestaurantTestData.Level(1.5f, 1))));
             var save = new PlayerSave();
             save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_prices", Level = 1 });
             var sim = Make(config, OneCustomerOnly(), RestaurantTestData.Profile(config, One, One, One, save));

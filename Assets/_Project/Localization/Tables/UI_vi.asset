@@ -188,7 +188,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271016
-    m_Localized: "Kh\xF4ng \u0111\u1EE7 Coin ho\u1EB7c Material."
+    m_Localized: "Kh\xF4ng \u0111\u1EE7 Coin."
     m_Metadata:
       m_Items: []
   - m_Id: 1798271017
@@ -274,7 +274,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1798271037
     m_Localized: "Kh\xE1ch \u0111\u1EBFn \xD7{0}\nKi\xEAn nh\u1EABn kh\xE1ch th\u01B0\u1EDDng
-      \xD7{1}\nBonus Coin +{2}%\nThu\u1ED1c EXP {3}%"
+      \xD7{1}\nBonus Coin +{2}%"
     m_Metadata:
       m_Items: []
   - m_Id: 1798271038
@@ -834,8 +834,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271174
-    m_Localized: "C\u1EA5p ng\u01B0\u1EDDi ch\u01A1i: {0}\nTr\u1EA7n c\u1EA5p nh\xE2n
-      v\u1EADt: {0}\nTh\u01B0\u1EDFng: {1} Coin + {2} Thu\u1ED1c EXP"
+    m_Localized: "C\u1EA5p ng\u01B0\u1EDDi ch\u01A1i: {0}\nTh\u01B0\u1EDFng: {1}
+      Coin"
     m_Metadata:
       m_Items: []
   - m_Id: 1798271175
@@ -883,7 +883,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271186
-    m_Localized: "Tr\u1EA7n c\u1EA5p (= c\u1EA5p ng\u01B0\u1EDDi ch\u01A1i)  {0}"
+    m_Localized: "Tr\u1EA7n c\u1EA5p  {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 1798271187
@@ -895,7 +895,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271189
-    m_Localized: "N\xE2ng c\u1EA5p ({0} thu\u1ED1c + {1} Coin)"
+    m_Localized: "N\xE2ng c\u1EA5p ({0} Coin)"
     m_Metadata:
       m_Items: []
   - m_Id: 1798271190
@@ -1990,7 +1990,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1802465495
-    m_Localized: "Th\u01B0\u1EDFng: {0} Coin + {1} thu\u1ED1c EXP"
+    m_Localized: "Th\u01B0\u1EDFng: {0} Coin"
     m_Metadata:
       m_Items: []
   - m_Id: 1802465496
@@ -2072,7 +2072,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1802465515
-    m_Localized: "Nh\u1EADn {0} Coin + {1} thu\u1ED1c EXP"
+    m_Localized: "Nh\u1EADn {0} Coin"
     m_Metadata:
       m_Items: []
   - m_Id: 1802465516
@@ -2402,6 +2402,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2657672654712834
     m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2709831576416256
+    m_Localized: "\u0110\xE3 \u0111\u1EA1t c\u1EA5p t\u1ED1i \u0111a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2709831899377664
+    m_Localized: "T\u1EA1m ng\u1EEBng b\xE1n n\xE2ng c\u1EA5p."
     m_Metadata:
       m_Items: []
   references:

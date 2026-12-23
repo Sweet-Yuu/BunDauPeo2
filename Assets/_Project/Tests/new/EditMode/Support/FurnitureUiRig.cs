@@ -33,10 +33,11 @@ namespace BunDauPeo.Tests
         public FurnitureUiRig(long coin = 10000, params FurnitureDefinition[] extraFurniture)
         {
             Wallet = new Wallet(Save);
-            Wallet.Add(CurrencyType.Coin, coin);
+            Wallet.Grant(CurrencyType.Coin, coin);
             var catalog = TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0));
-            Service = new RestaurantService(RestaurantTestData.Config(null, extraFurniture), Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
-                ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return PersistOk; });
+            var config = RestaurantTestData.Config(null, extraFurniture);
+            Service = new RestaurantService(config, Save, Wallet, new Roster(Save, catalog), new ScriptedRandom(0.0), new FakeClock(),
+                ScriptableObject.CreateInstance<LevelConfig>(), () => { Persists++; return PersistOk; }, payFurniture: Wallet.PayFrom(config));
             ServiceLocator.Register(Service);
             ServiceLocator.Register(Wallet);
         }

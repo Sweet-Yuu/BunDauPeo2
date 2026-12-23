@@ -184,9 +184,8 @@ namespace BunDauPeo.Tests
             var guest = director.Spawn(0.0);
             director.BeginGame(guest);
             var reward = director.Resolve(guest, true);
-            Assert.AreEqual((150L, 1), (reward.Coin, reward.Potion), "100 Coin x1.5 at Than; 1 potion");
+            Assert.AreEqual(150L, reward.Coin, "100 Coin x1.5 at Than");
             Assert.AreEqual(150, _wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(1, _wallet.Get(CurrencyType.ExpPotion));
             Assert.AreEqual(90, _affinity.Points("mai"));
             Assert.AreEqual(IconicGuestState.Eating, guest.State);
             Assert.AreEqual(1, director.Guests.Count);
@@ -198,6 +197,21 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, _seats.Released);
         }
 
+        // Thưởng khách quen (thắng, ăn xong, quà lên mức) chỉ là Coin chờ gửi server; không đẻ dòng tiền nào khác trong save.
+        [Test]
+        public void IconicDirector_NoMaterialNoPotion()
+        {
+            _save.Affinity.Add(new AffinityEntry { CustomerId = "mai", Points = 20, HighestLevel = 0 });
+            var director = Director();
+            var guest = director.Spawn(0.0);
+            director.BeginGame(guest);
+            director.Resolve(guest, true);
+            Run(director, _config.EatSeconds + 1f);
+
+            Assert.Greater(_wallet.PendingCoin, 0);
+            CollectionAssert.IsEmpty(_save.Balances, "chưa có lần trả lời nào của server: ví trong save không đổi");
+        }
+
         [Test]
         public void Lose_SendsGuestAwayAtOnce_NoReward_AffinityDrops()
         {
@@ -206,7 +220,7 @@ namespace BunDauPeo.Tests
             var guest = director.Spawn(0.0);
             director.BeginGame(guest);
             var reward = director.Resolve(guest, false);
-            Assert.AreEqual((0L, 0), (reward.Coin, reward.Potion));
+            Assert.AreEqual(0L, reward.Coin);
             Assert.AreEqual(0, _wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(42, _affinity.Points("mai"));
             Assert.AreEqual(0, director.Guests.Count);

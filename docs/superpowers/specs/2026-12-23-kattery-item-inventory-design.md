@@ -162,7 +162,7 @@ Không thêm: máy đã có Coin/Item/thư trong state trả về mỗi lệnh.
 ### 7.6 `ReportRestaurantCoin(amount)` — **lệnh tạm, bỏ khi Quán v2 chạy**
 
 - Máy gom Coin quán cũ (khách thường + khách iconic) và gửi mỗi 30 giây khi có Coin chờ, và khi rời scene Quán / tạm dừng app (đề xuất 🎨).
-- Server: `allowed = min(amount, RestaurantCoinPerMinuteCap × phút từ RestaurantCoinAnchorUtcTicks, RestaurantCoinPerMinuteCap × 10)`; cộng `allowed`, đặt anchor = bây giờ. `amount ≤ 0` → `Invalid`. Payload trả `Accepted`.
+- Server: `allowed = min(amount, RestaurantCoinPerMinuteCap × phút từ RestaurantCoinAnchorUtcTicks, RestaurantCoinPerMinuteCap × 10)`; cộng `allowed`, anchor tiến đúng khoảng thời gian đã dùng (sửa 2026-12-23 sau review I-b: đặt thẳng về bây giờ thì khoản thưởng to đến ngay sau một lượt báo nhỏ bị cắt oan; trần mỗi phút và trần 10 phút không đổi). `amount ≤ 0` → `Invalid`. Payload trả `Accepted`.
 - `RestaurantCoinPerMinuteCap` = **2 × Coin/phút cao nhất quán cũ đạt được** (khách tối đa/phút × giá cao nhất × hệ số cao nhất theo `RestaurantConfig` hiện có); 🔨 tính từ config, ghi công thức + số vào báo cáo.
 - HUD quán hiện Coin = Coin server + Coin đang chờ gửi (để số không đứng yên 30 giây); gửi lỗi mạng thì giữ lại gửi lần sau; khi server chặn bớt, phần bị chặn bỏ (đề xuất 🎨).
 - Code nằm trong file riêng `ServerHandlers.RestaurantLegacy.cs` + một dòng `// shortcut: lệnh tạm Coin quán cũ, xoá khi Quán v2 chạy (spec Item 7.6)` để spec Quán gỡ một chỗ.

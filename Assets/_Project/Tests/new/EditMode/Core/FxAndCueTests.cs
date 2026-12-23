@@ -242,24 +242,29 @@ namespace BunDauPeo.Tests
 
         // ---- Sự kiện chỉ bắn khi thật sự đổi ----
 
-        private static RestaurantService NewRestaurant(PlayerSave save, Wallet wallet, LevelConfig levels) =>
-            new RestaurantService(RestaurantTestData.Config(), save, wallet,
-                new Roster(save, TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0))), new ScriptedRandom(0.0), new FakeClock(), levels, () => true);
+        private static RestaurantService NewRestaurant(PlayerSave save, Wallet wallet, LevelConfig levels)
+        {
+            var config = RestaurantTestData.Config();
+            return new RestaurantService(config, save, wallet,
+                new Roster(save, TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0))), new ScriptedRandom(0.0), new FakeClock(), levels, () => true,
+                payFurniture: wallet.PayFrom(config));
+        }
 
         [Test]
         public void FurnitureService_Acted_FiresOnRealActions_NotOnRefresh()
         {
             var save = new PlayerSave();
             var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, 100000);
-            var service = new FurnitureService(save, wallet, RestaurantTestData.Config(), () => 3, () => true);
+            wallet.Grant(CurrencyType.Coin, 100000);
+            var config = RestaurantTestData.Config();
+            var service = new FurnitureService(save, wallet, config, () => 3, () => true, pay: wallet.PayFrom(config));
             var acts = new List<FurnitureAction>();
             service.Acted += acts.Add;
 
             service.Refresh();
             Assert.IsEmpty(acts, "làm tươi (đổi số bàn, lên cấp) không phải hành động");
 
-            Assert.AreEqual(FurnitureStatus.Success, service.Buy("plant", place: false).Status);
+            Assert.AreEqual(FurnitureStatus.Success, service.BuyAsync("plant", place: false).Sync().Status);
             Assert.AreEqual(FurnitureStatus.Success, service.Place("plant").Status);
             var index = service.Layout().FindIndex(p => p.Def.Id == "plant");
             Assert.AreEqual(FurnitureStatus.Success, service.Store(index).Status);
@@ -273,13 +278,13 @@ namespace BunDauPeo.Tests
         {
             var save = new PlayerSave();
             var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, 100000);
+            wallet.Grant(CurrencyType.Coin, 100000);
             var levels = ScriptableObject.CreateInstance<LevelConfig>();
             var restaurant = NewRestaurant(save, wallet, levels);
             var fake = new FakePlayer();
             SoundTriggers.Attach(fake, restaurant, null);
 
-            restaurant.Furniture.Buy("plant", place: false);
+            restaurant.Furniture.BuyAsync("plant", place: false).Sync();
             restaurant.Furniture.Place("plant");
             restaurant.Furniture.Store(restaurant.Furniture.Layout().FindIndex(p => p.Def.Id == "plant"));
             restaurant.Furniture.Refresh();

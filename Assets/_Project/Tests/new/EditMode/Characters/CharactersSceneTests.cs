@@ -4,6 +4,7 @@ using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.EditorTools;
 using BunDauPeo.UI;
+using BunDauPeo.Rules;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -40,7 +41,7 @@ namespace BunDauPeo.Tests
             foreach (var id in new[] { "a", "b", "c" }) roster.Add(id);
             _levelConfig = ScriptableObject.CreateInstance<LevelConfig>();
             _starConfig = ScriptableObject.CreateInstance<StarConfig>();
-            var player = new PlayerLevelService(save, wallet, _levelConfig, () => _persistOk);
+            var player = new PlayerLevelService(save, _levelConfig, () => _persistOk);
             ServiceLocator.Clear();
             ServiceLocator.Register(roster);
             ServiceLocator.Register(wallet);
@@ -50,7 +51,7 @@ namespace BunDauPeo.Tests
             ServiceLocator.Register(player);
             _settings = new CharacterListSettings(save, () => true);
             ServiceLocator.Register(_settings);
-            ServiceLocator.Register(new CharacterLevelService(save, roster, wallet, catalog, _levelConfig, player, () => _persistOk));
+            ServiceLocator.Register(MakeLevels(roster, catalog));
 
             _canvas = new GameObject("TestCanvas", typeof(RectTransform), typeof(Canvas));
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -58,6 +59,25 @@ namespace BunDauPeo.Tests
             _panel.gameObject.SetActive(true);
             _view = _panel.GetComponentInChildren<CharactersView>(true);
             typeof(CharactersView).GetMethod("OnEnable", Any).Invoke(_view, null);
+        }
+
+        // Server giữ đúng đội và đủ Coin; ví hiện 0 cho tới khi test nạp. Lưu bản đệm hỏng khi _persistOk = false.
+        private CharacterLevelService MakeLevels(Roster roster, CharacterCatalog catalog)
+        {
+            var data = new GameData { Leveling = new LevelingData { CharacterLevelCap = 20, CoinPerTargetLevel = 100 } };
+            foreach (var id in _save.OwnedCharacterIds) data.Characters.Add(new CharacterData { Id = id, BaseStars = 1 });
+            var rig = ServerRig.CreateAsync(data, s =>
+            {
+                s.OwnedCharacterIds.AddRange(_save.OwnedCharacterIds);
+                s.Balances.Add(new CurrencyAmount(CurrencyType.Coin, 1000));
+            }).Sync();
+            return new CharacterLevelService(_save, roster, _wallet, catalog, _levelConfig, rig.Server, rig.Gate, state =>
+            {
+                ServerStateApplier.Apply(_save, state);
+                _wallet.NotifyChanged();
+                roster.NotifyChanged();
+                return _persistOk;
+            });
         }
 
         [TearDown]
@@ -116,11 +136,8 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(Dot(0) || Dot(2));
 
             var levels = ServiceLocator.Get<CharacterLevelService>();
-            _save.PlayerExp = _levelConfig.ExpToNext(1) + _levelConfig.ExpToNext(2);
-            var (potion, coin) = levels.GetNextCost("c");
-            _wallet.Add(CurrencyType.ExpPotion, potion);
-            _wallet.Add(CurrencyType.Coin, coin);
-            Assert.IsFalse(Dot(2), "potion + coin and level room but no fragments: no dot");
+            _wallet.Grant(CurrencyType.Coin, levels.GetNextCost("c"));
+            Assert.IsFalse(Dot(2), "coin and level room but no fragments: no dot");
             Assert.IsFalse(Dot(0), "same wallet affords the first character too: still no dot");
             Assert.IsTrue(Dot(1), "the star-up dot stays");
         }
@@ -144,7 +161,7 @@ namespace BunDauPeo.Tests
                 var roster = ServiceLocator.Get<Roster>();
                 roster.AddFragments("b", 50);
                 Assert.IsTrue(dot.activeSelf, "enough fragments for a star");
-                roster.SpendFragments("b", 50);
+                _save.SetFragments("b", 0); roster.NotifyChanged();
                 Assert.IsFalse(dot.activeSelf, "no fragments left");
             }
             finally
@@ -266,7 +283,7 @@ namespace BunDauPeo.Tests
             ClickCard(0);
             Assert.AreEqual("b", DetailNameText());
 
-            ServiceLocator.Get<Roster>().SpendFragments("b", 50); // red dot gone: list becomes empty
+            _save.SetFragments("b", 0); ServiceLocator.Get<Roster>().NotifyChanged(); // red dot gone: list becomes empty
             Assert.IsTrue(DetailRoot.activeSelf);
             Assert.AreEqual("b", DetailNameText());
         }
@@ -319,13 +336,11 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(Find<Button>("LevelUpBtn_PH_760x110").gameObject.activeInHierarchy);
         }
 
-        // Review 2: ví đổi (thuốc từ quán, tiêu Coin) không được xoá "chưa lưu được dữ liệu".
+        // Review 2: ví đổi (Coin từ quán) không được xoá "chưa lưu được dữ liệu".
         [Test]
         public void Detail_StatusLine_SurvivesWalletChange()
         {
-            _save.PlayerExp = _levelConfig.ExpToNext(1); // người chơi Lv2: nâng được
-            _wallet.Add(CurrencyType.ExpPotion, 10);
-            _wallet.Add(CurrencyType.Coin, 1000);
+            _wallet.Grant(CurrencyType.Coin, 1000);
             _persistOk = false;
             ClickCard(0);
 
@@ -333,7 +348,7 @@ namespace BunDauPeo.Tests
             var expected = UiText.Get("characters.not_saved");
             Assert.AreEqual(expected, Find<Text>("StarUpStatus").text);
 
-            _wallet.Add(CurrencyType.ExpPotion, 1);
+            _wallet.Grant(CurrencyType.Coin, 1);
             _wallet.NotifyChanged();
 
             Assert.AreEqual(expected, Find<Text>("StarUpStatus").text, "wallet change keeps the last result");

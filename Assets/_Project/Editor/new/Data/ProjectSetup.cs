@@ -102,21 +102,21 @@ namespace BunDauPeo.EditorTools
             ("Customer_Hurry", 1f, 20f, 1.2f),
         };
 
-        private static readonly (string Id, UpgradeEffect Effect, float[] Values, long[] Coins, long[] Materials, int[] Gates)[] UpgradeTable =
+        private static readonly (string Id, UpgradeEffect Effect, float[] Values, long[] Coins, int[] Gates)[] UpgradeTable =
         {
-            ("up_tables", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_cook_slots", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_serve_slots", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_cashier_slots", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 10L, 30 }, new[] { 6, 14 }),
-            ("up_arrivals", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_prices", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            // Spec redesign 5.1: chi phí Coin ≈ 300 × 2^(n−1), Material ≈ 5n; cổng cấp người chơi Lv 2/6/10/14/18.
-            ("up_cook_speed", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_serve_speed", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_cashier_speed", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
-            ("up_waiting_line", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 5L, 10, 15, 20, 25 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_tables", UpgradeEffect.Tables, new[] { 4f, 5f, 6f, 7f, 8f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cook_slots", UpgradeEffect.CookSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 6, 14 }),
+            ("up_serve_slots", UpgradeEffect.ServeSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 6, 14 }),
+            ("up_cashier_slots", UpgradeEffect.CashierSlots, new[] { 2f, 3f }, new[] { 500L, 1500 }, new[] { 6, 14 }),
+            ("up_arrivals", UpgradeEffect.ArrivalInterval, new[] { 0.9f, 0.81f, 0.73f, 0.66f, 0.59f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_prices", UpgradeEffect.DishPrice, new[] { 1.1f, 1.2f, 1.3f, 1.4f, 1.5f }, new[] { 400L, 800, 1600, 3200, 6400 }, new[] { 2, 6, 10, 14, 18 }),
+            // Spec redesign 5.1: chi phí Coin ≈ 300 × 2^(n−1); cổng cấp người chơi Lv 2/6/10/14/18.
+            ("up_cook_speed", UpgradeEffect.CookSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_serve_speed", UpgradeEffect.ServeSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_cashier_speed", UpgradeEffect.CashierSpeed, new[] { 0.9f, 0.8f, 0.7f, 0.6f, 0.5f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
+            ("up_waiting_line", UpgradeEffect.WaitingLine, new[] { 6f, 8f, 10f, 12f, 14f }, new[] { 300L, 600, 1200, 2400, 4800 }, new[] { 2, 6, 10, 14, 18 }),
             // Thực đơn mở món: món 4, 5, 6 ở Lv6/12/18; chi phí CHỜ USER DUYỆT.
-            ("up_menu_dishes", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 10L, 20, 30 }, new[] { 6, 12, 18 }),
+            ("up_menu_dishes", UpgradeEffect.MenuDishes, new[] { 4f, 5f, 6f }, new[] { 600L, 1200, 2400 }, new[] { 6, 12, 18 }),
         };
 
         // Số khởi điểm nội thất (spec Nội thất 2, 3): mua tối đa 5 lần, chậu 3 điểm 200 Coin, kệ 5 điểm 450 Coin; món chức năng không bán.
@@ -177,35 +177,35 @@ namespace BunDauPeo.EditorTools
             ("Enemy_RatKing", 7000, 135, 70, 105, "Roar", true),
         };
 
-        // Đợt là danh sách file quái; thưởng theo thứ tự Material rồi Gem.
+        // Đợt là danh sách file quái; thưởng là Gem.
         // Demo (D-020, spec demo-stop-points mục 2): 2 chương × 10 màn đánh, màn 10 là thủ lĩnh. Số đợt/quái/thưởng là SỐ TẠM, chốt bằng mô phỏng cân bằng.
-        private static readonly (string Id, StageKind Kind, string[][] Waves, int Stamina, long FirstMaterial, long FirstGem, long RepeatMaterial, long RepeatGem)[] StageTable =
+        private static readonly (string Id, StageKind Kind, string[][] Waves, int Stamina, long FirstGem, long RepeatGem)[] StageTable =
         {
-            Battle("st_1_1", 30, 150, "Fly Fly"),
-            Battle("st_1_2", 40, 150, "Fly Fly", "Fly Fly Fly"),
-            Battle("st_1_3", 50, 150, "Fly Rat", "Rat Rat", "Fly Rat Rat"),
-            Battle("st_1_4", 60, 150, "Fly Fly Rat", "Rat Rat"),
-            Battle("st_1_5", 70, 200, "Rat Rat", "Fly Rat Rat"),
-            Battle("st_1_6", 80, 200, "Fly Rat", "Rat Rat"),
-            Battle("st_1_7", 90, 200, "Rat Rat", "Roach Rat"),
-            Battle("st_1_8", 100, 200, "Roach Rat", "Rat Rat Rat"),
-            Battle("st_1_9", 110, 200, "Roach Rat", "Roach Rat Rat"),
-            Battle("st_1_10", 150, 500, "Rat Rat", "Roach Rat", "RatChief"),
-            Battle("st_2_1", 120, 250, "Roach RoachElite RoachElite", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_2", 130, 250, "RoachElite RoachElite RoachElite Rat", "Roach RoachElite RoachElite Roach"),
-            Battle("st_2_3", 140, 250, "Roach RoachElite RoachElite Rat", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_4", 150, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_5", 160, 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_6", 170, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite Roach Roach Roach"),
-            Battle("st_2_7", 180, 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite RoachElite Roach Roach"),
-            Battle("st_2_8", 190, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
-            Battle("st_2_9", 200, 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
-            Battle("st_2_10", 250, 500, "RoachElite RoachElite RoachElite", "RoachElite RoachElite RoachElite RoachElite", "RatKing"),
+            Battle("st_1_1", 150, "Fly Fly"),
+            Battle("st_1_2", 150, "Fly Fly", "Fly Fly Fly"),
+            Battle("st_1_3", 150, "Fly Rat", "Rat Rat", "Fly Rat Rat"),
+            Battle("st_1_4", 150, "Fly Fly Rat", "Rat Rat"),
+            Battle("st_1_5", 200, "Rat Rat", "Fly Rat Rat"),
+            Battle("st_1_6", 200, "Fly Rat", "Rat Rat"),
+            Battle("st_1_7", 200, "Rat Rat", "Roach Rat"),
+            Battle("st_1_8", 200, "Roach Rat", "Rat Rat Rat"),
+            Battle("st_1_9", 200, "Roach Rat", "Roach Rat Rat"),
+            Battle("st_1_10", 500, "Rat Rat", "Roach Rat", "RatChief"),
+            Battle("st_2_1", 250, "Roach RoachElite RoachElite", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_2", 250, "RoachElite RoachElite RoachElite Rat", "Roach RoachElite RoachElite Roach"),
+            Battle("st_2_3", 250, "Roach RoachElite RoachElite Rat", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_4", 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_5", 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
+            Battle("st_2_6", 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite Roach Roach Roach"),
+            Battle("st_2_7", 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite RoachElite Roach Roach"),
+            Battle("st_2_8", 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
+            Battle("st_2_9", 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
+            Battle("st_2_10", 500, "RoachElite RoachElite RoachElite", "RoachElite RoachElite RoachElite RoachElite", "RatKing"),
         };
 
         // "Fly Rat" = một đợt gồm Enemy_Fly và Enemy_Rat. Đánh lại = thưởng gốc, Gem 1/5 (làm tròn lên 30).
-        private static (string, StageKind, string[][], int, long, long, long, long) Battle(string id, long material, long gem, params string[] waves) =>
-            (id, StageKind.Battle, waves.Select(w => w.Split(' ').Select(e => "Enemy_" + e).ToArray()).ToArray(), 10, material, gem, material, Math.Max(30, gem / 5));
+        private static (string, StageKind, string[][], int, long, long) Battle(string id, long gem, params string[] waves) =>
+            (id, StageKind.Battle, waves.Select(w => w.Split(' ').Select(e => "Enemy_" + e).ToArray()).ToArray(), 10, gem, Math.Max(30, gem / 5));
 
         // Bảng chapter tạm (spec Nhiều chương mục 8): thứ tự dòng và thứ tự màn trong dòng ghép thành StageCatalog phẳng, nên
         // phải khớp thứ tự StageTable (Cốt truyện sửa bảng này, không sửa code). Màn thủ lĩnh: màn đánh cuối của mỗi chương.
@@ -480,7 +480,7 @@ namespace BunDauPeo.EditorTools
         public static readonly (string Key, string Text)[] HardcodedTextKeys =
         {
             ("combat.skill", "Skill"), ("combat.skill_cd", "Skill ({0})"), ("combat.ultimate", "Ultimate"), ("combat.ultimate_ready", "OK!"),
-            ("currency.coin", "Coin"), ("currency.gem", "Gem"), ("currency.material", "Material"),
+            ("currency.coin", "Coin"), ("currency.gem", "Gem"),
         };
 
         public static void EnsureHardcodedTextKeys()
@@ -554,7 +554,7 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void AddTextRow(string tableName, string key, string vi, string en)
+        internal static void AddTextRow(string tableName, string key, string vi, string en)
         {
             var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
             if (collection.SharedData.GetEntry(key) == null) collection.SharedData.AddKey(key);
@@ -582,10 +582,10 @@ namespace BunDauPeo.EditorTools
             EditorSceneManager.SaveScene(scene);
         }
 
-        // Hiện/ẩn 17 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.
+        // Hiện/ẩn 16 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.
         public static readonly string[] PopupMotionRoots =
         {
-            "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "AfkPopupRoot", "SmallConfirmRoot", "NotifyPopup",
+            "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "SmallConfirmRoot", "NotifyPopup",
             "IconicIntroRoot", "StoryUnlockRoot", "LevelUpPopupRoot", "ProfilePopup", "StaminaCapConfirmRoot", "HistoryPopup",
             "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot",
         };
@@ -797,9 +797,8 @@ namespace BunDauPeo.EditorTools
                     level.FindPropertyRelative("Value").floatValue = row.Values[i];
                     level.FindPropertyRelative("RequiredPlayerLevel").intValue = row.Gates[i];
                     var cost = level.FindPropertyRelative("Cost");
-                    cost.arraySize = 2;
+                    cost.arraySize = 1;
                     SetCost(cost.GetArrayElementAtIndex(0), CurrencyType.Coin, row.Coins[i]);
-                    SetCost(cost.GetArrayElementAtIndex(1), CurrencyType.Material, row.Materials[i]);
                 }
             }))).ToArray();
 
@@ -1078,8 +1077,8 @@ namespace BunDauPeo.EditorTools
                             row.Waves[i].Select(file => (Object)enemies[file]).ToArray());
 
                     if (row.Kind == StageKind.Story) return;
-                    SetRewards(so.FindProperty("_firstClearReward"), row.FirstMaterial, row.FirstGem);
-                    SetRewards(so.FindProperty("_repeatReward"), row.RepeatMaterial, row.RepeatGem);
+                    SetGemReward(so.FindProperty("_firstClearReward"), row.FirstGem);
+                    SetGemReward(so.FindProperty("_repeatReward"), row.RepeatGem);
                 }))).ToArray();
 
             // Mỗi màn đánh một đoạn truyện; chỉ gán khi trống (không đè bản user đã đổi).
@@ -1093,8 +1092,6 @@ namespace BunDauPeo.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(stage);
             }
-
-            EnsureExpPotionRewards(stages);
 
             // Cờ thủ lĩnh gán lại mỗi lần chạy (asset màn đã có không chạy lại init), cả bật lẫn tắt.
             ApplyBossFlags(stages, BossStageIds);
@@ -1152,8 +1149,9 @@ namespace BunDauPeo.EditorTools
             ("new_name", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
             ("new_first_win", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 1, false, 100, 0, 0, 0),
             ("new_first_pull", MissionTab.Newbie, MissionCounter.GachaEver, 1, false, 50, 0, 0, 0),
-            ("new_upgrade", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
-            ("new_afk", MissionTab.Newbie, MissionCounter.ClientFlag, 1, false, 50, 0, 0, 0),
+            // Hai việc khoá từ Kattery v2 (spec Item 8.3): AFK đã bỏ, 6 nâng cấp quán không bán nữa; spec Quán thay.
+            ("new_upgrade", MissionTab.Newbie, MissionCounter.ClientFlag, 1, true, 50, 0, 0, 0),
+            ("new_afk", MissionTab.Newbie, MissionCounter.ClientFlag, 1, true, 50, 0, 0, 0),
             ("new_star_up", MissionTab.Newbie, MissionCounter.StarUpEver, 1, false, 100, 0, 0, 0),
             ("new_win_10", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 10, false, 200, 0, 0, 0),
         };
@@ -1226,7 +1224,7 @@ namespace BunDauPeo.EditorTools
 
         internal static List<string> CheckSeedTables() => CheckChapterTables(StageTable.Select(r => r.Id), ChapterTable.Select(r => r.Stages));
 
-        // Gán lại danh sách theo bảng chỉ khi asset còn thiếu phần tử của bảng (mẫu EnsureExpPotionRewards: không đè bản user đã chỉnh).
+        // Gán lại danh sách theo bảng chỉ khi asset còn thiếu phần tử của bảng (không đè bản user đã chỉnh).
         internal static bool EnsureObjects(Object asset, string field, Object[] wanted)
         {
             var so = new SerializedObject(asset);
@@ -1242,7 +1240,7 @@ namespace BunDauPeo.EditorTools
             return true;
         }
 
-        private static void SetBool(Object asset, string field, bool value)
+        internal static void SetBool(Object asset, string field, bool value)
         {
             var so = new SerializedObject(asset);
             var property = so.FindProperty(field);
@@ -1266,40 +1264,10 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        // Khởi điểm cấp nhân vật: thắng lần đầu 10 thuốc, đánh lại 3. Asset đã có chỉ thêm dòng còn thiếu, giữ số user đã chỉnh.
-        public const long FirstClearExpPotion = 10;
-        public const long RepeatExpPotion = 3;
-
-        private static void EnsureExpPotionRewards(StageDefinition[] stages)
+        private static void SetGemReward(SerializedProperty array, long gem)
         {
-            foreach (var stage in stages)
-            {
-                var so = new SerializedObject(stage);
-                if (so.FindProperty("_kind").enumValueIndex != (int)StageKind.Battle) continue;
-                var changed = AddPotionLine(so.FindProperty("_firstClearReward"), FirstClearExpPotion);
-                changed |= AddPotionLine(so.FindProperty("_repeatReward"), RepeatExpPotion);
-                if (!changed) continue;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(stage);
-            }
-
-            AssetDatabase.SaveAssets();
-        }
-
-        private static bool AddPotionLine(SerializedProperty array, long amount)
-        {
-            for (var i = 0; i < array.arraySize; i++)
-                if (array.GetArrayElementAtIndex(i).FindPropertyRelative("Type").enumValueIndex == (int)CurrencyType.ExpPotion) return false;
-            array.arraySize++;
-            SetCost(array.GetArrayElementAtIndex(array.arraySize - 1), CurrencyType.ExpPotion, amount);
-            return true;
-        }
-
-        private static void SetRewards(SerializedProperty array, long material, long gem)
-        {
-            array.arraySize = 2;
-            SetCost(array.GetArrayElementAtIndex(0), CurrencyType.Material, material);
-            SetCost(array.GetArrayElementAtIndex(1), CurrencyType.Gem, gem);
+            array.arraySize = 1;
+            SetCost(array.GetArrayElementAtIndex(0), CurrencyType.Gem, gem);
         }
 
         private static void SetCost(SerializedProperty line, CurrencyType type, long amount)
@@ -1508,7 +1476,7 @@ namespace BunDauPeo.EditorTools
             if (!AssetDatabase.IsValidFolder($"{parent}/{name}")) AssetDatabase.CreateFolder(parent, name);
         }
 
-        private static void EnsureFolderPath(string folder)
+        internal static void EnsureFolderPath(string folder)
         {
             if (string.IsNullOrEmpty(folder)) return;
             folder = folder.Replace('\\', '/').TrimEnd('/');

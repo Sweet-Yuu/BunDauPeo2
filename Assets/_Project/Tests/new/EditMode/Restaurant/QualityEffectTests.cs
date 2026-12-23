@@ -10,17 +10,16 @@ namespace BunDauPeo.Tests
 
         private static QualityEffect At(double score) => QualityEffect.At(Spec, score);
 
-        [TestCase(0, 1.4, 0.7, 0.0, 1.0)]
-        [TestCase(50, 1.0, 1.0, 0.10, 1.1)]
-        [TestCase(100, 0.7, 1.3, 0.25, 1.25)]
-        public void AtTheThreeAnchors_MatchesTheSpecTable(double score, double arrival, double patience, double bonus, double potion)
+        [TestCase(0, 1.4, 0.7, 0.0)]
+        [TestCase(50, 1.0, 1.0, 0.10)]
+        [TestCase(100, 0.7, 1.3, 0.25)]
+        public void AtTheThreeAnchors_MatchesTheSpecTable(double score, double arrival, double patience, double bonus)
         {
             var effect = At(score);
 
             Assert.AreEqual(arrival, effect.ArrivalInterval, 1e-6, "khách đến");
             Assert.AreEqual(patience, effect.Patience, 1e-6, "kiên nhẫn");
             Assert.AreEqual(bonus, effect.CoinBonus, 1e-6, "bonus Coin");
-            Assert.AreEqual(potion, effect.PotionChance, 1e-6, "thuốc EXP");
         }
 
         [Test]
@@ -31,13 +30,11 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1.2, low.ArrivalInterval, 1e-6);
             Assert.AreEqual(0.85, low.Patience, 1e-6);
             Assert.AreEqual(0.05, low.CoinBonus, 1e-6);
-            Assert.AreEqual(1.05, low.PotionChance, 1e-6);
 
             var high = At(75);
             Assert.AreEqual(0.85, high.ArrivalInterval, 1e-6);
             Assert.AreEqual(1.15, high.Patience, 1e-6);
             Assert.AreEqual(0.175, high.CoinBonus, 1e-6);
-            Assert.AreEqual(1.175, high.PotionChance, 1e-6);
         }
 
         [Test]
@@ -56,7 +53,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, effect.ArrivalInterval);
             Assert.AreEqual(1, effect.Patience);
             Assert.AreEqual(0, effect.CoinBonus);
-            Assert.AreEqual(1, effect.PotionChance);
         }
 
         [Test]

@@ -9,15 +9,20 @@ namespace BunDauPeo.Tests
 {
     public class ServerStateApplierTests
     {
-        // Bảng "server giữ" của spec con 4.3 (thêm sao màn ở Combat 2): đúng 9 field của ServerState chảy sang PlayerSave.
+        // Bảng "server giữ" của spec con 4.3 và spec Item 8.1: mọi field của ServerState chảy sang PlayerSave.
         private static readonly string[] ServerHeld =
-            { "Gem", "OwnedCharacterIds", "Items", "StarUps", "GachaPity", "GachaHistory", "Stamina", "ClearedStages", "StageStars" };
+            { "Gem", "OwnedCharacterIds", "Items", "StarUps", "GachaPity", "GachaHistory", "Stamina", "ClearedStages", "StageStars",
+              "Coin", "PlayerExp", "CharacterLevels", "RewardMails" };
 
         private static ServerState Sample() => new ServerState
         {
             Gem = 321,
+            Coin = 654,
+            PlayerExp = 130,
+            CharacterLevels = new List<CharacterLevelEntry> { new() { CharacterId = "a", Level = 3 } },
+            RewardMails = new List<RewardMail> { new() { Id = "m1", Items = new List<ItemCount> { new ItemCount("item_farm", 2) } } },
             OwnedCharacterIds = new List<string> { "a", "b" },
-            Items = new List<ItemCount> { new ItemCount("item_frag_a", 4) },
+            Items = new List<ItemCount> { new ItemCount("item_frag_a", 4), new ItemCount("item_unknown", 9) },
             StarUps = new List<StarUpEntry> { new() { CharacterId = "a", Count = 2 } },
             GachaPity = new List<PityEntry> { new() { BannerId = "b1", Pulls = 9 } },
             GachaHistory = new List<GachaHistoryEntry> { new() { Utc = 638_000_000_000_000_000L, BannerId = "b1", Count = 1, CharacterIds = new[] { "a" } } },
@@ -25,10 +30,6 @@ namespace BunDauPeo.Tests
             ClearedStages = new List<string> { "s1" },
             StageStars = new List<StageStar> { new() { Id = "s1", Stars = 2 } },
         };
-
-        // shortcut cầu mảnh (tới Task 6): Item nhóm Fragment ↔ PlayerSave.Fragments.
-        private static readonly List<ItemData> Fragments = new List<ItemData>
-            { new ItemData { Id = "item_frag_a", Group = (int)ItemGroup.Fragment, CharacterId = "a" } };
 
         [Test]
         public void Apply_CopiesEveryServerField()
@@ -47,26 +48,27 @@ namespace BunDauPeo.Tests
             save.Balances.Add(new CurrencyAmount(CurrencyType.Coin, 50));
             save.OwnedCharacterIds.Add("old");
 
-            ServerStateApplier.Apply(save, state, Fragments);
+            ServerStateApplier.Apply(save, state);
 
-            Assert.AreEqual(4, save.Fragments.Single(f => f.CharacterId == "a").Count, "fragment item becomes save fragments");
             Assert.AreEqual(1, save.Balances.FindAll(b => b.Type == CurrencyType.Gem).Count, "the old Gem entry is replaced, not added to");
             Assert.AreEqual(321, new Wallet(save).Get(CurrencyType.Gem));
-            Assert.AreEqual(50, new Wallet(save).Get(CurrencyType.Coin));
+            Assert.AreEqual(654, new Wallet(save).Get(CurrencyType.Coin), "the server copy replaces the old Coin");
             // Đi vòng về state: nếu thiếu field nào thì JSON lệch.
-            Assert.AreEqual(JsonUtility.ToJson(state), JsonUtility.ToJson(ServerStateApplier.FromSave(save, Fragments)));
+            Assert.AreEqual(JsonUtility.ToJson(state), JsonUtility.ToJson(ServerStateApplier.FromSave(save)));
         }
 
         [Test]
-        public void Apply_WithoutItemData_NoFragments_UnknownItemsIgnored()
+        public void Apply_CopiesListsAndMails_NotSharedWithTheState()
         {
             var state = Sample();
-            state.Items.Add(new ItemCount("item_farm", 9));
             var save = new PlayerSave();
-            ServerStateApplier.Apply(save, state, Fragments);
-            Assert.AreEqual(1, save.Fragments.Count, "only Fragment-group items become fragments");
             ServerStateApplier.Apply(save, state);
-            Assert.AreEqual(0, save.Fragments.Count);
+
+            state.Items.Clear();
+            state.RewardMails[0].Items.Clear();
+
+            Assert.AreEqual(2, save.Items.Count);
+            Assert.AreEqual(1, save.RewardMails[0].Items.Count);
         }
 
         // Bản đệm đợt 1 ghi giây Unix; GachaViewText đọc ticks, nên FromSave đổi sang ticks, còn ticks thật giữ nguyên.
@@ -150,25 +152,24 @@ namespace BunDauPeo.Tests
         public void UploadJson_HasNoServerFields()
         {
             var save = new PlayerSave { PlayerName = "Peo" };
-            save.Balances.Add(new CurrencyAmount(CurrencyType.Coin, 50));
-            save.Balances.Add(new CurrencyAmount(CurrencyType.Material, 7));
             save.BattleTeam.Add("a");
             ServerStateApplier.Apply(save, Sample());
 
             var upload = JsonUtility.FromJson<PlayerSave>(ServerStateApplier.ToUploadJson(save));
 
             Assert.AreEqual(0, new Wallet(upload).Get(CurrencyType.Gem));
-            Assert.IsFalse(upload.Balances.Exists(b => b.Type == CurrencyType.Gem), "no Gem entry at all");
+            Assert.IsEmpty(upload.Balances, "no Coin or Gem entry at all");
+            Assert.IsEmpty(upload.Items);
+            Assert.IsEmpty(upload.RewardMails);
+            Assert.AreEqual(0, upload.PlayerExp);
+            Assert.IsEmpty(upload.CharacterLevels);
             Assert.AreEqual(0, upload.OwnedCharacterIds.Count);
-            Assert.AreEqual(0, upload.Fragments.Count);
             Assert.AreEqual(0, upload.StarUps.Count);
             Assert.AreEqual(0, upload.GachaPity.Count);
             Assert.AreEqual(0, upload.GachaHistory.Count);
             Assert.AreEqual(0, upload.ClearedStages.Count);
             Assert.AreEqual(0, upload.StageStars.Count);
             Assert.AreEqual(0, upload.Stamina.Current);
-            Assert.AreEqual(50, new Wallet(upload).Get(CurrencyType.Coin));
-            Assert.AreEqual(7, new Wallet(upload).Get(CurrencyType.Material));
             CollectionAssert.AreEqual(new[] { "a" }, upload.BattleTeam);
             Assert.AreEqual("Peo", upload.PlayerName);
             Assert.AreEqual(321, new Wallet(save).Get(CurrencyType.Gem), "the in-memory save is not touched");
@@ -279,7 +280,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void UploadCopy_StripsMissions()
         {
-            var save = new PlayerSave { AfkCollected = true };
+            var save = new PlayerSave { DemoCapNoticeSeen = true };
             save.Missions.DailyWins = 4;
             save.Missions.NewbieClaimed.Add("new_name");
 
@@ -287,7 +288,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(0, copy.Missions.DailyWins);
             Assert.IsEmpty(copy.Missions.NewbieClaimed);
-            Assert.IsTrue(copy.AfkCollected, "client-held flags still go up");
+            Assert.IsTrue(copy.DemoCapNoticeSeen, "client-held flags still go up");
             Assert.AreEqual(4, save.Missions.DailyWins, "the live save is untouched");
         }
 

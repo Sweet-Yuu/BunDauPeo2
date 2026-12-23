@@ -5,6 +5,7 @@ using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using BunDauPeo.Rules;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -16,9 +17,9 @@ namespace BunDauPeo.UI
     // Không [SerializeField] trong #if (lệch bố cục serialize), không OnGUI (bản chỉ dùng Input System không nhận IMGUI).
     public static class DevOverlay
     {
-        public const long MaterialGrant = 50;
+        public const long CoinGrant = 1000;
         public const long GemGrant = 1000;
-        public const int AfkRewindHours = 1;
+        public const int ItemGrant = 5;
         public const int StaminaGrant = 900;
         public const int WeatherRewindSeconds = 1800;
         private const string ConfirmPrompt = "Xoá TOÀN BỘ dữ liệu đã lưu và đưa game về như mới?\nKhông thể hoàn tác.";
@@ -31,6 +32,7 @@ namespace BunDauPeo.UI
         private static Action _openPanel;
         // Màn mà nút "Chiến đấu thử" dùng; nút "Màn thử" xoay vòng nó.
         private static string _trialStageId;
+        private static int _itemIndex;
 
         // Tắt domain reload thì static còn nguyên sang lần Play sau.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -39,6 +41,7 @@ namespace BunDauPeo.UI
             _root = null;
             _openPanel = null;
             _trialStageId = null;
+            _itemIndex = 0;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -151,12 +154,21 @@ namespace BunDauPeo.UI
                 stageLabel.text = StageLabel(Combat());
             });
             AddButton(box, font, "Hồi đầy thể lực", new Vector2(Left, 395), Width, async () => await ServiceLocator.Get<DevCommands>().RefillStaminaAsync());
-            // Qua ví như mọi nguồn thu khác (không chạm file save), nên Changed bắn và Reset Save Data xoá sạch như thường.
-            AddButton(box, font, $"+{MaterialGrant} Material", new Vector2(Right, 395), Width,
-                () => ServiceLocator.Get<Wallet>().Add(CurrencyType.Material, MaterialGrant));
+            AddButton(box, font, $"+{CoinGrant} Coin", new Vector2(Right, 395), Width,
+                async () => await ServiceLocator.Get<DevCommands>().AddCoinAsync(CoinGrant));
             AddButton(box, font, $"+{GemGrant} Gem", new Vector2(Left, 315), Width,
                 async () => await ServiceLocator.Get<DevCommands>().AddGemAsync(GemGrant));
-            AddButton(box, font, $"Tua AFK +{AfkRewindHours} giờ", new Vector2(Right, 315), Width, RewindAfk);
+            // Mỗi lần bấm cấp Item kế tiếp trong danh mục (Editor chế độ Local gộp cả Item thử); vượt trần thì vào thư như thật.
+            Text itemLabel = null;
+            itemLabel = AddButton(box, font, ItemLabel(), new Vector2(Right, 315), Width, async () =>
+            {
+                var id = NextItemId();
+                if (id == null) return;
+                await ServiceLocator.Get<DevCommands>().GrantItemAsync(id, ItemGrant);
+                _itemIndex++;
+                itemLabel.text = ItemLabel();
+            });
+            itemLabel.fontSize = 24;
             // Dòng báo (lỗi lưu, đang ở Battle) hiện ngay trên nhãn nút; mở lại panel thì nhãn trở về ngôn ngữ hiện tại.
             Text languageLabel = null;
             languageLabel = AddButton(box, font, LanguageButtonLabel(GameLanguage.Current), new Vector2(Left, 235), Width, () =>
@@ -274,18 +286,16 @@ namespace BunDauPeo.UI
             return true;
         }
 
-        // Heartbeat trước để chốt rate hiện tại (game mới chưa có Heartbeat nào thì rate là 0); sau Rewind phải ApplyOfflineReport ngay
-        // (tự cộng ví, báo cáo hiện ở màn quán), nếu không lần lưu định kỳ kế tiếp sẽ đè mốc.
-        private static void RewindAfk()
+        private static string NextItemId()
         {
-            var afk = ServiceLocator.Get<RestaurantService>().Afk;
-            afk.Heartbeat();
-            afk.Rewind(TimeSpan.FromHours(AfkRewindHours));
-            afk.ApplyOfflineReport();
+            var items = ServiceLocator.Get<GameData>().Items;
+            return items.Count == 0 ? null : items[_itemIndex % items.Count].Id;
         }
 
+        private static string ItemLabel() => $"+{ItemGrant} {NextItemId() ?? "-"}";
+
         // Mục Thời tiết (spec Thời tiết 5): dòng trạng thái cập nhật khi mở panel và mỗi giây, bốn nút thử. Lấy service lúc bấm (panel sống qua Về Tiêu đề).
-        // ForceRain tự lưu; ba nút còn lại để autosave của quán lưu, như nút Tua AFK.
+        // ForceRain tự lưu; ba nút còn lại để autosave của quán lưu.
         public static RectTransform BuildWeatherSection(RectTransform box, Font font, Func<WeatherService> weather)
         {
             var section = NewRect("WeatherSection", box, new Vector2(0, 630), new Vector2(1000, 170));

@@ -1,0 +1,15 @@
+{
+  "name": "BunDauPeo.Restaurant.Old",
+  "rootNamespace": "BunDauPeo.Restaurant",
+  "references": [
+    "BunDauPeo.Restaurant",
+    "BunDauPeo.Core",
+    "BunDauPeo.Rules",
+    "BunDauPeo.Characters",
+    "BunDauPeo.Core.Old"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "BDP_OLD"
+  ]
+}

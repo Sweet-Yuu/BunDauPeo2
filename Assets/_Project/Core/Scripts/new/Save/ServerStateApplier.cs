@@ -5,16 +5,20 @@ using UnityEngine;
 
 namespace BunDauPeo.Core
 {
-    // Cầu nối PlayerSave (máy) ↔ ServerState (server giữ, spec con 4.3): server là bản chính của 9 field này.
+    // Cầu nối PlayerSave (máy) ↔ ServerState (server giữ, spec con 4.3): server là bản chính của mọi field ở Apply.
     public static class ServerStateApplier
     {
-        // Chép 9 field server giữ vào save; Gem nằm trong Balances nên thay mục cũ.
-        // items: GameData.Items để suy mảnh từ Item nhóm Fragment (null = không có mảnh).
-        public static void Apply(PlayerSave save, ServerState state, IReadOnlyList<ItemData> items = null)
+        // Chép các field server giữ vào save; Balances chỉ có Coin và Gem nên thay cả danh sách (bỏ luôn loại tiền cũ).
+        public static void Apply(PlayerSave save, ServerState state)
         {
-            SetGem(save, state.Gem);
+            save.Balances = new List<CurrencyAmount>();
+            if (state.Coin > 0) save.Balances.Add(new CurrencyAmount(CurrencyType.Coin, state.Coin));
+            if (state.Gem > 0) save.Balances.Add(new CurrencyAmount(CurrencyType.Gem, state.Gem));
             save.OwnedCharacterIds = new List<string>(state.OwnedCharacterIds);
-            save.Fragments = FragmentsOf(state.Items, items);
+            save.Items = new List<ItemCount>(state.Items);
+            save.RewardMails = state.RewardMails.ConvertAll(m => m.Clone());
+            save.PlayerExp = state.PlayerExp;
+            save.CharacterLevels = new List<CharacterLevelEntry>(state.CharacterLevels);
             save.StarUps = new List<StarUpEntry>(state.StarUps);
             save.GachaPity = new List<PityEntry>(state.GachaPity);
             save.GachaHistory = new List<GachaHistoryEntry>(state.Clone().GachaHistory);
@@ -26,16 +30,24 @@ namespace BunDauPeo.Core
         }
 
         // Ngược lại của Apply, cho LocalGameServer.Seed: bản đệm đầy đủ thành state (Revision 0, chưa có phiên).
-        public static ServerState FromSave(PlayerSave save, IReadOnlyList<ItemData> items = null)
+        public static ServerState FromSave(PlayerSave save)
         {
-            var gem = 0L;
+            long coin = 0, gem = 0;
             foreach (var b in save.Balances)
+            {
                 if (b.Type == CurrencyType.Gem) gem += b.Amount;
+                if (b.Type == CurrencyType.Coin) coin += b.Amount;
+            }
+
             var state = new ServerState
             {
                 Gem = gem,
+                Coin = coin,
+                PlayerExp = save.PlayerExp,
+                CharacterLevels = new List<CharacterLevelEntry>(save.CharacterLevels),
+                RewardMails = new List<RewardMail>(save.RewardMails),
                 OwnedCharacterIds = new List<string>(save.OwnedCharacterIds),
-                Items = FragmentItemsOf(save.Fragments, items),
+                Items = new List<ItemCount>(save.Items),
                 StarUps = new List<StarUpEntry>(save.StarUps),
                 GachaPity = new List<PityEntry>(save.GachaPity),
                 GachaHistory = new List<GachaHistoryEntry>(save.GachaHistory.ConvertAll(HistoryToTicks)),
@@ -46,30 +58,6 @@ namespace BunDauPeo.Core
             };
             ServerHandlers.TrimHistory(state.GachaHistory);
             return state.Clone();
-        }
-
-        // shortcut: máy còn giữ mảnh ở PlayerSave.Fragments (Roster/StarService đọc); suy qua lại với Item nhóm Fragment tới khi
-        // Task 6 (Kattery v2 I-b) đổi sang lớp Inventory và bỏ PlayerSave.Fragments.
-        private static List<FragmentCount> FragmentsOf(List<ItemCount> owned, IReadOnlyList<ItemData> items)
-        {
-            var result = new List<FragmentCount>();
-            if (items == null) return result;
-            foreach (var line in owned)
-                foreach (var item in items)
-                    if (item.Id == line.Id && item.Group == (int)ItemGroup.Fragment && line.Count > 0)
-                        result.Add(new FragmentCount { CharacterId = item.CharacterId, Count = line.Count });
-            return result;
-        }
-
-        private static List<ItemCount> FragmentItemsOf(List<FragmentCount> fragments, IReadOnlyList<ItemData> items)
-        {
-            var result = new List<ItemCount>();
-            if (items == null) return result;
-            foreach (var f in fragments)
-                foreach (var item in items)
-                    if (item.Group == (int)ItemGroup.Fragment && item.CharacterId == f.CharacterId && f.Count > 0)
-                        result.Add(new ItemCount(item.Id, Math.Min(f.Count, InventoryRules.MaxCount)));
-            return result;
         }
 
         // Đợt 1 ghi giây Unix (~1,7 tỉ); ticks của mọi ngày sau năm 0001 đều lớn hơn 1e11 nhiều. Dưới ngưỡng là giây.
@@ -85,9 +73,12 @@ namespace BunDauPeo.Core
         public static string ToUploadJson(PlayerSave save)
         {
             var copy = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(save));
-            copy.Balances.RemoveAll(b => b.Type == CurrencyType.Gem);
+            copy.Balances = new List<CurrencyAmount>();
+            copy.Items = new List<ItemCount>();
+            copy.RewardMails = new List<RewardMail>();
+            copy.PlayerExp = 0;
+            copy.CharacterLevels = new List<CharacterLevelEntry>();
             copy.OwnedCharacterIds = new List<string>();
-            copy.Fragments = new List<FragmentCount>();
             copy.StarUps = new List<StarUpEntry>();
             copy.GachaPity = new List<PityEntry>();
             copy.GachaHistory = new List<GachaHistoryEntry>();
@@ -111,12 +102,6 @@ namespace BunDauPeo.Core
                 changed = true;
             }
             return changed;
-        }
-
-        private static void SetGem(PlayerSave save, long gem)
-        {
-            save.Balances.RemoveAll(b => b.Type == CurrencyType.Gem);
-            if (gem > 0) save.Balances.Add(new CurrencyAmount(CurrencyType.Gem, gem));
         }
     }
 }

@@ -14,7 +14,9 @@ namespace BunDauPeo.Missions
         public GiftClaimStatus Status;
         public long Gem;
         public long Coin;
-        public long Material;
+        // Item đã vào kho, và phần dư vào thư vì kho đầy; null khi không nhận được.
+        public List<ItemCount> Items;
+        public List<ItemCount> Mailed;
     }
 
     // Quà phát từ server (spec đợt 4 5.1): giữ bản sao ListGifts, nhận qua lệnh server rồi áp state. Máy chỉ gửi giftId.
@@ -22,19 +24,17 @@ namespace BunDauPeo.Missions
     {
         private readonly IGameServer _server;
         private readonly CommandGate _gate;
-        private readonly Wallet _wallet;
         private readonly Func<ServerState, bool> _apply;
         private readonly Func<string> _lang;
         private readonly Func<long> _serverNowTicks;
         private List<GiftRow> _gifts = new();
 
-        // apply chép state vào save, lưu và báo view (như MissionService); Coin/Material cộng vào ví trước nên lần lưu đó ghi cả hai.
-        public GiftService(IGameServer server, CommandGate gate, Wallet wallet, Func<ServerState, bool> apply,
+        // apply chép state vào save, lưu và báo view (như MissionService).
+        public GiftService(IGameServer server, CommandGate gate, Func<ServerState, bool> apply,
             Func<string> lang, Func<long> serverNowTicks)
         {
             _server = server ?? throw new ArgumentNullException(nameof(server));
             _gate = gate ?? throw new ArgumentNullException(nameof(gate));
-            _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _apply = apply ?? throw new ArgumentNullException(nameof(apply));
             _lang = lang ?? throw new ArgumentNullException(nameof(lang));
             _serverNowTicks = serverNowTicks ?? throw new ArgumentNullException(nameof(serverNowTicks));
@@ -124,8 +124,6 @@ namespace BunDauPeo.Missions
 
             if (payload == null || response.State == null) return Fail(GiftClaimStatus.Offline);
 
-            // shortcut: Coin máy còn giữ ở ví tới Task 7 Kattery v2 (đọc Coin từ state); server cũng đã cộng vào state.Coin.
-            if (payload.Coin > 0) _wallet.Add(CurrencyType.Coin, payload.Coin);
             _apply(response.State);
             // Làm mới thất bại thì ít nhất đánh dấu đã nhận theo state server (ClaimedGiftIds) để nút không gửi lại.
             foreach (var g in _gifts)
@@ -133,7 +131,7 @@ namespace BunDauPeo.Missions
             await RefreshAsync();
             Changed.SafeInvoke();
             Claimed.SafeInvoke();
-            return new GiftClaimResult { Status = GiftClaimStatus.Ok, Gem = payload.Gem, Coin = payload.Coin };
+            return new GiftClaimResult { Status = GiftClaimStatus.Ok, Gem = payload.Gem, Coin = payload.Coin, Items = payload.Items, Mailed = payload.Mailed };
         }
 
         private static GiftClaimStatus Map(CommandCode code)

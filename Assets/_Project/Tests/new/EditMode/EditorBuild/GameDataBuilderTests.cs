@@ -81,7 +81,7 @@ namespace BunDauPeo.Tests
                 Banners = TestData.GachaCatalog(banner),
                 Stars = ScriptableObject.CreateInstance<StarConfig>(),
                 Combat = MakeCombat(
-                    Stage("s1", StageKind.Battle, 10, firstReward ?? Lines((CurrencyType.Gem, 50), (CurrencyType.Material, 3)), Lines((CurrencyType.Gem, 5))),
+                    Stage("s1", StageKind.Battle, 10, firstReward ?? Lines((CurrencyType.Gem, 50)), Lines((CurrencyType.Gem, 5))),
                     Stage("s2", StageKind.Story, 0, Lines(), Lines())),
                 NewGame = TestData.Config(Lines((CurrencyType.Gem, 1000), (CurrencyType.Gem, 500), (CurrencyType.Coin, 7)), chars[0], chars[3]),
             };
@@ -123,7 +123,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual((int)StageKind.Battle, data.Stages[0].Kind);
             Assert.AreEqual(10, data.Stages[0].StaminaCost);
             Assert.AreEqual(50, data.Stages[0].FirstClear.Gem);
-            Assert.AreEqual(0, data.Stages[0].FirstClear.Coin, "the Material line is dropped, not turned into Coin");
+            Assert.AreEqual(0, data.Stages[0].FirstClear.Coin);
             Assert.IsEmpty(data.Stages[0].FirstClear.Items);
             Assert.AreEqual(5, data.Stages[0].Repeat.Gem);
             Assert.AreEqual("s2", data.Stages[1].Id);
@@ -155,18 +155,10 @@ namespace BunDauPeo.Tests
         [Test]
         public void Build_MapsCoinLine()
         {
-            var r = MakeRig(firstReward: Lines((CurrencyType.Gem, 50), (CurrencyType.Coin, 30), (CurrencyType.ExpPotion, 10)));
+            var r = MakeRig(firstReward: Lines((CurrencyType.Gem, 50), (CurrencyType.Coin, 30)));
             var data = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame);
             Assert.AreEqual(30, data.Stages[0].FirstClear.Coin);
             Assert.AreEqual(0, data.Stages[0].Repeat.Coin);
-            StringAssert.DoesNotContain("ExpPotion", GameDataBuilder.ToJson(data));
-        }
-
-        [Test]
-        public void Validate_AllowsExpPotionInStageReward()
-        {
-            var r = MakeRig(firstReward: Lines((CurrencyType.ExpPotion, 10)));
-            Assert.IsEmpty(GameDataBuilder.Validate(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame));
         }
 
         [Test]
@@ -177,9 +169,9 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Validate_RejectsNegativeExpPotionInStageReward()
+        public void Validate_RejectsNegativeCoinInStageReward()
         {
-            var r = MakeRig(firstReward: Lines((CurrencyType.ExpPotion, -5)));
+            var r = MakeRig(firstReward: Lines((CurrencyType.Coin, -5)));
             Assert.IsNotEmpty(GameDataBuilder.Validate(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame));
         }
 
@@ -216,6 +208,18 @@ namespace BunDauPeo.Tests
 
         private static System.Collections.Generic.List<string> Validate(Rig r, MissionCatalog missions) =>
             GameDataBuilder.Validate(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, missions);
+
+        // AFK và mua nâng cấp quán đã bỏ: hai nhiệm vụ này không ai hoàn thành được nên phải khoá.
+        [Test]
+        public void Missions_NewAfkAndFirstUpgrade_Locked()
+        {
+            var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<MissionCatalog>(ProjectSetup.MissionCatalogPath);
+            var r = MakeRig();
+            var missions = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, catalog).Missions;
+
+            Assert.IsTrue(missions.Find(m => m.Id == "new_afk").Locked, "new_afk");
+            Assert.IsTrue(missions.Find(m => m.Id == "new_upgrade").Locked, "new_upgrade");
+        }
 
         [Test]
         public void Build_IncludesMissions_InSpecOrder()

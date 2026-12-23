@@ -440,9 +440,11 @@ namespace BunDauPeo.Tests
             s.RewardMails.Add(new RewardMail { Id = "m" });
             s.RestaurantCoinAnchorUtcTicks = 5;
 
-            var reset = ServerHandlers.ResetState(_data, "sess");
+            var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var reset = ServerHandlers.ResetState(_data, "sess", now);
 
-            Assert.AreEqual((500L, 0L, 0L), (reset.Coin, reset.PlayerExp, reset.RestaurantCoinAnchorUtcTicks));
+            Assert.AreEqual((500L, 0L), (reset.Coin, reset.PlayerExp));
+            Assert.AreEqual(now.Ticks, reset.RestaurantCoinAnchorUtcTicks, "a late report of the old game gets no 10-minute allowance");
             CollectionAssert.IsEmpty(reset.Items);
             CollectionAssert.IsEmpty(reset.CharacterLevels);
             CollectionAssert.IsEmpty(reset.RewardMails);

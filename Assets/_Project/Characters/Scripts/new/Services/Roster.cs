@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using UnityEngine;
 
 namespace BunDauPeo.Characters
@@ -52,44 +53,30 @@ namespace BunDauPeo.Characters
             return true;
         }
 
+        // Item mảnh của từng nhân vật; GameSession gán theo GameData.Items, mặc định theo quy ước đặt Id (spec Item 5.4).
+        public Func<string, string> FragmentItemOf { get; set; } = id =>
+            "item_frag_" + (id.StartsWith("char_", StringComparison.Ordinal) ? id.Substring("char_".Length) : id);
+
+        // Như Add: chỉ test ghi thẳng.
         internal bool AddFragments(string id, long count)
         {
             if (count <= 0 || !IsOwned(id) || !_catalog.TryGet(id, out _)) return false;
 
-            var index = _save.Fragments.FindIndex(f => f.CharacterId == id);
-            if (index < 0)
-            {
-                _save.Fragments.Add(new FragmentCount { CharacterId = id, Count = count });
-            }
-            else
-            {
-                var current = _save.Fragments[index].Count;
-                var updated = current > long.MaxValue - count ? long.MaxValue : current + count;
-                _save.Fragments[index] = new FragmentCount { CharacterId = id, Count = updated };
-            }
-
-            Changed.SafeInvoke();
-            return true;
-        }
-
-        // Như Add: chỉ test.
-        internal bool SpendFragments(string id, long count)
-        {
-            if (count <= 0 || id == null) return false;
-
-            var index = _save.Fragments.FindIndex(f => f.CharacterId == id);
-            if (index < 0 || _save.Fragments[index].Count < count) return false;
-
-            _save.Fragments[index] = new FragmentCount { CharacterId = id, Count = _save.Fragments[index].Count - count };
+            var item = FragmentItemOf(id);
+            var updated = Math.Min(InventoryRules.MaxCount, GetFragments(id) + Math.Min(count, InventoryRules.MaxCount));
+            _save.Items.RemoveAll(line => line.Id == item);
+            _save.Items.Add(new ItemCount(item, updated));
             Changed.SafeInvoke();
             return true;
         }
 
         public long GetFragments(string id)
         {
-            if (id == null) return 0;
-            var index = _save.Fragments.FindIndex(f => f.CharacterId == id);
-            return index < 0 ? 0 : _save.Fragments[index].Count;
+            var item = id == null ? null : FragmentItemOf(id);
+            if (item == null) return 0;
+            foreach (var line in _save.Items)
+                if (line.Id == item) return line.Count;
+            return 0;
         }
 
         public bool AddToTeam(string id)

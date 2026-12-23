@@ -56,8 +56,8 @@ namespace BunDauPeo.Tests
         public void Gift_IsNotForSale_AndCostsNothing()
         {
             _furniture.Grant("gift_pot");
-            _wallet.Add(CurrencyType.Coin, 100000);
-            Assert.AreEqual(FurnitureStatus.NotForSale, _furniture.Buy("gift_pot", false).Status);
+            _wallet.Grant(CurrencyType.Coin, 100000);
+            Assert.AreEqual(FurnitureStatus.NotForSale, _furniture.BuyAsync("gift_pot", false).Sync().Status);
             Assert.AreEqual(1, _furniture.OwnedCount("gift_pot"));
             Assert.AreEqual(100000, _wallet.Get(CurrencyType.Coin));
         }

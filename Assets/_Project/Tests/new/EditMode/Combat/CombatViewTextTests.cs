@@ -286,11 +286,8 @@ namespace BunDauPeo.Tests
         public void CurrencyColor_DistinctPerCurrency()
         {
             var coin = CombatViewText.CurrencyColor(CurrencyType.Coin);
-            var material = CombatViewText.CurrencyColor(CurrencyType.Material);
             var gem = CombatViewText.CurrencyColor(CurrencyType.Gem);
-            Assert.AreNotEqual(coin, material);
             Assert.AreNotEqual(coin, gem);
-            Assert.AreNotEqual(material, gem);
         }
 
         [Test]
@@ -301,11 +298,9 @@ namespace BunDauPeo.Tests
                 GameLanguage.Current = language;
                 Assert.AreEqual(UiText.Get("currency.coin"), CombatViewText.CurrencyName(CurrencyType.Coin), $"{language} coin");
                 Assert.AreEqual(UiText.Get("currency.gem"), CombatViewText.CurrencyName(CurrencyType.Gem), $"{language} gem");
-                Assert.AreEqual(UiText.Get("currency.material"), CombatViewText.CurrencyName(CurrencyType.Material), $"{language} material");
-                Assert.AreEqual(UiText.Get("level.potion"), CombatViewText.CurrencyName(CurrencyType.ExpPotion), $"{language} potion");
-                foreach (var key in new[] { "currency.coin", "currency.gem", "currency.material" })
+                foreach (var key in new[] { "currency.coin", "currency.gem" })
                     Assert.AreNotEqual(key, UiText.Get(key), $"{language}: key {key} không ra chữ");
-                Assert.AreEqual("30 " + CombatViewText.CurrencyName(CurrencyType.Material), CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.Material, 30)), language.ToString());
+                Assert.AreEqual("30 " + CombatViewText.CurrencyName(CurrencyType.Coin), CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.Coin, 30)), language.ToString());
             }
         }
 

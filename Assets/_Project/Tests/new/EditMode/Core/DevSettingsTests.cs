@@ -129,7 +129,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(2, rig.Server.CommandCalls);
             Assert.AreEqual(2, applied());
             Assert.AreEqual(0, new Wallet(save).Get(CurrencyType.Coin));
-            Assert.AreEqual(0, new Wallet(save).Get(CurrencyType.Material));
         }
 
         [Test]

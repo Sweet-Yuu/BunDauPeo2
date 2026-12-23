@@ -1,0 +1,14 @@
+{
+  "name": "BunDauPeo.Core.Old",
+  "rootNamespace": "BunDauPeo.Core",
+  "references": [
+    "BunDauPeo.Core",
+    "BunDauPeo.Rules",
+    "Unity.Localization",
+    "Unity.ResourceManager"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "BDP_OLD"
+  ]
+}

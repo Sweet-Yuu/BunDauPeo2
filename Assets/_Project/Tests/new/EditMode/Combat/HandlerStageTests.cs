@@ -489,7 +489,7 @@ namespace BunDauPeo.Tests
             Finish(s, "s1", true, 3);
             Assert.IsNotEmpty(s.StageStars, "setup");
 
-            Assert.IsEmpty(ServerHandlers.ResetState(Data(), "keep").StageStars);
+            Assert.IsEmpty(ServerHandlers.ResetState(Data(), "keep", DateTime.UtcNow).StageStars);
         }
 
         [Test]
@@ -532,7 +532,7 @@ namespace BunDauPeo.Tests
         {
             var data = Data();
 
-            var s = ServerHandlers.ResetState(data, "keep-me");
+            var s = ServerHandlers.ResetState(data, "keep-me", DateTime.UtcNow);
 
             Assert.AreEqual("keep-me", s.ActiveSessionId);
             Assert.AreEqual(1500, s.Gem);
@@ -543,7 +543,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(("", "", "", ""), (s.PendingTicket, s.PendingStageId, s.LastRequestId, s.LastResultJson));
 
             s.OwnedCharacterIds.Add("x");
-            var again = ServerHandlers.ResetState(data, "other");
+            var again = ServerHandlers.ResetState(data, "other", DateTime.UtcNow);
             CollectionAssert.AreEqual(new[] { "a", "b" }, again.OwnedCharacterIds, "each reset is a fresh state");
             CollectionAssert.AreEqual(new[] { "a", "b" }, data.NewGame.StarterCharacterIds, "the data is not shared with the state");
         }

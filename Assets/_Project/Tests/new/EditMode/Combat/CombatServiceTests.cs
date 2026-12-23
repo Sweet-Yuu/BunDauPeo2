@@ -294,7 +294,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Progress_IsExposedByService()
         {
-            var progress = new StageProgressService(new PlayerSave(), new Wallet(new PlayerSave()), null,
+            var progress = new StageProgressService(new PlayerSave(), null,
                 new StaminaService(new PlayerSave(), CombatTestData.Config(), () => DateTime.UtcNow), new LocalGameServer(),
                 new CommandGate(_ => new System.Threading.Tasks.TaskCompletionSource<bool>().Task), _ => true);
 

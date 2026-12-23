@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -267,7 +268,7 @@ namespace BunDauPeo.Tests
             _roster.AddFragments("c0", 2);
             _roster.AddFragments("c0", 3);
             Assert.AreEqual(5, _roster.GetFragments("c0"));
-            Assert.AreEqual(1, _save.Fragments.Count);
+            Assert.AreEqual(1, _save.Items.Count);
         }
 
         [Test]
@@ -289,7 +290,7 @@ namespace BunDauPeo.Tests
             LogAssert.Expect(LogType.Warning, new Regex("ghost"));
             var roster = new Roster(save, _catalog);
             Assert.IsFalse(roster.AddFragments("ghost", 1));
-            Assert.IsEmpty(save.Fragments);
+            Assert.IsEmpty(save.Items);
         }
 
         [Test]
@@ -308,36 +309,7 @@ namespace BunDauPeo.Tests
         {
             _roster.AddFragments("c0", long.MaxValue);
             _roster.AddFragments("c0", 5);
-            Assert.AreEqual(long.MaxValue, _roster.GetFragments("c0"));
-        }
-
-        [Test]
-        public void SpendFragments_Enough_SubtractsAndRaisesChanged()
-        {
-            _roster.AddFragments("c0", 5);
-            var raised = 0;
-            _roster.Changed += () => raised++;
-            Assert.IsTrue(_roster.SpendFragments("c0", 2));
-            Assert.AreEqual(3, _roster.GetFragments("c0"));
-            Assert.AreEqual(1, raised);
-
-            // Biên: tiêu đúng hết số đang có vẫn được.
-            Assert.IsTrue(_roster.SpendFragments("c0", 3));
-            Assert.AreEqual(0, _roster.GetFragments("c0"));
-        }
-
-        [Test]
-        public void SpendFragments_InvalidOrShort_ChangesNothing()
-        {
-            _roster.AddFragments("c0", 5);
-            var raised = 0;
-            _roster.Changed += () => raised++;
-            Assert.IsFalse(_roster.SpendFragments("c0", 0));
-            Assert.IsFalse(_roster.SpendFragments("c0", -1));
-            Assert.IsFalse(_roster.SpendFragments(null, 1));
-            Assert.IsFalse(_roster.SpendFragments("c0", 6));
-            Assert.AreEqual(5, _roster.GetFragments("c0"));
-            Assert.AreEqual(0, raised);
+            Assert.AreEqual(InventoryRules.MaxCount, _roster.GetFragments("c0"));
         }
 
         [Test]

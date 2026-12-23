@@ -28,8 +28,9 @@ namespace BunDauPeo.Tests
             _host = new GameObject("OnlineStartupTests");
             var data = new GameData
             {
-                NewGame = new NewGameData { StartingGem = 300, StarterCharacterIds = { "a" } },
+                NewGame = new NewGameData { StartingGem = 300, StartingCoin = 500, StarterCharacterIds = { "a" } },
                 Stamina = new StaminaData { Max = 100, RegenSeconds = 300 },
+                FurniturePrices = { new FurniturePriceData { Id = "plant", CoinCost = 200 } },
             };
             _server = new LocalGameServer(data);
             var a = TestData.Character("a");
@@ -73,7 +74,7 @@ namespace BunDauPeo.Tests
             CollectionAssert.AreEqual(new[] { "a" }, save.BattleTeam);
             Assert.AreEqual(0, save.RestaurantCast.Count, "x is pruned from the cast too");
             Assert.AreEqual("", save.AvatarCharacterId);
-            Assert.AreEqual(50, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin), "Coin kept");
+            Assert.AreEqual(500, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin), "Coin comes from state too, not the old save");
         }
 
         // Save cũ có 6 nhân viên (ô nâng cấp tới 3 mỗi vai): di trú sang cast giữ đủ 6 id (không mất ai), nhưng quán chỉ hiện MaxCast người đầu.
@@ -112,13 +113,26 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public async Task Start_NewPlayer_GemFromServer_CoinFromConfig()
+        public async Task Start_NewPlayer_GemAndCoinFromServer()
         {
             Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
 
             Assert.AreEqual(300, ServiceLocator.Get<Wallet>().Get(CurrencyType.Gem), "granted once, by the server");
             Assert.AreEqual(500, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin));
             Assert.IsTrue(ServiceLocator.Get<Roster>().IsOwned("a"), "starter from server state");
+        }
+
+        // Coin trừ trên server, món nằm trong save: mua xong phải lên server ngay, không chờ gộp lượt 5 giây.
+        [Test]
+        public async Task BuyFurniture_UploadsSaveAtOnce()
+        {
+            Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
+
+            var bought = await _startup.Restaurant.Furniture.BuyAsync("plant", false);
+
+            Assert.AreEqual(FurnitureStatus.Success, bought.Status);
+            Assert.AreEqual(300, _server.State.Coin);
+            StringAssert.Contains("\"plant\"", _server.StoredSave);
         }
 
         [Test]
@@ -149,10 +163,11 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(500, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin), "empty server = new game");
 
             var session = _startup.Session;
-            session.Wallet.Add(CurrencyType.Coin, 200);
+            _server.State.Coin += 200;
+            session.ApplyServerState(_server.State);
             await _server.UploadSaveAsync(JsonUtility.ToJson(session.Save));
             // Đổi sau lần đẩy và chỉ ghi bản đệm: dựng lại phải lấy bản server, không lấy bộ nhớ hay bản đệm.
-            session.Wallet.Add(CurrencyType.Coin, 1000);
+            session.Wallet.Grant(CurrencyType.Coin, 1000);
             session.Persist();
 
             _startup.Shutdown();

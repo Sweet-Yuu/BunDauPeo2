@@ -250,7 +250,7 @@ namespace BunDauPeo.Tests
                 Rewards = { new BunDauPeo.Rules.GiftReward { Type = "Gem", Amount = 5 } },
             }).ToList();
             var service = new GiftService(server, new CommandGate(_ => new System.Threading.Tasks.TaskCompletionSource<bool>().Task),
-                new Wallet(_save), _ => true, () => "en", () => _nowTicks == 0 ? new System.DateTime(2026, 12, 31, 0, 0, 0, System.DateTimeKind.Utc).Ticks : _nowTicks);
+                _ => true, () => "en", () => _nowTicks == 0 ? new System.DateTime(2026, 12, 31, 0, 0, 0, System.DateTimeKind.Utc).Ticks : _nowTicks);
             service.RefreshAsync().GetAwaiter().GetResult();
             return service;
         }

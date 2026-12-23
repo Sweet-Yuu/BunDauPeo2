@@ -92,7 +92,7 @@ namespace BunDauPeo.Restaurant
             for (var reached = oldLevel + 1; reached <= level; reached++)
             {
                 var gift = customer.LevelGift(reached);
-                if (gift.Amount > 0 && gift.Type != CurrencyType.Gem) _wallet.Add(gift.Type, gift.Amount);
+                if (gift.Amount > 0 && gift.Type == CurrencyType.Coin) _wallet.AddPendingCoin(gift.Amount);
             }
             if (oldLevel < IconicCustomerDefinition.GiftLevel && level >= IconicCustomerDefinition.GiftLevel) GrantGift(customer);
             var change = Done(new AffinityChange(oldLevel, level, _save.Affinity[index].Points));

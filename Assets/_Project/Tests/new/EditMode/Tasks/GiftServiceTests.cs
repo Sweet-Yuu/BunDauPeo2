@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using BunDauPeo.Core;
 using BunDauPeo.Missions;
@@ -37,17 +38,19 @@ namespace BunDauPeo.Tests
             return g;
         }
 
-        static async Task<Rig> MakeAsync(params GiftData[] gifts)
+        static Task<Rig> MakeAsync(params GiftData[] gifts) => MakeAsync(GachaRulesTests.Data(), gifts);
+
+        static async Task<Rig> MakeAsync(GameData data, params GiftData[] gifts)
         {
             var rig = new Rig();
-            rig.Server = new LocalGameServer(() => rig.Now, GachaRulesTests.Data());
+            rig.Server = new LocalGameServer(() => rig.Now, data);
             await rig.Server.SignInAsync();
             var boot = await rig.Server.BootstrapAsync();
             ServerStateApplier.Apply(rig.Save, boot.Value.State);
             rig.Server.Gifts = new List<GiftData>(gifts);
             rig.Wallet = new Wallet(rig.Save);
             rig.Gate = new CommandGate(_ => new TaskCompletionSource<bool>().Task);
-            rig.Service = new GiftService(rig.Server, rig.Gate, rig.Wallet, state =>
+            rig.Service = new GiftService(rig.Server, rig.Gate, state =>
             {
                 rig.Applies++;
                 ServerStateApplier.Apply(rig.Save, state);
@@ -74,7 +77,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public async Task Claim_AppliesGemFromState_AndCoinToWallet()
+        public async Task Claim_AppliesGemAndCoinFromState()
         {
             var rig = await MakeAsync(Gift("a", 300, 5000, 7));
             await rig.Service.RefreshAsync();
@@ -85,8 +88,8 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(GiftClaimStatus.Ok, r.Status);
             Assert.AreEqual(gem + 300, Gem(rig));
             Assert.AreEqual(gem + 300, rig.Server.State.Gem, "Gem equals the server state");
-            Assert.AreEqual(5000, rig.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material), "a Material row is no longer a gift reward: skipped");
+            Assert.AreEqual((5000L, 5000L), (rig.Wallet.Get(CurrencyType.Coin), rig.Server.State.Coin), "Coin equals the server state");
+            CollectionAssert.IsEmpty(r.Items, "a Material row is no longer a gift reward: skipped");
             Assert.AreEqual(1, rig.Applies);
             Assert.IsTrue(rig.Service.Gifts[0].Claimed, "the list shows it claimed");
         }
@@ -111,8 +114,30 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(GiftClaimStatus.Ok, r.Status);
             Assert.AreEqual(gem + 300, Gem(rig), "Gem once");
             Assert.AreEqual(5000, rig.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Material), "a Material row is no longer a gift reward: skipped");
             Assert.AreEqual(1, rig.Applies);
+        }
+
+        // Quà Item: vào kho tới trần, phần dư vào thư; mất trả lời rồi Thử lại không nhận hai lần.
+        [Test]
+        public async Task GiftService_ItemRewards()
+        {
+            var data = GachaRulesTests.Data();
+            data.IngredientCap = 10;
+            data.Items.Add(new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient });
+            var gift = Gift("a", 0, 0);
+            gift.Rewards.Add(new GiftReward { Type = "item_farm", Amount = 12 });
+            var rig = await MakeAsync(data, gift);
+            await rig.Service.RefreshAsync();
+            rig.Gate.Lost += retry => retry();
+            rig.Server.LoseNextReply();
+
+            var r = await rig.Service.ClaimAsync("a");
+
+            Assert.AreEqual(GiftClaimStatus.Ok, r.Status);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 10) }, r.Items);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 2) }, r.Mailed);
+            Assert.AreEqual(10, rig.Save.Items.Single(i => i.Id == "item_farm").Count);
+            Assert.AreEqual((1, 2L), (rig.Save.RewardMails.Count, rig.Save.RewardMails[0].Items[0].Count));
         }
 
         [Test]
@@ -164,7 +189,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(GiftClaimStatus.Ok, r.Status);
             Assert.AreEqual(400, r.Gem);
             Assert.AreEqual(5000, r.Coin);
-            Assert.AreEqual(0, r.Material);
+            CollectionAssert.IsEmpty(r.Items);
             Assert.AreEqual(gem + 400, Gem(rig));
             Assert.AreEqual(5000, rig.Wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(0, rig.Service.ClaimableCount);

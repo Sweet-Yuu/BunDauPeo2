@@ -27,7 +27,7 @@ namespace BunDauPeo.Tests
         // Mua và đặt một chậu, vào chế độ đặt với chậu đó được chọn.
         private PlacedFurniture PlacePlant()
         {
-            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Buy("plant", place: true).Status);
+            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.BuyAsync("plant", place: true).Sync().Status);
             _mode.EnterSelectingNewest("plant");
             return _rig.Find("plant");
         }
@@ -262,7 +262,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Tap_WhenNotActive_DoesNothing()
         {
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
             _mode.Tap(FurnitureUiRig.CenterOf(_rig.Find("plant")));
             Assert.IsFalse(_mode.Active);
             Assert.IsFalse(_mode.HasSelection);
@@ -304,7 +304,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Kitchen_CanBeMoved_WithNothingBought_AndNoCoin()
         {
-            _rig.Wallet.TrySpend(new CurrencyAmount(CurrencyType.Coin, _rig.Wallet.Get(CurrencyType.Coin)));
+            _rig.Wallet.Grant(CurrencyType.Coin, -_rig.Wallet.Get(CurrencyType.Coin));
             var kitchen = _rig.Find("kitchen");
 
             _mode.Enter();
@@ -321,7 +321,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Rotate_Invalid_LeavesPiece_AndMarksPreviewRed()
         {
-            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Buy("shelf", place: true).Status);
+            Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.BuyAsync("shelf", place: true).Sync().Status);
             var shelf = _rig.Find("shelf");
             Assert.AreEqual(FurnitureStatus.Success, _rig.Furniture.Move(IndexOf(shelf), 0, _rig.Furniture.MainSize + _rig.Furniture.YardDepth - 1).Status);
             _mode.EnterSelectingNewest("shelf");
@@ -536,8 +536,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterSelectingNewest_SelectsTheLastPieceOfThatKind()
         {
-            _rig.Furniture.Buy("plant", place: true);
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
 
             _mode.EnterSelectingNewest("plant");
 
@@ -557,7 +557,7 @@ namespace BunDauPeo.Tests
         public void Controller_BeginPlace_ShowsBuildRowAndGrid_ThenExitRestores()
         {
             var controller = _rig.MakePlace();
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
             Assert.IsFalse(_rig.BuildRow.activeSelf, "the build row starts hidden");
             Assert.IsFalse(_rig.Grid.activeSelf, "the grid starts hidden");
 
@@ -582,7 +582,7 @@ namespace BunDauPeo.Tests
         public void Controller_Disabled_LeavesPlaceMode()
         {
             var controller = _rig.MakePlace();
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
             controller.BeginPlace("plant");
 
             FurnitureUiRig.Call(controller, "OnDisable");
@@ -594,7 +594,7 @@ namespace BunDauPeo.Tests
         public void Controller_ResetSaveData_LeavesPlaceMode_AndFurnitureBackToDefault()
         {
             var controller = _rig.MakePlace();
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
             controller.BeginPlace("plant");
 
             _rig.Save.Furniture = new FurnitureState();
@@ -610,7 +610,7 @@ namespace BunDauPeo.Tests
         public void Controller_HidesStoreButton_ForFunctionalPiece()
         {
             var controller = _rig.MakePlace();
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
             controller.BeginPlace("plant");
             var store = (UnityEngine.UI.Button)new UnityEditor.SerializedObject(controller).FindProperty("_storeButton").objectReferenceValue;
             Assert.IsTrue(store.gameObject.activeSelf);

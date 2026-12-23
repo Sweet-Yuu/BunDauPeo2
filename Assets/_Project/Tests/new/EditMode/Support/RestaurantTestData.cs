@@ -55,14 +55,13 @@ namespace BunDauPeo.Tests
             return customer;
         }
 
-        public static UpgradeLevelDef Level(float value, long coin, long material, int requiredPlayerLevel = 0) => new UpgradeLevelDef
+        public static UpgradeLevelDef Level(float value, long coin, int requiredPlayerLevel = 0) => new UpgradeLevelDef
         {
             Value = value,
             RequiredPlayerLevel = requiredPlayerLevel,
             Cost = new[]
             {
                 new CurrencyAmount(CurrencyType.Coin, coin),
-                new CurrencyAmount(CurrencyType.Material, material),
             },
         };
 
@@ -170,18 +169,17 @@ namespace BunDauPeo.Tests
         // Bảng của spec redesign 4.3 (chờ user duyệt).
         public static QualityTier[] SpecTiers() => new[]
         {
-            Tier(0, 1.4f, 0.7f, 0f, 1f),
-            Tier(50, 1f, 1f, 0.10f, 1.1f),
-            Tier(100, 0.7f, 1.3f, 0.25f, 1.25f),
+            Tier(0, 1.4f, 0.7f, 0f),
+            Tier(50, 1f, 1f, 0.10f),
+            Tier(100, 0.7f, 1.3f, 0.25f),
         };
 
-        public static QualityTier Tier(float score, float arrival = 1f, float patience = 1f, float bonus = 0f, float potion = 1f) => new QualityTier
+        public static QualityTier Tier(float score, float arrival = 1f, float patience = 1f, float bonus = 0f) => new QualityTier
         {
             Score = score,
             ArrivalIntervalMultiplier = arrival,
             PatienceMultiplier = patience,
             CoinBonus = bonus,
-            PotionChanceMultiplier = potion,
         };
 
         public static void SetTiers(RestaurantConfig config, params QualityTier[] tiers) =>
@@ -196,7 +194,6 @@ namespace BunDauPeo.Tests
                     element.FindPropertyRelative("ArrivalIntervalMultiplier").floatValue = tiers[i].ArrivalIntervalMultiplier;
                     element.FindPropertyRelative("PatienceMultiplier").floatValue = tiers[i].PatienceMultiplier;
                     element.FindPropertyRelative("CoinBonus").floatValue = tiers[i].CoinBonus;
-                    element.FindPropertyRelative("PotionChanceMultiplier").floatValue = tiers[i].PotionChanceMultiplier;
                 }
             });
 

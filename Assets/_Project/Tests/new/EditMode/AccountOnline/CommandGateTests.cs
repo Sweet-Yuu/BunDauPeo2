@@ -61,6 +61,53 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(_gate.Busy);
         }
 
+        // Lệnh nền A mất trả lời, người chơi chạy B: A phải được gửi lại (cùng mã) và ngã ngũ TRƯỚC khi B tới server.
+        [Test]
+        public async Task StagedLostReply_SettledBeforePlayerCommand_SameRequestId()
+        {
+            var sent = new List<string>();
+            var settled = 0;
+            string idA = null;
+            Assert.IsTrue(_gate.Stage(id =>
+            {
+                sent.Add("A" + (idA == null || idA == id ? "" : " mã khác"));
+                idA = id;
+                return Task.FromResult(sent.Count == 1 ? OnlineResult<CommandResponse>.Fail(OnlineStatus.NetworkError) : Reply(CommandCode.Ok));
+            }, _ => settled++));
+            Assert.IsFalse(_gate.Stage(_ => Task.FromResult(Reply(CommandCode.Ok)), _ => { }), "chỗ đang có lệnh");
+
+            await _gate.SendStagedAsync();
+            Assert.AreEqual(0, settled, "chưa rõ kết quả");
+
+            var b = await _gate.RunAsync(id =>
+            {
+                Assert.AreNotEqual(idA, id);
+                sent.Add("B");
+                return Task.FromResult(Reply(CommandCode.Ok));
+            });
+            await _gate.SendStagedAsync();
+
+            Assert.IsTrue(b.Ok);
+            CollectionAssert.AreEqual(new[] { "A", "A", "B" }, sent);
+            Assert.AreEqual(1, settled);
+        }
+
+        [Test]
+        public async Task Unstage_LateReplyIsIgnored()
+        {
+            var late = new TaskCompletionSource<OnlineResult<CommandResponse>>();
+            var settled = 0;
+            _gate.Stage(_ => late.Task, _ => settled++);
+            var send = _gate.SendStagedAsync();
+
+            _gate.Unstage();
+            late.SetResult(Reply(CommandCode.Ok));
+            await send;
+
+            Assert.AreEqual(0, settled);
+            Assert.IsTrue(_gate.StagedSend.IsCompleted);
+        }
+
         [Test]
         public async Task Timeout_ShowsLost_RetrySameRequestId()
         {

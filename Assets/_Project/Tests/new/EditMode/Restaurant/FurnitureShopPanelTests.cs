@@ -50,7 +50,7 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(_cards[0].Primary.interactable, "199 < 200");
             Assert.IsFalse(_cards[0].Secondary.interactable);
 
-            _rig.Wallet.Add(CurrencyType.Coin, 5000);
+            _rig.Wallet.Grant(CurrencyType.Coin, 5000);
             Assert.IsTrue(_cards[0].Primary.interactable, "Refresh follows the wallet");
 
             for (var i = 0; i < 5; i++) _panel.Buy(0, place: false);
@@ -95,7 +95,7 @@ namespace BunDauPeo.Tests
             TestData.Edit(_rig.Furniture.Catalog.Items[3], so => so.FindProperty("_maxOwned").intValue = 200);
             _panel.Open();
             // Lấp kín sàn bằng chậu 1×1.
-            for (var i = 0; i < 150 && _rig.Furniture.Buy("plant", place: true).Status != FurnitureStatus.NoRoom; i++) { }
+            for (var i = 0; i < 150 && _rig.Furniture.BuyAsync("plant", place: true).Sync().Status != FurnitureStatus.NoRoom; i++) { }
             var owned = _rig.Furniture.OwnedCount("plant");
             var placed = _rig.Furniture.PlacedCount("plant");
             _place.Exit();
@@ -142,7 +142,7 @@ namespace BunDauPeo.Tests
             _panel.Open();
             FurnitureUiRig.Call(_panel, "OnDisable");
 
-            Assert.DoesNotThrow(() => _rig.Wallet.Add(CurrencyType.Coin, 10));
+            Assert.DoesNotThrow(() => _rig.Wallet.Grant(CurrencyType.Coin, 10));
         }
 
         private string _footer() => ((Text)new UnityEditor.SerializedObject(_panel).FindProperty("_footerText").objectReferenceValue).text;

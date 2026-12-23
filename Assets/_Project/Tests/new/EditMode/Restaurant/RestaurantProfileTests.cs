@@ -47,13 +47,13 @@ namespace BunDauPeo.Tests
         {
             var config = ConfigWith(
                 RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables,
-                    RestaurantTestData.Level(4, 1, 1), RestaurantTestData.Level(5, 1, 1), RestaurantTestData.Level(6, 1, 1)),
+                    RestaurantTestData.Level(4, 1), RestaurantTestData.Level(5, 1), RestaurantTestData.Level(6, 1)),
                 RestaurantTestData.Upgrade("up_arrivals", UpgradeEffect.ArrivalInterval,
-                    RestaurantTestData.Level(0.9f, 1, 1), RestaurantTestData.Level(0.81f, 1, 1)),
+                    RestaurantTestData.Level(0.9f, 1), RestaurantTestData.Level(0.81f, 1)),
                 RestaurantTestData.Upgrade("up_prices", UpgradeEffect.DishPrice,
-                    RestaurantTestData.Level(1.1f, 1, 1), RestaurantTestData.Level(1.2f, 1, 1), RestaurantTestData.Level(1.3f, 1, 1)),
+                    RestaurantTestData.Level(1.1f, 1), RestaurantTestData.Level(1.2f, 1), RestaurantTestData.Level(1.3f, 1)),
                 RestaurantTestData.Upgrade("up_cook_slots", UpgradeEffect.CookSlots,
-                    RestaurantTestData.Level(2, 1, 1), RestaurantTestData.Level(3, 1, 1)));
+                    RestaurantTestData.Level(2, 1), RestaurantTestData.Level(3, 1)));
             var save = new PlayerSave();
             SetLevel(save, "up_tables", 2);
             SetLevel(save, "up_arrivals", 1);
@@ -72,7 +72,7 @@ namespace BunDauPeo.Tests
         public void Build_LevelBeyondSo_UsesHighestLevel_KeepsSave()
         {
             var config = ConfigWith(RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables,
-                RestaurantTestData.Level(4, 1, 1), RestaurantTestData.Level(5, 1, 1), RestaurantTestData.Level(6, 1, 1)));
+                RestaurantTestData.Level(4, 1), RestaurantTestData.Level(5, 1), RestaurantTestData.Level(6, 1)));
             var save = new PlayerSave();
             SetLevel(save, "up_tables", 9);
 
@@ -109,7 +109,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(3, roster.GetCast(int.MaxValue).Count);
 
             // Hai ô thì giữ hai người giỏi nhất, không phải luôn một.
-            var wider = ConfigWith(RestaurantTestData.Upgrade("up_cook_slots", UpgradeEffect.CookSlots, RestaurantTestData.Level(2, 1, 1)));
+            var wider = ConfigWith(RestaurantTestData.Upgrade("up_cook_slots", UpgradeEffect.CookSlots, RestaurantTestData.Level(2, 1)));
             SetLevel(save, "up_cook_slots", 1);
             var widerProfile = RestaurantProfile.Build(wider, save, roster);
             Assert.AreEqual(2, widerProfile.Workers(StationRole.Cook).Count);

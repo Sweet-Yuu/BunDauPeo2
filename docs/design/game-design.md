@@ -9,14 +9,13 @@ Mục ghi *khởi điểm* là giá trị tạm để bắt đầu cân bằng, 
 
 | Loại | Nguồn | Dùng để |
 |---|---|---|
-| Coin | Khách trả tiền ở quán, thu thập AFK | Mua nâng cấp quán |
-| Material | Thưởng màn chơi | Mua nâng cấp quán |
-| Thuốc EXP | Thắng màn đánh (lần đầu 10, đánh lại 3); lên cấp người chơi; khách trả tiền ở quán (3%) và AFK | Nâng cấp nhân vật (cùng Coin), xem [Cấp người chơi và cấp nhân vật](#cấp-người-chơi-và-cấp-nhân-vật) |
-| Gem | Thưởng màn chơi; [Nhiệm vụ](#nhiệm-vụ) (Online đợt 3); Hộp quà trong Hộp thư (Online đợt 4; loại quà: Gem, Coin, Material); sau 31/12: mua trong game, quảng cáo thưởng ([Kiếm tiền](#kiếm-tiền)) | Quay gacha |
+| Coin | Khách trả tiền ở quán, lên cấp người chơi, quà khách quen; **server giữ** | Nâng cấp nhân vật, mua nội thất |
+| Item | Thưởng màn chơi, Hộp quà; server giữ, vào Kho đồ tới trần, phần dư vào thư | Công thức, nguyên liệu, mảnh nhân vật… theo [spec Item](../superpowers/specs/2026-12-23-kattery-item-inventory-design.md) |
+| Gem | Thưởng màn chơi; [Nhiệm vụ](#nhiệm-vụ) (Online đợt 3); Hộp quà trong Hộp thư (Online đợt 4; loại quà: Gem, Coin, Item); sau 31/12: mua trong game, quảng cáo thưởng ([Kiếm tiền](#kiếm-tiền)) | Quay gacha |
 
-Nâng cấp tốn cả Coin và Material, nên người chơi phải vừa để quán chạy vừa đi đánh.
+**Kattery v2 (2026-12-23):** đã bỏ Material, thuốc EXP và AFK; 6 nâng cấp quán cũ ngừng bán (cấp đã mua vẫn có tác dụng). Coin, Item, EXP và cấp nhân vật do server giữ, máy chỉ chép lại ([spec Item](../superpowers/specs/2026-12-23-kattery-item-inventory-design.md)).
 
-**Online** (user chốt 2026-11-13, [spec Online](../superpowers/specs/2026-11-13-online-design.md)): phải có mạng mới chơi được. Từ Online đợt 2, Gem, nhân vật, mảnh, nâng sao, gacha, thể lực, vào trận và thưởng màn do **server** tính và ghi (chống gian lận mức 2). Coin, Material và quán vẫn tính trên máy. **Cấp người chơi, cấp nhân vật và thuốc EXP cũng tính trên máy** cho bản 31/12 (user chốt 2026-11-21); chỉ số lượng thuốc thưởng màn do server trả. Chuyển cấp lên server là việc bắt buộc sau 31/12 ([D-016](../decisions/decisions.md)).
+**Online** (user chốt 2026-11-13, [spec Online](../superpowers/specs/2026-11-13-online-design.md)): phải có mạng mới chơi được. Từ Online đợt 2, Gem, nhân vật, mảnh, nâng sao, gacha, thể lực, vào trận và thưởng màn do **server** tính và ghi (chống gian lận mức 2). Quán vẫn mô phỏng trên máy; Coin quán gộp 30 giây rồi báo server cộng (có trần). Coin, Item, cấp người chơi và cấp nhân vật do server giữ từ Kattery v2 (2026-12-23), sớm hơn mốc sau 31/12 của [D-016](../decisions/decisions.md).
 
 ## Nhân vật
 
@@ -37,12 +36,11 @@ Nâng cấp tốn cả Coin và Material, nên người chơi phải vừa để
 
 User chốt 2026-11-21 ([spec](../superpowers/specs/2026-11-21-character-level-design.md), [D-016](../decisions/decisions.md)). Mọi số dưới đây là *khởi điểm* trong `LevelConfig`, **chỉ tính lại khi có bản cuối tháng 12**.
 
-- **Cấp người chơi:** tối đa **20**. EXP người chơi = **thể lực đã trừ khi vào trận thành công** (màn đánh 10; màn cốt truyện không tốn thể lực nên không cho EXP; thua hay bỏ cuộc vẫn tính vì thể lực đã trừ). EXP từ cấp L lên L+1 = `100 + 20 × L`; đủ EXP ở cấp tối đa thì bỏ phần dư. Lên cấp nhận **`200 × cấp mới` Coin và 5 thuốc EXP** cho từng cấp đạt được (không có Gem, Gem do server giữ). Thanh Lv + EXP hiện ở màn Nhân vật, và popup hiện khi lên cấp.
-- **Cấp nhân vật:** mọi nhân vật bắt đầu Lv1. **Trần cấp = cấp người chơi** (kiểu Princess Connect, không theo sao hay độ hiếm). Mỗi lần bấm nâng 1 cấp, tốn **thuốc EXP** (chi phí chính) và **Coin** (chi phí phụ): theo cấp đích T, `2 × T` thuốc và `100 × T` Coin (Lv1 → Lv20 tốn 418 thuốc, 20.900 Coin). Nút mờ kèm lý do khi thiếu thuốc, thiếu Coin, hoặc cấp nhân vật đã bằng cấp người chơi.
+- **Cấp người chơi:** tối đa **20**. EXP người chơi = **thể lực đã trừ khi vào trận thành công** (màn đánh 10; màn cốt truyện không tốn thể lực nên không cho EXP; thua hay bỏ cuộc vẫn tính vì thể lực đã trừ). EXP từ cấp L lên L+1 = `100 + 20 × L`; đủ EXP ở cấp tối đa thì bỏ phần dư. Lên cấp nhận **`200 × cấp mới` Coin** cho từng cấp đạt được (không có Gem, Gem do server giữ). Thanh Lv + EXP hiện ở màn Nhân vật, và popup hiện khi lên cấp.
+- **Cấp nhân vật:** mọi nhân vật bắt đầu Lv1, tối đa **Lv20**, không phụ thuộc cấp người chơi. Mỗi lần bấm nâng 1 cấp, tốn `100 × cấp đích` Coin; server kiểm và trừ. Nút mờ kèm lý do khi thiếu Coin hoặc đã tối đa.
 - **Chỉ số:** HP, Tấn công, Thủ cộng dồn phần trăm với sao: `gốc × (100 + 10 × lầnNângSao + 2 × (cấp − 1)) / 100` (làm tròn nửa lên); Tốc độ và chỉ số quán không đổi. Cấp hiệu lực = `min(cấp đã lưu, cấp người chơi, 20)`, nên chỉ số không bao giờ vượt trần.
-- **Thuốc EXP:** thắng màn đánh **lần đầu 10, đánh lại 3** (server trả số lượng, máy cộng vào ví như Material); quán: mỗi khách trả tiền **3%** rơi 1 thuốc, và AFK quy ra thuốc theo **500 Coin = 1 thuốc**. Thuốc hiện trong panel nâng cấp và ô thưởng, không có trong thanh tài nguyên.
-- **Quy tắc chi phí chung:** mọi nâng cấp có một chi phí chính (thuốc cho cấp, mảnh cho sao, nguyên liệu cho skill về sau) và Coin là chi phí phụ.
-- **Nơi lưu:** cấp, EXP người chơi và thuốc nằm **phía máy** (`PlayerSave`) cho bản 31/12; chuyển lên server là việc bắt buộc sau 31/12. Reset Save Data xoá hết.
+- **Quy tắc chi phí chung:** cấp tốn Coin; sao tốn mảnh (Item nhóm Fragment).
+- **Nơi lưu:** EXP người chơi và cấp nhân vật nằm ở **server** (`ServerState`); `PlayerSave` chỉ giữ bản chép. Reset Save Data xoá hết.
 - **Giao diện:** màn Nhân vật là danh sách thẻ (có nhãn Lv); bấm thẻ mở panel chi tiết có hai tab **Cấp** (xem trước → sau, nút Nâng cấp) và **Sao** (nâng sao như cũ), mũi tên ‹ › chuyển nhân vật, nút Quay lại.
 
 ## Quán
@@ -55,7 +53,6 @@ User chốt 2026-11-21 ([spec](../superpowers/specs/2026-11-21-character-level-d
 - **Nội thất** (user chốt 2026-11-21..23, [spec](../superpowers/specs/2026-11-23-restaurant-tilemap-furniture-design.md), đã làm Task 1–4): mua bằng **Coin** ở Cửa hàng (Mua cất kho / Mua và đặt), cất ở Kho, đặt/xoay/cất trên lưới 8×8 bằng cách kéo trên sàn. Mỗi món trang trí có điểm; tổng điểm món đang đặt (trần 20) là một phần của Chất lượng quán. Bản 31/12 chỉ có hai món thử (chậu cây, kệ); không bán lại, không bộ cài sẵn (mức đầy đủ), không nhiều tầng. Nút **Quản lý** gộp Nhân viên, Nâng cấp, Cửa hàng, Kho.
 - **Dây chuyền** (user chốt 2026-11-01): khách vào, ngồi bàn, **nấu**, **phục vụ** bưng ra, ăn (không cần ai), **thu ngân** thanh toán, về. Thời gian một việc = thời gian gốc × 100 / (100 + chỉ số), chỉ số chỉ làm nhanh hơn, không đổi giá món. Mỗi trạm khởi điểm 1 ô, bàn khởi điểm 3 (nâng cấp tăng). Trạm không có nhân viên chạy ở tốc độ gốc (chỉ số 0), không dừng (user chốt 2026-12-03, [spec](../superpowers/specs/2026-12-03-staff-auto-design.md)).
 - **Kiên nhẫn:** hai lần chờ có hạn (từ lúc đến tới khi có món; từ lúc ăn xong tới khi trả tiền xong). Quá hạn thì khách bỏ về **không trả tiền**.
-- **Thuốc EXP từ quán** (user chốt 2026-11-21): mỗi khách trả tiền có **3%** rơi 1 thuốc; AFK quy Coin thu được ra thuốc theo 500 Coin = 1 thuốc, phần dư giữ cho lần sau. Quán là nguồn phụ (khoảng 1/4 tổng thuốc). Chi tiết ở [Cấp người chơi và cấp nhân vật](#cấp-người-chơi-và-cấp-nhân-vật).
 - **Quán không có người** thì trạm chạy tốc độ gốc, không đứng yên (user chốt 2026-12-03). Không có "chủ quán làm thay". Nhân vật trong quán vẫn có thể ở đội chiến đấu cùng lúc. **Cân bằng thu nhập (user chấp nhận 2026-12-04):** nhân vật trong quán chỉ giúp tự xử lý sự cố; thu nhập, chỉ số và số người trong quán không đổi tiền (nút cổ chai là khách đến, đã đo bằng mô phỏng thật, xem mục AFK). Nâng cấp ô trạm hiện KHÔNG đổi thu nhập (chờ user quyết giữ hay bỏ).
 - **Nâng cấp** (user chốt 2026-11-01): sáu loại, mọi cấp tốn cả Coin và Material, không có điều kiện cần có trước: Bàn (5 cấp, 3 → 8), ba loại ô trạm nấu/phục vụ/thu ngân (2 cấp mỗi loại, 1 → 3; trước gọi là ô nhân viên), Biển hiệu (5 cấp, khách đến nhanh hơn), Thực đơn (5 cấp, giá món cao hơn). Số khởi điểm ở [spec Restaurant](../superpowers/specs/2026-11-01-restaurant-design.md#34-sáu-nâng-cấp-mẫu). UI nâng cấp hoàn chỉnh do người khác làm, `TODO(user)` gửi mô tả; công thức nấu ăn và đồ trang trí là ý tưởng chưa thiết kế, `TODO(user)`.
 - **Chất lượng quán** (user chốt 2026-11-01): thang 100 điểm, 20 điểm là 1 sao, chỉ ảnh hưởng AFK, không ảnh hưởng tiền khi chơi thật. Gồm ba phần: Chuyên cần và Xử lý sự cố mỗi phần tối đa 40 điểm, Trang trí tối đa 20 điểm (user chốt 2026-11-21 khi thêm nội thất; trước đó hai phần 50 + 50; 🔨 chưa làm):
@@ -67,6 +64,8 @@ User chốt 2026-11-21 ([spec](../superpowers/specs/2026-11-21-character-level-d
 - **Thời tiết** (user chốt 2026-11-21, [spec](../superpowers/specs/2026-11-21-weather-design.md), đã làm, chờ merge): chỉ có mưa, chỉ có hại. Mưa kéo dài **10 phút** theo giờ thật (ra nền, tắt app vẫn tính) và làm khách đến thưa một nửa; không ảnh hưởng AFK, sự cố, chất lượng. Quay mưa mỗi 5 phút đang chơi; xác suất theo thời gian **chơi liên tục** (cộng thời gian ở tiền cảnh): dưới 15 phút 0%, 15–90 phút 5%, 90–180 phút tăng dần lên 15%, từ 180 phút cộng 15% mỗi lần quay, trần 90%. Ra nền từ 10 phút trở lên hoặc mưa tạnh thì tính lại từ 0. Trạng thái lưu ở `PlayerSave` (máy giữ).
 
 ## AFK
+
+> **ĐÃ BỎ (Kattery v2, 2026-12-23):** vắng mặt không còn cộng gì; code nằm trong `old/`, không biên dịch. Phần dưới giữ để tra lại.
 > **ĐÃ LÀM (Phiên 3, chờ user duyệt số):** user muốn bỏ hệ số chất lượng trên AFK (hệ số cố định, gợi ý 0,3), mở game vắng ≥5 phút hiện popup báo cáo và tự cộng ví, bỏ nút Thu AFK; trần 12 giờ giữ. Chi tiết: mục 7 của [spec thiết kế lại quán](../superpowers/specs/2026-12-09-restaurant-redesign-design.md). Nếu luật dưới đây mâu thuẫn mục 7 của spec thì spec thắng.
 
 Quán gần như tự động, nên AFK phải **kém hơn chơi thật**, để người không vào game không có tài nguyên ngang người cày.
@@ -93,7 +92,7 @@ Chi tiết và số khởi điểm: [spec Combat](../superpowers/specs/2026-11-0
 - **Công thức:** sát thương = max(1, làm tròn(tấn công × hệ số × 100 / (100 + thủ))); hồi máu = tấn công × hệ số, không vượt máu tối đa, không hồi sinh.
 - Đội đánh nhiều quái theo wave trong từng màn; máu, năng lượng, hồi chiêu giữ qua các wave. Quá số vòng tối đa (*khởi điểm* 60) thì thua. Trận đang đánh không được lưu: thoát giữa trận là bỏ trận, không có thưởng và thể lực đã trừ lúc vào không hoàn ([Thể lực](#thể-lực)).
 - **Công cụ trong trận:** AUTO, tốc độ x1/x2, tạm dừng và bỏ cuộc (tính thua, không hoàn thể lực). Không có nút SET, thống kê sát thương, MVP. **Từ Combat 2 có 3 sao theo màn** (user duyệt 2026-12-01, server giữ sao; xem spec Combat 2 mục 7).
-- **Thưởng:** thắng lần đầu được Material và Gem (*khởi điểm* màn đầu 30 Material, 150 Gem, tăng dần); đánh lại được Material như cũ và khoảng 1/5 Gem, để cày Gem chậm hơn cày Material. Thắng mới mở màn tiếp theo.
+- **Thưởng:** thắng lần đầu được Gem (*khởi điểm* màn đầu 150, tăng dần), đánh lại được khoảng 1/5; bảng Item của từng màn chốt ở Trận v2. Thắng mới mở màn tiếp theo.
 - **Màn hình** (user chốt 2026-11-01): phe ta đứng bên trái. Nhân vật giữ khoảng cách, **không đứng chồng lên nhau**. Vì đội có 5 người nên bố trí theo kiểu Princess Connect; chọn chiêu theo kiểu Fate/Grand Order. Chỉ lấy giao diện chọn chiêu; luật giữ nguyên, từng nhân vật đánh theo tốc độ. Ảnh: [ui-screens.md](../references/ui-screens.md).
 
 ## Màn chơi
@@ -137,7 +136,7 @@ Chi tiết và số khởi điểm: [spec Combat](../superpowers/specs/2026-11-0
 (user chốt 2026-11-13, đổi 2026-11-21; Online đợt 3, [spec con đợt 3](../superpowers/specs/2026-11-21-online-3-design.md), [spec Online mục 5.10](../superpowers/specs/2026-11-13-online-design.md); đảo lại quyết định 2026-11-03 không lấy nhiệm vụ ngày/tuần của master plan.) Danh sách và thưởng là số *khởi điểm*, đặt trong `MissionCatalog` (SO), user sẽ thêm việc sau.
 
 - **Nhiệm vụ ngày**, làm mới **00:00 giờ Việt Nam (UTC+7)** theo giờ server, giống nhau cho mọi người, server đếm: **Thắng 5 trận** ở chế độ bất kỳ (20 Gem), **Quay gacha 1 lần** (20 Gem; lượt miễn phí cũng tính), **Nâng lv một nhân vật** (khoá "Sắp có": game chưa có cấp nhân vật), **Nhận thể lực 00:00–12:00** và **Nhận thể lực 12:00–24:00** (mỗi khung nhận một lần, **100 thể lực**). Mỗi ngày tối đa 40 Gem + 200 thể lực.
-- **Nhiệm vụ tân thủ**, một lần, hiện theo thứ tự, làm trước cũng tính, tổng **750 Gem**: Liên kết tài khoản (100), Đặt tên trong Hồ sơ (50), Xếp 1 nhân viên (50), Thắng màn đánh đầu tiên (100), Quay gacha lần đầu (50), Mua nâng cấp quán đầu tiên (50), Thu AFK lần đầu (50), Nâng sao một nhân vật (100), Thắng 10 màn đánh khác nhau, không tính màn cốt truyện (200). **User chốt 2026-12-04: bỏ "Xếp 1 nhân viên" vì hết khái niệm nhân viên, tổng còn 700 Gem.**
+- **Nhiệm vụ tân thủ**, một lần, hiện theo thứ tự, làm trước cũng tính, tổng **750 Gem**: Liên kết tài khoản (100), Đặt tên trong Hồ sơ (50), Xếp 1 nhân viên (50), Thắng màn đánh đầu tiên (100), Quay gacha lần đầu (50), Mua nâng cấp quán đầu tiên (50, đang khoá), Thu AFK lần đầu (50, đang khoá), Nâng sao một nhân vật (100), Thắng 10 màn đánh khác nhau, không tính màn cốt truyện (200). **User chốt 2026-12-04: bỏ "Xếp 1 nhân viên" vì hết khái niệm nhân viên, tổng còn 700 Gem.**
 - **Nhận:** server trao thưởng, kiểm chưa nhận và đủ mục tiêu. Việc do máy báo (tên, nâng cấp, AFK, liên kết tài khoản) thì server tin số của máy nhưng giữ giới hạn một lần mãi mãi. **Nhận hết** theo tab đang mở.
 - **Thể lực nhận thêm có thể vượt 100, tối đa 999**; phần dư mất, và khi lượt nhận làm mất phần nào thì hộp xác nhận hỏi lại trước khi nhận (user chốt 2026-11-21).
 - Mở từ nút tròn Nhiệm vụ ở Lobby ([luồng màn](screen-flow.md)). Dòng chưa đủ có nút **Đi tới** (đã nhận thì nút xám, không bấm được). Reset Save Data xoá toàn bộ tiến độ và lượt nhận.

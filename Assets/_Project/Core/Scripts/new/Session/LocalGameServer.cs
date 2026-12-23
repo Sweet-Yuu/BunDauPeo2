@@ -118,7 +118,7 @@ namespace BunDauPeo.Core
             StoredSave = saveJson;
             // null/rỗng = server trống (test xoá dữ liệu): cả state cũng không còn.
             var save = string.IsNullOrEmpty(saveJson) ? null : JsonUtility.FromJson<PlayerSave>(saveJson);
-            State = save == null ? null : ServerStateApplier.FromSave(save, _data.Items);
+            State = save == null ? null : ServerStateApplier.FromSave(save);
         }
 
         public Task<OnlineStatus> SignInAsync()
@@ -214,7 +214,7 @@ namespace BunDauPeo.Core
             if (State != null && _sessionId != State.ActiveSessionId) return OnlineResult<ServerState>.Fail(OnlineStatus.OtherDevice);
 
             StoredSave = null;
-            State = recreate ? ServerHandlers.ResetState(_data, _sessionId) : null;
+            State = recreate ? ServerHandlers.ResetState(_data, _sessionId, _utcNow()) : null;
             if (_loseNextResetReply)
             {
                 _loseNextResetReply = false;

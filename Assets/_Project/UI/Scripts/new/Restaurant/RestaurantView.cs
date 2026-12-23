@@ -25,7 +25,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Sprite[] _cats;
         // Bong bóng "!" cũ (sự cố đã bỏ): chỉ còn trong scene dựng trước đó; view tắt nó đi. Builder không dựng nữa, xoá field khi scene dựng lại.
         // Hiện khi vừa vắng đủ lâu; view là nơi duy nhất lấy báo cáo AFK (TakePendingReport) vì chỉ nó biết màn quán đang mở.
-        [SerializeField] private AfkPopup _afkPopup;
 
         private sealed class Actor
         {
@@ -127,15 +126,7 @@ namespace BunDauPeo.UI
             Move(dt);
             SortByDepth();
             ShowDishes(simulation);
-            ShowPendingAbsence();
             _settle = false;
-        }
-
-        // Lấy ở Update (không ở OnEnable) vì thứ tự OnEnable giữa view và popup không được đảm bảo; khung đầu tiên đã sau mọi OnEnable.
-        private void ShowPendingAbsence()
-        {
-            var report = _service.Afk.TakePendingReport();
-            if (report.HasValue) _afkPopup.Show(report.Value);
         }
 
         // Chế độ đặt/xây dựng ẩn nhân vật và khách để dễ trang trí; mô phỏng vẫn chạy.
@@ -149,8 +140,7 @@ namespace BunDauPeo.UI
 
         private bool HasAllReferences()
         {
-            var ok = _actors != null && _furniture != null && _camera != null && _customerTemplate != null && _workerTemplate != null
-                     && _afkPopup != null;
+            var ok = _actors != null && _furniture != null && _camera != null && _customerTemplate != null && _workerTemplate != null;
             if (!ok) Debug.LogError($"{nameof(RestaurantView)}: a serialized reference is not assigned.", this);
             return ok;
         }

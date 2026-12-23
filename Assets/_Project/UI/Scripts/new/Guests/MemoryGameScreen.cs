@@ -189,7 +189,7 @@ namespace BunDauPeo.UI
             var reward = _service.Iconic.Resolve(_guest, win);
             var delta = affinity.Points(definition.Id) - before;
             _resultTitle.text = UiText.Get(win ? "iconic.win_title" : "iconic.lose_title");
-            _resultLine.text = win ? UiText.Format("iconic.win_line", reward.Coin, reward.Potion) : UiText.Format("iconic.lose_line", definition.DisplayName);
+            _resultLine.text = win ? UiText.Format("iconic.win_line", reward.Coin) : UiText.Format("iconic.lose_line", definition.DisplayName);
             _resultAffinity.text = win ? UiText.Format("iconic.affinity_up", delta) : UiText.Format("iconic.affinity_down", -delta);
             var up = reward.Change.LeveledUp;
             _resultLevelUp.gameObject.SetActive(up);

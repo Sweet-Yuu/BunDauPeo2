@@ -29,9 +29,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void Count_IsOwnedMinusPlaced()
         {
-            _rig.Furniture.Buy("plant", place: false);
-            _rig.Furniture.Buy("plant", place: true);
-            _rig.Furniture.Buy("plant", place: false);
+            _rig.Furniture.BuyAsync("plant", place: false).Sync();
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
+            _rig.Furniture.BuyAsync("plant", place: false).Sync();
 
             _open.onClick.Invoke();
 
@@ -48,7 +48,7 @@ namespace BunDauPeo.Tests
             Assert.IsTrue(_rig.Root.transform.Find("Empty").gameObject.activeSelf);
             foreach (var card in _cards) Assert.IsFalse(card.Root.activeSelf);
 
-            _rig.Furniture.Buy("plant", place: false);
+            _rig.Furniture.BuyAsync("plant", place: false).Sync();
             Assert.IsFalse(_rig.Root.transform.Find("Empty").gameObject.activeSelf, "Refresh follows the layout events");
             Assert.IsTrue(_cards[0].Root.activeSelf);
         }
@@ -56,20 +56,20 @@ namespace BunDauPeo.Tests
         [Test]
         public void Place_Disabled_WhenZeroInStorage()
         {
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
             _panel.Open();
 
             Assert.IsTrue(_cards[0].Root.activeSelf, "fully placed still listed");
             Assert.IsFalse(_cards[0].Primary.interactable, "the only plant is on the floor");
 
-            _rig.Furniture.Buy("plant", place: false);
+            _rig.Furniture.BuyAsync("plant", place: false).Sync();
             Assert.IsTrue(_cards[0].Primary.interactable, "Refresh follows the layout and wallet events");
         }
 
         [Test]
         public void Place_ClosesPopupAndEntersPlaceMode()
         {
-            _rig.Furniture.Buy("shelf", place: false);
+            _rig.Furniture.BuyAsync("shelf", place: false).Sync();
             _panel.Open();
 
             _cards[0].Primary.onClick.Invoke();
@@ -84,7 +84,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Footer_ShowsPlacedAndDecor()
         {
-            _rig.Furniture.Buy("shelf", place: true);
+            _rig.Furniture.BuyAsync("shelf", place: true).Sync();
             _panel.Open();
 
             var footer = (Text)new UnityEditor.SerializedObject(_panel).FindProperty("_footerText").objectReferenceValue;
@@ -105,7 +105,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void Place_WhenSaveFails_KeepsBoxOpenWithMessage()
         {
-            _rig.Furniture.Buy("plant", place: false);
+            _rig.Furniture.BuyAsync("plant", place: false).Sync();
             _open.onClick.Invoke();
             _rig.PersistOk = false;
 

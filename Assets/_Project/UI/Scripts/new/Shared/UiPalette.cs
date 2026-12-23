@@ -55,10 +55,6 @@ namespace BunDauPeo.UI
         public Color Heal = new(0.55f, 0.95f, 0.55f);
         [Tooltip("Màu chữ tiền Coin.")]
         public Color CurrencyCoin = new(0.95f, 0.80f, 0.25f);
-        [Tooltip("Màu chữ Material.")]
-        public Color CurrencyMaterial = new(0.65f, 0.45f, 0.28f);
-        [Tooltip("Màu chữ thuốc EXP.")]
-        public Color CurrencyExpPotion = new(0.55f, 0.85f, 0.45f);
         [Tooltip("Màu chữ Gem và loại khác.")]
         public Color CurrencyOther = new(0.35f, 0.65f, 0.95f);
     }

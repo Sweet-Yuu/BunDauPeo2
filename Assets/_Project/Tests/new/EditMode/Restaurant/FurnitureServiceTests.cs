@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using BunDauPeo.Rules;
 using NUnit.Framework;
 
 namespace BunDauPeo.Tests
@@ -20,16 +22,18 @@ namespace BunDauPeo.Tests
             public RestaurantConfig Config;
         }
 
-        private static Fixture Make(long coin = 10000, Func<bool> persist = null, int plantMax = 5)
+        private static Fixture Make(long coin = 10000, Func<bool> persist = null, int plantMax = 5,
+            Func<string, Task<FurnitureStatus>> pay = null)
         {
             var save = new PlayerSave();
             var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, coin);
+            wallet.Grant(CurrencyType.Coin, coin);
             var config = RestaurantTestData.Config();
             config.Furniture.TryGet("plant", out var plant);
             TestData.Edit(plant, so => so.FindProperty("_maxOwned").intValue = plantMax);
             var f = new Fixture { Save = save, Wallet = wallet, Config = config };
-            f.Service = new FurnitureService(save, wallet, config, () => f.Tables, persist ?? (() => { f.Persists++; return true; }));
+            f.Service = new FurnitureService(save, wallet, config, () => f.Tables, persist ?? (() => { f.Persists++; return true; }),
+                pay: pay ?? wallet.PayFrom(config));
             f.Service.Changed += () => f.Changes++;
             return f;
         }
@@ -50,7 +54,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
 
-            var result = f.Service.Buy("plant", place: false);
+            var result = f.Service.BuyAsync("plant", place: false).Sync();
 
             Assert.AreEqual(FurnitureStatus.Success, result.Status);
             Assert.IsTrue(result.Saved);
@@ -62,11 +66,52 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void FurnitureService_Buy_AddsOnlyAfterServerOk()
+        {
+            var reply = new TaskCompletionSource<FurnitureStatus>();
+            var f = Make(pay: _ => reply.Task);
+
+            var buying = f.Service.BuyAsync("plant", place: true);
+            AssertNothingChanged(f, 10000);
+
+            reply.SetResult(FurnitureStatus.Success);
+            Assert.AreEqual(FurnitureStatus.Success, buying.Sync().Status);
+            Assert.AreEqual((1, 1), (f.Service.OwnedCount("plant"), f.Service.PlacedCount("plant")));
+        }
+
+        // Đi hết đường thật: FurnitureService → FurniturePurchase → LocalGameServer giữ Coin.
+        [Test]
+        public async Task FurnitureService_ServerRejects_NoFurniture()
+        {
+            var data = new GameData();
+            data.FurniturePrices.Add(new FurniturePriceData { Id = "plant", CoinCost = 200 });
+            var rig = await ServerRig.CreateAsync(data);
+            rig.Server.State.Coin = 199;
+            Fixture f = null;
+            var pay = new FurniturePurchase(rig.Server, rig.Gate, state =>
+            {
+                ServerStateApplier.Apply(f.Save, state);
+                return true;
+            });
+            f = Make(pay: pay.PayAsync);
+
+            // Máy tưởng còn 10000 Coin, server chỉ có 199.
+            var refused = await f.Service.BuyAsync("plant", place: true);
+
+            Assert.AreEqual(FurnitureStatus.NotEnoughCurrency, refused.Status);
+            AssertNothingChanged(f, 10000);
+
+            rig.Server.State.Coin = 500;
+            Assert.AreEqual(FurnitureStatus.Success, (await f.Service.BuyAsync("plant", place: true)).Status);
+            Assert.AreEqual((300L, 300L, 1), (rig.Server.State.Coin, f.Wallet.Get(CurrencyType.Coin), f.Service.OwnedCount("plant")));
+        }
+
+        [Test]
         public void Buy_NotEnoughCoin_ChangesNothing()
         {
             var f = Make(coin: 199);
 
-            var result = f.Service.Buy("plant", place: true);
+            var result = f.Service.BuyAsync("plant", place: true).Sync();
 
             Assert.AreEqual(FurnitureStatus.NotEnoughCurrency, result.Status);
             Assert.IsFalse(result.Saved);
@@ -77,11 +122,11 @@ namespace BunDauPeo.Tests
         public void Buy_AtMaxOwned_Rejected()
         {
             var f = Make();
-            for (var i = 0; i < 5; i++) Assert.AreEqual(FurnitureStatus.Success, f.Service.Buy("plant", false).Status);
+            for (var i = 0; i < 5; i++) Assert.AreEqual(FurnitureStatus.Success, f.Service.BuyAsync("plant", false).Sync().Status);
             var coin = f.Wallet.Get(CurrencyType.Coin);
             var persists = f.Persists;
 
-            var result = f.Service.Buy("plant", false);
+            var result = f.Service.BuyAsync("plant", false).Sync();
 
             Assert.AreEqual(FurnitureStatus.MaxOwned, result.Status);
             Assert.AreEqual(coin, f.Wallet.Get(CurrencyType.Coin));
@@ -97,7 +142,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
 
-            Assert.AreEqual(expected, f.Service.Buy(id, true).Status);
+            Assert.AreEqual(expected, f.Service.BuyAsync(id, true).Sync().Status);
             AssertNothingChanged(f, 10000);
         }
 
@@ -106,7 +151,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make(persist: () => false);
 
-            var result = f.Service.Buy("plant", true);
+            var result = f.Service.BuyAsync("plant", true).Sync();
 
             Assert.AreEqual(FurnitureStatus.Success, result.Status);
             Assert.IsFalse(result.Saved);
@@ -118,7 +163,7 @@ namespace BunDauPeo.Tests
         public void BuyAndPlace_PlacesAtFreeCell_InStorageWhenFloorFull()
         {
             var f = Make(coin: 1000000, plantMax: 200);
-            var result = f.Service.Buy("plant", place: true);
+            var result = f.Service.BuyAsync("plant", place: true).Sync();
             Assert.AreEqual(FurnitureStatus.Success, result.Status);
             var plant = f.Service.Layout().Find(p => p.Def.Id == "plant");
             Assert.AreEqual((4, 4), (plant.Col, plant.Row), "ô trống gần tâm sàn 10×10 nhất");
@@ -142,7 +187,7 @@ namespace BunDauPeo.Tests
             f.Save.Furniture.Owned.Add(new FurnitureOwned { DefId = "plant", Count = plants });
             var coin = f.Wallet.Get(CurrencyType.Coin);
 
-            var full = f.Service.Buy("plant", place: true);
+            var full = f.Service.BuyAsync("plant", place: true).Sync();
 
             Assert.AreEqual(FurnitureStatus.NoRoom, full.Status);
             Assert.AreEqual(coin - 200, f.Wallet.Get(CurrencyType.Coin), "vẫn mua được, vào kho");
@@ -153,8 +198,8 @@ namespace BunDauPeo.Tests
         public void Place_FromStorage_UsesOwnedMinusPlaced()
         {
             var f = Make();
-            f.Service.Buy("plant", false);
-            f.Service.Buy("plant", false);
+            f.Service.BuyAsync("plant", false).Sync();
+            f.Service.BuyAsync("plant", false).Sync();
 
             var first = f.Service.Place("plant");
             var second = f.Service.Place("plant");
@@ -181,7 +226,7 @@ namespace BunDauPeo.Tests
         public void Move_ToValidCell_Persists()
         {
             var f = Make();
-            f.Service.Buy("plant", true);
+            f.Service.BuyAsync("plant", true).Sync();
             var persists = f.Persists;
             var index = IndexOf(f, "plant");
 
@@ -210,7 +255,7 @@ namespace BunDauPeo.Tests
         public void Move_ToInvalidCell_Rejected_KeepsOld()
         {
             var f = Make();
-            f.Service.Buy("plant", true);
+            f.Service.BuyAsync("plant", true).Sync();
             var before = f.Service.Layout().Find(p => p.Def.Id == "plant");
             var persists = f.Persists;
             var changes = f.Changes;
@@ -231,7 +276,7 @@ namespace BunDauPeo.Tests
         public void Rotate_Valid_TogglesRotation()
         {
             var f = Make();
-            f.Service.Buy("shelf", true);
+            f.Service.BuyAsync("shelf", true).Sync();
             Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 7, 1).Status); // chỗ trống, xoay không chạm gì
             var index = IndexOf(f, "shelf");
 
@@ -245,7 +290,7 @@ namespace BunDauPeo.Tests
         public void Rotate_Invalid_KeepsPlacement()
         {
             var f = Make();
-            f.Service.Buy("shelf", true);
+            f.Service.BuyAsync("shelf", true).Sync();
             Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(IndexOf(f, "shelf"), 4, FurnitureLayout.Size + FurnitureLayout.YardDepth - 1).Status);
             var persists = f.Persists;
 
@@ -260,7 +305,7 @@ namespace BunDauPeo.Tests
         public void Store_Decor_ReturnsToStorage_LosesPoints()
         {
             var f = Make();
-            f.Service.Buy("shelf", true);
+            f.Service.BuyAsync("shelf", true).Sync();
             Assert.AreEqual(5, f.Service.DecorPoints);
 
             var result = f.Service.Store(IndexOf(f, "shelf"));
@@ -284,8 +329,8 @@ namespace BunDauPeo.Tests
         public void StoreAllDecor_LeavesFunctionalInPlace()
         {
             var f = Make();
-            f.Service.Buy("plant", true);
-            f.Service.Buy("shelf", true);
+            f.Service.BuyAsync("plant", true).Sync();
+            f.Service.BuyAsync("shelf", true).Sync();
             var functional = f.Service.Layout().FindAll(p => p.Def.IsFunctional).Count;
 
             var result = f.Service.StoreAllDecor();
@@ -309,10 +354,10 @@ namespace BunDauPeo.Tests
         public void DecorPoints_SumsPlaced_SumsAll()
         {
             var f = Make(coin: 100000);
-            for (var i = 0; i < 5; i++) f.Service.Buy("plant", true);
+            for (var i = 0; i < 5; i++) f.Service.BuyAsync("plant", true).Sync();
             Assert.AreEqual(15, f.Service.DecorPoints);
 
-            for (var i = 0; i < 5; i++) f.Service.Buy("shelf", true);
+            for (var i = 0; i < 5; i++) f.Service.BuyAsync("shelf", true).Sync();
 
             Assert.AreEqual(40, f.Service.DecorPoints, "5 chậu + 5 kệ = 40, dưới trần 100");
         }
@@ -321,7 +366,7 @@ namespace BunDauPeo.Tests
         public void Changed_FiresOnEveryMutation_AndOnRefresh()
         {
             var f = Make();
-            f.Service.Buy("plant", true);
+            f.Service.BuyAsync("plant", true).Sync();
             f.Service.Move(IndexOf(f, "plant"), 5, 1);
             f.Service.Rotate(IndexOf(f, "plant"));
             f.Service.Store(IndexOf(f, "plant"));
@@ -357,7 +402,7 @@ namespace BunDauPeo.Tests
             var f = Make();
             f.Save.Furniture.Placed.Add(new FurniturePlacement { DefId = "removed_item", Index = 0, Col = 5, Row = 5 });
 
-            f.Service.Buy("plant", true);
+            f.Service.BuyAsync("plant", true).Sync();
 
             Assert.IsTrue(f.Save.Furniture.Placed.Exists(p => p.DefId == "removed_item"));
         }
@@ -385,7 +430,7 @@ namespace BunDauPeo.Tests
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             try
             {
-                var result = f.Service.Buy("plant", place: true);
+                var result = f.Service.BuyAsync("plant", place: true).Sync();
                 Assert.AreEqual(FurnitureStatus.Success, result.Status);
                 Assert.AreEqual(1, f.Service.OwnedCount("plant"));
             }

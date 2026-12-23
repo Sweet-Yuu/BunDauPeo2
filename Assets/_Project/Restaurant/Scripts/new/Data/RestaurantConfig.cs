@@ -42,9 +42,9 @@ namespace BunDauPeo.Restaurant
         // Bảng tác dụng của điểm chung (spec 4.3), nội suy từng đoạn. CHỜ USER DUYỆT số liệu.
         [SerializeField] private QualityTier[] _qualityTiers =
         {
-            new() { Score = 0f, ArrivalIntervalMultiplier = 1.4f, PatienceMultiplier = 0.7f, CoinBonus = 0f, PotionChanceMultiplier = 1f },
-            new() { Score = 50f, ArrivalIntervalMultiplier = 1f, PatienceMultiplier = 1f, CoinBonus = 0.10f, PotionChanceMultiplier = 1.1f },
-            new() { Score = 100f, ArrivalIntervalMultiplier = 0.7f, PatienceMultiplier = 1.3f, CoinBonus = 0.25f, PotionChanceMultiplier = 1.25f },
+            new() { Score = 0f, ArrivalIntervalMultiplier = 1.4f, PatienceMultiplier = 0.7f, CoinBonus = 0f },
+            new() { Score = 50f, ArrivalIntervalMultiplier = 1f, PatienceMultiplier = 1f, CoinBonus = 0.10f },
+            new() { Score = 100f, ArrivalIntervalMultiplier = 0.7f, PatienceMultiplier = 1.3f, CoinBonus = 0.25f },
         };
 
         [Header("Nội thất")]
@@ -70,12 +70,6 @@ namespace BunDauPeo.Restaurant
         // Cộng thêm cho mỗi khách khi mưa, trừ khi mục Thời tiết xấu đạt ngưỡng dưới.
         [SerializeField] private float _dirtPerRainyCustomer = 1f;
         [SerializeField] private float _rainShieldScore = 50f;
-
-        [Header("AFK")]
-        [SerializeField] private float _afkMaxHours = 12f;
-        // Thu AFK = thu nhập lý thuyết × hệ số này (spec redesign 7). CHỜ USER DUYỆT (đề xuất 0,3).
-        [SerializeField] private float _afkFixedFactor = 0.3f;
-        [SerializeField] private float _afkPopupMinSeconds = 300f;
 
         [Header("Thời tiết")]
         [SerializeField] private float _rainMinutes = 10f;
@@ -128,9 +122,6 @@ namespace BunDauPeo.Restaurant
         public float EatSeconds => _eatSeconds;
         public float CashierSeconds => _cashierSeconds;
         public float DailyGoalSeconds => _dailyGoalSeconds;
-        public float AfkMaxHours => _afkMaxHours;
-        public float AfkFixedFactor => _afkFixedFactor;
-        public float AfkPopupMinSeconds => _afkPopupMinSeconds;
         public float AutosaveSeconds => _autosaveSeconds;
         public long CoinPerMinuteCap => _coinPerMinuteCap;
         public float RainMinutes => _rainMinutes;
@@ -172,16 +163,12 @@ namespace BunDauPeo.Restaurant
             Positive(errors, "EatSeconds", _eatSeconds);
             Positive(errors, "CashierSeconds", _cashierSeconds);
 
-            if (!(_afkFixedFactor >= 0f && _afkFixedFactor < 1f)) errors.Add("AfkFixedFactor: must be in [0, 1)");
             if (_fastServeWindow < 1) errors.Add("FastServeWindow: must be >= 1");
             if (!(_fastServeRatio > 0f && _fastServeRatio <= 1f)) errors.Add("FastServeRatio: must be in (0, 1]");
             CheckQualityTiers(errors);
-            Positive(errors, "AfkMaxHours", _afkMaxHours);
-
             Positive(errors, "AutosaveSeconds", _autosaveSeconds);
-            // 0 ở ba field này lọt qua mà làm chất lượng NaN, mọi khách bỏ về, hoặc popup mất số giây vắng.
+            // 0 ở hai field này lọt qua mà làm chất lượng NaN hoặc mọi khách bỏ về.
             Positive(errors, "DailyGoalSeconds", _dailyGoalSeconds);
-            Positive(errors, "AfkPopupMinSeconds", _afkPopupMinSeconds);
             if (_maxWaitingLine < 1) errors.Add("MaxWaitingLine: must be >= 1");
             if (_baseMenuDishes < 1) errors.Add("BaseMenuDishes: must be >= 1");
             if (_dirtPerCustomer < 0f) errors.Add("DirtPerCustomer: must be >= 0");
@@ -213,7 +200,6 @@ namespace BunDauPeo.Restaurant
                 if (!(tier.ArrivalIntervalMultiplier > 0f)) errors.Add($"QualityTiers[{i}].ArrivalIntervalMultiplier: must be > 0");
                 if (!(tier.PatienceMultiplier > 0f)) errors.Add($"QualityTiers[{i}].PatienceMultiplier: must be > 0");
                 if (!(tier.CoinBonus >= 0f)) errors.Add($"QualityTiers[{i}].CoinBonus: must be >= 0");
-                if (!(tier.PotionChanceMultiplier >= 0f)) errors.Add($"QualityTiers[{i}].PotionChanceMultiplier: must be >= 0");
             }
         }
 

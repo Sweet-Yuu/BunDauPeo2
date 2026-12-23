@@ -16,9 +16,6 @@ MonoBehaviour:
   _expBase: 100
   _expPerLevel: 20
   _statPercentPerLevel: 2
-  _potionPerTargetLevel: 2
   _coinPerTargetLevel: 100
+  _characterLevelCap: 20
   _levelUpRewardCoinPerLevel: 200
-  _levelUpRewardPotion: 5
-  _restaurantPotionChancePercent: 3
-  _afkCoinPerPotion: 500

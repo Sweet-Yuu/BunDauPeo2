@@ -302,7 +302,7 @@ public class ServerModule
         var response = new CommandResponse { ServerUtcTicks = now().Ticks };
         if (recreate)
         {
-            var fresh = ServerHandlers.ResetState(data, sessionId);
+            var fresh = ServerHandlers.ResetState(data, sessionId, now());
             await store.SaveAsync(fresh, null);
             response.State = fresh;
         }

@@ -117,13 +117,13 @@ namespace BunDauPeo.EditorTools
             var view = viewRect.gameObject.AddComponent<ResourceBarView>();
 
             var bar = NewRect("ResourceBar_PH_700x76", canvas);
-            Place(bar, TopLeft, TopLeft, new Vector2(460, -20), new Vector2(4 * ResourceSlotWidth, 76));
+            Place(bar, TopLeft, TopLeft, new Vector2(460, -20), new Vector2(3 * ResourceSlotWidth, 76));
             AddImage(bar, sprite, ResourceBarColor, raycast: false);
 
-            var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" };
-            // Icon tạm (hình có sẵn: tròn/vuông), thay qua Inspector: Thể lực tròn xanh lá, Coin tròn vàng, Vật liệu vuông nâu, Gem vuông xoay xanh dương.
-            var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Material_PH_36x36", "ResIcon_Gem_PH_36x36" };
-            var iconColors = new[] { new Color(0.35f, 0.75f, 0.35f), new Color(0.95f, 0.78f, 0.15f), new Color(0.55f, 0.37f, 0.20f), new Color(0.25f, 0.55f, 0.95f) };
+            var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResGem_PH_175x76" };
+            // Icon tạm (hình có sẵn: tròn/vuông), thay qua Inspector: Thể lực tròn xanh lá, Coin tròn vàng, Gem vuông xoay xanh dương.
+            var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Gem_PH_36x36" };
+            var iconColors = new[] { new Color(0.35f, 0.75f, 0.35f), new Color(0.95f, 0.78f, 0.15f), new Color(0.25f, 0.55f, 0.95f) };
             var slots = new GameObject[slotNames.Length];
             var texts = new Text[slotNames.Length];
             var plus = new System.Collections.Generic.List<Button>();
@@ -133,12 +133,11 @@ namespace BunDauPeo.EditorTools
                 var slot = NewRect(slotNames[i], bar);
                 Place(slot, TopLeft, TopLeft, new Vector2(i * ResourceSlotWidth, 0), new Vector2(ResourceSlotWidth, 76));
                 slots[i] = slot.gameObject;
-                var hasPlus = i != 2;
                 // Thể lực: icon + số ở dòng trên, "+1 sau m:ss" nhỏ ở dòng dưới (chỉ rộng tới trước nút +).
                 var icon = NewRect(iconNames[i], slot);
                 Place(icon, TopLeft, TopLeft, new Vector2(10, -(ResourceRowCenter - 18)), new Vector2(36, 36));
                 AddImage(icon, i < 2 ? knob : sprite, iconColors[i], raycast: false).type = Image.Type.Simple;
-                if (i == 3)
+                if (i == 2)
                 {
                     // Xoay quanh tâm (pivot mặc định ở góc trên-trái làm kim cương trôi lên trên thanh) và co 1/√2 để khung bao 36×36 bằng các icon khác.
                     icon.pivot = new Vector2(0.5f, 0.5f);
@@ -147,7 +146,7 @@ namespace BunDauPeo.EditorTools
                     icon.localScale = new Vector3(0.7071f, 0.7071f, 1f);
                 }
                 var value = NewText("ValueText", slot, font, "", 32, TextAnchor.MiddleLeft, ResourceTextColor);
-                var valueWidth = hasPlus ? 69f : 115f;
+                const float valueWidth = 69f;
                 if (i == 0)
                 {
                     Place(value.rectTransform, TopLeft, TopLeft, new Vector2(52, -(ResourceRowCenter - 21)), new Vector2(valueWidth, 42));
@@ -169,7 +168,6 @@ namespace BunDauPeo.EditorTools
                 value.horizontalOverflow = HorizontalWrapMode.Wrap;
                 texts[i] = value;
 
-                if (!hasPlus) continue;
                 var button = NewButton("ResPlus_PH_44x44", slot, knob, font, "+", ButtonColor, new Vector2(1, 0.5f), new Vector2(-6, ResourceBarHeight / 2 - ResourceRowCenter), new Vector2(44, 44));
                 ((Image)button.targetGraphic).type = Image.Type.Simple;
                 var label = button.GetComponentInChildren<Text>();

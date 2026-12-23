@@ -27,33 +27,33 @@ namespace BunDauPeo.EditorTools
             }),
             ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel" }),
             ("TopBar", new[] { "ResourceBarView", "ResourceBar_PH_700x76", "MenuPanel_PH_1920x1080", "AlertBtn_PH_110x100", "HubNav", "NavBar_PH_1920x120", "ComingSoonToast" }),
-            ("Popups", new[] { "NotifyPopup", "ProfilePopup", "AfkPopupRoot", "AfkPopup", "LevelUpPopupRoot", "LevelUpPopup" }),
+            ("Popups", new[] { "NotifyPopup", "ProfilePopup", "LevelUpPopupRoot", "LevelUpPopup" }),
             ("MiniGames", new[] { "MemoryGameRoot", "MemoryGameScreen", "ConnectGameScreen", "ConnectGameRoot", "WordleGameScreen", "WordleGameRoot", "MiniGameLauncher" }),
             ("Alerts", new[] { "IconicIntroRoot", "IconicIntroPopup", "EventPopupRoot", "EventPopup", "IconicWorldView", "StoryUnlockRoot", "StoryUnlockPresenter" }),
         };
 
         public const string FxLayer = "FxLayer";
 
-        // X (script, luôn bật) → XRoot (hình, tắt khi màn đóng). Spec 6.1 bước 2: 17 màn ★ + ResourceBar + NavBar.
+        // X (script, luôn bật) → XRoot (hình, tắt khi màn đóng). Spec 6.1 bước 2: 16 màn ★ + ResourceBar + NavBar.
         public static readonly IReadOnlyDictionary<string, string> HolderToRoot = new Dictionary<string, string>
         {
             ["CastPanel"] = "CastPanelRoot", ["UpgradeTestPanel"] = "UpgradePanelRoot", ["StoryPlayerPopup"] = "StoryPlayerRoot",
             ["GuestProfilePage"] = "GuestProfileRoot", ["MissionsPage"] = "MissionsPageRoot", ["MailPage"] = "MailPageRoot", ["QualityPopup"] = "QualityPopupRoot",
             ["FurnitureShopPanel"] = "FurnitureShopRoot", ["FurnitureStoragePanel"] = "FurnitureStorageRoot",
             ["ResourceBarView"] = "ResourceBar_PH_700x76", ["HubNav"] = "NavBar_PH_1920x120",
-            ["AfkPopup"] = "AfkPopupRoot", ["LevelUpPopup"] = "LevelUpPopupRoot",
+            ["LevelUpPopup"] = "LevelUpPopupRoot",
             ["MemoryGameScreen"] = "MemoryGameRoot", ["ConnectGameScreen"] = "ConnectGameRoot", ["WordleGameScreen"] = "WordleGameRoot",
             ["IconicIntroPopup"] = "IconicIntroRoot", ["EventPopup"] = "EventPopupRoot", ["StoryUnlockPresenter"] = "StoryUnlockRoot",
         };
 
-        // Spec 4.3: 25 màn thành prefab, gốc trùng tên file, ở UI/Prefabs/new/Restaurant/<Nhóm>/. Còn lại ở scene.
+        // Spec 4.3: 24 màn thành prefab, gốc trùng tên file, ở UI/Prefabs/new/Restaurant/<Nhóm>/. Còn lại ở scene.
         public static readonly (string Group, string[] Names)[] Prefabs =
         {
             ("Panels", new[] { "CastPanel", "UpgradeTestPanel", "StoryPlayerPopup", "GuestProfilePage", "MissionsPage", "MailPage", "QualityPopup" }),
             ("Build", new[] { "FurnitureShopPanel", "FurnitureStoragePanel" }),
             ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel" }),
             ("TopBar", new[] { "MenuPanel_PH_1920x1080" }),
-            ("Popups", new[] { "NotifyPopup", "ProfilePopup", "AfkPopup", "LevelUpPopup" }),
+            ("Popups", new[] { "NotifyPopup", "ProfilePopup", "LevelUpPopup" }),
             ("MiniGames", new[] { "MemoryGameScreen", "ConnectGameScreen", "WordleGameScreen" }),
             ("Alerts", new[] { "IconicIntroPopup", "EventPopup", "StoryUnlockPresenter" }),
         };

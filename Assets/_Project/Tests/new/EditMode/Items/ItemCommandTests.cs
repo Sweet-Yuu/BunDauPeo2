@@ -252,12 +252,22 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ReportRestaurantCoin_MovesAnchorToNow()
+        public void ReportRestaurantCoin_KeepsUnusedAllowance_NeverAboveTheCap()
         {
             var s = Anchored(3);
-            Report(s, 1);
-            Assert.AreEqual(Now.Ticks, s.RestaurantCoinAnchorUtcTicks, "the unused allowance is dropped");
-            Assert.AreEqual(30, Report(s, 1000, Now.AddSeconds(30)));
+            Assert.AreEqual(1, Report(s, 1));
+            Assert.AreEqual(100, Report(s, 100, Now.AddSeconds(1)), "a big reward right after a small report is not clipped");
+            Assert.AreEqual(109, Report(s, 1000, Now.AddSeconds(30)), "3.5 minutes x 60 = 210 in total, 101 already used");
+            Assert.AreEqual(0, Report(s, 1000, Now.AddSeconds(30)));
+        }
+
+        [Test]
+        public void ReportRestaurantCoin_ManySmallReports_SumStaysUnderTheCap()
+        {
+            var s = Anchored(1);
+            for (var i = 0; i < 100; i++) Report(s, 7, Now.AddMilliseconds(i * 10));
+            Assert.LessOrEqual(s.Coin, 61, "60 Coin/minute over 61 seconds");
+            Assert.Greater(s.Coin, 50, "rounding does not eat the allowance");
         }
 
         // ---- Lệnh Dev (7.7) ----

@@ -54,7 +54,6 @@ namespace BunDauPeo.EditorTools
         private static readonly Color FullText = new(0.78f, 0.35f, 0f);
 
         // Hộp vẽ trên thanh giữ cỡ cũ (spec UI hub 5.5); test đọc lại hai hằng này.
-        internal static readonly Vector2 AfkPopupSize = new(1100, 700);
 
         private static readonly Vector2 Center = new(0.5f, 0.5f);
         private static readonly Vector2 TopLeft = new(0, 1);
@@ -235,15 +234,12 @@ namespace BunDauPeo.EditorTools
             storySo.ApplyModifiedPropertiesWithoutUndo();
             hubSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // Hộp Thu AFK dựng sau thanh và có Canvas con (OverBar) nên vẽ đè lên thanh.
-            var afkPopup = BuildAfkPopup(canvas, font, sprite);
             CharactersSceneBuilder.BuildLevelUpPopup(canvas, sprite, font);
             // Khách quen, popup giới thiệu, màn Lật hình, popup sự kiện (Phiên 4): chip nổi nằm trong FloatLayer, dưới HUD.
             IconicSceneBuilder.BuildPlay(canvas, floatLayer, camera, furniture, actors, customerTemplate, font, sprite, knob);
             StorySceneBuilder.BuildUnlockPopup(canvas, font, sprite, knob, storyPlayer, canvas.GetComponentInChildren<IconicIntroPopup>(true));
-            viewSo.FindProperty("_afkPopup").objectReferenceValue = afkPopup;
             viewSo.ApplyModifiedPropertiesWithoutUndo();
-            MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, afkPopup, profilePopup);
+            MissionsPageBuilder.WireTargets(missionsPage, hub, upgradePanel, profilePopup);
             NavBarBuilder.WireNotify(notifyView, hub, notifyPopup, missionsPage, mailPage, storyView);
 
             FxBuilder.AddLayer(canvas, withHooks: true);
@@ -894,34 +890,6 @@ namespace BunDauPeo.EditorTools
             return (root, box);
         }
 
-        // Popup Thu AFK (spec 5.4): vắng bao lâu, Coin chờ, chất lượng, hệ số, Coin nhận, mẹo, Thu thập / Để sau.
-        private static AfkPopup BuildAfkPopup(RectTransform canvas, Font font, Sprite sprite)
-        {
-            var (root, box) = PopupFrame(canvas, sprite, "AfkPopupRoot", "AfkPopupBox", AfkPopupSize);
-            var title = PopupLabel(box, font, "TitleText", "restaurant.afk_title", 54, DarkText, -30, 800, 70);
-            title.fontStyle = FontStyle.Bold;
-            var summary = PopupLine(box, font, "SummaryText", "", 36, DarkText, -125, 960, 260);
-            summary.alignment = TextAnchor.UpperLeft;
-            var tip = PopupLine(box, font, "TipText", "", 30, SoftText, -395, 1000, 50);
-            var full = PopupLine(box, font, "FullText", "", 34, FullText, -450, 1000, 48);
-            var message = PopupLine(box, font, "MessageText", "", 30, IncidentHintText, -505, 1000, 48);
-            var later = NewButton("LaterButton", box, sprite, font, UiText.Get("restaurant.later"), GreyButton, BottomCenter, new Vector2(0, 40), new Vector2(340, 100));
-            NavBarBuilder.OverBar(root);
-            root.gameObject.SetActive(false);
-
-            var popup = NewRect("AfkPopup", canvas).gameObject.AddComponent<AfkPopup>();
-            var so = new SerializedObject(popup);
-            so.FindProperty("_root").objectReferenceValue = root.gameObject;
-            so.FindProperty("_summaryText").objectReferenceValue = summary;
-            so.FindProperty("_tipText").objectReferenceValue = tip;
-            so.FindProperty("_fullText").objectReferenceValue = full;
-            so.FindProperty("_messageText").objectReferenceValue = message;
-            so.FindProperty("_laterButton").objectReferenceValue = later;
-            so.FindProperty("_laterLabel").objectReferenceValue = later.GetComponentInChildren<Text>();
-            so.ApplyModifiedPropertiesWithoutUndo();
-            return popup;
-        }
-
         // Màn Chất lượng (spec redesign 4.6), mở bằng thẻ sao ở HUD: 9 hàng theo QualityCategory (tên, thanh 0-100, điểm, gợi ý, nút) và hộp "Tác dụng hiện tại" bên phải.
         // Nút Mua mở Xây dựng + Cửa hàng lọc; nút Nâng cấp (Phục vụ nhanh) mở trang Nâng cấp. Giữ nền sáng của màn quán.
         private static QualityPopup BuildQualityPopup(RectTransform canvas, Font font, Sprite sprite, Button open)
@@ -1115,6 +1083,7 @@ namespace BunDauPeo.EditorTools
                 FitText(text, 20, 36);
             }
 
+            HideUpgradeItem(list);
             list.gameObject.SetActive(false);
 
             var menu = root.gameObject.AddComponent<RestaurantMenu>();
@@ -1128,6 +1097,13 @@ namespace BunDauPeo.EditorTools
             SetRefs(so.FindProperty("_items"), items);
             so.ApplyModifiedPropertiesWithoutUndo();
             return (root, items[0], items[1], items[2], items[3]);
+        }
+
+        // 6 nâng cấp quán không bán nữa (Kattery v2, spec Item 8.3): ẩn mục Nâng cấp, dồn Khách quen lên chỗ trống. KatteryCleanup vá scene đang có bằng hàm này.
+        internal static void HideUpgradeItem(RectTransform list)
+        {
+            list.Find("UpgradeButton").gameObject.SetActive(false);
+            ((RectTransform)list.Find("RegularsButton")).anchoredPosition = new Vector2(0, -2 * (MenuItemSize.y + MenuItemGap));
         }
 
         // Nút Ẩn/Hiện HUD (spec 1e, UI đợt 2): trên-phải, ngay trái Alerts cách ColumnGap. Nằm ngoài LobbyHud và các root bị ẩn; PlaceController bật/tắt cả HUD bằng cơ chế _hud của Xây dựng.

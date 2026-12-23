@@ -117,11 +117,11 @@ namespace BunDauPeo.Tests
             }
 
             var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, 100000);
+            wallet.Grant(CurrencyType.Coin, 100000);
             var config = RestaurantTestData.Config();
             TestData.SetRef(config, "_furniture", RestaurantTestData.FurnitureCatalog(extra));
             var service = new RestaurantService(config, save, wallet, roster, new System.Random(1), new FakeClock(),
-                ScriptableObject.CreateInstance<LevelConfig>(), () => true);
+                ScriptableObject.CreateInstance<LevelConfig>(), () => true, payFurniture: wallet.PayFrom(config));
             return (service, save, wallet);
         }
 
@@ -143,7 +143,7 @@ namespace BunDauPeo.Tests
             var broom = RestaurantTestData.Furniture("broom", FurnitureKind.Decor, 1, 1, cost: 100, max: 1,
                 category: QualityCategory.Hygiene, qualityPoints: 40, cleaning: 1f);
             var (service, save, _) = MakeService(broom);
-            Assert.AreEqual(FurnitureStatus.Success, service.Furniture.Buy("broom", place: true).Status);
+            Assert.AreEqual(FurnitureStatus.Success, service.Furniture.BuyAsync("broom", place: true).Sync().Status);
             Assert.AreEqual(1.0, service.Furniture.CleaningPerSecond, 1e-6);
             save.RestaurantDirt = 60f;
 
@@ -160,7 +160,7 @@ namespace BunDauPeo.Tests
         {
             var broom = RestaurantTestData.Furniture("broom", FurnitureKind.Decor, 1, 1, cost: 100, max: 1, cleaning: 1f);
             var (service, _, _) = MakeService(broom);
-            service.Furniture.Buy("broom", place: false);
+            service.Furniture.BuyAsync("broom", place: false).Sync();
 
             Assert.AreEqual(0.0, service.Furniture.CleaningPerSecond, 1e-9);
         }

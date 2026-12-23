@@ -7,12 +7,12 @@ using UnityEngine;
 
 namespace BunDauPeo.Tests
 {
-    // D-022 bước 3+4 spec 5.2: 17 hộp ở Quán có PopupMotion + CanvasGroup; hộp kín màn chỉ mờ (_box trống), còn lại _box là con của gốc.
+    // D-022 bước 3+4 spec 5.2: 16 hộp ở Quán có PopupMotion + CanvasGroup; hộp kín màn chỉ mờ (_box trống), còn lại _box là con của gốc.
     public class PopupMotionTests
     {
         private static readonly string[] Roots =
         {
-            "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "AfkPopupRoot", "SmallConfirmRoot", "NotifyPopup",
+            "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "SmallConfirmRoot", "NotifyPopup",
             "IconicIntroRoot", "StoryUnlockRoot", "LevelUpPopupRoot", "ProfilePopup", "StaminaCapConfirmRoot", "HistoryPopup",
             "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot",
         };
@@ -20,7 +20,7 @@ namespace BunDauPeo.Tests
         private static readonly string[] FullScreen = { "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot" };
 
         [Test]
-        public void RestaurantScene_17Roots_HavePopupMotion()
+        public void RestaurantScene_16Roots_HavePopupMotion()
         {
             RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
@@ -38,7 +38,7 @@ namespace BunDauPeo.Tests
                     else Assert.AreEqual(root, box != null ? box.parent : null, $"{name}: _box phải là con của gốc");
                 }
 
-                Assert.AreEqual(Roots.Length, RestaurantSceneTests.All<PopupMotion>(scene).Length, "chỉ 17 gốc có PopupMotion");
+                Assert.AreEqual(Roots.Length, RestaurantSceneTests.All<PopupMotion>(scene).Length, "chỉ 16 gốc có PopupMotion");
             });
         }
     }

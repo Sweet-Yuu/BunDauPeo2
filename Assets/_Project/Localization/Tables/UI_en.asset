@@ -185,7 +185,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271016
-    m_Localized: Not enough Coin or Material.
+    m_Localized: Not enough Coin.
     m_Metadata:
       m_Items: []
   - m_Id: 1798271017
@@ -270,8 +270,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271037
-    m_Localized: "Arrivals \xD7{0}\nRegular patience \xD7{1}\nCoin bonus +{2}%\nEXP
-      potion {3}%"
+    m_Localized: "Arrivals \xD7{0}\nRegular patience \xD7{1}\nCoin bonus +{2}%"
     m_Metadata:
       m_Items: []
   - m_Id: 1798271038
@@ -824,10 +823,7 @@ MonoBehaviour:
   - m_Id: 1798271174
     m_Localized: 'Player level: {0}
 
-      Character level cap: {0}
-
-      Reward:
-      {1} Coin + {2} EXP Potion'
+      Reward: {1} Coin'
     m_Metadata:
       m_Items: []
   - m_Id: 1798271175
@@ -875,7 +871,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271186
-    m_Localized: Level cap (= player level)  {0}
+    m_Localized: Level cap  {0}
     m_Metadata:
       m_Items: []
   - m_Id: 1798271187
@@ -887,7 +883,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1798271189
-    m_Localized: Level up ({0} potion + {1} Coin)
+    m_Localized: Level up ({0} Coin)
     m_Metadata:
       m_Items: []
   - m_Id: 1798271190
@@ -1958,7 +1954,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1802465495
-    m_Localized: 'Reward: {0} Coin + {1} EXP potion'
+    m_Localized: 'Reward: {0} Coin'
     m_Metadata:
       m_Items: []
   - m_Id: 1802465496
@@ -2039,7 +2035,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1802465515
-    m_Localized: Got {0} Coin + {1} EXP potion
+    m_Localized: Got {0} Coin
     m_Metadata:
       m_Items: []
   - m_Id: 1802465516
@@ -2364,6 +2360,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2657672654712834
     m_Localized: 'From: DEV button'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2709831576416256
+    m_Localized: Max level reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2709831899377664
+    m_Localized: Upgrades are unavailable for now.
     m_Metadata:
       m_Items: []
   references:

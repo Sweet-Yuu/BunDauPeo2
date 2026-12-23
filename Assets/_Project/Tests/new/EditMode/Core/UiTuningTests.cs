@@ -210,8 +210,6 @@ namespace BunDauPeo.Tests
         private static readonly Dictionary<string, float[]> OldColors = new()
         {
             { "Battle.CurrencyCoin", new[] { 0.95f, 0.8f, 0.25f, 1f } },
-            { "Battle.CurrencyExpPotion", new[] { 0.55f, 0.85f, 0.45f, 1f } },
-            { "Battle.CurrencyMaterial", new[] { 0.65f, 0.45f, 0.28f, 1f } },
             { "Battle.CurrencyOther", new[] { 0.35f, 0.65f, 0.95f, 1f } },
             { "Battle.DamageOnAlly", new[] { 1f, 0.55f, 0.45f, 1f } },
             { "Battle.DamageOnEnemy", new[] { 1f, 1f, 1f, 1f } },

@@ -19,18 +19,23 @@ namespace BunDauPeo.Combat
         private static readonly IReadOnlyList<CurrencyAmount> NoRewards = Array.Empty<CurrencyAmount>();
 
         internal StageCompleteResult(StageCompleteStatus status, bool firstClear = false, IReadOnlyList<CurrencyAmount> rewards = null,
-            int staminaSpent = 0, bool saved = false)
+            int staminaSpent = 0, bool saved = false, IReadOnlyList<ItemCount> items = null, IReadOnlyList<ItemCount> mailed = null)
         {
             Status = status;
             FirstClear = firstClear;
             Rewards = rewards ?? NoRewards;
             StaminaSpent = staminaSpent;
             Saved = saved;
+            Items = items ?? Array.Empty<ItemCount>();
+            Mailed = mailed ?? Array.Empty<ItemCount>();
         }
 
         public StageCompleteStatus Status { get; }
         public bool FirstClear { get; }
         public IReadOnlyList<CurrencyAmount> Rewards { get; }
+        // Item thưởng đã vào kho, và phần dư vào thư vì kho đầy.
+        public IReadOnlyList<ItemCount> Items { get; }
+        public IReadOnlyList<ItemCount> Mailed { get; }
         // Thể lực đã trả lúc vào trận, chỉ để hiện; CompleteBattle không đụng thể lực.
         public int StaminaSpent { get; }
         public bool Saved { get; }
@@ -41,7 +46,6 @@ namespace BunDauPeo.Combat
     public sealed class StageProgressService
     {
         private readonly PlayerSave _save;
-        private readonly Wallet _wallet;
         private readonly StageCatalog _catalog;
         private readonly StaminaService _stamina;
         private readonly IGameServer _server;
@@ -52,12 +56,11 @@ namespace BunDauPeo.Combat
         private readonly Queue<string> _pendingStories = new();
 
         // apply chép state server vào PlayerSave và báo view; trả false khi lưu bản đệm thất bại.
-        public StageProgressService(PlayerSave save, Wallet wallet, StageCatalog catalog, StaminaService stamina,
+        public StageProgressService(PlayerSave save, StageCatalog catalog, StaminaService stamina,
             IGameServer server, CommandGate gate, Func<ServerState, bool> apply, Func<bool> persist = null)
         {
             _persist = persist ?? (() => true);
             _save = save ?? throw new ArgumentNullException(nameof(save));
-            _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
             _catalog = catalog;
             _stamina = stamina ?? throw new ArgumentNullException(nameof(stamina));
             _server = server ?? throw new ArgumentNullException(nameof(server));
@@ -134,7 +137,7 @@ namespace BunDauPeo.Combat
             return _stamina.CanAfford(stage.StaminaCost) ? StageEnterStatus.Ready : StageEnterStatus.NotEnoughStamina;
         }
 
-        // Server cộng Gem và đánh dấu màn qua; Material là phần máy giữ nên cộng vào ví một lần, sau khi lệnh thành công.
+        // Server cộng mọi phần thưởng và đánh dấu màn qua; payload chỉ để hiện màn kết quả.
         public async Task<StageCompleteResult> CompleteBattleAsync(BattleSession won)
         {
             if (won == null) throw new ArgumentNullException(nameof(won));
@@ -180,8 +183,6 @@ namespace BunDauPeo.Combat
 
             if (payload == null || response.State == null) return new StageCompleteResult(StageCompleteStatus.Offline);
 
-            // shortcut: Coin máy còn giữ ở ví tới Task 7 Kattery v2 (đọc Coin, Item từ state); cộng trước, rồi áp state: lần lưu ghi cả hai.
-            if (payload.Coin > 0) _wallet.Add(CurrencyType.Coin, payload.Coin);
             won.RewardsClaimed = true;
             var saved = _apply(response.State);
             var rewards = new List<CurrencyAmount>();
@@ -189,7 +190,8 @@ namespace BunDauPeo.Combat
             if (payload.Gem > 0) rewards.Add(new CurrencyAmount(CurrencyType.Gem, payload.Gem));
             if (payload.FirstClear) QueueStoryPopup(id);
             Changed.SafeInvoke();
-            return new StageCompleteResult(StageCompleteStatus.Success, payload.FirstClear, rewards, stage.StaminaCost, saved);
+            return new StageCompleteResult(StageCompleteStatus.Success, payload.FirstClear, rewards, stage.StaminaCost, saved,
+                payload.Items, payload.Mailed);
         }
 
         public async Task<StageCompleteResult> CompleteStoryAsync(string id)

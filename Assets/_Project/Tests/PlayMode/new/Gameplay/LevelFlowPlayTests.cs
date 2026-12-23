@@ -18,7 +18,7 @@ using Object = UnityEngine.Object;
 
 namespace BunDauPeo.PlayModeTests
 {
-    // Cấp nhân vật đầu-cuối qua game thật (Boot → Lobby, server giả, save tạm): EXP khi vào trận, nâng cấp bằng thuốc + Coin, vòng đầy đủ.
+    // Cấp nhân vật đầu-cuối qua game thật (Boot → Lobby, server giả, save tạm): EXP khi vào trận, nâng cấp bằng Coin, vòng đầy đủ.
     public class LevelFlowPlayTests
     {
         private const float SceneTimeout = 30f;
@@ -128,6 +128,12 @@ namespace BunDauPeo.PlayModeTests
             session.ApplyServerState(_server.State);
         }
 
+        private void SetServerCoin(GameSession session, long amount)
+        {
+            _server.State.Coin = amount;
+            session.ApplyServerState(_server.State);
+        }
+
         private IEnumerator Enter(CombatService combat, string stageId)
         {
             var enter = combat.EnterStageAsync(stageId);
@@ -172,28 +178,20 @@ namespace BunDauPeo.PlayModeTests
             var popup = Object.FindFirstObjectByType<LevelUpPopupView>();
             Assert.IsNotNull(popup, Where("Lobby phải có popup lên cấp"));
             Assert.IsTrue(popup.IsOpen, Where("popup lên cấp phải hiện"));
-            Assert.AreEqual(coinBefore + 400, session.Wallet.Get(CurrencyType.Coin), Where("thưởng 200 × cấp mới Coin"));
-            Assert.AreEqual(5, session.Wallet.Get(CurrencyType.ExpPotion), Where("thưởng 5 thuốc"));
+            Assert.AreEqual(coinBefore + 400, session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("thưởng 200 × cấp mới Coin"));
+            Assert.AreEqual(_server.State.Coin, session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("Coin là số server giữ"));
         }
 
         [UnityTest, Timeout(180000)]
         public IEnumerator UpgradeCharacter_RaisesStatsAndSpendsCost()
         {
-            _step = "U1 Boot, cấp thuốc và Coin";
+            _step = "U1 Boot, cấp Coin ở server";
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var levels = ServiceLocator.Get<CharacterLevelService>();
-            var config = ServiceLocator.Get<LevelConfig>();
             var starter = ServiceLocator.Get<Roster>().GetOwned()[0].Id;
-            // Người chơi Lv2 (trần cấp nhân vật 2); thuốc và Coin đủ cho một bậc (2 × 2 thuốc, 100 × 2 Coin).
-            session.Save.PlayerExp = config.ExpToNext(1);
-            session.Wallet.Add(CurrencyType.ExpPotion, 10);
-            session.Wallet.Add(CurrencyType.Coin, 1000);
-            session.Wallet.NotifyChanged();
-            yield return null;
-            yield return null; // canvas của popup vừa bật cần vài khung để nhận raycast
-            yield return ClickWhenReady("LevelUpOkBtn_PH_320x100"); // Lv2 mở popup lên cấp, đóng trước khi bấm thẻ
-            var coinBefore = session.Wallet.Get(CurrencyType.Coin);
+            // Đủ đúng một bậc (100 × 2 Coin): nâng xong thì nút phải tắt vì hết Coin.
+            SetServerCoin(session, 200);
             Assert.AreEqual(1, levels.GetLevel(starter), Where("Lv1 lúc đầu"));
 
             _step = "U2 mở thẻ, bấm Nâng cấp";
@@ -205,47 +203,50 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "U3 kiểm";
             Assert.AreEqual(2, levels.GetLevel(starter), Where("cấp +1"));
-            Assert.AreEqual(6, session.Wallet.Get(CurrencyType.ExpPotion), Where("trừ 4 thuốc"));
-            Assert.AreEqual(coinBefore - 200, session.Wallet.Get(CurrencyType.Coin), Where("trừ 200 Coin"));
-            StringAssert.Contains("2/2", GameObject.Find("LevelLineText").GetComponent<Text>().text, Where("dòng cấp"));
+            Assert.AreEqual(2, _server.State.CharacterLevels.Single(l => l.CharacterId == starter).Level, Where("server giữ cấp mới"));
+            Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("trừ 200 Coin"));
+            Assert.AreEqual(session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, _server.State.Coin, Where("Coin khớp server"));
+            StringAssert.Contains($"2/{levels.MaxLevel}", GameObject.Find("LevelLineText").GetComponent<Text>().text, Where("dòng cấp"));
             Assert.AreNotEqual(hpBefore, GameObject.Find("HpText").GetComponent<Text>().text, Where("panel hiện HP mới"));
-            Assert.IsFalse(GameObject.Find("LevelUpBtn_PH_760x110").GetComponent<Button>().interactable, Where("đã chạm trần cấp người chơi"));
+            Assert.IsFalse(GameObject.Find("LevelUpBtn_PH_760x110").GetComponent<Button>().interactable, Where("hết Coin"));
             yield return null;
             ScreenCapture1080.Capture("level-detail.png"); // ảnh đính kèm báo cáo; đặt cuối vì Capture đổi Canvas
         }
 
         [UnityTest, Timeout(180000)]
-        public IEnumerator FullLoop_EnterStageWinCollectPotionUpgradeEnterAgain()
+        public IEnumerator FullLoop_EnterStageWinCollectRewardUpgradeEnterAgain()
         {
             _step = "F1 Boot, vào màn";
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var startCoin = _server.State.Coin;
             var combat = ServiceLocator.Get<CombatService>();
             var levels = ServiceLocator.Get<CharacterLevelService>();
             var config = ServiceLocator.Get<LevelConfig>();
             var battle = PrepareFirstBattle(session, combat);
             var starter = ServiceLocator.Get<Roster>().GetBattleTeam()[0].Id;
-            session.Save.PlayerExp = config.ExpToNext(1); // Lv2: trần cấp nhân vật 2
-            session.Wallet.NotifyChanged();
             yield return Enter(combat, battle.Id);
             var first = combat.Current.Allies.First(u => u.Character.Id == starter);
             var hpLv1 = first.MaxHp;
 
-            _step = "F2 thắng, nhận thuốc";
+            _step = "F2 thắng, nhận thưởng";
             var played = combat.Current;
+            var gemBefore = _server.State.Gem;
             Win(played);
             Assert.AreEqual(BattleState.Won, played.State, Where("thắng màn Battle đầu"));
             var done = combat.Progress.CompleteBattleAsync(played);
             yield return new WaitUntil(() => done.IsCompleted);
             Assert.AreEqual(StageCompleteStatus.Success, done.Result.Status, Where("nhận thưởng"));
-            var potion = session.Wallet.Get(CurrencyType.ExpPotion);
-            Assert.GreaterOrEqual(potion, 10, Where("thuốc lần đầu về ví"));
+            var gem = battle.FirstClearReward.Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount);
+            Assert.Greater(gem, 0, Where("màn đầu phải có thưởng Gem lần đầu"));
+            Assert.AreEqual(gemBefore + gem, session.Wallet.Get(CurrencyType.Gem), Where("Gem lần đầu về ví"));
 
             _step = "F3 nâng nhân vật";
-            session.Wallet.Add(CurrencyType.Coin, 1000);
-            var result = levels.TryLevelUp(starter);
-            Assert.AreEqual(LevelUpStatus.Success, result.Status, Where("nâng cấp"));
-            Assert.IsTrue(result.Saved, Where("lưu"));
+            SetServerCoin(session, 1000);
+            var up = levels.TryLevelUpAsync(starter);
+            yield return new WaitUntil(() => up.IsCompleted);
+            Assert.AreEqual(LevelUpStatus.Success, up.Result.Status, Where("nâng cấp"));
+            Assert.AreEqual(2, new SaveService(GameBootstrap.SavePathOverride).Load().CharacterLevels.Single(l => l.CharacterId == starter).Level, Where("lưu"));
 
             _step = "F4 vào lại, chỉ số tăng";
             combat.EndBattle();
@@ -261,7 +262,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(OnlineStatus.Ok, ServiceLocator.Get<GameResetter>().ResetAsync().Result, Where("Reset"));
             Assert.AreEqual(0, session.Save.PlayerExp, Where("EXP sau Reset"));
             Assert.AreEqual(0, session.Save.CharacterLevels.Count, Where("cấp nhân vật sau Reset"));
-            Assert.AreEqual(0, session.Wallet.Get(CurrencyType.ExpPotion), Where("thuốc sau Reset"));
+            Assert.AreEqual(startCoin, session.Wallet.Get(CurrencyType.Coin), Where("Coin sau Reset về StartingCoin"));
         }
     }
 }

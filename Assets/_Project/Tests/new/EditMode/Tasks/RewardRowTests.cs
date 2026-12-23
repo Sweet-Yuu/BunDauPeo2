@@ -35,7 +35,7 @@ namespace BunDauPeo.Tests
         public void RewardRow_Show_TwoLines_TwoCellsWithAmountsAndColors()
         {
             Assert.IsTrue(_row.HasAllReferences());
-            _row.Show(Lines((CurrencyType.Material, 30), (CurrencyType.Gem, 150)), "Lần đầu");
+            _row.Show(Lines((CurrencyType.Coin, 30), (CurrencyType.Gem, 150)), "Lần đầu");
 
             Assert.IsTrue(_row.gameObject.activeSelf);
             Assert.IsTrue(Cell(0).gameObject.activeSelf);
@@ -43,20 +43,11 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(Cell(2).gameObject.activeSelf);
             Assert.IsFalse(Cell(3).gameObject.activeSelf);
             Assert.AreEqual("150 Gem", Cell(1).GetComponentInChildren<UnityEngine.UI.Text>(true).text);
-            Assert.AreEqual(CombatViewText.CurrencyColor(CurrencyType.Material), Cell(0).GetComponentInChildren<UnityEngine.UI.Text>(true).color);
+            Assert.AreEqual(CombatViewText.CurrencyColor(CurrencyType.Coin), Cell(0).GetComponentInChildren<UnityEngine.UI.Text>(true).color);
             Assert.AreEqual(CombatViewText.CurrencyColor(CurrencyType.Gem), Cell(1).GetComponentInChildren<UnityEngine.UI.Text>(true).color);
             Assert.AreEqual(Color.white, Cell(0).GetComponent<UnityEngine.UI.Image>().color, "hình ô không bị nhuộm màu");
             Assert.AreEqual(Color.white, Cell(1).GetComponent<UnityEngine.UI.Image>().color, "hình ô không bị nhuộm màu");
             Assert.AreEqual("Lần đầu", _row.transform.Find("Label").GetComponent<UnityEngine.UI.Text>().text);
-        }
-
-        [Test]
-        public void CurrencyCell_ExpPotion_UsesLocalizedName()
-        {
-            Assert.AreEqual("10 Thuốc EXP", CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.ExpPotion, 10)));
-            GameLanguage.Current = Language.En;
-            try { Assert.AreEqual("10 EXP Potion", CombatViewText.CurrencyCell(new CurrencyAmount(CurrencyType.ExpPotion, 10))); }
-            finally { GameLanguage.Current = Language.Vi; }
         }
 
         [Test]
@@ -66,7 +57,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void RewardRow_Show_FiveLines_ShowsFirstFour()
         {
-            _row.Show(Lines((CurrencyType.Coin, 1), (CurrencyType.Gem, 2), (CurrencyType.Material, 3), (CurrencyType.Coin, 4), (CurrencyType.Gem, 5)), "");
+            _row.Show(Lines((CurrencyType.Coin, 1), (CurrencyType.Gem, 2), (CurrencyType.Coin, 3), (CurrencyType.Coin, 4), (CurrencyType.Gem, 5)), "");
 
             for (var i = 0; i < RewardRow.MaxCells; i++) Assert.IsTrue(Cell(i).gameObject.activeSelf, $"cell {i}");
             Assert.AreEqual("4 Coin", Cell(3).GetComponentInChildren<UnityEngine.UI.Text>(true).text, "fifth line is dropped, not the fourth");

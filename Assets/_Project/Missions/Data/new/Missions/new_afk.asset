@@ -16,8 +16,10 @@ MonoBehaviour:
   _tab: 1
   _counter: 6
   _target: 1
-  _locked: 0
+  _locked: 1
   _rewardGem: 50
   _rewardStamina: 0
   _windowStartHour: 0
   _windowEndHour: 0
+  _rewardCoin: 0
+  _rewardItems: []

@@ -27,6 +27,8 @@ namespace BunDauPeo.Boot
         // Quá hạn này mà bảng chữ chưa nạp xong (mạng web lỗi) thì vẫn vào Tiêu đề.
         [SerializeField] private float _textLoadTimeoutSeconds;
 
+        public const string DevItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog_Dev_PH.asset";
+
         // Chỉ bản khởi động thành công mới là "active"; nạp lại scene Boot sẽ sinh bản thứ hai và hai session cùng ghi đè save của nhau.
         private static GameBootstrap _active;
 
@@ -134,6 +136,11 @@ namespace BunDauPeo.Boot
             if (server == null)
             {
                 // Editor chế độ Local: bản đệm làm dữ liệu "server" để tiến độ còn qua các lần Play.
+#if UNITY_EDITOR
+                // Nút DEV "+Item" cấp Item thử (DevGrantItem); chỉ vào dữ liệu của server Local trong Editor, không vào bản xuất cho server thật.
+                var devItems = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemCatalog>(DevItemCatalogPath);
+                if (devItems != null) gameData.Items.AddRange(GameDataBuilder.ItemsOf(devItems));
+#endif
                 var local = new LocalGameServer(gameData);
                 if (cached != null) local.Seed(JsonUtility.ToJson(cached));
                 server = local;
@@ -189,7 +196,11 @@ namespace BunDauPeo.Boot
             }
         }
 
-        private void Update() => _startup?.Sync?.Tick(Time.unscaledDeltaTime);
+        private void Update()
+        {
+            _startup?.Sync?.Tick(Time.unscaledDeltaTime);
+            _startup?.Coins?.Tick(Time.unscaledDeltaTime);
+        }
 
         // Heartbeat TRƯỚC Persist, gọi tường minh vì Unity không đảm bảo thứ tự giữa các MonoBehaviour (spec 10).
         private void OnApplicationPause(bool paused)
@@ -205,6 +216,7 @@ namespace BunDauPeo.Boot
         {
             _startup?.Restaurant?.OnAppPause();
             _startup?.Session?.Persist();
+            _ = _startup?.Coins?.FlushAsync();
             _ = _startup?.Sync?.FlushAsync();
         }
     }

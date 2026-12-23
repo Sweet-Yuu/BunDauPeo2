@@ -75,22 +75,8 @@ namespace BunDauPeo.UI
             }
 
             // _shownLevel chỉ đổi khi người chơi đóng popup: lên cấp lúc vào trận (đổi sang Battle) vẫn được báo khi về Lobby.
-            var (coin, potion) = _service.LevelRewardBetween(_shownLevel, level);
-            _bodyText.text = UiText.Format("level.up_body", level, coin, potion);
+            _bodyText.text = UiText.Format("level.up_body", level, _service.LevelRewardBetween(_shownLevel, level));
             PopupMotion.Open(_root);
-        }
-
-        // Thưởng cộng dồn cho các cấp (from, to].
-        public static (long Coin, long Potion) Reward(LevelConfig config, int from, int to)
-        {
-            long coin = 0, potion = 0;
-            for (var level = from + 1; level <= to; level++)
-            {
-                coin += (long)config.LevelUpRewardCoinPerLevel * level;
-                potion += config.LevelUpRewardPotion;
-            }
-
-            return (coin, potion);
         }
 
         public void Close()

@@ -14,15 +14,13 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.Tests
 {
-    // Kho đồ: năm prefab Item_* để user thay ảnh icon, panel Resources/InventoryPanel ghép prefab lồng, nút trong Menu và số lượng lúc chạy.
+    // Kho đồ: ba prefab Item_* để user thay ảnh icon, panel Resources/InventoryPanel ghép prefab lồng, nút trong Menu và số lượng lúc chạy.
     public class InventoryTests
     {
         private static readonly (InventoryItemKind Kind, string Prefab, string Icon, string Key)[] Items =
         {
             (InventoryItemKind.Coin, "Item_Coin", "Coin_PH_128x128", "currency.coin"),
             (InventoryItemKind.Gem, "Item_Gem", "Gem_PH_128x128", "currency.gem"),
-            (InventoryItemKind.Material, "Item_Material", "Material_PH_128x128", "currency.material"),
-            (InventoryItemKind.ExpPotion, "Item_ExpPotion", "ExpPotion_PH_128x128", "level.potion"),
             (InventoryItemKind.Stamina, "Item_Stamina", "Stamina_PH_128x128", "inventory.stamina"),
         };
 
@@ -113,7 +111,7 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(InventoryPrefabBuilder.ItemPath(Items[i].Kind), AssetDatabase.GetAssetPath(source),
                     "mỗi ô là prefab Item_* lồng để user sửa ảnh ở đúng một chỗ");
                 var rect = (RectTransform)item.transform;
-                Assert.AreEqual(new Vector2(-440 + i * 220, -35), rect.anchoredPosition, Items[i].Kind.ToString());
+                Assert.AreEqual(new Vector2((i - 1) * 300, -35), rect.anchoredPosition, Items[i].Kind.ToString());
             }
 
             var title = prefab.GetComponentsInChildren<LocalizedText>(true).Single(t => t.name == "InventoryTitle");
@@ -191,11 +189,9 @@ namespace BunDauPeo.Tests
         {
             var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             var save = new PlayerSave();
-            save.Balances.Add(new CurrencyAmount(CurrencyType.Coin, 321));
-            save.Balances.Add(new CurrencyAmount(CurrencyType.Material, 55));
-            save.Balances.Add(new CurrencyAmount(CurrencyType.ExpPotion, 9));
             ServerStateApplier.Apply(save, new ServerState
             {
+                Coin = 321,
                 Gem = 1234,
                 Stamina = new StaminaState { Current = 42, AnchorUtcTicks = now.Ticks },
             });
@@ -215,9 +211,9 @@ namespace BunDauPeo.Tests
             view.Show();
             Assert.IsTrue(InventoryOverlay.IsShown);
             Assert.IsTrue(view.IsShown);
-            AssertAmounts(view, "321", "1234", "55", "9", "42/100");
+            AssertAmounts(view, "321", "1234", "42/100");
 
-            wallet.Add(CurrencyType.Coin, 100);
+            wallet.Grant(CurrencyType.Coin, 100);
             Assert.AreEqual("421", Amount(view, InventoryItemKind.Coin));
 
             save.Stamina = new StaminaState { Current = 50, AnchorUtcTicks = now.Ticks };
@@ -237,12 +233,10 @@ namespace BunDauPeo.Tests
         private static string Amount(InventoryPanelView view, InventoryItemKind kind) =>
             view.Items.Single(i => i.Kind == kind).Amount.text;
 
-        private static void AssertAmounts(InventoryPanelView view, string coin, string gem, string material, string potion, string stamina)
+        private static void AssertAmounts(InventoryPanelView view, string coin, string gem, string stamina)
         {
             Assert.AreEqual(coin, Amount(view, InventoryItemKind.Coin), "Coin");
             Assert.AreEqual(gem, Amount(view, InventoryItemKind.Gem), "Gem");
-            Assert.AreEqual(material, Amount(view, InventoryItemKind.Material), "Material");
-            Assert.AreEqual(potion, Amount(view, InventoryItemKind.ExpPotion), "ExpPotion");
             Assert.AreEqual(stamina, Amount(view, InventoryItemKind.Stamina), "Stamina");
         }
 

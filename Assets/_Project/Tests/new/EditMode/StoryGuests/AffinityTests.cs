@@ -81,23 +81,23 @@ namespace BunDauPeo.Tests
         [Test]
         public void LevelUp_PaysThatLevelsGiftOnce_AndReports()
         {
-            Seed(70, 1);
+            Seed(20, 0);
             var change = _service.Win(_def);
-            Assert.AreEqual((1, 2), (change.OldLevel, change.NewLevel));
-            Assert.AreEqual(5, _wallet.Get(CurrencyType.Material), "level 2 gift = Material");
+            Assert.AreEqual((0, 1), (change.OldLevel, change.NewLevel));
+            Assert.AreEqual(100, _wallet.Get(CurrencyType.Coin), "level 1 gift = Coin");
             _service.Lose("mai");
             _service.Win(_def);
-            Assert.AreEqual(5, _wallet.Get(CurrencyType.Material), "level 2 reached again but gift is one-time");
+            Assert.AreEqual(100, _wallet.Get(CurrencyType.Coin), "level 1 reached again but gift is one-time");
         }
 
         [Test]
         public void LevelUp_SkippingTwoLevels_PaysBothGifts()
         {
+            TestData.Edit(_def, so => so.FindProperty("_levelGifts").GetArrayElementAtIndex(1).FindPropertyRelative("Amount").longValue = 50);
             Seed(79, 0);
             _service.Win(_def);
             Assert.AreEqual(2, _service.Level("mai"));
-            Assert.AreEqual(100, _wallet.Get(CurrencyType.Coin), "level 1 gift = Coin");
-            Assert.AreEqual(5, _wallet.Get(CurrencyType.Material));
+            Assert.AreEqual(100 + 50, _wallet.Get(CurrencyType.Coin), "level 1 gift + level 2 gift");
         }
 
         [Test]

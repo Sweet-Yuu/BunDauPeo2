@@ -18,49 +18,39 @@ namespace BunDauPeo.Core
         // Gọi khi save bị thay từ bên ngoài (reset), để view nghe Changed vẽ lại.
         public void NotifyChanged() => Changed.SafeInvoke();
 
+        // Coin quán kiếm được mà server chưa nhận; âm khi khoản chi ở quán lớn hơn khoản thu chưa gửi. Không lưu.
+        public long PendingCoin { get; private set; }
+
+        // Số người chơi thấy: Coin = bản chép của server + Coin quán chưa gửi, không dưới 0.
         public long Get(CurrencyType type)
         {
-            var index = IndexOf(type);
-            return index < 0 ? 0 : _save.Balances[index].Amount;
+            var balance = Balance(type);
+            return type == CurrencyType.Coin && PendingCoin != 0 ? Math.Max(0, balance + PendingCoin) : balance;
         }
 
-        public void Add(CurrencyType type, long amount)
+        // Coin và Gem do server giữ (spec Item 8.1): chỉ đổi khi áp ServerState (ServerStateApplier). Hai hàm này luôn ném để lộ chỗ gọi sai.
+        public void Add(CurrencyType type, long amount) => throw HeldByServer(type);
+
+        public bool TrySpend(params CurrencyAmount[] costs) =>
+            throw HeldByServer(costs is { Length: > 0 } ? costs[0].Type : CurrencyType.Coin);
+
+        private static ArgumentException HeldByServer(CurrencyType type) =>
+            new($"{type} is held by the server; it changes only through ServerStateApplier.", nameof(type));
+
+        // Thu (dương) hoặc chi (âm) Coin ở quán cũ; RestaurantCoinQueue báo lên server.
+        public void AddPendingCoin(long amount)
         {
-            RejectGem(type);
-            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), "Use TrySpend to remove currency.");
             if (amount == 0) return;
-
-            var balance = Get(type);
-            var updated = balance > long.MaxValue - amount ? long.MaxValue : balance + amount;
-            if (updated == balance) return;
-
-            Set(type, updated);
+            PendingCoin += amount;
             Changed.SafeInvoke();
         }
 
-        // Không ghi gì, không phát Changed; luôn khớp với TrySpend vì cả hai dùng chung Plan.
+        // Server đã trả lời lô này: bỏ khỏi số chờ. Không phát Changed vì người gọi áp state mới (hoặc NotifyChanged) ngay sau đó.
+        public void SettlePendingCoin(long amount) => PendingCoin -= amount;
+
+        public void ClearPendingCoin() => PendingCoin = 0;
+
         public bool CanAfford(params CurrencyAmount[] costs) => Plan(costs) != null;
-
-        public bool TrySpend(params CurrencyAmount[] costs)
-        {
-            if (costs != null)
-                foreach (var cost in costs)
-                    if (cost.Amount != 0) RejectGem(cost.Type);
-            var remaining = Plan(costs);
-            if (remaining == null) return false;
-            if (remaining.Count == 0) return true;
-
-            foreach (var pair in remaining) Set(pair.Key, pair.Value);
-            Changed.SafeInvoke();
-            return true;
-        }
-
-        // Gem do server giữ (spec con 4.3): chỉ đổi khi áp ServerState (ServerStateApplier), không qua ví.
-        private static void RejectGem(CurrencyType type)
-        {
-            if (type == CurrencyType.Gem)
-                throw new ArgumentException("Gem is held by the server; it changes only through ServerStateApplier.", nameof(type));
-        }
 
         // Trả null nếu không đủ, ngược lại là số dư còn lại của từng loại bị trừ (rỗng khi không có dòng nào > 0).
         private Dictionary<CurrencyType, long> Plan(CurrencyAmount[] costs)
@@ -82,6 +72,12 @@ namespace BunDauPeo.Core
             return remaining;
         }
 
+        private long Balance(CurrencyType type)
+        {
+            var index = IndexOf(type);
+            return index < 0 ? 0 : _save.Balances[index].Amount;
+        }
+
         private int IndexOf(CurrencyType type)
         {
             for (var i = 0; i < _save.Balances.Count; i++)
@@ -89,12 +85,14 @@ namespace BunDauPeo.Core
             return -1;
         }
 
-        private void Set(CurrencyType type, long amount)
+        // internal: chỉ test đặt số dư thẳng; game đi qua ServerStateApplier.
+        internal void Set(CurrencyType type, long amount)
         {
             var entry = new CurrencyAmount(type, amount);
             var index = IndexOf(type);
             if (index < 0) _save.Balances.Add(entry);
             else _save.Balances[index] = entry;
+            Changed.SafeInvoke();
         }
     }
 }

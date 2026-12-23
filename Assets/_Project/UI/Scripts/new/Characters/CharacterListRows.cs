@@ -33,9 +33,8 @@ namespace BunDauPeo.UI
         public CombatStats Now { get; }
         // Chỉ số sau khi nâng sao (cùng cấp); bằng Now khi đã tối đa.
         public CombatStats Next { get; }
-        // Cấp hiệu lực (min cấp đã lưu, cấp người chơi).
         public int Level { get; }
-        // Đủ thuốc EXP + Coin và cấp hiệu lực < cấp người chơi (CharacterLevelService.CanLevelUp); false khi không truyền dịch vụ cấp.
+        // Đủ Coin và chưa tới trần cấp (CharacterLevelService.CanLevelUp); false khi không truyền dịch vụ cấp.
         public bool CanLevelUp { get; }
     }
 

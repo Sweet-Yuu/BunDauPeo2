@@ -93,8 +93,7 @@ namespace BunDauPeo.Boot
             if (items != null)
             {
                 data.IngredientCap = items.IngredientCap;
-                foreach (var item in items.Items)
-                    if (item != null) data.Items.Add(new ItemData { Id = item.Id, Group = (int)item.Group, CharacterId = item.CharacterId ?? "" });
+                data.Items.AddRange(ItemsOf(items));
             }
 
             if (leveling != null)
@@ -228,6 +227,12 @@ namespace BunDauPeo.Boot
             }
         }
 
+        public static IEnumerable<ItemData> ItemsOf(ItemCatalog items)
+        {
+            foreach (var item in items.Items)
+                if (item != null) yield return new ItemData { Id = item.Id, Group = (int)item.Group, CharacterId = item.CharacterId ?? "" };
+        }
+
         public static string ToJson(GameData data) => JsonUtility.ToJson(data);
 
         private static long Sum(IReadOnlyList<CurrencyAmount> lines, CurrencyType type)
@@ -239,7 +244,6 @@ namespace BunDauPeo.Boot
             return total;
         }
 
-        // shortcut: dòng Material/ExpPotion còn trong dữ liệu màn bị bỏ khi xuất (Kattery v2 bỏ hai loại này); dọn dữ liệu màn khi Task 8 chuyển code cũ vào old/.
         private static RewardData Reward(IReadOnlyList<CurrencyAmount> lines, IReadOnlyList<ItemCount> items) =>
             new()
             {

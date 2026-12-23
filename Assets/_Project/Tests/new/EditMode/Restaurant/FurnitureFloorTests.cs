@@ -21,11 +21,11 @@ namespace BunDauPeo.Tests
         {
             var save = new PlayerSave();
             var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, 100000);
+            wallet.Grant(CurrencyType.Coin, 100000);
             var config = RestaurantTestData.Config();
             TestData.SetRef(config, "_furniture", RestaurantTestData.FurnitureCatalog(extra));
             var f = new Fixture { Save = save, Wallet = wallet };
-            f.Service = new FurnitureService(save, wallet, config, () => 3, () => true, () => f.Level);
+            f.Service = new FurnitureService(save, wallet, config, () => 3, () => true, () => f.Level, wallet.PayFrom(config));
             f.Service.Changed += () => f.Changes++;
             return f;
         }
@@ -72,7 +72,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
             f.Level = 1;
-            f.Service.Buy("plant", place: true);
+            f.Service.BuyAsync("plant", place: true).Sync();
             var index = f.Service.Layout().FindIndex(p => p.Def.Id == "plant");
 
             // Lv1: N=8, D=2 → cột 8..9 là sân phải, cột 10 chưa mở. Lv10: N=10, D=3 → sân phải cột 10..12.
@@ -87,7 +87,7 @@ namespace BunDauPeo.Tests
         public void YardDeepensWithLevel()
         {
             var f = Make();
-            f.Service.Buy("plant", place: true);
+            f.Service.BuyAsync("plant", place: true).Sync();
             var index = f.Service.Layout().FindIndex(p => p.Def.Id == "plant");
             f.Level = 1;
 
@@ -104,7 +104,7 @@ namespace BunDauPeo.Tests
         {
             var f = Make();
             f.Level = 10;
-            f.Service.Buy("plant", place: true);
+            f.Service.BuyAsync("plant", place: true).Sync();
             var index = f.Service.Layout().FindIndex(p => p.Def.Id == "plant");
             Assert.AreEqual(FurnitureStatus.Success, f.Service.Move(index, 12, 0).Status);
 
@@ -125,14 +125,14 @@ namespace BunDauPeo.Tests
             var f = Make(lamp);
             f.Level = 4;
 
-            var result = f.Service.Buy("lamp", place: false);
+            var result = f.Service.BuyAsync("lamp", place: false).Sync();
 
             Assert.AreEqual(FurnitureStatus.LevelTooLow, result.Status);
             Assert.AreEqual(100000, f.Wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(0, f.Service.OwnedCount("lamp"));
 
             f.Level = 5;
-            Assert.AreEqual(FurnitureStatus.Success, f.Service.Buy("lamp", place: false).Status);
+            Assert.AreEqual(FurnitureStatus.Success, f.Service.BuyAsync("lamp", place: false).Sync().Status);
         }
 
         [Test]
@@ -151,13 +151,13 @@ namespace BunDauPeo.Tests
             var save = new PlayerSave();
             var wallet = new Wallet(save);
             var levelConfig = UnityEngine.ScriptableObject.CreateInstance<BunDauPeo.Characters.LevelConfig>();
-            var player = new BunDauPeo.Characters.PlayerLevelService(save, wallet, levelConfig, () => true);
+            var player = new BunDauPeo.Characters.PlayerLevelService(save, levelConfig, () => true);
             var service = new RestaurantService(RestaurantTestData.Config(), save, wallet,
                 new Roster(save, TestData.Catalog()), new System.Random(1), new FakeClock(), levelConfig, () => true, player);
             var changes = 0;
             service.Furniture.Changed += () => changes++;
 
-            player.AddExp(10_000_000);
+            player.GainExp(save, 10_000_000);
 
             Assert.Greater(changes, 0, "lên cấp phải báo view vẽ lại sàn");
         }

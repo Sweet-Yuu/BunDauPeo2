@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
         }
 
         // Một chỗ dựng duy nhất: Task 10, 11, 13 chỉ phải sửa ở đây.
-        private static Fixture Make(System.Random random = null, RestaurantConfig config = null, bool staffed = true, Func<bool> persist = null, Action<PlayerSave> seed = null, int potionPercent = 0, int extraCharacters = 0)
+        private static Fixture Make(System.Random random = null, RestaurantConfig config = null, bool staffed = true, Func<bool> persist = null, Action<PlayerSave> seed = null, int extraCharacters = 0)
         {
             var save = new PlayerSave();
             seed?.Invoke(save);
@@ -51,17 +51,11 @@ namespace BunDauPeo.Tests
 
             var fixture = new Fixture { Save = save, Wallet = new Wallet(save), Roster = roster, Clock = new FakeClock() };
             fixture.Persist = persist ?? (() => { fixture.Persists++; return true; });
-            fixture.Service = new RestaurantService(config ?? RestaurantTestData.Config(), save, fixture.Wallet, roster,
-                random ?? new ScriptedRandom(0.99, 0.0, 0.0, 0.0), fixture.Clock, LevelConfigWithPotion(potionPercent), fixture.Persist);
+            config = config != null ? config : RestaurantTestData.Config();
+            fixture.Service = new RestaurantService(config, save, fixture.Wallet, roster,
+                random ?? new ScriptedRandom(0.99, 0.0, 0.0, 0.0), fixture.Clock, ScriptableObject.CreateInstance<LevelConfig>(), fixture.Persist,
+                payFurniture: fixture.Wallet.PayFrom(config));
             return fixture;
-        }
-
-        // Khách trả tiền gọi Random.Next(100) cho thuốc EXP, mà ScriptedRandom chỉ giả NextDouble: để mặc định 3% thì test đỏ ngẫu nhiên (ví đổi 2 lần). Đặt 0% cho mọi test không nói về thuốc.
-        private static LevelConfig LevelConfigWithPotion(int percent)
-        {
-            var level = ScriptableObject.CreateInstance<LevelConfig>();
-            TestData.Edit(level, so => so.FindProperty("_restaurantPotionChancePercent").intValue = percent);
-            return level;
         }
 
         private static void Run(RestaurantService service, float seconds, float dt = 0.1f)
@@ -71,104 +65,26 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void OnAppPause_HeartbeatsBeforeAnyPersist()
-        {
-            var ticksAtPersist = new System.Collections.Generic.List<long>();
-            Fixture f = null;
-            f = Make(persist: () => { ticksAtPersist.Add(f.Save.Afk.LastActiveUtcTicks); return true; });
-            f.Service.SetPresent(true);
-            Run(f.Service, 30f);
-            // Lần lưu định kỳ chưa chạy (60 giây); chỉ xét lần persist sau OnAppPause.
-            ticksAtPersist.Clear();
-            var before = f.Save.Afk.LastActiveUtcTicks;
-            f.Clock.Advance(TimeSpan.FromMinutes(10));
-
-            // Thứ tự của GameBootstrap: OnAppPause rồi mới Persist.
-            f.Service.OnAppPause();
-            f.Persist();
-
-            Assert.AreEqual(1, ticksAtPersist.Count);
-            Assert.AreEqual(f.Clock.UtcNow.Ticks, ticksAtPersist[0]);
-            Assert.AreNotEqual(before, ticksAtPersist[0]);
-            Assert.AreEqual(f.Service.Estimate.CoinsPerSecond, f.Save.Afk.RatePerSecond, 1e-9);
-            Assert.Greater(f.Save.Afk.RatePerSecond, 0);
-        }
-
-        // AFK mới (spec redesign 7): vắng đủ lâu thì tự cộng ví = lý thuyết × hệ số cố định, không còn bước Thu.
-        [Test]
-        public void OnAppResume_PaysAfkIntoWalletAutomatically()
+        public void Autosave_PersistsOnceAMinute()
         {
             var f = Make();
-            f.Service.OnAppPause();
-            var rate = f.Service.Estimate.CoinsPerSecond;
-            f.Clock.Advance(TimeSpan.FromHours(1));
-
-            f.Service.OnAppResume();
-
-            var expected = (long)System.Math.Floor(rate * 3600 * f.Service.Config.AfkFixedFactor);
-            Assert.AreEqual(expected, f.Wallet.Get(CurrencyType.Coin));
-            var report = f.Service.Afk.TakePendingReport();
-            Assert.IsTrue(report.HasValue);
-            Assert.AreEqual(expected, report.Value.Coins);
-            // Hai lần mở liên tiếp không cộng đôi.
-            f.Service.OnAppResume();
-            Assert.AreEqual(expected, f.Wallet.Get(CurrencyType.Coin));
-            Assert.IsNull(f.Service.Afk.TakePendingReport());
-        }
-
-        [Test]
-        public void ResetRuntime_ClearsPendingReport()
-        {
-            var f = Make();
-            f.Service.OnAppPause();
-            f.Clock.Advance(TimeSpan.FromHours(1));
-            f.Service.OnAppResume();
-
-            f.Service.ResetRuntime();
-
-            Assert.IsNull(f.Service.Afk.TakePendingReport());
-        }
-
-        [Test]
-        public void Autosave_AlsoHeartbeats()
-        {
-            var ticksAtPersist = new System.Collections.Generic.List<long>();
-            Fixture f = null;
-            f = Make(persist: () => { ticksAtPersist.Add(f.Save.Afk.LastActiveUtcTicks); return true; });
-            f.Clock.Advance(TimeSpan.FromMinutes(1));
 
             Run(f.Service, 60f);
 
-            Assert.AreEqual(1, ticksAtPersist.Count);
-            Assert.AreEqual(f.Clock.UtcNow.Ticks, ticksAtPersist[0], "Heartbeat phải chạy trước persist");
-            Assert.AreEqual(f.Service.Estimate.CoinsPerSecond, f.Save.Afk.RatePerSecond, 1e-9);
+            Assert.AreEqual(1, f.Persists);
         }
 
+        // Không còn AFK (spec Item 7.6): vắng mặt bao lâu cũng không cộng Coin.
         [Test]
-        public void InvalidConfig_AfkPaysNothing_AndKeepsExistingPending()
+        public void OnAppResume_AfterAnHourAway_PaysNothing()
         {
-            var config = RestaurantTestData.Config();
-            RestaurantTestData.SetList(config, "_dishes");
-            var clock = new FakeClock();
-            LogAssert.Expect(LogType.Error, new Regex("RestaurantService: invalid config"));
-            var f = Make(config: config, seed: save => save.Afk = new AfkState
-            {
-                LastActiveUtcTicks = clock.UtcNow.Ticks - TimeSpan.FromHours(1).Ticks,
-                RatePerSecond = 2,
-                PendingTheoretical = 7200,
-            });
-            var anchor = f.Save.Afk.LastActiveUtcTicks;
-
+            var f = Make();
             f.Service.OnAppPause();
-            f.Clock.Advance(TimeSpan.FromHours(5));
-            f.Service.OnAppResume();
-            Run(f.Service, 120f);
+            f.Clock.Advance(TimeSpan.FromHours(1));
 
-            Assert.AreEqual(7200, f.Save.Afk.PendingTheoretical);
-            Assert.AreEqual(0, f.Wallet.Get(CurrencyType.Coin), "cấu hình hỏng thì không tự cộng");
-            Assert.AreEqual(2, f.Save.Afk.RatePerSecond);
-            Assert.AreEqual(anchor, f.Save.Afk.LastActiveUtcTicks);
-            Assert.IsNull(f.Service.Afk.TakePendingReport());
+            f.Service.OnAppResume();
+
+            Assert.AreEqual(0, f.Wallet.Get(CurrencyType.Coin));
         }
 
         [Test]
@@ -200,22 +116,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, f.Service.Simulation.Served);
             Assert.AreEqual(20, f.Wallet.Get(CurrencyType.Coin));
             Assert.AreEqual(1, changes);
-        }
-
-        // Thuốc rơi (100%) không được làm khách trả tiền hai lần: Coin đúng một lần giá món, thuốc đúng 1, ví báo đổi hai lần hợp lệ (Coin rồi thuốc).
-        [Test]
-        public void CustomerPaid_WithPotionDrop_PaysCoinOnce_AndAddsOnePotion()
-        {
-            var f = Make(potionPercent: 100);
-            var changes = 0;
-            f.Wallet.Changed += () => changes++;
-
-            Run(f.Service, 30f);
-
-            Assert.AreEqual(1, f.Service.Simulation.Served);
-            Assert.AreEqual(20, f.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(1, f.Wallet.Get(CurrencyType.ExpPotion));
-            Assert.AreEqual(2, changes);
         }
 
         // Save cũ có tới 9 nhân viên (ô nâng cấp 3 mỗi vai): di trú giữ đủ 9 id trong cast, quán chỉ hiện MaxCast người đầu, nhân vật không mất.
@@ -417,54 +317,28 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void BuyUpgrade_TakesEffectInSimulation_Immediately()
+        public void OwnedUpgrade_StillShapesProfileAndTables()
         {
-            var tables = RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables, RestaurantTestData.Level(4, 300, 5));
-            var f = Make(config: RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(tables)));
-            f.Wallet.Add(CurrencyType.Coin, 300);
-            f.Wallet.Add(CurrencyType.Material, 5);
-            var raised = 0;
-            f.Service.ProfileChanged += () => raised++;
-            Assert.AreEqual(3, f.Service.Profile.Tables);
-
-            var result = f.Service.Upgrades.TryBuy("up_tables");
-
-            // Không Update: hồ sơ phải đổi ngay khi mua, không đợi khung kế tiếp.
-            Assert.AreEqual(UpgradeBuyStatus.Success, result.Status);
-            Assert.AreEqual(4, f.Service.Profile.Tables);
-            Assert.AreEqual(1, raised);
-            Assert.AreEqual(1, f.Persists);
-        }
-
-        [Test]
-        public void RestaurantService_UpgradeTables_ResolvesNewTableCell()
-        {
-            var tables = RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables, RestaurantTestData.Level(4, 300, 5));
-            var f = Make(config: RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(tables)));
-            f.Wallet.Add(CurrencyType.Coin, 300);
-            f.Wallet.Add(CurrencyType.Material, 5);
-            var changed = 0;
-            f.Service.Furniture.Changed += () => changed++;
-            Assert.AreEqual(3, f.Service.Furniture.Layout().FindAll(p => p.Def.Kind == FurnitureKind.Table).Count);
-
-            f.Service.Upgrades.TryBuy("up_tables");
+            var tables = RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables, RestaurantTestData.Level(4, 300));
+            var f = Make(config: RestaurantTestData.Config(RestaurantTestData.UpgradeCatalog(tables)),
+                seed: save => save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_tables", Level = 1 }));
 
             var layout = f.Service.Furniture.Layout();
             var fourth = layout.Find(p => p.Def.Kind == FurnitureKind.Table && p.Index == 3);
+            Assert.AreEqual(4, f.Service.Profile.Tables);
             Assert.AreEqual(4, layout.FindAll(p => p.Def.Kind == FurnitureKind.Table).Count);
             Assert.AreEqual((6, 5), (fourth.Col, fourth.Row));
-            Assert.AreEqual(1, changed, "view is told to redraw");
         }
 
         [Test]
         public void RestaurantService_Quality_UsesPlacedPointsFromFurniture()
         {
             var f = Make();
-            f.Wallet.Add(CurrencyType.Coin, 1000);
+            f.Wallet.Grant(CurrencyType.Coin, 1000);
             var before = f.Service.Quality.Total;
             Assert.AreEqual(0, f.Service.Quality.Score(QualityCategory.Decor), 1e-9);
 
-            f.Service.Furniture.Buy("shelf", place: true);
+            f.Service.Furniture.BuyAsync("shelf", place: true).Sync();
 
             Assert.AreEqual(5, f.Service.Quality.Score(QualityCategory.Decor), 1e-9);
             Assert.AreEqual(before + 5.0 / 8, f.Service.Quality.Total, 1e-9, "Decor góp 5 vào trung bình 8 mục (nắng)");

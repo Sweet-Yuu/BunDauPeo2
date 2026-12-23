@@ -85,8 +85,6 @@ namespace BunDauPeo.UI
         public static Color CurrencyColor(CurrencyType type) => type switch
         {
             CurrencyType.Coin => UiPalette.Current.Battle.CurrencyCoin,
-            CurrencyType.Material => UiPalette.Current.Battle.CurrencyMaterial,
-            CurrencyType.ExpPotion => UiPalette.Current.Battle.CurrencyExpPotion,
             _ => UiPalette.Current.Battle.CurrencyOther,
         };
 
@@ -95,8 +93,6 @@ namespace BunDauPeo.UI
         {
             CurrencyType.Coin => "currency.coin",
             CurrencyType.Gem => "currency.gem",
-            CurrencyType.Material => "currency.material",
-            CurrencyType.ExpPotion => "level.potion",
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
         });
 

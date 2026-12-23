@@ -40,6 +40,9 @@ namespace BunDauPeo.Tests
             return RestaurantProfile.Build(config, save, roster);
         }
 
+        // Chơi thật phải đạt ít nhất phần này của lý thuyết.
+        private const double MinRealShare = 0.3;
+
         private static void AssertRealIncomeWithinBounds(RestaurantConfig config, RestaurantProfile profile, QualityEffect? effect = null)
         {
             var applied = effect ?? QualityEffect.Neutral;
@@ -63,8 +66,7 @@ namespace BunDauPeo.Tests
             var real = sum / Seeds.Length;
             // Bonus Coin chỉ có ở chơi thật nên được cộng vào trần.
             Assert.LessOrEqual(real, theory * (1 + applied.CoinBonus) * 1.10, $"real {real:F4}/s must not exceed theory {theory:F4}/s by more than 10% (+bonus)");
-            Assert.GreaterOrEqual(real, theory * config.AfkFixedFactor,
-                $"real {real:F4}/s must be at least theory {theory:F4}/s x {config.AfkFixedFactor}");
+            Assert.GreaterOrEqual(real, theory * MinRealShare, $"real {real:F4}/s must be at least theory {theory:F4}/s x {MinRealShare}");
         }
 
         [Test]
@@ -85,12 +87,12 @@ namespace BunDauPeo.Tests
         public void AfterUpgrades_RealIncomeIsWithinTheoryBounds()
         {
             var catalog = RestaurantTestData.UpgradeCatalog(
-                RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables, RestaurantTestData.Level(8, 1, 1)),
-                RestaurantTestData.Upgrade("up_cook_slots", UpgradeEffect.CookSlots, RestaurantTestData.Level(2, 1, 1)),
-                RestaurantTestData.Upgrade("up_serve_slots", UpgradeEffect.ServeSlots, RestaurantTestData.Level(2, 1, 1)),
-                RestaurantTestData.Upgrade("up_cashier_slots", UpgradeEffect.CashierSlots, RestaurantTestData.Level(2, 1, 1)),
-                RestaurantTestData.Upgrade("up_arrivals", UpgradeEffect.ArrivalInterval, RestaurantTestData.Level(0.59f, 1, 1)),
-                RestaurantTestData.Upgrade("up_prices", UpgradeEffect.DishPrice, RestaurantTestData.Level(1.5f, 1, 1)));
+                RestaurantTestData.Upgrade("up_tables", UpgradeEffect.Tables, RestaurantTestData.Level(8, 1)),
+                RestaurantTestData.Upgrade("up_cook_slots", UpgradeEffect.CookSlots, RestaurantTestData.Level(2, 1)),
+                RestaurantTestData.Upgrade("up_serve_slots", UpgradeEffect.ServeSlots, RestaurantTestData.Level(2, 1)),
+                RestaurantTestData.Upgrade("up_cashier_slots", UpgradeEffect.CashierSlots, RestaurantTestData.Level(2, 1)),
+                RestaurantTestData.Upgrade("up_arrivals", UpgradeEffect.ArrivalInterval, RestaurantTestData.Level(0.59f, 1)),
+                RestaurantTestData.Upgrade("up_prices", UpgradeEffect.DishPrice, RestaurantTestData.Level(1.5f, 1)));
             var config = Sample(upgrades: catalog);
             var save = new PlayerSave();
             foreach (var upgrade in catalog.Items) save.Upgrades.Add(new UpgradeLevel { UpgradeId = upgrade.Id, Level = 1 });
@@ -109,7 +111,7 @@ namespace BunDauPeo.Tests
             AssertRealIncomeWithinBounds(config, Staffed(config, new PlayerSave(), 1, 30));
         }
 
-        // Ba mức chất lượng của spec 4.3: AFK < chơi thật vẫn đúng ở 0, 50 và 100.
+        // Ba mức chất lượng của spec 4.3: thu nhập thật vẫn trong khoảng ở 0, 50 và 100.
         [TestCase(0)]
         [TestCase(50)]
         [TestCase(100)]
@@ -131,7 +133,7 @@ namespace BunDauPeo.Tests
             var profile = Staffed(config, new PlayerSave(), 1, 30);
             var arrivals = new double[3];
             var lines = new System.Text.StringBuilder("Mô phỏng 240 phút, 4 seed (1-4), quán mới (3 bàn, 1 người mỗi vai, chỉ số 30), cấu hình mẫu spec 3.2\n");
-            lines.AppendLine("điểm | khách tới | phục vụ | bỏ về | Coin thật | Coin/giờ thật | Coin/giờ lý thuyết | AFK/giờ (×hệ số cố định)");
+            lines.AppendLine("điểm | khách tới | phục vụ | bỏ về | Coin thật | Coin/giờ thật | Coin/giờ lý thuyết");
             var scores = new[] { 0.0, 50.0, 100.0 };
             for (var s = 0; s < scores.Length; s++)
             {
@@ -158,7 +160,7 @@ namespace BunDauPeo.Tests
                 arrivals[s] = came / seeds.Length;
                 var perHour = coins / seeds.Length / (minutes / 60.0);
                 var theory = IncomeCalculator.Estimate(config, profile, effect).CoinsPerSecond * 3600;
-                lines.AppendLine($"{scores[s]:0} | {arrivals[s]:0} | {served / seeds.Length:0} | {gone / seeds.Length:0} | {coins / seeds.Length:0} | {perHour:0} | {theory:0} | {theory * config.AfkFixedFactor:0}");
+                lines.AppendLine($"{scores[s]:0} | {arrivals[s]:0} | {served / seeds.Length:0} | {gone / seeds.Length:0} | {coins / seeds.Length:0} | {perHour:0} | {theory:0}");
             }
 
             Debug.Log(lines.ToString());

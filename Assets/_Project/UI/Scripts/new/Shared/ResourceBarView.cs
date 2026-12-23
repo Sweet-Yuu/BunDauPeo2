@@ -20,14 +20,13 @@ namespace BunDauPeo.UI
 
         [SerializeField] private HubNav _hub;
         [SerializeField] private RectTransform _bar;
-        // Thứ tự: Thể lực, Coin, Material, Gem (khớp bit của ResourceSlots).
+        // Thứ tự: Thể lực, Coin, Gem (khớp bit của ResourceSlots).
         [SerializeField] private GameObject[] _slots;
         [SerializeField] private Text[] _slotTexts;
         [SerializeField] private Text _staminaNextText;
-        // Thể lực, Coin, Gem (Material không có nút +).
         [SerializeField] private Button[] _plusButtons;
 
-        private static readonly ResourceSlots[] Order = { ResourceSlots.Stamina, ResourceSlots.Coin, ResourceSlots.Material, ResourceSlots.Gem };
+        private static readonly ResourceSlots[] Order = { ResourceSlots.Stamina, ResourceSlots.Coin, ResourceSlots.Gem };
 
         private Wallet _wallet;
         private StaminaService _stamina;
@@ -37,7 +36,7 @@ namespace BunDauPeo.UI
         private bool _layoutDone;
         private int _shownCurrent = -1, _shownMax = -1;
         private long _shownNextKey = long.MinValue;
-        private readonly long[] _shownAmounts = { -1, -1, -1, -1 };
+        private readonly long[] _shownAmounts = { -1, -1, -1 };
 
         private void OnEnable()
         {
@@ -76,7 +75,7 @@ namespace BunDauPeo.UI
         {
             var ok = _hub != null && _bar != null && _slots != null && _slots.Length == Order.Length && Array.TrueForAll(_slots, s => s != null)
                      && _slotTexts != null && _slotTexts.Length == Order.Length && Array.TrueForAll(_slotTexts, t => t != null)
-                     && _staminaNextText != null && _plusButtons != null && _plusButtons.Length == 3 && Array.TrueForAll(_plusButtons, b => b != null);
+                     && _staminaNextText != null && _plusButtons != null && _plusButtons.Length == Order.Length && Array.TrueForAll(_plusButtons, b => b != null);
             if (!ok) Debug.LogError($"{nameof(ResourceBarView)}: a serialized reference is not assigned.", this);
             return ok;
         }
@@ -95,11 +94,10 @@ namespace BunDauPeo.UI
 
             if (((slots & ResourceSlots.Stamina) != 0)) RedrawStamina();
             RedrawAmount(1, slots, ResourceSlots.Coin, CurrencyType.Coin);
-            RedrawAmount(2, slots, ResourceSlots.Material, CurrencyType.Material);
-            RedrawAmount(3, slots, ResourceSlots.Gem, CurrencyType.Gem);
+            RedrawAmount(2, slots, ResourceSlots.Gem, CurrencyType.Gem);
         }
 
-        // Lobby: ba ô (Thể lực, Coin, Gem) liền nhau từ (460, 20); ô Vật liệu chỉ hiện ở trang Nâng cấp. Màn khác: chỉ ô cần, dồn sát góc trên-phải.
+        // Lobby: ba ô (Thể lực, Coin, Gem) liền nhau từ (460, 20). Màn khác: chỉ ô cần, dồn sát góc trên-phải.
         private void ApplyLayout(ResourceSlots slots, bool lobby)
         {
             _layoutDone = true;

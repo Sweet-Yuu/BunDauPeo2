@@ -1,5 +1,7 @@
+using System;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using UnityEngine;
 
 namespace BunDauPeo.UI
 {
@@ -34,12 +36,24 @@ namespace BunDauPeo.UI
         }
 
         // Public để test bấm thẳng; index là thứ tự món trang trí của catalog.
-        public void Buy(int index, bool place)
+        public async void Buy(int index, bool place)
         {
             if (Service == null || index < 0 || index >= Items.Count) return;
 
             var def = Items[index];
-            var result = Service.Furniture.Buy(def.Id, place);
+            FurnitureResult result;
+            try
+            {
+                result = await Service.Furniture.BuyAsync(def.Id, place);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+                return;
+            }
+
+            // Hộp bị tắt trong lúc chờ server: món đã vào kho, không còn gì để vẽ.
+            if (this == null || Service == null) return;
             Say(FurnitureViewText.Status(result.Status, result.Saved, bought: !place));
             Refresh();
             // Lưu lỗi thì giữ hộp mở để người chơi đọc báo lỗi (L-003).

@@ -204,15 +204,14 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ClientDone_FromSave_UpgradeAfkLink()
+        public void ClientDone_FromSave_UpgradeLink()
         {
             var save = new PlayerSave();
             save.Upgrades.Add(new UpgradeLevel { UpgradeId = "u", Level = 0 });
             CollectionAssert.IsEmpty(MissionService.ClientDoneFromSave(save), "level 0 is not bought");
 
             save.Upgrades.Add(new UpgradeLevel { UpgradeId = "v", Level = 1 });
-            save.AfkCollected = true;
-            CollectionAssert.AreEquivalent(new[] { "new_upgrade", "new_afk" }, MissionService.ClientDoneFromSave(save));
+            CollectionAssert.AreEquivalent(new[] { "new_upgrade" }, MissionService.ClientDoneFromSave(save));
             CollectionAssert.Contains(MissionService.ClientDoneFromSave(save, linked: true), "new_link");
         }
 

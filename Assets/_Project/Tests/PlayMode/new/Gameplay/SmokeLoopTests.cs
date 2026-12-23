@@ -187,13 +187,13 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("ConfirmButton");
             yield return WaitForScene(BattleView.RestaurantScene);
 
-            // So từng trường chứ không so cả JSON: quán còn chạy ngầm và đổi Afk/DailyPresence trong bộ nhớ sau lần lưu cuối.
+            // So từng trường chứ không so cả JSON: quán còn chạy ngầm và đổi DailyPresence, Coin chờ gửi trong bộ nhớ sau lần lưu cuối.
             _step = "9 nạp lại save";
             var loaded = new SaveService(_savePath).Load();
             Assert.IsNotNull(loaded, Where("không đọc lại được save tạm"));
             var loadedWallet = new Wallet(loaded);
             foreach (CurrencyType type in Enum.GetValues(typeof(CurrencyType)))
-                Assert.AreEqual(session.Wallet.Get(type), loadedWallet.Get(type), Where($"ví {type} trong save"));
+                Assert.AreEqual(session.Wallet.Get(type) - (type == CurrencyType.Coin ? session.Wallet.PendingCoin : 0), loadedWallet.Get(type), Where($"ví {type} trong save"));
             CollectionAssert.AreEqual(session.Save.ClearedStages, loaded.ClearedStages, Where("ClearedStages trong save"));
             CollectionAssert.AreEqual(session.Save.OwnedCharacterIds, loaded.OwnedCharacterIds, Where("nhân vật trong save"));
             CollectionAssert.AreEqual(session.Save.BattleTeam, loaded.BattleTeam, Where("đội trong save"));
@@ -336,7 +336,7 @@ namespace BunDauPeo.PlayModeTests
             var roster = ServiceLocator.Get<Roster>();
             if (roster.GetBattleTeam().Count == 0) roster.AddToTeam(roster.GetOwned()[0].Id);
             var gemBefore = session.Wallet.Get(CurrencyType.Gem);
-            var materialBefore = session.Wallet.Get(CurrencyType.Material);
+            var coinBefore = server.State.Coin;
 
             _step = "W2 vào trận qua server";
             var enter = combat.EnterStageAsync(battle.Id);
@@ -369,8 +369,9 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(server.State.Gem, session.Wallet.Get(CurrencyType.Gem), Where("Gem trên máy khớp server"));
             Assert.AreEqual(gemBefore + battle.FirstClearReward.Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount),
                 session.Wallet.Get(CurrencyType.Gem), Where("Gem thưởng"));
-            Assert.AreEqual(materialBefore + battle.FirstClearReward.Where(l => l.Type == CurrencyType.Material).Sum(l => l.Amount),
-                session.Wallet.Get(CurrencyType.Material), Where("Material cộng một lần"));
+            Assert.Greater(battle.FirstClearReward.Sum(l => l.Amount), 0, Where("màn đầu phải có thưởng lần đầu"));
+            Assert.AreEqual(coinBefore + battle.FirstClearReward.Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount),
+                session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("Coin thưởng cộng một lần"));
             CollectionAssert.Contains(server.State.ClearedStages, battle.Id);
         }
 
@@ -627,13 +628,12 @@ namespace BunDauPeo.PlayModeTests
             yield return WaitPopupHidden();
             Assert.IsFalse(FindAny(popup).activeSelf, Where("bấm nền mờ phải đóng hộp"));
 
-            // AFK (nay tự cộng ví), thể lực đầy, đủ mảnh không còn làm chấm đỏ hay thêm dòng.
-            _step = "N2 AFK, thể lực đầy không còn lên Alerts";
-            session.Save.Afk.PendingTheoretical = 1000;
+            // Thể lực đầy, đủ mảnh không còn làm chấm đỏ hay thêm dòng.
+            _step = "N2 thể lực đầy không còn lên Alerts";
             ServerStamina(session, ServiceLocator.Get<CombatService>().Stamina.Max);
             yield return new WaitForSecondsRealtime(0.7f);
             yield return ClickWhenReady(notify);
-            Assert.AreEqual(rows.Count, UiDriver.FindButtons(row).Count, Where("AFK/thể lực không được thêm dòng"));
+            Assert.AreEqual(rows.Count, UiDriver.FindButtons(row).Count, Where("thể lực không được thêm dòng"));
             yield return ClickWhenReady("NotifyDim");
 
             // Mỗi lần đứng ở ô Màn chơi rồi mới bấm (Shop ẩn thanh dưới và nút Thông báo): đích phải tự kéo về ô của nó.
@@ -868,7 +868,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(ScreenCapture1080.Capture("profile-rename.png").StartsWith("ERROR"), Where("chụp hộp đổi tên"));
         }
 
-        // Ảnh thiết kế lại quán (Phiên 3) ở 16:9 ra D:/bdp_BunDauPeo/shots/redesign-*.png: Lobby ở Lv1/10/20/40, màn Chất lượng, Cửa hàng lọc (Cần Lv X), popup AFK, và đo khung/batches ở Lv40 (sàn 16×16 + sân 6).
+        // Ảnh thiết kế lại quán (Phiên 3) ở 16:9 ra D:/bdp_BunDauPeo/shots/redesign-*.png: Lobby ở Lv1/10/20/40, màn Chất lượng, Cửa hàng lọc (Cần Lv X), và đo khung/batches ở Lv40 (sàn 16×16 + sân 6).
         [UnityTest, Timeout(600000)]
         public IEnumerator Restaurant_Redesign_Screenshots_And_Perf()
         {
@@ -879,7 +879,7 @@ namespace BunDauPeo.PlayModeTests
             {
                 _step = "D2 Lobby Lv" + target;
                 var guard = 0;
-                while (level.Level < target && guard++ < 100) level.AddExp(Math.Max(1, level.ExpToNext), persist: false);
+                while (level.Level < target && guard++ < 100) ServerExp(Math.Max(1, level.ExpToNext));
                 for (var i = 0; i < 4; i++) yield return null;
                 yield return DismissLevelUp();
                 Assert.IsFalse(ScreenCapture1080.Capture($"redesign-lobby-lv{target}.png").StartsWith("ERROR"), Where("chụp Lobby Lv" + target));
@@ -903,11 +903,6 @@ namespace BunDauPeo.PlayModeTests
 #endif
                 }
             }
-
-            _step = "D4 popup AFK";
-            Object.FindFirstObjectByType<AfkPopup>(FindObjectsInactive.Include).Show(new AfkReport(5400, 1234, 3, false, true));
-            for (var i = 0; i < 3; i++) yield return null;
-            Assert.IsFalse(ScreenCapture1080.Capture("redesign-afk.png").StartsWith("ERROR"), Where("chụp AFK"));
         }
 
         private IEnumerator QualityAndShopShots()
@@ -1062,7 +1057,7 @@ namespace BunDauPeo.PlayModeTests
 
         }
 
-        private static readonly string[] ResourceSlotNames = { "Stamina", "Coin", "Material", "Gem" };
+        private static readonly string[] ResourceSlotNames = { "Stamina", "Coin", "Gem" };
 
         // Các ô tài nguyên đang hiện (tính cả cha bị tắt), ví dụ "Stamina,Coin". Rỗng khi cả thanh tắt.
         private static string ShownSlots() =>
@@ -1079,6 +1074,9 @@ namespace BunDauPeo.PlayModeTests
         }
 
         // Xây dựng, Xếp nhân vật, Nâng cấp là ba mục của danh sách Menu quán: bấm nút Menu rồi bấm mục.
+        // Mục Nâng cấp ẩn khỏi danh sách (Kattery v2, spec Item 8.3) nhưng trang còn mở từ bảng Chất lượng: gọi thẳng nút.
+        private static void OpenUpgradePage() => FindAny("UpgradeButton").GetComponent<Button>().onClick.Invoke();
+
         private IEnumerator OpenMenuItem(string item)
         {
             yield return ClickWhenReady("MenuButton");
@@ -1150,19 +1148,19 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             Assert.AreEqual("Gem", ShownSlots(), Where("về trang roll thanh tài nguyên phải hiện lại"));
 
-            _step = "B5 Quán → Nâng cấp chỉ Material, Nhân viên không hiện";
+            _step = "B5 Quán → Nâng cấp chỉ Coin, Nhân viên không hiện";
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return null;
             Assert.AreEqual("Stamina,Coin,Gem", ShownSlots(), Where("về Quán phải hiện lại 3 ô"));
             Assert.IsTrue(FindAny("LobbyHud").activeSelf, Where("về Quán phải bật lại LobbyHud"));
-            yield return OpenMenuItem("UpgradeButton");
+            OpenUpgradePage();
             yield return null;
-            Assert.AreEqual("Material", ShownSlots(), Where("trang Nâng cấp chỉ hiện Material"));
-            var materialText = FindAny("ResMaterial_PH_175x76").transform.Find("ValueText").GetComponent<Text>();
-            Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Material)}", materialText.text, Where("trang Nâng cấp ghi số Vật liệu trong ví"));
-            session.Wallet.Add(CurrencyType.Material, 7);
+            Assert.AreEqual("Coin", ShownSlots(), Where("trang Nâng cấp chỉ hiện Coin"));
+            var coinText = FindAny("ResCoin_PH_175x76").transform.Find("ValueText").GetComponent<Text>();
+            Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Coin)}", coinText.text, Where("trang Nâng cấp ghi số Coin trong ví"));
+            ServerCoin(session, 7);
             yield return null;
-            Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Material)}", materialText.text, Where("số Vật liệu cập nhật theo ví"));
+            Assert.AreEqual($"{session.Wallet.Get(CurrencyType.Coin)}", coinText.text, Where("số Coin cập nhật theo ví"));
             Assert.IsFalse(FindAny("LobbyHud").activeSelf, Where("mở trang của quán phải tắt LobbyHud"));
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
             yield return null;
@@ -1323,7 +1321,7 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var service = ServiceLocator.Get<RestaurantService>();
-            ServiceLocator.Get<Wallet>().Add(CurrencyType.Coin, 100000);
+            ServerCoin(Object.FindFirstObjectByType<GameBootstrap>().Session, 100000);
             Assert.AreEqual(0.0, service.Quality.Score(QualityCategory.Decor), 0.001, Where("chưa đặt món nào thì điểm Trang trí là 0"));
 
             _step = "F2 Xây dựng → Cửa hàng";
@@ -1358,10 +1356,14 @@ namespace BunDauPeo.PlayModeTests
             _step = "G1 Boot, mua và đặt qua service";
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
-            ServiceLocator.Get<Wallet>().Add(CurrencyType.Coin, 100000);
+            ServerCoin(session, 100000);
+            var coinBefore = ((LocalGameServer)ServiceLocator.Get<IGameServer>()).State.Coin;
             var furniture = ServiceLocator.Get<RestaurantService>().Furniture;
             var def = FurnitureViewText.DecorItems(furniture.Catalog)[0];
-            Assert.AreEqual(FurnitureStatus.Success, furniture.Buy(def.Id, place: true).Status, Where("mua và đặt"));
+            var buy = furniture.BuyAsync(def.Id, place: true);
+            yield return new WaitUntil(() => buy.IsCompleted);
+            Assert.AreEqual(FurnitureStatus.Success, buy.Result.Status, Where("mua và đặt"));
+            Assert.AreEqual(coinBefore - def.CoinCost, ((LocalGameServer)ServiceLocator.Get<IGameServer>()).State.Coin, Where("server trừ đúng giá"));
             var placed = furniture.Layout().Find(p => p.Def.Id == def.Id);
 
             _step = "G2 nạp lại Restaurant";
@@ -1629,7 +1631,7 @@ namespace BunDauPeo.PlayModeTests
             yield return OpenMenuItem("CastButton");
             yield return Shot("cast", suffix);
             yield return ClickWhenReady("CastCancelButton");
-            yield return OpenMenuItem("UpgradeButton");
+            OpenUpgradePage();
             yield return Shot("upgrade", suffix);
             yield return ClickWhenReady("NavTabRestaurant_PH_320x120");
 
@@ -2511,7 +2513,7 @@ namespace BunDauPeo.PlayModeTests
             _step = "T3 Lv20";
             var level = ServiceLocator.Get<PlayerLevelService>();
             var guard = 0;
-            while (!level.IsMaxLevel && guard++ < 100) level.AddExp(Math.Max(1, level.ExpToNext), persist: false);
+            while (!level.IsMaxLevel && guard++ < 100) ServerExp(Math.Max(1, level.ExpToNext));
             for (var i = 0; i < 4; i++) yield return null;
             yield return DismissLevelUp();
             for (var i = 0; i < 4; i++) yield return null;
@@ -2803,12 +2805,26 @@ namespace BunDauPeo.PlayModeTests
             session.ApplyServerState(server.State);
         }
 
+        private static void ServerCoin(GameSession session, long amount)
+        {
+            var server = (LocalGameServer)ServiceLocator.Get<IGameServer>();
+            server.State.Coin += amount;
+            session.ApplyServerState(server.State);
+        }
+
+        private static void ServerExp(long amount)
+        {
+            var server = (LocalGameServer)ServiceLocator.Get<IGameServer>();
+            server.State.PlayerExp += amount;
+            Object.FindFirstObjectByType<GameBootstrap>().Session.ApplyServerState(server.State);
+        }
+
         // Mảnh nhân vật do server giữ: cộng ở server trong bộ nhớ rồi áp vào session (lệnh nâng sao kiểm mảnh ở server).
         private static void ServerFragments(GameSession session, string id, long amount)
         {
             var server = (LocalGameServer)ServiceLocator.Get<IGameServer>();
             // Mảnh là Item nhóm Fragment (Kattery v2, spec Item 5.1).
-            var itemId = session.ItemData.First(i => i.Group == (int)ItemGroup.Fragment && i.CharacterId == id).Id;
+            var itemId = session.Roster.FragmentItemOf(id);
             var list = server.State.Items;
             var index = list.FindIndex(i => i.Id == itemId);
             var total = (index < 0 ? 0 : list[index].Count) + amount;
@@ -2852,7 +2868,7 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var newCoins = session.Wallet.Get(CurrencyType.Coin);
-            session.Wallet.Add(CurrencyType.Coin, 7);
+            ServerCoin(session, 7);
             Assert.IsTrue(session.Persist(), Where("ghi bản đệm"));
             var resets = 0;
             session.ResetCompleted += () => resets++;
@@ -2875,7 +2891,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(OnlineOverlay.IsShown, Where("hộp đóng"));
             Assert.AreEqual(1, resets, Where("ResetCompleted đúng một lần"));
             Assert.AreEqual(newCoins, session.Wallet.Get(CurrencyType.Coin), Where("game mới"));
-            Assert.AreEqual(newCoins, ServerSave(_server).Balances.Single(b => b.Type == CurrencyType.Coin).Amount, Where("server có game mới"));
+            Assert.AreEqual(newCoins, _server.State.Coin, Where("server có game mới"));
         }
 
         // Xoá tài khoản: Huỷ thì không đổi gì; Xoá → về Tiêu đề; chạm → người chơi mới, game mới.
@@ -2885,7 +2901,7 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var newCoins = session.Wallet.Get(CurrencyType.Coin);
-            session.Wallet.Add(CurrencyType.Coin, 7);
+            ServerCoin(session, 7);
             Assert.IsTrue(session.Persist(), Where("ghi bản đệm"));
             var oldId = _server.PlayerId;
 
@@ -2996,9 +3012,8 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "L1 mất mạng, đổi save, tua 31 giây";
             _server.FailNext(OnlineStatus.NetworkError, 100);
-            session.Wallet.Add(CurrencyType.Coin, 7);
+            session.Save.DemoCapNoticeSeen = true; // phần save máy giữ (Coin không còn nằm trong bản đẩy)
             Assert.IsTrue(session.Persist(), Where("ghi bản đệm"));
-            var coins = session.Wallet.Get(CurrencyType.Coin);
             sync.Tick(CloudSync.DebounceSeconds);
             sync.Tick(CloudSync.LostAfterSeconds - CloudSync.DebounceSeconds + 1f);
             yield return null;
@@ -3016,7 +3031,41 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady(OnlineRetry);
             yield return null;
             Assert.IsFalse(OnlineOverlay.IsShown, Where("hộp đóng"));
-            Assert.AreEqual(coins, ServerSave(_server).Balances.Single(b => b.Type == CurrencyType.Coin).Amount, Where("server có bản mới"));
+            Assert.IsTrue(ServerSave(_server).DemoCapNoticeSeen, Where("server có bản mới"));
+        }
+
+        // Quán cũ (spec Item 7.6): khách trả tiền → HUD tăng ngay, tạm dừng app → server cộng đúng số đó, một lần.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Restaurant_CustomersPay_CoinReachesServer()
+        {
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var before = _server.State.Coin;
+
+            _step = "RC1 chờ khách trả tiền";
+            var end = Time.realtimeSinceStartup + 90f;
+            Time.timeScale = 10f;
+            try
+            {
+                while (session.Wallet.PendingCoin <= 0 && Time.realtimeSinceStartup < end) yield return null;
+                Time.timeScale = 0f; // không ai trả thêm trong lúc so số
+                var earned = session.Wallet.PendingCoin;
+                Assert.Greater(earned, 0, Where("phải có khách trả tiền"));
+                var shown = session.Wallet.Get(CurrencyType.Coin);
+                Assert.AreEqual(_server.State.Coin + earned, shown, Where("HUD = server + chờ gửi"));
+
+                _step = "RC2 tạm dừng app → báo server";
+                Object.FindFirstObjectByType<GameBootstrap>().SendMessage("OnApplicationPause", true);
+                for (var i = 0; i < 30 && session.Wallet.PendingCoin > 0; i++) yield return null;
+                Assert.AreEqual(0, session.Wallet.PendingCoin, Where("đã gửi hết"));
+                Assert.AreEqual(shown, _server.State.Coin, Where("server cộng đủ, một lần"));
+                Assert.Greater(_server.State.Coin, before, Where("Coin server tăng"));
+                Assert.AreEqual(shown, session.Wallet.Get(CurrencyType.Coin), Where("số hiện không đổi khi gửi xong"));
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+            }
         }
 
         // Máy khác ghi save: hộp Tài khoản đang dùng ở máy khác; Về màn Tiêu đề bỏ thay đổi chưa đẩy, chạm lại thì lấy bản trên server.
@@ -3028,11 +3077,12 @@ namespace BunDauPeo.PlayModeTests
             var sync = ServiceLocator.Get<CloudSync>();
             var flush = sync.FlushAsync();
             while (!flush.IsCompleted) yield return null;
-            var serverCoins = ServerSave(_server).Balances.Single(b => b.Type == CurrencyType.Coin).Amount;
+            var serverCoins = _server.State.Coin;
 
             _step = "D1 máy khác, đổi save, tua 5 giây";
             _server.SimulateOtherDevice();
-            session.Wallet.Add(CurrencyType.Coin, 7);
+            session.Save.DemoCapNoticeSeen = true;
+            session.Wallet.AddPendingCoin(7);
             Assert.IsTrue(session.Persist(), Where("ghi bản đệm"));
             sync.Tick(CloudSync.DebounceSeconds);
             yield return null;
@@ -3048,7 +3098,9 @@ namespace BunDauPeo.PlayModeTests
             _step = "D3 chạm vào lại";
             yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
-            Assert.AreEqual(serverCoins, Object.FindFirstObjectByType<GameBootstrap>().Session.Wallet.Get(CurrencyType.Coin), Where("Coin là bản trên server"));
+            var again = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            Assert.AreEqual(serverCoins, again.Wallet.Get(CurrencyType.Coin), Where("Coin là bản trên server, Coin chờ của phiên cũ đã bỏ"));
+            Assert.IsFalse(again.Save.DemoCapNoticeSeen, Where("save là bản trên server"));
         }
 
         // Review O1 mục 4: Xoá tài khoản lỗi server (không phải mạng) → dòng báo lỗi ở Menu; không mở hộp Mất kết nối chỉ có nút Thử lại,
@@ -3083,7 +3135,7 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "R1 mất mạng, đổi save, Reset → Xoá hết";
             _server.FailNext(OnlineStatus.NetworkError, 100);
-            session.Wallet.Add(CurrencyType.Coin, 7);
+            session.Wallet.AddPendingCoin(7);
             Assert.IsTrue(session.Persist(), Where("ghi bản đệm"));
             yield return ClickWhenReady("NavTabMenu_PH_320x120");
             yield return ClickWhenReady("MenuResetBtn_PH_700x100");
@@ -3379,7 +3431,7 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "S1 Lobby + menu";
             yield return BootToLobby();
-            ServiceLocator.Get<Wallet>().Add(CurrencyType.Coin, 100000);
+            ServerCoin(Object.FindFirstObjectByType<GameBootstrap>().Session, 100000);
             var furniture = ServiceLocator.Get<RestaurantService>().Furniture;
             yield return Shots("lobby");
             yield return Measure("Lobby");
@@ -3396,7 +3448,8 @@ namespace BunDauPeo.PlayModeTests
             ClickDirect(FindAny("FurnitureShopRoot").transform.Find("Box/FurnitureCard0/SecondaryButton").GetComponent<Button>());
             yield return Shots("place");
             yield return ClickWhenReady("PlaceDoneButton");
-            furniture.Buy(FurnitureViewText.DecorItems(furniture.Catalog)[1].Id, place: false);
+            var buy = furniture.BuyAsync(FurnitureViewText.DecorItems(furniture.Catalog)[1].Id, place: false);
+            yield return new WaitUntil(() => buy.IsCompleted);
 
             _step = "S4 Kho";
             yield return EnterBuildMode();

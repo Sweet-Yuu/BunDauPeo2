@@ -351,7 +351,7 @@ namespace BunDauPeo.Tests
                 for (var i = 0; i + 1 < layers.Length; i++)
                     Assert.Less(layers[i].Max(Index), layers[i + 1].Min(Index), $"{string.Join("/", layers[i])} must draw under {string.Join("/", layers[i + 1])}");
 
-                Assert.Less(Index(Bar), Index("AfkPopupRoot"), "the reward box draws over the bar");
+                Assert.Less(Index(Bar), Index("LevelUpPopupRoot"), "the reward box draws over the bar");
                 Assert.Less(Index(ResourceBar), Index("ComingSoonToast"), "the toast draws over the resource bar");
             });
 
@@ -784,15 +784,15 @@ namespace BunDauPeo.Tests
                 Assert.AreSame(canvas, bar.GetComponentInParent<Canvas>(true).transform);
                 AssertRect(460, 20, 800, 76, FromTop(scene, ResourceBar), ResourceBar); // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23). Ô 200, icon Thể lực 61,25×36.
 
-                var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" };
-                var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Material_PH_36x36", "ResIcon_Gem_PH_36x36" };
+                var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResGem_PH_175x76" };
+                var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Gem_PH_36x36" };
                 for (var i = 0; i < slotNames.Length; i++)
                 {
                     var slot = bar.Find(slotNames[i]) as RectTransform;
                     Assert.IsNotNull(slot, slotNames[i]);
                     Assert.AreEqual(i, slot.GetSiblingIndex(), slotNames[i] + " order");
                     Assert.AreEqual(200f, RestaurantSceneTests.InReferenceCanvas(slot).width, 0.01f, slotNames[i]);
-                    Assert.AreEqual(i != 2, slot.Find("ResPlus_PH_44x44") != null, slotNames[i] + " plus button (Material has none)");
+                    Assert.IsNotNull(slot.Find("ResPlus_PH_44x44"), slotNames[i] + " plus button");
                     var icon = slot.Find(iconNames[i]) as RectTransform;
                     Assert.IsNotNull(icon, iconNames[i]);
                     Assert.AreEqual(i == 0 ? 61.2529f : 36f, icon.sizeDelta.x, 0.01f, iconNames[i]);
@@ -806,9 +806,9 @@ namespace BunDauPeo.Tests
                 Assert.AreSame(bar, so.FindProperty("_bar").objectReferenceValue);
                 var slots = so.FindProperty("_slots");
                 var texts = so.FindProperty("_slotTexts");
-                Assert.AreEqual(4, slots.arraySize);
-                Assert.AreEqual(4, texts.arraySize);
-                for (var i = 0; i < 4; i++)
+                Assert.AreEqual(3, slots.arraySize);
+                Assert.AreEqual(3, texts.arraySize);
+                for (var i = 0; i < 3; i++)
                 {
                     var slot = (GameObject)slots.GetArrayElementAtIndex(i).objectReferenceValue;
                     Assert.AreEqual(slotNames[i], slot.name, "_slots order");
@@ -818,7 +818,7 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(((Text)so.FindProperty("_staminaNextText").objectReferenceValue).transform.IsChildOf(bar.Find(slotNames[0])), "the countdown lives in the Stamina slot");
                 var plus = so.FindProperty("_plusButtons");
                 Assert.AreEqual(3, plus.arraySize, "plus buttons: Stamina, Coin, Gem");
-                foreach (var (index, slotIndex) in new[] { (0, 0), (1, 1), (2, 3) })
+                foreach (var (index, slotIndex) in new[] { (0, 0), (1, 1), (2, 2) })
                 {
                     var button = (Button)plus.GetArrayElementAtIndex(index).objectReferenceValue;
                     Assert.AreEqual("ResPlus_PH_44x44", button.name);
@@ -836,7 +836,7 @@ namespace BunDauPeo.Tests
                 var bar = Named(scene, ResourceBar);
                 var barRect = RestaurantSceneTests.InReferenceCanvas(bar);
                 float? center = null;
-                foreach (var slotName in new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" })
+                foreach (var slotName in new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResGem_PH_175x76" })
                 {
                     var slot = (RectTransform)bar.Find(slotName);
                     var parts = slot.GetComponentsInChildren<RectTransform>(true)
@@ -878,7 +878,7 @@ namespace BunDauPeo.Tests
                 var bar = Named(scene, ResourceBar);
                 var barRect = RestaurantSceneTests.InReferenceCanvas(bar);
                 Vector2? iconSize = null;
-                foreach (var slotName in new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" })
+                foreach (var slotName in new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResGem_PH_175x76" })
                 {
                     var slot = (RectTransform)bar.Find(slotName);
                     var icon = slot.GetComponentsInChildren<RectTransform>(true).Single(r => r.name.StartsWith("ResIcon_"));
@@ -935,10 +935,12 @@ namespace BunDauPeo.Tests
                 var itemNames = new[] { "BuildButton", "CastButton", "UpgradeButton", "RegularsButton" };
                 foreach (var name in itemNames) Assert.AreSame(list, Named(scene, name).parent, name + " lives in the menu list");
                 Assert.AreEqual(4, list.GetComponentsInChildren<Button>(true).Length);
-                var ys = itemNames.Select(n => RestaurantSceneTests.InReferenceCanvas(Named(scene, n)).center.y).ToArray();
+                // Kattery v2 (spec Item 8.3): mục Nâng cấp ẩn, Khách quen dồn lên đúng chỗ của nó.
+                Assert.IsFalse(Named(scene, "UpgradeButton").gameObject.activeSelf, "the upgrade item is hidden");
+                var ys = new[] { "BuildButton", "CastButton", "RegularsButton" }.Select(n => RestaurantSceneTests.InReferenceCanvas(Named(scene, n)).center.y).ToArray();
                 Assert.Greater(ys[0], ys[1], "Build is the first item");
-                Assert.Greater(ys[1], ys[2]);
-                Assert.Greater(ys[2], ys[3], "Regulars (Khách quen) is the fourth item (spec redesign 8)");
+                Assert.Greater(ys[1], ys[2], "Regulars (Khách quen) is the last visible item");
+                Assert.AreEqual(ys[0] - ys[1], ys[1] - ys[2], 0.01f, "no gap where the hidden item was");
                 Assert.AreEqual(new[] { UiText.Get("furniture.build"), UiText.Get("cast.button"), UiText.Get("restaurant.upgrade"), UiText.Get("iconic.menu") },
                     itemNames.Select(n => Named(scene, n).GetComponentInChildren<Text>(true).text).ToArray());
                 Assert.AreEqual("Xếp nhân vật", UiText.Get("cast.button"), "the second item is 'Xếp nhân vật' (user decision 2026-12-05)");

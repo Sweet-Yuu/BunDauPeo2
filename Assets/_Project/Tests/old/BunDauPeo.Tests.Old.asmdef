@@ -1,0 +1,46 @@
+{
+  "name": "BunDauPeo.Tests.Old",
+  "rootNamespace": "BunDauPeo.Tests",
+  "references": [
+    "BunDauPeo.Tests",
+    "BunDauPeo.Core",
+    "BunDauPeo.Rules",
+    "BunDauPeo.Online",
+    "Unity.Services.Core",
+    "Unity.Services.Authentication",
+    "Unity.Services.CloudSave",
+    "Unity.Services.CloudCode",
+    "BunDauPeo.Characters",
+    "BunDauPeo.Combat",
+    "BunDauPeo.Gacha",
+    "BunDauPeo.Restaurant",
+    "BunDauPeo.Missions",
+    "BunDauPeo.Items",
+    "BunDauPeo.UI",
+    "BunDauPeo.Boot",
+    "BunDauPeo.Editor",
+    "BunDauPeo.PlaytestKit",
+    "Unity.InputSystem",
+    "Unity.Localization",
+    "Unity.Localization.Editor",
+    "UnityEngine.UI",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "BunDauPeo.Core.Old",
+    "BunDauPeo.Restaurant.Old",
+    "BunDauPeo.UI.Old"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "DOTween.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "BDP_OLD"
+  ]
+}

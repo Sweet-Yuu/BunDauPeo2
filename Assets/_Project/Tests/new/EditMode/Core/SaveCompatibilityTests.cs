@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -65,8 +66,6 @@ namespace BunDauPeo.Tests
         {
             Assert.AreEqual(0, (int)CurrencyType.Coin);
             Assert.AreEqual(1, (int)CurrencyType.Gem);
-            Assert.AreEqual(2, (int)CurrencyType.Material);
-            Assert.AreEqual(3, (int)CurrencyType.ExpPotion);
         }
 
         [Test]
@@ -76,7 +75,20 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(0, loaded.PlayerExp);
             Assert.IsNotNull(loaded.CharacterLevels);
             Assert.AreEqual(0, loaded.CharacterLevels.Count);
-            Assert.AreEqual(0, loaded.AfkPotionRemainderCoin);
+        }
+
+        // Save trước Kattery v2 còn AFK, mảnh cũ, Material (2) và thuốc (3): đọc không lỗi, phần thừa biến mất ở lần áp state đầu.
+        [Test]
+        public void OldSave_WithAfkFragmentsMaterial_Loads_ExtrasGoneAfterApply()
+        {
+            var loaded = JsonUtility.FromJson<PlayerSave>("{\"Version\":1,\"PlayerName\":\"Peo\",\"Balances\":[{\"Type\":0,\"Amount\":5},{\"Type\":2,\"Amount\":7},{\"Type\":3,\"Amount\":9}]," +
+                "\"Fragments\":[{\"CharacterId\":\"a\",\"Count\":3}],\"Afk\":{\"LastActiveUtcTicks\":1},\"AfkCollected\":true}");
+            Assert.AreEqual("Peo", loaded.PlayerName);
+
+            ServerStateApplier.Apply(loaded, new ServerState { Coin = 8 });
+
+            Assert.AreEqual(1, loaded.Balances.Count);
+            Assert.AreEqual(8, new Wallet(loaded).Get(CurrencyType.Coin));
         }
 
         [Test]
@@ -109,15 +121,16 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void OldSave_WithoutFragmentsAndPity_LoadsWithEmptyLists()
+        public void OldSave_WithoutItemsAndPity_LoadsWithEmptyLists()
         {
             var loaded = JsonUtility.FromJson<PlayerSave>(
                 "{\"Version\":1,\"Balances\":[{\"Type\":1,\"Amount\":5}],\"OwnedCharacterIds\":[\"a\"]}");
             Assert.AreEqual(5, loaded.Balances[0].Amount);
             Assert.AreEqual("a", loaded.OwnedCharacterIds[0]);
-            Assert.IsNotNull(loaded.Fragments);
+            Assert.IsNotNull(loaded.Items);
+            Assert.IsNotNull(loaded.RewardMails);
             Assert.IsNotNull(loaded.GachaPity);
-            Assert.IsEmpty(loaded.Fragments);
+            Assert.IsEmpty(loaded.Items);
             Assert.IsEmpty(loaded.GachaPity);
         }
 
@@ -159,7 +172,7 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void FragmentsAndPity_RoundTripThroughSaveService()
+        public void ItemsAndPity_RoundTripThroughSaveService()
         {
             var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(dir);
@@ -167,11 +180,11 @@ namespace BunDauPeo.Tests
             {
                 var service = new SaveService(Path.Combine(dir, "save.json"));
                 var save = new PlayerSave();
-                save.Fragments.Add(new FragmentCount { CharacterId = "a", Count = 3 });
+                save.SetFragments("a", 3);
                 save.GachaPity.Add(new PityEntry { BannerId = "banner", Pulls = 7 });
                 Assert.IsTrue(service.Save(save));
                 var loaded = service.Load();
-                Assert.AreEqual(3, loaded.Fragments[0].Count);
+                Assert.AreEqual(3, loaded.Items[0].Count);
                 Assert.AreEqual(7, loaded.GachaPity[0].Pulls);
             }
             finally
@@ -200,9 +213,6 @@ namespace BunDauPeo.Tests
             Assert.IsEmpty(loaded.RecentServe);
             Assert.IsEmpty(loaded.Upgrades);
             Assert.IsEmpty(loaded.DailyPresence);
-            Assert.IsNotNull(loaded.Afk);
-            Assert.AreEqual(0, loaded.Afk.LastActiveUtcTicks);
-            Assert.AreEqual(0, loaded.Afk.PendingTheoretical);
         }
 
         [Test]
@@ -217,12 +227,6 @@ namespace BunDauPeo.Tests
                 save.Upgrades.Add(new UpgradeLevel { UpgradeId = "up_tables", Level = 2 });
                 save.DailyPresence.Add(new DailyPresenceEntry { DayIndex = 7300, Seconds = 120.5 });
                 save.RecentServe.AddRange(new[] { 0.25f, 1f });
-                save.Afk = new AfkState
-                {
-                    LastActiveUtcTicks = 123456789012345L,
-                    RatePerSecond = 1.56,
-                    PendingTheoretical = 5614.5,
-                };
                 Assert.IsTrue(service.Save(save));
 
                 var loaded = service.Load();
@@ -232,9 +236,6 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(7300, loaded.DailyPresence[0].DayIndex);
                 Assert.AreEqual(120.5, loaded.DailyPresence[0].Seconds);
                 CollectionAssert.AreEqual(new[] { 0.25f, 1f }, loaded.RecentServe);
-                Assert.AreEqual(123456789012345L, loaded.Afk.LastActiveUtcTicks);
-                Assert.AreEqual(1.56, loaded.Afk.RatePerSecond);
-                Assert.AreEqual(5614.5, loaded.Afk.PendingTheoretical);
             }
             finally
             {

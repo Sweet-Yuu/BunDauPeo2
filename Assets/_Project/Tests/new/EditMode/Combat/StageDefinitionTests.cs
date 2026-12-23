@@ -83,20 +83,9 @@ namespace BunDauPeo.Tests
             foreach (var bad in new long[] { 0, -1 })
             {
                 var errors = Edited(Battle(), so => CombatTestData.SetRewards(so.FindProperty(field),
-                    Amount(CurrencyType.Material, 5), Amount(CurrencyType.Gem, bad)));
+                    Amount(CurrencyType.Coin, 5), Amount(CurrencyType.Gem, bad)));
                 Assert.That(errors, Has.Some.StartsWith($"{name}[1]"), $"{name} second line {bad}");
                 Assert.That(errors, Has.None.StartsWith($"{name}[0]"), $"{name} first line is fine");
-            }
-        }
-
-        [Test]
-        public void ExpPotionRewardLine_IsAllowed()
-        {
-            foreach (var field in new[] { "_firstClearReward", "_repeatReward" })
-            {
-                var errors = Edited(Battle(), so => CombatTestData.SetRewards(so.FindProperty(field),
-                    Amount(CurrencyType.Material, 5), Amount(CurrencyType.ExpPotion, 10)));
-                Assert.IsEmpty(errors, field);
             }
         }
 

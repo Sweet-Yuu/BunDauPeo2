@@ -270,7 +270,7 @@ namespace BunDauPeo.UI
             switch (result.Status)
             {
                 case GiftClaimStatus.Ok:
-                    ShowToast(UiText.Format("mail.gift_got", string.Join(", ", GiftFormat.Lines(result.Gem, result.Coin, result.Material))));
+                    ShowToast(UiText.Format("mail.gift_got", string.Join(", ", GiftFormat.Lines(result.Gem, result.Coin))));
                     break;
                 case GiftClaimStatus.NotInWindow: ShowToast(UiText.Get("mail.gift_expired")); break;
                 case GiftClaimStatus.AlreadyClaimed: ShowToast(UiText.Get("mail.gift_claimed")); break;

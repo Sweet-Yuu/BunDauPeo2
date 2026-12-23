@@ -14,6 +14,17 @@ namespace BunDauPeo.Core
         private readonly Func<TimeSpan, Task> _delay;
         private bool _waiting;
         private TaskCompletionSource<bool> _abort;
+        private BackgroundCommand _background;
+        private Task _backgroundSend;
+
+        // Lệnh nền đã giữ chỗ: mã cố định tới khi server trả lời dứt khoát.
+        private sealed class BackgroundCommand
+        {
+            public readonly string RequestId = Guid.NewGuid().ToString("N");
+            public readonly TaskCompletionSource<bool> Abort = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            public Func<string, Task<OnlineResult<CommandResponse>>> Call;
+            public Action<OnlineResult<CommandResponse>> Settled;
+        }
 
         public CommandGate(Func<TimeSpan, Task> delay) => _delay = delay ?? throw new ArgumentNullException(nameof(delay));
 
@@ -47,21 +58,24 @@ namespace BunDauPeo.Core
             SetWaiting(true);
             try
             {
-                while (true)
-                {
-                    var result = await AttemptAsync(call, requestId, abort.Task);
-                    if (abort.Task.IsCompleted) return OnlineResult<CommandResponse>.Fail(OnlineStatus.OtherDevice);
-                    if (result.Status == OnlineStatus.NetworkError || result.Status == OnlineStatus.ServerError)
-                    {
-                        // Không ai nghe thì không có ai bấm Thử lại: trả lỗi luôn thay vì treo mãi.
-                        if (Lost == null) return result;
-                        await WaitForRetryAsync(abort.Task);
-                        if (abort.Task.IsCompleted) return OnlineResult<CommandResponse>.Fail(OnlineStatus.OtherDevice);
-                        continue;
-                    }
+                if (_backgroundSend != null) await Task.WhenAny(_backgroundSend, abort.Task);
+                if (abort.Task.IsCompleted) return OnlineResult<CommandResponse>.Fail(OnlineStatus.OtherDevice);
 
-                    return Resolve(result);
+                // Server chỉ nhớ RequestId của lệnh cuối: lệnh nền chưa rõ kết quả phải ngã ngũ TRƯỚC khi lệnh này ghi đè mã đó,
+                // nếu không lần gửi lại sau sẽ được cộng tiền lần hai.
+                // while: lô cũ xong thì người giữ chỗ có thể xếp ngay lô kế (phần Coin kiếm thêm), lệnh này cũng cần nó.
+                while (_background != null)
+                {
+                    var background = _background;
+                    var answer = await SendUntilAnsweredAsync(background.Call, background.RequestId, abort.Task);
+                    if (IsUnknown(answer) || abort.Task.IsCompleted) return answer;
+                    var settled = Resolve(answer);
+                    Settle(background, settled);
+                    if (!settled.Ok) return settled;
                 }
+
+                var result = await SendUntilAnsweredAsync(call, requestId, abort.Task);
+                return IsUnknown(result) || abort.Task.IsCompleted ? result : Resolve(result);
             }
             finally
             {
@@ -71,8 +85,85 @@ namespace BunDauPeo.Core
             }
         }
 
+        // Gửi, hiện hộp Mất kết nối và gửi lại cùng mã cho tới khi server trả lời dứt khoát.
+        private async Task<OnlineResult<CommandResponse>> SendUntilAnsweredAsync(Func<string, Task<OnlineResult<CommandResponse>>> call,
+            string requestId, Task abort)
+        {
+            while (true)
+            {
+                var result = await AttemptAsync(call, requestId, abort);
+                if (abort.IsCompleted) return OnlineResult<CommandResponse>.Fail(OnlineStatus.OtherDevice);
+                if (!IsUnknown(result)) return result;
+                // Không ai nghe thì không có ai bấm Thử lại: trả lỗi luôn thay vì treo mãi.
+                if (Lost == null) return result;
+                await WaitForRetryAsync(abort);
+                if (abort.IsCompleted) return OnlineResult<CommandResponse>.Fail(OnlineStatus.OtherDevice);
+            }
+        }
+
+        // Không biết server đã ghi hay chưa.
+        private static bool IsUnknown(OnlineResult<CommandResponse> result) =>
+            result.Status == OnlineStatus.NetworkError || result.Status == OnlineStatus.ServerError;
+
+        // Giữ chỗ một lệnh không do người chơi bấm (Coin quán); chưa gửi. Lệnh người chơi kế tiếp tự gửi nó trước.
+        // settled chạy đúng một lần khi server trả lời dứt khoát, không chạy nếu lệnh bị bỏ. false: chỗ đang có lệnh khác.
+        public bool Stage(Func<string, Task<OnlineResult<CommandResponse>>> call, Action<OnlineResult<CommandResponse>> settled)
+        {
+            if (call == null) throw new ArgumentNullException(nameof(call));
+            if (settled == null) throw new ArgumentNullException(nameof(settled));
+            if (_background != null) return false;
+            _background = new BackgroundCommand { Call = call, Settled = settled };
+            return true;
+        }
+
+        // Gửi lệnh đã giữ chỗ một lượt, không màn chờ, không hộp Mất kết nối. Cổng bận thì bỏ lượt; mất trả lời thì giữ nguyên mã cho lượt sau.
+        public Task SendStagedAsync()
+        {
+            if (_backgroundSend != null) return _backgroundSend;
+            if (Busy || _background == null) return Task.CompletedTask;
+            var send = SendOnceAsync(_background);
+            if (!send.IsCompleted) _backgroundSend = send;
+            return send;
+        }
+
+        // Lượt gửi nền đang bay; đã xong khi không có lượt nào.
+        public Task StagedSend => _backgroundSend ?? Task.CompletedTask;
+
+        // Bỏ lệnh đã giữ chỗ (Reset, đổi tài khoản): không gửi nữa, câu trả lời muộn bị bỏ qua.
+        public void Unstage()
+        {
+            var background = _background;
+            _background = null;
+            background?.Abort.TrySetResult(true);
+        }
+
+        private async Task SendOnceAsync(BackgroundCommand background)
+        {
+            try
+            {
+                var result = await AttemptAsync(background.Call, background.RequestId, background.Abort.Task);
+                if (background.Abort.Task.IsCompleted || IsUnknown(result)) return;
+                Settle(background, Resolve(result));
+            }
+            finally
+            {
+                _backgroundSend = null;
+            }
+        }
+
+        private void Settle(BackgroundCommand background, OnlineResult<CommandResponse> result)
+        {
+            if (_background != background) return;
+            _background = null;
+            background.Settled.SafeInvoke(result);
+        }
+
         // Phiên bị bỏ (Về Tiêu đề, Shutdown) khi lệnh còn chờ: nhả cổng, nếu không Busy kẹt và mọi lệnh sau bị bỏ im lặng.
-        public void Abort() => _abort?.TrySetResult(true);
+        public void Abort()
+        {
+            Unstage();
+            _abort?.TrySetResult(true);
+        }
 
         private async Task<OnlineResult<CommandResponse>> AttemptAsync(Func<string, Task<OnlineResult<CommandResponse>>> call, string requestId, Task abort)
         {

@@ -26,6 +26,10 @@
 
 ## Đang hiệu lực
 
+### L-089 — Sự kiện của scene cũ tới sau `Shutdown` gửi lệnh server bằng phiên đã bỏ (2026-12-23)  #script #process
+- Triệu chứng: bị máy khác chiếm phiên, về Tiêu đề thì hộp "Máy khác" bật lại: `RestaurantService.Left` bắn lúc scene quán huỷ, hàng chờ Coin gửi tiếp qua `CommandGate` dùng chung. Chỉ PlayMode bắt được.
+- Luật từ nay: thứ gì tự gửi lệnh nền (hàng chờ, đẩy save) phải bị dừng trong `OnlineStartup.TearDownGame`, không dựa vào việc bỏ tham chiếu; handler đã gắn vẫn giữ object cũ.
+
 ### L-088 — Builder sinh asset theo `Id` sửa được: test đổi `Id` để lại asset rác trong dữ liệu thật (2026-12-23)  #unity-files #script
 - Triệu chứng: `ProjectSetupTests.Run_AfterSampleIdWasRenamed_DoesNotThrow` đổi Id nhân vật rồi chạy `ProjectSetup.Run`; `CreateItemData` đặt tên mảnh theo `character.Id` nên tạo hẳn `item_frag_renamed_by_test` (asset, danh mục, 3 khoá chữ). Lượt test đầu xanh, lượt sau mới đỏ.
 - Luật từ nay: hàm mà `ProjectSetup.Run` gọi phải đặt tên asset theo thứ cố định (tên file), không theo field sửa được. Thêm bước dựng asset vào `Run` thì chạy EditMode **hai lượt** và xem `git status` sau test.

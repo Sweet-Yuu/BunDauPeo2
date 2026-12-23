@@ -2327,6 +2327,14 @@ MonoBehaviour:
     m_Key: item.item_dev_ticket.source
     m_Metadata:
       m_Items: []
+  - m_Id: 2709831576416256
+    m_Key: characters.level_reason_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2709831899377664
+    m_Key: restaurant.upgrade_unavailable
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

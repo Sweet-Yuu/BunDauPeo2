@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Panel Kho đồ: năm ô tài nguyên là prefab Item_* lồng trong Resources/InventoryPanel (dựng bằng InventoryPrefabBuilder).
+    // Panel Kho đồ: ba ô tài nguyên là prefab Item_* lồng trong Resources/InventoryPanel (dựng bằng InventoryPrefabBuilder).
     // View chỉ điền số lượng từ Wallet/StaminaService và đóng/mở lớp phủ; không dựng thêm UI lúc chạy.
     public class InventoryPanelView : MonoBehaviour
     {
@@ -101,8 +101,6 @@ namespace BunDauPeo.UI
         {
             InventoryItemKind.Coin => CurrencyType.Coin,
             InventoryItemKind.Gem => CurrencyType.Gem,
-            InventoryItemKind.Material => CurrencyType.Material,
-            InventoryItemKind.ExpPotion => CurrencyType.ExpPotion,
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
         };
 

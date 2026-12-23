@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
@@ -13,167 +15,187 @@ namespace BunDauPeo.Tests
         private Roster _roster;
         private LevelConfig _config;
         private CharacterCatalog _catalog;
-        private int _persists;
-        private bool _persistResult;
-        private int _changed;
+        private int _applyCalls;
+        private bool _applyResult;
 
         [SetUp]
         public void SetUp()
         {
-            var a = TestData.Character("a");
-            var c = TestData.Character("c");
-            _catalog = TestData.Catalog(a, c);
+            _catalog = TestData.Catalog(TestData.Character("a"), TestData.Character("c"));
             _save = new PlayerSave();
             _wallet = new Wallet(_save);
             _roster = new Roster(_save, _catalog);
-            _roster.Add("a");
             _config = ScriptableObject.CreateInstance<LevelConfig>();
-            _persists = 0;
-            _changed = 0;
-            _persistResult = true;
+            _applyCalls = 0;
+            _applyResult = true;
         }
 
         [TearDown]
-        public void TearDown() => Object.DestroyImmediate(_config);
+        public void TearDown() => UnityEngine.Object.DestroyImmediate(_config);
 
-        // Đặt cấp người chơi bằng cách ghi thẳng tổng EXP.
-        private void PlayerAt(int level)
+        private bool Apply(ServerState state)
         {
-            long total = 0;
-            for (var l = 1; l < level; l++) total += _config.ExpToNext(l);
-            _save.PlayerExp = total;
+            _applyCalls++;
+            ServerStateApplier.Apply(_save, state);
+            return _applyResult;
         }
 
-        private CharacterLevelService Make()
+        private static GameData Data()
         {
-            var player = new PlayerLevelService(_save, _wallet, _config, () => true);
-            var service = new CharacterLevelService(_save, _roster, _wallet, _catalog, _config, player, () => { _persists++; return _persistResult; });
-            service.Changed += () => _changed++;
-            return service;
+            var data = new GameData { Leveling = new LevelingData { CharacterLevelCap = 20, CoinPerTargetLevel = 100 } };
+            data.Characters.Add(new CharacterData { Id = "a", BaseStars = 1 });
+            data.Characters.Add(new CharacterData { Id = "c", BaseStars = 1 });
+            return data;
         }
 
-        private void Give(long potion, long coin)
+        // Server giữ nhân vật "a" cấp levelOfA và Coin; máy khớp server như lúc mở app.
+        private (ServerRig Rig, CharacterLevelService Service) Make(long coin, int levelOfA = 1, Action stage = null)
         {
-            _wallet.Add(CurrencyType.ExpPotion, potion);
-            _wallet.Add(CurrencyType.Coin, coin);
+            var rig = ServerRig.CreateAsync(Data(), s =>
+            {
+                s.OwnedCharacterIds.Add("a");
+                s.Balances.Add(new CurrencyAmount(CurrencyType.Coin, coin));
+                if (levelOfA > 1) s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = levelOfA });
+            }).Sync();
+            rig.ApplyTo(_save);
+            return (rig, new CharacterLevelService(_save, _roster, _wallet, _catalog, _config, rig.Server, rig.Gate, Apply, stage));
+        }
+
+        // Từ chối ở máy: không gửi lệnh, save không đổi.
+        private void AssertRejectedLocally(ServerRig rig, CharacterLevelService service, string id, LevelUpStatus expected)
+        {
+            var before = JsonUtility.ToJson(_save);
+            Assert.AreEqual(expected, service.TryLevelUpAsync(id).Sync().Status);
+            Assert.IsFalse(service.CanLevelUp(id));
+            Assert.AreEqual(before, JsonUtility.ToJson(_save));
+            Assert.AreEqual((0, 0), (_applyCalls, rig.Server.CommandCalls));
         }
 
         [Test]
-        public void TryLevelUp_Success_SpendsPotionAndCoinAndRaisesLevel()
+        public void CharacterLevelService_LevelUp_CallsServer_NoLocalSpend()
         {
-            PlayerAt(2);
-            Give(10, 1000);
-            var s = Make();
-            var r = s.TryLevelUp("a");
-            Assert.AreEqual((LevelUpStatus.Success, 2, true), (r.Status, r.LevelAfter, r.Saved));
-            Assert.AreEqual(2, s.GetLevel("a"));
-            Assert.AreEqual(6, _wallet.Get(CurrencyType.ExpPotion));
-            Assert.AreEqual(800, _wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual((1, 1), (_persists, _changed));
+            var (rig, service) = Make(coin: 1000);
+            var gate = new TaskCompletionSource<bool>();
+            rig.Server.DelayNext(gate);
+
+            var task = service.TryLevelUpAsync("a");
+            Assert.IsFalse(task.IsCompleted);
+            Assert.AreEqual((1000L, 1), (_wallet.Get(CurrencyType.Coin), service.GetLevel("a")), "nothing changes before the server answers");
+
+            gate.SetResult(true);
+            var result = task.Sync();
+
+            Assert.AreEqual((LevelUpStatus.Success, 2, true), (result.Status, result.LevelAfter, result.Saved));
+            Assert.AreEqual((800L, 2), (_wallet.Get(CurrencyType.Coin), service.GetLevel("a")));
+            Assert.AreEqual((800L, 1, 1), (rig.Server.State.Coin, rig.Server.CommandCalls, _applyCalls));
+        }
+
+        [Test]
+        public void CharacterLevelService_Cap20()
+        {
+            var (rig, service) = Make(coin: 1_000_000, levelOfA: 19);
+
+            Assert.AreEqual(20, service.TryLevelUpAsync("a").Sync().LevelAfter, "the player level does not cap it (player is Lv1)");
+
+            _applyCalls = 0;
+            var calls = rig.Server.CommandCalls;
+            var coin = _wallet.Get(CurrencyType.Coin);
+            Assert.AreEqual(LevelUpStatus.MaxLevel, service.TryLevelUpAsync("a").Sync().Status);
+            Assert.AreEqual((20, coin, calls, 0), (service.GetLevel("a"), _wallet.Get(CurrencyType.Coin), rig.Server.CommandCalls, _applyCalls));
         }
 
         [Test]
         public void TryLevelUp_UnknownId_Unknown()
         {
-            PlayerAt(2);
-            Give(10, 1000);
-            Assert.AreEqual(LevelUpStatus.Unknown, Make().TryLevelUp("nope").Status);
-            Assert.AreEqual(LevelUpStatus.Unknown, Make().TryLevelUp(null).Status);
+            var (rig, service) = Make(coin: 1000);
+            AssertRejectedLocally(rig, service, "nope", LevelUpStatus.Unknown);
+            AssertRejectedLocally(rig, service, null, LevelUpStatus.Unknown);
         }
 
         [Test]
         public void TryLevelUp_NotOwned_NotOwned()
         {
-            PlayerAt(2);
-            Give(10, 1000);
-            Assert.AreEqual(LevelUpStatus.NotOwned, Make().TryLevelUp("c").Status);
-        }
-
-        [Test]
-        public void TryLevelUp_AtPlayerLevel_AtPlayerLevel()
-        {
-            Give(10, 1000);
-            Assert.AreEqual(LevelUpStatus.AtPlayerLevel, Make().TryLevelUp("a").Status);
-        }
-
-        [Test]
-        public void TryLevelUp_NotEnoughPotion()
-        {
-            PlayerAt(2);
-            Give(3, 1000);
-            Assert.AreEqual(LevelUpStatus.NotEnoughPotion, Make().TryLevelUp("a").Status);
+            var (rig, service) = Make(coin: 1000);
+            AssertRejectedLocally(rig, service, "c", LevelUpStatus.NotOwned);
         }
 
         [Test]
         public void TryLevelUp_NotEnoughCoin()
         {
-            PlayerAt(2);
-            Give(10, 199);
-            Assert.AreEqual(LevelUpStatus.NotEnoughCoin, Make().TryLevelUp("a").Status);
+            var (rig, service) = Make(coin: 199);
+            AssertRejectedLocally(rig, service, "a", LevelUpStatus.NotEnoughCoin);
         }
 
         [Test]
         public void TryLevelUp_InvalidConfig_InvalidConfig()
         {
-            PlayerAt(2);
-            Give(10, 1000);
-            TestData.Edit(_config, so => so.FindProperty("_afkCoinPerPotion").intValue = 0);
-            var s = Make();
-            Assert.IsFalse(s.IsConfigValid);
-            Assert.AreEqual(LevelUpStatus.InvalidConfig, s.TryLevelUp("a").Status);
+            TestData.Edit(_config, so => so.FindProperty("_characterLevelCap").intValue = 0);
+            var (rig, service) = Make(coin: 1000);
+            Assert.IsFalse(service.IsConfigValid);
+            AssertRejectedLocally(rig, service, "a", LevelUpStatus.InvalidConfig);
         }
 
         [Test]
-        public void Rejections_LeaveWalletSaveAndEventsUntouched()
+        public void TryLevelUp_ServerRejects_MapsStatus_NoChange()
         {
-            PlayerAt(2);
-            Give(3, 100);
-            var s = Make();
-            var walletChanged = 0;
-            _wallet.Changed += () => walletChanged++;
-            foreach (var id in new[] { "nope", "c", "a" })
-                Assert.AreNotEqual(LevelUpStatus.Success, s.TryLevelUp(id).Status, id);   // "a": thiếu thuốc
-            Give(10, 0);
-            walletChanged = 0;
-            Assert.AreEqual(LevelUpStatus.NotEnoughCoin, s.TryLevelUp("a").Status);
+            // Máy tưởng có 1000 Coin nhưng server chỉ có 50: server là bản chính.
+            var (rig, service) = Make(coin: 1000);
+            rig.Server.State.Coin = 50;
 
-            Assert.AreEqual(13, _wallet.Get(CurrencyType.ExpPotion));
-            Assert.AreEqual(100, _wallet.Get(CurrencyType.Coin));
-            Assert.IsEmpty(_save.CharacterLevels);
-            Assert.AreEqual((0, 0, 0), (_changed, _persists, walletChanged));
+            Assert.AreEqual(LevelUpStatus.NotEnoughCoin, service.TryLevelUpAsync("a").Sync().Status);
+            Assert.AreEqual((1, 0, 1), (rig.Server.CommandCalls, _applyCalls, service.GetLevel("a")));
         }
 
         [Test]
-        public void PersistFailure_SavedFalse_KeepsMemory()
+        public void TryLevelUp_Offline_NoChange()
         {
-            PlayerAt(2);
-            Give(10, 1000);
-            _persistResult = false;
-            var s = Make();
-            var r = s.TryLevelUp("a");
-            Assert.AreEqual((LevelUpStatus.Success, false), (r.Status, r.Saved));
-            Assert.AreEqual(2, s.GetLevel("a"));
-            Assert.AreEqual(1, _persists);
+            var (rig, service) = Make(coin: 1000);
+            rig.Server.FailNext(OnlineStatus.NetworkError);
+
+            var result = service.TryLevelUpAsync("a").Sync();
+
+            Assert.AreEqual((LevelUpStatus.Offline, 1), (result.Status, result.LevelAfter));
+            Assert.AreEqual((1000L, 0), (_wallet.Get(CurrencyType.Coin), _applyCalls));
         }
 
         [Test]
-        public void GetLevel_StoredAbovePlayerLevel_ReturnsEffective()
+        public void ApplyFailure_SavedFalse_KeepsMemory()
         {
-            PlayerAt(3);
-            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 15 });
-            var s = Make();
-            Assert.AreEqual(3, s.GetLevel("a"));
-            Assert.AreEqual(15, _save.CharacterLevels[0].Level, "stored level is never overwritten");
-            Assert.AreEqual(1, s.GetLevel("nope"));
-            Assert.AreEqual(1, s.GetLevel(null));
+            var (_, service) = Make(coin: 1000);
+            _applyResult = false;
+
+            var result = service.TryLevelUpAsync("a").Sync();
+
+            Assert.AreEqual((LevelUpStatus.Success, false, 2), (result.Status, result.Saved, service.GetLevel("a")));
+        }
+
+        // Coin quán chưa gửi phải tới server trước lệnh tiêu Coin, nhưng chỉ khi lệnh thật sự được gửi.
+        [Test]
+        public void PendingCoin_StagedOnlyWhenACommandIsSent()
+        {
+            var staged = 0;
+            var (_, service) = Make(coin: 1000, stage: () => staged++);
+            service.TryLevelUpAsync("nope").Sync();
+            Assert.AreEqual(0, staged);
+            service.TryLevelUpAsync("a").Sync();
+            Assert.AreEqual(1, staged);
+        }
+
+        [Test]
+        public void GetLevel_ClampedToCap_StoredLevelKept()
+        {
+            var (_, service) = Make(coin: 0, levelOfA: 99);
+            Assert.AreEqual(20, service.GetLevel("a"));
+            Assert.AreEqual(99, _save.CharacterLevels[0].Level, "stored level is never overwritten");
+            Assert.AreEqual(1, service.GetLevel("nope"));
+            Assert.AreEqual(1, service.GetLevel(null));
         }
 
         [Test]
         public void GetNextCost_UsesTargetLevel()
         {
-            PlayerAt(10);
-            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 4 });
-            Assert.AreEqual((10, 500), Make().GetNextCost("a"));
+            var (_, service) = Make(coin: 0, levelOfA: 4);
+            Assert.AreEqual(500, service.GetNextCost("a"));
         }
     }
 }

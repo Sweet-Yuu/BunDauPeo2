@@ -75,9 +75,16 @@ namespace BunDauPeo.PlayModeTests
             var service = ServiceLocator.Get<BunDauPeo.Restaurant.RestaurantService>();
             service.Simulation.ArrivalHook = null;
             var player = ServiceLocator.Get<PlayerLevelService>();
+            var server = (LocalGameServer)ServiceLocator.Get<IGameServer>();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             foreach (var target in new[] { 1, 10, 20 })
             {
-                for (var i = 0; i < 400 && player.Level < target; i++) player.AddExp(player.ExpToNext, false);
+                for (var i = 0; i < 400 && player.Level < target; i++)
+                {
+                    server.State.PlayerExp += player.ExpToNext;
+                    session.ApplyServerState(server.State);
+                }
+
                 yield return null;
                 yield return Measure(sb, $"Restaurant Lv{player.Level} (main {service.Furniture.MainSize}, yard {service.Furniture.YardDepth})");
                 if (target == 20)

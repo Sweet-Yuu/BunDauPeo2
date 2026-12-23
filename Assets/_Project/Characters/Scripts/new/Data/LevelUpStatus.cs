@@ -1,7 +1,6 @@
 namespace BunDauPeo.Characters
 {
-    // Giá trị ghim vì có thể đi vào test và log; chỉ thêm ở cuối.
-    public enum LevelUpStatus { Success, InvalidConfig, Unknown, NotOwned, AtPlayerLevel, NotEnoughPotion, NotEnoughCoin }
+    public enum LevelUpStatus { Success, InvalidConfig, Unknown, NotOwned, MaxLevel, NotEnoughCoin, Offline }
 
     public struct LevelUpResult
     {

@@ -191,15 +191,15 @@ namespace BunDauPeo.Tests
             var save = new PlayerSave();
             var wallet = new Wallet(save);
             var levels = ScriptableObject.CreateInstance<LevelConfig>();
-            var level = new PlayerLevelService(save, wallet, levels, () => true);
+            var level = new PlayerLevelService(save, levels, () => true);
             var restaurant = new RestaurantService(RestaurantTestData.Config(), save, wallet,
                 new Roster(save, TestData.Catalog(RestaurantTestData.Worker("cook0", 0, 0, 0))), new ScriptedRandom(0.0), new FakeClock(), levels, () => true);
             var fake = new FakePlayer();
             SoundTriggers.Attach(fake, restaurant, level);
 
-            level.AddExp(1);
+            level.GainExp(save, 1);
             Assert.IsEmpty(fake.Cues, "EXP chưa đủ lên cấp thì im");
-            level.AddExp(5000);
+            level.GainExp(save, 5000);
             Assert.Contains(SoundCue.LevelUp, fake.Cues);
             Object.DestroyImmediate(levels);
         }

@@ -36,13 +36,12 @@ namespace BunDauPeo.UI
 
         public static string LevelLine(int level, int max) => UiText.Format("characters.level_line", level, max);
 
-        public static string UpgradeButtonLabel(int potion, int coin) => UiText.Format("characters.level_up_btn", potion, coin);
+        public static string UpgradeButtonLabel(long coin) => UiText.Format("characters.level_up_btn", coin);
 
         // Lý do nút Nâng cấp mờ; trạng thái khác (thành công, lỗi) không có lý do.
         public static string UpgradeDisabledReason(LevelUpStatus s) => s switch
         {
-            LevelUpStatus.AtPlayerLevel => UiText.Get("characters.level_reason_player"),
-            LevelUpStatus.NotEnoughPotion => UiText.Get("characters.level_reason_potion"),
+            LevelUpStatus.MaxLevel => UiText.Get("characters.level_reason_max"),
             LevelUpStatus.NotEnoughCoin => UiText.Get("characters.level_reason_coin"),
             _ => "",
         };
@@ -50,7 +49,8 @@ namespace BunDauPeo.UI
         public static string LevelStatusText(LevelUpResult result) => result.Status switch
         {
             LevelUpStatus.Success => result.Saved ? UiText.Format("characters.level_done", result.LevelAfter) : UiText.Get("characters.not_saved"),
-            LevelUpStatus.AtPlayerLevel or LevelUpStatus.NotEnoughPotion or LevelUpStatus.NotEnoughCoin => UpgradeDisabledReason(result.Status),
+            LevelUpStatus.MaxLevel or LevelUpStatus.NotEnoughCoin => UpgradeDisabledReason(result.Status),
+            LevelUpStatus.Offline => "", // hộp Mất kết nối đã hiện
             _ => UiText.Get("characters.level_error"),
         };
 

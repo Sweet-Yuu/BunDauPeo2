@@ -149,14 +149,12 @@ namespace BunDauPeo.Tests
         public void RestaurantScene_PopupsWired() =>
             WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
-                var afk = All<AfkPopup>(scene).Single();
                 var quality = All<QualityPopup>(scene).Single();
-                AssertAllReferencesAssigned(afk);
                 AssertAllReferencesAssigned(quality, "_rows");
                 Assert.AreEqual(BunDauPeo.Restaurant.QualityScore.CategoryCount, new SerializedObject(quality).FindProperty("_rows").arraySize, "nine rows");
 
                 // Mở scene là đóng: popup chỉ hiện khi view gọi Show hoặc người chơi bấm thẻ sao.
-                foreach (var popup in new Component[] { afk, quality })
+                foreach (var popup in new Component[] { quality })
                 {
                     var root = (GameObject)new SerializedObject(popup).FindProperty("_root").objectReferenceValue;
                     Assert.IsFalse(root.activeSelf, $"{popup.GetType().Name} starts open");
@@ -170,7 +168,7 @@ namespace BunDauPeo.Tests
 
                 // Popup sáng như màn quán: nền hộp sáng, mọi chữ không nằm trên nút phải tối hơn nền ít nhất 0,45 độ sáng; hộp nằm trong Canvas.
                 var canvas = new Rect(0, 0, 1920, 1080);
-                foreach (var boxName in new[] { "AfkPopupBox", "QualityPopupBox" })
+                foreach (var boxName in new[] { "QualityPopupBox" })
                 {
                     var box = Named(scene, boxName);
                     var rect = InReferenceCanvas(box);

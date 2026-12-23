@@ -124,8 +124,7 @@ namespace BunDauPeo.EditorTools
             var levelChange = Line("LevelChangeText", levelGroup, font, 44, TextAnchor.MiddleLeft, Color.white, 0, 0, 780, 70);
             var levelPreview = Line("LevelPreviewText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -80, 780, 70);
             var levelCap = Line("LevelCapText", levelGroup, font, 36, TextAnchor.MiddleLeft, Gold, 0, -170, 780, 60);
-            var potion = Line("PotionText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -250, 780, 60);
-            var coin = Line("CoinText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -320, 780, 60);
+            var coin = Line("CoinText", levelGroup, font, 38, TextAnchor.MiddleLeft, Color.white, 0, -250, 780, 60);
             var levelUp = GachaSceneBuilder.NewButton("LevelUpBtn_PH_760x110", levelGroup, sprite, font, "", ButtonColor, TopLeft, new Vector2(0, -420), new Vector2(760, 110));
             var levelUpLabel = levelUp.GetComponentInChildren<Text>();
 
@@ -164,7 +163,6 @@ namespace BunDauPeo.EditorTools
             Set(so, "_levelChangeText", levelChange);
             Set(so, "_levelPreviewText", levelPreview);
             Set(so, "_levelCapText", levelCap);
-            Set(so, "_potionText", potion);
             Set(so, "_coinText", coin);
             Set(so, "_levelUpButton", levelUp);
             Set(so, "_levelUpLabel", levelUpLabel);

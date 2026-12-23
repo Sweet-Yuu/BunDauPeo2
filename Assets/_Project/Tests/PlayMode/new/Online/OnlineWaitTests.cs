@@ -207,7 +207,7 @@ namespace BunDauPeo.PlayModeTests
             var cost = stars.GetNextCost(id);
             Assert.Greater(cost, 0, "nhân vật đầu đã tối đa sao");
             // Đủ mảnh cho hai lần nâng: lần bấm hai mà lọt qua thì server nhận hai lệnh.
-            var fragment = session.ItemData.First(i => i.Group == (int)ItemGroup.Fragment && i.CharacterId == id).Id;
+            var fragment = session.Roster.FragmentItemOf(id);
             _server.State.Items.Add(new ItemCount(fragment, cost * 2));
             session.ApplyServerState(_server.State);
             var before = stars.GetStars(id);

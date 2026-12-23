@@ -61,22 +61,24 @@ namespace BunDauPeo.Tests
                 configEdit?.Invoke(so);
             });
             // Server trong bộ nhớ chạy lệnh thật, đồng hồ theo Now; mốc ban đầu là save của rig (đội, thể lực, màn đã qua).
-            Server = new LocalGameServer(() => Now, ServerData(catalog, Config));
+            Server = new LocalGameServer(() => Now, Data = ServerData(catalog, Config));
             Gate = new CommandGate(_ => new TaskCompletionSource<bool>().Task);
             Server.SignInAsync().Sync();
             Server.Seed(JsonUtility.ToJson(Save));
             Server.BootstrapAsync().Sync();
             Stamina = new StaminaService(Save, Config, () => Now);
-            Progress = new StageProgressService(Save, Wallet, Config.Stages, Stamina, Server, Gate, Apply, Persist);
+            Progress = new StageProgressService(Save, Config.Stages, Stamina, Server, Gate, Apply, Persist);
             Stars = ServerRig.IdleStars(Save, Roster, catalog, ScriptableObject.CreateInstance<StarConfig>());
             LevelConfig = ScriptableObject.CreateInstance<LevelConfig>();
             StarConfig = ScriptableObject.CreateInstance<StarConfig>();
-            PlayerLevel = new PlayerLevelService(Save, Wallet, LevelConfig, Persist);
-            Levels = new CharacterLevelService(Save, Roster, Wallet, catalog, LevelConfig, PlayerLevel, Persist);
+            PlayerLevel = new PlayerLevelService(Save, LevelConfig, Persist);
+            Levels = new CharacterLevelService(Save, Roster, Wallet, catalog, LevelConfig, Server, Gate, Apply);
             Service = CombatTestData.Service(Config, Roster, Persist, Stamina, Progress, Stars, Server, Gate, Apply,
                 Levels, PlayerLevel, LevelConfig, StarConfig);
         }
 
+        // Dữ liệu cân bằng server đang dùng: test sửa thẳng (thưởng Item, trần kho).
+        public GameData Data { get; }
         public LocalGameServer Server { get; }
         public CommandGate Gate { get; }
 
@@ -86,6 +88,7 @@ namespace BunDauPeo.Tests
             ServerStateApplier.Apply(Save, state);
             Wallet.NotifyChanged();
             Roster.NotifyChanged();
+            PlayerLevel.NotifyStateApplied();
             return Persist();
         }
 
@@ -119,7 +122,6 @@ namespace BunDauPeo.Tests
         private static RewardData Reward(IReadOnlyList<CurrencyAmount> lines) => new()
         {
             Gem = lines.Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount),
-            // Như GameDataBuilder: Material/thuốc không còn là thưởng server (spec Item 5.2).
             Coin = lines.Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount),
         };
 

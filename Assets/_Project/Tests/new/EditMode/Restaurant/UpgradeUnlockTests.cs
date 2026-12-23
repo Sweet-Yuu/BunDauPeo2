@@ -16,71 +16,50 @@ namespace BunDauPeo.Tests
         {
             var levels = new UpgradeLevelDef[values.Length];
             for (var i = 0; i < values.Length; i++)
-                levels[i] = RestaurantTestData.Level(values[i], 300L << i, 5L * (i + 1), Gate[i]);
+                levels[i] = RestaurantTestData.Level(values[i], 300L << i, Gate[i]);
             return RestaurantTestData.Upgrade(id, effect, levels);
         }
 
-        private static (UpgradeService Service, PlayerSave Save, Wallet Wallet) Make(int playerLevel)
+        private static (UpgradeService Service, PlayerSave Save) Make(System.Func<int> playerLevel)
         {
             var save = new PlayerSave();
             var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, 100000);
-            wallet.Add(CurrencyType.Material, 1000);
-            var catalog = RestaurantTestData.UpgradeCatalog(FiveLevels("up_cook_speed", UpgradeEffect.CookSpeed, Speed));
-            return (new UpgradeService(save, wallet, catalog, () => true, () => playerLevel), save, wallet);
+            wallet.Grant(CurrencyType.Coin, 100000);
+            return (new UpgradeService(save, wallet, RestaurantTestData.UpgradeCatalog(FiveLevels("u", UpgradeEffect.CookSpeed, Speed)), playerLevel), save);
         }
 
         [Test]
-        public void Buy_BelowRequiredPlayerLevel_IsLevelTooLow_AndChangesNothing()
-        {
-            var (service, _, wallet) = Make(playerLevel: 1);
-
-            var result = service.TryBuy("up_cook_speed");
-
-            Assert.AreEqual(UpgradeBuyStatus.LevelTooLow, result.Status);
-            Assert.AreEqual(0, service.GetLevel("up_cook_speed"));
-            Assert.AreEqual(100000, wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(1000, wallet.Get(CurrencyType.Material));
-        }
-
-        [Test]
-        public void Buy_FiveLevelsOpenAtLv2_6_10_14_18()
+        public void CheckBuy_FiveLevelsOpenAtLv2_6_10_14_18()
         {
             var level = 1;
-            var save = new PlayerSave();
-            var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, 100000);
-            wallet.Add(CurrencyType.Material, 1000);
-            var service = new UpgradeService(save, wallet, RestaurantTestData.UpgradeCatalog(FiveLevels("u", UpgradeEffect.CookSpeed, Speed)),
-                () => true, () => level);
+            var (service, save) = Make(() => level);
 
             for (var i = 0; i < 5; i++)
             {
                 level = Gate[i] - 1;
-                Assert.AreEqual(UpgradeBuyStatus.LevelTooLow, service.TryBuy("u").Status, $"cấp {i + 1} khi Lv{level}");
+                Assert.AreEqual(UpgradeBuyStatus.LevelTooLow, service.CheckBuy("u"), $"cấp {i + 1} khi Lv{level}");
+                Assert.AreEqual(UpgradeBuyStatus.LevelTooLow, service.TryBuy("u").Status, $"TryBuy cấp {i + 1} khi Lv{level}");
                 level = Gate[i];
-                Assert.AreEqual(UpgradeBuyStatus.Success, service.TryBuy("u").Status, $"cấp {i + 1} khi Lv{level}");
+                Assert.AreEqual(UpgradeBuyStatus.Success, service.CheckBuy("u"), $"cấp {i + 1} khi Lv{level}");
+                save.Upgrades.Clear();
+                save.Upgrades.Add(new UpgradeLevel { UpgradeId = "u", Level = i + 1 });
             }
 
-            Assert.AreEqual(UpgradeBuyStatus.MaxLevel, service.TryBuy("u").Status);
+            Assert.AreEqual(UpgradeBuyStatus.MaxLevel, service.CheckBuy("u"));
         }
 
         [Test]
-        public void Buy_WithoutPlayerLevelSource_IsNotGated()
+        public void CheckBuy_WithoutPlayerLevelSource_IsNotGated()
         {
-            var save = new PlayerSave();
-            var wallet = new Wallet(save);
-            wallet.Add(CurrencyType.Coin, 100000);
-            wallet.Add(CurrencyType.Material, 1000);
-            var service = new UpgradeService(save, wallet, RestaurantTestData.UpgradeCatalog(FiveLevels("u", UpgradeEffect.CookSpeed, Speed)), () => true);
+            var (service, _) = Make(null);
 
-            Assert.AreEqual(UpgradeBuyStatus.Success, service.TryBuy("u").Status);
+            Assert.AreEqual(UpgradeBuyStatus.Success, service.CheckBuy("u"));
         }
 
         [Test]
         public void Validate_RejectsNegativeRequiredPlayerLevel()
         {
-            var upgrade = RestaurantTestData.Upgrade("u", UpgradeEffect.CookSpeed, RestaurantTestData.Level(0.9f, 1, 1, -1));
+            var upgrade = RestaurantTestData.Upgrade("u", UpgradeEffect.CookSpeed, RestaurantTestData.Level(0.9f, 1, -1));
 
             Assert.That(upgrade.Validate(), Has.Some.StartWith("Levels[0].RequiredPlayerLevel"));
         }
@@ -88,9 +67,9 @@ namespace BunDauPeo.Tests
         [Test]
         public void Validate_WaitingLineAndMenuDishesNeedWholeNumbers()
         {
-            Assert.That(RestaurantTestData.Upgrade("u", UpgradeEffect.WaitingLine, RestaurantTestData.Level(6.5f, 1, 1)).Validate(), Has.Some.Contains("whole number"));
-            Assert.That(RestaurantTestData.Upgrade("u", UpgradeEffect.MenuDishes, RestaurantTestData.Level(4.5f, 1, 1)).Validate(), Has.Some.Contains("whole number"));
-            CollectionAssert.IsEmpty(RestaurantTestData.Upgrade("u", UpgradeEffect.CookSpeed, RestaurantTestData.Level(0.9f, 1, 1)).Validate());
+            Assert.That(RestaurantTestData.Upgrade("u", UpgradeEffect.WaitingLine, RestaurantTestData.Level(6.5f, 1)).Validate(), Has.Some.Contains("whole number"));
+            Assert.That(RestaurantTestData.Upgrade("u", UpgradeEffect.MenuDishes, RestaurantTestData.Level(4.5f, 1)).Validate(), Has.Some.Contains("whole number"));
+            CollectionAssert.IsEmpty(RestaurantTestData.Upgrade("u", UpgradeEffect.CookSpeed, RestaurantTestData.Level(0.9f, 1)).Validate());
         }
 
         [Test]

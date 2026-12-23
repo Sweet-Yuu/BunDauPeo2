@@ -60,7 +60,7 @@ namespace BunDauPeo.Tests
         private bool Apply(ServerState state)
         {
             _applyCalls++;
-            ServerStateApplier.Apply(_save, state, FragmentItems.With(Data()).Items);
+            ServerStateApplier.Apply(_save, state);
             _roster.NotifyChanged();
             return _applyResult;
         }
@@ -147,7 +147,7 @@ namespace BunDauPeo.Tests
             {
                 s.OwnedCharacterIds.AddRange(new[] { "a", "b" });
                 s.OwnedCharacterIds.AddRange(extraOwned);
-                if (fragmentsOfA > 0) s.Fragments.Add(new FragmentCount { CharacterId = "a", Count = fragmentsOfA });
+                if (fragmentsOfA > 0) s.SetFragments("a", fragmentsOfA);
                 if (starUpsOfA > 0) s.StarUps.Add(new StarUpEntry { CharacterId = "a", Count = starUpsOfA });
             });
             rig.ApplyTo(_save);
@@ -224,7 +224,7 @@ namespace BunDauPeo.Tests
         {
             var (rig, service) = await MakeAsync();
             // Mảnh được ghi thẳng vào save để chỉ còn bước kiểm sở hữu chặn lại.
-            _save.Fragments.Add(new FragmentCount { CharacterId = "c", Count = 10 });
+            _save.SetFragments("c", 10);
             await AssertRejectedLocallyAsync(rig, service, "c", StarUpStatus.NotOwned, 1);
         }
 
@@ -240,7 +240,7 @@ namespace BunDauPeo.Tests
         {
             // Máy tưởng có 3 mảnh nhưng server không có: server là bản chính.
             var (rig, service) = await MakeAsync();
-            _save.Fragments.Add(new FragmentCount { CharacterId = "a", Count = 3 });
+            _save.SetFragments("a", 3);
             var before = JsonUtility.ToJson(_save);
 
             var result = await service.TryStarUpAsync("a");

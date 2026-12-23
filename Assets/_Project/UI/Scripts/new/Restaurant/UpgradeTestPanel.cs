@@ -36,7 +36,7 @@ namespace BunDauPeo.UI
 
         public bool IsOpen => _root != null && _root.activeSelf;
 
-        public ResourceSlots Slots => ResourceSlots.Material;
+        public ResourceSlots Slots => ResourceSlots.Coin;
 
         private void OnEnable()
         {
@@ -57,7 +57,6 @@ namespace BunDauPeo.UI
             _openButton.onClick.AddListener(Open);
             _closeButton.onClick.AddListener(Close);
             _wallet.Changed += Refresh;
-            if (_service.Upgrades != null) _service.Upgrades.Changed += Refresh;
             _root.SetActive(false);
         }
 
@@ -67,7 +66,6 @@ namespace BunDauPeo.UI
             _openButton.onClick.RemoveListener(Open);
             _closeButton.onClick.RemoveListener(Close);
             _wallet.Changed -= Refresh;
-            if (_service.Upgrades != null) _service.Upgrades.Changed -= Refresh;
             _service = null;
         }
 
@@ -144,7 +142,7 @@ namespace BunDauPeo.UI
         {
             var result = _service.Upgrades.TryBuy(upgrade.Id);
             if (result.Status == UpgradeBuyStatus.Success && _upgradeFx != null) _upgradeFx.Play();
-            _messageText.text = RestaurantViewText.UpgradeStatus(result.Status, result.Saved);
+            _messageText.text = RestaurantViewText.UpgradeStatus(result.Status);
             Refresh();
         }
 

@@ -99,7 +99,7 @@ namespace BunDauPeo.Tests
             apply ??= _ => true;
             var save = new PlayerSave();
             stamina ??= new StaminaService(save, config, () => DateTime.UtcNow);
-            progress ??= new StageProgressService(save, new Wallet(save), config.Stages, stamina, server, gate, apply);
+            progress ??= new StageProgressService(save, config.Stages, stamina, server, gate, apply);
             roster ??= new Roster(new PlayerSave(), TestData.Catalog());
             // Mặc định: catalog rỗng nên không nhân vật nào được cộng sao, chỉ số trận bằng chỉ số SO.
             stars ??= ServerRig.IdleStars(new PlayerSave(), roster, TestData.Catalog(), ScriptableObject.CreateInstance<StarConfig>());
@@ -107,8 +107,8 @@ namespace BunDauPeo.Tests
             levelConfig ??= ScriptableObject.CreateInstance<LevelConfig>();
             starConfig ??= ScriptableObject.CreateInstance<StarConfig>();
             var levelSave = new PlayerSave();
-            playerLevel ??= new PlayerLevelService(levelSave, new Wallet(levelSave), levelConfig, () => true);
-            levels ??= new CharacterLevelService(levelSave, roster, new Wallet(levelSave), TestData.Catalog(), levelConfig, playerLevel, () => true);
+            playerLevel ??= new PlayerLevelService(levelSave, levelConfig, () => true);
+            levels ??= ServerRig.IdleLevels(levelSave, roster, new Wallet(levelSave), TestData.Catalog(), levelConfig);
             return new CombatService(config, roster, stars, levels, playerLevel, levelConfig, starConfig, stamina, progress,
                 new ScriptedRandom(), persist, server, gate, apply);
         }
@@ -136,7 +136,7 @@ namespace BunDauPeo.Tests
             return entered.Session;
         }
 
-        // Màn Battle: thể lực 10, lần đầu 30 Material + 150 Gem, đánh lại 30 Material + 30 Gem.
+        // Màn Battle: thể lực 10, lần đầu 30 Coin + 150 Gem, đánh lại 30 Coin + 30 Gem.
         public static StageDefinition Stage(string id, params EnemyDefinition[][] waves)
         {
             var stage = ScriptableObject.CreateInstance<StageDefinition>();

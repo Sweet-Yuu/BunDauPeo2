@@ -122,7 +122,6 @@ namespace BunDauPeo.Tests
                 var barOrder = Named(scene, Bar).GetComponentInParent<Canvas>().sortingOrder;
                 foreach (var (rootName, boxName, size) in new[]
                          {
-                             ("AfkPopupRoot", "AfkPopupBox", RestaurantSceneBuilder.AfkPopupSize),
                              ("ResetConfirmRoot", "ResetConfirm_PH_800x420", NavBarBuilder.ResetConfirmSize),
                              ("SmallConfirmRoot", "SmallConfirmBox", StageSelectSceneBuilder.ConfirmSize),
                              ("HistoryPopup", "GachaHistoryBox_PH_1200x800", GachaSceneBuilder.HistoryBoxSize),

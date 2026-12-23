@@ -74,15 +74,14 @@ namespace BunDauPeo.Tests
         public void Validate_NonPositiveBaseValue_Reported(string field) =>
             AssertReports(Edited(so => SetNumber(so, field, 0)).Validate(), $"{Pascal(field)}: must be > 0");
 
-        // Review: 0 ở các field này vẫn qua Validate cũ nhưng làm chất lượng NaN (daily goal), mọi khách bỏ về (hàng chờ) hoặc popup mất số giây vắng (ngưỡng popup).
+        // Review: 0 ở các field này vẫn qua Validate cũ nhưng làm chất lượng NaN (daily goal) hoặc mọi khách bỏ về (hàng chờ).
         [Test]
-        public void Validate_DailyGoalWaitingLineAndPopupMin_Reported()
+        public void Validate_DailyGoalAndWaitingLine_Reported()
         {
             foreach (var (field, bad, expected) in new[]
                      {
                          ("_dailyGoalSeconds", 0.0, "DailyGoalSeconds: must be > 0"),
                          ("_dailyGoalSeconds", -5.0, "DailyGoalSeconds: must be > 0"),
-                         ("_afkPopupMinSeconds", 0.0, "AfkPopupMinSeconds: must be > 0"),
                          ("_maxWaitingLine", 0.0, "MaxWaitingLine: must be >= 1"),
                      })
             {
@@ -96,7 +95,6 @@ namespace BunDauPeo.Tests
         {
             var config = RestaurantTestData.Config();
             Assert.AreEqual(3, config.QualityTiers.Count);
-            Assert.AreEqual(0.3f, config.AfkFixedFactor, 1e-6f, "đề xuất spec 7, chờ user duyệt");
             CollectionAssert.IsEmpty(config.Validate());
         }
 
@@ -107,7 +105,6 @@ namespace BunDauPeo.Tests
         [TestCase("ArrivalIntervalMultiplier", 1, 0f, "ArrivalIntervalMultiplier: must be > 0")]
         [TestCase("PatienceMultiplier", 1, -1f, "PatienceMultiplier: must be > 0")]
         [TestCase("CoinBonus", 1, -0.1f, "CoinBonus: must be >= 0")]
-        [TestCase("PotionChanceMultiplier", 1, -1f, "PotionChanceMultiplier: must be >= 0")]
         public void Validate_QualityTiers_Reported(string field, int index, float value, string expected) =>
             AssertReports(Edited(so => so.FindProperty("_qualityTiers").GetArrayElementAtIndex(index).FindPropertyRelative(field).floatValue = value).Validate(), expected);
 
@@ -153,15 +150,6 @@ namespace BunDauPeo.Tests
             CollectionAssert.IsEmpty(config.Validate());
         }
 
-        [TestCase(-0.1, "AfkFixedFactor: must be in [0, 1)")]
-        [TestCase(1.0, "AfkFixedFactor: must be in [0, 1)")]
-        public void Validate_AfkFixedFactor_Reported(double value, string expected) =>
-            AssertReports(Edited(so => SetNumber(so, "_afkFixedFactor", value)).Validate(), expected);
-
-        [Test]
-        public void Validate_AfkMaxHoursNonPositive_Reported() =>
-            AssertReports(Edited(so => SetNumber(so, "_afkMaxHours", 0)).Validate(), "AfkMaxHours");
-
         [Test]
         public void Validate_MaxCastNonPositive_Reported() =>
             AssertReports(Edited(so => SetNumber(so, "_maxCast", 0)).Validate(), "MaxCast");
@@ -185,8 +173,8 @@ namespace BunDauPeo.Tests
         public void Validate_Upgrades_Reported_WhenTwoShareAnEffect()
         {
             var catalog = RestaurantTestData.UpgradeCatalog(
-                RestaurantTestData.Upgrade("a", UpgradeEffect.Tables, RestaurantTestData.Level(4, 1, 1)),
-                RestaurantTestData.Upgrade("b", UpgradeEffect.Tables, RestaurantTestData.Level(5, 1, 1)));
+                RestaurantTestData.Upgrade("a", UpgradeEffect.Tables, RestaurantTestData.Level(4, 1)),
+                RestaurantTestData.Upgrade("b", UpgradeEffect.Tables, RestaurantTestData.Level(5, 1)));
             AssertReports(RestaurantTestData.Config(catalog).Validate(), "Upgrades: more than one upgrade has Effect Tables");
         }
 

@@ -34,7 +34,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _levelChangeText;
         [SerializeField] private Text _levelPreviewText;
         [SerializeField] private Text _levelCapText;
-        [SerializeField] private Text _potionText;
         [SerializeField] private Text _coinText;
         [SerializeField] private Button _levelUpButton;
         [SerializeField] private Text _levelUpLabel;
@@ -88,7 +87,6 @@ namespace BunDauPeo.UI
 
             _roster.Changed += OnRosterChanged;
             _wallet.Changed += Redraw;
-            _levels.Changed += Redraw;
             _player.Changed += Redraw;
             _settings.Changed += Redraw;
             _filterButton.onClick.AddListener(OpenFilter);
@@ -119,7 +117,6 @@ namespace BunDauPeo.UI
             _subscribed = false;
             _roster.Changed -= OnRosterChanged;
             _wallet.Changed -= Redraw;
-            _levels.Changed -= Redraw;
             _player.Changed -= Redraw;
             _settings.Changed -= Redraw;
             _filterButton.onClick.RemoveListener(OpenFilter);
@@ -204,10 +201,22 @@ namespace BunDauPeo.UI
             Redraw();
         }
 
-        private void LevelUp()
+        private async void LevelUp()
         {
             if (_selectedId == null) return;
-            var result = _levels.TryLevelUp(_selectedId);
+            LevelUpResult result;
+            try
+            {
+                result = await _levels.TryLevelUpAsync(_selectedId);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+                return;
+            }
+
+            // Panel bị tắt trong lúc chờ: state đã áp, không còn gì để vẽ.
+            if (this == null || !isActiveAndEnabled) return;
             _message = CharactersViewText.LevelStatusText(result);
             Redraw();
         }
@@ -286,8 +295,7 @@ namespace BunDauPeo.UI
 
             // Tab Cấp.
             var preview = CharacterUpgradePreview.Build(character, _stars.GetStarUps(character.Id), row.Level, cap, _levelConfig, _starConfig.StatPercentPerStar);
-            var (potionCost, coinCost) = _levels.GetNextCost(character.Id);
-            var potionHave = _wallet.Get(CurrencyType.ExpPotion);
+            var coinCost = _levels.GetNextCost(character.Id);
             var coinHave = _wallet.Get(CurrencyType.Coin);
             _levelChangeText.text = preview.HasNext
                 ? UiText.Format("characters.level_now", row.Level, row.Level + 1)
@@ -296,13 +304,9 @@ namespace BunDauPeo.UI
                 CharactersViewText.StatLine("attack", preview.Before.Attack, preview.After.Attack, !preview.HasNext),
                 CharactersViewText.StatLine("defense", preview.Before.Defense, preview.After.Defense, !preview.HasNext));
             _levelCapText.text = UiText.Format("characters.level_cap", cap);
-            _potionText.text = UiText.Format("characters.need_potion", potionCost, potionHave);
             _coinText.text = UiText.Format("characters.need_coin", coinCost, coinHave);
-            _levelUpLabel.text = CharactersViewText.UpgradeButtonLabel(potionCost, coinCost);
-            var gate = !preview.HasNext ? LevelUpStatus.AtPlayerLevel
-                : potionHave < potionCost ? LevelUpStatus.NotEnoughPotion
-                : coinHave < coinCost ? LevelUpStatus.NotEnoughCoin
-                : LevelUpStatus.Success;
+            _levelUpLabel.text = CharactersViewText.UpgradeButtonLabel(coinCost);
+            var gate = _levels.Check(character.Id);
             _levelUpButton.interactable = gate == LevelUpStatus.Success;
             // Lý do nút mờ nằm ở dòng trạng thái; kết quả của lần bấm ghi đè sau Redraw.
             _statusText.text = _message != "" ? _message : _starTab ? "" : CharactersViewText.UpgradeDisabledReason(gate);

@@ -17,8 +17,12 @@ namespace BunDauPeo.Core
     [Serializable]
     public class PlayerSave
     {
-        public int Version = 1;
+        // 2 = Kattery v2: Coin, Gem, Item, thư thưởng, EXP và cấp nhân vật chỉ là bản chép của ServerState (spec Item 8.1).
+        public int Version = 2;
         public List<CurrencyAmount> Balances = new();
+        // Bản chép ServerState.Items / RewardMails; đọc qua Inventory.
+        public List<ItemCount> Items = new();
+        public List<RewardMail> RewardMails = new();
         public List<string> OwnedCharacterIds = new();
         public List<string> BattleTeam = new();
 #pragma warning disable CS0618
@@ -28,7 +32,6 @@ namespace BunDauPeo.Core
         // Nhân vật trong quán (người chơi chọn ở popup Xếp nhân vật). Customized = false thì tự lấy theo thứ tự nhận. Reset ghi đè về mặc định.
         public List<string> RestaurantCast = new();
         public bool RestaurantCastCustomized = false;
-        public List<FragmentCount> Fragments = new();
         public List<PityEntry> GachaPity = new();
         public List<GachaHistoryEntry> GachaHistory = new();
         public List<UpgradeLevel> Upgrades = new();
@@ -40,7 +43,6 @@ namespace BunDauPeo.Core
         public float RestaurantDirt = 20f;
         // Thân thiết khách quen (spec redesign 6.3, 13); khách đang ngồi, đếm ngược, sự kiện, ván mini game không lưu. Reset ghi đè rỗng.
         public List<AffinityEntry> Affinity = new();
-        public AfkState Afk = new();
         // Id các màn đã thắng lần đầu; id lạ (màn đã bị xoá khỏi catalog) được giữ nguyên.
         public List<string> ClearedStages = new();
         // Sao tốt nhất mỗi màn: bản chép của ServerState.StageStars (server là bản chính, D-005); save cũ thiếu field thì rỗng.
@@ -64,16 +66,12 @@ namespace BunDauPeo.Core
         public long SaveRevision = 0;
         // Tiến độ nhiệm vụ: server là bản chính (chép từ ServerState, không đi lên server qua khoá save; spec đợt 3 5.2).
         public MissionState Missions = new();
-        // Đã thu AFK ít nhất một lần (việc tân thủ new_afk, do máy báo).
-        public bool AfkCollected = false;
         // Id thư đã đọc (Hộp thư, Task 11).
         public List<string> MailRead = new();
-        // Tổng EXP người chơi; cấp suy ra từ đây. Save cũ thiếu field = 0 = cấp 1.
+        // Tổng EXP người chơi, bản chép ServerState.PlayerExp; cấp suy ra từ đây.
         public long PlayerExp = 0;
-        // Cấp đã lưu của từng nhân vật (cấp hiệu lực bị chặn bởi cấp người chơi); id lạ bị dọn khi không còn sở hữu.
+        // Cấp từng nhân vật, bản chép ServerState.CharacterLevels; không có mục = cấp 1.
         public List<CharacterLevelEntry> CharacterLevels = new();
-        // Coin AFK chưa đủ đổi 1 thuốc EXP, chuyển sang lần thu sau.
-        public long AfkPotionRemainderCoin = 0;
         // Id thư quà đã nhận và bị Xoá đã đọc (spec đợt 4 5.3); thư trong danh sách này không dựng lại. Reset ghi đè rỗng.
         public List<string> MailDeleted = new();
         // Mưa và bộ đếm chơi liên tục (spec Thời tiết 6.2); do máy giữ, không lên ServerState. Save cũ thiếu field = trời quang.

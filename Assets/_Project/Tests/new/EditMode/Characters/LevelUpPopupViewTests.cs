@@ -25,7 +25,7 @@ namespace BunDauPeo.Tests
             _config = ScriptableObject.CreateInstance<LevelConfig>();
             _save = new PlayerSave();
             var wallet = new Wallet(_save);
-            _player = new PlayerLevelService(_save, wallet, _config, () => true);
+            _player = new PlayerLevelService(_save, _config, () => true);
             ServiceLocator.Clear();
             ServiceLocator.Register(wallet);
             ServiceLocator.Register(_config);
@@ -80,12 +80,10 @@ namespace BunDauPeo.Tests
         public void LevelDrop_ClosesPopup()
         {
             EnterLobby();
-            _save.PlayerExp = _config.ExpToNext(1);
-            ServiceLocator.Get<Wallet>().NotifyChanged();
+            _player.GainExp(_save, _config.ExpToNext(1));
             Assert.IsTrue(_popup.IsOpen);
 
-            _save.PlayerExp = 0; // Reset
-            ServiceLocator.Get<Wallet>().NotifyChanged();
+            _player.GainExp(_save, -_save.PlayerExp); // Reset
 
             Assert.IsFalse(_popup.IsOpen);
         }

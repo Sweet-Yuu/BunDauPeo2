@@ -24,22 +24,22 @@ namespace BunDauPeo.Tests
         [Test]
         public void StorageItems_OwnsOne_ListsOnlyThat()
         {
-            _rig.Furniture.Buy("shelf", place: false);
+            _rig.Furniture.BuyAsync("shelf", place: false).Sync();
             CollectionAssert.AreEqual(new[] { "shelf" }, Ids(FurnitureViewText.StorageItems(_rig.Furniture.Catalog, _rig.Furniture.OwnedCount)));
         }
 
         [Test]
         public void StorageItems_FullyPlaced_StillListed()
         {
-            _rig.Furniture.Buy("plant", place: true);
+            _rig.Furniture.BuyAsync("plant", place: true).Sync();
             CollectionAssert.AreEqual(new[] { "plant" }, Ids(FurnitureViewText.StorageItems(_rig.Furniture.Catalog, _rig.Furniture.OwnedCount)));
         }
 
         [Test]
         public void StorageItems_KeepsCatalogOrder()
         {
-            _rig.Furniture.Buy("shelf", place: false);
-            _rig.Furniture.Buy("plant", place: false);
+            _rig.Furniture.BuyAsync("shelf", place: false).Sync();
+            _rig.Furniture.BuyAsync("plant", place: false).Sync();
             CollectionAssert.AreEqual(new[] { "plant", "shelf" }, Ids(FurnitureViewText.StorageItems(_rig.Furniture.Catalog, _rig.Furniture.OwnedCount)));
         }
     }
