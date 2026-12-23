@@ -204,7 +204,7 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
 
 ### Task 8: Code cũ vào `old/` (spec 10)
 
-- [ ] 🧭 có câu trả lời của 👑 về asmdef `BunDauPeo.<Tính năng>.Old` + `defineConstraints: ["BDP_OLD"]`. Chưa có thì dừng task này, báo 🧭.
+- [x] **User đã chốt "Tắt biên dịch"** (kênh 👑, 2026-12-23), không cần hỏi lại: mỗi `Scripts/old/` (và thư mục test `old/`) có code thì có `.asmdef` riêng `BunDauPeo.<Tính năng>.Old` với `defineConstraints: ["BDP_OLD"]`. KHÔNG thêm `BDP_OLD` vào ProjectSettings; code `new/` không tham chiếu assembly `.Old`; không sửa nội dung code cũ khi chuyển. `docs/guides/architecture.md` 2.1 và `decisions.md` do 👑 ghi, 🔨 không sửa hai file đó. Server không biết `BDP_OLD`: `ServerModule/BunDauPeoServer/BunDauPeoServer.csproj` gom `Assets\_Project\Rules\**\*.cs`, nên nếu chuyển file nào vào `Rules/old/` thì thêm `Exclude` cho đường dẫn đó và chạy lại `dotnet test` (D-025); không chuyển gì vào đó thì không sửa.
 - [ ] Chuyển bằng Unity (`AssetDatabase.MoveAsset` qua `unity command eval`), kèm `.meta`: `AfkService`, popup Thu AFK + builder phần AFK, test AFK; panel Kho đồ cũ nếu Task 9 không dùng lại; phần thuốc/Material trong UI. Cập nhật đường dẫn hard-code (`Resources.Load`, builder, test đọc file).
 - [ ] Test scene/prefab không trỏ vào `/old/` (architecture.md 2.1; dùng test có sẵn nếu `graphify query "test old path"` thấy, không thì thêm `Scenes_NoReferenceIntoOld`) xanh; EditMode **E0+~60−r**, PlayMode **P0−r'**, 0 đỏ. Báo cáo phiên I-b gửi 🧭, kèm review xhigh.
 
