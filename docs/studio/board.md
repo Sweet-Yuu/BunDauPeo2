@@ -38,6 +38,7 @@ _Cập nhật 2026-11-30 bởi 👑 CEO #1._
 | 🧱 Nền UI | [streams/ui-foundation.md](streams/ui-foundation.md) | 🧭 Nền UI #1 `local_eccbe79d-a26f-47c4-a752-6fcb682aefb2` (mở 2026-12-16) | **Xong 2026-12-17:** D-022 bước 1–4 (`668cdc5`), user playtest ổn, khoá trả 👑. Còn: chưa đo Gacha reveal, Android thật; `PerfRestaurantTests` chạy tay quá 300 s |
 | ⚔️ Combat 2 | [streams/combat-2.md](streams/combat-2.md) | 🧭 Combat 2 #1 `local_6c90bd21-bfc5-458b-a121-fb78c7336a17` (mở 2026-12-17) | Spec/kế hoạch đã cherry-pick vào `user/temp` (`0a7253b`..`68c8e8d`); soát lại theo D-022, user duyệt, rồi 🔨 |
 | 🗂️ Sắp xếp Hierarchy | [streams/hierarchy.md](streams/hierarchy.md) | 🧭 Sắp xếp Hierarchy #1 `local_1f3e55e3-f2c9-400e-ab18-33ed2b890fb8` (mở 2026-12-17) | D-023: 🎨 spec + kế hoạch tách màn Restaurant ra prefab, user duyệt, rồi 🔨 |
+| 🍲 Nội dung game v2 | (Leader tạo) | 🧭 Nội dung game v2 #1 `local_68681397-b23a-426e-8183-aa5dec6267b4` (mở 2026-12-23) | User muốn tái thiết toàn bộ lõi Quán + Trận theo ý tưởng mới: lấy ý tưởng từ user → spec v2 user duyệt → cập nhật vision + D mới. Chưa code, không cần khoá Unity. Có thể thay Combat 2 (đang tạm dừng) |
 | 💰 Kiếm tiền | chưa có | chưa mở | sau 31/12 |
 
 ## Kênh đứng lâu
