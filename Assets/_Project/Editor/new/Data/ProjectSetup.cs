@@ -258,6 +258,7 @@ namespace BunDauPeo.EditorTools
             EnsureUiTuning();
             EnsureUiPalette();
             EnsureHardcodedTextKeys();
+            EnsureFurnitureTextKeys();
             EnsureCombat2Data();
 
             CreateRestaurantData();
@@ -405,6 +406,13 @@ namespace BunDauPeo.EditorTools
                 EditorUtility.SetDirty(character);
             }
 
+            AssetDatabase.SaveAssets();
+        }
+
+        // 8be3186: thẻ Cửa hàng nội thất báo giá khi chưa mua được (FurnitureShopPanel). Key đã có thì giữ chữ đã sửa (L-047). Chạy lại được.
+        public static void EnsureFurnitureTextKeys()
+        {
+            AddTextRow("UI", "furniture.need_coin", "Cần {0} Coin", "Need {0} Coin");
             AssetDatabase.SaveAssets();
         }
 

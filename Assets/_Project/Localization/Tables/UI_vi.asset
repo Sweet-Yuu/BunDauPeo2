@@ -2256,6 +2256,10 @@ MonoBehaviour:
     m_Localized: "Kho \u0111\u1ED3"
     m_Metadata:
       m_Items: []
+  - m_Id: 2581662437437440
+    m_Localized: "C\u1EA7n {0} Coin"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

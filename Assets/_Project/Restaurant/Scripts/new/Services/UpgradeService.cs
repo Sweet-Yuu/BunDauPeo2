@@ -73,7 +73,6 @@ namespace BunDauPeo.Restaurant
 
         private static UpgradeBuyResult Failure(UpgradeBuyStatus status, int level) =>
             new() { Status = status, Saved = false, NewLevel = level };
-        }
 
         // Kiểm tra quyền mua nâng cấp (không thực hiện giao dịch); trả về status tương tự TryBuy nhưng chỉ đọc.
         public UpgradeBuyStatus CheckBuy(string id)

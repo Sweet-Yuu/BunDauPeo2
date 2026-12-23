@@ -1133,7 +1133,7 @@ namespace BunDauPeo.EditorTools
         // Nút Ẩn/Hiện HUD (spec 1e, UI đợt 2): trên-phải, ngay trái Alerts cách ColumnGap. Nằm ngoài LobbyHud và các root bị ẩn; PlaceController bật/tắt cả HUD bằng cơ chế _hud của Xây dựng.
         private static void BuildHudToggle(RectTransform canvas, PlaceController place, Sprite knob)
         {
-            var rect = NewRect("HudToggleButton_PH_90x90", canvas);
+            var rect = NewRect("HudEyeToggleBtn_PH_90x90", canvas);
             Place(rect, TopRightAnchor, TopRightAnchor, new Vector2(-(ColumnEdge + AlertsSize.x + ColumnGap), -ColumnEdge), new Vector2(90, 90));
             var image = AddImage(rect, knob, new Color(0.18f, 0.20f, 0.27f, 0.85f), raycast: true);
             image.type = Image.Type.Simple;
@@ -1154,7 +1154,7 @@ namespace BunDauPeo.EditorTools
         // Lúc xây dựng cả HUD mờ đi: mỗi gốc HUD có một CanvasGroup (không bật/tắt object nên view bên trong vẫn chạy).
         private static void WireBuildHud(RectTransform canvas, RectTransform lobbyHud, PlaceController place)
         {
-            var roots = new[] { lobbyHud, canvas.Find("ResourceBar_PH_700x76"), canvas.Find("NavBar_PH_1920x120"), canvas.Find("NotifyBtn_PH_110x100") };
+            var roots = new[] { lobbyHud, canvas.Find("ResourceBar_PH_700x76"), canvas.Find("NavBar_PH_1920x120"), canvas.Find("AlertBtn_PH_110x100") };
             var groups = new List<Object>();
             foreach (var root in roots)
             {

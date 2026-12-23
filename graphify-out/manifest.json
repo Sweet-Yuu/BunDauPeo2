@@ -232,9 +232,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Characters/Scripts/new/Services/PlayerLevelService.cs": {
-    "mtime": 1796917423.3576748,
-    "seen": 1797925135.2860694,
-    "ast_hash": "4e7b2e861820bb62fb70b51da9412c84",
+    "mtime": 1797934186.6631544,
+    "seen": 1798012973.6814916,
+    "ast_hash": "d8f0b6e740e3be4860a4cea81a4720b5",
     "semantic_hash": ""
   },
   "Assets/_Project/Characters/Scripts/new/Services/Roster.cs": {
@@ -244,9 +244,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Characters/Scripts/new/Services/StarService.cs": {
-    "mtime": 1794894769.8560872,
-    "seen": 1797925135.2860792,
-    "ast_hash": "bff64771d29beae85ded3da0f447b724",
+    "mtime": 1797934215.0590832,
+    "seen": 1798012973.6815002,
+    "ast_hash": "d180782e78c07a07695fdeff1f443d2a",
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Battle/AutoPolicy.cs": {
@@ -340,9 +340,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Services/CombatService.cs": {
-    "mtime": 1796917270.3225603,
-    "seen": 1797925135.2861562,
-    "ast_hash": "bdf2faf15c95a060d5e6b5d19caf8621",
+    "mtime": 1797933702.1903,
+    "seen": 1798012973.681554,
+    "ast_hash": "3d0324ff221bcf92908beb85c8b64d72",
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Services/StageProgressService.cs": {
@@ -478,9 +478,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Save/CharacterListPrefs.cs": {
-    "mtime": 1796355791.2160628,
-    "seen": 1797925135.2862716,
-    "ast_hash": "b2c23f70c7dd7942d2036b9bfefbbc09",
+    "mtime": 1798010679.1985955,
+    "seen": 1798012973.6816385,
+    "ast_hash": "47a4daa5c115ab749abc3fdbaccfef6d",
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Save/DailyPresenceEntry.cs": {
@@ -682,9 +682,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ProjectSetup.cs": {
-    "mtime": 1797924285.2680228,
-    "seen": 1797925135.2864385,
-    "ast_hash": "4ae292453b22c5c0d13e750b746ee175",
+    "mtime": 1798011360.395267,
+    "seen": 1798012973.6817572,
+    "ast_hash": "6b305efa019ad49fdb6dc9ee19136327",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ServerDataExport.cs": {
@@ -742,9 +742,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/NavBarBuilder.cs": {
-    "mtime": 1797762435.146916,
-    "seen": 1797925135.2864833,
-    "ast_hash": "4816d3c257a36bd43b9466bae93e3643",
+    "mtime": 1798010836.064664,
+    "seen": 1798012973.6817904,
+    "ast_hash": "4f9f8223364ff059c1dacbe21b8b7691",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/OverlayPrefabBuilder.cs": {
@@ -754,15 +754,15 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/RestaurantHierarchy.cs": {
-    "mtime": 1797924192.9257126,
-    "seen": 1797925135.2864919,
-    "ast_hash": "801a0eb85a3800988947d61607807d7e",
+    "mtime": 1798010836.105153,
+    "seen": 1798012973.6817966,
+    "ast_hash": "b44519510f632b2f48898ab67068cbd3",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/RestaurantSceneBuilder.cs": {
-    "mtime": 1797924297.0140631,
-    "seen": 1797925135.2864964,
-    "ast_hash": "07c6fcc75336f572eab74bdd6af35636",
+    "mtime": 1798010836.1467712,
+    "seen": 1798012973.6817997,
+    "ast_hash": "f92f313daf8573ae98bf4c5e9fbb8838",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/StageSelectSceneBuilder.cs": {
@@ -1024,9 +1024,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Restaurant/Scripts/new/Furniture/FurnitureService.cs": {
-    "mtime": 1796919190.1056075,
-    "seen": 1797925135.2866912,
-    "ast_hash": "3f9e58d61598ecd3cda72fb57aa118f5",
+    "mtime": 1797934114.609436,
+    "seen": 1798012973.681947,
+    "ast_hash": "c20313305431ba42b7a11ba394b38ed6",
     "semantic_hash": ""
   },
   "Assets/_Project/Restaurant/Scripts/new/Furniture/GridMath.cs": {
@@ -1084,9 +1084,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Restaurant/Scripts/new/Services/UpgradeService.cs": {
-    "mtime": 1796815469.170466,
-    "seen": 1797925135.2867427,
-    "ast_hash": "f560ffe3a18c98e41fda15a8cc2d9676",
+    "mtime": 1798010733.2063532,
+    "seen": 1798012973.6819806,
+    "ast_hash": "51a587c1ff4d33265bdd8cace742a7d2",
     "semantic_hash": ""
   },
   "Assets/_Project/Restaurant/Scripts/new/Simulation/AfkService.cs": {
@@ -1342,9 +1342,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/MailPlayTests.cs": {
-    "mtime": 1797430567.7965484,
-    "seen": 1797925135.2869368,
-    "ast_hash": "d6866a02025db870024b124627ecaa24",
+    "mtime": 1798010836.2017803,
+    "seen": 1798012973.6821215,
+    "ast_hash": "9df9bca9f2a31d9315a2553423a1bfe4",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/MissionsPlayTests.cs": {
@@ -1360,9 +1360,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/SmokeLoopTests.cs": {
-    "mtime": 1797924193.0063138,
-    "seen": 1797925135.2869508,
-    "ast_hash": "de0942e97f5887abb3a5a1f49d15a29f",
+    "mtime": 1798011971.137532,
+    "seen": 1798012973.6821313,
+    "ast_hash": "898948e37b3f2191379f3f04e5d32fcc",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/TitleFirstRunPlayTests.cs": {
@@ -1426,9 +1426,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/UI/UiTweenPlayTests.cs": {
-    "mtime": 1797760296.7778256,
-    "seen": 1797925135.2869997,
-    "ast_hash": "55d47dc6b9da7a84f729daa7d5643157",
+    "mtime": 1798010836.4303317,
+    "seen": 1798012973.682167,
+    "ast_hash": "8a543e72fe6a731712fd5f2d27040b9c",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/AccountBoxesPrefabTests.cs": {
@@ -2056,9 +2056,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Hub/LobbySceneTests.cs": {
-    "mtime": 1797531231.7259834,
-    "seen": 1797925135.2874842,
-    "ast_hash": "74367c4c7b4b33757c181eceafe4800f",
+    "mtime": 1798012921.532046,
+    "seen": 1798012973.6825168,
+    "ast_hash": "32f13dd773cff9152273fe5ebf0f9427",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Hub/MenuViewTextTests.cs": {
@@ -2152,9 +2152,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/UiTextTests.cs": {
-    "mtime": 1797430173.2691276,
-    "seen": 1797925135.2875593,
-    "ast_hash": "4a085d4a8aebfcb182b4458fe83176ec",
+    "mtime": 1798011364.9582324,
+    "seen": 1798012973.682571,
+    "ast_hash": "87e1a887465136b82aea39859ed61f80",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Restaurant/AfkServiceTests.cs": {
@@ -2236,9 +2236,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Restaurant/PlaceControllerTests.cs": {
-    "mtime": 1796815985.3910737,
-    "seen": 1797925135.2876234,
-    "ast_hash": "259ad7b750a1d4a538d2e64b2faedd2f",
+    "mtime": 1798011214.747316,
+    "seen": 1798012973.6826177,
+    "ast_hash": "42ada4d745dd02487b184f0338d9fbb6",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Restaurant/QualityEffectTests.cs": {
@@ -2662,9 +2662,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Account/AccountBoxes.cs": {
-    "mtime": 1797924193.0133035,
-    "seen": 1797925135.28795,
-    "ast_hash": "8917863ee48f16a015a2dfeefb6b6f25",
+    "mtime": 1797933802.3546987,
+    "seen": 1798012973.6828554,
+    "ast_hash": "243e155592da0431a2168fe3cc758a6e",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Account/AccountBoxesView.cs": {
@@ -2674,9 +2674,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Account/AccountButtonLabel.cs": {
-    "mtime": 1796975680.8808541,
-    "seen": 1797925135.2879593,
-    "ast_hash": "0ee50e25f70188e77de87aa8876db5b7",
+    "mtime": 1797933613.3923106,
+    "seen": 1798012973.6828625,
+    "ast_hash": "427c17dcbfafc2d0f926a5f9694ba9d6",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Account/AccountFlow.cs": {
@@ -2686,9 +2686,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Account/OnlineOverlay.cs": {
-    "mtime": 1797924193.0153143,
-    "seen": 1797925135.2879682,
-    "ast_hash": "c63ff78fbf4c7a6aaec61269ce3ea579",
+    "mtime": 1798010547.7791529,
+    "seen": 1798012973.6828687,
+    "ast_hash": "9df615d96579dc544bc0876a78a7aac7",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Account/OnlineOverlayView.cs": {
@@ -2716,9 +2716,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Characters/CharacterListRows.cs": {
-    "mtime": 1796368804.7303543,
-    "seen": 1797925135.2879908,
-    "ast_hash": "64bffa350648c3518a30addf28a4982a",
+    "mtime": 1797934228.8670719,
+    "seen": 1798012973.6828854,
+    "ast_hash": "3df325acf94df4aff0af6d86500cc915",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Characters/CharacterUpgradePreview.cs": {
@@ -2734,9 +2734,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Characters/CharactersView.cs": {
-    "mtime": 1797760028.2988153,
-    "seen": 1797925135.288006,
-    "ast_hash": "db818431d852fcac938e373b9ef3893d",
+    "mtime": 1797934083.4055848,
+    "seen": 1798012973.682896,
+    "ast_hash": "9af93b69033edcacf984cba2de67ba78",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Characters/CharactersViewText.cs": {
@@ -2746,9 +2746,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Characters/LevelUpPopupView.cs": {
-    "mtime": 1797571210.2551384,
-    "seen": 1797925135.2880154,
-    "ast_hash": "1887e1dbe70e7ee7ba8f96038b70fd99",
+    "mtime": 1797934201.0152576,
+    "seen": 1798012973.6829023,
+    "ast_hash": "351f4c992dd589b4469a99480ae3ff46",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/BattleActionPanel.cs": {
@@ -2776,9 +2776,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/BattleResultView.cs": {
-    "mtime": 1797449197.3168163,
-    "seen": 1797925135.2880378,
-    "ast_hash": "64fb5eb902da55bc1b0b738e3b5ff9fa",
+    "mtime": 1797933723.5762658,
+    "seen": 1798012973.6829183,
+    "ast_hash": "14c363f4c01dd88ff8903d1f27799b85",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/BattleUnitView.cs": {
@@ -2794,9 +2794,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/CombatViewText.cs": {
-    "mtime": 1797490404.428652,
-    "seen": 1797925135.2880516,
-    "ast_hash": "3f419cffb7b3272c317d3fb00781010c",
+    "mtime": 1797933676.709661,
+    "seen": 1798012973.682928,
+    "ast_hash": "0e1b1f4abf90efb1e8ebb23c29911aaa",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ModeSelectView.cs": {
@@ -3016,9 +3016,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/MenuView.cs": {
-    "mtime": 1797761082.2073112,
-    "seen": 1797925135.2882173,
-    "ast_hash": "0bbf652b71dd46b3fd2712f5cf09df06",
+    "mtime": 1797933895.311303,
+    "seen": 1798012973.6830523,
+    "ast_hash": "199cdab807a0469872b6d74058297fef",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/MenuViewText.cs": {
@@ -3064,9 +3064,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/ProfilePopup.cs": {
-    "mtime": 1797478658.0294263,
-    "seen": 1797925135.2882547,
-    "ast_hash": "58ba92a9b98ec638addced1fa893aa73",
+    "mtime": 1797933873.1488497,
+    "seen": 1798012973.6830788,
+    "ast_hash": "78154f837e118997f72cf01947bfa948",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Inventory/InventoryItemKind.cs": {
@@ -3148,15 +3148,15 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/FurnitureShopPanel.cs": {
-    "mtime": 1797760060.440595,
-    "seen": 1797925135.2883167,
-    "ast_hash": "a3b9de0eafef0af257460a644bde72c7",
+    "mtime": 1797934126.8778331,
+    "seen": 1798012973.6831255,
+    "ast_hash": "a6919024178a163fc30461bf902c79f6",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/FurnitureStoragePanel.cs": {
-    "mtime": 1796823190.3500488,
-    "seen": 1797925135.288321,
-    "ast_hash": "03c5ef9f7bc4cc1a2c39fb01082948d6",
+    "mtime": 1797934137.227358,
+    "seen": 1798012973.6831284,
+    "ast_hash": "3273da93a8d9028d39007bfa30004e33",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/FurnitureViewText.cs": {
@@ -3214,9 +3214,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/RestaurantMenu.cs": {
-    "mtime": 1796412521.6056824,
-    "seen": 1797925135.2883658,
-    "ast_hash": "98a1d8e1feb9b544f80a2c47c0788227",
+    "mtime": 1797934250.2593334,
+    "seen": 1798012973.6831625,
+    "ast_hash": "0eddda629298765283a0dcf2252bce18",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/RestaurantView.cs": {
@@ -3244,9 +3244,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/UpgradeTestPanel.cs": {
-    "mtime": 1797571210.2521403,
-    "seen": 1797925135.2883885,
-    "ast_hash": "6b01de076168f677ab2a2404521cd8de",
+    "mtime": 1797934159.5781415,
+    "seen": 1798012973.683179,
+    "ast_hash": "b040219b03219eff4475ee45d7632e21",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/VacuumRobotView.cs": {
@@ -3280,9 +3280,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/AudioPlayer.cs": {
-    "mtime": 1797449197.3168163,
-    "seen": 1797925135.2884166,
-    "ast_hash": "fd8eeae5508b29bad8d7354bf0e7efde",
+    "mtime": 1798010530.0584633,
+    "seen": 1798012973.683199,
+    "ast_hash": "4cff3b346dbf70d9e05961dbb6dfa628",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/AudioSettingsPanel.cs": {
@@ -3406,9 +3406,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/SoundTriggers.cs": {
-    "mtime": 1796919382.1172853,
-    "seen": 1797925135.2885134,
-    "ast_hash": "e4479b59df90fb85a8e08b55774e9650",
+    "mtime": 1798010517.9666412,
+    "seen": 1798012973.683271,
+    "ast_hash": "2eb16f9aca383c8f2ec43b0c19df4fac",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiArtKeepTint.cs": {
@@ -3520,9 +3520,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Tasks/MailPage.cs": {
-    "mtime": 1797760116.7270343,
-    "seen": 1797925135.288631,
-    "ast_hash": "f5b32e177d64ca07bfdf1e686aa3c8ba",
+    "mtime": 1798010547.867287,
+    "seen": 1798012973.683335,
+    "ast_hash": "fd64e84534afba07409cc3b1f8da29de",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Tasks/MissionClaimFlow.cs": {
@@ -3604,9 +3604,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Title/TitleView.cs": {
-    "mtime": 1797449469.265664,
-    "seen": 1797925135.2886949,
-    "ast_hash": "3a9a18a8a68ce345ce2ac1b8ebdd3548",
+    "mtime": 1798010804.0384963,
+    "seen": 1798012973.6833823,
+    "ast_hash": "8257b9310ffca28b4e8ef6a76adaed2d",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -3688,9 +3688,9 @@
     "semantic_hash": ""
   },
   "docs/README.md": {
-    "mtime": 1797925458.029487,
-    "seen": 1797926708.3129523,
-    "ast_hash": "dd9963483f3e15c63522dd2cc3ca1066",
+    "mtime": 1798010633.7568552,
+    "seen": 1798012973.68349,
+    "ast_hash": "fa49575d6d32c78128a13d10d91f8d05",
     "semantic_hash": ""
   },
   "docs/decisions/decisions.md": {
@@ -3712,9 +3712,9 @@
     "semantic_hash": ""
   },
   "docs/design/screen-flow.md": {
-    "mtime": 1796878480.7266674,
-    "seen": 1797925135.2888823,
-    "ast_hash": "275341db783e808a82c35c2b0c965c32",
+    "mtime": 1798010842.7132063,
+    "seen": 1798012973.6835036,
+    "ast_hash": "dbab462cfd494e5b0a9f30d89c31ae80",
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
@@ -3814,9 +3814,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1797574189.0428267,
-    "seen": 1797925135.28896,
-    "ast_hash": "1c4afe6f9d3112a2bfd1c8df338bf759",
+    "mtime": 1798009556.7496846,
+    "seen": 1798012973.6835744,
+    "ast_hash": "10b17701a69457cfb7ab7dabe2167f6c",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -3832,9 +3832,9 @@
     "semantic_hash": ""
   },
   "docs/studio/board.md": {
-    "mtime": 1797525451.5809686,
-    "seen": 1797925135.288974,
-    "ast_hash": "25aed8f33d915f0a8c935a01197703a4",
+    "mtime": 1798011463.3758314,
+    "seen": 1798012973.6835845,
+    "ast_hash": "6d800489545927aa482658148840fa21",
     "semantic_hash": ""
   },
   "docs/studio/brief.md": {
@@ -3904,9 +3904,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/hierarchy.md": {
-    "mtime": 1797574409.1122189,
-    "seen": 1797925135.289031,
-    "ast_hash": "fa238f7972e9f1d4eab251582d016b91",
+    "mtime": 1798009567.1102514,
+    "seen": 1798012973.6836252,
+    "ast_hash": "e54464d7e8915b205fb93ee26d91448f",
     "semantic_hash": ""
   },
   "docs/studio/streams/online.md": {
@@ -4138,9 +4138,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-17-restaurant-hierarchy.md": {
-    "mtime": 1797574189.0398297,
-    "seen": 1797925135.2893014,
-    "ast_hash": "c0a5f7eeeb25e8eab74bf9537d0e0af3",
+    "mtime": 1798009519.5073192,
+    "seen": 1798012973.6837559,
+    "ast_hash": "1b08183cf1e2ca4963e17335f567404d",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-17-ui-tween-hardcode.md": {
@@ -4456,9 +4456,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-17-restaurant-hierarchy-design.md": {
-    "mtime": 1797568766.8525836,
-    "seen": 1797925135.2895465,
-    "ast_hash": "5df4a1173711efaee84c89ad183681b6",
+    "mtime": 1798009523.9043581,
+    "seen": 1798012973.6839347,
+    "ast_hash": "864e8580c602f2e100af359d1b6811f8",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-17-ui-tween-hardcode-design.md": {
@@ -5215,6 +5215,12 @@
     "mtime": 1797926652.8139417,
     "seen": 1797926708.3130317,
     "ast_hash": "050e9310e101ec0e6f33c38ff8b47b70",
+    "semantic_hash": ""
+  },
+  "docs/reports/ARCHITECTURE_CHANGES_SUMMARY.md": {
+    "mtime": 1797935267.6708539,
+    "seen": 1798012973.6835701,
+    "ast_hash": "a7a8c867e26ccff0fb7ce895f335be2d",
     "semantic_hash": ""
   }
 }

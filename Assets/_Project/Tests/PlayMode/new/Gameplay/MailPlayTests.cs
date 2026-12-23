@@ -228,7 +228,7 @@ namespace BunDauPeo.PlayModeTests
             var dot = GameObject.Find(MailButton).transform.Find("MailDot_PH_28x28").gameObject;
             Assert.IsTrue(dot.activeSelf, "claimable gift lights the mail button");
 
-            yield return ClickWhenReady("NotifyBtn_PH_110x100");
+            yield return ClickWhenReady("AlertBtn_PH_110x100");
             var row = UiDriver.FindButtons("NotifyRow_PH_600x100").FirstOrDefault(b => b.GetComponentInChildren<Text>().text == UiText.Get("notify.gift_reward"));
             Assert.IsNotNull(row, "the box has the gift row");
             ScreenCapture1080.Capture("online4-notify-gift.png");
@@ -349,7 +349,7 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             var missions = ServiceLocator.Get<MissionService>();
             Assert.Greater(missions.ClaimableCount(MissionService.TabDaily) + missions.ClaimableCount(MissionService.TabNewbie), 0, "new game has a claimable mission");
-            yield return ClickWhenReady("NotifyBtn_PH_110x100");
+            yield return ClickWhenReady("AlertBtn_PH_110x100");
             Assert.IsTrue(UiDriver.FindButtons("NotifyRow_PH_600x100").Any(b => b.GetComponentInChildren<Text>().text == UiText.Get("notify.mission_reward")));
             yield return ClickWhenReady("NotifyDim");
 

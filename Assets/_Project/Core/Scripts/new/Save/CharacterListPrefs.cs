@@ -37,7 +37,7 @@ namespace BunDauPeo.Core
     {
         private readonly PlayerSave _save;
         private readonly Func<bool> _persist;
-        private readonly CharacterListPrefs _memory; // Sử dụng khi ở chế độ InMemory (không lưu vào PlayerSave).
+        private CharacterListPrefs _memory; // Sử dụng khi ở chế độ InMemory (không lưu vào PlayerSave).
 
         // Constructor dùng với PlayerSave (đã từng dùng).
         public CharacterListSettings(PlayerSave save, Func<bool> persist)

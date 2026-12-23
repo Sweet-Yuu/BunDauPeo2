@@ -48,6 +48,7 @@ namespace BunDauPeo.UI
             }
 
             AudioPlayer.Ensure(_soundBank);
+            ServiceLocator.TryGet(out _accountService); // Mở Tiêu đề không qua Boot: null.
             _tapHint.text = UiText.Get("title.tap_to_start");
             _versionText.text = UiText.Format("title.version", Application.version);
             _tapArea.onClick.AddListener(OnTap);
@@ -100,7 +101,7 @@ namespace BunDauPeo.UI
         }
 
         // Mở Tiêu đề không qua Boot thì không có service: coi như không phải lần đầu.
-        private static bool ReadFirstRun() =>
+        private bool ReadFirstRun() =>
             TitleEntryRule.ShowFirstRunBox(_accountService != null && TitleEntryRule.HasPhoneMethods(_accountService.Available), 
                 ServiceLocator.TryGet<LocalProgress>(out var progress) && progress.Exists, 
                 progress?.FirstRunPending ?? false);

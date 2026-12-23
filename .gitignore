@@ -138,3 +138,7 @@ ServerModule/**/obj/
 # Module Cloud Code (.ccmr) cần sln/csproj trong repo, khác file do Unity sinh
 !ServerModule/*.sln
 !ServerModule/**/*.csproj
+
+# Kết quả test của unity CLI và cấu hình VS Code trên máy
+test-results.xml
+.vscode/

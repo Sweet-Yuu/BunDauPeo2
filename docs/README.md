@@ -49,7 +49,7 @@ docs/
   design/game-design.md    luật chơi: tiền tệ, nhân vật, quán, AFK, chiến đấu, gacha
   diagrams/bundaupeo-architecture.html  sơ đồ kiến trúc tổng thể (Archify, mở bằng trình duyệt)
   diagrams/bundaupeo-folder-map.html    cây folder new/old & chia theo tính năng (Archify)
-  reports/                 báo cáo refactor/tổ chức lại dự án (2026-12-22-folder-architecture.md)
+  reports/                 báo cáo refactor/tổ chức lại dự án (2026-12-22-folder-architecture.md, ARCHITECTURE_CHANGES_SUMMARY.md)
   superpowers/             spec và kế hoạch triển khai theo từng đợt
   project/
     tech-stack.md          engine, package, pipeline (sự thật kỹ thuật)

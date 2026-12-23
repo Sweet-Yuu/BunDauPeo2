@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
+using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -103,7 +104,9 @@ namespace BunDauPeo.UI
             {
                 _attachedTo = r;
                 ServiceLocator.TryGet<PlayerLevelService>(out var level);
-                SoundTriggers.Attach(this, r, level);
+                ServiceLocator.TryGet<MissionService>(out var missions);
+                ServiceLocator.TryGet<GiftService>(out var gifts);
+                SoundTriggers.Attach(this, r, level, missions, gifts);
             }
             if (_unlocked) RouteButtonSound();
             UpdateMusic();

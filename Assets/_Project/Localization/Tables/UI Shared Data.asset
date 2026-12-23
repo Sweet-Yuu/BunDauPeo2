@@ -2179,6 +2179,10 @@ MonoBehaviour:
     m_Key: hub.inventory
     m_Metadata:
       m_Items: []
+  - m_Id: 2581662437437440
+    m_Key: furniture.need_coin
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

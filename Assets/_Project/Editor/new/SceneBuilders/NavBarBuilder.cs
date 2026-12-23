@@ -212,7 +212,7 @@ namespace BunDauPeo.EditorTools
         // Nút Thông báo (spec UI hub C 5.3): trên-phải (1790, 20), dựng sau Menu và trước thanh dưới để Menu cũng thấy nút. Chấm đỏ lúc đầu tắt.
         public static NotifyView BuildNotifyButton(RectTransform canvas, Font font, Sprite sprite, Sprite knob)
         {
-            var rect = NewRect("NotifyBtn_PH_110x100", canvas);
+            var rect = NewRect("AlertBtn_PH_110x100", canvas);
             Place(rect, TopRight, TopRight, new Vector2(-RestaurantSceneBuilder.ColumnEdge, -RestaurantSceneBuilder.ColumnEdge), RestaurantSceneBuilder.AlertsSize);
             var image = AddImage(rect, sprite, NotifyColor, raycast: true);
             var button = rect.gameObject.AddComponent<Button>();

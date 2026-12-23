@@ -221,6 +221,11 @@ namespace BunDauPeo.Tests
             so.ApplyModifiedPropertiesWithoutUndo();
             var toggle = _rig.NewButton("Eye");
             FurnitureUiRig.Set(controller, "_hudToggle", toggle);
+            // 8be3186: user thay mờ 60% bằng đổi hình mắt (Show/Hide HUD).
+            var showSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero);
+            var hideSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero);
+            FurnitureUiRig.Set(controller, "_showHudSprite", showSprite);
+            FurnitureUiRig.Set(controller, "_hideHudSprite", hideSprite);
             FurnitureUiRig.Call(controller, "OnEnable");
 
             Assert.IsTrue(groups.All(g => g.alpha == 1f && g.interactable && g.blocksRaycasts), "HUD shows at start");
@@ -229,11 +234,11 @@ namespace BunDauPeo.Tests
             toggle.onClick.Invoke();
             Assert.IsTrue(groups.All(g => g.alpha == 0f && !g.interactable && !g.blocksRaycasts), "every root hides");
             Assert.IsTrue(toggle.gameObject.activeSelf, "the eye stays");
-            Assert.AreEqual(0.6f, toggle.targetGraphic.canvasRenderer.GetAlpha(), 0.01f, "dimmed 60% while hidden");
+            Assert.AreSame(hideSprite, ((UnityEngine.UI.Image)toggle.targetGraphic).sprite, "Hide HUD icon while hidden");
 
             toggle.onClick.Invoke();
             Assert.IsTrue(groups.All(g => g.alpha == 1f && g.interactable && g.blocksRaycasts), "shows again as before");
-            Assert.AreEqual(1f, toggle.targetGraphic.canvasRenderer.GetAlpha(), 0.01f);
+            Assert.AreSame(showSprite, ((UnityEngine.UI.Image)toggle.targetGraphic).sprite, "Show HUD icon again");
 
             _rig.BuildButton.onClick.Invoke();
             Assert.IsFalse(toggle.gameObject.activeSelf, "off in build mode");
@@ -247,7 +252,7 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(toggle.gameObject.activeSelf, "no dead eye floating over full-screen pages");
             FurnitureUiRig.Call(controller, "OnEnable");
             Assert.IsTrue(toggle.gameObject.activeSelf, "eye returns with the lobby");
-            Assert.AreEqual(UnityEngine.UI.Selectable.Transition.None, toggle.transition, "press tint must not override the 60% dim");
+            Assert.AreEqual(UnityEngine.UI.Selectable.Transition.None, toggle.transition, "press tint must not override the eye icon");
             Assert.IsTrue(groups.All(g => g.alpha == 1f), "and it is not remembered");
         }
 

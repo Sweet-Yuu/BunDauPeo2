@@ -23,10 +23,10 @@ namespace BunDauPeo.EditorTools
             }),
             ("Build", new[]
             {
-                "PlaceInfoPanel_PH_380x240", "PlaceControls_PH", "HudToggleButton_PH_90x90", "FurnitureShopRoot", "FurnitureShopPanel", "FurnitureStorageRoot", "FurnitureStoragePanel",
+                "PlaceInfoPanel_PH_380x240", "PlaceControls_PH", "HudEyeToggleBtn_PH_90x90", "FurnitureShopRoot", "FurnitureShopPanel", "FurnitureStorageRoot", "FurnitureStoragePanel",
             }),
             ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel" }),
-            ("TopBar", new[] { "ResourceBarView", "ResourceBar_PH_700x76", "MenuPanel_PH_1920x1080", "NotifyBtn_PH_110x100", "HubNav", "NavBar_PH_1920x120", "ComingSoonToast" }),
+            ("TopBar", new[] { "ResourceBarView", "ResourceBar_PH_700x76", "MenuPanel_PH_1920x1080", "AlertBtn_PH_110x100", "HubNav", "NavBar_PH_1920x120", "ComingSoonToast" }),
             ("Popups", new[] { "NotifyPopup", "ProfilePopup", "AfkPopupRoot", "AfkPopup", "LevelUpPopupRoot", "LevelUpPopup" }),
             ("MiniGames", new[] { "MemoryGameRoot", "MemoryGameScreen", "ConnectGameScreen", "ConnectGameRoot", "WordleGameScreen", "WordleGameRoot", "MiniGameLauncher" }),
             ("Alerts", new[] { "IconicIntroRoot", "IconicIntroPopup", "EventPopupRoot", "EventPopup", "IconicWorldView", "StoryUnlockRoot", "StoryUnlockPresenter" }),

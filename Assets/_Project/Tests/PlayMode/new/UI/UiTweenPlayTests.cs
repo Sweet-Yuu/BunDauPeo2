@@ -185,7 +185,7 @@ namespace BunDauPeo.PlayModeTests
             var tween = PopupTweenSettings.Load();
 
             _step = "mở rồi đóng Thông báo";
-            yield return ClickWhenReady("NotifyBtn_PH_110x100");
+            yield return ClickWhenReady("AlertBtn_PH_110x100");
             var notify = GameObject.Find("NotifyPopup");
             Assert.IsNotNull(notify, Where("hộp Thông báo mở"));
             yield return new WaitForSecondsRealtime(tween.ShowDuration);
@@ -212,13 +212,13 @@ namespace BunDauPeo.PlayModeTests
             var tween = PopupTweenSettings.Load();
 
             _step = "mở, đóng, mở lại sau 0.05 s";
-            yield return ClickWhenReady("NotifyBtn_PH_110x100");
+            yield return ClickWhenReady("AlertBtn_PH_110x100");
             var notify = GameObject.Find("NotifyPopup");
             yield return new WaitForSecondsRealtime(tween.ShowDuration);
             Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("NotifyDim").Status, Where("bấm nền mờ"));
             yield return new WaitForSecondsRealtime(0.05f);
             Assert.IsTrue(notify.activeSelf, Where("lúc mở lại hộp còn đang ẩn dở"));
-            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("NotifyBtn_PH_110x100").Status, Where("mở lại"));
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("AlertBtn_PH_110x100").Status, Where("mở lại"));
 
             yield return new WaitForSecondsRealtime(Mathf.Max(tween.ShowDuration, tween.DimFadeIn) + 0.05f);
             Assert.IsTrue(notify.activeSelf, Where("gốc còn bật"));

@@ -10,7 +10,8 @@ namespace BunDauPeo.UI
     // afk_report (AfkPopup), notify_new (NotifyView), hit_heavy/boss_roar (BattleView).
     public static class SoundTriggers
     {
-        public static void Attach(ISoundPlayer sound, RestaurantService restaurant, PlayerLevelService level)
+        public static void Attach(ISoundPlayer sound, RestaurantService restaurant, PlayerLevelService level,
+            MissionService missions = null, GiftService gifts = null)
         {
             restaurant.Simulation.CustomerPaid += (_, _) => sound.Play(SoundCue.CoinPay);
             restaurant.Simulation.CustomerArrived += () => sound.Play(SoundCue.CustomerArrive);
@@ -36,8 +37,8 @@ namespace BunDauPeo.UI
                 });
             }
 
-            missions?.Claimed += () => sound.Play(SoundCue.RewardClaim);
-            gifts?.Claimed += () => sound.Play(SoundCue.RewardClaim);
+            if (missions != null) missions.Claimed += () => sound.Play(SoundCue.RewardClaim);
+            if (gifts != null) gifts.Claimed += () => sound.Play(SoundCue.RewardClaim);
             // Tỉ lệ chờ/kiên nhẫn: dưới 1 là khách ăn kịp (khen), từ 1 là bỏ đi (chê).
             restaurant.Simulation.ServeRated += ratio => sound.Play(ratio < 1.0 ? SoundCue.ServeGood : SoundCue.ServeBad);
             if (restaurant.Iconic != null)

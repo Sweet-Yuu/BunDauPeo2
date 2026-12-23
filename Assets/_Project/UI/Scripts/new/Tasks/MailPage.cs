@@ -302,7 +302,7 @@ namespace BunDauPeo.UI
             if (item == null) return;
             if (item.Action == MailAction.LinkAccount)
             {
-                AccountBoxes.ShowLink(AccountBoxes.NewFlow(() => SceneManager.LoadScene(TitleView.TitleService), 
+                AccountBoxes.ShowLink(AccountBoxes.NewFlow(() => SceneManager.LoadScene(TitleView.TitleScene),
     ServiceLocator.Get<IAccountService>(), ServiceLocator.Get<AccountSwitcher>(), ServiceLocator.Get<LocalProgress>()));
                 return;
             }

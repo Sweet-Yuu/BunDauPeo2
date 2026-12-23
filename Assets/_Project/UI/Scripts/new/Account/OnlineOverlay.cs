@@ -20,7 +20,7 @@ namespace BunDauPeo.UI
         // Hộp đang chờ Thử lại một lệnh (Reset, Xoá tài khoản): sự kiện đẩy save chung không được đổi nút hay đóng hộp.
         private static bool _forCommand;
         // Factory để lấy CloudSync (được cung cấp bởi TitleView để tránh ServiceLocator ở static class).
-        private static Func<CloudSync> _cloudSyncFactory;
+        internal static Func<CloudSync> _cloudSyncFactory;
 
         // Tắt domain reload thì static còn nguyên sang lần Play sau.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

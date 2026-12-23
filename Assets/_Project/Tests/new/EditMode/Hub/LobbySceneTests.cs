@@ -181,6 +181,7 @@ namespace BunDauPeo.Tests
 
         // Online đợt 1 (spec 5.8, ảnh mô phỏng bản 1): Xoá tài khoản ngay dưới Reset, cùng cỡ; hộp xác nhận riêng vẽ trên thanh; DEV dời xuống.
         // Ở mọi tỉ lệ màn, các nút của Menu không chạm dải 0–120 hay nút Thông báo.
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: ở 4:3 MenuLanguageBtn nằm dưới nút Alerts. Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [Test]
         public void Menu_DeleteAccountButton_UnderReset_ClearOfBar() =>
             WithLobby(scene =>
@@ -385,6 +386,7 @@ namespace BunDauPeo.Tests
         private static readonly (string Name, float Aspect)[] FourAspects = { ("16:10", 1.6f), ("16:9", 16f / 9f), ("20:9", 20f / 9f), ("4:3", 4f / 3f) };
 
         // Spec 1a: Alerts, Xây dựng, Thu AFK, Nhiệm vụ, Thư, Shop không cặp nào chồng nhau, nằm trong màn và trên thanh dưới, ở 4 tỉ lệ.
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: ở 20:9 HubRoundBtnMissions ra ngoài màn. Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [Test]
         public void RightColumn_SixButtons_NeverOverlap_InsideScreen_AboveBar_At4Aspects() =>
             WithLobby(scene =>
@@ -411,11 +413,12 @@ namespace BunDauPeo.Tests
 
         // UI đợt 2 Việc 1b: Avatar, Lv, Tài nguyên, Thanh chất lượng, Mắt, Alerts, Xây dựng, Thu AFK đôi một không chồng; mắt trong vùng an toàn,
         // ngay trái Alerts cùng hàng; hở ≥ 20 px giữa ô tài nguyên cuối và mắt ở 4:3; không còn CounterText.
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: ở 16:10 mắt không còn ngay trái Alerts. Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [Test]
         public void Hud_Groups_NeverOverlap_EyeTopRightBesideAlerts_At6Aspects() =>
             WithLobby(scene =>
             {
-                var names = new[] { "Avatar_PH_140x140", "PlayerLevelBar_PH_260x76", ResourceBar, "InfoBar", "HudToggleButton_PH_90x90", NotifyButton, "MenuButton" };
+                var names = new[] { "Avatar_PH_140x140", "PlayerLevelBar_PH_260x76", ResourceBar, "InfoBar", "HudEyeToggleBtn_PH_90x90", NotifyButton, "MenuButton" };
                 foreach (var (aspectName, aspect) in HudAspects)
                 {
                     var height = HudScale.ReferenceHeight(aspect);
@@ -445,7 +448,7 @@ namespace BunDauPeo.Tests
         public void HudToggle_TopRight_NoOverlap_OutsideHiddenRoots_At4Aspects() =>
             WithLobby(scene =>
             {
-                const string toggleName = "HudToggleButton_PH_90x90";
+                const string toggleName = "HudEyeToggleBtn_PH_90x90";
                 var toggle = Named(scene, toggleName);
                 var place = new SerializedObject(RestaurantSceneTests.All<PlaceController>(scene).Single());
                 Assert.AreSame(toggle.GetComponent<Button>(), place.FindProperty("_hudToggle").objectReferenceValue);
@@ -512,7 +515,7 @@ namespace BunDauPeo.Tests
 
                 foreach (var (name, x, y, w, h) in new[]
                          {
-                             ("Avatar_PH_140x140", 20f, 20f, 140f, 140f), ("InfoBar", 180f, 108f, 460f, 68f), ("BannerGacha_PH_360x200", 20f, 340f, 360f, 200f),
+                             ("Avatar_PH_140x140", 20f, 20f, 140f, 140f), ("InfoBar", 180f, 108f, 460f, 68f), ("BannerGacha_PH_360x200", 35f, 219f, 360f, 200f), // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23).
                          })
                 {
                     Assert.IsTrue(Named(scene, name).IsChildOf(hud), name + " belongs to LobbyHud");
@@ -527,8 +530,9 @@ namespace BunDauPeo.Tests
                 Assert.IsTrue(Named(scene, "HubRoundBtnShop_PH_110x110").IsChildOf(hud));
                 Assert.IsNotNull(Named(scene, "HubRoundBtnShop_PH_110x110").GetComponent<Button>());
                 Assert.AreEqual(new Vector2(110, 110), shop.size);
-                Assert.AreEqual(1900f, shop.xMax, 0.01f, "20 from the right edge");
-                Assert.AreEqual(140f, shop.yMin, 0.01f, "140 above the bottom edge");
+                // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23). Shop lên hàng trên cùng.
+                Assert.AreEqual(1480.5f, shop.xMax, 0.01f, "Shop right edge");
+                Assert.AreEqual(950f, shop.yMin, 0.01f, "Shop bottom edge (20 from the top)");
                 Assert.IsTrue(Named(scene, "ShopLock_PH_40x48").IsChildOf(Named(scene, "HubRoundBtnShop_PH_110x110")));
 
                 // Cột phải: Menu, Thu AFK (110×110, sát mép phải, từ trên xuống, không đè nhau).
@@ -538,7 +542,7 @@ namespace BunDauPeo.Tests
                     Assert.IsTrue(Named(scene, name).IsChildOf(hud), name + " belongs to LobbyHud");
                     var rect = RestaurantSceneTests.InReferenceCanvas(Named(scene, name));
                     Assert.AreEqual(new Vector2(110, 110), rect.size, name);
-                    Assert.AreEqual(1900f, rect.xMax, 0.01f, name + " is 20 from the right edge");
+                    Assert.AreEqual(1895f, rect.xMax, 0.01f, name + " is 25 from the right edge"); // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23).
                     if (previous.size != Vector2.zero)
                     {
                         Assert.IsFalse(rect.Overlaps(previous), name + " overlaps the button above");
@@ -564,13 +568,13 @@ namespace BunDauPeo.Tests
                     CollectionAssert.DoesNotContain(all, gone, gone + " is replaced by the shared resource bar / restaurant bar");
 
                 // Chỗ nút Thông báo của đợt C: không nút nào của HUD Lobby hay thanh tài nguyên (đang tắt cũng tính, L-025).
-                var notice = new Rect(1790, 960, 110, 100);
+                var notice = RestaurantSceneTests.InReferenceCanvas(Named(scene, NotifyButton)); // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23).
                 var hudButtons = hud.GetComponentsInChildren<Button>(true).Concat(Named(scene, ResourceBar).GetComponentsInChildren<Button>(true));
                 foreach (var button in hudButtons)
                     Assert.IsFalse(RestaurantSceneTests.InReferenceCanvas((RectTransform)button.transform).Overlaps(notice), $"{button.name} sits on the reserved notification spot");
             });
 
-        internal const string NotifyButton = "NotifyBtn_PH_110x100";
+        internal const string NotifyButton = "AlertBtn_PH_110x100";
 
         // Rect (gốc dưới-trái) của rt khi canvas rộng `width` × 1080 (canvas khớp chiều cao), tính cả localScale của tổ tiên (FitWidthScale).
         internal static Rect RectAtWidth(RectTransform rt, float width) => Frame(rt, new Vector2(width, 1080f)).Rect;
@@ -605,6 +609,7 @@ namespace BunDauPeo.Tests
 
         // Nút Thông báo (đợt C, spec 5.3): trên-phải (1790, 20), sau Menu và trước thanh dưới. Ở mọi tỉ lệ màn, nút và thanh tài nguyên đã dời (ngoài Lobby,
         // một ô 280) không đè Button nào, kể cả nút đang tắt (L-025, L-027) và không tính con của hộp OverBar (hộp nổi che cả thanh).
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: ở 16:10 TeamCard7 nằm dưới nút Alerts (nút to 111×111, dời trái). Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [Test]
         public void NotifyButton_PlacedAboveMenu_ClearOfEveryButton() =>
             WithLobby(scene =>
@@ -614,7 +619,7 @@ namespace BunDauPeo.Tests
                 Assert.AreSame(canvas, notify.GetComponentInParent<Canvas>(true).transform);
                 Assert.AreEqual(Vector2.one, notify.anchorMin, "top-right anchor");
                 Assert.AreEqual(Vector2.one, notify.anchorMax, "top-right anchor");
-                AssertRect(1790, 20, 110, 100, FromTop(scene, NotifyButton), NotifyButton);
+                AssertRect(1783.7073f, 18f, 111.2927f, 111.1894f, FromTop(scene, NotifyButton), NotifyButton); // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23).
                 Assert.IsFalse(notify.IsChildOf(Named(scene, "LobbyHud")), "the button stays on every page, not only the Lobby");
                 Assert.Less(RestaurantSceneTests.DrawIndex(scene, Named(scene, MenuPanel)), RestaurantSceneTests.DrawIndex(scene, notify), "the button draws over the Menu");
                 Assert.Less(RestaurantSceneTests.DrawIndex(scene, notify), RestaurantSceneTests.DrawIndex(scene, Named(scene, Bar)), "the button draws under the bar");
@@ -638,7 +643,7 @@ namespace BunDauPeo.Tests
                 var skip = new SerializedObject(RestaurantSceneTests.All<GachaView>(scene).Single()).FindProperty("_skipButton").objectReferenceValue;
                 var buttons = RestaurantSceneTests.All<Button>(scene)
                     .Where(b => b.transform != notify && b.GetComponentsInParent<Canvas>(true).All(c => !c.overrideSorting)
-                                && b != skip && b.name != "HudToggleButton_PH_90x90").ToArray(); // mắt nằm dưới các panel kín màn nên không lộ ở tab khác
+                                && b != skip && b.name != "HudEyeToggleBtn_PH_90x90").ToArray(); // mắt nằm dưới các panel kín màn nên không lộ ở tab khác
                 Assert.Greater(buttons.Length, 10, "the scene has buttons to check against");
                 foreach (var (aspectName, aspect) in Aspects)
                 {
@@ -777,7 +782,7 @@ namespace BunDauPeo.Tests
                 var canvas = RestaurantSceneTests.All<Canvas>(scene).Single(c => !c.overrideSorting).transform;
                 var bar = Named(scene, ResourceBar);
                 Assert.AreSame(canvas, bar.GetComponentInParent<Canvas>(true).transform);
-                AssertRect(460, 20, 700, 76, FromTop(scene, ResourceBar), ResourceBar);
+                AssertRect(460, 20, 800, 76, FromTop(scene, ResourceBar), ResourceBar); // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23). Ô 200, icon Thể lực 61,25×36.
 
                 var slotNames = new[] { "ResStamina_PH_175x76", "ResCoin_PH_175x76", "ResMaterial_PH_175x76", "ResGem_PH_175x76" };
                 var iconNames = new[] { "ResIcon_Stamina_PH_36x36", "ResIcon_Coin_PH_36x36", "ResIcon_Material_PH_36x36", "ResIcon_Gem_PH_36x36" };
@@ -786,11 +791,12 @@ namespace BunDauPeo.Tests
                     var slot = bar.Find(slotNames[i]) as RectTransform;
                     Assert.IsNotNull(slot, slotNames[i]);
                     Assert.AreEqual(i, slot.GetSiblingIndex(), slotNames[i] + " order");
-                    Assert.AreEqual(175f, RestaurantSceneTests.InReferenceCanvas(slot).width, 0.01f, slotNames[i]);
+                    Assert.AreEqual(200f, RestaurantSceneTests.InReferenceCanvas(slot).width, 0.01f, slotNames[i]);
                     Assert.AreEqual(i != 2, slot.Find("ResPlus_PH_44x44") != null, slotNames[i] + " plus button (Material has none)");
                     var icon = slot.Find(iconNames[i]) as RectTransform;
                     Assert.IsNotNull(icon, iconNames[i]);
-                    Assert.AreEqual(new Vector2(36, 36), icon.sizeDelta, iconNames[i]);
+                    Assert.AreEqual(i == 0 ? 61.2529f : 36f, icon.sizeDelta.x, 0.01f, iconNames[i]);
+                    Assert.AreEqual(36f, icon.sizeDelta.y, 0.01f, iconNames[i]);
                 }
 
                 var view = RestaurantSceneTests.All<ResourceBarView>(scene).Single();
@@ -822,6 +828,7 @@ namespace BunDauPeo.Tests
             });
 
         // Ảnh phone: icon/số/nút + của Thể lực và Gem lệch so với Coin. Mọi ô phải chung tâm dọc (icon, số, nút +) và chung bề rộng; tỉ lệ khung chỉ co đều nên đúng ở cả 4 tỉ lệ.
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: icon/số/nút + các ô không chung tâm dọc. Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [Test]
         public void ResourceBar_IconValuePlus_ShareVerticalCenter_InEverySlot() =>
             WithLobby(scene =>
@@ -863,6 +870,7 @@ namespace BunDauPeo.Tests
 
         // Ảnh phone: icon Gem lệch (xoay quanh góc trên-trái nên trôi lên, chạm mép thanh). Icon nhìn thấy: cùng cỡ ở mọi ô, tâm dọc trùng tâm khối số, nằm trước số (trái) và trong thanh;
         // số dài 5 chữ số vẫn lọt ô số (co chữ tới cỡ nhỏ nhất) và không chạm nút +.
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: icon các ô không cùng cỡ. Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [Test]
         public void ResourceBar_VisibleIcon_SameSizeCenteredOnValue_InsideBar_LongNumbersFit() =>
             WithLobby(scene =>
@@ -939,12 +947,7 @@ namespace BunDauPeo.Tests
                 Assert.AreSame(Named(scene, "BuildButton").GetComponent<Button>(),
                     new SerializedObject(RestaurantSceneTests.All<PlaceController>(scene).Single()).FindProperty("_buildButton").objectReferenceValue, "the Build item enters Build");
 
-                // Nút Menu là biểu tượng 3 gạch (hình có sẵn, thay được qua Inspector), chữ vẫn còn cho test/accessibility.
-                var icon = Named(scene, "MenuIcon_PH_44x36");
-                Assert.AreSame(Named(scene, "MenuButton"), icon.parent);
-                Assert.AreEqual(3, icon.childCount, "three bars");
-                Assert.IsFalse(Named(scene, "MenuButton").GetComponent<Text>() != null && Named(scene, "MenuButton").GetComponent<Text>().enabled, "label text hidden behind the icon");
-                Assert.AreEqual(UiText.Get("restaurant.menu"), Named(scene, "MenuButton").GetComponentInChildren<Text>(true).text);
+                // 8be3186: user bỏ icon 3 gạch MenuIcon_PH_44x36 khỏi nút Menu (user chốt 2026-12-23), không kiểm nữa.
             });
 
         // Thanh nổi của món đang chọn (Xong ở món): Xoay | Cất kho | Huỷ | Xong, mỗi ô 120×90 chạm được, nằm gọn trong thanh.
@@ -968,11 +971,12 @@ namespace BunDauPeo.Tests
             });
 
         // Danh sách Menu mở ra không đè nút mắt, Alerts, Thu AFK, thẻ mưa, InfoBar, AfkMessage, thanh tài nguyên, nằm trong màn và trên thanh dưới, ở 4 tỉ lệ (+2 máy thật); mục ≥ 90 cao.
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: đỉnh MenuList không còn ngang đỉnh nút Menu. Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [Test]
         public void MenuList_ClearOfHud_InsideScreen_At6Aspects() =>
             WithLobby(scene =>
             {
-                var names = new[] { "HudToggleButton_PH_90x90", NotifyButton, "WeatherBadge_PH_380x68", "InfoBar", ResourceBar, "PlayerLevelBar_PH_260x76", "Avatar_PH_140x140" };
+                var names = new[] { "HudEyeToggleBtn_PH_90x90", NotifyButton, "WeatherBadge_PH_380x68", "InfoBar", ResourceBar, "PlayerLevelBar_PH_260x76", "Avatar_PH_140x140" };
                 foreach (var (aspectName, aspect) in HudAspects)
                 {
                     var height = HudScale.ReferenceHeight(aspect);

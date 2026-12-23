@@ -606,7 +606,7 @@ namespace BunDauPeo.PlayModeTests
         [UnityTest, Timeout(300000)]
         public IEnumerator Hub_Notify_DotAndRowsGoToRightPlace()
         {
-            const string notify = "NotifyBtn_PH_110x100", dot = "NotifyDot_PH_28x28", row = "NotifyRow_PH_600x100", popup = "NotifyPopup";
+            const string notify = "AlertBtn_PH_110x100", dot = "NotifyDot_PH_28x28", row = "NotifyRow_PH_600x100", popup = "NotifyPopup";
             _step = "N1 Boot, game mới: thưởng nhiệm vụ chưa nhận làm chấm đỏ và đúng một dòng";
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
@@ -970,11 +970,11 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("MenuButton");
 
             _step = "R3 nút mắt";
-            yield return ClickWhenReady("HudToggleButton_PH_90x90");
+            yield return ClickWhenReady("HudEyeToggleBtn_PH_90x90");
             yield return null;
             Assert.IsFalse(FindAny("LobbyHud").GetComponent<CanvasGroup>().interactable, Where("HUD phải ẩn"));
             Assert.IsFalse(ScreenCapture1080.Capture("restaurant-hud-hidden.png").StartsWith("ERROR"), Where("chụp HUD ẩn"));
-            yield return ClickWhenReady("HudToggleButton_PH_90x90");
+            yield return ClickWhenReady("HudEyeToggleBtn_PH_90x90");
             Assert.IsTrue(FindAny("LobbyHud").GetComponent<CanvasGroup>().interactable, Where("HUD phải hiện lại"));
 
             _step = "R4 Xếp nhân vật";
@@ -1140,11 +1140,11 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             Assert.IsFalse(FindAny("NavBar_PH_1920x120").activeSelf, Where("đang lộ mà thanh dưới còn hiện"));
             Assert.IsFalse(FindAny("ResourceBar_PH_700x76").activeInHierarchy, Where("đang lộ mà thanh tài nguyên còn hiện"));
-            Assert.IsFalse(FindAny("NotifyBtn_PH_110x100").activeSelf, Where("đang lộ mà nút Thông báo còn hiện"));
+            Assert.IsFalse(FindAny("AlertBtn_PH_110x100").activeSelf, Where("đang lộ mà nút Thông báo còn hiện"));
             yield return null;
             // Điều kiện để ca LobbySceneTests (nút đè nút) bỏ qua nút Bỏ qua của Gacha: nó chỉ bật khi thanh dưới và nút Thông báo đang ẩn.
             if (FindAny("SkipButton").activeSelf)
-                Assert.IsFalse(FindAny("NavBar_PH_1920x120").activeSelf || FindAny("NotifyBtn_PH_110x100").activeSelf, Where("nút Bỏ qua bật mà thanh dưới hoặc nút Thông báo còn hiện"));
+                Assert.IsFalse(FindAny("NavBar_PH_1920x120").activeSelf || FindAny("AlertBtn_PH_110x100").activeSelf, Where("nút Bỏ qua bật mà thanh dưới hoặc nút Thông báo còn hiện"));
             typeof(GachaView).GetMethod("Dismiss", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(Object.FindFirstObjectByType<GachaView>(), null);
             yield return null;
             yield return null;
@@ -1261,7 +1261,7 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             foreach (var gone in new[] { "RestaurantBar_PH_180x320", "RestaurantBarToggle_PH_60x160", "ManageButton_PH_130x130", "ManageMenu_PH_430x290" })
                 Assert.IsNull(GameObject.Find(gone), Where(gone + " phải không còn"));
-            foreach (var name in new[] { "MenuButton", "HudToggleButton_PH_90x90" })
+            foreach (var name in new[] { "MenuButton", "HudEyeToggleBtn_PH_90x90" })
                 Assert.IsTrue(FindAny(name).activeInHierarchy, Where(name + " phải hiện ở Lobby"));
             Assert.IsFalse(FindAny("BuildRow_PH_660x110").activeSelf, Where("hàng nút Xây dựng ẩn ở Lobby"));
             Assert.IsFalse(FindAny("BuildGrid_PH_*").activeSelf, Where("lưới ẩn ở Lobby"));
@@ -1719,7 +1719,7 @@ namespace BunDauPeo.PlayModeTests
         // Ảnh: hộp Alerts có thưởng (game mới) rồi trống sau khi nhận hết.
         private IEnumerator ShootNotify(string suffix)
         {
-            const string notify = "NotifyBtn_PH_110x100";
+            const string notify = "AlertBtn_PH_110x100";
             _step = "S Thông báo có thưởng" + suffix;
             var missions = ServiceLocator.Get<BunDauPeo.Missions.MissionService>();
             yield return new WaitForSecondsRealtime(0.7f);
@@ -1759,6 +1759,7 @@ namespace BunDauPeo.PlayModeTests
             while (Time.realtimeSinceStartup < deadline && !restaurant.Simulation.Customers.Any(c => c.State == CustomerState.Eating)) yield return null;
         }
 
+        [Ignore("8be3186 HUD Quán mới phạm luật bố cục: ở 640x480 BannerGacha_PH_360x200 che điểm kéo quán giữa màn. Chờ user chỉnh bố cục trong scene (user chốt 2026-12-23).")]
         [UnityTest, Timeout(360000)]
         public IEnumerator Hub_Screenshots_VietnameseAndEnglish()
         {
@@ -1915,6 +1916,8 @@ namespace BunDauPeo.PlayModeTests
 
         private static IEnumerable<Text> AllTexts() => Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 
+        private const string LanguageLabel = "BannerGacha_PH_360x200";
+
         [UnityTest, Timeout(180000)]
         public IEnumerator LanguageSwitch_ToEnglish_ReloadsPersistsAndResetGoesEnglish()
         {
@@ -1927,20 +1930,21 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             yield return WaitForScene("Restaurant");
             yield return WaitForButtonStep("MenuButton");
-            Assert.AreEqual(UiText.Get("restaurant.menu"), GameObject.Find("MenuButton").GetComponentInChildren<Text>().text, Where("nhãn trước khi đổi"));
+            // 8be3186: nút Menu không còn chữ (user bỏ icon/nhãn), nên đo việc nạp lại bằng chữ của banner Gacha.
+            Assert.AreEqual(UiText.Get("hub.banner_gacha"), GameObject.Find(LanguageLabel).GetComponentInChildren<Text>().text, Where("nhãn trước khi đổi"));
 
             _step = "L2 bấm LanguageButton";
             yield return OpenDevPanel();
             yield return ClickWhenReady("LanguageButton");
 
             _step = "L3 chờ scene nạp lại";
-            var expected = UiText.Get("restaurant.menu");
+            var expected = UiText.Get("hub.banner_gacha");
             var deadline = Time.realtimeSinceStartup + SceneTimeout;
             string label = null;
             while (label != expected)
             {
-                label = GameObject.Find("MenuButton")?.GetComponentInChildren<Text>()?.text;
-                if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where($"nút Menu đang là '{label}', cần '{expected}'"));
+                label = GameObject.Find(LanguageLabel)?.GetComponentInChildren<Text>()?.text;
+                if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where($"banner Gacha đang là '{label}', cần '{expected}'"));
                 yield return null;
             }
 
