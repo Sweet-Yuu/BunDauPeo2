@@ -1485,9 +1485,11 @@ namespace BunDauPeo.PlayModeTests
             try
             {
                 LogAssert.Expect(LogType.Error, new Regex("Reset failed"));
+                LogAssert.Expect(LogType.Error, new Regex("Save failed"));
                 LogAssert.Expect(LogType.Error, new Regex("MenuView: Reset Save Data FAILED"));
                 yield return ClickWhenReady("ResetYesBtn_PH_340x110");
-                Assert.AreEqual(played, session.Wallet.Get(CurrencyType.Gem), Where("reset thất bại mà bộ nhớ vẫn đổi"));
+                Assert.AreNotEqual(played, startGems, Where("setup"));
+                Assert.AreEqual(startGems, session.Wallet.Get(CurrencyType.Gem), Where("server đã xoá thì bộ nhớ không được giữ dữ liệu cũ (D-005 luật 5)"));
                 yield return WaitPopupHidden();
                 Assert.AreEqual(0, UiDriver.FindButtons("ResetYesBtn_PH_340x110").Count, Where("reset thất bại thì hộp xác nhận phải đóng"));
                 Assert.AreEqual(1, UiDriver.FindButtons("MenuResetBtn_PH_700x100").Count, Where("reset thất bại thì Menu phải còn mở"));
@@ -2128,7 +2130,7 @@ namespace BunDauPeo.PlayModeTests
         }
 
         [UnityTest, Timeout(180000)]
-        public IEnumerator DevOverlay_ResetFails_KeepsPanelOpen_ShowsError_KeepsData()
+        public IEnumerator DevOverlay_ResetFails_KeepsPanelOpen_ShowsError_OldDataGone()
         {
             _step = "D1 Boot";
             yield return BootWithDevOverlay();
@@ -2147,9 +2149,11 @@ namespace BunDauPeo.PlayModeTests
                 _step = "D3 Xoá hết khi file bị khoá";
                 yield return ClickWhenReady("Reset dữ liệuButton");
                 LogAssert.Expect(LogType.Error, new Regex("Reset failed"));
+                LogAssert.Expect(LogType.Error, new Regex("Save failed"));
                 LogAssert.Expect(LogType.Error, new Regex("DevOverlay: Reset Save Data FAILED"));
                 yield return ClickWhenReady("Xoá hết");
-                Assert.AreEqual(played, wallet.Get(CurrencyType.Gem), Where("reset thất bại mà bộ nhớ vẫn đổi"));
+                Assert.AreNotEqual(played, startGems, Where("setup"));
+                Assert.AreEqual(startGems, wallet.Get(CurrencyType.Gem), Where("server đã xoá thì bộ nhớ không được giữ dữ liệu cũ (D-005 luật 5)"));
                 Assert.AreEqual(1, UiDriver.FindButtons("Xoá hết").Count, Where("reset thất bại thì không được đóng panel như thành công"));
                 Assert.IsTrue(AllTexts().Any(t => t.text.Contains("RESET THẤT BẠI")), Where("phải báo lỗi trên panel"));
                 Assert.IsFalse(AllTexts().Any(t => t.text.Contains("giữ nguyên")), Where("câu lỗi không được hứa dữ liệu giữ nguyên (ResetToDefaults có thể đã ghi đè bộ nhớ)"));

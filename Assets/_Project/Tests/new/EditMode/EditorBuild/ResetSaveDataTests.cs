@@ -110,6 +110,22 @@ namespace BunDauPeo.Tests
             Assert.IsEmpty(live.Save.StageStars);
         }
 
+        // D-005: trận thắng chờ gửi cũng bị xoá, nếu không lần mở sau gửi thưởng cũ vào save mới.
+        [Test]
+        public void ResetSave_ClearsUnsentWin()
+        {
+            var a = TestData.Character("king");
+            var live = new GameSession(_service, TestData.Catalog(a), TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a));
+            live.Save.UnsentWin = new UnsentWin { Ticket = "t1", Moves = { new ChessMove { To = 3 } } };
+            Assert.IsTrue(live.Persist());
+
+            Assert.IsTrue(ResetSaveData.Run(() => true, _service, live));
+
+            Assert.AreEqual("", live.Save.UnsentWin.Ticket);
+            Assert.IsEmpty(live.Save.UnsentWin.Moves);
+            Assert.AreEqual("", _service.Load().UnsentWin.Ticket, "on disk too");
+        }
+
         // D-005: đội hình trận cờ (Trận cờ, Task 8) cũng bị xoá, cả trong màn Đội hình đang giữ bản nháp.
         [Test]
         public void ResetSave_ClearsFormation()

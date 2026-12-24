@@ -365,6 +365,23 @@ namespace BunDauPeo.Tests
             CollectionAssert.IsEmpty(s.ClearedStages);
         }
 
+        // Bản mới bỏ mất nhân vật đang trong trận: không được ném lỗi (máy gửi lại mãi), vé xoá và hoàn thể lực.
+        [Test]
+        public void Complete_CharacterRemovedMidBattle_Outdated_TicketCleared()
+        {
+            var s = State();
+            var before = s.Stamina.Current;
+            EnterWith(s, Data(), Ctx(), "s1", Team());
+            var moves = WinningMoves(s, Data());
+            var data = Data();
+            data.Characters.RemoveAll(c => c.Id == Team()[0].CharacterId);
+            Assert.Catch(() => ChessReplay.Run(data, data.Stages[0], s.PendingBattle.Team, s.PendingBattle.Seed, moves), "setup: the replay throws");
+
+            var r = ServerHandlers.CompleteStage(s, data, Ctx(), s.PendingTicket, moves);
+
+            Assert.AreEqual((CommandCode.BattleOutdated, before, ""), (r.Code, s.Stamina.Current, s.PendingTicket));
+        }
+
         // Số liệu đổi ở chỗ khác, hoặc nhân vật lên cấp giữa trận: trận vẫn ra thắng nên vẫn có thưởng.
         [Test]
         public void Complete_OtherStageChangedOrLevelUpMidBattle_StillPaid()

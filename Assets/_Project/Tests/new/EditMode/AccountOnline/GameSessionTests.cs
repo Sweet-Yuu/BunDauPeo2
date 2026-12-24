@@ -576,27 +576,64 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(500, new Wallet(JsonUtility.FromJson<PlayerSave>(server.StoredSave)).Get(CurrencyType.Coin), "the server holds the new game");
         }
 
-        // Review I-c: server Reset xong nhưng xoá bản đệm lỗi; mua lại đúng món cũ vẫn phải về máy đúng một lần.
+        // Reset mất trả lời rồi Thử lại gặp server lỗi: vẫn chưa biết server đã xoá chưa, nên save cũ vẫn không được đẩy lên.
         [Test]
-        public void Reset_ServerOk_CacheDeleteFails_RebuySameItem_ArrivesOnce()
+        public void Reset_LostReply_ThenServerError_StillDoesNotPushOldSave()
+        {
+            var (session, server, sync) = OnlineSession();
+            server.LoseNextResetReply();
+            Assert.AreEqual(OnlineStatus.NetworkError, session.ResetToDefaultsAsync(server, sync).Result);
+            var uploads = server.UploadCalls;
+            server.FailNext(OnlineStatus.ServerError);
+
+            Assert.AreEqual(OnlineStatus.NetworkError, session.ResetToDefaultsAsync(server, sync).Result, "the box keeps asking to retry");
+            session.Persist();
+            sync.Tick(CloudSync.DebounceSeconds + 1f);
+            Assert.IsTrue(sync.FlushAsync().IsCompleted);
+            Assert.AreEqual(uploads, server.UploadCalls);
+            Assert.IsNull(server.StoredSave);
+
+            Assert.AreEqual(OnlineStatus.Ok, session.ResetToDefaultsAsync(server, sync).Result);
+            Assert.AreEqual(500, new Wallet(JsonUtility.FromJson<PlayerSave>(server.StoredSave)).Get(CurrencyType.Coin));
+            session.Wallet.Grant(CurrencyType.Coin, 1);
+            session.Persist();
+            Assert.IsTrue(sync.FlushAsync().IsCompleted);
+            Assert.AreEqual(501, new Wallet(JsonUtility.FromJson<PlayerSave>(server.StoredSave)).Get(CurrencyType.Coin), "sync runs again");
+        }
+
+        // User chốt 2026-12-24 (D-005): server Reset xong nhưng xoá bản đệm lỗi thì save cũ không được quay lại server, kể cả sau khi mở lại;
+        // người chơi được báo lỗi. Mua lại đúng món cũ vẫn về máy đúng một lần (review I-c).
+        [Test]
+        public void Reset_ServerOk_CacheDeleteFails_OldSaveNeverComesBack()
         {
             var (session, server, sync) = OnlineSession();
             Assert.IsTrue(server.BootstrapAsync().Result.Ok);
             server.State.FurnitureBought.Add(new ItemCount("plant", 1));
             session.ApplyServerState(server.State.Clone());
-            Assert.AreEqual(1, session.Save.Furniture.Owned[0].Count, "setup");
+            session.Save.PlayerName = "Peo";
+            session.Save.UnsentWin = new UnsentWin { Ticket = "t1" };
+            Assert.IsTrue(session.Persist());
+            var resets = 0;
+            session.ResetCompleted += () => resets++;
 
             LogAssert.Expect(LogType.Error, new Regex("Reset failed"));
+            LogAssert.Expect(LogType.Error, new Regex("Save failed"));
             System.Threading.Tasks.Task<OnlineStatus> reset;
             using (new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.None))
                 reset = session.ResetToDefaultsAsync(server, sync);
-            Assert.AreEqual(OnlineStatus.ServerError, reset.Result);
-            Assert.AreEqual(0, server.State.FurnitureBought.Count, "server reset");
 
-            var bought = server.BuyFurnitureAsync("rebuy", "plant").Result.Value;
-            session.ApplyServerState(bought.State);
+            Assert.AreEqual(OnlineStatus.ServerError, reset.Result, "the player is told");
+            Assert.AreEqual(1, resets, "running services reset too");
+            Assert.AreEqual((500L, "", 0, ""), (session.Wallet.Get(CurrencyType.Coin), session.Save.PlayerName, session.Save.Furniture.Owned.Count, session.Save.UnsentWin.Ticket));
+            var onServer = JsonUtility.FromJson<PlayerSave>(server.StoredSave);
+            Assert.AreEqual(("", 0), (onServer.PlayerName, onServer.Furniture.Owned.Count), "the pushed save is the new game");
 
-            Assert.AreEqual(2, session.Save.Furniture.Owned[0].Count, "the new purchase arrived");
+            var reopened = new GameSession(_service, _catalog, _config, JsonUtility.FromJson<PlayerSave>(server.LoadSaveAsync().Result.Value));
+            Assert.AreEqual("", reopened.Save.PlayerName, "after reopening");
+            Assert.AreEqual("", new SaveService(_path).Load().PlayerName, "the stale cache is overwritten");
+
+            session.ApplyServerState(server.BuyFurnitureAsync("rebuy", "plant").Result.Value.State);
+            Assert.AreEqual(1, session.Save.Furniture.Owned[0].Count, "the new purchase arrived once");
         }
 
         // Trọng tâm D-005 của Item v2: Coin, Item, thư, EXP, cấp và Coin quán đang chờ đều mất; Coin về StartingCoin của server.

@@ -368,6 +368,19 @@ namespace BunDauPeo.Tests
             Assert.AreEqual((4, 5, 1), (upload.Furniture.Placed[0].Col, upload.Furniture.Placed[0].Row, upload.Furniture.Placed[0].Rotation));
         }
 
+        // Trận chờ gửi chỉ thuộc máy vừa đánh.
+        [Test]
+        public void UploadJson_DropsUnsentWin()
+        {
+            var save = new PlayerSave { UnsentWin = new UnsentWin { Ticket = "t1", Moves = { new ChessMove { To = 3 } } } };
+
+            var upload = JsonUtility.FromJson<PlayerSave>(ServerStateApplier.ToUploadJson(save));
+
+            Assert.AreEqual("", upload.UnsentWin.Ticket);
+            Assert.IsEmpty(upload.UnsentWin.Moves);
+            Assert.AreEqual("t1", save.UnsentWin.Ticket, "the save in memory is untouched");
+        }
+
         [Test]
         public void UploadJson_KeepsWeather()
         {

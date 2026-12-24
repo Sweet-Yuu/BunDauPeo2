@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -135,6 +136,157 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
 
             Assert.AreEqual(123, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin));
+        }
+
+        // Thắng trận, mất mạng rồi tắt game (user chốt 2026-12-24 "Có, gửi lại"): mở lại thì gửi, thưởng đúng một lần.
+        // Trả về Gem của server trước khi gửi; máy đã đóng game với trận chờ gửi trên đĩa.
+        private async Task<(OnlineStartup startup, LocalGameServer server, long gem)> CloseWithUnsentWin(Action<List<ChessMove>> edit = null)
+        {
+            var data = ChessTestData.Data();
+            var stage = ChessTestData.EasyStage("s1");
+            stage.StaminaCost = 10;
+            stage.FirstClear = new RewardData { Gem = 100 };
+            stage.Repeat = new RewardData { Gem = 10 };
+            data.Stages = new List<StageData> { stage };
+            data.Stamina = new StaminaData { Max = 100, RegenSeconds = 300 };
+            var team = ChessTestData.Team();
+            data.NewGame = new NewGameData { StartingGem = 300, StarterCharacterIds = team.Select(t => t.CharacterId).ToList() };
+            var heroes = data.NewGame.StarterCharacterIds.Select(id => TestData.Character(id)).ToArray();
+            var server = new LocalGameServer(data);
+            var startup = new OnlineStartup(server, new ServerTime(), Path.Combine(_dir, "win.json"),
+                TestData.Catalog(heroes), TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, heroes),
+                TestData.GachaCatalog(TestData.Banner("b", heroes)), RestaurantTestData.Config(), CombatTestData.Config(),
+                ScriptableObject.CreateInstance<StarConfig>(), data, _host);
+            ServiceLocator.Clear();
+            startup.RegisterBase();
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+
+            var enter = await server.EnterStageAsync("enter", "s1", team, ChessReplay.DataMark(data));
+            Assert.AreEqual((int)CommandCode.Ok, enter.Value.Code, "setup: entered");
+            var battle = server.State.PendingBattle;
+            var game = ChessTestData.PlayOut(data, stage, battle.Team, battle.Seed);
+            Assert.AreEqual(ChessReplayStatus.Won, ChessReplay.Run(data, stage, battle.Team, battle.Seed, game.PlayerMoves).Status, "setup: won");
+            edit?.Invoke(game.PlayerMoves);
+            startup.Session.Save.UnsentWin = new UnsentWin { Ticket = server.State.PendingTicket, Moves = game.PlayerMoves };
+            Assert.IsTrue(startup.Session.Persist());
+            await startup.Sync.FlushAsync();
+            startup.Shutdown();
+            return (startup, server, server.State.Gem);
+        }
+
+        private static void AssertPaidOnce(OnlineStartup startup, LocalGameServer server, long gem, string label)
+        {
+            Assert.AreEqual((gem + 110, gem + 110), (server.State.Gem, ServiceLocator.Get<Wallet>().Get(CurrencyType.Gem)), label);
+            CollectionAssert.AreEqual(new[] { "s1" }, startup.Session.Save.ClearedStages, label);
+            Assert.AreEqual("", startup.Session.Save.UnsentWin.Ticket, label);
+        }
+
+        [Test]
+        public async Task UnsentWin_SentOnNextStart_PaidOnce()
+        {
+            var (startup, server, gem) = await CloseWithUnsentWin();
+
+            for (var restart = 0; restart < 2; restart++)
+            {
+                Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+                AssertPaidOnce(startup, server, gem, $"restart {restart}");
+                startup.Shutdown();
+            }
+        }
+
+        // Vẫn mất mạng, hoặc server đã trao mà trả lời mất: Tiêu đề hiện Thử lại, chưa vào game nên bản đệm chưa bị ghi đè.
+        [Test]
+        public async Task UnsentWin_NetworkLost_RetryPaysOnce([Values] bool serverGotIt)
+        {
+            var (startup, server, gem) = await CloseWithUnsentWin();
+            if (serverGotIt) server.LoseNextReply();
+            else server.FailNextOn(nameof(IGameServer.CompleteStageAsync), OnlineStatus.NetworkError);
+
+            Assert.AreEqual(OnlineStatus.NetworkError, await startup.StartAsync());
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+
+            AssertPaidOnce(startup, server, gem, "after retry");
+        }
+
+        // Server lỗi ở đúng lệnh này không được khoá người chơi ngoài cửa; trận vẫn nằm chờ lần mở sau.
+        [Test]
+        public async Task UnsentWin_ServerError_EntersGame_PaidNextStart()
+        {
+            var (startup, server, gem) = await CloseWithUnsentWin();
+            server.FailNextOn(nameof(IGameServer.CompleteStageAsync), OnlineStatus.ServerError);
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("unsent win"));
+
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+            Assert.AreEqual(gem, server.State.Gem);
+            Assert.AreNotEqual("", startup.Session.Save.UnsentWin.Ticket);
+
+            startup.Shutdown();
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+            AssertPaidOnce(startup, server, gem, "next start");
+        }
+
+        // Máy khác giành phiên giữa Bootstrap và lúc gửi: lệnh chưa chạy nên không được bỏ trận.
+        [Test]
+        public async Task UnsentWin_OtherDeviceTookSession_Kept_PaidNextStart()
+        {
+            var (startup, server, gem) = await CloseWithUnsentWin();
+            server.LoadGate = new TaskCompletionSource<bool>();
+            var starting = startup.StartAsync();
+            server.SimulateOtherDeviceBootstrap();
+            var gate = server.LoadGate;
+            server.LoadGate = null;
+            gate.SetResult(true);
+
+            Assert.AreEqual(OnlineStatus.Ok, await starting);
+            Assert.AreEqual(gem, server.State.Gem);
+            Assert.AreNotEqual("", startup.Session.Save.UnsentWin.Ticket);
+
+            startup.Shutdown();
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+            AssertPaidOnce(startup, server, gem, "next start");
+        }
+
+        // Bản đệm hỏng hoặc bị khoá: chỉ mất trận chờ, vẫn vào được game.
+        [Test]
+        public async Task UnsentWin_CacheCorrupt_StillEntersGame()
+        {
+            var (startup, server, gem) = await CloseWithUnsentWin();
+            foreach (var file in Directory.GetFiles(_dir, "win.json*")) File.WriteAllText(file, "{broken");
+
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+
+            Assert.AreEqual((gem, ""), (server.State.Gem, startup.Session.Save.UnsentWin.Ticket));
+        }
+
+        // Server không công nhận trận (sai nước, hoặc số liệu đã đổi): bỏ hẳn, không gửi lại mãi. Số liệu đổi thì được hoàn thể lực.
+        [Test]
+        public async Task UnsentWin_Refused_Dropped([Values] bool outdated)
+        {
+            var (startup, server, gem) = await CloseWithUnsentWin(moves => moves.Clear());
+            if (outdated) server.State.PendingBattle.DataMark = "older";
+
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+            Assert.AreEqual((gem, "", ""), (server.State.Gem, server.State.PendingTicket, startup.Session.Save.UnsentWin.Ticket));
+            Assert.AreEqual(outdated ? 100 : 90, startup.Session.Save.Stamina.Current);
+
+            startup.Shutdown();
+            server.FailNextOn(nameof(IGameServer.CompleteStageAsync), OnlineStatus.NetworkError);
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync(), "nothing is sent again");
+        }
+
+        // Đã vào trận khác (vé mới), Reset hoặc đổi tài khoản: vé cũ không còn khớp thì bỏ, không gửi.
+        [Test]
+        public async Task UnsentWin_TicketReplaced_Dropped_NothingSent()
+        {
+            var (startup, server, gem) = await CloseWithUnsentWin();
+            server.State.PendingTicket = "newer";
+            // Có gửi thì lần mở này lỗi mạng.
+            server.FailNextOn(nameof(IGameServer.CompleteStageAsync), OnlineStatus.NetworkError);
+
+            Assert.AreEqual(OnlineStatus.Ok, await startup.StartAsync());
+
+            Assert.AreEqual((gem, "newer"), (server.State.Gem, server.State.PendingTicket));
+            Assert.AreEqual("", startup.Session.Save.UnsentWin.Ticket);
         }
 
         // Server đã trừ Coin và ghi món, trả lời mất, app bị tắt: mở lại phải có món, Coin chỉ trừ một lần. gifted: số món cùng loại đã được tặng.

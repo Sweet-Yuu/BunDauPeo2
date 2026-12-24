@@ -130,6 +130,8 @@ namespace BunDauPeo.Combat
             if (stage == null || stage.Enemies.Count == 0) return new EnterStageResult(EnterStageStatus.Invalid);
             if (ChessRules.CheckFormation(_data, team) != ChessFormationError.None) return new EnterStageResult(EnterStageStatus.BadFormation);
 
+            if (!await Progress.SendUnsentAsync()) return new EnterStageResult(EnterStageStatus.Offline);
+
             var mark = ChessReplay.DataMark(_data);
             var result = await _gate.RunAsync(id => _server.EnterStageAsync(id, stageId, team, mark));
             // Lỗi mạng cuối cùng, phiên hỏng hoặc số liệu khác server (hộp đã hiện): không đổi gì.

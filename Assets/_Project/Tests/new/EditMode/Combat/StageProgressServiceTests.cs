@@ -207,12 +207,71 @@ namespace BunDauPeo.Tests
 
             rig.Progress.CompleteAsync(won).Sync();
 
-            Assert.AreEqual(persistBefore + 1, rig.PersistCalls, "exactly one persist");
-            CollectionAssert.AreEqual(new[] { "changed:1" }, order, "Changed fires once, after the single persist");
+            Assert.AreEqual(persistBefore + 2, rig.PersistCalls, "one before sending (the unsent win), one with the reward");
+            CollectionAssert.AreEqual(new[] { "changed:2" }, order, "Changed fires once, after the reward is persisted");
             var seen = rig.Snapshots.Last();
             Assert.AreEqual((60L, 180L, "s1,b1"), (seen.Coin, seen.Gem, seen.Cleared), "everything was already changed when persist ran");
             Assert.AreEqual(true, seen.WatchedClaimed);
             Assert.AreEqual(90, seen.StaminaCurrent);
+        }
+
+        // User chốt 2026-12-24: thắng rồi tắt game lúc mất mạng thì lần mở sau gửi lại, nên trận phải nằm trên đĩa trước khi gửi.
+        [Test]
+        public void CompleteBattle_NetworkLost_KeepsUnsentWin_UntilServerAnswers()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+            var won = rig.Win("b1");
+            var persistBefore = rig.PersistCalls;
+            rig.Server.FailNext(OnlineStatus.NetworkError);
+
+            Assert.AreEqual(StageCompleteStatus.Offline, rig.Progress.CompleteAsync(won).Sync().Status);
+
+            Assert.AreEqual(persistBefore + 1, rig.PersistCalls, "written to disk before sending");
+            Assert.AreEqual(won.Ticket, rig.Save.UnsentWin.Ticket);
+            CollectionAssert.AreEqual(won.PlayerMoves, rig.Save.UnsentWin.Moves);
+
+            Assert.AreEqual(StageCompleteStatus.Success, rig.Progress.CompleteAsync(won).Sync().Status);
+            Assert.AreEqual("", rig.Save.UnsentWin.Ticket);
+            CollectionAssert.IsEmpty(rig.Save.UnsentWin.Moves);
+        }
+
+        // Ghi SAU khi gửi thì tắt game lúc đang chờ là mất trận: phải lên đĩa khi lệnh còn đang bay.
+        [Test]
+        public void CompleteBattle_WhileSending_UnsentWinIsAlreadyOnDisk()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+            var won = rig.Win("b1");
+            var persistBefore = rig.PersistCalls;
+            var hold = new System.Threading.Tasks.TaskCompletionSource<bool>();
+            rig.Server.DelayNext(hold);
+
+            var sending = rig.Progress.CompleteAsync(won);
+
+            Assert.IsFalse(sending.IsCompleted, "setup: in flight");
+            Assert.AreEqual((persistBefore + 1, won.Ticket), (rig.PersistCalls, rig.Save.UnsentWin.Ticket));
+            hold.SetResult(true);
+            Assert.AreEqual(StageCompleteStatus.Success, sending.Sync().Status);
+        }
+
+        // Vé mới thay vé cũ trên server: vào màn khác trước khi gửi là mất thưởng trận cũ.
+        [Test]
+        public void EnterStage_WithUnsentWin_SendsItFirst_StillOffline_DoesNotEnter()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+            var won = rig.Win("b1");
+            rig.Server.FailNext(OnlineStatus.NetworkError, 2);
+            Assert.AreEqual(StageCompleteStatus.Offline, rig.Progress.CompleteAsync(won).Sync().Status);
+
+            Assert.AreEqual(EnterStageStatus.Offline, rig.Service.EnterStageAsync("b1", rig.Team).Sync().Status);
+            Assert.AreEqual((won.Ticket, won.Ticket), (rig.Server.State.PendingTicket, rig.Save.UnsentWin.Ticket), "the old ticket is still good");
+
+            var next = rig.Enter("b1");
+            Assert.AreNotEqual(won.Ticket, next.Ticket);
+            Assert.AreEqual((60L, 180L, "s1,b1"), (rig.Wallet.Get(CurrencyType.Coin), rig.Wallet.Get(CurrencyType.Gem), Cleared(rig)), "the old win was paid once");
+            Assert.AreEqual("", rig.Save.UnsentWin.Ticket);
         }
 
         [Test]
@@ -310,7 +369,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsTrue(result.Saved);
-            Assert.AreEqual(persistBefore + 1, rig.PersistCalls);
+            Assert.AreEqual(persistBefore + 2, rig.PersistCalls, "the unsent win, then the reward");
             Assert.AreEqual(1, later, "a throwing handler does not stop the next one");
         }
 
@@ -435,7 +494,7 @@ namespace BunDauPeo.Tests
             var rig = Rig();
             rig.Clear("s1");
             var won = rig.Win("b1");
-            var before = rig.State();
+            var before = rig.State(extraPersists: 1);
             rig.Server.FailNext(OnlineStatus.NetworkError);
 
             var result = rig.Progress.CompleteAsync(won).Sync();
@@ -454,7 +513,7 @@ namespace BunDauPeo.Tests
             rig.Clear("s1");
             var won = rig.Win("b1");
             rig.Server.State.PendingTicket = "someone-else";
-            var before = rig.State();
+            var before = rig.State(extraPersists: 1);
 
             var result = rig.Progress.CompleteAsync(won).Sync();
 
@@ -507,7 +566,7 @@ namespace BunDauPeo.Tests
             var rig = Rig();
             rig.Clear("s1");
             var won = rig.Win("b1");
-            var before = rig.State();
+            var before = rig.State(extraPersists: 1);
             rig.Server.FailNext(OnlineStatus.AlreadyDone);
 
             var result = rig.Progress.CompleteAsync(won).Sync();

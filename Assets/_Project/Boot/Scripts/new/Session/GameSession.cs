@@ -24,6 +24,9 @@ namespace BunDauPeo.Boot
         // Trạng thái chạy ngoài PlayerSave (D-005) nối vào đây để xoá theo.
         public event Action ResetCompleted;
 
+        // Có lần Reset mất trả lời: server có thể đã xoá, nên save cũ không được đẩy lên tới khi một lần Reset xong hẳn.
+        private bool _resetUnconfirmed;
+
         // Đọc bản đệm trên máy: test hiện có và công cụ Editor.
         public GameSession(SaveService saveService, CharacterCatalog catalog, NewGameConfig newGame)
             : this(saveService, catalog, newGame, saveService?.Load(), writeCache: false) { }
@@ -114,7 +117,12 @@ namespace BunDauPeo.Boot
         {
             // Xoá file thất bại thì giữ nguyên bộ nhớ, để bộ nhớ và đĩa không lệch nhau.
             if (!_saveService.DeleteAll()) return false;
+            ResetMemory();
+            return Persist();
+        }
 
+        private void ResetMemory()
+        {
             // Wallet và Roster giữ tham chiếu tới cùng object Save nên phải ghi đè tại chỗ.
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new PlayerSave()), Save);
             IsNewGame = true;
@@ -128,7 +136,6 @@ namespace BunDauPeo.Boot
             // Save.Language vừa về "" nên quay về tiếng Anh (D-005 luật 3); làm trước ResetCompleted để view nạp lại thấy ngôn ngữ mới.
             ApplyLanguage();
             ResetCompleted.SafeInvoke();
-            return Persist();
         }
 
         // Vào game từ Tiêu đề xong thì tắt dấu hộp lần đầu; đang tắt thì không ghi file.
@@ -140,7 +147,7 @@ namespace BunDauPeo.Boot
         }
 
         // Reset online (spec 5.8, D-005): server xoá trước, rồi mới xoá máy. Server lỗi thì không xoá gì, đẩy save chạy lại.
-        // Server xong mà xoá/ghi bản đệm lỗi: bản trong bộ nhớ vẫn được đẩy lên, nên server luôn khớp với máy.
+        // Server xong mà xoá/ghi bản đệm lỗi: bộ nhớ và server vẫn cùng là game mới, chỉ trả lỗi để người chơi biết.
         // Gem, nhân vật, thể lực… của game mới là của server (state mới trả về), không phải của máy.
         // coins: hàng chờ Coin quán, ngừng trước khi server xoá và chỉ chạy lại khi biết chắc dữ liệu là cũ hay mới.
         public async System.Threading.Tasks.Task<OnlineStatus> ResetToDefaultsAsync(IGameServer server, CloudSync sync, RestaurantCoinQueue coins = null)
@@ -153,9 +160,10 @@ namespace BunDauPeo.Boot
             if (!result.Ok)
             {
                 // Mất mạng thì server có thể đã xoá mà trả lời mất: đẩy lại save cũ lúc này sẽ dựng lại dữ liệu vừa Reset (D-005).
-                // Hộp Mất kết nối bắt Thử lại Reset; lần đó xong hoặc lỗi khác thì mới đẩy tiếp. Chưa chắc Cloud Save thật đối xử thế nào với lượt đẩy này.
+                // Hộp Mất kết nối bắt Thử lại Reset; lần đó xong thì mới đẩy tiếp. Chưa chắc Cloud Save thật đối xử thế nào với lượt đẩy này.
                 // Coin chờ cũng vậy: gửi tiếp là cộng Coin cũ vào dữ liệu có thể vừa Reset.
-                if (result.Status != OnlineStatus.NetworkError)
+                if (result.Status == OnlineStatus.NetworkError) _resetUnconfirmed = true;
+                if (!_resetUnconfirmed)
                 {
                     sync.Resume();
                     coins?.Resume();
@@ -165,20 +173,23 @@ namespace BunDauPeo.Boot
                     coins?.Clear();
                 }
 
-                return result.Status;
+                // Lần trước mất trả lời mà lần này server lỗi: vẫn chưa biết đã xoá chưa, nên vẫn phải Thử lại.
+                return _resetUnconfirmed && result.Status == OnlineStatus.ServerError ? OnlineStatus.NetworkError : result.Status;
             }
 
+            _resetUnconfirmed = false;
             coins?.Clear();
-            var reset = ResetToDefaults();
-            // Server đã xoá số món mua: máy không xoá được bản đệm vẫn phải quên số đã nhận, nếu không món mua lại đúng số cũ bị coi là đã nhận.
-            if (!reset) Save.Furniture.BoughtReceived.Clear();
-            // Xoá bản đệm lỗi thì bộ nhớ giữ nguyên (không đổi nửa vời); Gem/nhân vật khớp server ở lần mở sau.
-            if (reset && result.Value != null) ApplyServerState(result.Value);
+            // Server đã xoá thì bộ nhớ cũng phải về game mới, kể cả khi bản đệm xoá lỗi: giữ save cũ là đẩy nó ngược lên server.
+            // Bản đệm cũ còn sót thì lần mở sau bị save server ghi đè (OnlineStartup).
+            var deleted = _saveService.DeleteAll();
+            ResetMemory();
+            var saved = result.Value != null ? ApplyServerState(result.Value) : Persist();
             sync.Resume();
             coins?.Resume();
             sync.MarkDirty();
             await sync.FlushAsync();
-            return reset ? OnlineStatus.Ok : OnlineStatus.ServerError;
+            // Còn dữ liệu cũ trên máy thì báo người chơi, không coi như xong.
+            return deleted && saved ? OnlineStatus.Ok : OnlineStatus.ServerError;
         }
 
         // Server là bản chính của mọi field nó giữ (spec con 4.3, spec Item 8.1): chép vào save, lưu bản đệm, báo view.

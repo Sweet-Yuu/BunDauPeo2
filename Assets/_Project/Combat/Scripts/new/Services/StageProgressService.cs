@@ -145,7 +145,12 @@ namespace BunDauPeo.Combat
             if (won.RewardsClaimed) return new StageCompleteResult(StageCompleteStatus.AlreadyClaimed);
             if (string.IsNullOrEmpty(won.Ticket)) return new StageCompleteResult(StageCompleteStatus.NotPaid);
 
+            // Ghi xuống máy trước khi gửi: tắt game lúc mất mạng thì lần mở sau OnlineStartup gửi lại.
+            _save.UnsentWin = new UnsentWin { Ticket = won.Ticket, Moves = won.PlayerMoves.ToList() };
+            _persist();
             var result = await _gate.RunAsync(requestId => _server.CompleteStageAsync(requestId, won.Ticket, won.PlayerMoves));
+            // Server đã trả lời dứt khoát, kể cả từ chối. Không cần lưu riêng: vé đã dùng thì lần mở sau tự bỏ.
+            if (result.Ok || result.Status == OnlineStatus.AlreadyDone) _save.UnsentWin = new UnsentWin();
             if (result.Status == OnlineStatus.AlreadyDone)
             {
                 won.RewardsClaimed = true;
@@ -186,6 +191,23 @@ namespace BunDauPeo.Combat
             if (done.FirstClear) QueueStoryPopup(won.Stage.Id);
             Changed.SafeInvoke();
             return done;
+        }
+
+        // Vào màn mới thì server thay vé cũ, nên trận thắng còn chờ phải gửi xong trước. false: vẫn chưa gửi được.
+        public async Task<bool> SendUnsentAsync()
+        {
+            var win = _save.UnsentWin;
+            if (string.IsNullOrEmpty(win.Ticket)) return true;
+
+            var result = await _gate.RunAsync(requestId => _server.CompleteStageAsync(requestId, win.Ticket, win.Moves));
+            if (!result.Ok && result.Status != OnlineStatus.AlreadyDone) return false;
+
+            _save.UnsentWin = new UnsentWin();
+            if (result.Ok && (CommandCode)result.Value.Code != CommandCode.Ok)
+                Debug.LogWarning($"{nameof(StageProgressService)}: unsent win refused, code {result.Value.Code}, ticket {win.Ticket}");
+            if (result.Ok && result.Value.State != null) _apply(result.Value.State);
+            Changed.SafeInvoke();
+            return true;
         }
 
         // Chỉ hỏi, để nút Quét ghi đúng lý do; Success = bấm được. Server kiểm lại.

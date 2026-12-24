@@ -70,6 +70,7 @@ Assets/
       Art/new/{Title.png, Sheet Title.png, Sheet Title new.png}/; Art/old/{Title 900x300.png}
       Animations/new/Title/   mèo nhảy ở Tiêu đề (Idle, StartDance, EndDance); Animations/old/
       Prefabs/new/{Inventory (ItemCard), Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/; Prefabs/old/ (có Items/: Item_Coin, Gem, Stamina, Material, ExpPotion)
+        (màn Đội hình: Prefabs/new/Restaurant/Pages/FormationPage_PH_1920x1080.prefab + Scripts/new/Combat/Formation*.cs; dựng bằng FormationPrefabBuilder)
         (nhóm Hud của scene Quán ở lại trong scene, không có thư mục)
       Resources/new/{AccountBoxes,InventoryPanel,OnlineOverlay,WaitOverlay,
                      PopupTween,UiPalette,UiTuning,Fonts/{Coiny-Regular (UiFont),
@@ -87,7 +88,7 @@ Assets/
         new/{Online,Restaurant,UI,Gameplay}/; old/
       old/
     Localization/            cài đặt Unity Localization, Locale vi/en, String Table UI/Names/Story (D-022)
-    _Scenes/                 Boot.unity, Title.unity, Restaurant.unity, Battle.unity, ChessBattle.unity (Trận cờ, chỉ vào từ nút DEV tới Task 13 của kế hoạch)
+    _Scenes/                 Boot.unity, Title.unity, Restaurant.unity, Battle.unity (trận cũ, chỉ còn vào từ nút DEV tới Task 13 của kế hoạch), ChessBattle.unity (Trận cờ, vào từ màn Đội hình)
 ```
 
 Tài liệu chi tiết từng class/service/feature vẫn nằm ở các file trong `docs/` và `graphify-out/` (dùng `graphify query/explain` thay vì đọc lại cả dự án).

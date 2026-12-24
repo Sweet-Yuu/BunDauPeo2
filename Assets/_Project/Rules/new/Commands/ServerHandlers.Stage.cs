@@ -111,7 +111,7 @@ namespace BunDauPeo.Rules
             var stage = data.Stages[index];
             var battle = s.PendingBattle;
             // Vé của bản cũ (trước trận cờ) không có hạt giống nên không chơi lại được.
-            if (battle.Seed == 0 || ChessReplay.Run(data, stage, battle.Team, battle.Seed, moves).Status != ChessReplayStatus.Won)
+            if (battle.Seed == 0 || !ReplayWins(data, stage, battle, moves))
             {
                 // Server lên bản mới giữa trận thì không phải lỗi người chơi: hoàn thể lực. Dấu lệch mà vẫn ra thắng thì trao thưởng như thường.
                 var outdated = battle.Seed != 0 && battle.DataMark != ChessReplay.DataMark(data);
@@ -127,6 +127,20 @@ namespace BunDauPeo.Rules
             ClearPending(s);
             if (first) s.ClearedStages.Add(stage.Id);
             return HandlerOutcome.Ok(s, payload);
+        }
+
+        // Dữ liệu mới bỏ mất nhân vật hay chiêu của trận cũ thì chơi lại ném lỗi: coi như không thắng để vé được xoá,
+        // nếu không máy gửi lại mãi và người chơi không vào được màn nào.
+        static bool ReplayWins(GameData data, StageData stage, PendingBattle battle, List<ChessMove> moves)
+        {
+            try
+            {
+                return ChessReplay.Run(data, stage, battle.Team, battle.Seed, moves).Status == ChessReplayStatus.Won;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         static void ClearPending(ServerState s)

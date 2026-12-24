@@ -88,6 +88,7 @@ namespace BunDauPeo.Core
             copy.ClearedStages = new List<string>();
             copy.StageStars = new List<StageStar>();
             copy.Missions = new MissionState();
+            copy.UnsentWin = new UnsentWin();
             return JsonUtility.ToJson(copy);
         }
 

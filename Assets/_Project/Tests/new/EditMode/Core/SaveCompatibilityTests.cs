@@ -39,6 +39,15 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void PlayerSave_OldJsonWithoutUnsentWin_LoadsEmpty()
+        {
+            var save = UnityEngine.JsonUtility.FromJson<PlayerSave>("{\"PlayerName\":\"Peo\"}");
+
+            Assert.AreEqual("", save.UnsentWin.Ticket);
+            Assert.IsEmpty(save.UnsentWin.Moves);
+        }
+
+        [Test]
         public void PlayerSave_OldJsonWithoutFurniture_LoadsEmpty()
         {
             var save = JsonUtility.FromJson<PlayerSave>("{\"Version\":1}");

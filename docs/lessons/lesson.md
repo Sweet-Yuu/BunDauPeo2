@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-097 — Thêm field vào `PlayerSave` không đủ để giữ dữ liệu qua lần tắt game khi mất mạng (2026-12-24)  #script #process
+- Triệu chứng: suýt làm "gửi lại trận thắng" chỉ bằng một field mới; mở lại game thì field đó mất vì save server ghi đè bản lưu trên máy.
+- Nguyên nhân gốc: từ khi có online, mở game lấy save **từ server**, bản trên máy chỉ là bản đệm. Cũng vì vậy Reset giữ save cũ trong bộ nhớ là đẩy nó ngược lên server.
+- Luật từ nay: dữ liệu chỉ có trên máy (chưa kịp gửi) phải được `OnlineStartup` đọc từ bản đệm trước khi dựng `GameSession`, và so với state server trước khi dùng. Server đã xoá thì bộ nhớ phải xoá theo, dù ghi đĩa lỗi.
+
 ### L-096 — Test EditMode gọi `ProjectSetup.Run` nên chạy test cũng ghi asset (2026-12-24)  #unity-files #build
 - Triệu chứng: chạy EditMode sinh 4 Item và chữ mới trong cây; bước "chỉ thêm thưởng mẫu lúc Item vừa sinh" bị test dùng mất, 10 màn không có thưởng.
 - Nguyên nhân gốc: ChapterSeedTests, ProjectSetupTests gọi `ProjectSetup.Run` trên asset thật; `BalanceSimulationTests` là test Explicit nhưng `OneTimeSetUp` vẫn chạy mỗi lượt và XOÁ cả 20 màn rồi dựng lại (đã chuyển vào trong test).

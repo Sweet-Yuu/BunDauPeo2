@@ -178,7 +178,7 @@ Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn côn
 1. **`EnterStage(stageId, đội hình, dấu dữ liệu trận)`**: kiểm màn mở, sở hữu, luật đội hình, thể lực. Dấu dữ liệu khác server thì từ chối **trước khi trừ thể lực** và báo cập nhật game. Trả vé + seed; server giữ vé, seed, đội hình, cấp và sao lúc vào.
 2. Máy chơi trọn trận tại chỗ, không chờ mạng, ghi lại các nước của người chơi.
 3. **`CompleteStage(vé, các nước)`**: server chơi lại, tự kết luận. Thắng thì trao thưởng. Có nước sai hoặc không ra thắng thì không thưởng, ghi log.
-4. Máy hiện CHIẾN THẮNG ngay, ô thưởng quay chờ server. Mất mạng thì gửi lại cùng `RequestId`; thưởng chỉ trao một lần (cơ chế sẵn có).
+4. Máy hiện CHIẾN THẮNG ngay, ô thưởng quay chờ server. Mất mạng thì gửi lại cùng `RequestId`; thưởng chỉ trao một lần (cơ chế sẵn có). Tắt game trước khi gửi được thì lần mở sau gửi lại (user chốt 2026-12-24), trừ khi đã vào trận khác.
 
 - Danh sách nước có trần độ dài, vượt trần thì từ chối.
 - Thua hoặc bỏ trận: không cần server xác nhận; vé cũ bị vé mới thay.

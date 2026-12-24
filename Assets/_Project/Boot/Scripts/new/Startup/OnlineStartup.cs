@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
@@ -34,6 +35,7 @@ namespace BunDauPeo.Boot
         private bool _saveLoaded;
         private PlayerSave _serverSave;
         private BootstrapResponse _bootstrap;
+        private UnsentWin _unsentWin = new();
         private Task<OnlineStatus> _running;
         private RestaurantRunner _runner;
         private MailService _mail;
@@ -211,6 +213,9 @@ namespace BunDauPeo.Boot
                     return OnlineStatus.ServerError;
                 }
 
+                var sent = await SendUnsentWinAsync();
+                if (sent != OnlineStatus.Ok) return sent;
+
                 _serverSave = save;
                 _saveLoaded = true;
             }
@@ -230,6 +235,46 @@ namespace BunDauPeo.Boot
             // Không chặn vào game: lỗi mạng thì Hộp thư thử lại khi mở (RefreshAsync không ném lỗi).
             _ = _gifts.RefreshAsync();
             return OnlineStatus.Ok;
+        }
+
+        // Thắng trận rồi tắt game lúc mất mạng: trận còn ở bản đệm, gửi trước khi Build ghi đè bản đệm bằng save server.
+        // Vé khác vé server đang giữ (đã trao thưởng, đã vào trận khác, Reset, đổi tài khoản) thì bỏ.
+        // Mất mạng trả lỗi để Tiêu đề Thử lại từ Bootstrap; server lỗi thì vẫn cho vào game và giữ trận cho lần mở sau.
+        private async Task<OnlineStatus> SendUnsentWinAsync()
+        {
+            _unsentWin = new UnsentWin();
+            var win = ReadUnsentWin();
+            if (string.IsNullOrEmpty(win?.Ticket) || win.Ticket != _bootstrap.State.PendingTicket) return OnlineStatus.Ok;
+
+            var result = await _server.CompleteStageAsync(Guid.NewGuid().ToString("N"), win.Ticket, win.Moves);
+            if (result.Status == OnlineStatus.NetworkError) return result.Status;
+            // Máy khác vừa giành phiên, hoặc server chưa có state: lệnh chưa chạy, trận vẫn còn nguyên giá trị.
+            if (!result.Ok || (CommandCode)result.Value.Code is CommandCode.OtherDevice or CommandCode.NoState)
+            {
+                Debug.LogWarning($"{nameof(OnlineStartup)}: unsent win kept for the next start ({result.Status}, code {result.Value?.Code})");
+                _unsentWin = win;
+                return OnlineStatus.Ok;
+            }
+
+            if ((CommandCode)result.Value.Code != CommandCode.Ok)
+                Debug.LogWarning($"{nameof(OnlineStartup)}: unsent win refused, code {result.Value.Code}, stage {_bootstrap.State.PendingStageId}");
+            if (result.Value.State != null) _bootstrap.State = result.Value.State;
+            return OnlineStatus.Ok;
+        }
+
+        // Bản đệm không đọc được thì chỉ mất trận chờ gửi, không chặn vào game.
+        private UnsentWin ReadUnsentWin()
+        {
+            if (!File.Exists(_savePath)) return null;
+            try
+            {
+                return new SaveService(_savePath).Load()?.UnsentWin;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"{nameof(OnlineStartup)}: cache not readable, unsent win skipped: {e.Message}");
+                return null;
+            }
         }
 
         // Đăng nhập tài khoản khác (spec đợt 3 8.3): dừng đẩy save trước, để save cũ không ghi vào người chơi mới.
@@ -293,6 +338,7 @@ namespace BunDauPeo.Boot
         {
             var session = new GameSession(new SaveService(_savePath), _catalog, _newGame, _serverSave, _data);
             // Server là bản chính của Coin, Gem, Item, cấp, nhân vật… (spec con 4.3, spec Item 8.1); save đợt 1 còn đội/nhân viên/avatar trỏ tới nhân vật server không biết.
+            session.Save.UnsentWin = _unsentWin;
             session.ApplyServerState(_bootstrap.State);
             var pruned = ServerStateApplier.PruneUnowned(session.Save);
             if (pruned) session.Persist();

@@ -194,11 +194,12 @@ namespace BunDauPeo.Tests
         }
 
         // Mọi thứ một lần thử có thể làm đổi (trừ trận hiện tại và số lần persist): so hai chuỗi này để chứng minh "không đổi gì".
-        public string State()
+        // extraPersists: số lần lưu mong đợi thêm (gửi trận thắng thì ghi UnsentWin trước, không đổi gì khác).
+        public string State(int extraPersists = 0)
         {
             _ = Stamina.Current; // chốt phần hồi trước khi đọc số thô, vì đọc là chốt
             return string.Join("|", Wallet.Get(CurrencyType.Coin), Wallet.Get(CurrencyType.Gem),
-                string.Join(",", Save.ClearedStages), Save.Stamina.Current, Save.Stamina.AnchorUtcTicks, PersistCalls);
+                string.Join(",", Save.ClearedStages), Save.Stamina.Current, Save.Stamina.AnchorUtcTicks, PersistCalls + extraPersists);
         }
 
         // Nâng sao do server làm: ghi ở cả hai nơi, vì mỗi lệnh áp state server đè lên save của máy.
