@@ -131,7 +131,14 @@ Công thức kích thước hình nội thất: rộng = `192 × (w + 0,26 × h)
 Mọi nút, khung, thanh, ô thanh dưới, ô tài nguyên... đang là `Image` dùng hình có sẵn của Unity, tên dạng `NavTabGacha_PH_320x120` (320×120 là kích thước thiết kế ở khung **1920×1080**). **Không có file** để thay; muốn thay phải gán Sprite vào ô `Source Image` của từng đối tượng.
 **Chỗ bền để thả hình UI thật: `Assets/_Project/Art/new/UI/`** (Hình-1 đã làm). Đặt file `<Tên>.png` với `<Tên>` là phần trước `_PH_` của tên đối tượng (ví dụ đối tượng `NavTabGacha_PH_320x120` ↔ `NavTabGacha.png`; giữ cả tên `NavTabGacha_PH_320x120.png` cũng được, tên thật được ưu tiên). Khi 🔨 dựng lại scene, mọi Image trùng tên tự nhận hình, **không mất** ở các lần dựng sau. Image UI để màu trắng nên **hình thật giữ nguyên màu gốc** (các màu nhuộm ảnh UI cũ đã bỏ khỏi code và `UiPalette`; độ trong suốt giữ nguyên); thiếu file thì vẫn dùng hình tạm như cũ. Dựng lại scene Tiêu đề sẽ ghi đè sprite chỉnh tay: nhờ 🧭 trước.
 
-**Kho đồ (3 item prefab, thay ảnh trực tiếp trong prefab):** `Assets/_Project/UI/Prefabs/new/Items/Item_Coin.prefab`, `Item_Gem.prefab`, `Item_Stamina.prefab` (mỗi prefab 200×230, icon `Coin_PH_128x128`, `Gem_PH_128x128`, `Stamina_PH_128x128`). Để thay ảnh: mở prefab `Item_*`, chọn object icon, kéo PNG vào ô **Source Image** của `Image` (màu để trắng, `Preserve Aspect` bật). Panel `UI/Resources/new/InventoryPanel.prefab` chứa 3 bản thể lồng của các prefab này nên sửa một prefab là mọi chỗ dùng đổi theo; mở Kho đồ từ Menu → **Kho đồ**. Không chạy lại `InventoryPrefabBuilder.Build` sau khi đã gán ảnh thủ công: builder ghi đè lại prefab (icon về `Knob.psd` của Unity).
+**Kho đồ (Kattery v2, thẻ Item dựng bằng builder):** thẻ `Assets/_Project/UI/Prefabs/new/Inventory/ItemCard_PH_150x170.prefab` (icon `ItemIcon_PH_84x84`), popup `Assets/_Project/UI/Resources/new/InventoryPanel.prefab` (`InventoryPopup_PH_1500x860`, `ItemInfoIcon_PH_200x200`), nút mở `InventoryButton_PH_110x110` ở màn quán (dưới nút mắt, không còn trong Menu). Icon từng Item **không** thay trong prefab mà gán vào ô `Icon` của `ItemDefinition` (xem "Thêm Item mới" dưới); khung, tab, nút thay như mục 1.2 (`Art/new/UI/<Tên>.png`). Ba prefab `Item_Coin/Gem/Stamina` (và `Item_Material/ExpPotion`) đã chuyển vào `UI/Prefabs/old/Items/`. Không chạy lại `InventoryPrefabBuilder.Build` sau khi đã gán ảnh thủ công: builder ghi đè lại prefab.
+
+**Thêm Item mới (quy trình, spec Item 5.3):**
+1. Tạo `ItemDefinition` (menu `BunDauPeo/Items/Item Definition`) trong `Assets/_Project/Items/Data/new/Items/`, đặt Id/nhóm/khoá chữ, gán icon (hoặc ảnh tạm `_PH`), rồi kéo vào `ItemCatalog` (`Items/Data/new/ItemCatalog.asset`).
+2. Thêm 3 khoá Localization (`vi` + `en`): tên, mô tả, nguồn "Nhận từ".
+3. Chạy `Tools/BunDauPeo/Export Server Data` (validate chặn lỗi, ghi `GameData.json`); test `CommittedJson_*` phải xanh.
+4. Deploy module server (user/👑 làm, không phải 🔨). Bản game cũ chưa có Item mới vẫn chạy: máy gặp Id lạ thì hiện tên Id + icon xám ở tab Khác, không lỗi.
+Catalog thử `ItemCatalog_Dev_PH` (Items/Data/new/Dev/) chỉ dùng trong Editor/dev, không xuất lên server.
 Nhóm đáng làm trước (ưu tiên đề xuất; cỡ px = cỡ thiết kế 1920×1080, PNG nền trong, 9-slice cho khung/nút co giãn):
 | Nhóm | Đối tượng chính (tên → px) | Ưu tiên |
 |---|---|---|
@@ -233,7 +240,7 @@ Các hình này đặt **bất kỳ đâu**, đề nghị `Assets/_Project/Art/n
 ### 2.1c Hình UI (làm trong `Art/new/UI`; scene Quán gán tay được)
 1. Chuẩn bị PNG nền trong, đúng cỡ thiết kế (px trong tên đối tượng, khung 1920×1080); khung/nút co giãn nên làm 9-slice (mục 2.1b).
 2. Đặt tên `<Tên>.png` (`<Tên>` = phần trước `_PH_` của đối tượng, bảng 1.2) rồi kéo vào `Assets/_Project/Art/new/UI/` trong cửa sổ Project. Unity tự đặt Sprite, 100 px/đơn vị, nét, nén thường; **đừng chỉnh Import Settings** (viền 9-slice đặt trong Sprite Editor thì được, trình nhập không đụng).
-3. Quán: không cần dựng lại, mở `Restaurant.unity` hoặc prefab màn trong `UI/Prefabs/new/Restaurant/` rồi gán hình (mục 2.5). Trận: nhờ 🔨 dựng lại scene (Tiêu đề hỏi 🧭). Mở scene kiểm: Image đã nhận hình, màu để trắng nên ảnh giữ màu gốc. Với 5 icon Kho đồ, có thể gán thẳng vào prefab `Item_*` thay vì qua `Art/UI` (mục 1.2).
+3. Quán: không cần dựng lại, mở `Restaurant.unity` hoặc prefab màn trong `UI/Prefabs/new/Restaurant/` rồi gán hình (mục 2.5). Trận: nhờ 🔨 dựng lại scene (Tiêu đề hỏi 🧭). Mở scene kiểm: Image đã nhận hình, màu để trắng nên ảnh giữ màu gốc. Icon Item của Kho đồ gán vào `ItemDefinition` (mục 1.2, "Thêm Item mới"), không qua `Art/UI`.
 4. Muốn một Image **giữ màu nhuộm** thì nhờ 🔨 gắn `UiArtKeepTint`.
 
 Gán tay vào scene **Trận** vẫn mất khi dựng lại; chỉ dùng để xem thử nhanh một nút:

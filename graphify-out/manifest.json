@@ -3651,9 +3651,9 @@
     "semantic_hash": ""
   },
   "docs/design/game-design.md": {
-    "mtime": 1798043822.4411452,
-    "seen": 1798044878.3027287,
-    "ast_hash": "79bb52f9bd46aee4468b6d1dd5c774e2",
+    "mtime": 1798094310.097675,
+    "seen": 1798094592.0543778,
+    "ast_hash": "6e04170f8f68d1bc1778541304b71924",
     "semantic_hash": ""
   },
   "docs/design/ideas.md": {
@@ -3663,15 +3663,15 @@
     "semantic_hash": ""
   },
   "docs/design/screen-flow.md": {
-    "mtime": 1798041868.0101435,
-    "seen": 1798042074.736968,
-    "ast_hash": "ac8652da41a684d0c63864446fb5c5d0",
+    "mtime": 1798094334.8344617,
+    "seen": 1798094592.054385,
+    "ast_hash": "e711ec45f2116c2bae1ae48ec7bf6b3b",
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
-    "mtime": 1798041905.0787747,
-    "seen": 1798042074.736971,
-    "ast_hash": "72198568f7e7422a1d395286e31e8203",
+    "mtime": 1798094525.1750982,
+    "seen": 1798094592.0543885,
+    "ast_hash": "f5699a9df697e5566eacf3db3e9d344a",
     "semantic_hash": ""
   },
   "docs/guides/architecture.md": {
@@ -3681,9 +3681,9 @@
     "semantic_hash": ""
   },
   "docs/guides/asset-setup-manual.md": {
-    "mtime": 1798043822.4421482,
-    "seen": 1798044878.3027492,
-    "ast_hash": "04fd1179b6dafe7a49f6bb644804f571",
+    "mtime": 1798094354.3845108,
+    "seen": 1798094592.0543985,
+    "ast_hash": "d6dde07b4ca773a45a13fe17905789be",
     "semantic_hash": ""
   },
   "docs/guides/code-style.md": {
@@ -3711,9 +3711,9 @@
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
-    "mtime": 1798026673.7968264,
-    "seen": 1798030993.1298354,
-    "ast_hash": "24ba20f43babf12c9d13d32e77f0b35c",
+    "mtime": 1798094372.5864143,
+    "seen": 1798094592.0544157,
+    "ast_hash": "adbb2acfcbcf54169f89f5b346aae1ad",
     "semantic_hash": ""
   },
   "docs/project/tech-stack.md": {
@@ -5151,15 +5151,15 @@
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-folder-map.delivery.json": {
-    "mtime": 1798041908.9941099,
-    "seen": 1798042074.736891,
-    "ast_hash": "107cb8b938e116ef6efcc50c539a9d30",
+    "mtime": 1798094574.4510815,
+    "seen": 1798094592.0543032,
+    "ast_hash": "af22d5ec064d30042dcfad77ae0f8f89",
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-folder-map.html": {
-    "mtime": 1798041907.517585,
-    "seen": 1798042074.7369738,
-    "ast_hash": "5e3c37336f98def20c37e03deec7ed30",
+    "mtime": 1798094573.0039554,
+    "seen": 1798094592.0543916,
+    "ast_hash": "471948ff48f43a8808fa8c938aec130e",
     "semantic_hash": ""
   },
   "docs/reports/2026-12-22-folder-architecture.md": {
@@ -5175,9 +5175,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798057926.8229308,
-    "seen": 1798060557.9443305,
-    "ast_hash": "db894f164069e3bb170121ba91205f10",
+    "mtime": 1798092071.579616,
+    "seen": 1798094592.0545015,
+    "ast_hash": "5a135a183b2dc9b0f717e9bf97ed4601",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
@@ -5199,9 +5199,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-23-kattery-item-inventory.md": {
-    "mtime": 1798061309.2208605,
-    "seen": 1798091943.4451895,
-    "ast_hash": "d67b8026d02991d1d0f0cdc561a5902b",
+    "mtime": 1798091945.1015046,
+    "seen": 1798094592.0546422,
+    "ast_hash": "f3a78f8acbdf160d81817d457eec514e",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-inventory-mockup.html": {

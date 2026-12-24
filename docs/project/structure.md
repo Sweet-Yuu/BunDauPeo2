@@ -47,6 +47,9 @@ Assets/
       Art/new/Summoning/ + Art/old/
       Animations/new/Summoning/ + Animations/old/
       Prefabs/new/Cutscenes/ + Prefabs/old/
+    Items/                   BunDauPeo.Items (Kattery v2: Item + Inventory)
+      Scripts/new/Data/{ItemDefinition,ItemCatalog,ItemLookup}; Scripts/old/ (trống)
+      Data/new/{ItemCatalog, Items/item_frag_*, Dev/ItemCatalog_Dev_PH}; Data/old/
     Missions/                BunDauPeo.Missions
       Scripts/new/{Data,Services}/; Scripts/old/
       Data/new/{MissionCatalog,Missions/}; Data/old/
@@ -64,7 +67,7 @@ Assets/
                    Restaurant,Guests,Story,Inventory,Text}/
       Scripts/old/
       Art/new/{Title.png, Sheet Title.png, Sheet Title new.png}/; Art/old/{Title 900x300.png}
-      Prefabs/new/{Items, Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/; Prefabs/old/
+      Prefabs/new/{Inventory (ItemCard), Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/; Prefabs/old/ (có Items/: Item_Coin, Gem, Stamina, Material, ExpPotion)
         (nhóm Hud của scene Quán ở lại trong scene, không có thư mục)
       Resources/new/{AccountBoxes,InventoryPanel,OnlineOverlay,WaitOverlay,
                      PopupTween,UiPalette,UiTuning,Fonts/{Coiny-Regular (UiFont),
@@ -96,6 +99,7 @@ Tài liệu chi tiết từng class/service/feature vẫn nằm ở các file tr
 - Prefab/asset: `PascalCase`, không dấu cách. Sprite: `Tên_trạng_thái_frame` (ví dụ `Player_Run_01`).
 - So/quán: `Core` giữ ví, save, ServiceLocator, GameLanguage/GameText, PlayerProfile; `Restaurant`, `Characters`, `Combat`, `Gacha`, `Missions` là các assembly tính năng; `Rules` chứa logic/state thuần dùng chung server. UI và Boot được tham chiếu mọi tính năng.
 - `Restaurant/Data/new/Tiles/` là folder giữ chỗ cho tile mới; tile cũ `Tile_BuildGrid` đã chuyển vào `Restaurant/Data/old/Tiles/`. Test kiểm tra scene không phụ thuộc `old/` dùng đường dẫn `/old/`.
+- Kattery v2 (2026-12-23): code bỏ nằm trong `old/` và **không biên dịch** (`BDP_OLD`, [D-025](../decisions/decisions.md)): `Core/Scripts/old/Save/AfkState`, `Restaurant/Scripts/old/Simulation/AfkService`, `UI/Scripts/old/{Restaurant/AfkPopup*, Inventory/InventoryItemKind+InventoryItemView}`, `Editor/old/SceneBuilders/AfkPopupBuilder`, test `Tests/old/EditMode/Restaurant/AfkServiceTests`. Thêm Item mới: [asset-setup-manual](../guides/asset-setup-manual.md).
 - Ảnh không dùng đã kiểm tra bằng tham chiếu GUID/tham chiếu trong code và chuyển vào `old/` (hiện có `UI/Art/old/Title 900x300.png`).
 - Lưu ý đường dẫn: `Resources.Load` dùng tiền tố `new/` (ví dụ `Resources.Load<GameObject>("new/AccountBoxes")`); asset SO quản lý bởi builder dùng `.../Data/new/...`; `ProjectSetup` tự tạo folder cha khi ghi asset.
 

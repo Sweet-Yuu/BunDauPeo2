@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using BunDauPeo.Boot;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
@@ -80,6 +81,8 @@ namespace BunDauPeo.PlayModeTests
         {
             yield return new WaitForSecondsRealtime(1f);
             using var recorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            using var mainThread = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread");
+            var mainTotal = 0L;
             yield return null;
             var total = 0L;
             var worst = 0L;
@@ -88,10 +91,11 @@ namespace BunDauPeo.PlayModeTests
                 yield return null;
                 var delta = recorder.LastValue;
                 total += delta;
+                mainTotal += mainThread.LastValue;
                 if (delta > worst) worst = delta;
             }
 
-            Debug.Log($"[GC] {label}: mean {total / (double)frames:F0} B/frame, worst {worst} B over {frames} frames, valid={recorder.Valid}");
+            Debug.Log($"[GC] {label}: mean {total / (double)frames:F0} B/frame, worst {worst} B over {frames} frames, valid={recorder.Valid}, main thread {mainTotal / (double)frames / 1e6:F2} ms/frame");
         }
 
         // Tắt từng component có Update (một lần một cái) rồi đo lại: chênh so với "tất cả bật" là phần của component đó.
@@ -130,6 +134,18 @@ namespace BunDauPeo.PlayModeTests
             // Sự kiện ngẫu nhiên (20% mỗi khách đến) mở popup chặn nút của test: tắt lượt bốc.
             ServiceLocator.Get<BunDauPeo.Restaurant.RestaurantService>().Simulation.ArrivalHook = null;
             yield return Sample("Restaurant idle", 300);
+            // Kattery v2 Task 12: Kho đồ mở với mọi Item trong danh mục (đo GC + thời gian khung main thread).
+            var items = ServiceLocator.Get<BunDauPeo.Items.ItemLookup>().All.ToList();
+            var dev = ServiceLocator.Get<DevCommands>();
+            foreach (var item in items)
+            {
+                var grant = dev.GrantItemAsync(item.Id, 5);
+                yield return new WaitUntil(() => grant.IsCompleted);
+            }
+            yield return Click("InventoryButton_PH_110x110");
+            yield return Sample($"Inventory open idle ({items.Count} items)", 300);
+            Object.FindFirstObjectByType<BunDauPeo.UI.InventoryPanelView>().CloseButton.onClick.Invoke();
+            yield return null;
             // Đợt 3: trang Nhiệm vụ và Hộp thư (đứng yên, đã mở).
             yield return Click("HubRoundBtnMissions_PH_110x110");
             yield return Sample("Missions page idle", 300);

@@ -226,14 +226,14 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
 
 ### Task 11: Docs, Archify, graphify (spec 11)
 
-- [ ] `game-design.md`: Item/Inventory, trần, thư vượt trần, cấp nhân vật chỉ Coin trần 20, bỏ AFK/Material/thuốc (ghi "(user chốt 2026-12-23)" chỗ user chốt). `screen-flow.md`: Kho đồ mở từ icon quán, bỏ khỏi Menu hub. `asset-setup-manual.md`: quy trình thêm Item (spec 5.3). `structure.md`: `Items/`, code trong `old/`.
-- [ ] Archify `docs/diagrams/bundaupeo-architecture.html` + `bundaupeo-folder-map.html` theo spec 11, bám code thật.
-- [ ] `graphify update .`; `graphify def InventoryRules` và `graphify callers ReportRestaurantCoin` ra đúng file.
+- [x] `game-design.md`: Item/Inventory, trần, thư vượt trần, cấp nhân vật chỉ Coin trần 20, bỏ AFK/Material/thuốc (ghi "(user chốt 2026-12-23)" chỗ user chốt). `screen-flow.md`: Kho đồ mở từ icon quán, bỏ khỏi Menu hub. `asset-setup-manual.md`: quy trình thêm Item (spec 5.3). `structure.md`: `Items/`, code trong `old/`.
+- [x] Archify `docs/diagrams/bundaupeo-architecture.html` + `bundaupeo-folder-map.html` theo spec 11, bám code thật.
+- [x] `graphify update .`; `graphify def InventoryRules` và `graphify callers ReportRestaurantCoin` ra đúng file.
 
 ### Task 12: Kiểm cuối
 
-- [ ] EditMode, PlayMode, dotnet toàn bộ: ghi số cuối so với E0/P0/D0 (+k−r, liệt kê r).
-- [ ] Đo kích thước JSON `state` với 1 người chơi có 20 thư + 30 Item (test tạm hoặc eval); ghi số. Vượt 64 KB thì báo 🧭 (spec 6.3).
-- [ ] Grep không còn `CurrencyType.Material`, `CurrencyType.ExpPotion`, `AfkService` ngoài `old/`.
-- [ ] Đo hiệu năng theo `docs/studio/performance.md` (UI mới).
-- [ ] Báo cáo cuối kênh (mẫu `docs/studio/brief.md`): số test, việc treo (deploy sau Bước 0; asmdef `old/`; số tạm `IngredientCap`, `CoinPerTargetLevel`).
+- [x] EditMode, PlayMode, dotnet toàn bộ: ghi số cuối so với E0/P0/D0 (+k−r, liệt kê r). *(I-d 2026-12-24: EditMode **2183** (2175 đạt/8 bỏ qua/0 đỏ), PlayMode **139** (127 đạt/12 bỏ qua/0 đỏ), dotnet **51/51**. So E0 2122: +61, P0 133: +6, D0 44: +7; r = test chuyển `old/`: xem `I-b-tests.md` và báo cáo I-b.)*
+- [x] Đo kích thước JSON `state` với 1 người chơi có 20 thư + 30 Item (test tạm hoặc eval); ghi số. Vượt 64 KB thì báo 🧭 (spec 6.3). *(I-d: probe tạm bằng dotnet, đã xoá. Nền 1 người chơi nhiều tiến độ (30 nhân vật, 60 màn, gacha 10 lượt) 9,4 KB; +30 Item 10,7 KB; +20 thư vượt trần 16,2 KB; +50 món nội thất đã mua 18,2 KB; +150 món 22,7 KB. Đều dưới 64 KB.)*
+- [x] Grep không còn `CurrencyType.Material`, `CurrencyType.ExpPotion`, `AfkService` ngoài `old/`. *(I-d: không còn `CurrencyType.Material/ExpPotion`, `AfkService` ngoài `old/`; còn chữ trong comment `CurrencyType.cs`/`GiftRules.cs`, enum `SoundCue.AfkReport`, màu `AfkGreen` trong `RestaurantSceneBuilder`, và test `Rain_WithNeutralTiers_DoesNotChangeAfkOrIncomeEstimate` giờ so hai số 0.)*
+- [x] Đo hiệu năng theo `docs/studio/performance.md` (UI mới). *(I-d: ghi ở Sổ đo `performance.md`: Kho đồ mở 1,04 ms main thread, GC 1204 B/khung.)*
+- [x] Báo cáo cuối kênh (mẫu `docs/studio/brief.md`): số test, việc treo (deploy sau Bước 0; asmdef `old/`; số tạm `IngredientCap`, `CoinPerTargetLevel`).
