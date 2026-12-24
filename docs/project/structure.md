@@ -22,7 +22,8 @@ Assets/
   Settings/                URP, Renderer2D, Input actions (template)
   _Project/
     Art/
-      new/{Fx,Restaurant,UI}/     ảnh/sprite/hiệu ứng đang dùng
+      new/{Battle,Fx,Restaurant,Title,UI,UiKit}/   ảnh/sprite/hiệu ứng đang dùng
+        (Title: nền + DancingCat; UiKit: nút, icon user đang gắn ở màn Quán)
       old/                        ảnh không dùng (giữ .gitkeep khi trống)
     Audio/
       new/{Music,Sfx, SoundBank_PH.asset}
@@ -67,6 +68,7 @@ Assets/
                    Restaurant,Guests,Story,Inventory,Text}/
       Scripts/old/
       Art/new/{Title.png, Sheet Title.png, Sheet Title new.png}/; Art/old/{Title 900x300.png}
+      Animations/new/Title/   mèo nhảy ở Tiêu đề (Idle, StartDance, EndDance); Animations/old/
       Prefabs/new/{Inventory (ItemCard), Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/; Prefabs/old/ (có Items/: Item_Coin, Gem, Stamina, Material, ExpPotion)
         (nhóm Hud của scene Quán ở lại trong scene, không có thư mục)
       Resources/new/{AccountBoxes,InventoryPanel,OnlineOverlay,WaitOverlay,
@@ -101,6 +103,7 @@ Tài liệu chi tiết từng class/service/feature vẫn nằm ở các file tr
 - `Restaurant/Data/new/Tiles/` là folder giữ chỗ cho tile mới; tile cũ `Tile_BuildGrid` đã chuyển vào `Restaurant/Data/old/Tiles/`. Test kiểm tra scene không phụ thuộc `old/` dùng đường dẫn `/old/`.
 - Kattery v2 (2026-12-23): code bỏ nằm trong `old/` và **không biên dịch** (`BDP_OLD`, [D-025](../decisions/decisions.md)): `Core/Scripts/old/Save/AfkState`, `Restaurant/Scripts/old/Simulation/AfkService`, `UI/Scripts/old/{Restaurant/AfkPopup*, Inventory/InventoryItemKind+InventoryItemView}`, `Editor/old/SceneBuilders/AfkPopupBuilder`, test `Tests/old/EditMode/Restaurant/AfkServiceTests`. Thêm Item mới: [asset-setup-manual](../guides/asset-setup-manual.md).
 - Ảnh không dùng đã kiểm tra bằng tham chiếu GUID/tham chiếu trong code và chuyển vào `old/` (hiện có `UI/Art/old/Title 900x300.png`).
+- `Assets/__Vux/` là kho hình của user: chỉ còn hình **chưa dùng** (user chốt 2026-12-24). Hình nào bắt đầu được dùng thì chuyển sang `_Project` kèm `.meta`; nút/icon vào `Art/new/UiKit/`, **không** vào `Art/new/UI/` vì `UiArt` tự gán hình ở đó theo tên.
 - Lưu ý đường dẫn: `Resources.Load` dùng tiền tố `new/` (ví dụ `Resources.Load<GameObject>("new/AccountBoxes")`); asset SO quản lý bởi builder dùng `.../Data/new/...`; `ProjectSetup` tự tạo folder cha khi ghi asset.
 
 ## Luật phụ thuộc (asmdef thực thi)
