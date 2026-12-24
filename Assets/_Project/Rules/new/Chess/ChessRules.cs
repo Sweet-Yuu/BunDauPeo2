@@ -9,11 +9,19 @@ namespace BunDauPeo.Rules
     {
         public const int UltimateIndex = 3;
 
+        // Chỉ xếp quân, chưa phải một trận: màn Đội hình dùng để vẽ đội chưa đủ luật (thiếu Vua, chưa có địch).
+        public static ChessState Setup(GameData data, IReadOnlyList<ChessEnemyData> enemies, IReadOnlyList<ChessPlacement> team)
+        {
+            var s = new ChessState();
+            foreach (var t in team) AddPiece(data, s, ChessSide.Player, t.CharacterId, t.Level, t.StarUps, t.Cell);
+            foreach (var e in enemies) AddPiece(data, s, ChessSide.Enemy, e.CharacterId, e.Level, 0, ChessBoard.Cell(e.Column, e.Row));
+            return s;
+        }
+
         public static ChessState Create(GameData data, StageData stage, IReadOnlyList<ChessPlacement> team, uint seed)
         {
-            var s = new ChessState { Random = seed };
-            foreach (var t in team) AddPiece(data, s, ChessSide.Player, t.CharacterId, t.Level, t.StarUps, t.Cell);
-            foreach (var e in stage.Enemies) AddPiece(data, s, ChessSide.Enemy, e.CharacterId, e.Level, 0, ChessBoard.Cell(e.Column, e.Row));
+            var s = Setup(data, stage.Enemies, team);
+            s.Random = seed;
             // shortcut: bên đi trước hết nước ngay từ đầu thì qua lượt không có thông báo; cần khi có đội hình không đi được (Vua hiện luôn dùng được Thủ thành).
             PassStuckSides(data, s, null);
             return s;
@@ -50,7 +58,6 @@ namespace BunDauPeo.Rules
                 counts[classIndex]++;
                 hasKing |= c.ChessClass == (int)ChessClass.King;
             }
-            if (!hasKing) return ChessFormationError.NoKing;
             var slots = 0;
             for (var i = 0; i < counts.Length; i++)
             {
@@ -61,6 +68,8 @@ namespace BunDauPeo.Rules
                     : k.Class == (int)ChessClass.Queen ? ChessFormationError.TooManyQueens : ChessFormationError.TooManySlots;
             }
             if (slots > data.Chess.SlotLimit) return ChessFormationError.TooManySlots;
+            // Hai lỗi "còn thiếu" đứng sau các lỗi "thừa": màn Đội hình cho xếp dở nhưng không cho xếp thừa.
+            if (!hasKing) return ChessFormationError.NoKing;
             return team.Count < 2 ? ChessFormationError.TooFewPieces : ChessFormationError.None;
         }
 

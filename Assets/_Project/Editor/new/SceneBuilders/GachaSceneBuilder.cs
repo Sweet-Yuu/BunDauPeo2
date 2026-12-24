@@ -366,7 +366,7 @@ namespace BunDauPeo.EditorTools
         // Khoảng giữa hai ô: đủ cho hai số dài nhất cạnh nhau ("1000 Material", "10 EXP Potion", VI "10 Thuốc EXP") không đè (user chốt 2026-12-17: giãn ô).
         internal const float RewardGap = 64;
 
-        // Đặt ô theo RewardGap; chạy lại được trên hàng đã có trong scene (ProjectSetup.FixStageInfoLayout).
+        // Đặt ô theo RewardGap; chạy lại được trên hàng đã có trong scene.
         internal static void LayoutRewardRow(RectTransform root)
         {
             var pitch = RewardCell + RewardGap;

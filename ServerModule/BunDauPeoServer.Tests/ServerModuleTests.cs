@@ -261,6 +261,9 @@ public class ServerModuleTests
             RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
             RestaurantCoinAnchorUtcTicks = 11,
             FurnitureBought = { new ItemCount("plant", 2) },
+            PendingBattle = { Seed = 4_000_000_000, Team = { new ChessPlacement { CharacterId = "a", Cell = 3, Level = 2, StarUps = 1 } }, DataMark = "m" },
+            LastResultCode = 4,
+            RecentRequestIds = { "q" },
         };
 
         Assert.That(JsonConvert.SerializeObject(state), Is.EqualTo(ServerStateJsonSample.Expected));
@@ -302,8 +305,8 @@ public class ServerModuleTests
                      ServerProtocol.ListGifts, ServerProtocol.ClaimGift, ServerProtocol.ClaimAllGifts,
                  })
             Assert.That(names, Does.Contain(expected));
-        Assert.That(ServerProtocol.Version, Is.EqualTo(5));
-        Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(5), "a client without Item/Inventory is refused so it cannot spend Coin locally");
+        Assert.That(ServerProtocol.Version, Is.EqualTo(6));
+        Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(6), "a client that reports its own wins is refused");
     }
 
     [Test]
@@ -404,14 +407,14 @@ public class ServerModuleTests
         Assert.That(GameDataSource.Data.Banners.Any(b => b.FreePullDaily), Is.True);
     }
 
-    // Máy bản 3 gọi CompleteStage không có "stars": tham số phải tuỳ chọn, mặc định 0 (server nâng thắng lên 1 sao).
+    // Cloud Code gán tham số theo tên: đổi tên ở đây là máy đang chơi gửi vào chỗ trống. Tên phải khớp UgsGameServer.
     [Test]
-    public void CompleteStage_StarsOptional_DefaultsToZero()
+    public void StageEndpoints_ParameterNames()
     {
-        var stars = typeof(ServerModule).GetMethod(nameof(ServerModule.CompleteStage))!.GetParameters().Single(p => p.Name == "stars");
-        Assert.That(stars.ParameterType, Is.EqualTo(typeof(int)));
-        Assert.That(stars.IsOptional, Is.True);
-        Assert.That(stars.DefaultValue, Is.EqualTo(0));
+        string[] Names(string method) => typeof(ServerModule).GetMethod(method)!.GetParameters().Skip(2).Select(p => p.Name!).ToArray();
+        Assert.That(Names(nameof(ServerModule.EnterStage)), Is.EqualTo(new[] { "protocolVersion", "sessionId", "requestId", "stageId", "team", "dataMark" }));
+        Assert.That(Names(nameof(ServerModule.CompleteStage)), Is.EqualTo(new[] { "protocolVersion", "sessionId", "requestId", "ticket", "moves" }));
+        Assert.That(Names(nameof(ServerModule.SweepStage)), Is.EqualTo(new[] { "protocolVersion", "sessionId", "requestId", "stageId" }));
     }
 
     [Test]
@@ -566,5 +569,6 @@ public static class ServerStateJsonSample
         + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
         + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
         + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
-        + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}]}";
+        + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}],"
+        + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"]}";
 }

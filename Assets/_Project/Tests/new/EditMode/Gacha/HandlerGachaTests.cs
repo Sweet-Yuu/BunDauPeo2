@@ -487,7 +487,7 @@ namespace BunDauPeo.Tests
             existing.OwnedCharacterIds.Add("s0");
             var kept = ServerHandlers.Bootstrap(existing, _data, ctx);
             Assert.AreEqual(77, kept.State.Gem, "state có sẵn không bị tạo lại");
-            CollectionAssert.AreEqual(new[] { "s0" }, kept.State.OwnedCharacterIds);
+            CollectionAssert.AreEqual(new[] { "s0", "r0" }, kept.State.OwnedCharacterIds, "tài khoản cũ được phát bù mèo khởi đầu (spec Trận cờ 3.3)");
             Assert.AreEqual("id2", kept.State.ActiveSessionId);
             Assert.AreEqual(6, kept.State.Revision);
 

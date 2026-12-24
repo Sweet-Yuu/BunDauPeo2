@@ -20,8 +20,9 @@ namespace BunDauPeo.Tests
         private static readonly string[] StarterIds = { "char_nem_chua", "char_cha_com", "char_dau_phu" };
         private static readonly string[] FiveClassIds = { "char_long_doi", "char_bun_la", "char_dau_phu", "char_cha_com", "char_mam_tom" };
 
-        [OneTimeSetUp]
-        public void BuildSeed()
+        // XOÁ mọi màn rồi dựng lại từ bảng mẫu: mất số user đã chỉnh trong Inspector. Chỉ gọi trong test Explicit;
+        // để ở OneTimeSetUp thì NUnit chạy nó trong mọi lượt EditMode (L-096).
+        private static void RebuildSeed()
         {
             // Đang chỉnh số boss ch1 trong bảng: xoá asset sinh để Run() tạo lại theo số mới (Unity tự dọn .meta).
             foreach (var file in new[] { "Enemy_RoachElite", "Enemy_RatChief" })
@@ -34,6 +35,7 @@ namespace BunDauPeo.Tests
         [Test, Explicit("Chạy tay để lấy bảng cân bằng")]
         public void Report_WinRateByStageAndLevel()
         {
+            RebuildSeed();
             var config = AssetDatabase.LoadAssetAtPath<CombatConfig>(ProjectSetup.CombatConfigPath);
             var levelConfig = AssetDatabase.LoadAssetAtPath<LevelConfig>(ProjectSetup.LevelConfigPath);
             var catalog = AssetDatabase.LoadAssetAtPath<CharacterCatalog>(ProjectSetup.CatalogPath);

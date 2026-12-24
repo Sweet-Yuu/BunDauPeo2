@@ -24,8 +24,7 @@ namespace BunDauPeo.UI
             var palette = UiPalette.Current.Chess;
             var enemy = piece.Side == (int)ChessSide.Enemy;
             _frame.color = enemy ? palette.EnemyFrame : palette.PlayerFrame;
-            var idle = character.Animations != null ? character.Animations.Idle : null;
-            if (idle != null && idle.Frames.Count > 0) _picture.sprite = idle.Frames[0];
+            _picture.sprite = PictureOf(character);
             _picture.color = enemy ? palette.EnemyCat : palette.PlayerCat;
             _picture.rectTransform.localScale = new Vector3(enemy ? -1f : 1f, 1f, 1f);
             _name.text = enemy ? UiText.Format("chess.enemy_name", character.DisplayName, enemyLevel) : character.DisplayName;
@@ -34,6 +33,13 @@ namespace BunDauPeo.UI
             _classLine.text = ChessViewText.ClassLine(piece);
             _statLine.text = ChessViewText.StatLine(piece);
             _statusLine.text = ChessViewText.StatusLine(piece);
+        }
+
+        // Khung đứng đầu tiên; mèo chưa có hoạt ảnh thì dùng ảnh chân dung.
+        public static Sprite PictureOf(CharacterDefinition character)
+        {
+            var idle = character.Animations != null ? character.Animations.Idle : null;
+            return idle != null && idle.Frames.Count > 0 ? idle.Frames[0] : character.Portrait;
         }
     }
 }

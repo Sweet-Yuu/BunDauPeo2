@@ -19,4 +19,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 591e0bfeace12d146b68e002354d9fe3, type: 2}
   - {fileID: 11400000, guid: 0f6ebad40f21c3c41b6d57a2eb3363a3, type: 2}
   - {fileID: 11400000, guid: 924ffce2548872c499f572560e8ec64a, type: 2}
+  - {fileID: 11400000, guid: 78e129e4fc1c413469fda156bdd226e8, type: 2}
+  - {fileID: 11400000, guid: e0cb7b8a527e97147821e97c24c84a3a, type: 2}
+  - {fileID: 11400000, guid: 5df9d81a416aafb489416630126065a8, type: 2}
+  - {fileID: 11400000, guid: 688747080a4f1574f9dc0daebb9ad327, type: 2}
   _ingredientCap: 50

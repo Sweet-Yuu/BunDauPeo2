@@ -128,11 +128,14 @@ namespace BunDauPeo.Online
         public Task<OnlineResult<CommandResponse>> GachaPullAsync(string requestId, string bannerId, int count) =>
             Command(ServerProtocol.GachaPull, requestId, ("bannerId", bannerId), ("count", count));
 
-        public Task<OnlineResult<CommandResponse>> EnterStageAsync(string requestId, string stageId, IReadOnlyList<string> team) =>
-            Command(ServerProtocol.EnterStage, requestId, ("stageId", stageId), ("team", new List<string>(team ?? new List<string>())));
+        public Task<OnlineResult<CommandResponse>> EnterStageAsync(string requestId, string stageId, IReadOnlyList<ChessPlacement> team, string dataMark) =>
+            Command(ServerProtocol.EnterStage, requestId, ("stageId", stageId), ("team", team), ("dataMark", dataMark));
 
-        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won, int stars) =>
-            Command(ServerProtocol.CompleteStage, requestId, ("ticket", ticket), ("won", won), ("stars", stars));
+        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, IReadOnlyList<ChessMove> moves) =>
+            Command(ServerProtocol.CompleteStage, requestId, ("ticket", ticket), ("moves", moves));
+
+        public Task<OnlineResult<CommandResponse>> SweepStageAsync(string requestId, string stageId) =>
+            Command(ServerProtocol.SweepStage, requestId, ("stageId", stageId));
 
         public Task<OnlineResult<CommandResponse>> CompleteStoryAsync(string requestId, string stageId) =>
             Command(ServerProtocol.CompleteStory, requestId, ("stageId", stageId));

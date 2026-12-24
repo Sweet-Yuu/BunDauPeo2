@@ -86,7 +86,14 @@ namespace BunDauPeo.Tests
             _data.Stages[0].Repeat.Coin = 100;
             _data.Stages[0].RecommendedLevel = 9;
             Assert.AreEqual(withStage, ChessReplay.DataMark(_data), "giá, thưởng, thể lực không đổi trận");
+        }
 
+        // Đổi luật hoặc AI không đổi số liệu nào, nên dấu phải có phiên bản luật (ChessReplay.RulesVersion).
+        [Test]
+        public void DataMark_ChangesWithRulesVersion()
+        {
+            Assert.AreEqual(ChessReplay.DataMark(_data), ChessReplay.DataMark(_data, ChessReplay.RulesVersion));
+            Assert.AreNotEqual(ChessReplay.DataMark(_data), ChessReplay.DataMark(_data, ChessReplay.RulesVersion + 1));
         }
 
         // Quên một trường trong DataMark thì máy và server khác số liệu mà không ai biết: thử đổi từng trường một.

@@ -313,6 +313,17 @@ namespace BunDauPeo.EditorTools
             ("item_dev_ticket", ItemGroup.SweepTicket, "Vé quét thử", "Test Sweep Ticket"),
         };
 
+        // Item của trận cờ (spec Trận cờ 8). Tên và hình là tạm, user đổi ở asset và bảng chữ.
+        private static readonly (string Id, ItemGroup Group, string Icon, string Vi, string En, string DescVi, string DescEn, string SourceVi, string SourceEn)[] BattleItemTable =
+        {
+            ("item_rare_01", ItemGroup.RareIngredient, "RareMushroom", "Nấm rừng quý", "Wild Mushroom", "Nguyên liệu hiếm cho món ngon.", "A rare ingredient for fine dishes.", "Nhận từ: Bản đồ", "From: stages"),
+            ("item_rare_02", ItemGroup.RareIngredient, "RareHoney", "Mật ong núi", "Mountain Honey", "Nguyên liệu hiếm cho món ngon.", "A rare ingredient for fine dishes.", "Nhận từ: Bản đồ", "From: stages"),
+            ("item_ascension_01", ItemGroup.AscensionMaterial, "AscensionStone", "Đá thăng cấp", "Ascension Stone", "Dùng để thăng cấp nhân vật.", "Used to ascend characters.", "Nhận từ: thắng màn 1-10", "From: winning stage 1-10"),
+            ("item_sweep_ticket", ItemGroup.SweepTicket, "SweepTicket", "Vé quét", "Sweep Ticket", "Nhận thưởng cố định của một màn đã thắng mà không cần đánh.", "Claims the every-win reward of a stage you have won, without a battle.", "Nhận từ: thắng màn lần đầu", "From: first wins"),
+        };
+
+        private const string ItemIconFolder = "Assets/_Project/Art/new/Items";
+
         // Mảnh: 1 Item mỗi nhân vật trong banner (item_frag_<id bỏ "char_">, spec Item 5.4). Asset đã có thì giữ (L-047); danh mục chỉ thêm mảnh còn thiếu.
         public static void CreateItemData()
         {
@@ -339,6 +350,14 @@ namespace BunDauPeo.EditorTools
                 AddTextRow("UI", $"item.{id}.source", "Nhận từ: quay trùng nhân vật", "From: duplicate summons");
             }
 
+            foreach (var row in BattleItemTable)
+            {
+                fragments.Add(CreateItem($"{ItemsFolder}/{row.Id}.asset", row.Id, row.Group, "", LoadItemIcon(row.Icon)));
+                AddTextRow("UI", $"item.{row.Id}.name", row.Vi, row.En);
+                AddTextRow("UI", $"item.{row.Id}.desc", row.DescVi, row.DescEn);
+                AddTextRow("UI", $"item.{row.Id}.source", row.SourceVi, row.SourceEn);
+            }
+
             AddMissingObjects(GetOrCreateAsset<ItemCatalog>(ItemCatalogPath, null), "_items", fragments);
 
             var devItems = new List<Object>();
@@ -352,6 +371,50 @@ namespace BunDauPeo.EditorTools
 
             AddMissingObjects(GetOrCreateAsset<ItemCatalog>(DevItemCatalogPath, null), "_items", devItems);
             AssetDatabase.SaveAssets();
+        }
+
+        private static Sprite LoadItemIcon(string name)
+        {
+            var path = $"{ItemIconFolder}/{name}_PH_128x128.png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        // Chương 1: thưởng một lần thêm 1 vé quét; 1-10 thưởng cố định thêm 1 nguyên liệu thăng cấp. Coin/Gem giữ nguyên.
+        // Chạy tay đúng một lần, không nằm trong Run: sau đó user tự xếp thưởng, Run không được ghi đè.
+        // `unity run . -- -executeMethod BunDauPeo.EditorTools.ProjectSetup.AddSampleStageItems` (Editor đóng).
+        public static void AddSampleStageItems()
+        {
+            for (var i = 1; i <= 10; i++)
+            {
+                var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>($"{ChessDataSetup.StagesFolder}/st_1_{i}.asset");
+                if (stage == null) continue;
+                Apply(stage, so =>
+                {
+                    AddItemLine(so.FindProperty("_firstClearItems"), "item_sweep_ticket");
+                    if (i == 10) AddItemLine(so.FindProperty("_repeatItems"), "item_ascension_01");
+                });
+                EditorUtility.SetDirty(stage);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void AddItemLine(SerializedProperty lines, string id)
+        {
+            for (var i = 0; i < lines.arraySize; i++)
+                if (lines.GetArrayElementAtIndex(i).FindPropertyRelative("Id").stringValue == id) return;
+            lines.arraySize++;
+            var line = lines.GetArrayElementAtIndex(lines.arraySize - 1);
+            line.FindPropertyRelative("Id").stringValue = id;
+            line.FindPropertyRelative("Count").longValue = 1;
         }
 
         // Chỉ nối thêm phần tử còn thiếu ở cuối: Item user/spec sau thêm vào danh mục không bị xoá khi chạy lại.
@@ -627,23 +690,6 @@ namespace BunDauPeo.EditorTools
                 prop.objectReferenceValue = box;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
-        }
-
-        // Bố cục StageInfo (user chốt 2026-12-17): hàng ô thưởng giãn theo RewardGap (cả màn kết quả trận dùng chung), nội dung StageInfo neo mép trên.
-        // Vá tại chỗ Restaurant.unity và Battle.unity (L-079). Chạy lại được.
-        public static void FixStageInfoLayout()
-        {
-            var restaurant = EditorSceneManager.OpenScene(RestaurantScenePath, OpenSceneMode.Single);
-            var info = restaurant.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RectTransform>(true)).Single(t => t.name == "InfoBox");
-            StageSelectSceneBuilder.AnchorInfoToTop(info);
-            GachaSceneBuilder.LayoutRewardRow((RectTransform)info.GetComponentInChildren<RewardRow>(true).transform);
-            EditorSceneManager.MarkSceneDirty(restaurant);
-            EditorSceneManager.SaveScene(restaurant);
-
-            var battle = EditorSceneManager.OpenScene(BattleScenePath, OpenSceneMode.Single);
-            GachaSceneBuilder.LayoutRewardRow((RectTransform)battle.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RewardRow>(true)).Single().transform);
-            EditorSceneManager.MarkSceneDirty(battle);
-            EditorSceneManager.SaveScene(battle);
         }
 
         [MenuItem("Tools/BunDauPeo/Rebuild Battle Scene")]

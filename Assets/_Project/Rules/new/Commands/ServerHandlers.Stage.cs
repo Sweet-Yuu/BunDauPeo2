@@ -13,6 +13,9 @@ namespace BunDauPeo.Rules
         // EXP người chơi = thể lực đã tốn (spec Item 7.1); Coin thưởng lên cấp server đã cộng vào state.
         public int PlayerLevelsGained;
         public long LevelUpCoin;
+        // Hạt giống và đội (cấp, sao server điền) để máy dựng đúng trận mà server sẽ chơi lại (spec Trận cờ 5.4).
+        public uint Seed;
+        public List<ChessPlacement> Team = new();
     }
 
     [Serializable]
@@ -24,8 +27,13 @@ namespace BunDauPeo.Rules
         // Item đã vào kho / phần vượt trần đã vào một thư (Hộp quà).
         public List<ItemCount> Items = new();
         public List<ItemCount> Mailed = new();
-        // Sao tốt nhất của màn sau lượt này (thua: 0).
-        public int Stars;
+        // Tách Gem/Coin/Items ở trên theo nguồn (spec Trận cờ 8): Cố định mỗi lần thắng, Một lần chỉ có ở lần đầu (sau đó rỗng).
+        public RewardData Fixed = new();
+        public RewardData Once = new();
+        // Chỉ lệnh quét dùng: thể lực đã tốn và lên cấp như lúc vào trận.
+        public int StaminaCost;
+        public int PlayerLevelsGained;
+        public long LevelUpCoin;
     }
 
     // Màn, thể lực, reset. Handler nhận state đã là bản sao (CommandRunner); từ chối thì không để lại thay đổi nào trên state.
@@ -34,80 +42,142 @@ namespace BunDauPeo.Rules
         const int StageKindBattle = 0;
         const int StageKindStory = 1;
 
-        public static HandlerOutcome EnterStage(ServerState s, GameData data, ServerContext ctx, string stageId, List<string> team)
-        {
-            var index = StageIndex(data, stageId);
-            if (index < 0) return HandlerOutcome.Reject(CommandCode.Invalid);
-            var stage = data.Stages[index];
-            if (stage.Kind != StageKindBattle) return HandlerOutcome.Reject(CommandCode.WrongKind);
-            if (!IsStageOpen(s, data, index)) return HandlerOutcome.Reject(CommandCode.Locked);
-            if (team == null || team.Count == 0) return HandlerOutcome.Reject(CommandCode.EmptyTeam);
-            if (team.Count > data.MaxTeamSize || new HashSet<string>(team).Count != team.Count)
-                return HandlerOutcome.Reject(CommandCode.Invalid);
-            foreach (var id in team)
-                if (id == null || !s.OwnedCharacterIds.Contains(id)) return HandlerOutcome.Reject(CommandCode.NotOwned);
-
-            // Chốt và trừ trên bản nháp: bị từ chối thì s không dính phần chốt hồi.
-            var stamina = new StaminaState { Current = s.Stamina.Current, AnchorUtcTicks = s.Stamina.AnchorUtcTicks };
-            var regen = data.Stamina.RegenSeconds <= 0 ? 0 : data.Stamina.RegenSeconds * TimeSpan.TicksPerSecond;
-            if (!StaminaRules.TrySpend(stamina, stage.StaminaCost, ctx.NowUtc.Ticks, data.Stamina.Max, regen))
-                return HandlerOutcome.Reject(CommandCode.NotEnoughStamina);
-
-            s.Stamina = stamina;
-            s.PendingTicket = ctx.NewId();
-            s.PendingStageId = stageId;
-            var levelUpCoin = PlayerLevelRules.AddExp(s, data, stage.StaminaCost, out var levels);
-            return HandlerOutcome.Ok(s, new EnterStagePayload
-            {
-                Ticket = s.PendingTicket, StaminaCost = stage.StaminaCost, PlayerLevelsGained = levels, LevelUpCoin = levelUpCoin,
-            });
-        }
-
-        const int MaxStars = 3;
+        // Vé quét (spec Trận cờ 8).
+        public const string SweepTicketId = "item_sweep_ticket";
         // Khoá chữ nguồn của thư vượt trần (máy dựng tiêu đề, spec Item 6.3).
         public const string MailSourceStage = "mail.source.stage";
         public const string MailSourceMission = "mail.source.mission";
         public const string MailSourceGift = "mail.source.gift";
         public const string MailSourceDev = "mail.source.dev";
 
-        // stars là số client tự tính (như won): server tin, chỉ kẹp 1..3 khi thắng và giữ số cao nhất (kế hoạch Combat 2, Task 8 (g)).
-        public static HandlerOutcome CompleteStage(ServerState s, GameData data, ServerContext ctx, string ticket, bool won, int stars = 0)
+        // Máy gửi quân + ô theo thứ tự đội của nó (thứ tự là một phần của trận); cấp và sao server tự điền, số máy gửi bị bỏ.
+        // Dấu số liệu lệch thì từ chối trước khi trừ thể lực: chơi lại chắc chắn ra kết quả khác.
+        public static HandlerOutcome EnterStage(ServerState s, GameData data, ServerContext ctx, string stageId, List<ChessPlacement> team, string dataMark)
+        {
+            if (dataMark != ChessReplay.DataMark(data)) return HandlerOutcome.Reject(CommandCode.DataMismatch);
+            var index = StageIndex(data, stageId);
+            if (index < 0) return HandlerOutcome.Reject(CommandCode.Invalid);
+            var stage = data.Stages[index];
+            if (stage.Kind != StageKindBattle) return HandlerOutcome.Reject(CommandCode.WrongKind);
+            // Màn chưa có đội địch (chương chưa làm).
+            if (stage.Enemies.Count == 0) return HandlerOutcome.Reject(CommandCode.Invalid);
+            if (!IsStageOpen(s, data, index)) return HandlerOutcome.Reject(CommandCode.Locked);
+            if (team == null || team.Count == 0) return HandlerOutcome.Reject(CommandCode.EmptyTeam);
+            foreach (var t in team)
+                if (t?.CharacterId == null || !s.OwnedCharacterIds.Contains(t.CharacterId)) return HandlerOutcome.Reject(CommandCode.NotOwned);
+            if (ChessRules.CheckFormation(data, team) != ChessFormationError.None) return HandlerOutcome.Reject(CommandCode.BadFormation);
+
+            var stamina = SpendStamina(s, data, ctx, stage.StaminaCost);
+            if (stamina == null) return HandlerOutcome.Reject(CommandCode.NotEnoughStamina);
+
+            s.Stamina = stamina;
+            s.PendingTicket = ctx.NewId();
+            s.PendingStageId = stageId;
+            s.PendingBattle = new PendingBattle { Seed = (uint)ctx.Random.Next(1, int.MaxValue), Team = team.ConvertAll(t => OnServer(s, t)), DataMark = dataMark };
+            var levelUpCoin = PlayerLevelRules.AddExp(s, data, stage.StaminaCost, out var levels);
+            var sent = s.PendingBattle.Clone();
+            return HandlerOutcome.Ok(s, new EnterStagePayload
+            {
+                Ticket = s.PendingTicket, StaminaCost = stage.StaminaCost, PlayerLevelsGained = levels, LevelUpCoin = levelUpCoin,
+                Seed = sent.Seed, Team = sent.Team,
+            });
+        }
+
+        static ChessPlacement OnServer(ServerState s, ChessPlacement sent)
+        {
+            var level = s.CharacterLevels.Find(e => e.CharacterId == sent.CharacterId).Level;
+            var ups = s.StarUps.Find(e => e.CharacterId == sent.CharacterId).Count;
+            return new ChessPlacement { CharacterId = sent.CharacterId, Cell = sent.Cell, Level = Math.Max(1, level), StarUps = Math.Max(0, ups) };
+        }
+
+        // Chốt hồi và trừ trên bản nháp: bị từ chối (null) thì s không dính phần chốt hồi.
+        static StaminaState SpendStamina(ServerState s, GameData data, ServerContext ctx, int cost)
+        {
+            var stamina = new StaminaState { Current = s.Stamina.Current, AnchorUtcTicks = s.Stamina.AnchorUtcTicks };
+            return StaminaRules.TrySpend(stamina, cost, ctx.NowUtc.Ticks, data.Stamina.Max, RegenTicks(data)) ? stamina : null;
+        }
+
+        static long RegenTicks(GameData data) => data.Stamina.RegenSeconds <= 0 ? 0 : data.Stamina.RegenSeconds * TimeSpan.TicksPerSecond;
+
+        // Server không tin "thắng": chơi lại từ hạt giống và đội đã lưu (spec Trận cờ 5.4). Không ra thắng thì vé vẫn mất
+        // (ghi state cùng mã từ chối), để một vé không thử được nhiều chuỗi nước.
+        public static HandlerOutcome CompleteStage(ServerState s, GameData data, ServerContext ctx, string ticket, List<ChessMove> moves)
         {
             // Hai chuỗi rỗng không được coi là khớp.
             if (string.IsNullOrEmpty(ticket) || ticket != s.PendingTicket) return HandlerOutcome.Reject(CommandCode.TicketMismatch);
             var index = StageIndex(data, s.PendingStageId);
             if (index < 0) return HandlerOutcome.Reject(CommandCode.Invalid);
 
-            s.PendingTicket = "";
-            s.PendingStageId = "";
-            if (!won) return HandlerOutcome.Ok(s, new StageRewardPayload());
-
             var stage = data.Stages[index];
-            var first = !s.ClearedStages.Contains(stage.Id);
-            var reward = first ? stage.FirstClear : stage.Repeat;
-            // Id lạ chỉ có khi dữ liệu xuất hỏng (Validate chặn); từ chối trước bước đổi đầu tiên.
-            var grant = InventoryRules.Grant(s, data, reward.Items, MailSourceStage, stage.Id, ctx);
-            if (grant.UnknownItem) return HandlerOutcome.Reject(CommandCode.UnknownItem);
-            s.Gem += reward.Gem;
-            s.Coin += reward.Coin;
-            if (first) s.ClearedStages.Add(stage.Id);
-            MissionRules.RollDay(s.Missions, ctx.NowUtc);
-            s.Missions.DailyWins = Math.Min(s.Missions.DailyWins + 1, MissionRules.CounterCap(data, MissionRules.CounterWins));
-            var best = RecordStars(s, stage.Id, Math.Clamp(stars, 1, MaxStars));
-            return HandlerOutcome.Ok(s, new StageRewardPayload
+            var battle = s.PendingBattle;
+            // Vé của bản cũ (trước trận cờ) không có hạt giống nên không chơi lại được.
+            if (battle.Seed == 0 || ChessReplay.Run(data, stage, battle.Team, battle.Seed, moves).Status != ChessReplayStatus.Won)
             {
-                FirstClear = first, Gem = reward.Gem, Coin = reward.Coin, Items = grant.Stored, Mailed = grant.Mailed, Stars = best,
-            });
+                // Server lên bản mới giữa trận thì không phải lỗi người chơi: hoàn thể lực. Dấu lệch mà vẫn ra thắng thì trao thưởng như thường.
+                var outdated = battle.Seed != 0 && battle.DataMark != ChessReplay.DataMark(data);
+                if (outdated)
+                    StaminaRules.Add(s.Stamina, stage.StaminaCost, ctx.NowUtc.Ticks, data.Stamina.Max, RegenTicks(data), int.MaxValue);
+                ClearPending(s);
+                return HandlerOutcome.RejectAndSave(outdated ? CommandCode.BattleOutdated : CommandCode.BattleRejected, s);
+            }
+
+            var first = !s.ClearedStages.Contains(stage.Id);
+            var payload = WinStage(s, data, ctx, stage, first);
+            if (payload == null) return HandlerOutcome.Reject(CommandCode.UnknownItem);
+            ClearPending(s);
+            if (first) s.ClearedStages.Add(stage.Id);
+            return HandlerOutcome.Ok(s, payload);
         }
 
-        // Ghi khi cao hơn số đã có; trả số tốt nhất sau lần này.
-        static int RecordStars(ServerState s, string stageId, int stars)
+        static void ClearPending(ServerState s)
         {
-            var at = s.StageStars.FindIndex(e => e.Id == stageId);
-            if (at < 0) s.StageStars.Add(new StageStar { Id = stageId, Stars = stars });
-            else if (stars > s.StageStars[at].Stars) s.StageStars[at] = new StageStar { Id = stageId, Stars = stars };
-            else return s.StageStars[at].Stars;
-            return stars;
+            s.PendingTicket = "";
+            s.PendingStageId = "";
+            s.PendingBattle = new PendingBattle();
+        }
+
+        // Quét màn đã qua: 1 vé + thể lực, chỉ thưởng Cố định; EXP và nhiệm vụ ngày như một trận thắng (spec Trận cờ 8).
+        public static HandlerOutcome SweepStage(ServerState s, GameData data, ServerContext ctx, string stageId)
+        {
+            var index = StageIndex(data, stageId);
+            if (index < 0) return HandlerOutcome.Reject(CommandCode.Invalid);
+            var stage = data.Stages[index];
+            if (stage.Kind != StageKindBattle) return HandlerOutcome.Reject(CommandCode.WrongKind);
+            // Như EnterStage: tài khoản cũ có thể đã qua màn mà chương chưa có đội địch.
+            if (stage.Enemies.Count == 0) return HandlerOutcome.Reject(CommandCode.Invalid);
+            if (!s.ClearedStages.Contains(stageId)) return HandlerOutcome.Reject(CommandCode.NotCleared);
+            if (InventoryRules.Count(s, SweepTicketId) < 1) return HandlerOutcome.Reject(CommandCode.NotEnoughTickets);
+            var stamina = SpendStamina(s, data, ctx, stage.StaminaCost);
+            if (stamina == null) return HandlerOutcome.Reject(CommandCode.NotEnoughStamina);
+
+            var payload = WinStage(s, data, ctx, stage, false);
+            if (payload == null) return HandlerOutcome.Reject(CommandCode.UnknownItem);
+            InventoryRules.TryRemove(s, SweepTicketId, 1);
+            s.Stamina = stamina;
+            payload.StaminaCost = stage.StaminaCost;
+            payload.LevelUpCoin = PlayerLevelRules.AddExp(s, data, stage.StaminaCost, out payload.PlayerLevelsGained);
+            return HandlerOutcome.Ok(s, payload);
+        }
+
+        // Thưởng một trận thắng: Cố định, cộng thêm Một lần ở lần đầu; cả hai qua một lần Grant nên phần tràn chỉ vào một thư.
+        // Id lạ chỉ có khi dữ liệu xuất hỏng (Validate chặn): trả null trước bước đổi đầu tiên.
+        static StageRewardPayload WinStage(ServerState s, GameData data, ServerContext ctx, StageData stage, bool first)
+        {
+            var once = first ? stage.FirstClear : new RewardData();
+            var items = new List<ItemCount>(stage.Repeat.Items);
+            items.AddRange(once.Items);
+            var grant = InventoryRules.Grant(s, data, items, MailSourceStage, stage.Id, ctx);
+            if (grant.UnknownItem) return null;
+            var gem = stage.Repeat.Gem + once.Gem;
+            var coin = stage.Repeat.Coin + once.Coin;
+            s.Gem += gem;
+            s.Coin += coin;
+            MissionRules.RollDay(s.Missions, ctx.NowUtc);
+            s.Missions.DailyWins = Math.Min(s.Missions.DailyWins + 1, MissionRules.CounterCap(data, MissionRules.CounterWins));
+            return new StageRewardPayload
+            {
+                FirstClear = first, Gem = gem, Coin = coin, Items = grant.Stored, Mailed = grant.Mailed, Fixed = stage.Repeat, Once = once,
+            };
         }
 
         public static HandlerOutcome CompleteStory(ServerState s, GameData data, string stageId)
@@ -122,12 +192,14 @@ namespace BunDauPeo.Rules
             return HandlerOutcome.Ok(s, null);
         }
 
-        public static ServerState ResetState(GameData data, string keepSessionId, DateTime nowUtc)
+        // previous: state trước Reset, chỉ để giữ các RequestId đã chạy (CommandRunner.RequestsBefore); null = không có.
+        public static ServerState ResetState(GameData data, string keepSessionId, DateTime nowUtc, ServerState previous = null)
         {
             var state = ServerState.NewGame(data);
             state.ActiveSessionId = keepSessionId;
             // Lượt báo Coin quán cũ tới muộn sau Reset không được dùng trần 10 phút của game mới (D-005).
             state.RestaurantCoinAnchorUtcTicks = nowUtc.Ticks;
+            if (previous != null) state.RecentRequestIds = CommandRunner.RequestsBefore(previous);
             return state;
         }
 

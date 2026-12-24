@@ -11,6 +11,10 @@ namespace BunDauPeo.Rules
         NotReady, AlreadyClaimed, NotInWindow, NothingToClaim, FreePullUsed,
         // Kattery v2 Item + Inventory (spec Item 7).
         NotEnoughCoin, MaxLevel, InventoryFull, UnknownItem, NotEnoughItems,
+        // Trận cờ (spec Trận cờ 5.4, 8). AlreadyDone: lệnh này đã chạy trước lệnh cuối, bản gửi trễ không chạy lại.
+        BadFormation, DataMismatch, NotCleared, NotEnoughTickets, BattleRejected, AlreadyDone,
+        // Server đổi số liệu hoặc luật giữa trận nên không xác nhận được trận thắng; thể lực đã hoàn.
+        BattleOutdated,
     }
 
     [Serializable]
@@ -40,6 +44,9 @@ namespace BunDauPeo.Rules
             new HandlerOutcome { Code = CommandCode.Ok, State = state, Payload = payload };
 
         public static HandlerOutcome Reject(CommandCode code) => new HandlerOutcome { Code = code };
+
+        // Từ chối nhưng vẫn ghi state (vé trận đã dùng); gửi lại cùng RequestId nhận lại đúng mã này.
+        public static HandlerOutcome RejectAndSave(CommandCode code, ServerState state) => new HandlerOutcome { Code = code, State = state };
     }
 
     public class ServerContext

@@ -17,6 +17,7 @@ namespace BunDauPeo.Rules
         public const string GachaPull = "GachaPull";
         public const string EnterStage = "EnterStage";
         public const string CompleteStage = "CompleteStage";
+        public const string SweepStage = "SweepStage";
         public const string CompleteStory = "CompleteStory";
         public const string StarUp = "StarUp";
         public const string DevAddGem = "DevAddGem";
@@ -40,8 +41,9 @@ namespace BunDauPeo.Rules
 
         // Máy gửi Version; server từ chối bản dưới MinProtocolVersion (hàng rào bản cũ, spec con 3.3).
         // 5: state v2 (Item + Inventory, spec Item 6.1); không đọc save cũ nên bản 4 trở xuống bị chặn (hộp "Cần cập nhật").
-        public const int Version = 5;
-        public const int MinProtocolVersion = 5;
+        // 6: trận cờ, server chơi lại (spec Trận cờ 5.4); bản 5 gửi "thắng" nên bị chặn.
+        public const int Version = 6;
+        public const int MinProtocolVersion = 6;
 
         // Message của ClientTooOldException bắt đầu bằng chuỗi này để máy nhận ra qua lỗi Cloud Code.
         public const string ClientTooOldTag = "ClientTooOld";

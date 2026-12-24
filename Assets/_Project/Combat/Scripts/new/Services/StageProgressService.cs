@@ -12,7 +12,7 @@ namespace BunDauPeo.Combat
 
     public enum StageEnterStatus { Ready, Unknown, Invalid, WrongKind, Locked, EmptyTeam, NotEnoughStamina }
 
-    public enum StageCompleteStatus { Success, NotWon, AlreadyClaimed, AlreadyCleared, Unknown, Invalid, WrongKind, Locked, NotPaid, Offline }
+    public enum StageCompleteStatus { Success, NotWon, AlreadyClaimed, AlreadyCleared, Unknown, Invalid, WrongKind, Locked, NotPaid, Offline, Rejected, NotCleared, NotEnoughTickets, NotEnoughStamina, Outdated }
 
     public sealed class StageCompleteResult
     {
@@ -36,7 +36,7 @@ namespace BunDauPeo.Combat
         // Item thưởng đã vào kho, và phần dư vào thư vì kho đầy.
         public IReadOnlyList<ItemCount> Items { get; }
         public IReadOnlyList<ItemCount> Mailed { get; }
-        // Thể lực đã trả lúc vào trận, chỉ để hiện; CompleteBattle không đụng thể lực.
+        // Thể lực đã trả (lúc vào trận, hoặc trong lệnh quét), chỉ để hiện.
         public int StaminaSpent { get; }
         public bool Saved { get; }
     }
@@ -137,24 +137,23 @@ namespace BunDauPeo.Combat
             return _stamina.CanAfford(stage.StaminaCost) ? StageEnterStatus.Ready : StageEnterStatus.NotEnoughStamina;
         }
 
-        // Server cộng mọi phần thưởng và đánh dấu màn qua; payload chỉ để hiện màn kết quả.
-        public async Task<StageCompleteResult> CompleteBattleAsync(BattleSession won)
+        // Gửi các nước đã đi; server chơi lại, cộng thưởng và đánh dấu màn qua (spec Trận cờ 5.4). Payload chỉ để hiện.
+        public async Task<StageCompleteResult> CompleteAsync(ChessBattle won)
         {
             if (won == null) throw new ArgumentNullException(nameof(won));
-            if (won.State != BattleState.Won) return new StageCompleteResult(StageCompleteStatus.NotWon);
+            if (won.State.Result != (int)ChessResult.Won) return new StageCompleteResult(StageCompleteStatus.NotWon);
             if (won.RewardsClaimed) return new StageCompleteResult(StageCompleteStatus.AlreadyClaimed);
-            // Trận từ StartBattle của dải DEV chưa trả thể lực và không có vé: thắng cũng không có thưởng, không gọi server.
-            if (!won.EntryPaid || string.IsNullOrEmpty(won.Ticket)) return new StageCompleteResult(StageCompleteStatus.NotPaid);
+            if (string.IsNullOrEmpty(won.Ticket)) return new StageCompleteResult(StageCompleteStatus.NotPaid);
 
-            var id = won.Stage.Id;
-            if (!TryGetStage(id, out var stage)) return new StageCompleteResult(StageCompleteStatus.Unknown);
-            if (stage.Validate().Count > 0) return new StageCompleteResult(StageCompleteStatus.Invalid);
-            if (stage.Kind != StageKind.Battle) return new StageCompleteResult(StageCompleteStatus.WrongKind);
-            if (GetStatus(id) == StageStatus.Locked) return new StageCompleteResult(StageCompleteStatus.Locked);
+            var result = await _gate.RunAsync(requestId => _server.CompleteStageAsync(requestId, won.Ticket, won.PlayerMoves));
+            if (result.Status == OnlineStatus.AlreadyDone)
+            {
+                won.RewardsClaimed = true;
+                Changed.SafeInvoke();
+                return new StageCompleteResult(StageCompleteStatus.AlreadyClaimed);
+            }
 
-            // shortcut: chưa tính sao (Task 5 truyền sao từ BattleSession), gửi 0 thì server ghi 1 sao cho trận thắng.
-            var result = await _gate.RunAsync(requestId => _server.CompleteStageAsync(requestId, won.Ticket, true, 0));
-            // Lỗi mạng cuối cùng (hộp mạng đã hiện) hoặc phiên hỏng: không đổi gì, bấm lại được.
+            // Lỗi mạng cuối cùng (hộp mạng đã hiện) hoặc phiên hỏng: không đổi gì, gọi lại được.
             if (!result.Ok) return new StageCompleteResult(StageCompleteStatus.Offline);
 
             var response = result.Value;
@@ -162,6 +161,17 @@ namespace BunDauPeo.Combat
             {
                 case CommandCode.Ok:
                     break;
+                case CommandCode.BattleRejected:
+                    // Máy thấy thắng mà server không ra thắng: hai bên lệch luật hoặc có gian lận. Ghi đủ để dựng lại trận.
+                    Debug.LogError($"{nameof(StageProgressService)}: battle rejected, stage {won.Stage.Id}, ticket {won.Ticket}, seed {won.Seed}, " +
+                        $"team {string.Join(" ", won.Team.Select(t => $"{t.CharacterId}@{t.Cell}/{t.Level}/{t.StarUps}"))}, " +
+                        $"moves {string.Join(" ", won.PlayerMoves.Select(m => $"{m.Kind}:{m.PieceId}:{m.Skill}:{m.To}"))}");
+                    if (response.State != null) _apply(response.State);
+                    return new StageCompleteResult(StageCompleteStatus.Rejected);
+                case CommandCode.BattleOutdated:
+                    if (response.State != null) _apply(response.State);
+                    Changed.SafeInvoke();
+                    return new StageCompleteResult(StageCompleteStatus.Outdated);
                 case CommandCode.TicketMismatch:
                     return new StageCompleteResult(StageCompleteStatus.NotPaid);
                 case CommandCode.Invalid:
@@ -170,6 +180,64 @@ namespace BunDauPeo.Combat
                     return new StageCompleteResult(StageCompleteStatus.Unknown);
             }
 
+            won.RewardsClaimed = true;
+            var done = ApplyReward(response, won.Stage.StaminaCost);
+            if (done.Status != StageCompleteStatus.Success) return done;
+            if (done.FirstClear) QueueStoryPopup(won.Stage.Id);
+            Changed.SafeInvoke();
+            return done;
+        }
+
+        // Chỉ hỏi, để nút Quét ghi đúng lý do; Success = bấm được. Server kiểm lại.
+        public StageCompleteStatus CanSweep(string id)
+        {
+            if (!TryGetStage(id, out var stage)) return StageCompleteStatus.Unknown;
+            if (stage.Kind != StageKind.Battle) return StageCompleteStatus.WrongKind;
+            if (GetStatus(id) != StageStatus.Cleared) return StageCompleteStatus.NotCleared;
+            if (SweepTickets < 1) return StageCompleteStatus.NotEnoughTickets;
+            return _stamina.CanAfford(stage.StaminaCost) ? StageCompleteStatus.Success : StageCompleteStatus.NotEnoughStamina;
+        }
+
+        public long SweepTickets
+        {
+            get
+            {
+                foreach (var line in _save.Items)
+                    if (line.Id == ServerHandlers.SweepTicketId) return line.Count;
+                return 0;
+            }
+        }
+
+        // Quét một lần (spec Trận cờ 8): 1 vé + thể lực, nhận thưởng Cố định.
+        public async Task<StageCompleteResult> SweepAsync(string id)
+        {
+            var can = CanSweep(id);
+            if (can != StageCompleteStatus.Success) return new StageCompleteResult(can);
+
+            var result = await _gate.RunAsync(requestId => _server.SweepStageAsync(requestId, id));
+            if (result.Status == OnlineStatus.AlreadyDone) return new StageCompleteResult(StageCompleteStatus.AlreadyClaimed);
+            if (!result.Ok) return new StageCompleteResult(StageCompleteStatus.Offline);
+
+            var code = (CommandCode)result.Value.Code;
+            if (code != CommandCode.Ok)
+                return new StageCompleteResult(code switch
+                {
+                    CommandCode.NotCleared => StageCompleteStatus.NotCleared,
+                    CommandCode.NotEnoughTickets => StageCompleteStatus.NotEnoughTickets,
+                    CommandCode.NotEnoughStamina => StageCompleteStatus.NotEnoughStamina,
+                    CommandCode.WrongKind => StageCompleteStatus.WrongKind,
+                    CommandCode.Invalid => StageCompleteStatus.Invalid,
+                    _ => StageCompleteStatus.Unknown,
+                });
+
+            var done = ApplyReward(result.Value, 0);
+            if (done.Status == StageCompleteStatus.Success) Changed.SafeInvoke();
+            return done;
+        }
+
+        // Đọc thưởng rồi áp state; staminaPaid là số đã trả từ lúc vào trận (quét thì payload tự ghi).
+        private StageCompleteResult ApplyReward(CommandResponse response, int staminaPaid)
+        {
             StageRewardPayload payload;
             try
             {
@@ -183,14 +251,11 @@ namespace BunDauPeo.Combat
 
             if (payload == null || response.State == null) return new StageCompleteResult(StageCompleteStatus.Offline);
 
-            won.RewardsClaimed = true;
             var saved = _apply(response.State);
             var rewards = new List<CurrencyAmount>();
             if (payload.Coin > 0) rewards.Add(new CurrencyAmount(CurrencyType.Coin, payload.Coin));
             if (payload.Gem > 0) rewards.Add(new CurrencyAmount(CurrencyType.Gem, payload.Gem));
-            if (payload.FirstClear) QueueStoryPopup(id);
-            Changed.SafeInvoke();
-            return new StageCompleteResult(StageCompleteStatus.Success, payload.FirstClear, rewards, stage.StaminaCost, saved,
+            return new StageCompleteResult(StageCompleteStatus.Success, payload.FirstClear, rewards, staminaPaid + payload.StaminaCost, saved,
                 payload.Items, payload.Mailed);
         }
 

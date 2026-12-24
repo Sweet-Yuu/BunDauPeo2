@@ -25,7 +25,7 @@ namespace BunDauPeo.EditorTools
             {
                 "PlaceInfoPanel_PH_380x240", "PlaceControls_PH", "HudEyeToggleBtn_PH_90x90", "FurnitureShopRoot", "FurnitureShopPanel", "FurnitureStorageRoot", "FurnitureStoragePanel",
             }),
-            ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel" }),
+            ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel", "FormationPage_PH_1920x1080" }),
             ("TopBar", new[] { "ResourceBarView", "ResourceBar_PH_700x76", "MenuPanel_PH_1920x1080", "AlertBtn_PH_110x100", "HubNav", "NavBar_PH_1920x120", "ComingSoonToast" }),
             ("Popups", new[] { "NotifyPopup", "ProfilePopup", "LevelUpPopupRoot", "LevelUpPopup" }),
             ("MiniGames", new[] { "MemoryGameRoot", "MemoryGameScreen", "ConnectGameScreen", "ConnectGameRoot", "WordleGameScreen", "WordleGameRoot", "MiniGameLauncher" }),
@@ -51,7 +51,7 @@ namespace BunDauPeo.EditorTools
         {
             ("Panels", new[] { "CastPanel", "UpgradeTestPanel", "StoryPlayerPopup", "GuestProfilePage", "MissionsPage", "MailPage", "QualityPopup" }),
             ("Build", new[] { "FurnitureShopPanel", "FurnitureStoragePanel" }),
-            ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel" }),
+            ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel", "FormationPage_PH_1920x1080" }),
             ("TopBar", new[] { "MenuPanel_PH_1920x1080" }),
             ("Popups", new[] { "NotifyPopup", "ProfilePopup", "LevelUpPopup" }),
             ("MiniGames", new[] { "MemoryGameScreen", "ConnectGameScreen", "WordleGameScreen" }),

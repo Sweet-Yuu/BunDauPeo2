@@ -6,7 +6,8 @@ using NUnit.Framework;
 
 namespace BunDauPeo.Tests
 {
-    // Màn trận s1, s2, s3 và cốt truyện st (thứ tự s1, s2, st, s3). Thể lực 100, hồi 300 giây/điểm, đội tối đa 3.
+    // Màn trận s1, s2, s3 và cốt truyện st (thứ tự s1, s2, st, s3). Thể lực 100, hồi 300 giây/điểm.
+    // Trận là trận thật trên ChessTestData: mỗi màn chỉ có một Vua địch nên đội mẫu (Vua, Hậu, Mã) luôn thắng.
     public class HandlerStageTests
     {
         const long Regen = 300L * TimeSpan.TicksPerSecond;
@@ -17,54 +18,55 @@ namespace BunDauPeo.Tests
         [SetUp]
         public void SetUp() => _ids = 0;
 
-        static StageData Stage(string id, int kind, int cost, long firstGem, long firstCoin, long repeatGem, long repeatCoin) => new StageData
+        static StageData Stage(string id, int kind, int cost, long onceGem, long onceCoin, long fixedGem, long fixedCoin)
         {
-            Id = id,
-            Kind = kind,
-            StaminaCost = cost,
-            FirstClear = new RewardData { Gem = firstGem, Coin = firstCoin },
-            Repeat = new RewardData { Gem = repeatGem, Coin = repeatCoin },
-        };
+            var stage = ChessTestData.EasyStage(id);
+            stage.Kind = kind;
+            stage.StaminaCost = cost;
+            stage.FirstClear = new RewardData { Gem = onceGem, Coin = onceCoin };
+            stage.Repeat = new RewardData { Gem = fixedGem, Coin = fixedCoin };
+            return stage;
+        }
 
-        static GameData Data() => new GameData
+        static GameData Data()
         {
-            Stamina = new StaminaData { Max = 100, RegenSeconds = 300 },
-            MaxTeamSize = 3,
-            Stages = new List<StageData>
+            var data = ChessTestData.Data();
+            data.Stamina = new StaminaData { Max = 100, RegenSeconds = 300 };
+            data.Stages = new List<StageData>
             {
                 Stage("s1", 0, 10, 100, 5, 10, 1),
                 Stage("s2", 0, 20, 200, 7, 20, 2),
                 Stage("st", 1, 0, 0, 0, 0, 0),
                 Stage("s3", 0, 30, 300, 9, 30, 3),
-            },
-            NewGame = new NewGameData { StartingGem = 1500, StarterCharacterIds = new List<string> { "a", "b" } },
+            };
+            data.NewGame = new NewGameData { StartingGem = 1500, StarterCharacterIds = new List<string> { "king", "knight" } };
             // Cấp 1→2 cần 10 EXP, 2→3 cần 15; thưởng 5 Coin × cấp mới; tối đa cấp 3.
-            Leveling = new LevelingData { MaxPlayerLevel = 3, ExpBase = 5, ExpPerLevel = 5, LevelUpRewardCoinPerLevel = 5 },
-            Items = new List<ItemData>
+            data.Leveling = new LevelingData { MaxPlayerLevel = 3, ExpBase = 5, ExpPerLevel = 5, LevelUpRewardCoinPerLevel = 5 };
+            data.Items = new List<ItemData>
             {
                 new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient },
-                new ItemData { Id = "item_frag_a", Group = (int)ItemGroup.Fragment, CharacterId = "a" },
-            },
-            IngredientCap = 50,
-        };
+                new ItemData { Id = "item_frag_a", Group = (int)ItemGroup.Fragment, CharacterId = "king" },
+                new ItemData { Id = ServerHandlers.SweepTicketId, Group = (int)ItemGroup.SweepTicket },
+            };
+            data.IngredientCap = 50;
+            return data;
+        }
 
         static ServerState State(params string[] cleared)
         {
             var s = ServerState.NewGame(Data());
-            s.OwnedCharacterIds = new List<string> { "a", "b", "c", "d" };
+            s.OwnedCharacterIds = new List<string> { "king", "queen", "knight", "bishop", "rook" };
             s.ClearedStages.AddRange(cleared);
             return s;
         }
 
-        ServerContext Ctx(DateTime? now = null) => new ServerContext { NowUtc = now ?? T0, NewId = () => "t" + (++_ids) };
+        ServerContext Ctx(DateTime? now = null) =>
+            new ServerContext { NowUtc = now ?? T0, NewId = () => "t" + (++_ids), Random = new Random(_ids + 1) };
 
-        static List<string> Team(params string[] ids) => new List<string>(ids);
+        static List<ChessPlacement> Team() => ChessTestData.Team();
 
         // Mọi field của state, để so "từ chối thì không đổi gì" (Clone phòng handler sửa tại chỗ rồi mới từ chối).
-        static string Snap(ServerState s) =>
-            $"{s.Revision}|{s.Gem}|{string.Join(",", s.OwnedCharacterIds)}|{s.Coin}|{s.PlayerExp}|{s.Items.Count}|{s.RewardMails.Count}|{s.StarUps.Count}|{s.GachaPity.Count}|{s.GachaHistory.Count}" +
-            $"|{s.Stamina.Current}|{s.Stamina.AnchorUtcTicks}|{string.Join(",", s.ClearedStages)}|{s.PendingTicket}|{s.PendingStageId}|{s.ActiveSessionId}" +
-            $"|{string.Join(",", s.StageStars.ConvertAll(e => e.Id + ":" + e.Stars))}";
+        static string Snap(ServerState s) => UnityEngine.JsonUtility.ToJson(s);
 
         static void AssertRejected(HandlerOutcome r, CommandCode code, ServerState original, string snap, string label)
         {
@@ -73,7 +75,27 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(snap, Snap(original), label + ": the stored state is untouched");
         }
 
-        HandlerOutcome Enter(ServerState s, string stage, params string[] team) => ServerHandlers.EnterStage(s, Data(), Ctx(), stage, Team(team));
+        static HandlerOutcome EnterWith(ServerState s, GameData data, ServerContext ctx, string stage, List<ChessPlacement> team) =>
+            ServerHandlers.EnterStage(s, data, ctx, stage, team, ChessReplay.DataMark(data));
+
+        HandlerOutcome Enter(ServerState s, string stage, GameData data = null) => EnterWith(s, data ?? Data(), Ctx(), stage, Team());
+
+        // Nước đi thắng của đúng trận đang chờ trong state.
+        static List<ChessMove> WinningMoves(ServerState s, GameData data)
+        {
+            var game = ChessTestData.PlayOut(data, data.Stages.Find(x => x.Id == s.PendingStageId), s.PendingBattle.Team, s.PendingBattle.Seed);
+            Assert.AreEqual((int)ChessResult.Won, game.Final.Result, "setup: the easy stage is always won");
+            return game.PlayerMoves;
+        }
+
+        // Vào màn rồi thắng.
+        HandlerOutcome Win(ServerState s, string stage, GameData data = null, ServerContext ctx = null)
+        {
+            data ??= Data();
+            ctx ??= Ctx();
+            Assert.AreEqual(CommandCode.Ok, EnterWith(s, data, ctx, stage, Team()).Code, $"setup: enter {stage}");
+            return ServerHandlers.CompleteStage(s, data, ctx, s.PendingTicket, WinningMoves(s, data));
+        }
 
         [Test]
         public void Enter_CheckOrder()
@@ -88,35 +110,85 @@ namespace BunDauPeo.Tests
                 return s;
             }
 
-            void Case(string label, ServerState s, string stage, List<string> team, CommandCode expected)
+            void Case(string label, ServerState s, string stage, List<ChessPlacement> team, CommandCode expected, string mark = null)
             {
                 var snap = Snap(s);
-                var r = ServerHandlers.EnterStage(s, data, Ctx(), stage, team);
+                var r = ServerHandlers.EnterStage(s, data, Ctx(), stage, team, mark ?? ChessReplay.DataMark(data));
                 AssertRejected(r, expected, s, snap, label);
             }
 
-            Case("unknown stage", Drained(), "nope", Team(), CommandCode.Invalid);
-            Case("null stage id", Drained(), null, Team(), CommandCode.Invalid);
-            Case("story stage, locked, empty team", Drained(), "st", Team(), CommandCode.WrongKind);
-            Case("locked battle stage", Drained(), "s2", Team(), CommandCode.Locked);
-            Case("empty team", Drained(), "s1", Team(), CommandCode.EmptyTeam);
+            var none = new List<ChessPlacement>();
+            var unowned = new List<ChessPlacement> { ChessTestData.Place(ChessClass.Pawn, 0, 5) };
+            data.Stages.Add(new StageData { Id = "empty" });
+            Case("wrong data mark, unknown stage", Drained(), "nope", none, CommandCode.DataMismatch, "other");
+            Case("unknown stage", Drained(), "nope", none, CommandCode.Invalid);
+            Case("null stage id", Drained(), null, none, CommandCode.Invalid);
+            Case("story stage, locked, empty team", Drained(), "st", none, CommandCode.WrongKind);
+            Case("stage without enemies, locked", Drained(), "empty", none, CommandCode.Invalid);
+            Case("locked battle stage", Drained(), "s2", none, CommandCode.Locked);
+            Case("empty team", Drained(), "s1", none, CommandCode.EmptyTeam);
             Case("null team", Drained(), "s1", null, CommandCode.EmptyTeam);
-            Case("over MaxTeamSize, unowned member", Drained(), "s1", Team("a", "b", "c", "zzz"), CommandCode.Invalid);
-            Case("duplicate id, unowned member", Drained(), "s1", Team("a", "a", "zzz"), CommandCode.Invalid);
-            Case("unowned member", Drained(), "s1", Team("a", "zzz"), CommandCode.NotOwned);
-            Case("null member", Drained(), "s1", Team("a", null), CommandCode.NotOwned);
-            Case("not enough stamina", Drained(), "s1", Team("a"), CommandCode.NotEnoughStamina);
+            Case("unowned member on a bad cell", Drained(), "s1", unowned, CommandCode.NotOwned);
+            Case("null member", Drained(), "s1", new List<ChessPlacement> { null }, CommandCode.NotOwned);
+            Case("member without id", Drained(), "s1", new List<ChessPlacement> { new ChessPlacement { CharacterId = null } }, CommandCode.NotOwned);
+            Case("no King", Drained(), "s1", Team().GetRange(1, 2), CommandCode.BadFormation);
+            Case("not enough stamina", Drained(), "s1", Team(), CommandCode.NotEnoughStamina);
 
             // Thiếu thể lực sau khi đã hồi một phần: mốc và số hồi của state gốc vẫn y nguyên.
             var partial = State();
             partial.Stamina = new StaminaState { Current = 5, AnchorUtcTicks = T0.Ticks - 650 * TimeSpan.TicksPerSecond };
-            Case("not enough stamina after regen", partial, "s1", Team("a"), CommandCode.NotEnoughStamina);
+            Case("not enough stamina after regen", partial, "s1", Team(), CommandCode.NotEnoughStamina);
 
             // Đối chứng: mở khoá đúng thì qua; chính màn đã qua luôn mở dù màn trước chưa qua.
-            Assert.AreEqual(CommandCode.Ok, Enter(State("s1"), "s2", "a").Code, "s2 opens once s1 is cleared");
-            Assert.AreEqual(CommandCode.Ok, Enter(State("s2"), "s2", "a").Code, "a cleared stage stays open even if the one before is not cleared");
-            Assert.AreEqual(CommandCode.Ok, Enter(State("s1", "s2", "st"), "s3", "a", "b", "c").Code, "three members is the limit, and clearing the story opens s3");
-            Assert.AreEqual(CommandCode.Locked, Enter(State("s1", "s2"), "s3", "a").Code, "s3 waits for the story stage");
+            Assert.AreEqual(CommandCode.Ok, Enter(State("s1"), "s2").Code, "s2 opens once s1 is cleared");
+            Assert.AreEqual(CommandCode.Ok, Enter(State("s2"), "s2").Code, "a cleared stage stays open even if the one before is not cleared");
+            Assert.AreEqual(CommandCode.Ok, Enter(State("s1", "s2", "st"), "s3").Code, "clearing the story opens s3");
+            Assert.AreEqual(CommandCode.Locked, Enter(State("s1", "s2"), "s3").Code, "s3 waits for the story stage");
+        }
+
+        [Test]
+        public void Enter_BadFormation_NoStaminaSpent()
+        {
+            var s = State();
+            s.Stamina = new StaminaState { Current = 50, AnchorUtcTicks = T0.Ticks - 100 * TimeSpan.TicksPerSecond };
+            var snap = Snap(s);
+            void Case(string label, params ChessPlacement[] team) =>
+                AssertRejected(EnterWith(s, Data(), Ctx(T0.AddSeconds(1000)), "s1", new List<ChessPlacement>(team)), CommandCode.BadFormation, s, snap, label);
+            var king = ChessTestData.Place(ChessClass.King, 0, 0);
+
+            Case("the King alone", king);
+            Case("third row", king, ChessTestData.Place(ChessClass.Queen, 0, 2));
+            Case("two pieces on one cell", king, ChessTestData.Place(ChessClass.Queen, 0, 0));
+            Case("the same character twice", king, ChessTestData.Place(ChessClass.Rook, 1, 0), ChessTestData.Place(ChessClass.Rook, 2, 0));
+            Case("negative cell", king, new ChessPlacement { CharacterId = "queen", Cell = -1 });
+        }
+
+        [Test]
+        public void Enter_DataMismatch_NoStaminaSpent()
+        {
+            var s = State();
+            var snap = Snap(s);
+            foreach (var mark in new[] { null, "", ChessReplay.DataMark(Data(), ChessReplay.RulesVersion + 1) })
+                AssertRejected(ServerHandlers.EnterStage(s, Data(), Ctx(), "s1", Team(), mark), CommandCode.DataMismatch, s, snap, $"mark '{mark}'");
+        }
+
+        [Test]
+        public void Enter_UsesServerLevelsAndStars_IgnoresClient()
+        {
+            var s = State();
+            s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "queen", Level = 4 });
+            s.StarUps.Add(new StarUpEntry { CharacterId = "knight", Count = 2 });
+            var sent = Team();
+            sent.Reverse();
+            foreach (var t in sent) (t.Level, t.StarUps) = (99, 9);
+
+            var payload = (EnterStagePayload)EnterWith(s, Data(), Ctx(), "s1", sent).Payload;
+
+            var expected = new[] { ("knight", 3, 1, 2), ("queen", 2, 4, 0), ("king", 0, 1, 0) };
+            CollectionAssert.AreEqual(expected, s.PendingBattle.Team.ConvertAll(t => (t.CharacterId, t.Cell, t.Level, t.StarUps)), "the order sent is kept");
+            CollectionAssert.AreEqual(expected, payload.Team.ConvertAll(t => (t.CharacterId, t.Cell, t.Level, t.StarUps)));
+            Assert.AreNotEqual(0u, s.PendingBattle.Seed);
+            Assert.AreEqual(s.PendingBattle.Seed, payload.Seed);
         }
 
         [Test]
@@ -124,15 +196,13 @@ namespace BunDauPeo.Tests
         {
             var s = State();
             s.Stamina = new StaminaState { Current = 50, AnchorUtcTicks = T0.Ticks - 100 * TimeSpan.TicksPerSecond };
+            s.OwnedCharacterIds.Remove("queen");
             var snap = Snap(s);
 
-            var r = ServerHandlers.EnterStage(s, Data(), Ctx(T0.AddSeconds(1000)), "s1", Team("a", "zzz"));
+            AssertRejected(EnterWith(s, Data(), Ctx(T0.AddSeconds(1000)), "s1", Team()), CommandCode.NotOwned, s, snap, "unowned member");
 
-            AssertRejected(r, CommandCode.NotOwned, s, snap, "unowned member");
-            Assert.AreEqual("", s.PendingTicket);
-
-            var ok = ServerHandlers.EnterStage(s, Data(), Ctx(T0.AddSeconds(1000)), "s1", Team("a", "b"));
-            Assert.AreEqual(CommandCode.Ok, ok.Code, "the same state accepts a valid team afterwards");
+            s.OwnedCharacterIds.Add("queen");
+            Assert.AreEqual(CommandCode.Ok, EnterWith(s, Data(), Ctx(T0.AddSeconds(1000)), "s1", Team()).Code, "the same state accepts a valid team afterwards");
         }
 
         [Test]
@@ -142,7 +212,7 @@ namespace BunDauPeo.Tests
             var s = State();
             s.Stamina = new StaminaState { Current = 50, AnchorUtcTicks = T0.Ticks - 750 * TimeSpan.TicksPerSecond };
 
-            var r = Enter(s, "s1", "a", "b");
+            var r = Enter(s, "s1");
 
             Assert.AreEqual(CommandCode.Ok, r.Code);
             Assert.AreSame(s, r.State);
@@ -155,37 +225,36 @@ namespace BunDauPeo.Tests
 
             // Từ đầy: mốc hồi bắt đầu đúng giờ server.
             var full = State();
-            Assert.AreEqual(CommandCode.Ok, Enter(full, "s1", "a").Code);
+            Assert.AreEqual(CommandCode.Ok, Enter(full, "s1").Code);
             Assert.AreEqual((90, T0.Ticks), (full.Stamina.Current, full.Stamina.AnchorUtcTicks));
 
             // Cùng state, giờ server khác thì kết quả khác: thể lực đo theo ctx, không theo máy.
             var later = State();
             later.Stamina = new StaminaState { Current = 50, AnchorUtcTicks = T0.Ticks };
-            ServerHandlers.EnterStage(later, Data(), Ctx(T0.AddSeconds(3 * 300)), "s1", Team("a"));
+            EnterWith(later, Data(), Ctx(T0.AddSeconds(3 * 300)), "s1", Team());
             Assert.AreEqual(43, later.Stamina.Current, "50 + 3 - 10");
         }
 
         [Test]
-        public void Enter_Again_ReplacesTicket()
+        public void Enter_NewTicketReplacesOld()
         {
             var data = Data();
             var s = State("s1");
             var ctx = Ctx();
 
-            var first = ServerHandlers.EnterStage(s, data, ctx, "s1", Team("a"));
-            var oldTicket = ((EnterStagePayload)first.Payload).Ticket;
-            var second = ServerHandlers.EnterStage(first.State, data, ctx, "s2", Team("a"));
+            Assert.AreEqual(CommandCode.Ok, EnterWith(s, data, ctx, "s1", Team()).Code);
+            var (oldTicket, oldSeed) = (s.PendingTicket, s.PendingBattle.Seed);
+            Assert.AreEqual(CommandCode.Ok, EnterWith(s, data, ctx, "s2", Team()).Code);
 
-            Assert.AreEqual(CommandCode.Ok, second.Code);
-            var newTicket = ((EnterStagePayload)second.Payload).Ticket;
-            Assert.AreNotEqual(oldTicket, newTicket);
-            Assert.AreEqual((newTicket, "s2"), (s.PendingTicket, s.PendingStageId));
+            Assert.AreNotEqual(oldTicket, s.PendingTicket);
+            Assert.AreNotEqual(oldSeed, s.PendingBattle.Seed);
+            Assert.AreEqual("s2", s.PendingStageId);
             Assert.AreEqual(100 - 10 - 20, s.Stamina.Current, "both entries paid");
 
+            var moves = WinningMoves(s, data);
             var snap = Snap(s);
-            var stale = ServerHandlers.CompleteStage(s, data, Ctx(), oldTicket, true);
-            AssertRejected(stale, CommandCode.TicketMismatch, s, snap, "the replaced ticket");
-            Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStage(s, data, Ctx(), newTicket, true).Code);
+            AssertRejected(ServerHandlers.CompleteStage(s, data, Ctx(), oldTicket, moves), CommandCode.TicketMismatch, s, snap, "the replaced ticket");
+            Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStage(s, data, Ctx(), s.PendingTicket, moves).Code);
         }
 
         [Test]
@@ -198,59 +267,275 @@ namespace BunDauPeo.Tests
             foreach (var ticket in new[] { "", null, "t1" })
             {
                 var snap = Snap(none);
-                AssertRejected(ServerHandlers.CompleteStage(none, data, Ctx(), ticket, true), CommandCode.TicketMismatch, none, snap, $"no pending, ticket '{ticket}'");
+                AssertRejected(ServerHandlers.CompleteStage(none, data, Ctx(), ticket, null), CommandCode.TicketMismatch, none, snap, $"no pending, ticket '{ticket}'");
             }
 
             var pending = State();
+            Enter(pending, "s1");
             pending.PendingTicket = "t5";
-            pending.PendingStageId = "s1";
+            var moves = WinningMoves(pending, data);
             foreach (var ticket in new[] { "", null, "t4", "T5", "t5 " })
             {
                 var snap = Snap(pending);
-                AssertRejected(ServerHandlers.CompleteStage(pending, data, Ctx(), ticket, true), CommandCode.TicketMismatch, pending, snap, $"ticket '{ticket}'");
-                AssertRejected(ServerHandlers.CompleteStage(pending, data, Ctx(), ticket, false), CommandCode.TicketMismatch, pending, snap, $"lost, ticket '{ticket}'");
+                AssertRejected(ServerHandlers.CompleteStage(pending, data, Ctx(), ticket, moves), CommandCode.TicketMismatch, pending, snap, $"ticket '{ticket}'");
             }
 
             // Ticket đúng nhưng màn đã biến khỏi dữ liệu: từ chối, không ghi gì.
             pending.PendingStageId = "gone";
             var goneSnap = Snap(pending);
-            AssertRejected(ServerHandlers.CompleteStage(pending, data, Ctx(), "t5", true), CommandCode.Invalid, pending, goneSnap, "stage missing from data");
+            AssertRejected(ServerHandlers.CompleteStage(pending, data, Ctx(), "t5", moves), CommandCode.Invalid, pending, goneSnap, "stage missing from data");
         }
 
         [Test]
-        public void Complete_Won_FirstThenRepeat()
+        public void Complete_ReplayWon_GrantsFixedPlusOnce_FirstTime()
         {
-            var data = Data();
             var s = State();
             s.Gem = 1000;
-            var ctx = Ctx();
 
-            var enter = ServerHandlers.EnterStage(s, data, ctx, "s1", Team("a"));
-            var first = ServerHandlers.CompleteStage(s, data, Ctx(), ((EnterStagePayload)enter.Payload).Ticket, true);
+            var r = Win(s, "s1");
 
-            Assert.AreEqual(CommandCode.Ok, first.Code);
-            var p1 = (StageRewardPayload)first.Payload;
-            Assert.AreEqual((true, 100L, 5L), (p1.FirstClear, p1.Gem, p1.Coin));
-            Assert.AreEqual(1100, s.Gem);
-            CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
-            Assert.AreEqual(("", ""), (s.PendingTicket, s.PendingStageId), "the ticket is spent");
-
-            var again = ServerHandlers.EnterStage(s, data, ctx, "s1", Team("a"));
-            var repeat = ServerHandlers.CompleteStage(s, data, Ctx(), ((EnterStagePayload)again.Payload).Ticket, true);
-
-            var p2 = (StageRewardPayload)repeat.Payload;
-            Assert.AreEqual((false, 10L, 1L), (p2.FirstClear, p2.Gem, p2.Coin));
+            Assert.AreEqual(CommandCode.Ok, r.Code);
+            var p = (StageRewardPayload)r.Payload;
+            Assert.AreEqual((true, 110L, 6L), (p.FirstClear, p.Gem, p.Coin), "fixed 10 + 1, one-time 100 + 5");
+            Assert.AreEqual((10L, 1L, 100L, 5L), (p.Fixed.Gem, p.Fixed.Coin, p.Once.Gem, p.Once.Coin));
             Assert.AreEqual(1110, s.Gem);
+            CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
+            Assert.AreEqual(("", "", 0u, 0), (s.PendingTicket, s.PendingStageId, s.PendingBattle.Seed, s.PendingBattle.Team.Count), "the ticket is spent");
+            Assert.IsEmpty(s.StageStars, "stars are no longer recorded");
+        }
+
+        [Test]
+        public void Complete_SecondWin_FixedOnly()
+        {
+            var s = State();
+            s.Gem = 1000;
+            Win(s, "s1");
+
+            var p = (StageRewardPayload)Win(s, "s1").Payload;
+
+            Assert.AreEqual((false, 10L, 1L), (p.FirstClear, p.Gem, p.Coin));
+            Assert.AreEqual((10L, 0L, 0L, 0), (p.Fixed.Gem, p.Once.Gem, p.Once.Coin, p.Once.Items.Count));
+            Assert.AreEqual(1120, s.Gem);
             CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages, "cleared once, not twice");
 
             // Màn khác có số khác: thưởng lấy đúng màn đã vào, không phải màn đầu danh sách.
-            var s2 = ServerHandlers.EnterStage(s, data, ctx, "s2", Team("a"));
-            var p3 = (StageRewardPayload)ServerHandlers.CompleteStage(s, data, Ctx(), ((EnterStagePayload)s2.Payload).Ticket, true).Payload;
-            Assert.AreEqual((true, 200L, 7L), (p3.FirstClear, p3.Gem, p3.Coin));
-            Assert.AreEqual(1310, s.Gem);
+            var other = (StageRewardPayload)Win(s, "s2").Payload;
+            Assert.AreEqual((true, 220L, 9L), (other.FirstClear, other.Gem, other.Coin));
         }
 
-        // Màn s1 thưởng Item: lần đầu 4 nguyên liệu + 3 mảnh, đánh lại 1 nguyên liệu.
+        // Không ra thắng: ghi state (vé mất) nhưng không thưởng, không qua màn, không tính trận thắng.
+        void AssertLost(string label, Func<List<ChessMove>, List<ChessMove>> change, GameData data = null)
+        {
+            data ??= Data();
+            var s = State();
+            s.Gem = 1000;
+            EnterWith(s, data, Ctx(), "s1", Team());
+            var moves = change(ChessTestData.PlayOut(data, data.Stages[0], s.PendingBattle.Team, s.PendingBattle.Seed).PlayerMoves);
+            var (ticket, coin, stamina) = (s.PendingTicket, s.Coin, s.Stamina.Current);
+
+            var r = ServerHandlers.CompleteStage(s, data, Ctx(), ticket, moves);
+
+            Assert.AreEqual(CommandCode.BattleRejected, r.Code, label);
+            Assert.AreSame(s, r.State, label + ": the spent ticket is saved");
+            Assert.IsNull(r.Payload, label);
+            Assert.AreEqual((1000L, coin, stamina, 0), (s.Gem, s.Coin, s.Stamina.Current, s.Missions.DailyWins), label);
+            CollectionAssert.IsEmpty(s.ClearedStages, label);
+            CollectionAssert.IsEmpty(s.Items, label);
+            Assert.AreEqual(("", "", 0u), (s.PendingTicket, s.PendingStageId, s.PendingBattle.Seed), label);
+            Assert.AreEqual(CommandCode.TicketMismatch, ServerHandlers.CompleteStage(s, data, Ctx(), ticket, moves).Code, label + ": no second try");
+        }
+
+        // Server lên số liệu mới giữa trận: nước thắng cũ không còn thắng thì hoàn thể lực, mã riêng, vé vẫn mất.
+        [Test]
+        public void Complete_StageChangedMidBattle_Outdated_StaminaBack()
+        {
+            var s = State();
+            s.Gem = 1000;
+            var before = s.Stamina.Current;
+            EnterWith(s, Data(), Ctx(), "s1", Team());
+            var moves = WinningMoves(s, Data());
+            var data = Data();
+            data.Stages[0].Enemies[0].Level = 5000;
+
+            var r = ServerHandlers.CompleteStage(s, data, Ctx(), s.PendingTicket, moves);
+
+            Assert.AreEqual(CommandCode.BattleOutdated, r.Code);
+            Assert.AreSame(s, r.State);
+            Assert.AreEqual((before, 1000L, "", ""), (s.Stamina.Current, s.Gem, s.PendingTicket, s.PendingBattle.DataMark));
+            CollectionAssert.IsEmpty(s.ClearedStages);
+        }
+
+        // Số liệu đổi ở chỗ khác, hoặc nhân vật lên cấp giữa trận: trận vẫn ra thắng nên vẫn có thưởng.
+        [Test]
+        public void Complete_OtherStageChangedOrLevelUpMidBattle_StillPaid()
+        {
+            var s = State();
+            s.Gem = 1000;
+            EnterWith(s, Data(), Ctx(), "s1", Team());
+            var moves = WinningMoves(s, Data());
+            var data = Data();
+            data.Stages[1].Enemies[0].Level = 5000;
+            s.CharacterLevels.RemoveAll(e => e.CharacterId == "queen");
+            s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "queen", Level = 9 });
+
+            Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStage(s, data, Ctx(), s.PendingTicket, moves).Code);
+            Assert.AreEqual(1110, s.Gem);
+        }
+
+        [Test]
+        public void Complete_IllegalMove_NoReward_TicketCleared()
+        {
+            AssertLost("first move goes off the board", moves =>
+            {
+                var bad = moves[0];
+                bad.To = 99;
+                moves[0] = bad;
+                return moves;
+            });
+            AssertLost("a move after the end", moves => { moves.Add(moves[0]); return moves; });
+            AssertLost("too many moves", moves => { while (moves.Count <= 100) moves.Add(moves[0]); return moves; });
+        }
+
+        [Test]
+        public void Complete_Unfinished_NoReward()
+        {
+            AssertLost("last move missing", moves => moves.GetRange(0, moves.Count - 1));
+            AssertLost("no moves", moves => new List<ChessMove>());
+            AssertLost("null moves", moves => null);
+        }
+
+        [Test]
+        public void Complete_ReplayLost_NoReward()
+        {
+            var data = Data();
+            data.Stages[0].AiLevel = (int)ChessAiLevel.Normal;
+            for (var column = 0; column < 6; column++) data.Stages[0].Enemies.Add(ChessTestData.Enemy(ChessClass.Queen, column, 4, 100));
+            AssertLost("a real battle that was lost", moves => moves, data);
+        }
+
+        // Vé cấp trước trận cờ (state cũ) không có hạt giống.
+        [Test]
+        public void Complete_OldTicketWithoutSeed_BattleRejected()
+        {
+            var s = State();
+            (s.PendingTicket, s.PendingStageId) = ("t", "s1");
+            Assert.AreEqual(CommandCode.BattleRejected, ServerHandlers.CompleteStage(s, Data(), Ctx(), "t", new List<ChessMove>()).Code);
+        }
+
+        static ServerRequest Req(string id) => new ServerRequest { ProtocolVersion = ServerProtocol.Version, SessionId = "sess", RequestId = id };
+
+        static string Json(object value) => UnityEngine.JsonUtility.ToJson(value);
+
+        [Test]
+        public void Complete_SameRequestId_RewardOnce_SamePayload()
+        {
+            var data = Data();
+            var s = State();
+            s.ActiveSessionId = "sess";
+            s.Gem = 1000;
+            var entered = CommandRunner.Run(s, Req("enter"), x => EnterWith(x, data, Ctx(), "s1", Team()), Json).ToWrite;
+            var moves = WinningMoves(entered, data);
+            CommandRun Complete(ServerState from) =>
+                CommandRunner.Run(from, Req("win"), x => ServerHandlers.CompleteStage(x, data, Ctx(), entered.PendingTicket, moves), Json);
+
+            var first = Complete(entered);
+            var second = Complete(first.ToWrite);
+
+            Assert.AreEqual(((int)CommandCode.Ok, 1110L), (first.Response.Code, first.ToWrite.Gem));
+            Assert.IsNull(second.ToWrite);
+            Assert.AreEqual((first.Response.Code, first.Response.ResultJson), (second.Response.Code, second.Response.ResultJson));
+            Assert.AreEqual(1110, second.Response.State.Gem);
+        }
+
+        // Bản trễ của lệnh vào màn hoặc quét (đã chạy trước lệnh cuối) không trừ thể lực, không cấp vé lần hai.
+        [Test]
+        public void LateEnterOrSweep_NotRunAgain()
+        {
+            var data = Data();
+            var s = State("s1");
+            s.ActiveSessionId = "sess";
+            s.Items.Add(new ItemCount(ServerHandlers.SweepTicketId, 5));
+            CommandRun Sweep(ServerState from, string id) => CommandRunner.Run(from, Req(id), x => ServerHandlers.SweepStage(x, data, Ctx(), "s1"), Json);
+            CommandRun Enter1(ServerState from, string id) => CommandRunner.Run(from, Req(id), x => EnterWith(x, data, Ctx(), "s1", Team()), Json);
+
+            var state = Enter1(Sweep(Enter1(s, "a").ToWrite, "b").ToWrite, "c").ToWrite;
+            var snap = Snap(state);
+
+            foreach (var late in new[] { Enter1(state, "a"), Sweep(state, "b") })
+            {
+                Assert.AreEqual((int)CommandCode.AlreadyDone, late.Response.Code);
+                Assert.IsNull(late.ToWrite);
+                Assert.AreEqual(snap, Snap(late.Response.State));
+            }
+        }
+
+        // ---- Quét ----
+
+        static ServerState WithTickets(int tickets, params string[] cleared)
+        {
+            var s = State(cleared);
+            s.Gem = 1000;
+            if (tickets > 0) s.Items.Add(new ItemCount(ServerHandlers.SweepTicketId, tickets));
+            return s;
+        }
+
+        [Test]
+        public void Sweep_NotCleared_Rejected()
+        {
+            // s2 đang mở (s1 đã qua) nhưng chưa thắng lần nào.
+            var s = WithTickets(1, "s1", "st");
+            foreach (var (stage, code) in new[] { ("s2", CommandCode.NotCleared), ("st", CommandCode.WrongKind), ("nope", CommandCode.Invalid) })
+            {
+                var snap = Snap(s);
+                AssertRejected(ServerHandlers.SweepStage(s, Data(), Ctx(), stage), code, s, snap, stage);
+            }
+        }
+
+        // Tài khoản cũ đã qua màn mà chương chưa có đội địch: không quét lấy Gem được.
+        [Test]
+        public void Sweep_StageWithoutEnemies_Rejected()
+        {
+            var data = Data();
+            data.Stages[0].Enemies.Clear();
+            var s = WithTickets(1, "s1");
+            var snap = Snap(s);
+            AssertRejected(ServerHandlers.SweepStage(s, data, Ctx(), "s1"), CommandCode.Invalid, s, snap, "no enemies");
+        }
+
+        [Test]
+        public void Sweep_NoTicket_Rejected_NoStamina()
+        {
+            var s = WithTickets(0, "s1");
+            var snap = Snap(s);
+            AssertRejected(ServerHandlers.SweepStage(s, Data(), Ctx(), "s1"), CommandCode.NotEnoughTickets, s, snap, "no ticket");
+
+            // Có vé nhưng thiếu thể lực: vé cũng không mất.
+            var tired = WithTickets(1, "s1");
+            tired.Stamina = new StaminaState { Current = 9, AnchorUtcTicks = T0.Ticks };
+            snap = Snap(tired);
+            AssertRejected(ServerHandlers.SweepStage(tired, Data(), Ctx(), "s1"), CommandCode.NotEnoughStamina, tired, snap, "low stamina");
+        }
+
+        [Test]
+        public void Sweep_GrantsFixed_ExpAndDailyWin()
+        {
+            var s = WithTickets(2, "s1");
+            var coin = s.Coin;
+            var data = ItemData();
+
+            var r = ServerHandlers.SweepStage(s, data, Ctx(), "s1");
+
+            Assert.AreEqual(CommandCode.Ok, r.Code);
+            var p = (StageRewardPayload)r.Payload;
+            Assert.AreEqual((false, 10L, 1L, 10, 1, 10L), (p.FirstClear, p.Gem, p.Coin, p.StaminaCost, p.PlayerLevelsGained, p.LevelUpCoin));
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 1) }, p.Items, "fixed items only");
+            Assert.AreEqual((0L, 0), (p.Once.Gem, p.Once.Items.Count));
+            Assert.AreEqual((1010L, coin + 1 + 10, 90, 10L, 1), (s.Gem, s.Coin, s.Stamina.Current, s.PlayerExp, s.Missions.DailyWins));
+            Assert.AreEqual((1L, 1L), (InventoryRules.Count(s, ServerHandlers.SweepTicketId), InventoryRules.Count(s, "item_farm")));
+            Assert.AreEqual("", s.PendingTicket, "a sweep never touches the pending battle");
+        }
+
+        // Màn s1 thưởng Item: Một lần 4 nguyên liệu + 3 mảnh, Cố định 1 nguyên liệu.
         static GameData ItemData()
         {
             var data = Data();
@@ -259,58 +544,45 @@ namespace BunDauPeo.Tests
             return data;
         }
 
-        StageRewardPayload Complete(ServerState s, GameData data, bool won)
-        {
-            var enter = ServerHandlers.EnterStage(s, data, Ctx(), "s1", Team("a"));
-            return (StageRewardPayload)ServerHandlers.CompleteStage(s, data, Ctx(), ((EnterStagePayload)enter.Payload).Ticket, won).Payload;
-        }
-
         [Test]
         public void CompleteStage_Won_GrantsGemCoinItems_ThroughGrant()
         {
             var s = State();
-            s.Gem = 1000;
             var coin = s.Coin;
-            var p = Complete(s, ItemData(), true);
-            Assert.AreEqual((true, 100L, 5L), (p.FirstClear, p.Gem, p.Coin));
-            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 4), new ItemCount("item_frag_a", 3) }, p.Items);
+            var p = (StageRewardPayload)Win(s, "s1", ItemData()).Payload;
+            CollectionAssert.AreEquivalent(new[] { new ItemCount("item_farm", 5), new ItemCount("item_frag_a", 3) }, p.Items, "fixed 1 + one-time 4 in one line");
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 1) }, p.Fixed.Items);
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 4), new ItemCount("item_frag_a", 3) }, p.Once.Items);
             CollectionAssert.IsEmpty(p.Mailed);
-            Assert.AreEqual(1100, s.Gem);
-            Assert.AreEqual(coin + 10 + 5, s.Coin, "entry level-up 10 + stage Coin 5");
-            Assert.AreEqual((4L, 3L), (InventoryRules.Count(s, "item_farm"), InventoryRules.Count(s, "item_frag_a")));
+            Assert.AreEqual(coin + 10 + 6, s.Coin, "entry level-up 10 + stage Coin 6");
+            Assert.AreEqual((5L, 3L), (InventoryRules.Count(s, "item_farm"), InventoryRules.Count(s, "item_frag_a")));
 
-            var repeat = Complete(s, ItemData(), true);
+            var repeat = (StageRewardPayload)Win(s, "s1", ItemData()).Payload;
             CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 1) }, repeat.Items);
-            Assert.AreEqual(5L, InventoryRules.Count(s, "item_farm"));
+            Assert.AreEqual(6L, InventoryRules.Count(s, "item_farm"));
         }
 
         [Test]
         public void CompleteStage_KhoDay_PayloadHasMailed()
         {
             var s = State();
-            s.Gem = 1000;
             s.Items.Add(new ItemCount("item_farm", 48));
-            var p = Complete(s, ItemData(), true);
-            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 2), new ItemCount("item_frag_a", 3) }, p.Items, "the fragment does not count toward the cap");
-            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 2) }, p.Mailed);
-            Assert.AreEqual(1, s.RewardMails.Count);
+            var p = (StageRewardPayload)Win(s, "s1", ItemData()).Payload;
+            CollectionAssert.AreEquivalent(new[] { new ItemCount("item_farm", 2), new ItemCount("item_frag_a", 3) }, p.Items, "the fragment does not count toward the cap");
+            CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 3) }, p.Mailed);
+            Assert.AreEqual(1, s.RewardMails.Count, "fixed and one-time overflow share one mail");
             Assert.AreEqual((ServerHandlers.MailSourceStage, "s1"), (s.RewardMails[0].SourceKey, s.RewardMails[0].SourceArg));
             Assert.AreEqual(50L, InventoryRules.Count(s, "item_farm"));
         }
 
         [Test]
-        public void CompleteStage_Lost_GrantsNothing()
+        public void CompleteStage_UnknownItem_ChangesNothing()
         {
+            var data = Data();
+            data.Stages[0].Repeat.Items = new List<ItemCount> { new ItemCount("nope", 1) };
             var s = State();
-            s.Gem = 1000;
-            var coin = s.Coin;
-            var p = Complete(s, ItemData(), false);
-            Assert.AreEqual((0L, 0L), (p.Gem, p.Coin));
-            CollectionAssert.IsEmpty(p.Items);
-            CollectionAssert.IsEmpty(s.Items);
-            Assert.AreEqual(1000, s.Gem);
-            Assert.AreEqual(coin + 10, s.Coin, "only the entry level-up Coin, no stage Coin");
-            CollectionAssert.IsEmpty(s.ClearedStages);
+            var r = Win(s, "s1", data);
+            Assert.AreEqual((CommandCode.UnknownItem, (ServerState)null), (r.Code, r.State));
         }
 
         // ---- EXP người chơi khi vào màn (spec Item 7.1) ----
@@ -319,7 +591,7 @@ namespace BunDauPeo.Tests
         public void EnterStage_AddsStaminaCostAsExp()
         {
             var s = State("s1", "s2", "st");
-            var r = Enter(s, "s3", "a");
+            var r = Enter(s, "s3");
             Assert.AreEqual(CommandCode.Ok, r.Code);
             Assert.AreEqual(30, s.PlayerExp);
         }
@@ -329,7 +601,7 @@ namespace BunDauPeo.Tests
         {
             var s = State();
             var coin = s.Coin;
-            var p = (EnterStagePayload)Enter(s, "s1", "a").Payload;
+            var p = (EnterStagePayload)Enter(s, "s1").Payload;
             Assert.AreEqual((1, 10L), (p.PlayerLevelsGained, p.LevelUpCoin), "10 EXP: level 1 -> 2, 5 Coin x 2");
             Assert.AreEqual(coin + 10, s.Coin);
         }
@@ -339,7 +611,7 @@ namespace BunDauPeo.Tests
         {
             var s = State("s1", "s2", "st");
             var coin = s.Coin;
-            var p = (EnterStagePayload)Enter(s, "s3", "a").Payload;
+            var p = (EnterStagePayload)Enter(s, "s3").Payload;
             Assert.AreEqual((2, 25L), (p.PlayerLevelsGained, p.LevelUpCoin), "30 EXP: level 1 -> 3, 5 x 2 + 5 x 3");
             Assert.AreEqual(coin + 25, s.Coin);
         }
@@ -350,30 +622,10 @@ namespace BunDauPeo.Tests
             var s = State("s1", "s2", "st");
             s.PlayerExp = 25;
             var coin = s.Coin;
-            var p = (EnterStagePayload)Enter(s, "s3", "a").Payload;
+            var p = (EnterStagePayload)Enter(s, "s3").Payload;
             Assert.AreEqual((0, 0L), (p.PlayerLevelsGained, p.LevelUpCoin));
             Assert.AreEqual(55, s.PlayerExp, "EXP still adds past the max level");
             Assert.AreEqual(coin, s.Coin);
-        }
-
-        [Test]
-        public void Complete_Lost_ClearsTicket_NoReward()
-        {
-            var data = Data();
-            var s = State();
-            s.Gem = 1000;
-            var enter = ServerHandlers.EnterStage(s, data, Ctx(), "s1", Team("a"));
-            var stamina = (s.Stamina.Current, s.Stamina.AnchorUtcTicks);
-
-            var lost = ServerHandlers.CompleteStage(s, data, Ctx(), ((EnterStagePayload)enter.Payload).Ticket, false);
-
-            Assert.AreEqual(CommandCode.Ok, lost.Code);
-            var p = (StageRewardPayload)lost.Payload;
-            Assert.AreEqual((false, 0L, 0L), (p.FirstClear, p.Gem, p.Coin));
-            Assert.AreEqual(1000, s.Gem);
-            CollectionAssert.IsEmpty(s.ClearedStages);
-            Assert.AreEqual(("", ""), (s.PendingTicket, s.PendingStageId));
-            Assert.AreEqual(stamina, (s.Stamina.Current, s.Stamina.AnchorUtcTicks), "the entry cost is not refunded");
         }
 
         [Test]
@@ -382,114 +634,27 @@ namespace BunDauPeo.Tests
             var data = Data();
             var s = State();
             s.Gem = 1000;
-            var ticket = ((EnterStagePayload)ServerHandlers.EnterStage(s, data, Ctx(), "s1", Team("a")).Payload).Ticket;
-            Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStage(s, data, Ctx(), ticket, true).Code);
+            EnterWith(s, data, Ctx(), "s1", Team());
+            var (ticket, moves) = (s.PendingTicket, WinningMoves(s, data));
+            Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStage(s, data, Ctx(), ticket, moves).Code);
             var snap = Snap(s);
 
-            var second = ServerHandlers.CompleteStage(s, data, Ctx(), ticket, true);
-
-            AssertRejected(second, CommandCode.TicketMismatch, s, snap, "the same ticket again");
-            Assert.AreEqual(1100, s.Gem, "paid once");
+            AssertRejected(ServerHandlers.CompleteStage(s, data, Ctx(), ticket, moves), CommandCode.TicketMismatch, s, snap, "the same ticket again");
+            Assert.AreEqual(1110, s.Gem, "paid once");
         }
 
-        // ---- Sao (Combat 2, phương án B): server giữ sao tốt nhất của mỗi màn ----
-
-        HandlerOutcome Finish(ServerState s, string stage, bool won, int stars)
-        {
-            var enter = ServerHandlers.EnterStage(s, Data(), Ctx(), stage, Team("a"));
-            Assert.AreEqual(CommandCode.Ok, enter.Code, $"setup: enter {stage}");
-            return ServerHandlers.CompleteStage(s, Data(), Ctx(), ((EnterStagePayload)enter.Payload).Ticket, won, stars);
-        }
-
-        // Không có mục thì struct mặc định cho 0.
-        static int StarsOf(ServerState s, string id) => s.StageStars.Find(e => e.Id == id).Stars;
+        // ---- Đăng nhập: cấp bù quân khởi đầu (spec Trận cờ 3.3) ----
 
         [Test]
-        public void CompleteStage_Won_ClampsStars_AtLeastOne()
+        public void Bootstrap_MissingStarter_Granted_Once()
         {
-            foreach (var (sent, kept) in new[] { (-4, 1), (0, 1), (1, 1), (2, 2), (3, 3), (9, 3) })
-            {
-                var s = State();
-                var p = (StageRewardPayload)Finish(s, "s1", true, sent).Payload;
-                Assert.AreEqual(kept, StarsOf(s, "s1"), $"sent {sent}");
-                Assert.AreEqual(kept, p.Stars, $"payload, sent {sent}");
-                Assert.AreEqual(1, s.StageStars.Count, $"one entry, sent {sent}");
-            }
-        }
+            var old = State();
+            old.OwnedCharacterIds = new List<string> { "queen", "knight" };
 
-        [Test]
-        public void CompleteStage_Won_FewerStarsLater_KeepsBest()
-        {
-            var s = State();
-            Finish(s, "s1", true, 3);
-
-            var p2 = (StageRewardPayload)Finish(s, "s1", true, 2).Payload;
-            var p1 = (StageRewardPayload)Finish(s, "s1", true, 1).Payload;
-
-            Assert.AreEqual(3, StarsOf(s, "s1"));
-            Assert.AreEqual((3, 3), (p2.Stars, p1.Stars), "the payload reports the best, not this run");
-            Assert.AreEqual(1, s.StageStars.Count);
-        }
-
-        [Test]
-        public void CompleteStage_Won_MoreStarsLater_RaisesBest_PerStage()
-        {
-            var s = State();
-            Finish(s, "s1", true, 1);
-            Finish(s, "s2", true, 2);
-
-            var p = (StageRewardPayload)Finish(s, "s1", true, 3).Payload;
-
-            Assert.AreEqual(3, p.Stars);
-            Assert.AreEqual(3, StarsOf(s, "s1"));
-            Assert.AreEqual(2, StarsOf(s, "s2"), "another stage keeps its own stars");
-            Assert.AreEqual(2, s.StageStars.Count, "raised in place, not added twice");
-        }
-
-        [Test]
-        public void CompleteStage_Lost_RecordsNoStars()
-        {
-            var s = State();
-            Finish(s, "s1", true, 1);
-
-            var p = (StageRewardPayload)Finish(s, "s1", false, 3).Payload;
-
-            Assert.AreEqual(1, StarsOf(s, "s1"), "a loss never raises stars, whatever the client sends");
-            Assert.AreEqual(0, p.Stars);
-            var fresh = State();
-            Finish(fresh, "s1", false, 3);
-            Assert.IsEmpty(fresh.StageStars);
-        }
-
-        [Test]
-        public void CompleteStage_Rejected_LeavesStarsUntouched()
-        {
-            var data = Data();
-            var s = State();
-            Finish(s, "s1", true, 1);
-            ServerHandlers.EnterStage(s, data, Ctx(), "s1", Team("a"));
-            var snap = Snap(s);
-
-            AssertRejected(ServerHandlers.CompleteStage(s, data, Ctx(), "wrong", true, 3), CommandCode.TicketMismatch, s, snap, "wrong ticket");
-            Assert.AreEqual(1, StarsOf(s, "s1"));
-        }
-
-        [Test]
-        public void Story_HasNoStars()
-        {
-            var s = State("s1", "s2");
-            Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStory(s, Data(), "st").Code);
-            Assert.IsEmpty(s.StageStars);
-        }
-
-        [Test]
-        public void ResetState_ClearsStars()
-        {
-            var s = State();
-            Finish(s, "s1", true, 3);
-            Assert.IsNotEmpty(s.StageStars, "setup");
-
-            Assert.IsEmpty(ServerHandlers.ResetState(Data(), "keep", DateTime.UtcNow).StageStars);
+            var first = ServerHandlers.Bootstrap(old, Data(), Ctx()).State;
+            CollectionAssert.AreEqual(new[] { "queen", "knight", "king" }, first.OwnedCharacterIds);
+            var second = ServerHandlers.Bootstrap(first, Data(), Ctx()).State;
+            CollectionAssert.AreEqual(new[] { "queen", "knight", "king" }, second.OwnedCharacterIds);
         }
 
         [Test]
@@ -516,7 +681,7 @@ namespace BunDauPeo.Tests
             var data = Data();
             var s = State("s1", "s2");
             var before = (s.Gem, s.Stamina.Current, s.Stamina.AnchorUtcTicks);
-            Assert.AreEqual(CommandCode.Locked, Enter(s, "s3", "a").Code, "setup: s3 is locked behind the story");
+            Assert.AreEqual(CommandCode.Locked, Enter(s, "s3").Code, "setup: s3 is locked behind the story");
 
             var r = ServerHandlers.CompleteStory(s, data, "st");
 
@@ -524,7 +689,7 @@ namespace BunDauPeo.Tests
             Assert.IsNull(r.Payload);
             CollectionAssert.AreEqual(new[] { "s1", "s2", "st" }, s.ClearedStages);
             Assert.AreEqual(before, (s.Gem, s.Stamina.Current, s.Stamina.AnchorUtcTicks), "no reward, no stamina");
-            Assert.AreEqual(CommandCode.Ok, Enter(s, "s3", "a").Code, "clearing the story opens the next stage");
+            Assert.AreEqual(CommandCode.Ok, Enter(s, "s3").Code, "clearing the story opens the next stage");
         }
 
         [Test]
@@ -536,7 +701,7 @@ namespace BunDauPeo.Tests
 
             Assert.AreEqual("keep-me", s.ActiveSessionId);
             Assert.AreEqual(1500, s.Gem);
-            CollectionAssert.AreEqual(new[] { "a", "b" }, s.OwnedCharacterIds);
+            CollectionAssert.AreEqual(new[] { "king", "knight" }, s.OwnedCharacterIds);
             Assert.AreEqual((100, 0L), (s.Stamina.Current, s.Stamina.AnchorUtcTicks), "full stamina");
             Assert.AreEqual(0, s.Revision);
             CollectionAssert.IsEmpty(s.ClearedStages);
@@ -544,44 +709,30 @@ namespace BunDauPeo.Tests
 
             s.OwnedCharacterIds.Add("x");
             var again = ServerHandlers.ResetState(data, "other", DateTime.UtcNow);
-            CollectionAssert.AreEqual(new[] { "a", "b" }, again.OwnedCharacterIds, "each reset is a fresh state");
-            CollectionAssert.AreEqual(new[] { "a", "b" }, data.NewGame.StarterCharacterIds, "the data is not shared with the state");
+            CollectionAssert.AreEqual(new[] { "king", "knight" }, again.OwnedCharacterIds, "each reset is a fresh state");
+            CollectionAssert.AreEqual(new[] { "king", "knight" }, data.NewGame.StarterCharacterIds, "the data is not shared with the state");
         }
     
 
         [Test]
         public void CompleteStage_Won_CountsDailyWins()
         {
-            var data = Data();
             var s = State();
-            var ctx = Ctx();
-
-            foreach (var stage in new[] { "s1", "s1" })
-            {
-                var enter = ServerHandlers.EnterStage(s, data, ctx, stage, Team("a"));
-                Assert.AreEqual(CommandCode.Ok, ServerHandlers.CompleteStage(s, data, ctx, ((EnterStagePayload)enter.Payload).Ticket, true).Code);
-            }
+            Win(s, "s1");
+            Win(s, "s1");
             Assert.AreEqual(2, s.Missions.DailyWins, "a repeated stage still counts");
             Assert.AreEqual(MissionRules.DayIndex(T0), s.Missions.DailyDay);
-
-            var lost = ServerHandlers.EnterStage(s, data, ctx, "s1", Team("a"));
-            ServerHandlers.CompleteStage(s, data, ctx, ((EnterStagePayload)lost.Payload).Ticket, false);
-            Assert.AreEqual(2, s.Missions.DailyWins, "a loss does not count");
         }
 
         [Test]
         public void CompleteStage_NewDay_ResetsWinsThenCounts()
         {
-            var data = Data();
             var s = State();
             s.Missions.DailyDay = MissionRules.DayIndex(T0);
             s.Missions.DailyWins = 4;
             s.Missions.DailyClaimed.Add("daily_win_5");
             var nextDay = T0.AddDays(1);
-            var ctx = Ctx(nextDay);
-
-            var enter = ServerHandlers.EnterStage(s, data, ctx, "s1", Team("a"));
-            ServerHandlers.CompleteStage(s, data, ctx, ((EnterStagePayload)enter.Payload).Ticket, true);
+            Win(s, "s1", ctx: Ctx(nextDay));
 
             Assert.AreEqual(1, s.Missions.DailyWins, "the old 4 are gone, today's win is 1");
             CollectionAssert.IsEmpty(s.Missions.DailyClaimed);

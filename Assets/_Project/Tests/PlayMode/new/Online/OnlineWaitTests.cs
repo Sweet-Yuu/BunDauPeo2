@@ -238,20 +238,19 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return ClickWhenReady("Node" + battleIndex);
-            yield return ClickWhenReady("ChallengeButton");
-            yield return ClickWhenReady("TeamCard0");
+            ChessSteps.SaveTeam();
+            yield return ClickWhenReady(ChessSteps.PrepareButton);
+            yield return UiDriver.WaitForButton(ChessSteps.StartButton, ButtonTimeout);
+            yield return null; // trang vừa bật cần một khung mới nhận raycast
 
-            // Một thẻ đội có thể hỏi xác nhận trước khi gửi (NeedsConfirm): hộp đó không phải lệnh, nên chỉ đếm từ lúc gửi.
             var calls = _server.CommandCalls;
             var open = new TaskCompletionSource<bool>();
             _server.DelayNext(open);
-            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("StartButton").Status);
-            yield return null;
-            if (GameObject.Find("SmallConfirmYesButton") != null) yield return ClickWhenReady("SmallConfirmYesButton");
+            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(ChessSteps.StartButton).Status);
             yield return WaitUntil(() => WaitOverlay.IsBlocking, "lớp chờ bật khi vào trận");
             try
             {
-                Assert.AreNotEqual(ClickStatus.Clicked, UiDriver.Click("StartButton").Status, "lần bấm hai không được tới nút");
+                Assert.AreNotEqual(ClickStatus.Clicked, UiDriver.Click(ChessSteps.StartButton).Status, "lần bấm hai không được tới nút");
                 yield return new WaitForSecondsRealtime(0.2f);
                 Assert.AreEqual(calls + 1, _server.CommandCalls, "server nhận đúng một lệnh vào màn");
             }
@@ -260,7 +259,7 @@ namespace BunDauPeo.PlayModeTests
                 open.TrySetResult(true);
             }
 
-            yield return WaitForScene(BunDauPeo.UI.BattleView.BattleScene);
+            yield return WaitForScene(ChessBattleView.SceneName);
             Assert.AreEqual(calls + 1, _server.CommandCalls);
         }
 

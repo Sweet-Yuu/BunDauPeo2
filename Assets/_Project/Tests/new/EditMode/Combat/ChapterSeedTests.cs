@@ -76,19 +76,19 @@ namespace BunDauPeo.Tests
             CollectionAssert.IsEmpty(errors);
             var battle = (int)StageKind.Battle;
             // id | kind | thể lực | thưởng lần đầu (Coin, Gem, số dòng Item) | thưởng đánh lại (Coin, Gem, số dòng Item).
-            // Material/thuốc trong StageDefinition không còn xuất (spec Item 5.2): thưởng màn hiện chỉ có Gem tới khi thiết kế thêm Coin/Item.
+            // Material/thuốc trong StageDefinition không còn xuất (spec Item 5.2): chương 1 có thưởng mẫu: vé quét ở lần đầu, 1-10 thêm nguyên liệu thăng cấp (ProjectSetup.AddSampleStageItems).
             var expected = new[]
             {
-                $"st_1_1|{battle}|10|0,150,0|0,30,0",
-                $"st_1_2|{battle}|10|0,150,0|0,30,0",
-                $"st_1_3|{battle}|10|0,150,0|0,30,0",
-                $"st_1_4|{battle}|10|0,150,0|0,30,0",
-                $"st_1_5|{battle}|10|0,200,0|0,40,0",
-                $"st_1_6|{battle}|10|0,200,0|0,40,0",
-                $"st_1_7|{battle}|10|0,200,0|0,40,0",
-                $"st_1_8|{battle}|10|0,200,0|0,40,0",
-                $"st_1_9|{battle}|10|0,200,0|0,40,0",
-                $"st_1_10|{battle}|10|0,500,0|0,100,0",
+                $"st_1_1|{battle}|10|0,150,1|0,30,0",
+                $"st_1_2|{battle}|10|0,150,1|0,30,0",
+                $"st_1_3|{battle}|10|0,150,1|0,30,0",
+                $"st_1_4|{battle}|10|0,150,1|0,30,0",
+                $"st_1_5|{battle}|10|0,200,1|0,40,0",
+                $"st_1_6|{battle}|10|0,200,1|0,40,0",
+                $"st_1_7|{battle}|10|0,200,1|0,40,0",
+                $"st_1_8|{battle}|10|0,200,1|0,40,0",
+                $"st_1_9|{battle}|10|0,200,1|0,40,0",
+                $"st_1_10|{battle}|10|0,500,1|0,100,1",
                 $"st_2_1|{battle}|10|0,250,0|0,50,0",
                 $"st_2_2|{battle}|10|0,250,0|0,50,0",
                 $"st_2_3|{battle}|10|0,250,0|0,50,0",

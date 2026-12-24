@@ -38,6 +38,9 @@ namespace BunDauPeo.Rules
         public static HandlerOutcome Bootstrap(ServerState stateOrNull, GameData data, ServerContext ctx)
         {
             var state = stateOrNull == null || stateOrNull.Version < ServerState.CurrentVersion ? ServerState.NewGame(data) : stateOrNull.Clone();
+            // Tài khoản cũ thiếu quân khởi đầu (Vua…) thì cấp bù, nếu không là không vào được trận nào (spec Trận cờ 3.3).
+            foreach (var id in data.NewGame.StarterCharacterIds)
+                if (!state.OwnedCharacterIds.Contains(id)) state.OwnedCharacterIds.Add(id);
             state.ActiveSessionId = ctx.NewId();
             state.Revision++;
             return HandlerOutcome.Ok(state);

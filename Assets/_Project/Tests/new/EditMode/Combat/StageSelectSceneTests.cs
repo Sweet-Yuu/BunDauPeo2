@@ -48,58 +48,6 @@ namespace BunDauPeo.Tests
                 RestaurantSceneTests.AssertAllReferencesAssigned(RestaurantSceneTests.All<GachaView>(scene).Single());
             });
 
-        // S1 (trang kín màn): hai cột trong vùng trên vạch. Trái: tên, quái. Phải: thưởng, thể lực, cảnh báo, nút Thách đấu dưới-phải.
-        // Nút Huỷ là nút Quay lại ở góc trên-trái.
-        [Test]
-        public void StageSelectScene_InfoPopup_TwoColumns_InsideBox() =>
-            WithStageSelect(scene =>
-            {
-                var popup = RestaurantSceneTests.All<StageInfoPopup>(scene).Single();
-                var so = new SerializedObject(popup);
-                var box = (RectTransform)RootOf(popup).transform.Find("InfoBox");
-                Assert.IsNotNull(box);
-                var boxRect = RestaurantSceneTests.InReferenceCanvas(box);
-                Assert.AreEqual(new Rect(0, HubNav.BarHeight, 1920, 1080 - HubNav.BarHeight), boxRect, "the page box covers the screen above the bar");
-
-                var row = (RewardRow)so.FindProperty("_rewardRow").objectReferenceValue;
-                Assert.IsNotNull(row);
-                var members = box.GetComponentsInChildren<Text>(true).Select(t => (Component)t)
-                    .Concat(box.GetComponentsInChildren<Button>(true))
-                    .Append(row)
-                    .Concat(ReadArray<Image>(so.FindProperty("_cells")).Select(c => (Component)c))
-                    .ToArray();
-                foreach (var member in members)
-                {
-                    var rect = RestaurantSceneTests.InReferenceCanvas((RectTransform)member.transform);
-                    Assert.IsTrue(rect.xMin >= boxRect.xMin - 1f && rect.xMax <= boxRect.xMax + 1f
-                                  && rect.yMin >= boxRect.yMin - 1f && rect.yMax <= boxRect.yMax + 1f, $"{member.name} {rect} leaves the box {boxRect}");
-                }
-
-                var middle = boxRect.center.x;
-                var title = (Text)so.FindProperty("_title").objectReferenceValue;
-                Assert.AreEqual(TextAnchor.MiddleLeft, title.alignment, "the stage name is left-aligned");
-                var titleRect = RestaurantSceneTests.InReferenceCanvas(title.rectTransform);
-                Assert.Greater(titleRect.center.y, boxRect.center.y + boxRect.height / 4f, "the stage name sits at the top");
-
-                foreach (var image in ReadArray<Image>(so.FindProperty("_cells")))
-                    Assert.LessOrEqual(RestaurantSceneTests.InReferenceCanvas(image.rectTransform).xMax, middle, $"{image.name} enemy cell crosses into the right column");
-                Assert.GreaterOrEqual(RestaurantSceneTests.InReferenceCanvas((RectTransform)row.transform).xMin, middle, "RewardRow sits in the right column");
-
-                foreach (var name in new[] { "_staminaText", "_warningText", "_messageText" })
-                {
-                    var text = (Text)so.FindProperty(name).objectReferenceValue;
-                    Assert.GreaterOrEqual(RestaurantSceneTests.InReferenceCanvas(text.rectTransform).xMin, middle, $"{name} sits in the right column");
-                }
-
-                var cancel = RestaurantSceneTests.InReferenceCanvas((RectTransform)((Button)so.FindProperty("_cancelButton").objectReferenceValue).transform);
-                var challenge = RestaurantSceneTests.InReferenceCanvas((RectTransform)((Button)so.FindProperty("_challengeButton").objectReferenceValue).transform);
-                Assert.Greater(challenge.xMin, middle, "Challenge sits in the right column");
-                Assert.Less(challenge.center.y, boxRect.center.y, "Challenge sits at the bottom");
-                Assert.Greater(challenge.center.x, boxRect.center.x + boxRect.width / 4f, "Challenge sits at the bottom right");
-                Assert.IsFalse(cancel.Overlaps(challenge), "Cancel and Challenge overlap");
-                Assert.IsFalse(cancel.Overlaps(titleRect), "the Back button overlaps the stage name");
-            });
-
         private static T[] ReadArray<T>(SerializedProperty array) where T : Object
         {
             var items = new T[array.arraySize];
@@ -134,7 +82,23 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(root.activeSelf);
                 Assert.IsTrue(root.GetComponent<Image>().raycastTarget, "must block clicks behind it");
                 Assert.IsTrue(popup.gameObject.activeSelf);
-                Assert.AreSame(popup, new SerializedObject(RestaurantSceneTests.All<StageMapView>(scene).Single()).FindProperty("_team").objectReferenceValue);
+            });
+
+        // Đội hình thay Chọn đội: Bản đồ mở nó, và nằm trong HubNav._pages để Reset, đổi ngôn ngữ đóng được (L-035).
+        [Test]
+        public void FormationPageWired_StartsClosed_MapAndHubHoldIt() =>
+            WithStageSelect(scene =>
+            {
+                var page = RestaurantSceneTests.All<FormationPage>(scene).Single();
+                RestaurantSceneTests.AssertAllReferencesAssigned(page);
+                var root = RootOf(page);
+                Assert.IsFalse(root.activeSelf);
+                Assert.IsTrue(root.GetComponent<Image>().raycastTarget, "must block clicks behind it");
+                Assert.IsTrue(page.gameObject.activeSelf);
+                Assert.AreSame(page, new SerializedObject(RestaurantSceneTests.All<StageMapView>(scene).Single()).FindProperty("_formation").objectReferenceValue);
+                CollectionAssert.Contains(ReadArray<Object>(new SerializedObject(RestaurantSceneTests.All<HubNav>(scene).Single()).FindProperty("_pages")), page);
+                var entry = RestaurantSceneTests.All<FormationEntryButton>(scene).Single();
+                RestaurantSceneTests.AssertAllReferencesAssigned(entry);
             });
 
         // Đợt C, Chọn chế độ (spec 5.2): toạ độ trong spec tính từ góc trên-trái, InReferenceCanvas tính từ góc dưới-trái.
@@ -450,34 +414,6 @@ namespace BunDauPeo.Tests
                         if (j == i) continue;
                         Assert.IsFalse(rect.Overlaps(new Rect(nodes[j] - nodeRect.size / 2f, nodeRect.size)), $"lock {i} overlaps node {j}");
                     }
-                }
-            });
-
-        // B1: nhãn đợt do view giữ nên view phải tự ghi chữ lúc Open, không dựa vào chữ builder đã ghi sẵn (builder chạy ở tiếng Việt).
-        [Test]
-        public void InfoPopup_Open_WaveLabelsFollowLanguage() =>
-            WithStageSelect(scene =>
-            {
-                var stage = CombatTestData.Stage("s1", new[] { CombatTestData.Enemy() }, new[] { CombatTestData.Enemy() });
-                var rig = new CombatRig(new[] { stage });
-                var popup = RestaurantSceneTests.All<StageInfoPopup>(scene).Single();
-                var labels = ReadArray<Text>(new SerializedObject(popup).FindProperty("_waveLabels"));
-                try
-                {
-                    GameLanguage.Current = Language.En;
-                    popup.Open(rig.Service, stage);
-                    Assert.AreEqual("Wave 1", labels[0].text);
-                    Assert.AreEqual("Wave 2", labels[1].text);
-
-                    GameLanguage.Current = Language.Vi;
-                    popup.Open(rig.Service, stage);
-                    Assert.AreEqual("Đợt 1", labels[0].text);
-                    Assert.AreEqual("Đợt 2", labels[1].text);
-                }
-                finally
-                {
-                    GameLanguage.Current = Language.Vi;
-                    popup.Close();
                 }
             });
 

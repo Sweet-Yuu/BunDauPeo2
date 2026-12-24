@@ -1,31 +1,33 @@
 using System;
 using BunDauPeo.Combat;
+using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Thông tin một màn Battle: các đợt quái (ô vuông, boss lớn hơn), thưởng, thể lực trước/sau và cảnh báo không hoàn.
-    // Không tự vào trận: bấm Thách đấu thì bắn Challenge, bản đồ mở popup chọn đội.
+    // Thông tin một màn đánh (spec Trận cờ 6, khung L): địch, cấp đề xuất, hai khung thưởng, nút Quét và Xếp đội hình.
+    // Không tự vào trận: Xếp đội hình bắn Challenge, Bản đồ mở trang Đội hình.
     public class StageInfoPopup : MonoBehaviour, IHubPage, IResourcePage
     {
-        public const int WaveRows = 4, CellsPerRow = WaveDefinition.MaxEnemies;
-        private const float NormalCell = 64f, BossCell = 84f;
-
         // _root chặn chạm; component nằm ở object luôn bật để còn nhận Open.
         [SerializeField] private GameObject _root;
         [SerializeField] private Text _title;
-        [SerializeField] private Text[] _waveLabels;
-        [SerializeField] private Image[] _cells;
-        [SerializeField] private RewardRow _rewardRow;
-        [SerializeField] private Text _staminaText;
-        [SerializeField] private Text _warningText;
+        [SerializeField] private Text _infoLine;
+        [SerializeField, Tooltip("Hình quân địch, trái sang phải; thừa thì ẩn")] private Image[] _enemies;
+        [SerializeField] private RewardPanel _fixed;
+        [SerializeField] private RewardPanel _once;
         [SerializeField] private Text _messageText;
         [SerializeField] private Button _cancelButton;
+        [SerializeField] private Button _sweepButton;
+        [SerializeField] private Text _sweepLabel;
         [SerializeField] private Button _challengeButton;
 
         private CombatService _service;
         private StageDefinition _stage;
+        private bool _busy;
+        private StageCompleteStatus _shownSweep;
 
         public event Action<StageDefinition> Challenge;
 
@@ -39,27 +41,24 @@ namespace BunDauPeo.UI
 
             _service = service;
             _stage = stage;
-            _title.text = stage.DisplayName;
-            // shortcut: bốn hàng đợt; màn nhiều đợt hơn chỉ hiện bốn đợt đầu, nới WaveRows nếu có màn dài hơn.
-            for (var row = 0; row < WaveRows; row++)
+            _busy = false;
+            _title.text = UiText.Format("stage.title", stage.DisplayName);
+            var limit = ServiceLocator.TryGet<GameData>(out var data) ? data.Chess.TurnLimit : 0;
+            _infoLine.text = UiText.Format("stage.info_line", stage.RecommendedLevel, stage.StaminaCost, limit);
+            // shortcut: dữ liệu cho tới 24 địch, hộp chỉ đủ chỗ cho số ô có sẵn; nới khi có màn đông hơn 8 quân.
+            for (var i = 0; i < _enemies.Length; i++)
             {
-                var wave = row < stage.Waves.Count ? stage.Waves[row] : null;
-                _waveLabels[row].gameObject.SetActive(wave != null);
-                // View giữ nhãn này nên tự ghi chữ mỗi lần mở; chữ builder ghi sẵn là tiếng Việt.
-                _waveLabels[row].text = UiText.Format("combat.wave_row", row + 1);
-                for (var col = 0; col < CellsPerRow; col++)
-                {
-                    var cell = _cells[row * CellsPerRow + col];
-                    var enemy = wave != null && col < wave.Enemies.Count ? wave.Enemies[col] : null;
-                    cell.gameObject.SetActive(enemy != null);
-                    if (enemy == null) continue;
-
-                    var size = enemy.IsBoss ? BossCell : NormalCell;
-                    cell.rectTransform.sizeDelta = new Vector2(size, size);
-                }
+                var enemy = i < stage.Enemies.Count ? stage.Enemies[i].Character : null;
+                _enemies[i].transform.parent.gameObject.SetActive(enemy != null);
+                if (enemy == null) continue;
+                _enemies[i].sprite = ChessUnitCard.PictureOf(enemy);
+                _enemies[i].color = UiPalette.Current.Chess.EnemyCat;
             }
 
             _root.SetActive(true);
+            // Chương chưa làm trận cờ thì chưa có địch.
+            _challengeButton.interactable = stage.Enemies.Count > 0;
+            _messageText.text = stage.Enemies.Count > 0 ? "" : UiText.Get("stage.no_battle");
             Refresh();
         }
 
@@ -74,54 +73,84 @@ namespace BunDauPeo.UI
             if (!HasAllReferences()) return;
 
             _cancelButton.onClick.AddListener(Close);
+            _sweepButton.onClick.AddListener(OnSweep);
             _challengeButton.onClick.AddListener(OnChallengeClicked);
         }
 
         private void OnDisable()
         {
             if (_cancelButton != null) _cancelButton.onClick.RemoveListener(Close);
+            if (_sweepButton != null) _sweepButton.onClick.RemoveListener(OnSweep);
             if (_challengeButton != null) _challengeButton.onClick.RemoveListener(OnChallengeClicked);
         }
 
         private void Update()
         {
-            // Thể lực hồi theo giờ: thẻ "Thể lực a → b" và dòng chờ phải theo kịp khi popup đang mở.
-            if (IsOpen && _stage != null) Refresh();
+            // Thể lực hồi theo giờ: nút Quét phải tự sáng lên khi vừa đủ.
+            if (IsOpen && _stage != null && !_busy && _service.Progress.CanSweep(_stage.Id) != _shownSweep) Refresh();
         }
 
         private bool HasAllReferences()
         {
-            var ok = _root != null && _title != null && _rewardRow != null && _staminaText != null
-                     && _warningText != null && _messageText != null && _cancelButton != null && _challengeButton != null
-                     && _waveLabels != null && _waveLabels.Length == WaveRows && Array.TrueForAll(_waveLabels, t => t != null)
-                     && _cells != null && _cells.Length == WaveRows * CellsPerRow && Array.TrueForAll(_cells, c => c != null);
+            var ok = _root != null && _title != null && _infoLine != null && _fixed != null && _once != null && _messageText != null
+                     && _cancelButton != null && _sweepButton != null && _sweepLabel != null && _challengeButton != null
+                     && _enemies != null && _enemies.Length > 0 && Array.TrueForAll(_enemies, e => e != null);
             if (!ok) Debug.LogError($"{nameof(StageInfoPopup)}: references are not assigned.", this);
             return ok;
         }
 
         private void Refresh()
         {
-            if (_service == null || _stage == null) return;
+            var cleared = _service.Progress.GetStatus(_stage.Id) == StageStatus.Cleared;
+            _fixed.Show(UiText.Get("stage.reward_fixed"), _stage.RepeatReward, _stage.RepeatItems, false);
+            _once.Show(UiText.Get("stage.reward_once"), _stage.FirstClearReward, _stage.FirstClearItems, cleared);
 
-            var firstClear = _service.Progress.GetStatus(_stage.Id) != StageStatus.Cleared;
-            _rewardRow.Show(firstClear ? _stage.FirstClearReward : _stage.RepeatReward, CombatViewText.RewardHeader(firstClear));
+            _shownSweep = _service.Progress.CanSweep(_stage.Id);
+            _sweepButton.interactable = !_busy && _shownSweep == StageCompleteStatus.Success;
+            _sweepLabel.text = $"{UiText.Get("stage.sweep")}\n<size=26>{SweepLine(_shownSweep)}</size>";
+        }
 
-            var stamina = _service.Stamina;
-            var current = stamina.Current;
-            var cost = _stage.StaminaCost;
-            _staminaText.text = CombatViewText.StaminaChange(current, cost);
-            _warningText.text = CombatViewText.EnterWarning(cost);
+        // Nút xám thì dòng dưới ghi lý do.
+        private string SweepLine(StageCompleteStatus status) => status switch
+        {
+            StageCompleteStatus.Success => UiText.Format("stage.sweep_cost", GiftFormat.Amount(_service.Progress.SweepTickets), _stage.StaminaCost),
+            StageCompleteStatus.NotEnoughTickets => UiText.Get("stage.sweep_no_ticket"),
+            StageCompleteStatus.NotEnoughStamina => CombatViewText.EnterFailedLine(EnterStageStatus.NotEnoughStamina),
+            _ => UiText.Get("stage.sweep_locked"),
+        };
 
-            var affordable = stamina.CanAfford(cost);
-            _challengeButton.interactable = affordable;
-            _messageText.text = affordable
-                ? ""
-                : CombatViewText.WaitLine(CombatViewText.SecondsUntilAffordable(current, cost, stamina.SecondsToNext, _service.Config.StaminaRegenSeconds));
+        // Một lần mỗi lần bấm: nút tắt tới khi server trả lời.
+        private async void OnSweep()
+        {
+            if (_busy || _stage == null) return;
+
+            _busy = true;
+            _messageText.text = "";
+            Refresh();
+            var stage = _stage;
+            var line = "";
+            try
+            {
+                var result = await _service.Progress.SweepAsync(stage.Id);
+                line = CombatViewText.RewardLines(result).Replace("\n", " · ");
+                if (result.Status == StageCompleteStatus.Success) line = UiText.Format("stage.sweep_done", line);
+            }
+            catch (Exception e)
+            {
+                // Lỗi ngoài ý muốn: bật lại nút, không treo hộp.
+                Debug.LogException(e);
+            }
+
+            // Hộp đã đóng hoặc đang xem màn khác thì không ghi gì.
+            if (this == null || _stage != stage) return;
+            _busy = false;
+            _messageText.text = line;
+            Refresh();
         }
 
         private void OnChallengeClicked()
         {
-            if (_stage != null) Challenge?.Invoke(_stage);
+            if (!_busy && _stage != null) Challenge?.Invoke(_stage);
         }
     }
 }

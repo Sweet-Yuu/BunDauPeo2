@@ -25,6 +25,8 @@ namespace BunDauPeo.Core
         public List<RewardMail> RewardMails = new();
         public List<string> OwnedCharacterIds = new();
         public List<string> BattleTeam = new();
+        // Đội hình trận cờ; chỉ dùng CharacterId và Cell, cấp và sao luôn lấy lúc cần. Đọc qua FormationService.
+        public List<ChessPlacement> Formation = new();
 #pragma warning disable CS0618
         // Obsolete: chỉ đọc save cũ, Roster di trú sang RestaurantCast ngay khi dựng.
         public List<StaffAssignment> Staff = new();

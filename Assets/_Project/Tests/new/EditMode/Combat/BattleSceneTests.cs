@@ -165,26 +165,6 @@ namespace BunDauPeo.Tests
             });
 
         [Test]
-        public void BattleResult_Success_ShowsRewardCellsWithFirstClearLabel() =>
-            WithBattleScene(scene =>
-            {
-                var rig = OneStageRig();
-                var won = CombatTestData.PaidWin(rig.Service, "b1");
-                var view = RestaurantSceneTests.All<BattleResultView>(scene).Single();
-
-                view.Show(rig.Service, won);
-
-                var so = new SerializedObject(view);
-                var row = (RewardRow)so.FindProperty("_rewardRow").objectReferenceValue;
-                Assert.IsTrue(row.gameObject.activeSelf);
-                Assert.AreEqual("30 Coin", row.transform.Find("Cell0/Amount").GetComponent<Text>().text);
-                Assert.AreEqual("150 Gem", row.transform.Find("Cell1/Amount").GetComponent<Text>().text);
-                Assert.IsFalse(row.transform.Find("Cell2").gameObject.activeSelf);
-                Assert.AreEqual("Lần đầu", row.transform.Find("Label").GetComponent<Text>().text);
-                Assert.AreEqual("", ((Text)so.FindProperty("_rewardText").objectReferenceValue).text, "the cells replace the reward sentence");
-            });
-
-        [Test]
         public void BattleScene_ResultViewWired_StartsClosed() =>
             WithBattleScene(scene =>
             {

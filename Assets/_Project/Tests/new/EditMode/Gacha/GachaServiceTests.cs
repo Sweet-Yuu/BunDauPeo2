@@ -45,7 +45,9 @@ namespace BunDauPeo.Tests
         private async Task<(ServerRig Rig, GachaService Service)> MakeAsync(long gem = 2000, GameData data = null,
             GachaBannerCatalog banners = null, CharacterCatalog characters = null)
         {
-            var rig = await ServerRig.CreateAsync(data ?? GachaRulesTests.Data(), s => SeedGem(s, gem));
+            data ??= GachaRulesTests.Data();
+            data.NewGame.StarterCharacterIds.Clear(); // server phát bù mèo khởi đầu lúc đăng nhập; ở đây chỉ đếm mèo quay được
+            var rig = await ServerRig.CreateAsync(data, s => SeedGem(s, gem));
             rig.ApplyTo(_save);
             var service = new GachaService(_save, _wallet, characters ?? _characters, banners ?? _bannerCatalog,
                 rig.Server, rig.Gate, state =>

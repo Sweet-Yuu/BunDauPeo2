@@ -210,7 +210,6 @@ namespace BunDauPeo.Tests
                     Assert.IsTrue(seen.Add(line), $"status = {status}: text '{line}' is shared");
             }
 
-            StringAssert.Contains("chưa vào trận", CombatViewText.EnterFailedLine(EnterStageStatus.SaveFailed));
             StringAssert.Contains("thể lực", CombatViewText.EnterFailedLine(EnterStageStatus.NotEnoughStamina));
             Assert.AreEqual(CombatViewText.LockedHint(), CombatViewText.EnterFailedLine(EnterStageStatus.Locked));
             Assert.AreEqual(CombatViewText.InvalidConfigLine(), CombatViewText.EnterFailedLine(EnterStageStatus.InvalidConfig));

@@ -43,10 +43,15 @@ namespace BunDauPeo.Rules
         private static ChessReplayResult Result(ChessState s, ChessReplayStatus status) =>
             new ChessReplayResult { Status = status, TurnsUsed = s.TurnsUsed, Checksum = s.Checksum() };
 
-        // Dấu của riêng số liệu ảnh hưởng tới trận; máy và server khác dấu thì chơi lại sẽ lệch. Thêm trường trận mới thì thêm vào đây.
-        public static string DataMark(GameData data)
+        // Phiên bản code luật trận. Đổi ChessRules, ChessSkills, ChessBoard, ChessRandom hoặc ChessAi mà kết quả trận có thể khác thì TĂNG số này
+        // (ParityExpected đổi là dấu hiệu chắc chắn): DataMark không tự thấy code đổi, máy cũ sẽ đánh theo luật khác server.
+        public const int RulesVersion = 1;
+
+        // Dấu của phiên bản luật và riêng số liệu ảnh hưởng tới trận; máy và server khác dấu thì chơi lại sẽ lệch. Thêm trường trận mới thì thêm vào đây.
+        public static string DataMark(GameData data, int rulesVersion = RulesVersion)
         {
             var h = ChessHash.Start;
+            h.Add(rulesVersion);
             var rules = data.Chess;
             Add(ref h, rules.TurnLimit, rules.CritPercent, rules.UltimateStartCooldown, rules.SlotLimit, rules.PercentPerLevel, rules.PercentPerStar, rules.Classes.Count);
             foreach (var c in rules.Classes) Add(ref h, c.Class, c.Slots, c.MaxCount);

@@ -37,7 +37,10 @@ namespace BunDauPeo.Core
         public event Action<Action> Lost;
         public event Action OtherDevice;
         public event Action NoState;
+        // Máy cũ hơn server, hoặc số liệu trận khác server (DataMismatch): cùng một hộp Cần cập nhật.
         public event Action TooOld;
+        // Lệnh này server đã chạy từ trước: người nghe áp state mới, không ai được gửi lại bằng mã mới.
+        public event Action<ServerState> AlreadyDone;
 
         // Đồng hồ thật, không phụ thuộc timeScale; chờ theo khung hình nên chạy cả WebGL (Task.Delay cần luồng thời gian).
         public static async Task RealtimeDelay(TimeSpan time)
@@ -61,8 +64,8 @@ namespace BunDauPeo.Core
                 if (_backgroundSend != null) await Task.WhenAny(_backgroundSend, abort.Task);
                 if (abort.Task.IsCompleted) return OnlineResult<CommandResponse>.Fail(OnlineStatus.OtherDevice);
 
-                // Server chỉ nhớ RequestId của lệnh cuối: lệnh nền chưa rõ kết quả phải ngã ngũ TRƯỚC khi lệnh này ghi đè mã đó,
-                // nếu không lần gửi lại sau sẽ được cộng tiền lần hai.
+                // Server chỉ trả lại kết quả đầy đủ cho lệnh cuối: lệnh nền chưa rõ kết quả phải ngã ngũ TRƯỚC khi lệnh này thành lệnh cuối,
+                // nếu không lần gửi lại sau chỉ nhận AlreadyDone, hoặc bị cộng tiền lần hai khi mã đã rơi khỏi sổ.
                 // while: lô cũ xong thì người giữ chỗ có thể xếp ngay lô kế (phần Coin kiếm thêm), lệnh này cũng cần nó.
                 while (_background != null)
                 {
@@ -71,7 +74,8 @@ namespace BunDauPeo.Core
                     if (IsUnknown(answer) || abort.Task.IsCompleted) return answer;
                     var settled = Resolve(answer);
                     Settle(background, settled);
-                    if (!settled.Ok) return settled;
+                    // AlreadyDone: lệnh nền đã vào sổ từ trước, lệnh của người chơi vẫn đi tiếp.
+                    if (!settled.Ok && settled.Status != OnlineStatus.AlreadyDone) return settled;
                 }
 
                 var result = await SendUntilAnsweredAsync(call, requestId, abort.Task);
@@ -208,7 +212,7 @@ namespace BunDauPeo.Core
             await Task.WhenAny(retried.Task, abort);
         }
 
-        // Mã từ chối theo luật (không đủ Gem…) trả Success để service đổi sang trạng thái của nó; chỉ ba mã hỏng phiên được xử lý ở đây.
+        // Mã từ chối theo luật (không đủ Gem…) trả Success để service đổi sang trạng thái của nó; các mã dưới đây xử lý chung một chỗ.
         private OnlineResult<CommandResponse> Resolve(OnlineResult<CommandResponse> result)
         {
             if (result.Status == OnlineStatus.ClientTooOld)
@@ -226,6 +230,12 @@ namespace BunDauPeo.Core
                 case CommandCode.NoState:
                     NoState.SafeInvoke();
                     return OnlineResult<CommandResponse>.Fail(OnlineStatus.ServerError);
+                case CommandCode.DataMismatch:
+                    TooOld.SafeInvoke();
+                    return OnlineResult<CommandResponse>.Fail(OnlineStatus.ClientTooOld);
+                case CommandCode.AlreadyDone:
+                    AlreadyDone.SafeInvoke(result.Value.State);
+                    return OnlineResult<CommandResponse>.Fail(OnlineStatus.AlreadyDone);
                 default:
                     return result;
             }

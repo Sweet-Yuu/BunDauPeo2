@@ -49,11 +49,10 @@ namespace BunDauPeo.UI
         {
             EnterStageStatus.NotEnoughStamina => UiText.Get("combat.enter_no_stamina"),
             EnterStageStatus.Locked => LockedHint(),
-            EnterStageStatus.SaveFailed => UiText.Get("combat.enter_save_failed"),
-            EnterStageStatus.BattleInProgress => UiText.Get("combat.enter_in_battle"),
             EnterStageStatus.InvalidConfig => InvalidConfigLine(),
             EnterStageStatus.EmptyTeam => UiText.Get("combat.enter_empty_team"),
             EnterStageStatus.InvalidCharacter => UiText.Get("combat.enter_invalid_character"),
+            EnterStageStatus.BadFormation => UiText.Get("combat.enter_bad_formation"),
             // Hộp Mất kết nối đã báo; không thêm dòng lỗi.
             EnterStageStatus.Offline => "",
             _ => UiText.Get("combat.enter_unknown"),
@@ -83,10 +82,27 @@ namespace BunDauPeo.UI
             return total > 0 ? UiText.Format("combat.items_overflow", GiftFormat.Amount(total)) : "";
         }
 
-        // Chỉ trận chưa trả thể lực (NotPaid, từ dải DEV) là "trận thử"; trận đã trả mà không nhận được thưởng thì báo thẳng.
-        public static string NoRewardLine(StageCompleteStatus status) =>
-            status == StageCompleteStatus.NotPaid ? TrialLine()
-            : status == StageCompleteStatus.Offline ? "" : UiText.Get("combat.no_reward");
+        // Dưới chữ Thắng: thưởng server đã trao, hoặc lý do không có thưởng.
+        public static string RewardLines(StageCompleteResult result)
+        {
+            if (result.Status != StageCompleteStatus.Success) return NoRewardLine(result.Status);
+            var lines = new List<string>();
+            if (result.Rewards.Count > 0) lines.Add(string.Join("   ", result.Rewards.Select(CurrencyCell)));
+            if (result.Items.Count > 0) lines.Add(ItemsLine(result.Items));
+            if (result.Mailed.Count > 0) lines.Add(OverflowLine(result.Mailed));
+            return string.Join("\n", lines);
+        }
+
+        // NotPaid: trận thử của dải DEV, không có vé. Offline: hộp mạng đã báo.
+        public static string NoRewardLine(StageCompleteStatus status) => status switch
+        {
+            StageCompleteStatus.NotPaid => TrialLine(),
+            StageCompleteStatus.Offline => "",
+            StageCompleteStatus.AlreadyClaimed => UiText.Get("combat.reward_done"),
+            StageCompleteStatus.Rejected => UiText.Get("combat.reward_rejected"),
+            StageCompleteStatus.Outdated => UiText.Get("combat.reward_outdated"),
+            _ => UiText.Get("combat.no_reward"),
+        };
 
         // Số giây tới khi đủ `cost`: phần hồi đang chạy dở, rồi các lần hồi tròn còn lại.
         public static double SecondsUntilAffordable(int current, int cost, double secondsToNext, int regenSeconds) =>

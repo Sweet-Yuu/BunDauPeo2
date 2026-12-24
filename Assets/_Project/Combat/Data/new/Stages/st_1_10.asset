@@ -27,11 +27,15 @@ MonoBehaviour:
   _repeatReward:
   - Type: 1
     Amount: 100
-  _repeatItems: []
+  _repeatItems:
+  - Id: item_ascension_01
+    Count: 1
   _firstClearReward:
   - Type: 1
     Amount: 500
-  _firstClearItems: []
+  _firstClearItems:
+  - Id: item_sweep_ticket
+    Count: 1
   _recommendedLevel: 10
   _aiLevel: 1
   _chessEnemies:

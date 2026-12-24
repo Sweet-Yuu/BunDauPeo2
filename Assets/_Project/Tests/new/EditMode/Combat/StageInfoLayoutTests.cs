@@ -15,38 +15,25 @@ namespace BunDauPeo.Tests
     // Bố cục StageInfo (user chốt 2026-12-17): chữ/nút không đè nhau ở 16:9 và màn rộng; số dưới ô thưởng không đè nhau ở VI và EN.
     public class StageInfoLayoutTests
     {
-        // Hộp nội dung trên thanh: 16:9 (1920×960) và màn 2560×1080 (UI to 1,155 lần → 2217×935, trừ thanh 120).
-        private static readonly Vector2[] BoxSizes = { new(1920, 960), new(2217, 815) };
-
         [TearDown]
         public void TearDown() => GameLanguage.Current = Language.Vi;
 
-        // Rect của con trực tiếp trong hộp cỡ box, gốc ở góc dưới-trái hộp (tính tay, không cần layout chạy).
-        private static Rect InBox(RectTransform t, Vector2 box)
-        {
-            var anchor = Vector2.Scale(t.anchorMin, box);
-            var min = anchor + t.anchoredPosition - Vector2.Scale(t.pivot, t.sizeDelta);
-            return new Rect(min, t.sizeDelta);
-        }
-
+        // Hộp cỡ cố định ở giữa màn nên mọi tỉ lệ giống nhau.
         [Test]
-        public void StageInfo_TextAndButtons_NoOverlap_16x9AndWide()
+        public void StageInfo_TextAndButtons_NoOverlap_InsideBox()
         {
             RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
-                var info = RestaurantSceneTests.All<RectTransform>(scene).Single(t => t.name == "InfoBox");
-                // Ô quái và nhãn đợt là một khối mỗi hàng; hàng thưởng có ô riêng nên xét cả khung hàng.
-                var children = info.Cast<RectTransform>().Where(c => c.anchorMin == c.anchorMax).ToArray();
-                foreach (var box in BoxSizes)
-                {
-                    var area = new Rect(Vector2.zero, box);
-                    var rects = children.Select(c => (c.name, Rect: InBox(c, box))).ToArray();
-                    foreach (var (name, rect) in rects)
-                        Assert.IsTrue(area.Contains(rect.min) && area.Contains(rect.max), $"hộp {box}: {name} {rect} ra ngoài hộp");
-                    for (var i = 0; i < rects.Length; i++)
-                    for (var j = i + 1; j < rects.Length; j++)
-                        Assert.IsFalse(rects[i].Rect.Overlaps(rects[j].Rect), $"hộp {box}: {rects[i].name} {rects[i].Rect} đè {rects[j].name} {rects[j].Rect}");
-                }
+                var info = RestaurantSceneTests.All<RectTransform>(scene).Single(t => t.name == "StageInfoPopup_PH_1500x840");
+                var area = RestaurantSceneTests.InReferenceCanvas(info);
+                // Nền của hộp căng kín, không tính.
+                var rects = info.Cast<RectTransform>().Where(c => c.anchorMin == c.anchorMax).Select(c => (c.name, Rect: RestaurantSceneTests.InReferenceCanvas(c))).ToArray();
+                Assert.GreaterOrEqual(rects.Length, 12);
+                foreach (var (name, rect) in rects)
+                    Assert.IsTrue(rect.xMin >= area.xMin && rect.xMax <= area.xMax && rect.yMin >= area.yMin && rect.yMax <= area.yMax, $"{name} {rect} ra ngoài hộp {area}");
+                for (var i = 0; i < rects.Length; i++)
+                for (var j = i + 1; j < rects.Length; j++)
+                    Assert.IsFalse(rects[i].Rect.Overlaps(rects[j].Rect), $"{rects[i].name} {rects[i].Rect} đè {rects[j].name} {rects[j].Rect}");
             });
         }
 
@@ -56,7 +43,7 @@ namespace BunDauPeo.Tests
             var stages = AssetDatabase.LoadAssetAtPath<StageCatalog>(ProjectSetup.StageCatalogPath).Items;
             var rewards = stages.SelectMany(s => new[] { s.FirstClearReward, s.RepeatReward }).Where(r => r != null && r.Count > 0).ToArray();
             Assert.IsNotEmpty(rewards, "không có màn nào có thưởng");
-            foreach (var path in new[] { ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath })
+            foreach (var path in new[] { ProjectSetup.BattleScenePath })
             {
                 var wasOpen = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path).isLoaded;
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

@@ -35,6 +35,8 @@ namespace BunDauPeo.Tests
             { "connect", "mã trò chơi phụ trong IconicText.Rule" },
             { "wordle", "mã trò chơi phụ trong IconicText.Rule" },
             { "<color=#></color>", "thẻ màu của Text, không phải chữ hiển thị" },
+            { "n<size=26></size>", "thẻ cỡ chữ của dòng dưới trong nút" },
+            { "n<size=34></size>", "thẻ cỡ chữ của dòng thưởng trong hộp kết quả" },
         };
 
         [Test]

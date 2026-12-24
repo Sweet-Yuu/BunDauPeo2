@@ -14,10 +14,17 @@ namespace BunDauPeo.Combat
         {
             _data = data;
             Stage = stage;
+            Team = team;
+            Seed = seed;
             State = ChessRules.Create(data, stage, team, seed);
         }
 
         public StageData Stage { get; }
+        public IReadOnlyList<ChessPlacement> Team { get; }
+        public uint Seed { get; }
+        // Vé server cấp lúc vào trận; rỗng là trận thử của dải DEV, thắng không có thưởng.
+        public string Ticket { get; set; } = "";
+        public bool RewardsClaimed { get; set; }
         public ChessState State { get; }
         public GameData Data => _data;
         public IReadOnlyList<ChessMove> PlayerMoves => _playerMoves;

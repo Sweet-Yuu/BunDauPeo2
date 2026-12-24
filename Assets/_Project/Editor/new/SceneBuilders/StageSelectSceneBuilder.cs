@@ -2,6 +2,7 @@ using BunDauPeo.UI;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
+using static BunDauPeo.EditorTools.ChessBattleBuilder;
 using static BunDauPeo.EditorTools.GachaSceneBuilder;
 
 namespace BunDauPeo.EditorTools
@@ -149,9 +150,9 @@ namespace BunDauPeo.EditorTools
             Place(invalid.rectTransform, Center, Center, Vector2.zero, new Vector2(1000, 100));
             invalid.gameObject.SetActive(false);
 
-            var info = BuildInfoPopup(canvas, sprite, font);
+            var info = BuildInfoPopup(canvas);
             var story = BuildStoryPopup(canvas, sprite, font);
-            var team = BuildTeamPopup(canvas, sprite, knob, font);
+            BuildTeamPopup(canvas, sprite, knob, font);
 
             var viewObject = NewRect("StageMapView", canvas);
             var view = viewObject.gameObject.AddComponent<StageMapView>();
@@ -166,7 +167,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_invalidText").objectReferenceValue = invalid;
             so.FindProperty("_info").objectReferenceValue = info;
             so.FindProperty("_story").objectReferenceValue = story;
-            so.FindProperty("_team").objectReferenceValue = team;
             so.FindProperty("_banner").objectReferenceValue = banner.gameObject;
             so.FindProperty("_chapterPrev").objectReferenceValue = prev;
             so.FindProperty("_chapterNext").objectReferenceValue = next2;
@@ -334,77 +334,115 @@ namespace BunDauPeo.EditorTools
             return root;
         }
 
-        // Trang kín màn (S1, spec UI hub 5.5), hai cột trong vùng trên vạch: tên màn ở trên; trái: tối đa 4 hàng đợt (5 ô vuông, boss
-        // lớn hơn); phải: hàng ô thưởng, thể lực, cảnh báo, nút Thách đấu dưới-phải (neo mép phải hộp). Huỷ là nút Quay lại trên-trái.
-        // Toạ độ tính từ tâm hộp nội dung (1920×960 trên thanh), y hướng lên; nội dung nằm trong ±800 để màn 4:3 nhỏ của test vẫn thấy hết.
-        private static StageInfoPopup BuildInfoPopup(RectTransform canvas, Sprite sprite, Font font)
+        private static StageInfoPopup BuildInfoPopup(RectTransform canvas)
         {
             var holder = NewRect("StageInfoPopup", canvas);
             Stretch(holder);
-            var root = NewRect("InfoRoot", holder);
-            Stretch(root);
-            AddImage(root, null, Background, raycast: true);
-            var box = PageBox(root, "InfoBox");
-
-            var title = NewText("Title", box, font, "", 56, TextAnchor.MiddleLeft, Gold);
-            title.fontStyle = FontStyle.Bold;
-            Place(title.rectTransform, Center, Center, new Vector2(-300, 410), new Vector2(800, 80));
-            var enemyHeader = NewLabel("EnemyHeader", box, font, "combat.enemies", 36, TextAnchor.MiddleLeft, Gold);
-            Place(enemyHeader.rectTransform, Center, Center, new Vector2(-700, 300), new Vector2(160, 50));
-
-            var labels = new Text[StageInfoPopup.WaveRows];
-            var cells = new Image[StageInfoPopup.WaveRows * StageInfoPopup.CellsPerRow];
-            for (var row = 0; row < labels.Length; row++)
-            {
-                var y = 220 - row * 110;
-                labels[row] = NewText($"WaveLabel{row}", box, font, UiText.Format("combat.wave_row", row + 1), 32, TextAnchor.MiddleLeft, Color.white);
-                Place(labels[row].rectTransform, Center, Center, new Vector2(-700, y), new Vector2(160, 50));
-                for (var col = 0; col < StageInfoPopup.CellsPerRow; col++)
-                {
-                    var cell = NewRect($"Cell{row}_{col}", box);
-                    Place(cell, Center, Center, new Vector2(-520 + col * 100, y), new Vector2(64, 64));
-                    cells[row * StageInfoPopup.CellsPerRow + col] = AddImage(cell, null, EnemyColor, raycast: false);
-                }
-            }
-
-            var rewardRow = BuildRewardRow(box, "RewardRow", font, Center, new Vector2(100, 320));
-
-            var stamina = RightLine(box, font, "StaminaText", 40, Color.white, 100, 60);
-            var warning = RightLine(box, font, "WarningText", 26, Warning, 10, 90);
-            var message = RightLine(box, font, "MessageText", 32, Warning, -80, 50);
-
-            var cancel = BackButton("CancelButton", box, sprite, font);
-            var challenge = BattleSceneBuilder.LabelButton("ChallengeButton", box, sprite, font, "combat.challenge", ButtonColor, new Vector2(1, 0), new Vector2(-60, 50), new Vector2(300, 100));
-            AnchorInfoToTop(box);
-            root.gameObject.SetActive(false);
-
             var popup = holder.gameObject.AddComponent<StageInfoPopup>();
-            var so = new SerializedObject(popup);
-            so.FindProperty("_root").objectReferenceValue = root.gameObject;
-            so.FindProperty("_title").objectReferenceValue = title;
-            SetRefs(so.FindProperty("_waveLabels"), labels);
-            SetRefs(so.FindProperty("_cells"), cells);
-            so.FindProperty("_rewardRow").objectReferenceValue = rewardRow;
-            so.FindProperty("_staminaText").objectReferenceValue = stamina;
-            so.FindProperty("_warningText").objectReferenceValue = warning;
-            so.FindProperty("_messageText").objectReferenceValue = message;
-            so.FindProperty("_cancelButton").objectReferenceValue = cancel;
-            so.FindProperty("_challengeButton").objectReferenceValue = challenge;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            FillInfoPopup(popup);
             return popup;
         }
 
-        // Màn rộng hơn 16:9 thì hộp thấp hơn 960: neo theo tâm làm tên màn trôi lên dưới nút Quay lại (user chốt 2026-12-17: sửa cho cả màn rộng).
-        // Đổi con neo tâm sang neo mép trên, giữ đúng chỗ ở 16:9. Chạy lại được (con đã neo mép trên thì bỏ qua): ProjectSetup.FixStageInfoLayout.
-        internal static void AnchorInfoToTop(RectTransform box)
+        // Hộp thông tin màn (spec Trận cờ 6, khung L): địch, hai khung thưởng, Quét và Xếp đội hình. Toạ độ là góc trên trái trong hộp 1500×840.
+        // Component giữ nguyên, chỉ dựng lại phần hình bên trong: HubNav ở scene đang trỏ vào component này.
+        internal static void FillInfoPopup(StageInfoPopup popup)
         {
-            var halfHeight = (box.GetComponentInParent<CanvasScaler>().referenceResolution.y - HubNav.BarHeight) / 2;
-            foreach (RectTransform child in box)
+            var holder = (RectTransform)popup.transform;
+            var old = holder.Find("InfoRoot");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            LoadAssets();
+            var root = NewRect("InfoRoot", holder);
+            Stretch(root);
+            AddImage(root, null, new Color(0f, 0f, 0f, 0.65f), raycast: true);
+            // Vùng trên thanh dưới và dưới thanh tài nguyên (thanh đó vẽ đè lên trang, ở 16:9 che mất nút đóng); màn thấp hoặc hẹp hơn 16:9 thì hộp co đều.
+            var area = PageBox(root, "InfoBox");
+            area.offsetMax = new Vector2(area.offsetMax.x, -104);
+            var border = Box(area, "StageInfoPopup_PH_1500x840", 0, 0, 1500, 840, UiSprite, Border);
+            var box = border.rectTransform;
+            Inside(box, Panel);
+            var fit = area.gameObject.AddComponent<FitWidthScale>();
+            fit.Content = box;
+            fit.FrameWidth = 1500;
+            fit.DesignHeight = 856;
+            fit.CenterVertically = true;
+
+            var title = Label(box, "Title", 60, 30, 1000, 72, 56, TextAnchor.MiddleLeft, Ink);
+            title.fontStyle = FontStyle.Bold;
+            var line = Label(box, "InfoLine", 60, 108, 1300, 48, 32, TextAnchor.MiddleLeft, Ink);
+            var enemies = new Object[8];
+            for (var i = 0; i < enemies.Length; i++)
             {
-                if (child.anchorMin != Center || child.anchorMax != Center) continue;
-                child.anchorMin = child.anchorMax = Top;
-                child.anchoredPosition -= new Vector2(0, halfHeight);
+                var cell = Box(box, "EnemyCell_PH_160x160", 60 + i * 172, 176, 160, 160, UiSprite, Hex("#e9dcc0"));
+                var cat = Box(cell.rectTransform, "EnemyCat_PH_150x140", 5, 10, 150, 140, null, Color.white);
+                cat.type = Image.Type.Simple;
+                cat.preserveAspect = true;
+                // Địch nhìn sang trái như trên bàn.
+                Place(cat.rectTransform, Center, Center, Vector2.zero, new Vector2(150, 140));
+                cat.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+                enemies[i] = cat;
             }
+
+            var fixedPanel = BuildRewardPanel(box, "FixedReward", 60, 366);
+            var oncePanel = BuildRewardPanel(box, "OnceReward", 780, 366);
+            var message = Label(box, "MessageText", 60, 622, 1380, 62, 30, TextAnchor.MiddleCenter, Hex("#a8500a"));
+            Fit(message, 20);
+
+            var sweep = Push(box, "SweepButton_PH_500x130", 220, 692, 500, 130, Hex("#3f7fbf"));
+            var sweepLabel = sweep.GetComponentInChildren<Text>();
+            sweepLabel.supportRichText = true;
+            var prepare = Push(box, "PrepareButton_PH_500x130", 780, 692, 500, 130, Green);
+            BattleSceneBuilder.Localized(prepare, "stage.prepare");
+            var cancel = Push(box, "CancelButton", 1390, 20, 90, 80, Grey);
+            cancel.GetComponentInChildren<Text>().text = "X";
+            root.gameObject.SetActive(false);
+
+            var so = new SerializedObject(popup);
+            so.FindProperty("_root").objectReferenceValue = root.gameObject;
+            so.FindProperty("_title").objectReferenceValue = title;
+            so.FindProperty("_infoLine").objectReferenceValue = line;
+            ProjectSetup.SetObjects(so.FindProperty("_enemies"), enemies);
+            so.FindProperty("_fixed").objectReferenceValue = fixedPanel;
+            so.FindProperty("_once").objectReferenceValue = oncePanel;
+            so.FindProperty("_messageText").objectReferenceValue = message;
+            so.FindProperty("_cancelButton").objectReferenceValue = cancel;
+            so.FindProperty("_sweepButton").objectReferenceValue = sweep;
+            so.FindProperty("_sweepLabel").objectReferenceValue = sweepLabel;
+            so.FindProperty("_challengeButton").objectReferenceValue = prepare;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static RewardPanel BuildRewardPanel(RectTransform parent, string name, float x, float y)
+        {
+            var frame = Box(parent, $"{name}_PH_660x250", x, y, 660, 250, UiSprite, Color.white);
+            var root = frame.rectTransform;
+            var title = Label(root, "Title", 24, 10, 612, 44, 30, TextAnchor.MiddleLeft, Ink);
+            title.fontStyle = FontStyle.Bold;
+            var cells = new Object[RewardPanel.MaxCells];
+            var icons = new Object[RewardPanel.MaxCells];
+            var labels = new Object[RewardPanel.MaxCells];
+            for (var i = 0; i < cells.Length; i++)
+            {
+                var cell = Box(root, "RewardItem_PH_146x172", 22 + i * 156, 62, 146, 172, UiSprite, Hex("#e9dcc0"));
+                var icon = Box(cell.rectTransform, "ItemIcon_PH_90x90", 28, 10, 90, 90, null, Color.white);
+                icon.type = Image.Type.Simple;
+                icon.preserveAspect = true;
+                // Tên Item dài xuống hai dòng, chữ nhỏ dần chứ không cắt.
+                var label = Label(cell.rectTransform, "Amount", 4, 104, 138, 64, 24, TextAnchor.MiddleCenter, Ink);
+                Fit(label, 14);
+                cells[i] = cell.gameObject;
+                icons[i] = icon;
+                labels[i] = label;
+            }
+
+            var view = frame.gameObject.AddComponent<RewardPanel>();
+            var so = new SerializedObject(view);
+            so.FindProperty("_group").objectReferenceValue = frame.gameObject.AddComponent<CanvasGroup>();
+            so.FindProperty("_title").objectReferenceValue = title;
+            ProjectSetup.SetObjects(so.FindProperty("_cells"), cells);
+            ProjectSetup.SetObjects(so.FindProperty("_icons"), icons);
+            ProjectSetup.SetObjects(so.FindProperty("_labels"), labels);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return view;
         }
 
         private static StoryPlaceholderPopup BuildStoryPopup(RectTransform canvas, Sprite sprite, Font font)

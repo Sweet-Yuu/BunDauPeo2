@@ -58,6 +58,7 @@ namespace BunDauPeo.Boot
             _starConfig = starConfig;
             // Cổng sống suốt app nên nối một lần ở đây: lệnh game báo state mất cũng về Tiêu đề, như đẩy save.
             _gate.NoState += () => NoState.SafeInvoke();
+            _gate.AlreadyDone += state => Session?.ApplyServerState(state);
             _data = data ?? throw new ArgumentNullException(nameof(data));
             _host = host != null ? host : throw new ArgumentNullException(nameof(host));
         }
@@ -358,9 +359,12 @@ namespace BunDauPeo.Boot
                 _server, _gate, session.ApplyServerState, session.Persist);
             var combat = new CombatService(_combatConfig, session.Roster, stars, characterLevels, playerLevel, _levelConfig, _starConfig,
                 stamina, progress, new System.Random(),
-                session.Persist, _server, _gate, session.ApplyServerState);
+                session.Persist, _server, _gate, session.ApplyServerState, _data);
             ServiceLocator.Register(combat);
             session.ResetCompleted += combat.ResetRuntime;
+            var formation = new FormationService(session.Save, session.Roster, _data, session.Persist);
+            ServiceLocator.Register(formation);
+            session.ResetCompleted += formation.Reload;
 
             var sessionId = _bootstrap.SessionId;
             var sync = new CloudSync(_server, () => ServerStateApplier.ToUploadJson(session.Save), () => session.Save.SaveRevision++,

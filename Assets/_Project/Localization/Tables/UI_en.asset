@@ -2648,6 +2648,225 @@ MonoBehaviour:
     m_Localized: Defeat
     m_Metadata:
       m_Items: []
+  - m_Id: 3007712006991872
+    m_Localized: Wild Mushroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007712111849472
+    m_Localized: A rare ingredient for fine dishes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007712111849473
+    m_Localized: 'From: stages'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007713118482432
+    m_Localized: Mountain Honey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007713118482433
+    m_Localized: A rare ingredient for fine dishes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007713118482434
+    m_Localized: 'From: stages'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007714154475520
+    m_Localized: Ascension Stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007714154475521
+    m_Localized: Used to ascend characters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007714154475522
+    m_Localized: 'From: winning stage 1-10'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007715198857216
+    m_Localized: Sweep Ticket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007715198857217
+    m_Localized: Claims the every-win reward of a stage you have won, without a battle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007715198857218
+    m_Localized: 'From: first wins'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811520
+    m_Localized: The formation is not valid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811521
+    m_Localized: This battle's reward was already claimed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811522
+    m_Localized: The battle could not be verified, no reward.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811523
+    m_Localized: Formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811524
+    m_Localized: "Stage {0} \xB7 recommended Lv {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811525
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811526
+    m_Localized: Placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811527
+    m_Localized: '{0}/{1} slots used
+
+      A Queen takes {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811528
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811529
+    m_Localized: Save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811530
+    m_Localized: Formation saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811531
+    m_Localized: '{0} stamina'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811532
+    m_Localized: Tap a cell in the two bottom rows to place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811533
+    m_Localized: You do not own this cat yet. Hold to see its info.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811534
+    m_Localized: "{0} \xB7 Lv {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811535
+    m_Localized: Needs 1 King
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811536
+    m_Localized: Only 1 King allowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811537
+    m_Localized: Only 1 Queen allowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811538
+    m_Localized: No slots left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811539
+    m_Localized: Needs at least 2 cats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811540
+    m_Localized: This cat is already placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811541
+    m_Localized: Only the two bottom rows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811542
+    m_Localized: You do not own this cat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811543
+    m_Localized: Moves 1 cell in any direction.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811544
+    m_Localized: Moves straight or diagonally, any distance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811545
+    m_Localized: Moves straight, any distance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811546
+    m_Localized: Moves diagonally, any distance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811547
+    m_Localized: Moves in an L shape and jumps over pieces.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811548
+    m_Localized: Moves 1 cell forward, attacks diagonally. Promotes on the last row.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811549
+    m_Localized: Stage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811550
+    m_Localized: "Recommended Lv {0} \xB7 {1} stamina \xB7 up to {2} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811551
+    m_Localized: Every win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811552
+    m_Localized: First win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811553
+    m_Localized: Claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811554
+    m_Localized: Sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811555
+    m_Localized: "1 ticket (have {0}) \xB7 {1} stamina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811556
+    m_Localized: No sweep tickets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811557
+    m_Localized: Win this stage first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811558
+    m_Localized: 'Swept: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811559
+    m_Localized: Set formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811560
+    m_Localized: This stage has no battle yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3010763598032896
+    m_Localized: The game was updated mid-battle, so there is no reward. Stamina
+      was refunded.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

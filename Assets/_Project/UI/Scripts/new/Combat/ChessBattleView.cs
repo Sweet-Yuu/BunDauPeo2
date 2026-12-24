@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
@@ -79,7 +80,7 @@ namespace BunDauPeo.UI
             _speedButton.onClick.AddListener(OnSpeed);
             _pauseButton.onClick.AddListener(() => SetPaused(true));
             _continueButton.onClick.AddListener(() => SetPaused(false));
-            _leaveButton.onClick.AddListener(() => SceneManager.LoadScene(BattleView.RestaurantScene));
+            _leaveButton.onClick.AddListener(Leave);
             _speedLabel.text = CombatViewText.SpeedLabel(_fast);
             _notice.SetActive(false);
             _box.SetActive(false);
@@ -188,8 +189,10 @@ namespace BunDauPeo.UI
             Redraw();
             if (_battle.IsOver)
             {
-                AudioPlayer.Sound.Play(_battle.State.Result == (int)ChessResult.Won ? SoundCue.BattleWin : SoundCue.BattleLose);
+                var won = _battle.State.Result == (int)ChessResult.Won;
+                AudioPlayer.Sound.Play(won ? SoundCue.BattleWin : SoundCue.BattleLose);
                 ShowBox(ChessViewText.Result(_battle.State.Result), canContinue: false);
+                if (won) Claim();
                 return;
             }
 
@@ -239,6 +242,32 @@ namespace BunDauPeo.UI
             _paused = paused;
             if (paused) ShowBox(UiText.Get("combat.pause_title"), canContinue: true);
             else _box.SetActive(false);
+        }
+
+        // Gửi ngay ở nền; chữ Thắng không chờ mạng. Rời scene trước khi có trả lời thì server vẫn trao thưởng (spec Trận cờ 5.4).
+        // Thua hoặc bỏ trận không gửi gì.
+        private async void Claim()
+        {
+            if (!ServiceLocator.TryGet<CombatService>(out var service)) return;
+            try
+            {
+                var result = await service.Progress.CompleteAsync(_battle);
+                if (this == null) return;
+                var lines = CombatViewText.RewardLines(result);
+                if (lines != "") _boxText.text = $"{ChessViewText.Result(_battle.State.Result)}\n<size=34>{lines}</size>";
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+        }
+
+        // Trận thật về đúng chương của màn vừa đánh; trận thử (không vé) về Lobby như lúc mở.
+        private void Leave()
+        {
+            if (_battle != null && !string.IsNullOrEmpty(_battle.Ticket))
+                HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true, focusStageId: _battle.Stage.Id);
+            SceneManager.LoadScene(BattleView.RestaurantScene);
         }
 
         private void ShowBox(string text, bool canContinue)

@@ -58,15 +58,21 @@ public class ServerModule
 
     [CloudCodeFunction(ServerProtocol.EnterStage)]
     public Task<CommandResponse> EnterStage(IExecutionContext ctx, IGameApiClient api,
-        int protocolVersion, string sessionId, string requestId, string stageId, List<string> team) =>
+        int protocolVersion, string sessionId, string requestId, string stageId, List<ChessPlacement> team, string dataMark) =>
         Command(ctx, api, protocolVersion, sessionId, requestId,
-            (s, c) => ServerHandlers.EnterStage(s, GameDataSource.Data, c, stageId, team ?? new List<string>()));
+            (s, c) => ServerHandlers.EnterStage(s, GameDataSource.Data, c, stageId, team, dataMark));
 
     [CloudCodeFunction(ServerProtocol.CompleteStage)]
     public Task<CommandResponse> CompleteStage(IExecutionContext ctx, IGameApiClient api,
-        int protocolVersion, string sessionId, string requestId, string ticket, bool won, int stars = 0) =>
+        int protocolVersion, string sessionId, string requestId, string ticket, List<ChessMove> moves) =>
         Command(ctx, api, protocolVersion, sessionId, requestId,
-            (s, c) => ServerHandlers.CompleteStage(s, GameDataSource.Data, c, ticket, won, stars));
+            (s, c) => ServerHandlers.CompleteStage(s, GameDataSource.Data, c, ticket, moves));
+
+    [CloudCodeFunction(ServerProtocol.SweepStage)]
+    public Task<CommandResponse> SweepStage(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string stageId) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.SweepStage(s, GameDataSource.Data, c, stageId));
 
     [CloudCodeFunction(ServerProtocol.CompleteStory)]
     public Task<CommandResponse> CompleteStory(IExecutionContext ctx, IGameApiClient api,
@@ -302,7 +308,7 @@ public class ServerModule
         var response = new CommandResponse { ServerUtcTicks = now().Ticks };
         if (recreate)
         {
-            var fresh = ServerHandlers.ResetState(data, sessionId, now());
+            var fresh = ServerHandlers.ResetState(data, sessionId, now(), stored);
             await store.SaveAsync(fresh, null);
             response.State = fresh;
         }

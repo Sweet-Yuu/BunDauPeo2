@@ -8,8 +8,7 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Chọn đội trước khi vào trận (spec Combat 5.3). Đổi đội ghi bộ nhớ (Roster); EnterStage kiểm lại mọi thứ, trừ thể lực và lưu
-    // cả đội một lần. Thể lực chỉ bị trừ khi bấm Vào trận (hoặc Có ở hộp xác nhận), không phải lúc mở popup hay hộp.
+    // Trang chọn đội của trận cũ. Bản đồ đã mở FormationPage thay nó, không còn nút nào tới đây; Task 13 của kế hoạch Trận cờ dời vào old/.
     public class TeamSelectPopup : MonoBehaviour, IHubPage, IResourcePage
     {
         public const int CardsPerPage = 16;
@@ -211,37 +210,18 @@ namespace BunDauPeo.UI
             Enter();
         }
 
-        // EnterStage một lần mỗi lần bấm: nó kiểm lại, trừ thể lực và lưu; chỉ Entered mới nạp Battle.
-        private async void Enter()
+        private void Enter()
         {
             if (_busy || _stage == null) return;
 
-            _busy = true;
-            Refresh();
-            EnterStageResult result;
-            try
+            if (_service.StartBattle(_stage.Id).Status == StartBattleStatus.Success)
             {
-                result = await _service.EnterStageAsync(_stage.Id);
-            }
-            catch (Exception e)
-            {
-                // Lỗi ngoài ý muốn: bật lại nút, không treo popup.
-                Debug.LogException(e, this);
-                _busy = false;
-                if (this != null) Refresh();
-                return;
-            }
-
-            // Popup bị tắt trong lúc chờ (Reset, về Tiêu đề): state đã áp, không còn gì để vẽ.
-            if (this == null) return;
-            if (result.Status == EnterStageStatus.Entered)
-            {
+                _busy = true;
                 SceneManager.LoadScene(BattleView.BattleScene);
                 return;
             }
 
-            _busy = false;
-            _messageText.text = CombatViewText.EnterFailedLine(result.Status);
+            _messageText.text = CombatViewText.EnterFailedLine(EnterStageStatus.Unknown);
             Refresh();
         }
     }

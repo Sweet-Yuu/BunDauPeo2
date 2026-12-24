@@ -1,52 +1,52 @@
 # Graph Report - BunDauPeo  (2026-12-24)
 
 ## Corpus Check
-- 662 files · ~1,076,879 words
+- 675 files · ~1,087,983 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 1862 file(s) not represented in the graph (top: .meta 1463, .asset 285, .prefab 48)
-- WARNING: 1862 of 3029 files seen (61%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 1941 file(s) not represented in the graph (top: .meta 1533, .asset 289, .prefab 49)
+- WARNING: 1941 of 3163 files seen (61%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 10206 nodes · 38245 edges · 301 communities (217 shown, 84 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 4058 edges (avg confidence: 0.85)
+- 10451 nodes · 39471 edges · 281 communities (208 shown, 73 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 4245 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `135179eb`
+- Built from commit: `5a27b825`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - BunDauPeo.Core
-- StageMapView
-- BattleSession
+- Image
+- BattleActionPanel
 - nunit_framework
 - Button
 - unityengine
 - AccountResult
-- unityeditor
+- FormationService
 - UnityTest
-- Vector2
+- PlaceController
 - GameData
-- TestData.Edit
+- GameData
 - FurnitureUiRig
-- RestaurantSceneTests.All
+- FormationPage
 - BattleView
 - gen_restaurant_art.py
 - Task
 - ItchFakes.Build
-- ChessDataTests
+- ChessSkillDefinition
 - PlayerSave
 - SoundCue
 - HandlerOutcome
-- PlayerLevelService
+- LevelConfig
 - RestaurantService
 - ChessTestData
 - StageProgressService
-- ScriptedRandom
+- HandlerGachaTests
 - BattleSession
 - MissionService
-- MenuItem
+- SaveBackupTests
 - UiTuning
 - unityengine_scenemanagement
 - WordleGame
@@ -67,14 +67,14 @@
 - StarService
 - PlayerSave
 - gen_battle_art.py
-- MailPlayTests
+- Transform
 - CombatRig
 - RestaurantConfig
 - FurnitureService
 - CharacterDefinition
 - BattleFormation.Assign
 - Art
-- RestaurantWorldSceneTests
+- IconicWorldView
 - ProjectSetupTests
 - UpgradeUnlockTests
 - SoundSettings
@@ -83,7 +83,7 @@
 - ScriptedRandom
 - HubTab
 - RestaurantSimulation
-- CharacterLevelServiceTests
+- DevOverlay
 - Catalog.TryGet
 - AccountRules
 - CanvasGroup
@@ -92,13 +92,13 @@
 - ItchFakes.Build
 - GameDataBuilderTests.MakeRig
 - CharacterLevelService
-- Button
+- RestaurantView
 - ConnectGame
 - ServerModule
 - TitleView
 - RestaurantCamera
 - AffinityService
-- CommandGate.RunAsync
+- Func
 - DateTime
 - HubNav
 - ItemCardView
@@ -108,13 +108,13 @@
 - InventoryPrefabBuilder
 - IconicConfig
 - CombatTestData.Stage
-- IconicGuest
+- AffinityService
 - HandlerStageTests
-- CharacterLevelService
+- CharactersView
 - HandlerMissionTests
 - MemoryGame
-- DataHash.Of
-- OnlineStatus
+- TestData.Edit
+- LocalGameServerGiftTests.BootedAsync
 - SaveService.Load
 - StaminaState
 - AccountBoxes
@@ -124,35 +124,35 @@
 - FxId
 - StageProgressServiceTests
 - CommandCode
-- PlayerSave
-- BattleResultView
+- ChessTestData.Data
+- MissionsPage
 - GachaRevealSequence
 - PassiveBattleTests.Battle
 - ItemDefinition
-- TitleDriver.TapToEnter
+- FormationDrag
 - ChessTurnTests
 - ChessConfig
-- ChessCaptureTests
+- ChessMoveTests
 - ChessBoardInput
 - ScreenCapture1080.Capture
 - ResourceBarView
-- AccountFlow
+- AccountFlowTests
 - Rarity
 - SkillDefinition
 - Action
 - CustomerSnapshot
 - CharacterListFilterTests
-- FurnitureShopPanelTests
+- BattleUnit
 - CombatTestData.Stage
 - MissionDefinition
 - UiTuningTests
 - CharactersSceneTests
-- FurnitureViewText
+- RestaurantServiceTests.Make
 - EnterStageStatus
-- Object
+- ChessBattleBuilder
 - Scene
-- PlacedFurniture
-- RestaurantSpots
+- BattleActionResult
+- PlayerProfile
 - UiFxBurst
 - ItchBrowser
 - ItchCloud.cs
@@ -160,16 +160,16 @@
 - IncomeCalculatorTests.Staffed
 - CombatConfigTests
 - GiftData
-- GameData
+- GachaBannerDefinition
 - Obj
-- TeamSelectPopup
+- StaminaServiceTests
 - PlaceControllerTests
 - AuraBattleTests
 - RestaurantTestData
-- LevelConfig
-- ChessBattleView
 - GrowthStats.Get
-- Text
+- DataHash.Of
+- AuraDataTests
+- UiFont.Load
 - TestData.Catalog
 - FurnitureServiceTests.Make
 - GiftFormat.ItemLines
@@ -177,217 +177,199 @@
 - IEnumerator
 - UpgradeDefinition
 - EventGuestTests
-- RewardMailService
+- RewardMailboxTests.MakeAsync
 - OnlineStartup
+- FitWidthScale
 - UgsGameServer.cs
 - WalkPose
 - MailRuleTests
 - StageDefinition
 - IconicCustomerDefinition
 - NameChangeRuleTests
-- GridMath.CellToWorld
+- PlacedFurniture
 - UiText.Get
 - List
-- CustomerBubbleTests.cs
+- TitleDriver.TapToEnter
 - ProfilePopup
-- LocalizedText
+- GachaBannerTests
 - GameText
 - RestaurantTestData.Upgrade
-- ChessRules.Apply
+- ChessAi.Choose
 - ChessEventKind
 - IMiniGame
 - StageStoryTests
 - FxSpot
-- GameObject
+- Text
 - CommandRunner.Run
 - ISoundPlayer.Play
 - Wallet
 - ArtPickupTests
-- UiPalette
-- BattleResultView
-- UiFont.Load
-- PlayerSave
-- HubGoto
 - ScriptableObject
-- WeatherServiceTests.Make
+- UiPalette
+- WaitOverlay
+- PlayerSave
+- MissionRowView
+- ProfilePopup.ConfirmRename
+- ServerTime
 - Text
-- CharactersViewTextTests
-- NotifyPopup
+- CharacterLevelServiceTests
+- NotifyView
 - LocalizationTablesTests
 - StartBattleStatus
 - StoryScript
 - LocalGameServerTests
-- StoryScript
-- ActiveEvent
-- NotifyView
-- UiText.Format
-- StaminaServiceTests
+- GameText.Get
+- BackgroundPlay.Restore
+- PlaytestTools
+- GachaRevealView
 - DamageCalculator.Damage
-- UgsErrorsTests
-- MiniGameFrame
+- AccountStatus
+- MenuView
 - SoundBank
 - FurniturePopupBase
 - BunDauPeoServer.Tests
-- LevelFlowPlayTests.FullLoop_EnterStageWinCollectRewardUpgradeEnterAgain
-- CombatViewTextTests
+- CombatService
+- HubNavState
 - NotifyRuleTests
-- GameLanguage.Resolve
+- StageEnterStatus
 - ServerChoice.Create
 - ActionAvailability
-- ItchAccountTests
-- HashSet
+- StageCompleteResult
+- RestaurantProfile.Build
 - Inventory
-- system_globalization
+- DevSettingsTests
 - PersistSnapshot
-- IEventWorld
+- StageInfoTests.Rig
 - CurrencyAmount
 - RestaurantViewTextTests
 - RestaurantMenu
-- CombatViewText
+- WeatherCurveTests
 - Pen
-- ImmersiveMode
-- StoryRowView
+- RuntimeInitializeOnLoadMethod
+- GridMath
 - CastPanel
 - ArrivalKind
-- CharactersView
-- CharacterListPrefs
+- GachaPullEntry
+- UgsErrorsTests
 - StageCompleteStatus
 - InventoryTests
-- TeamEntryStatus
-- CombatService.StartBattle
-- ServerTime
+- CharacterAnimationSet
+- Roster
+- UiTweenPlayTests.Battle_Pause_FreezesEffects
 - ChessReplayTests
-- FakePointer
-- RestaurantQuality
+- SaveService
+- ChessPlacement
 - gen_cats.py
-- FullScreenPagesTests
-- Wallet.CanAfford
-- WeatherCurveTests
-- CombatService
-- FakeSeats
+- IHubPage
+- Language
+- ClickStatus
+- StoryHubView
+- FxAndCueTests
 - TitleEntryRuleTests
 - ItchAuthorizer.AuthorizeAsync
-- SoundTriggers.Attach
-- OnlineStartup.Build
-- HubNavState
+- StageCommandTests.Send
+- RenameResult
+- ChessFormationError
 - MailAction
-- MiniGameFrame.Begin
+- MiniGameFrame
 - GiftServiceTests
-- ChapterSeedTests
-- AudioFolderImporter
-- BattleLayout.EnemyRect
-- ResourceBarRule.For
-- EventPopup
-- AudioSettingsPanel
-- ChessCellView
-- FxSpotPlayTests.FxSpots_PlayInsideTheirScreen
-- ChessCellMark
-- PlaySoundOnEnter
-- FxAndCueTests
-- GrowthStats.Get
-- StoryUnlock
-- LevelUpStatus
-- RewardRowTests
-- OnlinePlaytest2.Items_1_2_3_7_8
-- RewardMailboxTests.MakeAsync
-- PlayerLevelBarRule.Fill
+- AvatarView.Current
+- UiArt.cs
+- Vector2
+- RevealStepKind
+- MenuItem
 - CharacterListFilterPopup
-- HygieneModel
+- ChessCellView
+- ChessCellMark
 - FurnitureFloorTests.Make
-- RestaurantHud
-- IconicConfig.Validate
-- QualityScore
-- EventDirector
-- Fx.Shake
-- RestaurantQuality.RecordPresence
+- NoMethodAccount
+- ChapterStatus
+- StoryUnlock
+- StageStatus
+- CombatViewText
+- RewardRowTests
+- ItchConfig.cs
+- PlayerLevelBarRule.Fill
+- RestaurantTestData.Furniture
 - Type
 - ChessDataSetup
-- MiniGameCues.WordleRow
-- MissionButtonState
-- CharacterSortKey
-- FurnitureKind
-- WeatherView
-- StoryTabDot
-- LanguageSwitcher
-- FurnitureAction
-- ChapterSeedTests.BuildSeed
 
 ## God Nodes (most connected - your core abstractions)
-1. `BunDauPeo.Core` - 331 edges
-2. `BunDauPeo.UI` - 281 edges
-3. `BunDauPeo.Tests` - 221 edges
-4. `PlayerSave` - 214 edges
-5. `ServerState` - 169 edges
-6. `BunDauPeo.Restaurant` - 137 edges
-7. `LocalGameServer` - 128 edges
-8. `BunDauPeo.Characters` - 125 edges
-9. `SmokeLoopTests` - 121 edges
-10. `BunDauPeo.Rules` - 113 edges
+1. `BunDauPeo.Core` - 344 edges
+2. `BunDauPeo.UI` - 290 edges
+3. `PlayerSave` - 231 edges
+4. `BunDauPeo.Tests` - 224 edges
+5. `ServerState` - 186 edges
+6. `BunDauPeo.Rules` - 142 edges
+7. `BunDauPeo.Restaurant` - 142 edges
+8. `LocalGameServer` - 134 edges
+9. `SmokeLoopTests` - 128 edges
+10. `CommandResponse` - 125 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `FakeStore` --references--> `ServerState`  [EXTRACTED]
   ServerModule/BunDauPeoServer.Tests/ServerModuleTests.cs → Assets/_Project/Rules/new/Data/ServerState.cs
+- `Team` --calls--> `ChessPlacement`  [INFERRED]
+  Assets/_Project/Tests/new/EditMode/Support/CombatRig.cs → Assets/_Project/Rules/new/Chess/ChessTypes.cs
 - `CloudSaveGiftSource` --implements--> `IGiftSource`  [EXTRACTED]
   ServerModule/BunDauPeoServer/CloudSaveGiftSource.cs → Assets/_Project/Rules/new/Data/GiftSource.cs
-- `GameDataSource` --references--> `GameData`  [EXTRACTED]
-  ServerModule/BunDauPeoServer/ServerModule.cs → Assets/_Project/Rules/new/Data/GameData.cs
-- `Game` --references--> `ChessState`  [EXTRACTED]
-  Assets/_Project/Tests/new/EditMode/Chess/ChessTestData.cs → Assets/_Project/Rules/new/Chess/ChessState.cs
-- `LevelUpPopupViewTests` --references--> `LevelUpPopupView`  [EXTRACTED]
-  Assets/_Project/Tests/new/EditMode/Characters/LevelUpPopupViewTests.cs → Assets/_Project/UI/Scripts/new/Characters/LevelUpPopupView.cs
+- `Spec` --references--> `FxId`  [EXTRACTED]
+  Assets/_Project/Editor/new/ArtQuality/FxBuilder.cs → Assets/_Project/UI/Scripts/new/Shared/FxBank.cs
+- `StageInfoPopup` --references--> `CombatService`  [EXTRACTED]
+  Assets/_Project/UI/Scripts/new/Combat/StageInfoPopup.cs → Assets/_Project/Combat/Scripts/new/Services/CombatService.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (301 total, 84 thin omitted)
+## Communities (281 total, 73 thin omitted)
 
 ### Community 0 - "BunDauPeo.Core"
-Cohesion: 0.02
-Nodes (8): UpgradeLevel, WebDemo, ServerProtocol, BunDauPeo.Items, BunDauPeo.Core, BunDauPeo.Missions, BunDauPeo.Restaurant, BunDauPeo.Rules
-
-### Community 1 - "StageMapView"
 Cohesion: 0.03
-Nodes (35): StageCatalog, StageInfoLayoutTests, FakeHubPage, IsOpen, ModeSelectView, StageInfoPopup, IsOpen, Slots (+27 more)
+Nodes (10): UpgradeLevel, WebDemo, ServerProtocol, BunDauPeo.Items, BunDauPeo.Core, BunDauPeo.Missions, BunDauPeo.Combat, BunDauPeoServer.Tests (+2 more)
 
-### Community 2 - "BattleSession"
+### Community 1 - "Image"
 Cohesion: 0.05
-Nodes (32): BattleActionKind, Basic, Skill, Ultimate, BattleHit, Amount, IsHeal, Killed (+24 more)
+Nodes (17): StageSelectSceneTests, StageInfoPopup, IsOpen, Slots, StageMapView, IsOpen, Slots, TeamSelectPopup (+9 more)
+
+### Community 2 - "BattleActionPanel"
+Cohesion: 0.17
+Nodes (6): BattleActionKind, Basic, Skill, Ultimate, BattleActionPanelTests, BattleActionPanel
 
 ### Community 3 - "nunit_framework"
 Cohesion: 0.03
-Nodes (5): RestaurantStats, BunDauPeo.Tests, BunDauPeo.Combat, BunDauPeo.Characters, BunDauPeo.Gacha
+Nodes (5): RestaurantStats, BunDauPeo.Tests, BunDauPeo.Characters, BunDauPeo.Gacha, BunDauPeo.EditorTools
 
 ### Community 4 - "Button"
-Cohesion: 0.08
-Nodes (4): LobbyPagesTests, LobbySceneTests, PanelPagesTests, HudScale
+Cohesion: 0.04
+Nodes (8): BattleSceneTests, PopupMotionTests, FullScreenPagesTests, LobbyPagesTests, LobbySceneTests, PanelPagesTests, RestaurantSceneTests, TitleSceneTests
 
 ### Community 6 - "AccountResult"
 Cohesion: 0.08
-Nodes (17): AccountSwitcher, AccountResult, Detail, Ok, Status, IAccountService, Available, IsLinked (+9 more)
+Nodes (18): AccountResult, Detail, Ok, Status, IAccountService, Available, IsLinked, ItchName (+10 more)
 
-### Community 7 - "unityeditor"
-Cohesion: 0.05
-Nodes (4): BattleArtImporter, RestaurantArtImporter, UiArtImporter, BunDauPeo.EditorTools
+### Community 7 - "FormationService"
+Cohesion: 0.16
+Nodes (7): FormationService, Current, Error, Refused, SlotLimit, SlotsUsed, FormationServiceTests
 
-### Community 9 - "Vector2"
+### Community 9 - "PlaceController"
 Cohesion: 0.09
-Nodes (8): AccountBoxesPrefabBuilder, FakePointer, IsoShapes, PlaceController, Active, BuildRowLimit, HudTopLimit, Mode
+Nodes (5): PlaceController, Active, BuildRowLimit, HudTopLimit, Mode
 
 ### Community 10 - "GameData"
-Cohesion: 0.15
-Nodes (6): ItemGrantPayload, RewardMailClaimPayload, ClaimResult, GrantResult, InventoryRules, InventoryRulesTests
+Cohesion: 0.16
+Nodes (5): StageRewardPayload, ClaimResult, GrantResult, InventoryRules, InventoryRulesTests
+
+### Community 11 - "GameData"
+Cohesion: 0.11
+Nodes (12): ChessEnemyData, FurniturePriceData, GameData, LevelingData, MissionData, NewGameData, RewardData, StageData (+4 more)
 
 ### Community 12 - "FurnitureUiRig"
-Cohesion: 0.16
-Nodes (4): QualityScreenTests, FurnitureUiRig, Furniture, FurnitureShopPanel
-
-### Community 13 - "RestaurantSceneTests.All"
-Cohesion: 0.05
-Nodes (5): BattleSceneTests, StageSelectSceneTests, ScrollListTests, RestaurantSceneTests, TitleSceneTests
+Cohesion: 0.07
+Nodes (8): FurnitureShopPanelTests, QualityScreenTests, FurnitureUiRig, Furniture, FurnitureShopPanel, QualityPopup, DimColor, IsOpen
 
 ### Community 14 - "BattleView"
-Cohesion: 0.05
-Nodes (21): BattleCardView, Button, Unit, BattlePausePopup, IsOpen, BattleUnitView, Button, Group (+13 more)
+Cohesion: 0.06
+Nodes (17): BattleUnitView, Button, Group, Home, ShownHp, Unit, BattleView, ActingUnit (+9 more)
 
 ### Community 15 - "gen_restaurant_art.py"
 Cohesion: 0.10
@@ -395,667 +377,651 @@ Nodes (24): bounds(), build_grid(), _cell_poly(), dirt(), fence(), floor_tile(),
 
 ### Community 16 - "Task"
 Cohesion: 0.07
-Nodes (14): DevCommands, IGameServer, PlayerId, UgsGameServer, Environment, OtherDeviceException, PlayerId, CommandResponse (+6 more)
+Nodes (12): OnlineResult, Ok, Status, Value, IGameServer, PlayerId, UgsGameServer, Environment (+4 more)
 
 ### Community 17 - "ItchFakes.Build"
-Cohesion: 0.06
-Nodes (25): ItchIdentity, ItchLoginResponse, ItchLoginStatus, ClientTooOld, InvalidCode, Linked, Switch, Unavailable (+17 more)
+Cohesion: 0.05
+Nodes (27): UgsErrors, ItchIdentity, ItchLoginResponse, ItchLoginStatus, ClientTooOld, InvalidCode, Linked, Switch (+19 more)
 
-### Community 18 - "ChessDataTests"
-Cohesion: 0.10
-Nodes (10): ChessPromotion, ChessSkillDefinition, Cooldown, Effect, Effects, Icon, Sound, Target (+2 more)
+### Community 18 - "ChessSkillDefinition"
+Cohesion: 0.18
+Nodes (11): ChessPromotion, ChessSkillDefinition, Cooldown, Description, DisplayName, Effect, Effects, Icon (+3 more)
 
 ### Community 19 - "PlayerSave"
 Cohesion: 0.07
 Nodes (14): Roster, CastCustomized, CastIds, FragmentItemOf, TeamSnapshot, Team, RosterTests, TeamSelectRowsTests (+6 more)
 
 ### Community 20 - "SoundCue"
-Cohesion: 0.04
-Nodes (55): SoundCue, AffinityUp, AfkReport, AutoToggle, BattleLose, BattleStart, BattleWin, BossRoar (+47 more)
+Cohesion: 0.03
+Nodes (56): SoundCue, AffinityUp, AfkReport, AutoToggle, BattleLose, BattleStart, BattleWin, BossRoar (+48 more)
 
 ### Community 21 - "HandlerOutcome"
-Cohesion: 0.13
-Nodes (4): BuyFurniturePayload, LevelUpCharacterPayload, ReportRestaurantCoinPayload, ItemCommandTests
+Cohesion: 0.10
+Nodes (7): BuyFurniturePayload, ItemGrantPayload, LevelUpCharacterPayload, RewardMailClaimPayload, ServerHandlers, ReportRestaurantCoinPayload, ItemCommandTests
 
-### Community 22 - "PlayerLevelService"
-Cohesion: 0.06
-Nodes (15): PlayerLevelService, DemoCapNoticePending, Exp, IsConfigValid, IsMaxLevel, Level, EventWorld, CoinsPerSecond (+7 more)
+### Community 22 - "LevelConfig"
+Cohesion: 0.05
+Nodes (25): LevelConfig, CharacterLevelCap, CoinPerTargetLevel, ExpBase, ExpPerLevel, LevelUpRewardCoinPerLevel, MaxPlayerLevel, StatPercentPerLevel (+17 more)
 
 ### Community 23 - "RestaurantService"
 Cohesion: 0.04
-Nodes (36): FxBuilder, Spec, RestaurantService, Affinity, Config, Estimate, Events, Furniture (+28 more)
+Nodes (31): FurnitureAction, Bought, PickedUp, Placed, RestaurantService, Affinity, Config, Estimate (+23 more)
 
 ### Community 24 - "ChessTestData"
 Cohesion: 0.06
-Nodes (35): ChessArea, Cross, RowColumn, RowColumnDiagonals, Single, Square3, ChessEffectData, ChessEffectKind (+27 more)
+Nodes (37): ChessArea, Cross, RowColumn, RowColumnDiagonals, Single, Square3, ChessClassData, ChessEffectData (+29 more)
 
 ### Community 25 - "StageProgressService"
-Cohesion: 0.10
-Nodes (15): StageCompleteResult, FirstClear, Items, Mailed, Rewards, Saved, StaminaSpent, Status (+7 more)
+Cohesion: 0.18
+Nodes (3): StageProgressService, PendingStoryCount, SweepTickets
 
-### Community 26 - "ScriptedRandom"
+### Community 26 - "HandlerGachaTests"
 Cohesion: 0.10
-Nodes (7): BannerData, GachaRules, GachaRulesTests, HandlerGachaTests, ScriptedRandom, Calls, ThrowingRandom
+Nodes (7): StarUpPayload, BannerData, GachaRules, GachaRulesTests, HandlerGachaTests, ScriptedRandom, Calls
 
 ### Community 27 - "BattleSession"
-Cohesion: 0.06
-Nodes (34): BattleSession, Allies, Config, Current, Enemies, EntryPaid, IsEnded, RemainingOrder (+26 more)
+Cohesion: 0.08
+Nodes (13): BattleSession, Allies, Config, Current, Enemies, IsEnded, RemainingOrder, Round (+5 more)
 
 ### Community 28 - "MissionService"
 Cohesion: 0.06
 Nodes (18): MissionClaimResult, MissionClaimStatus, AlreadyClaimed, Invalid, Locked, NothingToClaim, NotInWindow, NotReady (+10 more)
 
-### Community 29 - "MenuItem"
-Cohesion: 0.07
-Nodes (9): BackgroundPlay, BootScenePlayMode, LanguageReset, OnlineModeMenu, PlaytestTools, SaveBackup, PlaytestToolsTests, SaveBackupTests (+1 more)
-
 ### Community 30 - "UiTuning"
-Cohesion: 0.13
-Nodes (20): BattleTuning, ChessTuning, GachaTuning, LayoutTuning, StageMapTuning, TitleTuning, ToastTuning, UiTuning (+12 more)
+Cohesion: 0.10
+Nodes (23): BattleFloatTests, BattleTuning, ChessTuning, GachaTuning, LayoutTuning, ShakePreset, ShakeTuning, StageMapTuning (+15 more)
 
 ### Community 31 - "unityengine_scenemanagement"
-Cohesion: 0.14
+Cohesion: 0.09
 Nodes (3): BunDauPeo.PlayModeTests, BunDauPeo.Playtest, BunDauPeo.Boot
 
 ### Community 32 - "WordleGame"
-Cohesion: 0.08
-Nodes (18): LetterMark, Absent, Correct, Present, WordleGame, Answer, GuessCount, GuessesLeft (+10 more)
+Cohesion: 0.06
+Nodes (21): LetterMark, Absent, Correct, Present, WordleGame, Answer, GuessCount, GuessesLeft (+13 more)
 
 ### Community 33 - "AndroidBuildTests"
 Cohesion: 0.06
 Nodes (14): AndroidBuild, BuildKind, DebugApk, ReleaseAab, Config, AndroidSigning, Saved, BuildChecks (+6 more)
 
 ### Community 34 - "ServerState"
-Cohesion: 0.16
-Nodes (3): ServerState, ServerStateTests, HandlerGiftTests
+Cohesion: 0.09
+Nodes (8): HandlerOutcome, GachaPullPayload, PulledEntry, ServerHandlers, PendingBattle, ServerState, ServerStateTests, HandlerGiftTests
 
 ### Community 36 - "FurnitureDefinition"
 Cohesion: 0.04
-Nodes (32): FurnitureDefinition, BlockHeight, Category, CleaningPerSecond, CoinCost, DecorPoints, Height, IsFunctional (+24 more)
+Nodes (37): FurnitureCatalog, FurnitureDefinition, BlockHeight, Category, CleaningPerSecond, CoinCost, DecorPoints, Height (+29 more)
 
 ### Community 37 - "InventoryPanelView"
 Cohesion: 0.08
 Nodes (18): InventoryOverlay, IsShown, InventoryPanelView, CapText, Cards, CloseButton, Content, DimButton (+10 more)
 
 ### Community 39 - "ChessPieceView"
-Cohesion: 0.06
-Nodes (25): CharacterAnimationSet, Attack, Cast, Down, Hurt, Idle, Promote, Walk (+17 more)
+Cohesion: 0.08
+Nodes (17): FrameClip, Frames, FramesPerSecond, Loop, ChessBoardView, CellSize, Pieces, ChessEventPlayer (+9 more)
 
 ### Community 41 - "LocalGameServer"
-Cohesion: 0.06
-Nodes (19): CommandGate, BackgroundCommand, Busy, StagedSend, LocalGameServer, BootstrapCalls, CommandCalls, DataHash (+11 more)
+Cohesion: 0.04
+Nodes (33): OnlineStatus, AlreadyDone, ClientTooOld, NetworkError, Ok, OtherDevice, ServerError, CloudSync (+25 more)
 
 ### Community 42 - "Test"
 Cohesion: 0.05
-Nodes (11): ServerProtocolTests, CharacterDetailNavTests, ChapterServiceTests, GameBootstrapSavePathTests, GachaRevealAssetTests, UiFontTests, UiTextTests, HygieneTests (+3 more)
+Nodes (12): ServerProtocolTests, CharacterDetailNavTests, ChapterServiceTests, GameBootstrapSavePathTests, GachaRevealAssetTests, UiDriverTests, UiFontTests, UiTextTests (+4 more)
 
 ### Community 43 - "GachaServiceTests"
-Cohesion: 0.11
-Nodes (9): CharacterCatalog, GachaBannerCatalog, GachaServiceTests, Gem, Today, ServerRig, Booted, Gate (+1 more)
+Cohesion: 0.14
+Nodes (3): GachaServiceTests, Gem, Today
 
 ### Community 44 - "Func"
-Cohesion: 0.10
-Nodes (4): IStateStore, FakeStore, ServerModuleTests, FakeGiftSource
+Cohesion: 0.09
+Nodes (7): ClientTooOldException, ServerRequest, GiftJsonParser, IStateStore, FakeStore, ServerModuleTests, FakeGiftSource
 
 ### Community 45 - "WeatherService"
-Cohesion: 0.13
-Nodes (10): WeatherState, WeatherService, ArrivalSlowdown, ContinuousMinutes, CurrentChance, IsRaining, NowTicks, RainRemainingSeconds (+2 more)
+Cohesion: 0.12
+Nodes (11): WeatherState, WeatherService, ArrivalSlowdown, ContinuousMinutes, CurrentChance, IsRaining, NowTicks, RainRemainingSeconds (+3 more)
 
 ### Community 46 - "LocalAccountService"
-Cohesion: 0.11
-Nodes (13): LocalAccountDirectory, LocalAccountService, Available, GoogleAccount, IsLinked, ItchAccount, ItchName, LinkedNames (+5 more)
+Cohesion: 0.09
+Nodes (17): LocalAccountDirectory, LocalAccountService, Available, GoogleAccount, IsLinked, ItchAccount, ItchName, LinkedNames (+9 more)
 
 ### Community 47 - "StarService"
 Cohesion: 0.07
-Nodes (15): StarService, IsConfigValid, StarUpResult, StarUpStatus, InvalidConfig, MaxStars, NotEnoughFragments, NotOwned (+7 more)
+Nodes (14): StarService, IsConfigValid, StarUpResult, StarUpStatus, InvalidConfig, MaxStars, NotEnoughFragments, NotOwned (+6 more)
 
 ### Community 49 - "gen_battle_art.py"
 Cohesion: 0.08
 Nodes (16): buff_atk(), cat_sets(), command(), crit(), crit_up(), eyes(), fx_shield(), hit() (+8 more)
 
+### Community 50 - "Transform"
+Cohesion: 0.08
+Nodes (3): CharactersSceneBuilder, GachaSceneBuilder, RestaurantSceneBuilder
+
 ### Community 51 - "CombatRig"
-Cohesion: 0.09
-Nodes (21): CombatServiceTests, CombatRig, Config, Data, Gate, LevelConfig, Levels, Now (+13 more)
+Cohesion: 0.07
+Nodes (25): StartBattleResult, Session, Status, CombatServiceTests, CombatRig, Config, Data, Gate (+17 more)
 
 ### Community 52 - "RestaurantConfig"
 Cohesion: 0.04
 Nodes (46): RestaurantConfig, AutosaveSeconds, AwayResetMinutes, BaseArrivalInterval, BaseCashierSlots, BaseChance, BaseCookSlots, BaseMenuDishes (+38 more)
 
 ### Community 53 - "FurnitureService"
-Cohesion: 0.09
-Nodes (18): FurnitureResult, FurnitureService, Catalog, DecorPoints, FurnitureStatus, Functional, InvalidPlacement, LevelTooLow (+10 more)
+Cohesion: 0.10
+Nodes (17): FurnitureResult, FurnitureService, Catalog, FurnitureStatus, Functional, InvalidPlacement, LevelTooLow, MaxOwned (+9 more)
 
 ### Community 54 - "CharacterDefinition"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (32): CharacterDefinition, Animations, AuraMax, BasicAttack, BattleSprite, ChessAttack, ChessClass, ChessCrit (+24 more)
 
 ### Community 55 - "BattleFormation.Assign"
-Cohesion: 0.08
-Nodes (20): CharacterClass, Assassin, Fighter, Mage, Marksman, Support, Tank, Unset (+12 more)
+Cohesion: 0.09
+Nodes (19): CharacterClass, Assassin, Fighter, Mage, Marksman, Support, Tank, Unset (+11 more)
 
 ### Community 56 - "Art"
 Cohesion: 0.23
 Nodes (16): Art, blossom_bush(), bubble(), coin(), dish(), floor_surface(), garden_bed(), kitchen_door() (+8 more)
 
+### Community 57 - "IconicWorldView"
+Cohesion: 0.16
+Nodes (6): IconicChip, Guest, HelpButton, IconicWorldView, Entry, Actor
+
 ### Community 59 - "UpgradeUnlockTests"
-Cohesion: 0.24
+Cohesion: 0.23
 Nodes (3): UpgradeUnlockTests, Run, FastShare
 
 ### Community 60 - "SoundSettings"
-Cohesion: 0.09
-Nodes (8): AudioBus, Music, Sfx, AudioPrefs, SoundSettings, Muted, Prefs, AudioTests
+Cohesion: 0.08
+Nodes (10): AudioBus, Music, Sfx, AudioPrefs, SoundSettings, Muted, Prefs, AudioTests (+2 more)
 
 ### Community 61 - "RestaurantFloorView"
 Cohesion: 0.08
 Nodes (19): RestaurantFloorViewTests, FloorPart, FloorPartKind, Decor, Dirt, Floor, Grid, LeftYard (+11 more)
 
+### Community 62 - "RestaurantQualityTests"
+Cohesion: 0.08
+Nodes (14): DailyPresenceEntry, RestaurantQuality, Attendance, DayCredits, FastService, Hygiene, IsRaining, Stars (+6 more)
+
 ### Community 64 - "HubTab"
-Cohesion: 0.13
-Nodes (9): HubNavTests, HubPending, HubTab, Characters, Gacha, Menu, Restaurant, Stages (+1 more)
+Cohesion: 0.14
+Nodes (8): HubPending, HubTab, Characters, Gacha, Menu, Restaurant, Stages, Story
 
 ### Community 65 - "RestaurantSimulation"
 Cohesion: 0.05
-Nodes (35): StationRole, Cashier, Cook, Server, RestaurantProfile, ArrivalIntervalMultiplier, CashierSlots, CookSlots (+27 more)
+Nodes (41): StationRole, Cashier, Cook, Server, CustomerDefinition, DisplayName, PatienceSeconds, PayMultiplier (+33 more)
 
 ### Community 67 - "Catalog.TryGet"
-Cohesion: 0.05
-Nodes (17): GachaPullEntry, Character, FragmentsGained, IsNew, GachaPullResult, GachaPullStatus, FreePullUsed, InvalidBanner (+9 more)
+Cohesion: 0.12
+Nodes (12): CharacterCatalog, GachaPullResult, GachaPullStatus, FreePullUsed, InvalidBanner, NotEnoughCurrency, Offline, Success (+4 more)
 
 ### Community 69 - "CanvasGroup"
-Cohesion: 0.09
-Nodes (19): TitleFirstRunSetup, PopupTweenTests, PopupMotion, IsOpen, PopupTween, PopupTweenSettings, DimEase, DimFadeIn (+11 more)
+Cohesion: 0.06
+Nodes (24): TitleFirstRunSetup, PopupTweenTests, LocalizedTextTests, TitleBoxesPrefabTests, QualityRow, PopupMotion, IsOpen, PopupTween (+16 more)
 
 ### Community 70 - "UiDriver.Click"
-Cohesion: 0.07
-Nodes (14): ClickResult, Message, Status, ClickStatus, Ambiguous, Blocked, Clicked, NotFound (+6 more)
+Cohesion: 0.09
+Nodes (7): ClickResult, Message, Status, UiDriver, MissionsPlayTests, UiDriverPlayTests, CanvasTransform
 
 ### Community 71 - "GameSession"
-Cohesion: 0.08
-Nodes (11): GameSession, Inventory, IsNewGame, Roster, Save, Wallet, AffinityEntry, PityEntry (+3 more)
+Cohesion: 0.09
+Nodes (13): GameSession, Inventory, IsNewGame, Roster, Save, Wallet, AffinityEntry, CharacterLevelEntry (+5 more)
 
 ### Community 72 - "ItchFakes.Build"
-Cohesion: 0.10
-Nodes (7): ItchAuthTests, ItchFakes, CalledUgs, Issuer, Itch, Secrets, Store
+Cohesion: 0.09
+Nodes (8): ItchInvalidGrantException, ItchAuthTests, ItchFakes, CalledUgs, Issuer, Itch, Secrets, Store
 
 ### Community 73 - "GameDataBuilderTests.MakeRig"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (5): GameDataBuilder, ServerDataExport, FullOutputPath, GameDataBuilderTests, Rig
 
 ### Community 74 - "CharacterLevelService"
-Cohesion: 0.17
-Nodes (4): CharacterLevelService, IsConfigValid, MaxLevel, CharacterListRowsTests
+Cohesion: 0.11
+Nodes (14): LevelUpResult, LevelUpStatus, InvalidConfig, MaxLevel, NotEnoughCoin, NotOwned, Offline, Success (+6 more)
+
+### Community 75 - "RestaurantView"
+Cohesion: 0.12
+Nodes (4): RestaurantView, ActorsHidden, WalkSeconds, World
 
 ### Community 76 - "ConnectGame"
-Cohesion: 0.10
-Nodes (11): ConnectGame, CellCount, Cols, PairsLeft, Rows, ShufflesLeft, State, TimeLeft (+3 more)
+Cohesion: 0.11
+Nodes (9): ConnectGame, CellCount, Cols, PairsLeft, Rows, ShufflesLeft, State, TimeLeft (+1 more)
 
 ### Community 77 - "ServerModule"
-Cohesion: 0.20
-Nodes (5): CloudSaveGiftSource, ServerModule, CloudSaveStateStore, LockConflictException, StateJson
+Cohesion: 0.23
+Nodes (4): IGiftSource, CloudSaveGiftSource, ServerModule, CloudSaveStateStore
 
 ### Community 79 - "RestaurantCamera"
-Cohesion: 0.09
-Nodes (6): RestaurantCamera, Camera, Center, HomePoint, Pointer, WorldTouches
+Cohesion: 0.07
+Nodes (7): FakePointer, RestaurantCamera, Camera, HomePoint, IWorldPointer, Pointer, WorldTouches
 
 ### Community 80 - "AffinityService"
+Cohesion: 0.10
+Nodes (7): AffinityChange, LeveledUp, NewLevel, OldLevel, Points, AffinityTests, StoryGiftTests
+
+### Community 81 - "Func"
 Cohesion: 0.09
-Nodes (9): AffinityChange, LeveledUp, NewLevel, OldLevel, Points, AffinityService, MaxLevel, AffinityTests (+1 more)
+Nodes (7): AccountSwitcher, CommandGate, BackgroundCommand, Busy, StagedSend, DevCommands, CommandGateTests
 
 ### Community 82 - "DateTime"
-Cohesion: 0.10
-Nodes (13): IClock, LocalNow, UtcNow, SystemClock, LocalNow, UtcNow, ServerHandlers, MissionData (+5 more)
+Cohesion: 0.14
+Nodes (6): ServerHandlers, MissionState, ServiceLocatorTests, HandlerFreePullTests, ThrowingRandom, MissionRulesTests
 
 ### Community 83 - "HubNav"
 Cohesion: 0.14
 Nodes (7): HubNav, AnyPageOpen, BarHeight, BarHidden, FullPageOpen, OpenPages, State
 
 ### Community 84 - "ItemCardView"
-Cohesion: 0.16
+Cohesion: 0.13
 Nodes (11): InventoryEntry, Known, InventoryText, ItemCardView, Button, Count, Entry, Icon (+3 more)
 
 ### Community 85 - "ChapterService"
-Cohesion: 0.14
-Nodes (11): ChapterCatalog, ChapterService, Catalog, Count, HasChapters, HasStages, ChapterStatus, Available (+3 more)
-
-### Community 88 - "InventoryPrefabBuilder"
-Cohesion: 0.12
-Nodes (3): AudioBuilder, InventoryPrefabBuilder, AudioMuteButton
+Cohesion: 0.20
+Nodes (6): ChapterCatalog, ChapterService, Catalog, Count, HasChapters, HasStages
 
 ### Community 89 - "IconicConfig"
-Cohesion: 0.06
-Nodes (32): IconicConfig, AffinityMultipliers, AffinityThresholds, ArrivalFactor, ConnectKinds, ConnectShuffles, ConnectTimePerLevel, ConnectTimeSeconds (+24 more)
+Cohesion: 0.04
+Nodes (46): EventChoice, EventChoiceKind, Free, Ignore, Paid, EventDefinition, EventEffect, ArrivalSlow (+38 more)
 
 ### Community 90 - "CombatTestData.Stage"
 Cohesion: 0.13
-Nodes (10): ChapterDefinition, MapSprite, MapTint, NodePositions, Number, Part, Stages, Summary (+2 more)
+Nodes (10): ChapterDefinition, MapSprite, MapTint, NodePositions, Number, Part, Stages, Title (+2 more)
 
-### Community 91 - "IconicGuest"
-Cohesion: 0.07
-Nodes (19): IconicDirector, Guests, HasWaiting, IconicGuest, Definition, EatRemaining, Id, State (+11 more)
+### Community 91 - "AffinityService"
+Cohesion: 0.05
+Nodes (28): AffinityService, MaxLevel, IconicDirector, Guests, HasWaiting, IconicGuest, Definition, EatRemaining (+20 more)
 
-### Community 92 - "HandlerStageTests"
-Cohesion: 0.15
-Nodes (4): ServerHandlers, EnterStagePayload, StageRewardPayload, HandlerStageTests
-
-### Community 93 - "CharacterLevelService"
-Cohesion: 0.10
-Nodes (15): CharacterIconInfo, Level, Name, Stars, CharacterListRow, CanLevelUp, CanStarUp, Character (+7 more)
+### Community 93 - "CharactersView"
+Cohesion: 0.05
+Nodes (18): CharacterIconInfo, Level, Name, Stars, CharactersViewTextTests, CharacterListRow, CanLevelUp, CanStarUp (+10 more)
 
 ### Community 95 - "MemoryGame"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (6): MemoryGame, CardCount, State, TimeLeft, TurnsLeft, MemoryGameTests
 
-### Community 96 - "DataHash.Of"
-Cohesion: 0.18
-Nodes (5): DataHash, GameDataSource, Data, Hash, Json
-
-### Community 97 - "OnlineStatus"
-Cohesion: 0.08
-Nodes (16): AccountDeleter, OnlineResult, Ok, Status, Value, OnlineStatus, ClientTooOld, NetworkError (+8 more)
+### Community 96 - "TestData.Edit"
+Cohesion: 0.11
+Nodes (3): RestaurantConfigTests, RestaurantTestData, TestData
 
 ### Community 98 - "SaveService.Load"
-Cohesion: 0.08
-Nodes (10): LocalProgress, Exists, FirstRunPending, SaveService, BackupPath, CorruptPath, TempPath, ResetSaveData (+2 more)
+Cohesion: 0.06
+Nodes (8): LocalProgress, Exists, FirstRunPending, PlayerSave, CleaningPerSecond, SaveCompatibilityTests, SaveServiceTests, FirstRunSaveTests
 
 ### Community 99 - "StaminaState"
-Cohesion: 0.15
-Nodes (8): StaminaService, Current, Max, RegenTicks, SecondsToNext, StaminaState, StaminaRules, StaminaRulesTests
+Cohesion: 0.20
+Nodes (3): StaminaState, StaminaRules, StaminaRulesTests
 
 ### Community 100 - "AccountBoxes"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (7): AccountBoxes, IsShown, ItchState, Error, Intro, Verifying, Waiting
 
 ### Community 101 - "CombatConfig"
-Cohesion: 0.05
-Nodes (27): AuraEvent, Basic, Hit, Skill, CombatConfig, AuraMain, AuraSide, AutoHealBelow (+19 more)
+Cohesion: 0.07
+Nodes (26): AuraEvent, Basic, Hit, Skill, CombatConfig, AuraMain, AuraSide, AutoHealBelow (+18 more)
 
 ### Community 102 - "GiftService"
-Cohesion: 0.12
-Nodes (12): GiftClaimResult, GiftClaimStatus, AlreadyClaimed, Invalid, NothingToClaim, NotInWindow, Offline, Ok (+4 more)
+Cohesion: 0.08
+Nodes (20): GiftClaimResult, GiftClaimStatus, AlreadyClaimed, Invalid, NothingToClaim, NotInWindow, Offline, Ok (+12 more)
 
 ### Community 103 - "AudioPlayer"
-Cohesion: 0.14
-Nodes (5): AudioPlayer, Current, Sound, Unlocked, Wanted
+Cohesion: 0.09
+Nodes (9): FakePlayer, FakePlayer, AudioPlayer, Current, Sound, Unlocked, Wanted, SoundRoute (+1 more)
 
 ### Community 104 - "FxId"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (22): FxBank, Slot, Slots, FxId, CoinBurst, Confetti, Down, GachaRevealLow (+14 more)
 
 ### Community 106 - "CommandCode"
-Cohesion: 0.08
-Nodes (26): CommandCode, AlreadyClaimed, AlreadyCleared, DevOnly, EmptyTeam, FreePullUsed, Invalid, InventoryFull (+18 more)
+Cohesion: 0.06
+Nodes (33): CommandCode, AlreadyClaimed, AlreadyCleared, AlreadyDone, BadFormation, BattleOutdated, BattleRejected, DataMismatch (+25 more)
 
-### Community 107 - "PlayerSave"
-Cohesion: 0.11
-Nodes (3): PlayerSave, SaveCompatibilityTests, RestaurantProfileTests
+### Community 107 - "ChessTestData.Data"
+Cohesion: 0.09
+Nodes (4): ChessRandom, ChessTestData, Game, ChessParityTests
+
+### Community 108 - "MissionsPage"
+Cohesion: 0.09
+Nodes (9): UpgradeTestPanel, IsOpen, Row, Slots, IResourcePage, Slots, MissionsPage, IsOpen (+1 more)
 
 ### Community 109 - "GachaRevealSequence"
-Cohesion: 0.14
-Nodes (14): GachaRevealSequenceTests, GachaRevealSequence, CanSkipAll, Current, RevealStep, EntryIndex, Kind, RevealStepKind (+6 more)
+Cohesion: 0.26
+Nodes (7): GachaRevealSequenceTests, GachaRevealSequence, CanSkipAll, Current, RevealStep, EntryIndex, Kind
 
 ### Community 110 - "PassiveBattleTests.Battle"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (12): CombatStats, PassiveDefinition, IsEmpty, EnemyDefinition, BasicAttack, IsBoss, Skill, Sprite (+4 more)
 
 ### Community 111 - "ItemDefinition"
-Cohesion: 0.12
-Nodes (18): ItemCatalog, IngredientCap, ItemDefinition, CharacterId, DescKey, Group, Icon, NameKey (+10 more)
+Cohesion: 0.09
+Nodes (20): IngredientsUsed, ItemCatalog, IngredientCap, ItemDefinition, CharacterId, DescKey, Group, Icon (+12 more)
 
-### Community 112 - "TitleDriver.TapToEnter"
-Cohesion: 0.17
-Nodes (4): TitleDriver, AccountPlayTests, OnlineWaitTests, PerfRestaurantTests
+### Community 112 - "FormationDrag"
+Cohesion: 0.13
+Nodes (4): ChessCellView, Rect, FormationDrag, WasHeld
 
 ### Community 114 - "ChessConfig"
-Cohesion: 0.18
-Nodes (4): ChessClassRange, ChessConfig, CharacterDefinitionEditor, ChessClassData
+Cohesion: 0.21
+Nodes (3): ChessClassRange, ChessConfig, CharacterDefinitionEditor
 
-### Community 115 - "ChessCaptureTests"
-Cohesion: 0.05
-Nodes (36): ChessStatus, ChessEvent, ChessFormationError, BadCell, DuplicateCharacter, NoKing, None, TooFewPieces (+28 more)
+### Community 115 - "ChessMoveTests"
+Cohesion: 0.11
+Nodes (4): ChessPiece, ChessState, ChessStatus, ChessMoveTests
 
 ### Community 116 - "ChessBoardInput"
 Cohesion: 0.06
-Nodes (10): ChessBattleTests, ChessBoardInput, CanConfirm, ExtraMove, Locked, Selected, SelectedId, Skill (+2 more)
+Nodes (17): ChessBattleTests, ChessBattleView, Battle, Board, Ended, Input, IsLate, TurnsLeft (+9 more)
 
 ### Community 117 - "ScreenCapture1080.Capture"
-Cohesion: 0.26
-Nodes (3): ScreenCapture1080, PlaytestKitPlayTests, ItchPlayTests
+Cohesion: 0.23
+Nodes (4): ScreenCapture1080, PlaytestKitPlayTests, ItchPlayTests, ManualAuthorizer
 
 ### Community 118 - "ResourceBarView"
-Cohesion: 0.17
-Nodes (6): ResourceBarView, BarHeight, L, LobbyLeft, Margin, SlotWidth
-
-### Community 119 - "AccountFlow"
-Cohesion: 0.17
-Nodes (5): AccountFlowTests, AccountFlow, Account, FinishAfterLink, NeedsLoseWarning
+Cohesion: 0.08
+Nodes (17): ResourceBarRuleTests, FakeResourcePage, IsOpen, Slots, ResourceBarRule, ResourceBarView, BarHeight, L (+9 more)
 
 ### Community 120 - "Rarity"
-Cohesion: 0.10
-Nodes (12): Rarity, R, SR, SSR, CharacterLevelEntry, GachaHistoryEntry, StageStar, StarUpEntry (+4 more)
+Cohesion: 0.15
+Nodes (6): GachaHistoryEntry, GachaHistoryPagesTests, GachaHistoryPages, GachaHistoryRow, GachaHistoryPopup, IsOpen
 
 ### Community 121 - "SkillDefinition"
 Cohesion: 0.08
 Nodes (24): SkillEffect, Damage, Heal, SkillKind, Basic, Skill, Ultimate, SkillTarget (+16 more)
 
 ### Community 122 - "Action"
-Cohesion: 0.12
-Nodes (3): EventExtensions, OnlineOverlay, IsShown
+Cohesion: 0.11
+Nodes (5): EventExtensions, IGameStarter, IsStarted, OnlineOverlay, IsShown
 
 ### Community 123 - "CustomerSnapshot"
 Cohesion: 0.07
-Nodes (29): CustomerDefinition, DisplayName, PatienceSeconds, PayMultiplier, SpawnWeight, Sprite, DishDefinition, BasePrice (+21 more)
+Nodes (29): DishDefinition, BasePrice, CookSeconds, DisplayName, Icon, CustomerSnapshot, Definition, Dish (+21 more)
+
+### Community 124 - "CharacterListFilterTests"
+Cohesion: 0.11
+Nodes (10): CharacterListPrefs, CharacterListSettings, Prefs, CharacterSortKey, Acquired, Level, Name, Rarity (+2 more)
+
+### Community 125 - "BattleUnit"
+Cohesion: 0.06
+Nodes (27): FormationSlot, Character, IndexInPosition, Position, SlotIndex, BattleUnit, Attack, BasicAttack (+19 more)
 
 ### Community 126 - "CombatTestData.Stage"
-Cohesion: 0.22
-Nodes (6): AutoChoice, Kind, Target, AutoPolicy, AutoPolicyTests, CombatTestData
+Cohesion: 0.23
+Nodes (5): AutoChoice, Kind, Target, AutoPolicy, AutoPolicyTests
 
 ### Community 127 - "MissionDefinition"
 Cohesion: 0.08
-Nodes (23): MissionCounter, BattleStagesCleared, ClientFlag, GachaEver, LoginWindow, None, Pulls, StarUpEver (+15 more)
+Nodes (24): MissionCatalog, MissionCounter, BattleStagesCleared, ClientFlag, GachaEver, LoginWindow, None, Pulls (+16 more)
 
 ### Community 129 - "CharactersSceneTests"
-Cohesion: 0.22
+Cohesion: 0.19
 Nodes (3): CharactersSceneTests, DetailRoot, Popup
 
-### Community 130 - "FurnitureViewText"
-Cohesion: 0.16
-Nodes (4): FurnitureCatalog, FurnitureViewTextTests, FurnitureStoragePanel, FurnitureViewText
-
 ### Community 131 - "EnterStageStatus"
-Cohesion: 0.07
-Nodes (26): EnterStageResult, Saved, Session, StaminaSpent, Status, EnterStageStatus, BattleInProgress, EmptyTeam (+18 more)
+Cohesion: 0.11
+Nodes (17): EnterStageResult, Battle, Saved, StaminaSpent, Status, EnterStageStatus, BadFormation, EmptyTeam (+9 more)
+
+### Community 132 - "ChessBattleBuilder"
+Cohesion: 0.09
+Nodes (5): ChessBattleBuilder, Knob, UiSprite, FormationPrefabBuilder, FormationEntryButton
 
 ### Community 133 - "Scene"
-Cohesion: 0.15
-Nodes (4): CharactersListLayoutTests, GachaSceneTests, PageFitTests, FitWidthScale
+Cohesion: 0.10
+Nodes (5): AudioBuilder, TitleSceneBuilder, GachaSceneTests, AudioMuteButton, HudScale
 
-### Community 134 - "PlacedFurniture"
-Cohesion: 0.13
-Nodes (11): PlacedFurniture, Col, Def, Index, Rotation, Row, Size, FurnitureWorldView (+3 more)
+### Community 134 - "BattleActionResult"
+Cohesion: 0.08
+Nodes (24): BattleActionResult, Actor, Hits, NextWaveStarted, Skill, StateAfter, Status, WaveCleared (+16 more)
 
-### Community 135 - "RestaurantSpots"
-Cohesion: 0.21
-Nodes (4): RestaurantSpots, TableCount, WanderCount, RestaurantSpotsWanderTests
+### Community 135 - "PlayerProfile"
+Cohesion: 0.31
+Nodes (5): PlayerProfile, AvatarId, Name, NameDaysLeft, PlayerProfileTests
 
 ### Community 136 - "UiFxBurst"
-Cohesion: 0.17
-Nodes (6): IFxPlayable, UiFxBurst, HasAllReferences, IsPlaying, Lifetime, PartCount
+Cohesion: 0.21
+Nodes (5): IFxPlayable, UiFxBurst, IsPlaying, Lifetime, PartCount
 
 ### Community 137 - "ItchBrowser"
 Cohesion: 0.19
 Nodes (3): IItchBrowser, ItchBrowser, FakeBrowser
 
-### Community 138 - "ItchCloud.cs"
-Cohesion: 0.14
-Nodes (4): BunDauPeoServer.Tests, BunDauPeoServer, ModuleSetup, ServerStateJsonSample
-
 ### Community 139 - "RestaurantHierarchy"
-Cohesion: 0.10
-Nodes (5): RestaurantHierarchy, FxSpotDef, HierarchySnapshot, PopupMotionTests, HierarchySnapshotTests
+Cohesion: 0.09
+Nodes (6): PagePath, RestaurantHierarchy, FxSpotDef, HierarchySnapshot, HierarchySnapshotTests, RestaurantHierarchyTests
 
 ### Community 140 - "IncomeCalculatorTests.Staffed"
-Cohesion: 0.19
-Nodes (5): StaffAssignment, IncomeCalculator, IncomeEstimate, CoinsPerSecond, IncomeCalculatorTests
+Cohesion: 0.25
+Nodes (4): IncomeCalculator, IncomeEstimate, CoinsPerSecond, IncomeCalculatorTests
 
 ### Community 142 - "GiftData"
-Cohesion: 0.11
-Nodes (11): GiftData, GiftListPayload, GiftReward, GiftRow, GiftJson, GiftJsonReward, IGiftSource, ItemGroups (+3 more)
+Cohesion: 0.17
+Nodes (8): GiftData, GiftListPayload, GiftReward, GiftRow, GiftJson, GiftJsonReward, GiftRules, GiftRulesTests
 
-### Community 143 - "GameData"
-Cohesion: 0.09
-Nodes (15): HandlerOutcome, ServerContext, ServerHandlers, StarUpPayload, CharacterData, FurniturePriceData, GameData, LevelingData (+7 more)
+### Community 143 - "GachaBannerDefinition"
+Cohesion: 0.12
+Nodes (15): Rarity, R, SR, SSR, GachaBannerDefinition, Characters, DuplicateFragments, FreePullDaily (+7 more)
 
 ### Community 144 - "Obj"
 Cohesion: 0.27
 Nodes (6): furniture_cashier(), furniture_kitchen(), furniture_plant(), furniture_shelf(), furniture_table(), Obj
 
-### Community 145 - "TeamSelectPopup"
-Cohesion: 0.15
-Nodes (3): TeamSelectPopup, IsOpen, Slots
+### Community 145 - "StaminaServiceTests"
+Cohesion: 0.16
+Nodes (6): StaminaService, Current, Max, RegenTicks, SecondsToNext, StaminaServiceTests
 
 ### Community 146 - "PlaceControllerTests"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (9): PlaceControllerTests, PlaceMode, Active, CanStore, DraftCell, DraftRotation, DraftValid, Dragging (+1 more)
 
 ### Community 148 - "RestaurantTestData"
-Cohesion: 0.12
-Nodes (9): QualityEffect, ArrivalInterval, CoinBonus, Patience, QualityTier, Effect, QualityEffectTests, RestaurantInvariantTests (+1 more)
+Cohesion: 0.14
+Nodes (8): QualityEffect, ArrivalInterval, CoinBonus, Patience, QualityTier, Effect, QualityEffectTests, RestaurantInvariantTests
 
-### Community 149 - "LevelConfig"
-Cohesion: 0.07
-Nodes (16): LevelConfig, CharacterLevelCap, CoinPerTargetLevel, ExpBase, ExpPerLevel, LevelUpRewardCoinPerLevel, MaxPlayerLevel, StatPercentPerLevel (+8 more)
+### Community 150 - "DataHash.Of"
+Cohesion: 0.18
+Nodes (5): DataHash, GameDataSource, Data, Hash, Json
 
-### Community 150 - "ChessBattleView"
-Cohesion: 0.11
-Nodes (16): ChessBattle, Data, IsOver, IsPlayerTurn, PlayerMoves, Stage, State, ChessBattlePlayTests (+8 more)
+### Community 151 - "AuraDataTests"
+Cohesion: 0.10
+Nodes (4): StarConfig, StatPercentPerStar, StarConfigTests, AuraDataTests
 
-### Community 151 - "GrowthStats.Get"
-Cohesion: 0.26
-Nodes (3): StarConfig, StatPercentPerStar, StarConfigTests
-
-### Community 152 - "Text"
-Cohesion: 0.07
-Nodes (30): AccountBoxesView, Choose, ChooseCancel, ChooseNote, ChooseTitle, Confirm, ConfirmCancel, ConfirmOk (+22 more)
+### Community 152 - "UiFont.Load"
+Cohesion: 0.16
+Nodes (9): OverlayPrefabBuilder, OverlayPrefabTests, OnlineOverlayView, Body, Button, ButtonLabel, Dim, Title (+1 more)
 
 ### Community 153 - "TestData.Catalog"
-Cohesion: 0.16
-Nodes (3): CharacterDefinitionTests, CatalogTests, TestData
+Cohesion: 0.13
+Nodes (3): CharacterDefinitionTests, CatalogTests, ResetSaveDataTests
 
 ### Community 154 - "FurnitureServiceTests.Make"
 Cohesion: 0.13
 Nodes (5): FurnitureOwned, FurniturePlacement, FurnitureState, FurnitureServiceTests, Fixture
 
-### Community 156 - "MailPage"
-Cohesion: 0.10
-Nodes (3): MailService, MailPage, IsOpen
-
 ### Community 157 - "IEnumerator"
-Cohesion: 0.08
-Nodes (13): GameBootstrap, AccountFactory, SavePath, SavePathOverride, ServerFactory, Session, TextLoader, UseUgsInEditor (+5 more)
+Cohesion: 0.05
+Nodes (12): GameBootstrap, AccountFactory, SavePath, SavePathOverride, ServerFactory, Session, TextLoader, UseUgsInEditor (+4 more)
 
 ### Community 158 - "UpgradeDefinition"
 Cohesion: 0.06
-Nodes (26): Catalog, Items, GameDefinition, Id, MissionCatalog, UpgradeCatalog, UpgradeDefinition, DisplayName (+18 more)
+Nodes (27): StageCatalog, Catalog, Items, GameDefinition, Id, GachaBannerCatalog, UpgradeCatalog, UpgradeDefinition (+19 more)
 
-### Community 160 - "RewardMailService"
-Cohesion: 0.23
-Nodes (8): RewardClaimResult, RewardClaimStatus, Invalid, InventoryFull, NothingToClaim, Offline, Ok, RewardMailService
+### Community 159 - "EventGuestTests"
+Cohesion: 0.08
+Nodes (13): ActiveEvent, Definition, Remaining, EventDirector, Active, ArrivalFactor, PatienceFactor, IEventWorld (+5 more)
+
+### Community 160 - "RewardMailboxTests.MakeAsync"
+Cohesion: 0.28
+Nodes (3): GiftMailSource, RewardMailboxTests, Rig
 
 ### Community 161 - "OnlineStartup"
-Cohesion: 0.06
-Nodes (14): OnlineStartup, Coins, Gate, IsStarted, Items, Restaurant, Session, Sound (+6 more)
+Cohesion: 0.08
+Nodes (15): OnlineStartup, Coins, Gate, IsStarted, Items, Restaurant, Session, Sound (+7 more)
+
+### Community 162 - "FitWidthScale"
+Cohesion: 0.18
+Nodes (5): CharactersListLayoutTests, PageFitTests, ScrollListTests, FitWidthScale, HasAllReferences
 
 ### Community 164 - "WalkPose"
 Cohesion: 0.13
 Nodes (12): WalkPoseTests, WalkPose, BounceLiftPx, BouncePerSecond, BreatheAmount, BreathePerSecond, LiftPx, SquashAmount (+4 more)
 
 ### Community 165 - "MailRuleTests"
-Cohesion: 0.14
-Nodes (5): LinkAccountMailSource, GiftMailSource, MailRuleTests, ListSource, ManySource
+Cohesion: 0.10
+Nodes (5): LinkAccountMailSource, MailService, MailRuleTests, ListSource, ManySource
 
 ### Community 166 - "StageDefinition"
-Cohesion: 0.09
-Nodes (18): ChessEnemy, StageDefinition, AiLevel, Enemies, FirstClearItems, FirstClearReward, IsBoss, Kind (+10 more)
+Cohesion: 0.10
+Nodes (17): ChessEnemy, StageDefinition, AiLevel, Enemies, FirstClearItems, FirstClearReward, IsBoss, Kind (+9 more)
 
 ### Community 167 - "IconicCustomerDefinition"
-Cohesion: 0.13
-Nodes (8): IconicCustomerDefinition, GiftFurnitureId, Id, MiniGameId, PayCoin, RewardCoin, Sprite, IconicText
-
-### Community 168 - "NameChangeRuleTests"
 Cohesion: 0.11
-Nodes (12): NameChangeRule, RenameResult, Empty, Locked, Ok, SaveFailed, PlayerProfile, AvatarId (+4 more)
+Nodes (10): IconicCustomerDefinition, GiftFurnitureId, Id, MiniGameId, PayCoin, RewardCoin, Sprite, GuestProfilePage (+2 more)
 
-### Community 169 - "GridMath.CellToWorld"
-Cohesion: 0.11
-Nodes (7): GridMath, FloorBounds, RestaurantBounds, DoorSpot, GridMathTests, RestaurantCameraSizeTests, VacuumRobotView
+### Community 169 - "PlacedFurniture"
+Cohesion: 0.07
+Nodes (16): PlacedFurniture, Col, Def, Index, Rotation, Row, RestaurantSpots, DoorSpot (+8 more)
 
 ### Community 170 - "UiText.Get"
-Cohesion: 0.14
-Nodes (3): MenuViewTextTests, ItemUiPlayTests, MenuViewText
+Cohesion: 0.12
+Nodes (5): MenuViewTextTests, ChessSteps, ItemUiPlayTests, AccountButtonLabel, MenuViewText
 
 ### Community 171 - "List"
-Cohesion: 0.10
-Nodes (6): ChessAi, ChessBoard, ChessRules, ChessSkills, ChessPiece, ChessState
+Cohesion: 0.12
+Nodes (6): ChessAi, ChessBoard, ChessRules, ChessSkills, ChessEvent, MissionClaimPayload
 
-### Community 172 - "CustomerBubbleTests.cs"
-Cohesion: 0.25
-Nodes (6): CustomerBubbleTests, CustomerBubble, CustomerBubbleKind, Food, None, Pay
+### Community 172 - "TitleDriver.TapToEnter"
+Cohesion: 0.23
+Nodes (3): TitleDriver, OnlineWaitTests, PerfRestaurantTests
 
 ### Community 173 - "ProfilePopup"
-Cohesion: 0.07
-Nodes (11): AvatarRuleTests, PlayerNameRuleTests, AccountButtonLabel, PlayerNameRule, ProfilePopup, Cell, CellSize, Pad (+3 more)
-
-### Community 174 - "LocalizedText"
-Cohesion: 0.13
-Nodes (6): LocalizedTextTests, RestaurantHierarchyTests, SceneTextAsserts, TitleBoxesPrefabTests, LocalizedText, Key
-
-### Community 175 - "GameText"
 Cohesion: 0.18
-Nodes (5): Language, En, Vi, GameText, CurrentLanguageSelector
+Nodes (5): ProfilePopup, Cell, CellSize, Pad, Pitch
 
-### Community 177 - "ChessRules.Apply"
-Cohesion: 0.08
-Nodes (7): ChessRandom, ChessEnemyData, StageData, ChessAiTests, ChessTestData, Game, ChessParityTests
+### Community 177 - "ChessAi.Choose"
+Cohesion: 0.12
+Nodes (12): ChessBattle, Data, IsOver, IsPlayerTurn, PlayerMoves, RewardsClaimed, Seed, Stage (+4 more)
 
 ### Community 178 - "ChessEventKind"
-Cohesion: 0.14
-Nodes (14): ChessEventKind, Bounced, Castled, CooldownReduced, Died, ExtraMoveGranted, Finished, Healed (+6 more)
+Cohesion: 0.07
+Nodes (26): ChessEventKind, Bounced, Castled, CooldownReduced, Died, ExtraMoveGranted, Finished, Healed (+18 more)
 
 ### Community 180 - "IMiniGame"
 Cohesion: 0.11
 Nodes (13): IMiniGame, State, TimeLeft, MiniGameResult, Win, MiniGameSession, Game, Paused (+5 more)
 
-### Community 183 - "GameObject"
-Cohesion: 0.03
-Nodes (48): AccountBoxesPrefabTests, BattleFloatTests, CharacterCardView, Button, LevelUpPopupView, IsOpen, ChessSkillButton, ChessSkillPanel (+40 more)
+### Community 183 - "Text"
+Cohesion: 0.02
+Nodes (117): Width, AccountBoxesPrefabTests, StageInfoLayoutTests, SceneTextAsserts, AccountBoxesView, Choose, ChooseCancel, ChooseNote (+109 more)
 
 ### Community 184 - "CommandRunner.Run"
-Cohesion: 0.24
-Nodes (6): CommandRun, CommandRunner, ClientTooOldException, ServerRequest, CommandRunnerTests, Payload
+Cohesion: 0.27
+Nodes (4): CommandRun, CommandRunner, CommandRunnerTests, Payload
 
 ### Community 185 - "ISoundPlayer.Play"
 Cohesion: 0.15
 Nodes (9): ISoundPlayer, MusicTrack, Battle, MiniGame, None, Restaurant, Title, NullSoundPlayer (+1 more)
 
 ### Community 186 - "Wallet"
-Cohesion: 0.07
-Nodes (6): Wallet, PendingCoin, CurrencyType, Coin, Gem, DevSettingsTests
+Cohesion: 0.08
+Nodes (7): Wallet, PendingCoin, CurrencyType, Coin, Gem, WalletTests, PlayerLevelBarView
 
 ### Community 187 - "ArtPickupTests"
-Cohesion: 0.14
-Nodes (4): ArtLookup, UiArt, ArtPickupTests, UiArtKeepTint
+Cohesion: 0.09
+Nodes (9): ArtLookup, AudioFolderImporter, Kind, Music, None, Sfx, UiArt, ArtPickupTests (+1 more)
 
-### Community 188 - "UiPalette"
+### Community 188 - "ScriptableObject"
+Cohesion: 0.12
+Nodes (5): NewGameConfig, StarterCharacters, StartingCurrency, StartingItems, KatteryCleanup
+
+### Community 189 - "UiPalette"
 Cohesion: 0.14
 Nodes (18): BattlePalette, ChessPalette, DevPalette, GachaPalette, HubPalette, InventoryPalette, MiniGamesPalette, RestaurantPalette (+10 more)
 
-### Community 190 - "UiFont.Load"
-Cohesion: 0.08
-Nodes (20): OverlayPrefabBuilder, OverlayPrefabTests, OnlineOverlayView, Body, Button, ButtonLabel, Dim, Title (+12 more)
+### Community 190 - "WaitOverlay"
+Cohesion: 0.14
+Nodes (11): WaitDriver, WaitOverlay, IsBlocking, IsSpinnerShown, IsWaiting, ShowAfterSeconds, WaitOverlayView, Blocker (+3 more)
 
 ### Community 191 - "PlayerSave"
-Cohesion: 0.19
+Cohesion: 0.24
 Nodes (5): IMailSource, MailItem, MailRule, RewardMailSource, SaveTestExtensions
 
-### Community 192 - "HubGoto"
-Cohesion: 0.20
-Nodes (8): HubGoto, Characters, Gacha, None, Profile, Stages, Upgrade, MissionGoto
+### Community 192 - "MissionRowView"
+Cohesion: 0.08
+Nodes (20): MissionRow, HubGoto, Characters, Gacha, None, Profile, Stages, Upgrade (+12 more)
 
-### Community 193 - "ScriptableObject"
-Cohesion: 0.18
-Nodes (5): NewGameConfig, StarterCharacters, StartingCurrency, StartingItems, KatteryCleanup
+### Community 194 - "ServerTime"
+Cohesion: 0.16
+Nodes (12): ServerTime, UtcNow, IClock, LocalNow, UtcNow, ServerClock, LocalNow, UtcNow (+4 more)
 
 ### Community 195 - "Text"
-Cohesion: 0.05
-Nodes (13): CharactersSceneBuilder, GachaSceneBuilder, IconicSceneBuilder, MailPageBuilder, MissionsPageBuilder, NavBarBuilder, RestaurantSceneBuilder, StageSelectSceneBuilder (+5 more)
+Cohesion: 0.07
+Nodes (10): BattleSceneBuilder, IconicSceneBuilder, MailPageBuilder, MissionsPageBuilder, NavBarBuilder, StageSelectSceneBuilder, StorySceneBuilder, MiniGameLauncher (+2 more)
 
-### Community 197 - "NotifyPopup"
-Cohesion: 0.21
-Nodes (4): FakeOverlay, IsOpen, IHubOverlay, NotifyPopup
+### Community 197 - "NotifyView"
+Cohesion: 0.12
+Nodes (10): NotifyPopup, NotifySnapshot, DailyMissionReward, HasGiftReward, HasMissionReward, HasStoryNew, IconicWaiting, NewbieMissionReward (+2 more)
 
 ### Community 199 - "StartBattleStatus"
 Cohesion: 0.29
 Nodes (7): StartBattleStatus, EmptyTeam, InvalidCharacter, InvalidConfig, NotBattle, Success, UnknownStage
 
 ### Community 200 - "StoryScript"
-Cohesion: 0.23
-Nodes (5): StoryPlayback, Current, Finished, Index, StoryPlaybackTests
-
-### Community 201 - "LocalGameServerTests"
-Cohesion: 0.13
-Nodes (4): GachaPullPayload, PulledEntry, MissionClaimPayload, LocalGameServerTests
-
-### Community 202 - "StoryScript"
-Cohesion: 0.17
-Nodes (6): StoryScript, Count, Line, this[], Title, GameTextTests
-
-### Community 203 - "ActiveEvent"
-Cohesion: 0.14
-Nodes (14): EventChoice, EventChoiceKind, Free, Ignore, Paid, EventDefinition, EventEffect, ArrivalSlow (+6 more)
-
-### Community 204 - "NotifyView"
-Cohesion: 0.17
-Nodes (9): NotifySnapshot, DailyMissionReward, HasGiftReward, HasMissionReward, HasStoryNew, IconicWaiting, NewbieMissionReward, StoryNewLabel (+1 more)
-
-### Community 205 - "UiText.Format"
 Cohesion: 0.12
-Nodes (5): QualityPopup, DimColor, IsOpen, RestaurantViewText, UiText
+Nodes (9): StoryPlayback, Current, Finished, Index, StoryScript, Count, Line, this[] (+1 more)
 
-### Community 208 - "UgsErrorsTests"
-Cohesion: 0.10
-Nodes (14): AccountStatus, Blocked, Cancelled, Conflict, Failed, Offline, Ok, TimedOut (+6 more)
+### Community 204 - "BackgroundPlay.Restore"
+Cohesion: 0.21
+Nodes (3): BackgroundPlay, LanguageReset, BackgroundPlayTests
 
-### Community 209 - "MiniGameFrame"
-Cohesion: 0.05
-Nodes (13): MemoryGameScreen, MiniGameFrame, Finished, InfoText, InputBlocked, Service, MiniGameScreen, IsOpen (+5 more)
+### Community 208 - "AccountStatus"
+Cohesion: 0.17
+Nodes (12): AccountStatus, Blocked, Cancelled, Conflict, Failed, Offline, Ok, TimedOut (+4 more)
 
 ### Community 210 - "SoundBank"
-Cohesion: 0.29
-Nodes (5): SoundBank, Cues, CueSlot, Tracks, TrackSlot
+Cohesion: 0.15
+Nodes (6): PlaySoundOnEnter, SoundBank, Cues, CueSlot, Tracks, TrackSlot
 
 ### Community 211 - "FurniturePopupBase"
-Cohesion: 0.07
-Nodes (22): QualityCategory, Attendance, BadWeather, Decor, Drinks, Entertainment, FastService, Hygiene (+14 more)
+Cohesion: 0.05
+Nodes (29): QualityCategory, Attendance, BadWeather, Decor, Drinks, Entertainment, FastService, Hygiene (+21 more)
 
 ### Community 212 - "BunDauPeoServer.Tests"
 Cohesion: 0.17
 Nodes (10): net8.0, net9.0, Com.Unity.Services.CloudCode.Apis (0.0.27), Com.Unity.Services.CloudCode.Core (0.0.7), Microsoft.NET.Test.Sdk (17.12.0), NUnit (4.2.2), NUnit3TestAdapter (4.6.0), Microsoft.NET.Sdk (+2 more)
 
+### Community 213 - "CombatService"
+Cohesion: 0.10
+Nodes (13): CombatService, AutoEnabled, Chapters, Config, Current, FastEnabled, IsPlayerAtMaxLevel, IsRunning (+5 more)
+
+### Community 214 - "HubNavState"
+Cohesion: 0.16
+Nodes (9): HubNavStateTests, HubNavResult, Changed, ComingSoon, MenuOpened, HubNavState, Current, Highlighted (+1 more)
+
 ### Community 215 - "NotifyRuleTests"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (7): NotifyRuleTests, NotifyKind, GiftReward, IconicWaiting, MissionReward, StoryNew, NotifyRule
 
-### Community 216 - "GameLanguage.Resolve"
-Cohesion: 0.27
-Nodes (3): GameLanguage, Current, GameLanguageTests
+### Community 216 - "StageEnterStatus"
+Cohesion: 0.20
+Nodes (8): StageEnterStatus, EmptyTeam, Invalid, Locked, NotEnoughStamina, Ready, Unknown, WrongKind
 
 ### Community 218 - "ActionAvailability"
 Cohesion: 0.29
 Nodes (7): ActionAvailability, Available, Ended, NoSuchSkill, NotEnoughEnergy, NotYourTurn, OnCooldown
 
-### Community 220 - "HashSet"
-Cohesion: 0.14
-Nodes (4): WordleWords, IconicDataTests, TableKeys, Ui
+### Community 219 - "StageCompleteResult"
+Cohesion: 0.18
+Nodes (8): StageCompleteResult, FirstClear, Items, Mailed, Rewards, Saved, StaminaSpent, Status
 
 ### Community 221 - "Inventory"
 Cohesion: 0.18
-Nodes (7): Inventory, All, IngredientCap, IngredientsUsed, IsFull, Mails, InventoryModelTests
+Nodes (6): Inventory, All, IngredientCap, IsFull, Mails, InventoryModelTests
 
 ### Community 223 - "PersistSnapshot"
 Cohesion: 0.20
-Nodes (8): PersistSnapshot, Cleared, Coin, Gem, HasBattle, StaminaAnchor, StaminaCurrent, WatchedClaimed
-
-### Community 224 - "IEventWorld"
-Cohesion: 0.19
-Nodes (4): IEventWorld, CoinsPerSecond, FakeWorld, CoinsPerSecond
+Nodes (7): PersistSnapshot, Cleared, Coin, Gem, StaminaAnchor, StaminaCurrent, WatchedClaimed
 
 ### Community 225 - "CurrencyAmount"
 Cohesion: 0.11
-Nodes (12): GachaBannerDefinition, Characters, DuplicateFragments, FreePullDaily, GuaranteeSrInTen, RarityWeights, SingleCost, SsrPityThreshold (+4 more)
+Nodes (3): CurrencyAmount, GachaViewTextTests, GachaViewText
 
 ### Community 226 - "RestaurantViewTextTests"
-Cohesion: 0.09
-Nodes (11): UpgradeBuyResult, UpgradeBuyStatus, InvalidUpgrade, LevelTooLow, MaxLevel, NotEnoughCurrency, Success, Unavailable (+3 more)
+Cohesion: 0.05
+Nodes (15): UpgradeBuyResult, UpgradeBuyStatus, InvalidUpgrade, LevelTooLow, MaxLevel, NotEnoughCurrency, Success, Unavailable (+7 more)
 
 ### Community 227 - "RestaurantMenu"
 Cohesion: 0.26
@@ -1065,169 +1031,149 @@ Nodes (3): MenuBlocker, RestaurantMenu, IsOpen
 Cohesion: 0.27
 Nodes (3): build(), over(), Pen
 
-### Community 231 - "StoryRowView"
-Cohesion: 0.10
-Nodes (18): StoryGuestColumn, Bar, HasAllReferences, LevelText, NameText, Portrait, Rows, StoryRegularsPage (+10 more)
+### Community 231 - "GridMath"
+Cohesion: 0.17
+Nodes (5): GridMath, FloorBounds, RestaurantBounds, GridMathTests, RestaurantCameraSizeTests
 
 ### Community 232 - "CastPanel"
-Cohesion: 0.17
-Nodes (5): CastPanelRows, CastToggle, Added, Full, Removed
+Cohesion: 0.14
+Nodes (7): CastPanel, IsOpen, CastPanelRows, CastToggle, Added, Full, Removed
 
 ### Community 233 - "ArrivalKind"
-Cohesion: 0.22
+Cohesion: 0.29
 Nodes (5): ArrivalKind, Event, Iconic, Regular, ArrivalRoll
 
-### Community 235 - "CharacterListPrefs"
-Cohesion: 0.28
-Nodes (3): CharacterListPrefs, CharacterListSettings, Prefs
+### Community 234 - "GachaPullEntry"
+Cohesion: 0.24
+Nodes (5): GachaPullEntry, Character, FragmentsGained, IsNew, GachaTotalView
+
+### Community 235 - "UgsErrorsTests"
+Cohesion: 0.19
+Nodes (3): IGoogleTokenProvider, UgsErrorsTests, FakeGoogle
 
 ### Community 237 - "StageCompleteStatus"
-Cohesion: 0.18
-Nodes (11): StageCompleteStatus, AlreadyClaimed, AlreadyCleared, Invalid, Locked, NotPaid, NotWon, Offline (+3 more)
+Cohesion: 0.12
+Nodes (16): StageCompleteStatus, AlreadyClaimed, AlreadyCleared, Invalid, Locked, NotCleared, NotEnoughStamina, NotEnoughTickets (+8 more)
 
 ### Community 238 - "InventoryTests"
 Cohesion: 0.12
 Nodes (10): ItemLookup, All, InventoryTests, InventoryListing, InventoryTab, All, Fragment, Ingredient (+2 more)
 
-### Community 239 - "TeamEntryStatus"
-Cohesion: 0.40
-Nodes (5): TeamEntryStatus, Empty, NeedsConfirm, Ready, TooMany
+### Community 239 - "CharacterAnimationSet"
+Cohesion: 0.25
+Nodes (8): CharacterAnimationSet, Attack, Cast, Down, Hurt, Idle, Promote, Walk
 
-### Community 240 - "CombatService.StartBattle"
-Cohesion: 0.18
-Nodes (3): StartBattleResult, Session, Status
-
-### Community 241 - "ServerTime"
-Cohesion: 0.28
-Nodes (6): ServerTime, UtcNow, ServerClock, LocalNow, UtcNow, ServerTimeTests
+### Community 240 - "Roster"
+Cohesion: 0.19
+Nodes (3): ServiceLocator, Fixture, MailPlayTests
 
 ### Community 242 - "ChessReplayTests"
-Cohesion: 0.11
+Cohesion: 0.09
 Nodes (11): ChessReplay, ChessReplayResult, ChessReplayStatus, IllegalMove, Lost, TooManyMoves, Unfinished, Won (+3 more)
 
-### Community 244 - "RestaurantQuality"
-Cohesion: 0.26
-Nodes (8): RestaurantQuality, Attendance, DayCredits, FastService, Hygiene, IsRaining, Stars, TodaySeconds
-
-### Community 246 - "FullScreenPagesTests"
+### Community 243 - "SaveService"
 Cohesion: 0.22
-Nodes (4): FullScreenPagesTests, FullPage, IsOpen, IHubFullScreen
+Nodes (5): SaveService, BackupPath, CorruptPath, TempPath, ResetSaveData
 
-### Community 250 - "CombatService"
-Cohesion: 0.08
-Nodes (15): CombatService, AutoEnabled, Chapters, Config, Current, FastEnabled, IsPlayerAtMaxLevel, IsRunning (+7 more)
+### Community 244 - "ChessPlacement"
+Cohesion: 0.11
+Nodes (15): ChessPlacement, ChessClass, Bishop, King, Knight, None, Pawn, Queen (+7 more)
 
-### Community 251 - "FakeSeats"
-Cohesion: 0.20
-Nodes (6): IIconicSeats, FreeTables, FakeSeats, Free, FreeTables, Released
+### Community 246 - "IHubPage"
+Cohesion: 0.09
+Nodes (11): FullPage, IsOpen, HubNavTests, FakeOverlay, IsOpen, FakeHubPage, IsOpen, IHubFullScreen (+3 more)
+
+### Community 247 - "Language"
+Cohesion: 0.23
+Nodes (6): GameLanguage, Current, Language, En, Vi, GameLanguageTests
+
+### Community 248 - "ClickStatus"
+Cohesion: 0.33
+Nodes (6): ClickStatus, Ambiguous, Blocked, Clicked, NotFound, NotInteractable
 
 ### Community 252 - "TitleEntryRuleTests"
-Cohesion: 0.16
+Cohesion: 0.19
 Nodes (6): AccountMethod, Google, Itch, UserPass, TitleEntryRuleTests, TitleEntryRule
 
 ### Community 253 - "ItchAuthorizer.AuthorizeAsync"
 Cohesion: 0.08
 Nodes (15): IItchAuthorizer, ItchAuthResult, Code, Status, Verifier, ItchAuthStatus, Blocked, Cancelled (+7 more)
 
-### Community 254 - "SoundTriggers.Attach"
+### Community 255 - "RenameResult"
+Cohesion: 0.40
+Nodes (5): RenameResult, Empty, Locked, Ok, SaveFailed
+
+### Community 256 - "ChessFormationError"
 Cohesion: 0.18
-Nodes (3): FakePlayer, FakePlayer, SoundRoute
-
-### Community 255 - "OnlineStartup.Build"
-Cohesion: 0.19
-Nodes (4): FurniturePurchase, RestaurantCoinQueue, Pending, RestaurantCoinQueueTests
-
-### Community 256 - "HubNavState"
-Cohesion: 0.16
-Nodes (9): HubNavStateTests, HubNavResult, Changed, ComingSoon, MenuOpened, HubNavState, Current, Highlighted (+1 more)
+Nodes (10): ChessFormationError, BadCell, DuplicateCharacter, NoKing, None, TooFewPieces, TooManyKings, TooManyQueens (+2 more)
 
 ### Community 257 - "MailAction"
 Cohesion: 0.40
 Nodes (5): MailAction, ClaimGift, ClaimReward, LinkAccount, None
 
-### Community 261 - "AudioFolderImporter"
-Cohesion: 0.29
-Nodes (5): AudioFolderImporter, Kind, Music, None, Sfx
+### Community 258 - "MiniGameFrame"
+Cohesion: 0.08
+Nodes (7): MemoryGameScreen, TimerWarning, MiniGameFrame, Finished, InfoText, InputBlocked, Service
 
-### Community 263 - "ResourceBarRule.For"
-Cohesion: 0.21
-Nodes (5): ResourceBarRuleTests, FakeResourcePage, IsOpen, Slots, ResourceBarRule
+### Community 260 - "AvatarView.Current"
+Cohesion: 0.27
+Nodes (3): AvatarRuleTests, AvatarRule, AvatarView
 
-### Community 264 - "EventPopup"
-Cohesion: 0.23
-Nodes (5): ActiveEvent, Definition, Remaining, EventPopup, IsOpen
+### Community 261 - "UiArt.cs"
+Cohesion: 0.20
+Nodes (3): BattleArtImporter, RestaurantArtImporter, UiArtImporter
 
-### Community 266 - "ChessCellView"
-Cohesion: 0.14
-Nodes (3): RestaurantCameraZoomTests, ChessCellView, Rect
+### Community 262 - "Vector2"
+Cohesion: 0.12
+Nodes (6): FxBuilder, Spec, AccountBoxesPrefabBuilder, BattleLayoutTests, BattleLayout, IsoShapes
+
+### Community 263 - "RevealStepKind"
+Cohesion: 0.40
+Nodes (5): RevealStepKind, CommonCutscene, LegendaryCutscene, Reveal, Total
 
 ### Community 268 - "ChessCellMark"
 Cohesion: 0.29
 Nodes (6): ChessCellMark, Area, Attack, Move, None, Range
 
+### Community 270 - "NoMethodAccount"
+Cohesion: 0.22
+Nodes (4): NoMethodAccount, Available, IsLinked, LinkedNames
+
+### Community 271 - "ChapterStatus"
+Cohesion: 0.40
+Nodes (5): ChapterStatus, Available, Cleared, Locked, Unknown
+
 ### Community 272 - "StoryUnlock"
-Cohesion: 0.19
-Nodes (7): StoryUnlock, CustomerId, Index, StoryUnlockQueue, Count, StoryUnlockPresenterTests, StoryUnlockQueueTests
-
-### Community 273 - "LevelUpStatus"
-Cohesion: 0.20
-Nodes (9): LevelUpResult, LevelUpStatus, InvalidConfig, MaxLevel, NotEnoughCoin, NotOwned, Offline, Success (+1 more)
-
-### Community 280 - "HygieneModel"
 Cohesion: 0.12
-Nodes (4): HygieneModel, Dirt, Score, Total
+Nodes (8): StoryUnlock, CustomerId, Index, StoryUnlockQueue, Count, StoryUnlockPresenterTests, StoryUnlockQueueTests, StoryUnlockPresenter
 
-### Community 285 - "QualityScore"
-Cohesion: 0.29
-Nodes (4): QualityScore, Raining, Stars, Total
-
-### Community 286 - "EventDirector"
-Cohesion: 0.25
-Nodes (4): EventDirector, Active, ArrivalFactor, PatienceFactor
-
-### Community 287 - "Fx.Shake"
-Cohesion: 0.31
-Nodes (3): Fx, ShakePreset, ShakeTuning
+### Community 273 - "StageStatus"
+Cohesion: 0.40
+Nodes (5): StageStatus, Available, Cleared, Locked, Unknown
 
 ### Community 290 - "ChessDataSetup"
-Cohesion: 0.13
-Nodes (4): ChessDataSetup, ChessAiLevel, Easy, Normal
-
-### Community 292 - "MissionButtonState"
-Cohesion: 0.29
-Nodes (7): MissionButtonState, Claim, Claimed, Goto, Locked, Missed, NotYet
-
-### Community 294 - "CharacterSortKey"
-Cohesion: 0.33
-Nodes (6): CharacterSortKey, Acquired, Level, Name, Rarity, Upgradable
-
-### Community 295 - "FurnitureKind"
-Cohesion: 0.40
-Nodes (5): FurnitureKind, Cashier, Decor, Kitchen, Table
-
-### Community 299 - "FurnitureAction"
-Cohesion: 0.50
-Nodes (4): FurnitureAction, Bought, PickedUp, Placed
+Cohesion: 0.08
+Nodes (5): ChessDataSetup, ChessAiLevel, Easy, Normal, ChessDataTests
 
 ## Knowledge Gaps
-- **1463 isolated node(s):** `Easy`, `Normal`, `Start`, `Body`, `Button` (+1458 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 1795 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **84 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1489 isolated node(s):** `IsConfigured`, `IsOpen`, `Slots`, `IsOpen`, `Slots` (+1484 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 1829 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **73 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `BunDauPeo.Core` connect `BunDauPeo.Core` to `nunit_framework`, `unityengine`, `unityeditor`, `unityengine_scenemanagement`, `SoundSettings`, `RestaurantSimulation`, `OnlineStatus`, `UgsGameServer.cs`, `ISoundPlayer.Play`, `Wallet`, `GameLanguage.Resolve`, `system_globalization`, `ItchAuthorizer.AuthorizeAsync`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **What connects `Easy`, `Normal`, `Start` to the rest of the system?**
-  _1463 weakly-connected nodes found - possible missing edges._
+- **Why does `BunDauPeo.Core` connect `BunDauPeo.Core` to `nunit_framework`, `unityengine`, `HandlerOutcome`, `unityengine_scenemanagement`, `LocalGameServer`, `RestaurantSimulation`, `ItchCloud.cs`, `UgsGameServer.cs`, `ISoundPlayer.Play`, `Wallet`, `Language`, `ItchAuthorizer.AuthorizeAsync`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **What connects `IsConfigured`, `IsOpen`, `Slots` to the rest of the system?**
+  _1489 weakly-connected nodes found - possible missing edges._
 - **Should `BunDauPeo.Core` be split into smaller, more focused modules?**
-  _Cohesion score 0.024630353175515207 - nodes in this community are weakly interconnected._
-- **Why does `FurniturePopupBase` connect `FurniturePopupBase` to `unityengine`, `Vector2`, `Task`, `RestaurantService`, `FurnitureDefinition`, `Button`, `List`, `GameObject`, `Wallet`, `Text`, `NotifyPopup`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
-- **Should `StageMapView` be split into smaller, more focused modules?**
-  _Cohesion score 0.03272557269752221 - nodes in this community are weakly interconnected._
-- **Why does `InventoryPanelView` connect `InventoryPanelView` to `unityengine`, `Task`, `Button`, `ItemCardView`, `InventoryPrefabBuilder`, `List`, `GameObject`, `UiPalette`, `Text`, `InventoryTests`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
-- **Should `BattleSession` be split into smaller, more focused modules?**
-  _Cohesion score 0.05048076923076923 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.028346597514083877 - nodes in this community are weakly interconnected._
+- **Why does `BattleActionPanel` connect `BattleActionPanel` to `Image`, `Button`, `unityengine`, `BattleView`, `BattleUnit`, `Text`, `CombatService`, `CombatViewTextTests.SkillButton_ShowsRemainingCooldown`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Should `Image` be split into smaller, more focused modules?**
+  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
+- **Why does `PlayerSave` connect `SaveService.Load` to `BunDauPeo.Core`, `Button`, `FormationService`, `GameData`, `PlayerSave`, `LevelConfig`, `RestaurantService`, `StageProgressService`, `HandlerGachaTests`, `ServerState`, `FurnitureDefinition`, `LocalGameServer`, `Test`, `GachaServiceTests`, `WeatherService`, `PlayerSave`, `CombatRig`, `UpgradeUnlockTests`, `SoundSettings`, `RestaurantQualityTests`, `ScriptedRandom`, `Catalog.TryGet`, `GameDataBuilderTests.MakeRig`, `CharacterLevelService`, `AffinityService`, `Func`, `DateTime`, `AffinityService`, `CharactersView`, `TestData.Edit`, `AccountFlowTests`, `CharacterListFilterTests`, `CharactersSceneTests`, `RestaurantServiceTests.Make`, `IncomeCalculatorTests.Staffed`, `StaminaServiceTests`, `RestaurantTestData`, `GrowthStats.Get`, `TestData.Catalog`, `FurnitureServiceTests.Make`, `IEnumerator`, `UpgradeDefinition`, `RewardMailboxTests.MakeAsync`, `OnlineStartup`, `MailRuleTests`, `PlacedFurniture`, `List`, `RestaurantTestData.Upgrade`, `StageStoryTests`, `Wallet`, `RestaurantProfile.Build`, `Inventory`, `DevSettingsTests`, `RestaurantViewTextTests`, `WeatherCurveTests`, `Roster`, `SaveService`, `ChessPlacement`?**
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+- **Should `nunit_framework` be split into smaller, more focused modules?**
+  _Cohesion score 0.03225616921269095 - nodes in this community are weakly interconnected._

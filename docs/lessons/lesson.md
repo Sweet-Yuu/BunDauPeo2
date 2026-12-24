@@ -26,6 +26,16 @@
 
 ## Đang hiệu lực
 
+### L-096 — Test EditMode gọi `ProjectSetup.Run` nên chạy test cũng ghi asset (2026-12-24)  #unity-files #build
+- Triệu chứng: chạy EditMode sinh 4 Item và chữ mới trong cây; bước "chỉ thêm thưởng mẫu lúc Item vừa sinh" bị test dùng mất, 10 màn không có thưởng.
+- Nguyên nhân gốc: ChapterSeedTests, ProjectSetupTests gọi `ProjectSetup.Run` trên asset thật; `BalanceSimulationTests` là test Explicit nhưng `OneTimeSetUp` vẫn chạy mỗi lượt và XOÁ cả 20 màn rồi dựng lại (đã chuyển vào trong test).
+- Luật từ nay: việc chỉ làm một lần không gắn vào điều kiện "asset chưa có" trong `Run`; viết thành lệnh riêng chạy tay, chạy lại không cộng trùng. Không để bước xoá hoặc ghi asset thật trong `OneTimeSetUp` của test Explicit. Sau khi chạy EditMode thì xem `git status`.
+
+### L-095 — Sửa file tiếp khi kênh khác đã xin tạm dừng, vì không đọc lại file ghi chú chung (2026-12-24)  #process
+- Triệu chứng: 🔨 T-c sửa code thêm khoảng 13 phút sau khi 🧭 ghi "TẠM DỪNG" để 👑 dọn asset.
+- Nguyên nhân gốc: chỉ đọc file ghi chú một lần lúc mở phiên; tin nhắn giữa các kênh tới trễ khi đang chạy lệnh dài.
+- Luật từ nay: đọc lại phần cuối file ghi chú của 🧭 trước mỗi đợt sửa lớn và trước mỗi lần chạy Unity.
+
 ### L-094 — Hiểu sai lời user về thời hạn hiệu ứng rồi báo "code đã đúng" (2026-12-24)  #process #script
 - Triệu chứng: 🔨 báo 🧭 sai hai lần về luật choáng (lần đầu "câm lặng", lần sau "giữ nguyên"), user phải giải thích ba lần.
 - Nguyên nhân gốc: so lời user với cụm "1 lượt" trong spec, không so từng lượt; test `Stun_NoMoveNoSkillNoCounter_OneTurn` cũng không kiểm đánh trả ở lượt kế của đối thủ.

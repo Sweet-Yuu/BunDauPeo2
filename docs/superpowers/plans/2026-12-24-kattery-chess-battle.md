@@ -194,33 +194,34 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 - `ServerState.PendingBattle { uint Seed; List<ChessPlacement> Team; }`; `EnterStagePayload` thêm `Seed`, `Team`. `CommandCode` thêm ở cuối: `BadFormation`, `DataMismatch`, `NotCleared`, `NotEnoughTickets`, `BattleRejected`.
 - `StageRewardPayload` thêm `RewardData Fixed`, `RewardData Once` (rỗng khi không phải lần đầu).
 
-- [ ] **Test trước** (EditMode qua `ServerRig`, phần chính lặp lại ở dotnet):
+- [x] **Test trước** (EditMode qua `ServerRig`, phần chính lặp lại ở dotnet):
   - Vào màn: `Enter_BadFormation_NoStaminaSpent`, `Enter_DataMismatch_NoStaminaSpent`, `Enter_UsesServerLevelsAndStars_IgnoresClient`, `Enter_NewTicketReplacesOld`.
   - Kết thúc: `Complete_ReplayWon_GrantsFixedPlusOnce_FirstTime`, `Complete_SecondWin_FixedOnly`, `Complete_IllegalMove_NoReward_TicketCleared`, `Complete_Unfinished_NoReward`, Review Focus 1: `Complete_SameRequestId_RewardOnce_SamePayload`.
   - Quét: `Sweep_NotCleared_Rejected`, `Sweep_NoTicket_Rejected_NoStamina`, `Sweep_GrantsFixed_ExpAndDailyWin`.
   - Khởi đầu: `Bootstrap_MissingStarter_Granted_Once`.
-- [ ] **Cài.** Seed lấy từ `ctx`, khác 0. Server tự điền `Level`, `StarUps` từ state. `ServerState.Clone` chép `PendingBattle`. Không ghi `StageStars` nữa, giữ field. Tăng `ServerProtocol.Version` và `MinProtocolVersion` thêm 1. Endpoint mới trong `ServerModule.cs`.
-- [ ] **Máy:** `CombatService` dựng `ChessBattle` từ payload; `StageProgressService.CompleteAsync` gửi `PlayerMoves`. Thắng thì gửi ngay ở nền; thua hoặc bỏ trận thì không gửi. `DataMismatch` hiện hộp "Cần cập nhật game". `BattleRejected` hiện "Không xác nhận được trận" và ghi log đủ vé, seed, nước.
-- [ ] **Chặn lệnh trễ chạy hai lần** (thêm 2026-12-24, user: "Thêm vào T-c"). Hiện `CommandRunner.Run` chỉ so với `LastRequestId`: gửi A, B, rồi bản A đến trễ thì A chạy lần hai.
+- [x] **Cài.** Seed lấy từ `ctx`, khác 0. Server tự điền `Level`, `StarUps` từ state. `ServerState.Clone` chép `PendingBattle`. Không ghi `StageStars` nữa, giữ field. Tăng `ServerProtocol.Version` và `MinProtocolVersion` thêm 1. Endpoint mới trong `ServerModule.cs`.
+- [x] **Máy:** `CombatService` dựng `ChessBattle` từ payload; `StageProgressService.CompleteAsync` gửi `PlayerMoves`. Thắng thì gửi ngay ở nền; thua hoặc bỏ trận thì không gửi. `DataMismatch` hiện hộp "Cần cập nhật game". `BattleRejected` hiện "Không xác nhận được trận" và ghi log đủ vé, seed, nước.
+- [x] **Chặn lệnh trễ chạy hai lần** (thêm 2026-12-24, user: "Thêm vào T-c"). Hiện `CommandRunner.Run` chỉ so với `LastRequestId`: gửi A, B, rồi bản A đến trễ thì A chạy lần hai.
   - `ServerState` nhớ 16 `RequestId` đã chạy gần nhất, kiểm ở `CommandRunner.Run`. Trùng mã cuối: trả kết quả cũ như hiện nay. Trùng mã cũ hơn: không chạy, trả `CommandCode.AlreadyDone` (thêm ở cuối enum).
   - Máy coi `AlreadyDone` là **đã xong**, không phải lỗi: nạp lại state, không báo lỗi; `RestaurantCoinQueue` bỏ mục đó; `FurniturePurchase`, `CommandGate` không gửi lại bằng mã mới.
   - Kiểm 16 mã có đủ khi quán báo Coin liên tục (hiện 30 giây/lần, khoảng 8 phút; Quán v2 dự kiến 15 giây/lần, khoảng 4 phút) so với thời gian chờ và gửi lại dài nhất của máy. Không đủ thì tăng số mã, ghi lý do.
+    - **Đã chốt 64:** mỗi thao tác tốn 2 mã, bấm dồn thì 16 mã chỉ đủ khoảng 5 giây, ngắn hơn 10 giây chờ của máy. 64 mã đủ khoảng 20 giây, save thêm khoảng 2,2 KB.
   - Test: A, B, A trễ → A không chạy lại, cho mua nội thất, gacha, quét; mã cuối vẫn trả đủ kết quả cũ; state cũ thiếu field đọc được; Reset và `Clone` đúng; mỗi chỗ ở máy nhận `AlreadyDone` không trừ hay cộng hai lần.
-- [ ] EditMode **E0+~115**, dotnet **D0+~20**, 0 đỏ. Review độc lập xhigh.
+- [x] EditMode **E0+~115**, dotnet **D0+~20**, 0 đỏ. Review độc lập xhigh.
 
 ### Task 8: Màn Đội hình (spec 6, khung A, A2)
 
 **Interfaces — Produces:** `PlayerSave.Formation` (`List<ChessPlacement>`, chỉ dùng `CharacterId`, `Cell`); `FormationService { IReadOnlyList<ChessPlacement> Current; ChessFormationError Error; bool Place(string id, int cell); bool Remove(string id); int SlotsUsed; event Action Changed; }`.
 
-- [ ] **Test trước:** `Place_OutsideTwoRows_Refused`, `Place_OccupiedCell_Swaps`, `Place_SecondQueen_Refused`, `Place_SeventhSlot_Refused`, `Filter_ByClass_OwnedFirst`, `FromLobby_NoEnemies_SaveButton`; Review Focus 3: `Load_UnownedOrInvalid_Dropped_NoError`, `ResetSave_ClearsFormation`.
-- [ ] **Cài** `FormationPage` trong scene Lobby theo khung A (kéo thả **và** bấm mèo rồi bấm ô), `UnitInfoPanel` khung A2. Nút `FormationButton_PH_110x110` ở cột nút phải Lobby, slot trống kế nút Kho đồ. Nút Vào trận xám kèm lý do (mỗi `ChessFormationError` một khoá chữ).
-- [ ] **PlayMode** `Formation_FromStage_EntersBattle`. EditMode **E0+~123**, PlayMode **P0+3**, 0 đỏ.
+- [x] **Test trước:** `Place_OutsideTwoRows_Refused`, `Place_OccupiedCell_Swaps`, `Place_SecondQueen_Refused`, `Place_SeventhSlot_Refused`, `Filter_ByClass_OwnedFirst`, `FromLobby_NoEnemies_SaveButton`; Review Focus 3: `Load_UnownedOrInvalid_Dropped_NoError`, `ResetSave_ClearsFormation`.
+- [x] **Cài** `FormationPage` trong scene Lobby theo khung A (kéo thả **và** bấm mèo rồi bấm ô), `UnitInfoPanel` khung A2. Nút `FormationButton_PH_110x110` ở cột nút phải Lobby, slot trống kế nút Kho đồ. Nút Vào trận xám kèm lý do (mỗi `ChessFormationError` một khoá chữ).
+- [x] **PlayMode** `Formation_FromStage_EntersBattle`. EditMode **E0+~123**, PlayMode **P0+3**, 0 đỏ.
 
 ### Task 9: Thông tin màn, Item mới, nút Quét (spec 8, khung L)
 
-- [ ] **Dữ liệu** theo quy trình thêm Item (spec Item 5.3): `item_rare_01`, `item_rare_02`, `item_ascension_01`, `item_sweep_ticket`, tên tạm vi + en, icon `_PH`. Thưởng mẫu cho 10 màn: giữ số Coin/Gem đang có; thưởng một lần thêm 1 vé quét; 1-10 cố định thêm 1 `item_ascension_01`. User tự xếp lại sau.
-- [ ] **Test trước:** `StageInfo_ShowsFixedAndOnce`, `StageInfo_OnceClaimed_Dimmed`, `Sweep_ButtonStates` (chưa thắng, hết vé, thiếu thể lực, bấm được), `StageInfo_ShowsEnemies_RecommendedLevel`, `Sweep_ShowsRewardAndRefreshesTickets`.
-- [ ] **Cài** theo khung L, nối `SweepStageAsync`. **PlayMode** `Stage_Sweep_GivesReward`. EditMode **E0+~128**, PlayMode **P0+4**, 0 đỏ.
+- [x] **Dữ liệu** theo quy trình thêm Item (spec Item 5.3): `item_rare_01`, `item_rare_02`, `item_ascension_01`, `item_sweep_ticket`, tên tạm vi + en, icon `_PH`. Thưởng mẫu cho 10 màn: giữ số Coin/Gem đang có; thưởng một lần thêm 1 vé quét; 1-10 cố định thêm 1 `item_ascension_01`. User tự xếp lại sau.
+- [x] **Test trước:** `StageInfo_ShowsFixedAndOnce`, `StageInfo_OnceClaimed_Dimmed`, `Sweep_ButtonStates` (chưa thắng, hết vé, thiếu thể lực, bấm được), `StageInfo_ShowsEnemies_RecommendedLevel`, `Sweep_ShowsRewardAndRefreshesTickets`.
+- [x] **Cài** theo khung L, nối `SweepStageAsync`. **PlayMode** `Stage_Sweep_GivesReward`. EditMode **E0+~128**, PlayMode **P0+4**, 0 đỏ.
 
 ### Task 10: Vuốt chiêu, zoom ăn quân, Ulti, x2, cài đặt cutscene (spec 6, khung C, D, E, F)
 

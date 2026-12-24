@@ -56,5 +56,7 @@ namespace BunDauPeo.Rules
         public int Cell;
         public int Level;
         public int StarUps;
+
+        public ChessPlacement Clone() => (ChessPlacement)MemberwiseClone();
     }
 }

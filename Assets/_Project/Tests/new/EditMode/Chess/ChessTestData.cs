@@ -108,16 +108,16 @@ namespace BunDauPeo.Tests
         }
 
         private const int ParityGames = 200;
-        public const uint ParityExpected = 105892817;
-        public const string ParityHelp = "Luật, AI hoặc dữ liệu mẫu đã đổi. Nếu cố ý: sửa ChessTestData.ParityExpected, rồi chạy cả EditMode lẫn dotnet test.";
+        public const uint ParityExpected = 955987618;
+        public const string ParityHelp = "Luật, AI hoặc dữ liệu mẫu đã đổi. Nếu cố ý: sửa ChessTestData.ParityExpected, tăng ChessReplay.RulesVersion nếu đổi luật hoặc AI, rồi chạy cả EditMode lẫn dotnet test.";
 
-        // Hai AI mức Vừa đánh 200 ván, gộp trạng thái cuối mọi ván thành một số.
+        // 200 ván, bên mình AI Vừa, địch xen kẽ Dễ và Vừa (AI Dễ có nhánh nhiễu riêng); gộp trạng thái cuối mọi ván thành một số.
         public static uint ParityChecksum()
         {
             var data = Data();
             uint sum = 0;
             for (uint seed = 1; seed <= ParityGames; seed++)
-                sum = unchecked(sum * 31 + Play(data, seed, (int)ChessAiLevel.Normal, (int)ChessAiLevel.Normal).Final.Checksum());
+                sum = unchecked(sum * 31 + Play(data, seed, (int)ChessAiLevel.Normal, (int)(seed % 2 == 0 ? ChessAiLevel.Easy : ChessAiLevel.Normal)).Final.Checksum());
             return sum;
         }
 
@@ -126,11 +126,27 @@ namespace BunDauPeo.Tests
         {
             var game = Setup(seed);
             game.Stage.AiLevel = enemyLevel;
-            var s = game.Final = ChessRules.Create(data, game.Stage, game.Team, seed);
+            return PlayOut(data, game, playerLevel);
+        }
+
+        // Trận vừa vào từ server (PendingBattle hoặc EnterStagePayload): PlayerMoves là thứ máy sẽ gửi ở CompleteStage.
+        public static Game PlayOut(GameData data, StageData stage, List<ChessPlacement> team, uint seed) =>
+            PlayOut(data, new Game { Seed = seed, Stage = stage, Team = team }, (int)ChessAiLevel.Normal);
+
+        // Màn chắc thắng: địch chỉ có một Vua cấp 1, đội của Team() gặp nó.
+        public static StageData EasyStage(string id) => new StageData { Id = id, Enemies = { Enemy(ChessClass.King, 0, 5) } };
+
+        // Vua, Hậu, Mã ở hàng đầu.
+        public static List<ChessPlacement> Team() =>
+            new List<ChessPlacement> { Place(ChessClass.King, 0, 0), Place(ChessClass.Queen, 2, 0), Place(ChessClass.Knight, 3, 0) };
+
+        private static Game PlayOut(GameData data, Game game, int playerLevel)
+        {
+            var s = game.Final = ChessRules.Create(data, game.Stage, game.Team, game.Seed);
             while (s.Result == (int)ChessResult.None)
             {
                 var isPlayer = s.Side == (int)ChessSide.Player;
-                var move = ChessAi.Choose(data, s, isPlayer ? playerLevel : enemyLevel);
+                var move = ChessAi.Choose(data, s, isPlayer ? playerLevel : game.Stage.AiLevel);
                 if (isPlayer) game.PlayerMoves.Add(move);
                 ChessRules.Apply(data, s, move, null);
             }

@@ -92,6 +92,14 @@ namespace BunDauPeo.Restaurant
                 return;
             }
 
+            if (result.Status == OnlineStatus.AlreadyDone)
+            {
+                // Server đã cộng lô này và cổng đã áp state; chỉ còn vẽ lại ví và xếp phần kiếm thêm.
+                _wallet.NotifyChanged();
+                if (_more) Stage();
+                return;
+            }
+
             Debug.LogWarning($"{nameof(RestaurantCoinQueue)}: report refused ({result.Status}, code {result.Value?.Code})");
             _wallet.NotifyChanged();
         }

@@ -2,7 +2,8 @@ namespace BunDauPeo.Core
 {
     // Kết quả mọi lệnh server: lệnh không ném ra ngoài, lỗi nào cũng về một trong các giá trị này.
     // ClientTooOld ở cuối enum: máy dưới MinProtocolVersion của server (hàng rào bản cũ, spec con 3.3).
-    public enum OnlineStatus { Ok, NetworkError, OtherDevice, ServerError, ClientTooOld }
+    // AlreadyDone: server đã chạy lệnh này từ trước (bản gửi trễ); state mới đã áp, không phải lỗi và không gửi lại.
+    public enum OnlineStatus { Ok, NetworkError, OtherDevice, ServerError, ClientTooOld, AlreadyDone }
 
     public readonly struct OnlineResult<T>
     {

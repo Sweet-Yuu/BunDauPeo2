@@ -98,7 +98,7 @@ namespace BunDauPeo.Tests
         public void Screens_ArePrefabInstancesInTheirFolder() =>
             WithRestaurant((scene, canvas) =>
             {
-                Assert.AreEqual(24, RestaurantHierarchy.Prefabs.Sum(p => p.Names.Length), "spec 4.3 lists 25 screens, AfkPopup is gone (Kattery v2)");
+                Assert.AreEqual(25, RestaurantHierarchy.Prefabs.Sum(p => p.Names.Length), "spec 4.3 lists 25 screens; Kattery v2 dropped AfkPopup and added FormationPage");
                 var done = RestaurantHierarchy.Prefabs.Where(p => PrefabGroupsDone.Contains(p.Group)).ToList();
                 foreach (var (group, names) in done)
                     foreach (var name in names)
@@ -112,7 +112,7 @@ namespace BunDauPeo.Tests
                 var allowed = done.SelectMany(p => p.Names).Concat(Summons).Concat(RestaurantHierarchy.FxSpots.Select(d => d.Fx)).ToHashSet();
                 var stray = canvas.GetComponentsInChildren<Transform>(true)
                     .Where(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject) && !allowed.Contains(t.name)).Select(t => t.name);
-                CollectionAssert.IsEmpty(stray, "only the 24 screens are prefab instances");
+                CollectionAssert.IsEmpty(stray, "only the 25 screens are prefab instances");
 
                 if (!PrefabGroupsDone.Contains("Pages")) return;
                 foreach (var summon in canvas.GetComponentsInChildren<Transform>(true).Where(t => Summons.Contains(t.name)))

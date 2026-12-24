@@ -46,6 +46,9 @@ namespace BunDauPeo.Tests
             },
             RestaurantCoinAnchorUtcTicks = 6,
             FurnitureBought = new List<ItemCount> { new ItemCount("plant", 2) },
+            PendingBattle = { Seed = 4_000_000_000, Team = { new ChessPlacement { CharacterId = "a", Cell = 3, Level = 2, StarUps = 1 } }, DataMark = "m" },
+            LastResultCode = 4,
+            RecentRequestIds = { "q" },
         };
 
         [Test]
@@ -109,7 +112,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(ReferenceEquals(f.GetValue(orig), f.GetValue(clone)), f.Name + " dùng chung tham chiếu");
                 checkedFields++;
             }
-            Assert.AreEqual(12, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
+            Assert.AreEqual(13, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
             Assert.IsFalse(ReferenceEquals(orig.Missions, clone.Missions));
             Assert.IsFalse(ReferenceEquals(orig.Missions.DailyClaimed, clone.Missions.DailyClaimed));
             Assert.IsFalse(ReferenceEquals(orig.Missions.NewbieClaimed, clone.Missions.NewbieClaimed));
@@ -117,6 +120,11 @@ namespace BunDauPeo.Tests
             // Mảng trong mục lịch sử cũng phải là bản riêng.
             clone.GachaHistory[0].CharacterIds[0] = "changed";
             Assert.AreEqual("a", orig.GachaHistory[0].CharacterIds[0]);
+
+            // Trận đang chờ: đội là bản riêng tới từng quân.
+            clone.PendingBattle.Team[0].Cell = 9;
+            clone.PendingBattle.Team.Clear();
+            Assert.AreEqual(3, orig.PendingBattle.Team[0].Cell);
 
             // Thư thưởng: mỗi thư và danh sách Item trong thư cũng là bản riêng.
             Assert.IsFalse(ReferenceEquals(orig.RewardMails[0], clone.RewardMails[0]));
@@ -166,6 +174,9 @@ namespace BunDauPeo.Tests
                 RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
                 RestaurantCoinAnchorUtcTicks = 11,
                 FurnitureBought = { new ItemCount("plant", 2) },
+                PendingBattle = { Seed = 4_000_000_000, Team = { new ChessPlacement { CharacterId = "a", Cell = 3, Level = 2, StarUps = 1 } }, DataMark = "m" },
+                LastResultCode = 4,
+                RecentRequestIds = { "q" },
             };
             const string expected =
                 "{\"Version\":2,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
@@ -178,7 +189,8 @@ namespace BunDauPeo.Tests
                 + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
                 + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
                 + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
-                + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}]}";
+                + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}],"
+                + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"]}";
             Assert.AreEqual(expected, JsonUtility.ToJson(state));
         }
 
@@ -206,6 +218,15 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(s.StageStars);
             Assert.IsEmpty(s.StageStars);
             CollectionAssert.AreEqual(new[] { "s1" }, s.ClearedStages);
+        }
+
+        // State trước trận cờ: chưa có PendingBattle, LastResultCode, RecentRequestIds.
+        [Test]
+        public void OldState_WithoutChessFields_DefaultsEmpty()
+        {
+            var s = JsonUtility.FromJson<ServerState>("{\"Version\":2,\"Revision\":4,\"PendingTicket\":\"t\",\"LastRequestId\":\"r\"}");
+            Assert.AreEqual((0u, 0, 0, 0), (s.PendingBattle.Seed, s.PendingBattle.Team.Count, s.LastResultCode, s.RecentRequestIds.Count));
+            Assert.AreEqual("r", s.LastRequestId);
         }
 
         [Test]

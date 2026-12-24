@@ -249,6 +249,12 @@ namespace BunDauPeo.Tests
             { "Chess.SkillReady", new[] { 0.957f, 0.937f, 0.894f, 1f } },
             { "Chess.SkillUltimate", new[] { 1f, 0.965f, 0.847f, 1f } },
             { "Chess.SkillWait", new[] { 0.788f, 0.788f, 0.788f, 1f } },
+            { "Chess.CardSelected", new[] { 1f, 0.882f, 0.29f, 1f } },
+            { "Chess.CardOwned", new[] { 0.957f, 0.937f, 0.894f, 1f } },
+            { "Chess.CardMissing", new[] { 0.42f, 0.44f, 0.48f, 1f } },
+            { "Chess.CatMissing", new[] { 0.12f, 0.12f, 0.14f, 0.8f } },
+            { "Chess.FilterOn", new[] { 0.788f, 0.541f, 0.227f, 1f } },
+            { "Chess.FilterOff", new[] { 0.176f, 0.227f, 0.302f, 1f } },
             { "Chess.Damage", new[] { 1f, 0.45f, 0.4f, 1f } },
             { "Dev.Accent", new[] { 0.3921569f, 0.5843138f, 0.9294118f, 1f } }, // từ Common.Accent, user chỉnh trong f04d3f9 (2026-12-18)
             { "Dev.Box", new[] { 0.12f, 0.12f, 0.16f, 1f } },
@@ -307,6 +313,7 @@ namespace BunDauPeo.Tests
         private static readonly Dictionary<string, string> NeutralColorLines = new()
         {
             { "cAxis * (size.x + pad * 2f), rAxis * (size.y + pad * 2f), Color.white, OutlineOrder);", "PlaceController: viền ô đặt trung tính, hình tự có màu" },
+            { "_icons[i].color = Color.white;", "RewardPanel: hình Item giữ màu gốc" },
             { "cAxis * size.x, rAxis * size.y, Color.white, FillOrder);", "PlaceController: ô đặt trung tính, hình tự có màu" },
         };
 

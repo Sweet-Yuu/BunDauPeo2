@@ -14,20 +14,20 @@ namespace BunDauPeo.EditorTools
     internal static class ChessBattleBuilder
     {
         public const string PiecePrefabPath = "Assets/_Project/UI/Prefabs/new/Combat/ChessPiece_PH.prefab";
-        private const float Cell = 150f;
+        internal const float Cell = 150f;
 
         private static readonly Color Background = Hex("#5d6f86");
         private static readonly Color LightCell = Hex("#e9dcc0");
         private static readonly Color DarkCell = Hex("#b99a6b");
-        private static readonly Color TopBox = Hex("#2d3a4d");
-        private static readonly Color Panel = Hex("#f4efe4");
-        private static readonly Color Border = Hex("#c98a3a");
-        private static readonly Color Ink = Hex("#2b2b2b");
+        internal static readonly Color TopBox = Hex("#2d3a4d");
+        internal static readonly Color Panel = Hex("#f4efe4");
+        internal static readonly Color Border = Hex("#c98a3a");
+        internal static readonly Color Ink = Hex("#2b2b2b");
         private static readonly Color StatusInk = Hex("#a8500a");
-        private static readonly Color BarBack = Hex("#3a3a3a");
+        internal static readonly Color BarBack = Hex("#3a3a3a");
         private static readonly Color Yellow = Hex("#ffe14a");
-        private static readonly Color Green = Hex("#2fae5f");
-        private static readonly Color Grey = Hex("#7a8596");
+        internal static readonly Color Green = Hex("#2fae5f");
+        internal static readonly Color Grey = Hex("#7a8596");
         private static readonly Vector2 Center = new(0.5f, 0.5f);
         private static readonly Vector2 TopLeft = new(0f, 1f);
 
@@ -44,9 +44,7 @@ namespace BunDauPeo.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, mode);
 
             // Nạp sau NewScene (L-002): Single dỡ asset không được scene nào dùng.
-            _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            _knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            _font = UiFont.Load();
+            LoadAssets();
             var piece = BuildPiecePrefab();
 
             CreateCamera(scene);
@@ -61,7 +59,7 @@ namespace BunDauPeo.EditorTools
             Place(frame, Center, Center, Vector2.zero, new Vector2(1920, 1080));
 
             var view = frame.gameObject.AddComponent<ChessBattleView>();
-            var board = BuildBoard(frame, piece);
+            var board = BuildBoard(frame, piece, 510, 130);
             var player = BuildPlayer(frame, board);
             var so = new SerializedObject(view);
             Set(so, "_characters", AssetDatabase.LoadAssetAtPath<CharacterCatalog>(ProjectSetup.CatalogPath));
@@ -79,6 +77,17 @@ namespace BunDauPeo.EditorTools
             ProjectSetup.EnsureFolderPath(System.IO.Path.GetDirectoryName(scenePath));
             EditorSceneManager.SaveScene(scene, scenePath);
             if (mode == NewSceneMode.Additive) EditorSceneManager.CloseScene(scene, true);
+        }
+
+        // Gọi trước mọi hàm dựng bên dưới; builder khác (Đội hình, thông tin màn) dùng chung các hàm này.
+        internal static Sprite UiSprite => _sprite;
+        internal static Sprite Knob => _knob;
+
+        internal static void LoadAssets()
+        {
+            _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            _knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            _font = UiFont.Load();
         }
 
         // ---- Quân cờ ----
@@ -137,10 +146,10 @@ namespace BunDauPeo.EditorTools
 
         // ---- Bàn cờ ----
 
-        private static ChessBoardView BuildBoard(RectTransform frame, ChessPieceView piece)
+        internal static ChessBoardView BuildBoard(RectTransform frame, ChessPieceView piece, float x, float y)
         {
             var root = NewRect("Board", frame);
-            At(root, 510, 130, 6 * Cell, 6 * Cell);
+            At(root, x, y, 6 * Cell, 6 * Cell);
             var cellLayer = Layer(root, "Cells");
             var pieceLayer = Layer(root, "Pieces");
             var fxLayer = Layer(root, "Effects");
@@ -370,9 +379,9 @@ namespace BunDauPeo.EditorTools
 
         // ---- Tiện ích ----
 
-        private static Color Hex(string html) => ColorUtility.TryParseHtmlString(html, out var c) ? c : throw new System.ArgumentException(html);
+        internal static Color Hex(string html) => ColorUtility.TryParseHtmlString(html, out var c) ? c : throw new System.ArgumentException(html);
 
-        private static void At(RectTransform rect, float x, float y, float w, float h) => Place(rect, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, h));
+        internal static void At(RectTransform rect, float x, float y, float w, float h) => Place(rect, TopLeft, TopLeft, new Vector2(x, -y), new Vector2(w, h));
 
         private static RectTransform Layer(RectTransform parent, string name)
         {
@@ -381,7 +390,7 @@ namespace BunDauPeo.EditorTools
             return rect;
         }
 
-        private static Image Box(RectTransform parent, string name, float x, float y, float w, float h, Sprite sprite, Color color)
+        internal static Image Box(RectTransform parent, string name, float x, float y, float w, float h, Sprite sprite, Color color)
         {
             var rect = NewRect(name, parent);
             At(rect, x, y, w, h);
@@ -389,14 +398,14 @@ namespace BunDauPeo.EditorTools
         }
 
         // Nền bên trong, chừa viền 6 px của khung.
-        private static Image Inside(RectTransform border, Color color)
+        internal static Image Inside(RectTransform border, Color color)
         {
             var rect = NewRect("Fill", border);
             Stretch(rect, 6);
             return AddImage(rect, _sprite, color, raycast: false);
         }
 
-        private static Text Label(RectTransform parent, string name, float x, float y, float w, float h, int size, TextAnchor align, Color color)
+        internal static Text Label(RectTransform parent, string name, float x, float y, float w, float h, int size, TextAnchor align, Color color)
         {
             var text = NewText(name, parent, _font, "", size, align, color);
             At(text.rectTransform, x, y, w, h);
@@ -404,14 +413,14 @@ namespace BunDauPeo.EditorTools
         }
 
         // Mô tả dài thì chữ nhỏ dần thay vì bị cắt.
-        private static void Fit(Text text, int min)
+        internal static void Fit(Text text, int min)
         {
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = min;
             text.resizeTextMaxSize = text.fontSize;
         }
 
-        private static Button Push(RectTransform parent, string name, float x, float y, float w, float h, Color color) =>
+        internal static Button Push(RectTransform parent, string name, float x, float y, float w, float h, Color color) =>
             NewButton(name, parent, _sprite, _font, "", color, TopLeft, new Vector2(x, -y), new Vector2(w, h));
 
         private static Image Bar(RectTransform parent, string name, float x, float y, float w, float h)

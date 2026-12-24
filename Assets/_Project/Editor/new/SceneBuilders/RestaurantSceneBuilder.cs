@@ -191,6 +191,7 @@ namespace BunDauPeo.EditorTools
             // Menu quán (spec Menu quán 2.1): Xếp nhân vật và Nâng cấp mở từ đây, không còn ở hàng Build.
             var menu = BuildMenu(lobbyHud, drag, font, sprite, knob);
             BuildInventoryButton(lobbyHud, font, sprite, knob);
+            FormationPrefabBuilder.BuildEntryButton(lobbyHud);
             var castPanel = BuildCastPanel(canvas, menu.Cast, font, sprite, knob);
             var upgradePanel = BuildUpgradePanel(canvas, menu.Upgrade, font, sprite, knob);
             var storyPlayer = IconicSceneBuilder.BuildStoryPlayer(canvas, font, sprite);
@@ -235,6 +236,7 @@ namespace BunDauPeo.EditorTools
             storySo.ApplyModifiedPropertiesWithoutUndo();
             hubSo.ApplyModifiedPropertiesWithoutUndo();
 
+            FormationPrefabBuilder.PlacePage(canvas, hub, stageMap, lobbyHud.GetComponentInChildren<FormationEntryButton>(true));
             CharactersSceneBuilder.BuildLevelUpPopup(canvas, sprite, font);
             // Khách quen, popup giới thiệu, màn Lật hình, popup sự kiện (Phiên 4): chip nổi nằm trong FloatLayer, dưới HUD.
             IconicSceneBuilder.BuildPlay(canvas, floatLayer, camera, furniture, actors, customerTemplate, font, sprite, knob);
@@ -1100,10 +1102,10 @@ namespace BunDauPeo.EditorTools
             return (root, items[0], items[1], items[2], items[3]);
         }
 
-        // Icon Kho đồ ở slot 1 của cột phải (spec Item 9.1, chỗ cũ của Thu AFK): bấm mở Kho đồ; chấm đỏ khi kho đầy (InventoryEntryButton).
-        internal static Button BuildInventoryButton(RectTransform lobbyHud, Font font, Sprite sprite, Sprite knob)
+        // Nút tròn ở cột phải Lobby: icon trên, nhãn dưới.
+        internal static Button BuildColumnButton(RectTransform lobbyHud, string name, string iconName, string key, int slot, Font font, Sprite sprite, Sprite knob)
         {
-            var button = LabelButton("InventoryButton_PH_110x110", lobbyHud, knob, font, "inventory.title", ButtonColor, TopRightAnchor, ColumnPos(1), ColumnSize);
+            var button = LabelButton(name, lobbyHud, knob, font, key, ButtonColor, TopRightAnchor, ColumnPos(slot), ColumnSize);
             ((Image)button.targetGraphic).type = Image.Type.Simple;
             var text = button.GetComponentInChildren<Text>();
             // Nhãn nằm gọn trong vòng tròn, dưới icon (không tràn ra ngoài nút).
@@ -1116,9 +1118,16 @@ namespace BunDauPeo.EditorTools
             label.pivot = new Vector2(0.5f, 0f);
             label.anchoredPosition = new Vector2(0f, 16f);
             label.sizeDelta = new Vector2(-30f, 28f);
-            var icon = NewRect("InventoryIcon_PH_44x44", button.transform);
+            var icon = NewRect(iconName, button.transform);
             Place(icon, Center, Center, new Vector2(0, 16), new Vector2(44, 44));
             AddImage(icon, sprite, Color.white, raycast: false).type = Image.Type.Simple;
+            return button;
+        }
+
+        // Icon Kho đồ ở slot 1 của cột phải (spec Item 9.1, chỗ cũ của Thu AFK): bấm mở Kho đồ; chấm đỏ khi kho đầy (InventoryEntryButton).
+        internal static Button BuildInventoryButton(RectTransform lobbyHud, Font font, Sprite sprite, Sprite knob)
+        {
+            var button = BuildColumnButton(lobbyHud, "InventoryButton_PH_110x110", "InventoryIcon_PH_44x44", "inventory.title", 1, font, sprite, knob);
             var dot = NewRect("InventoryFullDot_PH_24x24", button.transform);
             Place(dot, TopRightAnchor, Center, new Vector2(-6, -6), new Vector2(24, 24));
             AddImage(dot, knob, new Color(0.9f, 0.2f, 0.2f), raycast: false).type = Image.Type.Simple;

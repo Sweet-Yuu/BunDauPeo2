@@ -24,7 +24,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _invalidText;
         [SerializeField] private StageInfoPopup _info;
         [SerializeField] private StoryPlaceholderPopup _story;
-        [SerializeField] private TeamSelectPopup _team;
+        // Trang Đội hình là prefab khác trong cùng scene: hàm vá scene của FormationPrefabBuilder gán.
+        [SerializeField] private FormationPage _formation;
         // Nhiều chương (spec 6.1): banner chapter góc trái dưới, hai mũi tên, ô khoá, vùng cuộn ngang quanh _nodesRoot, nền theo MapTint.
         [SerializeField] private GameObject _banner;
         [SerializeField] private Button _chapterPrev;
@@ -46,7 +47,6 @@ namespace BunDauPeo.UI
 
         private CombatService _service;
         private Wallet _wallet;
-        private Roster _roster;
         private bool _ready;
         private bool _built;
         private bool _dirty = true;
@@ -106,14 +106,12 @@ namespace BunDauPeo.UI
             {
                 _service = ServiceLocator.Get<CombatService>();
                 _wallet = ServiceLocator.Get<Wallet>();
-                _roster = ServiceLocator.Get<Roster>();
             }
             catch (InvalidOperationException)
             {
                 // Mở không qua Boot: không có dịch vụ thì chỉ hiện dòng cấu hình lỗi.
                 _service = null;
                 _wallet = null;
-                _roster = null;
             }
 
             _info.Challenge += OnChallenge;
@@ -145,7 +143,7 @@ namespace BunDauPeo.UI
         {
             var ok = _root != null && _backButton != null && _nodesRoot != null
                      && _nodeTemplate != null && _linkTemplate != null && _nextMarker != null && _hintText != null && _invalidText != null
-                     && _info != null && _story != null && _team != null
+                     && _info != null && _story != null
                      && _banner != null && _chapterPrev != null && _chapterNext != null && _chapterLabel != null && _chapterTitle != null
                      && _chapterProgress != null && _lockedPanel != null && _lockedText != null && _scroll != null && _mapBackground != null;
             if (!ok) Debug.LogError($"{nameof(StageMapView)}: references are not assigned.", this);
@@ -367,11 +365,17 @@ namespace BunDauPeo.UI
             }
         }
 
-        // Thách đấu mở popup chọn đội; chỉ nó gọi EnterStage (kiểm, trừ thể lực, lưu), khi người chơi bấm Vào trận.
+        // Chỉ trang Đội hình gọi EnterStage (kiểm, trừ thể lực, lưu), khi người chơi bấm Vào trận.
         private void OnChallenge(StageDefinition stage)
         {
+            if (_formation == null)
+            {
+                Debug.LogError($"{nameof(StageMapView)}: {nameof(FormationPage)} is not assigned.", this);
+                return;
+            }
+
             _info.Close();
-            _team.Open(_service, _roster, stage);
+            _formation.Open(stage);
         }
     }
 }

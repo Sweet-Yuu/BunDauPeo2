@@ -5,6 +5,18 @@ using BunDauPeo.Core;
 
 namespace BunDauPeo.Rules
 {
+    // Seed 0 = không có trận nào.
+    [Serializable]
+    public class PendingBattle
+    {
+        public uint Seed;
+        public List<ChessPlacement> Team = new();
+        // ChessReplay.DataMark lúc vào trận: phân biệt "server lên bản mới giữa trận" với nước đi sai.
+        public string DataMark = "";
+
+        public PendingBattle Clone() => new PendingBattle { Seed = Seed, Team = Team.ConvertAll(t => t.Clone()), DataMark = DataMark };
+    }
+
     // Khoá "state" (Protected) của người chơi: mọi thứ server giữ (spec con 4.1, spec Item 6.1). Thứ tự field cố định để test so JSON hai phía.
     [Serializable]
     public class ServerState
@@ -41,6 +53,12 @@ namespace BunDauPeo.Rules
         public long RestaurantCoinAnchorUtcTicks;
         // Tổng số từng món nội thất đã mua, chỉ tăng (spec Item 7.3). Vị trí đặt và món được tặng do máy giữ.
         public List<ItemCount> FurnitureBought = new();
+        // Trận đang đánh của PendingTicket; đội đã điền cấp và sao lúc vào (spec Trận cờ 5.4).
+        public PendingBattle PendingBattle = new();
+        // Mã kết quả của LastRequestId (CommandCode); khác Ok khi lệnh bị từ chối mà vẫn ghi state.
+        public int LastResultCode;
+        // RequestId đã chạy trước LastRequestId, cũ trước mới sau (CommandRunner.RememberedRequests).
+        public List<string> RecentRequestIds = new();
 
         // Sao chép sâu: thêm field List mới mà quên chép thì ServerStateTests.Clone_IsDeep_ForEveryListField đỏ.
         public ServerState Clone()
@@ -65,6 +83,8 @@ namespace BunDauPeo.Rules
             c.CharacterLevels = new List<CharacterLevelEntry>(CharacterLevels);
             c.RewardMails = RewardMails.ConvertAll(m => m.Clone());
             c.FurnitureBought = new List<ItemCount>(FurnitureBought);
+            c.PendingBattle = PendingBattle.Clone();
+            c.RecentRequestIds = new List<string>(RecentRequestIds);
             return c;
         }
 

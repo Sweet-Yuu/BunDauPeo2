@@ -89,7 +89,7 @@ namespace BunDauPeo.Tests
         public static CombatService Service(CombatConfig config = null, Roster roster = null, Func<bool> persist = null,
             StaminaService stamina = null, StageProgressService progress = null, StarService stars = null,
             IGameServer server = null, CommandGate gate = null, Func<ServerState, bool> apply = null,
-            CharacterLevelService levels = null, PlayerLevelService playerLevel = null, LevelConfig levelConfig = null, StarConfig starConfig = null)
+            CharacterLevelService levels = null, PlayerLevelService playerLevel = null, LevelConfig levelConfig = null, StarConfig starConfig = null, GameData data = null)
         {
             config ??= Config();
             persist ??= () => true;
@@ -110,7 +110,7 @@ namespace BunDauPeo.Tests
             playerLevel ??= new PlayerLevelService(levelSave, levelConfig, () => true);
             levels ??= ServerRig.IdleLevels(levelSave, roster, new Wallet(levelSave), TestData.Catalog(), levelConfig);
             return new CombatService(config, roster, stars, levels, playerLevel, levelConfig, starConfig, stamina, progress,
-                new ScriptedRandom(), persist, server, gate, apply);
+                new ScriptedRandom(), persist, server, gate, apply, data ?? ChessTestData.Data());
         }
 
         // Đánh tới Won bằng đòn thường (quái trong test có 1 HP, nhân vật nhanh hơn).
@@ -127,16 +127,19 @@ namespace BunDauPeo.Tests
             NUnit.Framework.Assert.AreEqual(BattleState.Won, session.State, "PlayToWin needs weak enemies");
         }
 
-        // Vào trận bằng đường thật (EnterStage, có trả thể lực) rồi thắng: dựng được trận EntryPaid dù ở assembly khác.
-        public static BattleSession PaidWin(CombatService service, string stageId)
+        // Hai bên đều do máy cầm; đội của test đủ khoẻ để luôn thắng.
+        public static void PlayToWin(ChessBattle battle)
         {
-            var entered = service.EnterStageAsync(stageId).Sync();
-            NUnit.Framework.Assert.AreEqual(EnterStageStatus.Entered, entered.Status, $"stage '{stageId}'");
-            PlayToWin(entered.Session);
-            return entered.Session;
+            while (!battle.IsOver)
+            {
+                if (battle.IsPlayerTurn) battle.Play(ChessAi.Choose(battle.Data, battle.State, (int)ChessAiLevel.Normal));
+                else battle.PlayEnemy();
+            }
+
+            NUnit.Framework.Assert.AreEqual((int)ChessResult.Won, battle.State.Result, "PlayToWin needs a strong team");
         }
 
-        // Màn Battle: thể lực 10, lần đầu 30 Coin + 150 Gem, đánh lại 30 Coin + 30 Gem.
+        // Màn Battle: thể lực 10, cố định 30 Coin + 30 Gem mỗi lần thắng, một lần thêm 30 Coin + 150 Gem ở lần đầu.
         public static StageDefinition Stage(string id, params EnemyDefinition[][] waves)
         {
             var stage = ScriptableObject.CreateInstance<StageDefinition>();

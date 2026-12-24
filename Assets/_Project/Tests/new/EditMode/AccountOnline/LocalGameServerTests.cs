@@ -183,7 +183,7 @@ namespace BunDauPeo.Tests
             var boot = await server.BootstrapAsync();
 
             Assert.AreEqual(777, boot.Value.State.Gem, "seeded state, not a new game");
-            CollectionAssert.AreEqual(new[] { "r1", "s0" }, boot.Value.State.OwnedCharacterIds);
+            CollectionAssert.AreEqual(new[] { "r1", "s0", "r0" }, boot.Value.State.OwnedCharacterIds, "của save, cộng mèo khởi đầu còn thiếu");
             CollectionAssert.AreEqual(new[] { "s1" }, boot.Value.State.ClearedStages);
             Assert.AreNotEqual("", boot.Value.SessionId);
         }

@@ -98,7 +98,7 @@ namespace BunDauPeo.PlayModeTests
             }
 
             Assert.AreEqual((int)ChessResult.Won, battle.State.Result);
-            Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text == UiText.Get("chess.won")));
+            Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text.StartsWith(UiText.Get("chess.won"))));
             AssertViewMatches(view);
             ScreenCapture1080.Capture("t-b-won.png");
             yield return null;
@@ -256,7 +256,7 @@ namespace BunDauPeo.PlayModeTests
         }
 
         // Bấm đúng như người chơi: chọn quân, rồi ô; chiêu thì thêm nút chiêu và nút Dùng.
-        private static IEnumerator Do(ChessBattleView view, ChessMove move)
+        internal static IEnumerator Do(ChessBattleView view, ChessMove move)
         {
             if (move.Kind == (int)ChessMoveKind.SkipExtra)
             {

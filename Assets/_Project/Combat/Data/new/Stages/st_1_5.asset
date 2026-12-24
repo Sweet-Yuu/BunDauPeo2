@@ -30,7 +30,9 @@ MonoBehaviour:
   _firstClearReward:
   - Type: 1
     Amount: 200
-  _firstClearItems: []
+  _firstClearItems:
+  - Id: item_sweep_ticket
+    Count: 1
   _recommendedLevel: 4
   _aiLevel: 0
   _chessEnemies:

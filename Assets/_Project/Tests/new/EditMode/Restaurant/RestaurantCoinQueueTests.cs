@@ -104,6 +104,34 @@ namespace BunDauPeo.Tests
             }
         }
 
+        // Server đã cộng lô này từ bản gửi trước: bỏ phần chờ, không gửi lại, không hiện Coin hai lần.
+        [Test]
+        public void AlreadyDone_DropsTheBatch_CoinCountedOnce()
+        {
+            _queue.Add(10);
+            _server.State.Coin = 10;
+            Apply(_server.State); // cổng áp state kèm mã AlreadyDone
+            _server.FailNextOn(nameof(IGameServer.ReportRestaurantCoinAsync), OnlineStatus.AlreadyDone);
+
+            _queue.FlushAsync().Sync();
+            AssertCoin(server: 10, pending: 0);
+
+            _queue.Add(5);
+            _queue.FlushAsync().Sync();
+            AssertCoin(server: 15, pending: 0);
+        }
+
+        // Món đã mua từ bản gửi trước: báo thành công, không trừ Coin lần nữa.
+        [Test]
+        public void Furniture_AlreadyDone_IsSuccess_NotPaidAgain()
+        {
+            _server.State.Coin = 10;
+            _server.FailNextOn(nameof(IGameServer.BuyFurnitureAsync), OnlineStatus.AlreadyDone);
+
+            Assert.AreEqual(FurnitureStatus.Success, new FurniturePurchase(_server, _gate, Apply).PayAsync("plant").Sync());
+            Assert.AreEqual(10, _server.State.Coin);
+        }
+
         [Test]
         public void RestaurantCoinQueue_Reset_ClearsPending()
         {

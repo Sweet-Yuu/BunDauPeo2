@@ -65,6 +65,76 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, calls);
         }
 
+        // ---- Bản gửi trễ (mã đã chạy trước lệnh cuối) ----
+
+        static CommandRun Add(ServerState stored, string id, int gem = 1) =>
+            CommandRunner.Run(stored, Req(id), s => { s.Gem += gem; return HandlerOutcome.Ok(s, new Payload()); }, Json);
+
+        [Test]
+        public void LateRequest_AlreadyDone_NotRunAgain_StateReturned()
+        {
+            var state = Add(Add(Stored(), "a").ToWrite, "b").ToWrite;
+
+            var late = Add(state, "a");
+
+            Assert.AreEqual((int)CommandCode.AlreadyDone, late.Response.Code);
+            Assert.IsNull(late.ToWrite);
+            Assert.AreEqual("", late.Response.ResultJson);
+            Assert.AreEqual((102L, "b"), (late.Response.State.Gem, late.Response.State.LastRequestId), "the current state, not the old one");
+
+            var last = Add(state, "b");
+            Assert.AreEqual(((int)CommandCode.Ok, Json(new Payload())), (last.Response.Code, last.Response.ResultJson), "the last id still gets its full result");
+        }
+
+        [Test]
+        public void RememberedRequests_KeepsNewest_DropsOldest()
+        {
+            var state = Stored();
+            var total = CommandRunner.RememberedRequests + 2;
+            for (var i = 0; i < total; i++) state = Add(state, "r" + i).ToWrite;
+
+            Assert.AreEqual(CommandRunner.RememberedRequests, state.RecentRequestIds.Count);
+            Assert.AreEqual(("r1", "r" + (total - 2)), (state.RecentRequestIds[0], state.RecentRequestIds[state.RecentRequestIds.Count - 1]));
+            Assert.AreEqual((int)CommandCode.AlreadyDone, Add(state, "r1").Response.Code);
+            Assert.AreEqual((int)CommandCode.Ok, Add(state, "r0").Response.Code, "forgotten: older than the limit");
+        }
+
+        // State ghi bởi bản trước chỉ có LastRequestId: mã đó vẫn được nhớ khi lệnh kế tiếp chạy.
+        [Test]
+        public void OldStateWithoutRing_LastIdStillRemembered()
+        {
+            var stored = Stored();
+            stored.LastRequestId = "old";
+            Assert.AreEqual((int)CommandCode.AlreadyDone, Add(Add(stored, "new").ToWrite, "old").Response.Code);
+        }
+
+        [Test]
+        public void RejectAndSave_WritesState_RetryGetsSameCode()
+        {
+            Func<ServerState, HandlerOutcome> refuse = s => { s.PendingTicket = ""; return HandlerOutcome.RejectAndSave(CommandCode.BattleRejected, s); };
+            var stored = Stored();
+            stored.PendingTicket = "t";
+
+            var run = CommandRunner.Run(stored, Req("r"), refuse, Json);
+            Assert.AreEqual(((int)CommandCode.BattleRejected, ""), (run.Response.Code, run.ToWrite.PendingTicket));
+
+            var retry = CommandRunner.Run(run.ToWrite, Req("r"), refuse, Json);
+            Assert.AreEqual((int)CommandCode.BattleRejected, retry.Response.Code);
+            Assert.IsNull(retry.ToWrite);
+            Assert.AreEqual((int)CommandCode.Ok, Add(run.ToWrite, "next").ToWrite.LastResultCode);
+        }
+
+        // Bản trễ của lệnh trước Reset vẫn đúng phiên: không được chạy trên game mới (D-005).
+        [Test]
+        public void Reset_RemembersOldRequests()
+        {
+            var state = Add(Add(Stored(), "a").ToWrite, "b").ToWrite;
+            var fresh = ServerHandlers.ResetState(new GameData(), "sess", DateTime.UtcNow, state);
+            foreach (var id in new[] { "a", "b" })
+                Assert.AreEqual((int)CommandCode.AlreadyDone, Add(fresh, id).Response.Code, id);
+            Assert.AreEqual(1, Add(fresh, "c").ToWrite.Gem - fresh.Gem);
+        }
+
         [Test]
         public void EmptyRequestId_NeverCountsAsReplay()
         {

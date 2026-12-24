@@ -14,7 +14,7 @@ using UnityEngine.TestTools;
 
 namespace BunDauPeo.Tests
 {
-    // Catalog: Story s1, Battle b1, Battle b2; thể lực 100, mỗi màn Battle tốn 10, quái 1 HP.
+    // Catalog: Story s1, Battle b1, Battle b2; thể lực 100, mỗi màn Battle tốn 10, một nước là thắng.
     public class StageProgressServiceTests
     {
         // AfterGameSessionReset_FirstStageAvailableAgain_StaminaFull: ResetToDefaults đưa GameLanguage.Current về En.
@@ -49,8 +49,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(StageStatus.Available, rig.Progress.GetStatus("b1"));
             Assert.AreEqual(StageStatus.Locked, rig.Progress.GetStatus("b2"));
 
-            CombatTestData.PaidWin(rig.Service, "b1");
-            rig.Progress.CompleteBattleAsync(rig.Service.Current).Sync();
+            rig.Progress.CompleteAsync(rig.Win("b1")).Sync();
 
             Assert.AreEqual(StageStatus.Cleared, rig.Progress.GetStatus("b1"));
             Assert.AreEqual(StageStatus.Available, rig.Progress.GetStatus("b2"));
@@ -92,8 +91,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(StageStatus.Available, rig.Progress.GetStatus("b1"));
             Assert.AreEqual(StageStatus.Locked, rig.Progress.GetStatus("b2"));
 
-            CombatTestData.PaidWin(rig.Service, "b1");
-            rig.Progress.CompleteBattleAsync(rig.Service.Current).Sync();
+            rig.Progress.CompleteAsync(rig.Win("b1")).Sync();
 
             CollectionAssert.AreEqual(new[] { "zzz", "s1", "b1" }, rig.Save.ClearedStages, "the stale id survives for when the stage returns");
         }
@@ -103,7 +101,6 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
             var before = rig.State();
             StageProgressService progress = null;
 
@@ -112,8 +109,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(StageStatus.Unknown, progress.GetStatus("s1"));
             Assert.AreEqual(StageEnterStatus.Unknown, progress.CanEnter("b1", 1));
             Assert.AreEqual(StageCompleteStatus.Unknown, progress.CompleteStoryAsync("s1").Sync().Status);
-            Assert.AreEqual(StageCompleteStatus.Unknown, progress.CompleteBattleAsync(won).Sync().Status);
-            Assert.IsFalse(won.RewardsClaimed);
             Assert.AreEqual(before, rig.State());
         }
 
@@ -156,24 +151,24 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CompleteBattle_FirstClear_PaysFirstReward_RecordsId_StaminaUntouched()
+        public void CompleteBattle_FirstClear_PaysFixedPlusOnce_RecordsId_StaminaUntouched()
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
+            var won = rig.Win("b1");
             var staminaAfterEnter = (rig.Save.Stamina.Current, rig.Save.Stamina.AnchorUtcTicks);
             Assert.AreEqual(90, staminaAfterEnter.Current);
 
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
+            var result = rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsTrue(result.FirstClear);
             Assert.IsTrue(result.Saved);
             Assert.AreEqual(10, result.StaminaSpent);
             CollectionAssert.AreEqual(
-                new[] { new CurrencyAmount(CurrencyType.Coin, 30), new CurrencyAmount(CurrencyType.Gem, 150) }, result.Rewards.ToArray());
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem));
+                new[] { new CurrencyAmount(CurrencyType.Coin, 60), new CurrencyAmount(CurrencyType.Gem, 180) }, result.Rewards.ToArray());
+            Assert.AreEqual(60, rig.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(180, rig.Wallet.Get(CurrencyType.Gem));
             CollectionAssert.AreEqual(new[] { "s1", "b1" }, rig.Save.ClearedStages);
             Assert.IsTrue(won.RewardsClaimed);
             Assert.AreEqual(staminaAfterEnter, (rig.Save.Stamina.Current, rig.Save.Stamina.AnchorUtcTicks), "CompleteBattle never touches stamina");
@@ -185,48 +180,18 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
+            rig.Progress.CompleteAsync(rig.Win("b1")).Sync();
 
-            var result = rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
+            var result = rig.Progress.CompleteAsync(rig.Win("b1")).Sync();
 
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsFalse(result.FirstClear);
             CollectionAssert.AreEqual(
                 new[] { new CurrencyAmount(CurrencyType.Coin, 30), new CurrencyAmount(CurrencyType.Gem, 30) }, result.Rewards.ToArray());
-            Assert.AreEqual(60, rig.Wallet.Get(CurrencyType.Coin));
-            Assert.AreEqual(180, rig.Wallet.Get(CurrencyType.Gem), "150 first time, only +30 the second time");
+            Assert.AreEqual(90, rig.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(210, rig.Wallet.Get(CurrencyType.Gem), "180 the first time, only +30 the second time");
             Assert.AreEqual(1, rig.Save.ClearedStages.Count(id => id == "b1"));
             Assert.AreEqual(80, rig.Stamina.Current, "each entry paid 10");
-        }
-
-        // Combat 2 phương án B: thắng thì save nhận bản chép sao từ state server (thắng là ít nhất 1 sao).
-        [Test]
-        public void CompleteBattle_Won_CopiesServerStarsToSave()
-        {
-            var rig = Rig();
-            rig.Clear("s1");
-
-            rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
-
-            var stars = rig.Save.StageStars.Single(e => e.Id == "b1").Stars;
-            Assert.GreaterOrEqual(stars, 1);
-            Assert.AreEqual(rig.Server.State.StageStars.Single(e => e.Id == "b1").Stars, stars, "the save holds the server's number");
-        }
-
-        // LocalGameServer chuyển đúng số sao vào handler (UgsGameServer gửi cùng số qua tham số "stars").
-        [Test]
-        public void LocalServer_CompleteStage_PassesStars()
-        {
-            var rig = Rig();
-            rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
-
-            var result = rig.Server.CompleteStageAsync("stars-1", won.Ticket, true, 3).Sync();
-
-            Assert.IsTrue(result.Ok);
-            Assert.AreEqual((int)CommandCode.Ok, result.Value.Code);
-            Assert.AreEqual(3, rig.Server.State.StageStars.Single(e => e.Id == "b1").Stars);
-            Assert.AreEqual(3, JsonUtility.FromJson<StageRewardPayload>(result.Value.ResultJson).Stars);
         }
 
         [Test]
@@ -234,18 +199,18 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
+            var won = rig.Win("b1");
             rig.Watched = won;
             var persistBefore = rig.PersistCalls;
             var order = new List<string>();
             rig.Progress.Changed += () => order.Add($"changed:{rig.PersistCalls - persistBefore}");
 
-            rig.Progress.CompleteBattleAsync(won).Sync();
+            rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(persistBefore + 1, rig.PersistCalls, "exactly one persist");
             CollectionAssert.AreEqual(new[] { "changed:1" }, order, "Changed fires once, after the single persist");
             var seen = rig.Snapshots.Last();
-            Assert.AreEqual((30L, 150L, "s1,b1"), (seen.Coin, seen.Gem, seen.Cleared), "everything was already changed when persist ran");
+            Assert.AreEqual((60L, 180L, "s1,b1"), (seen.Coin, seen.Gem, seen.Cleared), "everything was already changed when persist ran");
             Assert.AreEqual(true, seen.WatchedClaimed);
             Assert.AreEqual(90, seen.StaminaCurrent);
         }
@@ -255,15 +220,15 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
+            var won = rig.Win("b1");
             rig.PersistResult = false;
 
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
+            var result = rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsFalse(result.Saved);
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin), "memory keeps the reward; OnApplicationPause will save it again");
-            Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem));
+            Assert.AreEqual(60, rig.Wallet.Get(CurrencyType.Coin), "memory keeps the reward; OnApplicationPause will save it again");
+            Assert.AreEqual(180, rig.Wallet.Get(CurrencyType.Gem));
             CollectionAssert.AreEqual(new[] { "s1", "b1" }, rig.Save.ClearedStages);
             Assert.IsTrue(won.RewardsClaimed);
         }
@@ -273,13 +238,13 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
-            rig.Progress.CompleteBattleAsync(won).Sync();
+            var won = rig.Win("b1");
+            rig.Progress.CompleteAsync(won).Sync();
             var before = rig.State();
             var changed = 0;
             rig.Progress.Changed += () => changed++;
 
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
+            var result = rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(StageCompleteStatus.AlreadyClaimed, result.Status);
             Assert.IsFalse(result.Saved);
@@ -293,13 +258,12 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var playing = rig.Service.EnterStageAsync("b1").Sync().Session;
+            var playing = rig.Enter("b1");
             var before = rig.State();
 
-            Assert.AreEqual(StageCompleteStatus.NotWon, rig.Progress.CompleteBattleAsync(playing).Sync().Status, "still being fought");
-            playing.Surrender();
-            Assert.AreEqual(BattleState.Lost, playing.State);
-            var result = rig.Progress.CompleteBattleAsync(playing).Sync();
+            Assert.AreEqual(StageCompleteStatus.NotWon, rig.Progress.CompleteAsync(playing).Sync().Status, "still being fought");
+            playing.State.Result = (int)ChessResult.Lost;
+            var result = rig.Progress.CompleteAsync(playing).Sync();
 
             Assert.AreEqual(StageCompleteStatus.NotWon, result.Status, "lost");
             CollectionAssert.IsEmpty(result.Rewards);
@@ -308,35 +272,19 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CompleteBattle_LockedStage_ChangesNothing()
-        {
-            var rig = Rig();
-            rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
-            rig.Save.ClearedStages.Remove("s1");
-            var before = rig.State();
-
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
-
-            Assert.AreEqual(StageCompleteStatus.Locked, result.Status);
-            Assert.AreEqual(before, rig.State());
-            Assert.IsFalse(won.RewardsClaimed);
-        }
-
-        [Test]
         public void CompleteBattle_NotPaid_ChangesNothing()
         {
-            // Trận vào thẳng từ dải DEV (StartBattle): thắng cũng không có thưởng, kể cả màn đang khoá.
+            // Trận thử của dải DEV không có vé: thắng cũng không có thưởng.
             var rig = Rig();
-            var trial = rig.Service.StartBattle("b2").Session;
+            var trial = new ChessBattle(rig.Data, rig.Data.Stages.Single(s => s.Id == "b2"), rig.Team, 1);
             CombatTestData.PlayToWin(trial);
             var before = rig.State();
             var changed = 0;
             rig.Progress.Changed += () => changed++;
 
-            var result = rig.Progress.CompleteBattleAsync(trial).Sync();
+            var result = rig.Progress.CompleteAsync(trial).Sync();
 
-            Assert.AreEqual(StageCompleteStatus.NotPaid, result.Status, "NotPaid is checked before the locked check");
+            Assert.AreEqual(StageCompleteStatus.NotPaid, result.Status, "no ticket");
             CollectionAssert.IsEmpty(result.Rewards);
             Assert.AreEqual(before, rig.State());
             Assert.AreEqual(0, rig.PersistCalls);
@@ -347,52 +295,18 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void CompleteBattle_InvalidStage_ChangesNothing()
-        {
-            var rig = Rig();
-            rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
-            rig.Service.Config.Stages.TryGet("b1", out var stage);
-            TestData.Edit(stage, so => so.FindProperty("_staminaCost").intValue = 0);
-            var before = rig.State();
-
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
-
-            Assert.AreEqual(StageCompleteStatus.Invalid, result.Status);
-            Assert.AreEqual(before, rig.State());
-            Assert.IsFalse(won.RewardsClaimed);
-        }
-
-        [Test]
-        public void CompleteBattle_StageNotInCatalog_Unknown()
-        {
-            var rig = Rig();
-            rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
-            var otherCatalog = CombatTestData.Catalog(CombatTestData.Story("s1"), Battle("b2"));
-            var progress = new StageProgressService(rig.Save, otherCatalog, rig.Stamina, rig.Server, rig.Gate, rig.Apply);
-            var before = rig.State();
-
-            var result = progress.CompleteBattleAsync(won).Sync();
-
-            Assert.AreEqual(StageCompleteStatus.Unknown, result.Status);
-            Assert.AreEqual(before, rig.State());
-            Assert.IsFalse(won.RewardsClaimed);
-        }
-
-        [Test]
         public void CompleteBattle_ChangedHandlerThrows_StillPersists()
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
+            var won = rig.Win("b1");
             var persistBefore = rig.PersistCalls;
             var later = 0;
             rig.Progress.Changed += () => throw new InvalidOperationException("boom");
             rig.Progress.Changed += () => later++;
             LogAssert.Expect(LogType.Exception, new Regex("boom"));
 
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
+            var result = rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsTrue(result.Saved);
@@ -472,7 +386,7 @@ namespace BunDauPeo.Tests
             rig.Data.Items.Add(new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient });
             rig.Data.Stages.Single(s => s.Id == "b1").FirstClear.Items.Add(new ItemCount("item_farm", 8));
 
-            var result = rig.Progress.CompleteBattleAsync(CombatTestData.PaidWin(rig.Service, "b1")).Sync();
+            var result = rig.Progress.CompleteAsync(rig.Win("b1")).Sync();
 
             CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 5) }, result.Items);
             CollectionAssert.AreEqual(new[] { new ItemCount("item_farm", 3) }, result.Mailed);
@@ -494,7 +408,7 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
+            var won = rig.Win("b1");
             var lost = 0;
             rig.Gate.Lost += retry =>
             {
@@ -503,14 +417,14 @@ namespace BunDauPeo.Tests
             };
             rig.Server.LoseNextReply();
 
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
+            var result = rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(1, lost, "the player saw the Lost box once and pressed Retry");
             Assert.AreEqual(StageCompleteStatus.Success, result.Status);
             Assert.IsTrue(result.FirstClear);
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin), "Coin added once, not twice");
-            Assert.AreEqual(150, rig.Wallet.Get(CurrencyType.Gem), "Gem added once");
-            Assert.AreEqual(150, rig.Server.State.Gem);
+            Assert.AreEqual(60, rig.Wallet.Get(CurrencyType.Coin), "Coin added once, not twice");
+            Assert.AreEqual(180, rig.Wallet.Get(CurrencyType.Gem), "Gem added once");
+            Assert.AreEqual(180, rig.Server.State.Gem);
             CollectionAssert.AreEqual(new[] { "s1", "b1" }, rig.Save.ClearedStages);
             Assert.IsTrue(won.RewardsClaimed);
         }
@@ -520,17 +434,17 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
+            var won = rig.Win("b1");
             var before = rig.State();
             rig.Server.FailNext(OnlineStatus.NetworkError);
 
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
+            var result = rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(StageCompleteStatus.Offline, result.Status);
             Assert.AreEqual(before, rig.State());
             Assert.IsFalse(won.RewardsClaimed);
-            Assert.AreEqual(StageCompleteStatus.Success, rig.Progress.CompleteBattleAsync(won).Sync().Status, "the ticket is still pending on the server");
-            Assert.AreEqual(30, rig.Wallet.Get(CurrencyType.Coin));
+            Assert.AreEqual(StageCompleteStatus.Success, rig.Progress.CompleteAsync(won).Sync().Status, "the ticket is still pending on the server");
+            Assert.AreEqual(60, rig.Wallet.Get(CurrencyType.Coin));
         }
 
         [Test]
@@ -538,16 +452,123 @@ namespace BunDauPeo.Tests
         {
             var rig = Rig();
             rig.Clear("s1");
-            var won = CombatTestData.PaidWin(rig.Service, "b1");
+            var won = rig.Win("b1");
             rig.Server.State.PendingTicket = "someone-else";
             var before = rig.State();
 
-            var result = rig.Progress.CompleteBattleAsync(won).Sync();
+            var result = rig.Progress.CompleteAsync(won).Sync();
 
             Assert.AreEqual(StageCompleteStatus.NotPaid, result.Status);
             Assert.AreEqual(before, rig.State());
             Assert.IsFalse(won.RewardsClaimed);
             Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Coin));
+        }
+
+        // Máy thấy thắng mà server chơi lại không ra thắng: không thưởng, vé bị xoá, log đủ để dựng lại trận.
+        [Test]
+        public void CompleteBattle_ServerReplayDiffers_Rejected_NoReward()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+            var won = rig.Win("b1");
+            // Trận server giữ khác trận của máy: chơi lại không ra thắng.
+            rig.Server.State.PendingBattle.Seed = 0;
+            LogAssert.Expect(LogType.Error, new Regex("battle rejected, stage b1"));
+
+            var result = rig.Progress.CompleteAsync(won).Sync();
+
+            Assert.AreEqual(StageCompleteStatus.Rejected, result.Status);
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Coin) + rig.Wallet.Get(CurrencyType.Gem));
+            CollectionAssert.AreEqual(new[] { "s1" }, rig.Save.ClearedStages);
+            Assert.AreEqual(StageCompleteStatus.NotPaid, rig.Progress.CompleteAsync(won).Sync().Status, "the ticket is gone");
+        }
+
+        // Server lên số liệu mới giữa trận: không thưởng nhưng hoàn thể lực, và không ghi log như gian lận.
+        [Test]
+        public void CompleteBattle_DataChangedMidBattle_Outdated_StaminaBack()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+            var won = rig.Win("b1");
+            var paid = rig.Save.Stamina.Current;
+            rig.Data.Stages.Single(s => s.Id == "b1").Enemies[0].Level = 5000;
+
+            var result = rig.Progress.CompleteAsync(won).Sync();
+
+            Assert.AreEqual(StageCompleteStatus.Outdated, result.Status);
+            Assert.AreEqual(paid + won.Stage.StaminaCost, rig.Save.Stamina.Current);
+            Assert.AreEqual(0, rig.Wallet.Get(CurrencyType.Coin) + rig.Wallet.Get(CurrencyType.Gem));
+        }
+
+        // Lệnh trễ mà server đã làm rồi: màn hình không cộng lại, trận coi như đã nhận.
+        [Test]
+        public void CompleteBattle_AlreadyDone_NoSecondReward()
+        {
+            var rig = Rig();
+            rig.Clear("s1");
+            var won = rig.Win("b1");
+            var before = rig.State();
+            rig.Server.FailNext(OnlineStatus.AlreadyDone);
+
+            var result = rig.Progress.CompleteAsync(won).Sync();
+
+            Assert.AreEqual(StageCompleteStatus.AlreadyClaimed, result.Status);
+            Assert.IsTrue(won.RewardsClaimed);
+            Assert.AreEqual(before, rig.State());
+        }
+
+        private static CombatRig SweepRig(int tickets)
+        {
+            var rig = Rig();
+            rig.Clear("s1", "b1");
+            rig.Data.Items.Add(new ItemData { Id = ServerHandlers.SweepTicketId, Group = (int)ItemGroup.SweepTicket });
+            if (tickets == 0) return rig;
+            rig.Server.State.Items.Add(new ItemCount(ServerHandlers.SweepTicketId, tickets));
+            rig.Save.Items.Add(new ItemCount(ServerHandlers.SweepTicketId, tickets));
+            return rig;
+        }
+
+        [Test]
+        public void Sweep_PaysFixedOnly_TakesOneTicketAndStamina()
+        {
+            var rig = SweepRig(2);
+
+            var result = rig.Progress.SweepAsync("b1").Sync();
+
+            Assert.AreEqual(StageCompleteStatus.Success, result.Status);
+            Assert.IsFalse(result.FirstClear);
+            Assert.AreEqual(10, result.StaminaSpent);
+            Assert.AreEqual((30L, 30L), (rig.Wallet.Get(CurrencyType.Coin), rig.Wallet.Get(CurrencyType.Gem)));
+            Assert.AreEqual(1, rig.Progress.SweepTickets);
+            Assert.AreEqual(90, rig.Stamina.Current);
+        }
+
+        [Test]
+        public void CanSweep_EachReason_NoServerCall()
+        {
+            var rig = SweepRig(0);
+            Assert.AreEqual(StageCompleteStatus.Unknown, rig.Progress.CanSweep("nope"));
+            Assert.AreEqual(StageCompleteStatus.WrongKind, rig.Progress.CanSweep("s1"));
+            Assert.AreEqual(StageCompleteStatus.NotCleared, rig.Progress.CanSweep("b2"));
+            Assert.AreEqual(StageCompleteStatus.NotEnoughTickets, rig.Progress.SweepAsync("b1").Sync().Status);
+
+            var poor = SweepRig(1);
+            poor.SetStamina(9);
+            Assert.AreEqual(StageCompleteStatus.NotEnoughStamina, poor.Progress.SweepAsync("b1").Sync().Status);
+            Assert.AreEqual(0, rig.Server.CommandCalls + poor.Server.CommandCalls);
+        }
+
+        [Test]
+        public void Sweep_AlreadyDone_AddsNothingOnDevice()
+        {
+            var rig = SweepRig(1);
+            var before = rig.State();
+            rig.Server.FailNext(OnlineStatus.AlreadyDone);
+
+            Assert.AreEqual(StageCompleteStatus.AlreadyClaimed, rig.Progress.SweepAsync("b1").Sync().Status);
+
+            Assert.AreEqual(before, rig.State());
+            Assert.AreEqual(1, rig.Progress.SweepTickets);
         }
 
         // Máy tưởng chưa qua nhưng server đã ghi (phiên trước mất trả lời): server là bản chính.

@@ -51,6 +51,7 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator TearDown()
         {
             if (_refused) yield break;
+            ChessSteps.RestoreTuning();
             GameBootstrap.SavePathOverride = null;
             GameBootstrap.ServerFactory = null;
             GameBootstrap.AccountFactory = null;
@@ -234,21 +235,20 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return ClickWhenReady("Node" + battleIndex);
-            yield return ClickWhenReady("ChallengeButton");
-            var teamSize = System.Math.Min(session.Roster.GetOwned().Count, Roster.MaxBattleTeamSize);
-            for (var i = 0; i < teamSize; i++) yield return ClickWhenReady("TeamCard" + i);
-            yield return ClickWhenReady("StartButton");
-            if (BattleFormation.GetEntryStatus(teamSize) == TeamEntryStatus.NeedsConfirm) yield return ClickWhenReady("SmallConfirmYesButton");
-            yield return WaitForScene(BattleView.BattleScene);
-            yield return ClickWhenReady("SpeedButton");
-            yield return ClickWhenReady("AutoButton");
-            yield return WaitUntil(() => UiDriver.FindButtons("ConfirmButton").Any(), "màn kết quả");
+            ChessSteps.LiftTeam();
+            ChessSteps.SaveTeam();
+            yield return ClickWhenReady(ChessSteps.PrepareButton);
+            yield return ClickWhenReady(ChessSteps.StartButton);
+            yield return WaitForScene(ChessBattleView.SceneName);
+            yield return ChessSteps.WinOnScreen(60f);
+            yield return WaitUntil(() => session.Inventory.Count(farm.Id) > 0, "thưởng về Kho");
+            yield return null;
 
             Assert.AreEqual(cap, session.Inventory.Count(farm.Id), "stored up to the cap");
             Assert.AreEqual(7, session.Inventory.Mails.Sum(m => m.Items.Sum(i => i.Count)), "the rest went to the Gift box");
             var texts = Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Select(t => t.text).ToList();
             Assert.IsTrue(texts.Any(t => t.Contains(UiText.Get(farm.NameKey)) && t.Contains(cap.ToString())), "Item line");
-            Assert.IsTrue(texts.Any(t => t == UiText.Format("combat.items_overflow", "7")), "overflow line");
+            Assert.IsTrue(texts.Any(t => t.Contains(UiText.Format("combat.items_overflow", "7"))), "overflow line");
             ScreenCapture1080.Capture("i-c-battle-result-items.png");
         }
 

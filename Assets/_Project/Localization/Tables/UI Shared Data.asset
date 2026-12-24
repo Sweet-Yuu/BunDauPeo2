@@ -2611,6 +2611,222 @@ MonoBehaviour:
     m_Key: chess.lost
     m_Metadata:
       m_Items: []
+  - m_Id: 3007712006991872
+    m_Key: item.item_rare_01.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007712111849472
+    m_Key: item.item_rare_01.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007712111849473
+    m_Key: item.item_rare_01.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007713118482432
+    m_Key: item.item_rare_02.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007713118482433
+    m_Key: item.item_rare_02.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007713118482434
+    m_Key: item.item_rare_02.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007714154475520
+    m_Key: item.item_ascension_01.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007714154475521
+    m_Key: item.item_ascension_01.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007714154475522
+    m_Key: item.item_ascension_01.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007715198857216
+    m_Key: item.item_sweep_ticket.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007715198857217
+    m_Key: item.item_sweep_ticket.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007715198857218
+    m_Key: item.item_sweep_ticket.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811520
+    m_Key: combat.enter_bad_formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811521
+    m_Key: combat.reward_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811522
+    m_Key: combat.reward_rejected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811523
+    m_Key: formation.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811524
+    m_Key: formation.stage_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811525
+    m_Key: formation.filter_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811526
+    m_Key: formation.placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811527
+    m_Key: formation.slots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811528
+    m_Key: formation.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811529
+    m_Key: formation.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811530
+    m_Key: formation.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811531
+    m_Key: formation.stamina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811532
+    m_Key: formation.pick_cell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811533
+    m_Key: formation.not_owned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811534
+    m_Key: formation.name_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811535
+    m_Key: formation.error_noking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811536
+    m_Key: formation.error_toomanykings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811537
+    m_Key: formation.error_toomanyqueens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811538
+    m_Key: formation.error_toomanyslots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811539
+    m_Key: formation.error_toofewpieces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811540
+    m_Key: formation.error_duplicatecharacter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811541
+    m_Key: formation.error_badcell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811542
+    m_Key: formation.error_unknowncharacter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811543
+    m_Key: formation.move_king
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811544
+    m_Key: formation.move_queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811545
+    m_Key: formation.move_rook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811546
+    m_Key: formation.move_bishop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811547
+    m_Key: formation.move_knight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811548
+    m_Key: formation.move_pawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811549
+    m_Key: stage.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811550
+    m_Key: stage.info_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811551
+    m_Key: stage.reward_fixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811552
+    m_Key: stage.reward_once
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811553
+    m_Key: stage.reward_claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811554
+    m_Key: stage.sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811555
+    m_Key: stage.sweep_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811556
+    m_Key: stage.sweep_no_ticket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811557
+    m_Key: stage.sweep_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811558
+    m_Key: stage.sweep_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811559
+    m_Key: stage.prepare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3007725688811560
+    m_Key: stage.no_battle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3010763598032896
+    m_Key: combat.reward_outdated
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

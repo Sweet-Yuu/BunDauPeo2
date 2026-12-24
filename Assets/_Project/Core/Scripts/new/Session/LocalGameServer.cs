@@ -214,7 +214,7 @@ namespace BunDauPeo.Core
             if (State != null && _sessionId != State.ActiveSessionId) return OnlineResult<ServerState>.Fail(OnlineStatus.OtherDevice);
 
             StoredSave = null;
-            State = recreate ? ServerHandlers.ResetState(_data, _sessionId, _utcNow()) : null;
+            State = recreate ? ServerHandlers.ResetState(_data, _sessionId, _utcNow(), State) : null;
             if (_loseNextResetReply)
             {
                 _loseNextResetReply = false;
@@ -236,12 +236,16 @@ namespace BunDauPeo.Core
         public Task<OnlineResult<CommandResponse>> GachaPullAsync(string requestId, string bannerId, int count) =>
             Command(nameof(GachaPullAsync), requestId, (s, c) => ServerHandlers.GachaPull(s, _data, c, bannerId, count));
 
-        public Task<OnlineResult<CommandResponse>> EnterStageAsync(string requestId, string stageId, IReadOnlyList<string> team) =>
+        public Task<OnlineResult<CommandResponse>> EnterStageAsync(string requestId, string stageId, IReadOnlyList<ChessPlacement> team, string dataMark) =>
             Command(nameof(EnterStageAsync), requestId,
-                (s, c) => ServerHandlers.EnterStage(s, _data, c, stageId, new List<string>(team ?? new List<string>())));
+                (s, c) => ServerHandlers.EnterStage(s, _data, c, stageId, team == null ? null : new List<ChessPlacement>(team), dataMark));
 
-        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, bool won, int stars) =>
-            Command(nameof(CompleteStageAsync), requestId, (s, c) => ServerHandlers.CompleteStage(s, _data, c, ticket, won, stars));
+        public Task<OnlineResult<CommandResponse>> CompleteStageAsync(string requestId, string ticket, IReadOnlyList<ChessMove> moves) =>
+            Command(nameof(CompleteStageAsync), requestId,
+                (s, c) => ServerHandlers.CompleteStage(s, _data, c, ticket, moves == null ? null : new List<ChessMove>(moves)));
+
+        public Task<OnlineResult<CommandResponse>> SweepStageAsync(string requestId, string stageId) =>
+            Command(nameof(SweepStageAsync), requestId, (s, c) => ServerHandlers.SweepStage(s, _data, c, stageId));
 
         public Task<OnlineResult<CommandResponse>> CompleteStoryAsync(string requestId, string stageId) =>
             Command(nameof(CompleteStoryAsync), requestId, (s, c) => ServerHandlers.CompleteStory(s, _data, stageId));

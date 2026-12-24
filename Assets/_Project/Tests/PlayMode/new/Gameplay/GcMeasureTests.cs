@@ -178,13 +178,12 @@ namespace BunDauPeo.PlayModeTests
 
             yield return Sample("Stage map idle", 300);
             yield return Click("Node" + battleIndex);
-            yield return Click("ChallengeButton");
-            yield return Click("TeamCard0");
-            yield return Click("StartButton");
-            if (GameObject.Find("SmallConfirmYesButton") != null) yield return Click("SmallConfirmYesButton");
-            yield return WaitForScene(BattleView.BattleScene);
-            yield return Click("AutoButton");
-            yield return Sample("Battle auto", 300);
+            ChessSteps.SaveTeam();
+            yield return Click(ChessSteps.PrepareButton);
+            yield return Sample("Formation page idle", 300);
+            yield return Click(ChessSteps.StartButton);
+            yield return WaitForScene(ChessBattleView.SceneName);
+            yield return Sample("Chess battle idle", 300);
             yield return Bisect("Battle");
         }
     }

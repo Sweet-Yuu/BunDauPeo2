@@ -100,6 +100,14 @@ namespace BunDauPeo.UI
         [Tooltip("Trận cờ: viền ô thông tin khi xem quân mình, quân địch.")]
         public Color PlayerFrame = new(0.788f, 0.541f, 0.227f);
         public Color EnemyFrame = new(0.776f, 0.227f, 0.227f);
+        [Tooltip("Đội hình: nền thẻ mèo khi đang chọn, đã có, chưa có; màu nhân lên mèo chưa có.")]
+        public Color CardSelected = new(1f, 0.882f, 0.29f);
+        public Color CardOwned = new(0.957f, 0.937f, 0.894f);
+        public Color CardMissing = new(0.42f, 0.44f, 0.48f);
+        public Color CatMissing = new(0.12f, 0.12f, 0.14f, 0.8f);
+        [Tooltip("Đội hình: nút lọc class đang chọn và không chọn.")]
+        public Color FilterOn = new(0.788f, 0.541f, 0.227f);
+        public Color FilterOff = new(0.176f, 0.227f, 0.302f);
         [Tooltip("Trận cờ: băng Lượt của bạn, Lượt của địch.")]
         public Color PlayerBanner = new(0.184f, 0.435f, 0.816f);
         public Color EnemyBanner = new(0.549f, 0.184f, 0.184f);

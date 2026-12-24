@@ -110,6 +110,20 @@ namespace BunDauPeo.Tests
             Assert.IsEmpty(live.Save.StageStars);
         }
 
+        // D-005: đội hình trận cờ (Trận cờ, Task 8) cũng bị xoá, cả trong màn Đội hình đang giữ bản nháp.
+        [Test]
+        public void ResetSave_ClearsFormation()
+        {
+            var a = TestData.Character("king");
+            var config = TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a);
+            var live = new GameSession(_service, TestData.Catalog(a), config);
+            live.Save.Formation.Add(new ChessPlacement { CharacterId = "king", Cell = 3 });
+
+            Assert.IsTrue(ResetSaveData.Run(() => true, _service, live));
+
+            Assert.IsEmpty(live.Save.Formation);
+        }
+
         // Review O1 mục 1: chế độ UGS mà chưa có session (chưa Play, hay còn ở Tiêu đề) không với tới save trên server; chỉ xoá bản đệm
         // thì Play lại tiến độ về như cũ (D-005). Từ chối, báo cần vào game, không hỏi và không xoá gì.
         [Test]

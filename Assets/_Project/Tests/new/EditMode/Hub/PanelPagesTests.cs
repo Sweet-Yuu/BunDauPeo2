@@ -13,9 +13,21 @@ namespace BunDauPeo.Tests
     // Đọc lại từ file Restaurant.unity (L-002).
     public class PanelPagesTests
     {
+        // Thông tin màn là hộp giữa màn, nền tối (spec Trận cờ 6, khung L).
         [Test]
-        public void StageInfoPage_FullScreen_BackTopLeft() =>
-            WithLobby(scene => FullScreenPage(scene, "InfoRoot", "InfoBox/CancelButton", typeof(StageInfoPopup)));
+        public void StageInfo_IsCentredBox_CloseInside() =>
+            WithLobby(scene =>
+            {
+                var root = Named(scene, "InfoRoot");
+                Assert.IsTrue(root.GetComponent<Image>().raycastTarget, "dim must block the map");
+                var box = RestaurantSceneTests.InReferenceCanvas(Named(scene, "StageInfoPopup_PH_1500x840"));
+                Assert.AreEqual(new Vector2(1500, 840), box.size);
+                // Thanh tài nguyên vẽ đè lên trang: hộp phải nằm dưới nó, nếu không nút đóng bị che ở 16:9.
+                var bar = RestaurantSceneTests.InReferenceCanvas((RectTransform)Named(scene, LobbySceneTests.ResourceBar));
+                Assert.LessOrEqual(box.yMax, bar.yMin, "the resource bar must not cover the box");
+                var close = RestaurantSceneTests.InReferenceCanvas((RectTransform)Named(scene, "StageInfoPopup_PH_1500x840").Find("CancelButton"));
+                Assert.IsTrue(close.xMin >= box.xMin && close.xMax <= box.xMax && close.yMin >= box.yMin && close.yMax <= box.yMax, "Close stays in the box");
+            });
 
         [Test]
         public void TeamSelectPage_FullScreen_BackTopLeft() =>

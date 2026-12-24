@@ -69,9 +69,8 @@ namespace BunDauPeo.PlayModeTests
             _step = "vào trận Battle đầu";
             var combat = ServiceLocator.Get<CombatService>();
             var battle = PrepareFirstBattle(Object.FindFirstObjectByType<GameBootstrap>().Session, combat);
-            var enter = combat.EnterStageAsync(battle.Id);
-            yield return new WaitUntil(() => enter.IsCompleted);
-            Assert.AreEqual(EnterStageStatus.Entered, enter.Result.Status, Where("vào trận"));
+            // Scene Trận cũ chỉ còn đường DEV, không qua server.
+            Assert.AreEqual(StartBattleStatus.Success, combat.StartBattle(battle.Id).Status, Where("vào trận"));
             SceneManager.LoadScene(BattleView.BattleScene);
             yield return WaitForScene(BattleView.BattleScene);
             yield return ClickWhenReady("AutoButton");

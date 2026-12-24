@@ -261,6 +261,28 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(_gate.Busy);
         }
 
+        // Bản gửi trễ: báo state mới cho phiên, trả AlreadyDone, không hiện hộp mạng và không gửi lại.
+        [Test]
+        public async Task AlreadyDone_HandsOverState_NoRetry()
+        {
+            var state = new ServerState { Gem = 7 };
+            ServerState applied = null;
+            var lost = 0;
+            var calls = 0;
+            _gate.AlreadyDone += s => applied = s;
+            _gate.Lost += _ => lost++;
+
+            var result = await _gate.RunAsync(_ =>
+            {
+                calls++;
+                return Task.FromResult(OnlineResult<CommandResponse>.Success(new CommandResponse { Code = (int)CommandCode.AlreadyDone, State = state }));
+            });
+
+            Assert.AreEqual(OnlineStatus.AlreadyDone, result.Status);
+            Assert.AreSame(state, applied);
+            Assert.AreEqual((1, 0), (calls, lost));
+        }
+
         [Test]
         public async Task Rejection_ReturnsSuccessWithCode()
         {

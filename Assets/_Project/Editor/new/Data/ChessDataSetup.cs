@@ -20,7 +20,7 @@ namespace BunDauPeo.EditorTools
     {
         private const string Data = "Assets/_Project/Characters/Data/new";
         private const string AnimationsFolder = Data + "/Animations";
-        private const string StagesFolder = "Assets/_Project/Combat/Data/new/Stages";
+        internal const string StagesFolder = "Assets/_Project/Combat/Data/new/Stages";
 
         public static string SkillPath(string id) => $"{Data}/ChessSkills/ChessSkill_{id}.asset";
         public static string ClipPath(string file) => $"{AnimationsFolder}/{file}.asset";
@@ -149,6 +149,52 @@ namespace BunDauPeo.EditorTools
             ("chess.turns_left", "Còn {0} lượt", "{0} turns left"),
             ("chess.won", "Thắng!", "Victory!"),
             ("chess.lost", "Thua", "Defeat"),
+            ("combat.enter_bad_formation", "Đội hình chưa hợp lệ.", "The formation is not valid."),
+            ("combat.reward_done", "Thưởng của trận này đã nhận.", "This battle's reward was already claimed."),
+            ("combat.reward_outdated", "Game vừa cập nhật giữa trận nên chưa có thưởng. Đã hoàn thể lực.", "The game was updated mid-battle, so there is no reward. Stamina was refunded."),
+            ("combat.reward_rejected", "Không xác nhận được trận, chưa có thưởng.", "The battle could not be verified, no reward."),
+
+            // Màn Đội hình (spec Trận cờ 6, khung A, A2).
+            ("formation.title", "Đội hình", "Formation"),
+            ("formation.stage_line", "Màn {0} · cấp đề xuất {1}", "Stage {0} · recommended Lv {1}"),
+            ("formation.filter_all", "Tất cả", "All"),
+            ("formation.placed", "Đã xếp", "Placed"),
+            ("formation.slots", "Đã dùng {0}/{1} chỗ\nHậu chiếm {2} chỗ", "{0}/{1} slots used\nA Queen takes {2}"),
+            ("formation.start", "Vào trận", "Start"),
+            ("formation.save", "Lưu", "Save"),
+            ("formation.saved", "Đã lưu đội hình.", "Formation saved."),
+            ("formation.stamina", "{0} thể lực", "{0} stamina"),
+            ("formation.pick_cell", "Chạm một ô trong hai hàng dưới để đặt.", "Tap a cell in the two bottom rows to place."),
+            ("formation.not_owned", "Bạn chưa có mèo này. Giữ để xem thông tin.", "You do not own this cat yet. Hold to see its info."),
+            ("formation.name_level", "{0} · cấp {1}", "{0} · Lv {1}"),
+            ("formation.error_noking", "Cần 1 Vua", "Needs 1 King"),
+            ("formation.error_toomanykings", "Chỉ được 1 Vua", "Only 1 King allowed"),
+            ("formation.error_toomanyqueens", "Chỉ được 1 Hậu", "Only 1 Queen allowed"),
+            ("formation.error_toomanyslots", "Hết chỗ trong đội", "No slots left"),
+            ("formation.error_toofewpieces", "Cần ít nhất 2 mèo", "Needs at least 2 cats"),
+            ("formation.error_duplicatecharacter", "Mèo này đã ở trong đội", "This cat is already placed"),
+            ("formation.error_badcell", "Chỉ đặt được ở hai hàng dưới", "Only the two bottom rows"),
+            ("formation.error_unknowncharacter", "Chưa có mèo này", "You do not own this cat"),
+            ("formation.move_king", "Đi 1 ô, mọi hướng.", "Moves 1 cell in any direction."),
+            ("formation.move_queen", "Đi thẳng hoặc chéo, bao nhiêu ô cũng được.", "Moves straight or diagonally, any distance."),
+            ("formation.move_rook", "Đi thẳng, bao nhiêu ô cũng được.", "Moves straight, any distance."),
+            ("formation.move_bishop", "Đi chéo, bao nhiêu ô cũng được.", "Moves diagonally, any distance."),
+            ("formation.move_knight", "Đi hình chữ L, nhảy qua quân khác.", "Moves in an L shape and jumps over pieces."),
+            ("formation.move_pawn", "Tiến 1 ô, đánh chéo. Tới hàng cuối thì phong cấp.", "Moves 1 cell forward, attacks diagonally. Promotes on the last row."),
+
+            // Thông tin màn và Quét (spec Trận cờ 8, khung L).
+            ("stage.title", "Màn {0}", "Stage {0}"),
+            ("stage.info_line", "Cấp đề xuất {0} · {1} thể lực · tối đa {2} lượt", "Recommended Lv {0} · {1} stamina · up to {2} turns"),
+            ("stage.reward_fixed", "Thưởng cố định", "Every win"),
+            ("stage.reward_once", "Thưởng một lần", "First win"),
+            ("stage.reward_claimed", "Đã nhận", "Claimed"),
+            ("stage.sweep", "Quét", "Sweep"),
+            ("stage.sweep_cost", "1 vé (đang có {0}) · {1} thể lực", "1 ticket (have {0}) · {1} stamina"),
+            ("stage.sweep_no_ticket", "Hết vé quét", "No sweep tickets"),
+            ("stage.sweep_locked", "Thắng màn này để mở", "Win this stage first"),
+            ("stage.sweep_done", "Quét xong: {0}", "Swept: {0}"),
+            ("stage.prepare", "Xếp đội hình", "Set formation"),
+            ("stage.no_battle", "Màn này chưa có trận cờ.", "This stage has no battle yet."),
         };
 
         // Lệnh: `unity run . -- -executeMethod BunDauPeo.EditorTools.ChessDataSetup.Run` (Editor đóng).

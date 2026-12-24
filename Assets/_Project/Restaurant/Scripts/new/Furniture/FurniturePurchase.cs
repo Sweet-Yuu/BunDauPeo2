@@ -25,6 +25,8 @@ namespace BunDauPeo.Restaurant
         {
             _stagePendingCoin?.Invoke();
             var result = await _gate.RunAsync(requestId => _server.BuyFurnitureAsync(requestId, id));
+            // Đã mua từ bản gửi trước: cổng đã áp state có món đó, mua lại là trừ Coin hai lần.
+            if (result.Status == OnlineStatus.AlreadyDone) return FurnitureStatus.Success;
             if (!result.Ok) return FurnitureStatus.Offline;
 
             switch ((CommandCode)result.Value.Code)

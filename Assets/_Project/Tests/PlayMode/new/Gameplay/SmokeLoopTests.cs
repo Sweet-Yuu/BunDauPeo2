@@ -24,7 +24,7 @@ using Object = UnityEngine.Object;
 
 namespace BunDauPeo.PlayModeTests
 {
-    // Vòng Combat trọn vẹn qua UI thật: Boot → bản đồ → đội → trận AUTO → thưởng → nạp lại save. Chạy trên save tạm.
+    // Vòng Combat trọn vẹn qua UI thật: Boot → bản đồ → đội hình → trận cờ → thưởng → nạp lại save. Chạy trên save tạm.
     // Cùng fixture (chung save tạm và guard) có thêm các test panel DEV: mở từ Menu của hub, luồng xác nhận Reset, Reset thất bại.
     public class SmokeLoopTests
     {
@@ -62,6 +62,7 @@ namespace BunDauPeo.PlayModeTests
             GameBootstrap.SavePathOverride = null;
             GameBootstrap.ServerFactory = null;
             GameLanguage.Current = Language.Vi;
+            ChessSteps.RestoreTuning();
             var bootstrap = Object.FindFirstObjectByType<GameBootstrap>();
             if (bootstrap != null) Object.Destroy(bootstrap.gameObject); // DontDestroyOnLoad nên không tự mất
             foreach (var name in new[] { "DevOverlay", "OnlineOverlay" }) // dựng bằng code, cũng DontDestroyOnLoad
@@ -133,7 +134,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("NavTabStages_PH_320x120");
             yield return ClickWhenReady("ModeMain_PH_820x560");
 
-            _step = "3 chọn màn 1 và đội";
+            _step = "3 chọn màn 1";
             for (var i = 0; i < battleIndex; i++)
             {
                 yield return ClickWhenReady("Node" + i);
@@ -141,40 +142,26 @@ namespace BunDauPeo.PlayModeTests
                 Assert.AreEqual(StageStatus.Cleared, combat.Progress.GetStatus(stages[i].Id), Where($"màn Truyện {i} chưa clear"));
             }
             yield return ClickWhenReady("Node" + battleIndex);
-            yield return ClickWhenReady("ChallengeButton");
-            var teamSize = Math.Min(session.Roster.GetOwned().Count, Roster.MaxBattleTeamSize);
-            Assert.Greater(teamSize, 0, Where("không có nhân vật khởi đầu"));
-            for (var i = 0; i < teamSize; i++) yield return ClickWhenReady("TeamCard" + i);
-            Assert.AreEqual(teamSize, session.Roster.GetBattleTeam().Count, Where("đội sau khi chọn thẻ"));
+            ChessSteps.LiftTeam();
 
             _step = "4 vào trận";
-            yield return ClickWhenReady("StartButton");
-            if (BattleFormation.GetEntryStatus(teamSize) == TeamEntryStatus.NeedsConfirm)
-                yield return ClickWhenReady("SmallConfirmYesButton");
-            yield return WaitForScene(BattleView.BattleScene);
+            yield return StartChess();
 
-            _step = "5 bật x2 và AUTO";
-            Assert.IsFalse(combat.AutoEnabled, Where("AUTO phải tắt khi vào trận"));
-            yield return ClickWhenReady("SpeedButton");
-            yield return ClickWhenReady("AutoButton");
-            Assert.IsTrue(combat.FastEnabled, Where("x2 chưa bật"));
-            Assert.IsTrue(combat.AutoEnabled, Where("AUTO chưa bật"));
-
-            _step = "6 chờ kết quả trận";
-            var deadline = Time.realtimeSinceStartup + BattleTimeout;
-            while (combat.Current == null || (combat.Current.State != BattleState.Won && combat.Current.State != BattleState.Lost))
+            _step = "5 đánh tới khi thắng";
+            yield return ChessSteps.WinOnScreen(BattleTimeout);
+            // Kết quả gửi server ở nền sau khi chữ Thắng hiện.
+            var claimed = Time.realtimeSinceStartup + ButtonTimeout;
+            while (combat.Progress.GetStatus(stage1.Id) != StageStatus.Cleared)
             {
-                if (Time.realtimeSinceStartup > deadline)
-                    Assert.Fail(Where($"{BattleTimeout}s mà trận chưa xong (state {combat.Current?.State}). Nút: {UiDriver.DescribeVisibleButtons()}"));
+                if (Time.realtimeSinceStartup > claimed) Assert.Fail(Where("thắng mà màn 1 chưa được tính"));
                 yield return null;
             }
-            Assert.AreEqual(BattleState.Won, combat.Current.State, Where("thua màn 1 bằng AUTO: lỗi cân bằng thật"));
-            yield return WaitForButtonStep("ConfirmButton"); // màn kết quả đã dựng nghĩa là thưởng đã trả (BattleResultView.Show)
 
-            _step = "7 kiểm kết quả";
+            _step = "6 kiểm kết quả";
             Assert.AreEqual(staminaBefore - stage1.StaminaCost, combat.Stamina.Current, Where("thể lực sau trận"));
-            foreach (var line in stage1.FirstClearReward)
-                Assert.AreEqual(walletBefore[line.Type] + line.Amount, session.Wallet.Get(line.Type), Where($"thưởng lần đầu {line.Type}"));
+            foreach (var type in walletBefore.Keys)
+                Assert.AreEqual(walletBefore[type] + stage1.FirstClearReward.Concat(stage1.RepeatReward).Where(l => l.Type == type).Sum(l => l.Amount),
+                    session.Wallet.Get(type) - (type == CurrencyType.Coin ? session.Wallet.PendingCoin : 0), Where($"thưởng một lần + cố định {type}"));
             Assert.AreEqual(StageStatus.Cleared, combat.Progress.GetStatus(stage1.Id), Where("màn 1"));
             Assert.AreEqual(StageStatus.Available, combat.Progress.GetStatus(stage2.Id), Where("màn 2 phải mở"));
             Assert.Contains(stage1.Id, session.Save.ClearedStages.ToList());
@@ -183,12 +170,12 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsTrue(File.Exists(shot), Where("ảnh chụp không có: " + shot));
             Debug.Log("Smoke test screenshot: " + shot);
 
-            _step = "8 về bản đồ";
-            yield return ClickWhenReady("ConfirmButton");
+            _step = "7 về bản đồ";
+            yield return ClickWhenReady(ChessSteps.LeaveButton);
             yield return WaitForScene(BattleView.RestaurantScene);
 
             // So từng trường chứ không so cả JSON: quán còn chạy ngầm và đổi DailyPresence, Coin chờ gửi trong bộ nhớ sau lần lưu cuối.
-            _step = "9 nạp lại save";
+            _step = "8 nạp lại save";
             var loaded = new SaveService(_savePath).Load();
             Assert.IsNotNull(loaded, Where("không đọc lại được save tạm"));
             var loadedWallet = new Wallet(loaded);
@@ -196,7 +183,7 @@ namespace BunDauPeo.PlayModeTests
                 Assert.AreEqual(session.Wallet.Get(type) - (type == CurrencyType.Coin ? session.Wallet.PendingCoin : 0), loadedWallet.Get(type), Where($"ví {type} trong save"));
             CollectionAssert.AreEqual(session.Save.ClearedStages, loaded.ClearedStages, Where("ClearedStages trong save"));
             CollectionAssert.AreEqual(session.Save.OwnedCharacterIds, loaded.OwnedCharacterIds, Where("nhân vật trong save"));
-            CollectionAssert.AreEqual(session.Save.BattleTeam, loaded.BattleTeam, Where("đội trong save"));
+            CollectionAssert.AreEqual(session.Save.Formation.Select(p => (p.CharacterId, p.Cell)), loaded.Formation.Select(p => (p.CharacterId, p.Cell)), Where("đội hình trong save"));
             Assert.AreEqual(staminaBefore - stage1.StaminaCost, loaded.Stamina.Current, Where("thể lực trong save"));
         }
 
@@ -333,44 +320,34 @@ namespace BunDauPeo.PlayModeTests
             }
 
             session.ApplyServerState(server.State);
-            var roster = ServiceLocator.Get<Roster>();
-            if (roster.GetBattleTeam().Count == 0) roster.AddToTeam(roster.GetOwned()[0].Id);
+            ChessSteps.LiftTeam();
+            var team = ChessSteps.SaveTeam().Current;
             var gemBefore = session.Wallet.Get(CurrencyType.Gem);
             var coinBefore = server.State.Coin;
 
             _step = "W2 vào trận qua server";
-            var enter = combat.EnterStageAsync(battle.Id);
+            var enter = combat.EnterStageAsync(battle.Id, team);
             yield return new WaitUntil(() => enter.IsCompleted);
             Assert.AreEqual(EnterStageStatus.Entered, enter.Result.Status, Where("vào trận"));
-            var played = enter.Result.Session;
+            var played = enter.Result.Battle;
             Assert.AreEqual(server.State.PendingTicket, played.Ticket, Where("vé trận là vé server giữ"));
 
             _step = "W3 thắng";
-            for (var i = 0; i < 5000 && (played.State == BattleState.PlayerTurn || played.State == BattleState.EnemyTurn); i++)
-            {
-                if (played.State == BattleState.PlayerTurn)
-                {
-                    var choice = AutoPolicy.Choose(played);
-                    played.PlayerAct(choice.Kind, choice.Target);
-                }
-                else played.EnemyAct();
-            }
-
-            Assert.AreEqual(BattleState.Won, played.State, Where("thua màn Battle đầu bằng AUTO"));
+            ChessSteps.Win(played);
 
             _step = "W4 nhận thưởng";
-            var done = combat.Progress.CompleteBattleAsync(played);
+            var done = combat.Progress.CompleteAsync(played);
             yield return new WaitUntil(() => done.IsCompleted);
             var result = done.Result;
             Assert.AreEqual(StageCompleteStatus.Success, result.Status, Where("nhận thưởng"));
             Assert.IsTrue(result.FirstClear, Where("lần đầu"));
             foreach (var line in battle.FirstClearReward)
-                Assert.IsTrue(result.Rewards.Any(r => r.Type == line.Type && r.Amount == line.Amount), Where($"thưởng {line.Type} từ server"));
+                Assert.IsTrue(result.Rewards.Any(r => r.Type == line.Type && r.Amount >= line.Amount), Where($"thưởng {line.Type} từ server"));
             Assert.AreEqual(server.State.Gem, session.Wallet.Get(CurrencyType.Gem), Where("Gem trên máy khớp server"));
-            Assert.AreEqual(gemBefore + battle.FirstClearReward.Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount),
+            Assert.AreEqual(gemBefore + battle.FirstClearReward.Concat(battle.RepeatReward).Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount),
                 session.Wallet.Get(CurrencyType.Gem), Where("Gem thưởng"));
             Assert.Greater(battle.FirstClearReward.Sum(l => l.Amount), 0, Where("màn đầu phải có thưởng lần đầu"));
-            Assert.AreEqual(coinBefore + battle.FirstClearReward.Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount),
+            Assert.AreEqual(coinBefore + battle.FirstClearReward.Concat(battle.RepeatReward).Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount),
                 session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("Coin thưởng cộng một lần"));
             CollectionAssert.Contains(server.State.ClearedStages, battle.Id);
         }
@@ -396,8 +373,24 @@ namespace BunDauPeo.PlayModeTests
             }
         }
 
-        // Mở bản đồ, qua các màn Truyện đứng trước, bấm màn Battle đầu tiên rồi Thách đấu: dừng ở popup Chọn đội.
-        private IEnumerator OpenTeamSelectOfFirstBattle(CombatService combat)
+        // Từ thông tin màn tới trận cờ: đội xếp sẵn, bấm Chuẩn bị đội hình rồi Vào trận.
+        private IEnumerator StartChess()
+        {
+            ChessSteps.SaveTeam();
+            yield return ClickWhenReady(ChessSteps.PrepareButton);
+            yield return ClickWhenReady(ChessSteps.StartButton);
+            yield return WaitForScene(ChessBattleView.SceneName);
+        }
+
+        private IEnumerator LeaveChess()
+        {
+            yield return ClickWhenReady(ChessSteps.PauseButton);
+            yield return ClickWhenReady(ChessSteps.LeaveButton);
+            yield return WaitForScene(BattleView.RestaurantScene);
+        }
+
+        // Mở bản đồ, qua các màn Truyện đứng trước, bấm màn Battle đầu tiên: dừng ở thông tin màn.
+        private IEnumerator OpenInfoOfFirstBattle(CombatService combat)
         {
             yield return ClickWhenReady("NavTabStages_PH_320x120");
             yield return ClickWhenReady("ModeMain_PH_820x560");
@@ -410,7 +403,6 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return ClickWhenReady("Node" + battleIndex);
-            yield return ClickWhenReady("ChallengeButton");
         }
 
         [UnityTest, Timeout(180000)]
@@ -480,12 +472,8 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             yield return WaitForScene("Restaurant");
 
-            // Review Focus 2: đội chọn dở bị trả về như lúc mở Chọn đội, cả trong bộ nhớ lẫn trong file save (lưu ngôn ngữ ghi cả save).
-            _step = "G2 Màn chơi → Chọn đội (dở)";
-            var teamBefore = session.Roster.GetBattleTeam().Select(c => c.Id).ToList();
-            yield return OpenTeamSelectOfFirstBattle(combat);
-            yield return ClickWhenReady("TeamCard0");
-            CollectionAssert.AreNotEqual(teamBefore, session.Roster.GetBattleTeam().Select(c => c.Id).ToList(), Where("bấm TeamCard0 phải đổi đội, nếu không ca này không thử gì"));
+            _step = "G2 Màn chơi";
+            yield return ClickWhenReady("NavTabStages_PH_320x120");
 
             _step = "G3 Menu → Ngôn ngữ";
             yield return ClickWhenReady("NavTabMenu_PH_320x120");
@@ -502,14 +490,11 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsTrue(hub.State.MenuOpen, Where("đổi ngôn ngữ xong Menu phải còn mở"));
             Assert.AreEqual("Language: English", GameObject.Find("MenuLanguageBtn_PH_700x100").GetComponentInChildren<Text>().text, Where("nhãn Ngôn ngữ"));
             Assert.AreEqual("Restaurant", GameObject.Find("NavTabRestaurant_PH_320x120").GetComponentInChildren<Text>().text, Where("nhãn ô Quán phải theo tiếng Anh"));
-            CollectionAssert.AreEqual(teamBefore, session.Roster.GetBattleTeam().Select(c => c.Id).ToList(), Where("đội chọn dở phải về như lúc mở Chọn đội"));
-            Assert.AreEqual(0, Object.FindObjectsByType<TeamSelectPopup>(FindObjectsInactive.Include, FindObjectsSortMode.None).Count(p => p.IsOpen), Where("Chọn đội còn mở sau khi nạp lại"));
 
             _step = "G5 nạp lại save tạm";
             var loaded = new SaveService(_savePath).Load();
             Assert.IsNotNull(loaded, Where("không đọc lại được save tạm"));
             Assert.AreEqual("en", loaded.Language, Where("Language trong save"));
-            CollectionAssert.AreEqual(teamBefore, loaded.BattleTeam, Where("đội trong save"));
         }
 
         [UnityTest, Timeout(180000)]
@@ -519,23 +504,11 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var combat = ServiceLocator.Get<CombatService>();
-            yield return OpenTeamSelectOfFirstBattle(combat);
-            var teamSize = Math.Min(session.Roster.GetOwned().Count, Roster.MaxBattleTeamSize);
-            for (var i = 0; i < teamSize; i++) yield return ClickWhenReady("TeamCard" + i);
-            yield return ClickWhenReady("StartButton");
-            if (BattleFormation.GetEntryStatus(teamSize) == TeamEntryStatus.NeedsConfirm)
-                yield return ClickWhenReady("SmallConfirmYesButton");
-            yield return WaitForScene(BattleView.BattleScene);
+            yield return OpenInfoOfFirstBattle(combat);
+            yield return StartChess();
 
-            _step = "B2 Menu tạm dừng → Bỏ cuộc → Quay lại";
-            yield return WaitForButtonStep("MenuButton");
-            yield return ClickWhenReady("MenuButton");
-            yield return ClickWhenReady("SurrenderButton");
-            yield return ClickWhenReady("ConfirmYesButton");
-            yield return ClickWhenReady("BackButton");
-
-            _step = "B3 về Lobby với bản đồ mở sẵn";
-            yield return WaitForScene(BattleView.RestaurantScene);
+            _step = "B2 Tạm dừng → Rời trận: về Lobby với bản đồ mở sẵn";
+            yield return LeaveChess();
             var hub = Object.FindFirstObjectByType<HubNav>();
             Assert.IsNotNull(hub, Where("Restaurant nạp mà không có HubNav"));
             Assert.AreEqual(HubTab.Stages, hub.State.Current, Where("về từ trận phải ở ô Màn chơi"));
@@ -1126,9 +1099,10 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("Node" + battleIndex);
             yield return null;
             Assert.AreEqual("Stamina", ShownSlots(), Where("mở Popup màn vẫn hiện Thể lực"));
-            yield return ClickWhenReady("ChallengeButton");
+            yield return ClickWhenReady(ChessSteps.PrepareButton);
             yield return null;
-            Assert.AreEqual("Stamina", ShownSlots(), Where("Chọn đội vẫn hiện Thể lực"));
+            Assert.IsFalse(FindAny("ResourceBar_PH_700x76").activeInHierarchy, Where("Đội hình chiếm cả màn: thanh tài nguyên ẩn"));
+            yield return CloseFormation();
 
             _step = "B4 Gacha → Gem, quay → thanh ẩn cùng thanh dưới, về trang roll → hiện lại";
             yield return ClickWhenReady("NavTabGacha_PH_320x120");
@@ -1534,42 +1508,9 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(startGems, session.Wallet.Get(CurrencyType.Gem), Where("thử lại phải reset được"));
         }
 
-        // N1: Reset lỗi thì Menu còn mở, Chọn đội cũng còn mở bên dưới nếu Reset không đóng nó; Huỷ sau đó sẽ ghi lại đội cũ vào
-        // save vừa bị ghi đè. Reset phải đóng trang trước (đội chọn dở về như lúc mở) rồi mới chạy.
-        [UnityTest, Timeout(180000)]
-        public IEnumerator Hub_Menu_Reset_ClosesOpenTeamSelect_BeforeResetting()
-        {
-            _step = "C1 Boot, Chọn đội (dở)";
-            yield return BootToLobby();
-            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
-            var combat = ServiceLocator.Get<CombatService>();
-            var teamBefore = session.Roster.GetBattleTeam().Select(c => c.Id).ToList();
-            yield return OpenTeamSelectOfFirstBattle(combat);
-            yield return ClickWhenReady("TeamCard0");
-            CollectionAssert.AreNotEqual(teamBefore, session.Roster.GetBattleTeam().Select(c => c.Id).ToList(), Where("bấm TeamCard0 phải đổi đội, nếu không ca này không thử gì"));
-
-            _step = "C2 Menu → Reset → Xoá hết khi file bị khoá";
-            yield return ClickWhenReady("NavTabMenu_PH_320x120");
-            yield return ClickWhenReady("MenuResetBtn_PH_700x100");
-            var locked = new FileStream(_savePath, FileMode.Open, FileAccess.Read, FileShare.None);
-            try
-            {
-                LogAssert.Expect(LogType.Error, new Regex("Save failed")); // Huỷ lưu đội đã trả về, file đang khoá
-                LogAssert.Expect(LogType.Error, new Regex("Reset failed"));
-                LogAssert.Expect(LogType.Error, new Regex("MenuView: Reset Save Data FAILED"));
-                yield return ClickWhenReady("ResetYesBtn_PH_340x110");
-                Assert.AreEqual(0, Object.FindObjectsByType<TeamSelectPopup>(FindObjectsInactive.Include, FindObjectsSortMode.None).Count(p => p.IsOpen), Where("Reset phải đóng Chọn đội trước khi chạy"));
-                CollectionAssert.AreEqual(teamBefore, session.Roster.GetBattleTeam().Select(c => c.Id).ToList(), Where("đội chọn dở phải về như lúc mở"));
-            }
-            finally
-            {
-                locked.Dispose();
-            }
-        }
-
         // Ảnh cho lần dừng playtest đợt B: mọi panel và trang con ở tiếng Việt rồi tiếng Anh, ra D:/bdp_BunDauPeo/shots/hubb-<màn>[-en].png
         // (tên hubb- để không ghi đè ảnh hub- của đợt A).
-        // Đi cả đường đóng trang bằng ô khác (Chọn đội, Lịch sử quay), nên cũng là smoke test của IHubPage.
+        // Đi cả đường đóng trang bằng ô khác (Lịch sử quay), nên cũng là smoke test của IHubPage.
         // Ảnh đợt C (hubc-) cùng thư mục: prefix "hubc".
         private IEnumerator Shot(string screen, string suffix, string prefix = "hubb")
         {
@@ -1615,8 +1556,9 @@ namespace BunDauPeo.PlayModeTests
 
             yield return ClickWhenReady("Node" + battleIndex);
             yield return Shot("stage-info", suffix);
-            yield return ClickWhenReady("ChallengeButton");
+            yield return ClickWhenReady(ChessSteps.PrepareButton);
             yield return Shot("team", suffix);
+            yield return CloseFormation();
 
             _step = "S Gacha" + suffix;
             yield return ClickWhenReady("NavTabGacha_PH_320x120");
@@ -1998,51 +1940,67 @@ namespace BunDauPeo.PlayModeTests
             return catalog.Items.First(c => !bootstrap.Session.Roster.IsOwned(c.Id)).Id;
         }
 
-        // N1 đường DEV: Reset ở panel DEV không nạp lại scene, nên Chọn đội mở dở phải được đóng (trả đội) trước khi xoá;
-        // nếu không, Huỷ sau đó ghi người đã mất vào save mới (D-005).
-        [UnityTest, Timeout(180000)]
-        public IEnumerator DevOverlay_Reset_ClosesOpenTeamSelect_NoStaleTeamAfterCancel()
+        private static FormationPage Formation() => Object.FindFirstObjectByType<FormationPage>(FindObjectsInactive.Include);
+
+        private IEnumerator CloseFormation()
         {
-            _step = "N1 Boot, thêm người ngoài game mới vào đội, mở Chọn đội";
-            yield return BootWithDevOverlay();
-            var bootstrap = Object.FindFirstObjectByType<GameBootstrap>();
-            var session = bootstrap.Session;
-            var extra = UnownedCharacterId(bootstrap);
-            Assert.IsTrue(session.Roster.Add(extra), Where("thêm người"));
-            Assert.IsTrue(session.Roster.AddToTeam(extra), Where("đưa vào đội"));
-            yield return OpenTeamSelectOfFirstBattle(ServiceLocator.Get<CombatService>());
-
-            _step = "N2 DEV → Reset → Xoá hết";
-            yield return OpenDevPanel();
-            yield return ClickWhenReady("Reset dữ liệuButton");
-            yield return ClickWhenReady("Xoá hết");
-            Assert.IsFalse(session.Roster.IsOwned(extra), Where("Reset phải xoá người thêm"));
-
-            _step = "N3 Huỷ (nếu popup còn mở)";
-            var popups = Object.FindObjectsByType<TeamSelectPopup>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            Assert.AreEqual(0, popups.Count(p => p.IsOpen), Where("Reset phải đóng Chọn đội trước khi xoá"));
-            foreach (var popup in popups) popup.Cancel();
-            CollectionAssert.DoesNotContain(session.Save.BattleTeam, extra, Where("đội sau Huỷ mang người không còn sở hữu"));
+            var back = Formation().transform.GetComponentsInChildren<Button>(true).Single(b => b.name == "BackButton");
+            yield return null;
+            var result = UiDriver.Click(back);
+            Assert.AreEqual(ClickStatus.Clicked, result.Status, Where(result.ToString()));
+            yield return null;
+            Assert.IsFalse(Formation().IsOpen, Where("Quay lại phải đóng Đội hình"));
         }
 
-        // Góp ý 1: đổi ngôn ngữ ở DEV lưu cả save, nên đội chọn dở phải được trả về trước đó, như đường Menu.
-        [UnityTest, Timeout(180000)]
-        public IEnumerator DevOverlay_Language_ClosesOpenTeamSelect_BeforeSaving()
+        // Mở Đội hình của màn Battle đầu, bấm thẻ đầu rồi một ô: có một quân xếp dở, chưa lưu.
+        private IEnumerator DraftOneCat()
         {
-            _step = "M1 Boot (Việt), Chọn đội (dở)";
+            yield return OpenInfoOfFirstBattle(ServiceLocator.Get<CombatService>());
+            yield return ClickWhenReady(ChessSteps.PrepareButton);
+            yield return null;
+            var card = Formation().GetComponentsInChildren<FormationCardView>().First(c => c.name == "CharacterCard0");
+            var result = UiDriver.Click(card.Button);
+            Assert.AreEqual(ClickStatus.Clicked, result.Status, Where(result.ToString()));
+            result = UiDriver.Click(Formation().GetComponentInChildren<ChessBoardView>().CellAt(0).GetComponent<Button>());
+            Assert.AreEqual(ClickStatus.Clicked, result.Status, Where(result.ToString()));
+            Assert.AreEqual(1, ServiceLocator.Get<FormationService>().Current.Count, Where("bấm thẻ rồi bấm ô phải đặt được mèo, nếu không ca này không thử gì"));
+        }
+
+        // Reset ở panel DEV không nạp lại scene, nên Đội hình mở dở phải đóng trước khi xoá; đội dở không được lọt vào save mới (D-005).
+        [UnityTest, Timeout(180000)]
+        public IEnumerator DevOverlay_Reset_ClosesOpenFormation_DropsDraft()
+        {
+            _step = "N1 Boot, Đội hình (dở)";
+            yield return BootWithDevOverlay();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            yield return DraftOneCat();
+
+            _step = "N2 DEV → Reset → Xoá hết";
+            DevOverlay.OpenSettings();
+            yield return null;
+            yield return ClickWhenReady("Reset dữ liệuButton");
+            yield return ClickWhenReady("Xoá hết");
+            Assert.IsFalse(Formation().IsOpen, Where("Reset phải đóng Đội hình trước khi xoá"));
+            Assert.IsEmpty(ServiceLocator.Get<FormationService>().Current, Where("đội dở sau Reset"));
+            Assert.IsEmpty(session.Save.Formation, Where("đội trong save sau Reset"));
+        }
+
+        // Đổi ngôn ngữ ở DEV lưu cả save và nạp lại scene: đội xếp dở không được ghi vào.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator DevOverlay_Language_OpenFormation_DraftNotSaved()
+        {
+            _step = "M1 Boot (Việt), Đội hình (dở)";
             yield return BootWithDevOverlay();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             Assert.IsTrue(session.SetLanguage(Language.Vi), Where("SetLanguage(Vi)"));
             SceneManager.LoadScene("Restaurant");
             yield return null;
             yield return WaitForScene("Restaurant");
-            var teamBefore = session.Roster.GetBattleTeam().Select(c => c.Id).ToList();
-            yield return OpenTeamSelectOfFirstBattle(ServiceLocator.Get<CombatService>());
-            yield return ClickWhenReady("TeamCard0");
-            CollectionAssert.AreNotEqual(teamBefore, session.Roster.GetBattleTeam().Select(c => c.Id).ToList(), Where("bấm TeamCard0 phải đổi đội, nếu không ca này không thử gì"));
+            yield return DraftOneCat();
 
             _step = "M2 DEV → Ngôn ngữ";
-            yield return OpenDevPanel();
+            DevOverlay.OpenSettings();
+            yield return null;
             var oldHub = Object.FindFirstObjectByType<HubNav>();
             yield return ClickWhenReady("LanguageButton");
             yield return WaitForNewHub(oldHub);
@@ -2051,7 +2009,122 @@ namespace BunDauPeo.PlayModeTests
             var loaded = new SaveService(_savePath).Load();
             Assert.IsNotNull(loaded, Where("không đọc lại được save tạm"));
             Assert.AreEqual("en", loaded.Language, Where("Language trong save"));
-            CollectionAssert.AreEqual(teamBefore, loaded.BattleTeam, Where("đội trong file save phải là đội lúc mở Chọn đội"));
+            Assert.IsEmpty(loaded.Formation, Where("đội xếp dở lọt vào file save"));
+        }
+
+        // Đường của người chơi (spec Trận cờ 6, khung A và C): thông tin màn → Đội hình → xếp bằng cách bấm → Vào trận.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Formation_FromStage_EntersBattle()
+        {
+            _step = "F1 mở Đội hình từ màn Battle đầu";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var combat = ServiceLocator.Get<CombatService>();
+            var staminaBefore = combat.Stamina.Current;
+            yield return OpenInfoOfFirstBattle(combat);
+            ScreenCapture1080.Capture("t-c-stage-info.png");
+            yield return null;
+            ScreenCapture1080.Capture("t-c-stage-info-long.png", width: 2340, height: 1080);
+            yield return null;
+            yield return ClickWhenReady(ChessSteps.PrepareButton);
+            yield return null;
+            Assert.IsTrue(Formation().IsOpen, Where("Đội hình phải mở"));
+            Assert.AreEqual(ClickStatus.NotInteractable, UiDriver.Click(ChessSteps.StartButton).Status, Where("đội trống: Vào trận phải xám"));
+
+            _step = "F2 xếp từng mèo";
+            var board = Formation().GetComponentInChildren<ChessBoardView>();
+            var formation = ServiceLocator.Get<FormationService>();
+            var owned = session.Roster.GetOwned().OrderByDescending(c => c.ChessClass == ChessClass.King).ToList();
+            var cell = 0;
+            foreach (var cat in owned)
+            {
+                var card = Formation().GetComponentsInChildren<FormationCardView>().First(c => c.Row.Character.Id == cat.Id);
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(card.Button).Status, Where("thẻ " + cat.Id));
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(board.CellAt(cell).GetComponent<Button>()).Status, Where("ô " + cell));
+                yield return null;
+                if (formation.Current.Any(p => p.CharacterId == cat.Id && p.Cell == cell)) cell++;
+            }
+
+            Assert.AreEqual(ChessFormationError.None, formation.Error, Where("đội xếp xong"));
+            ScreenCapture1080.Capture("t-c-formation.png");
+            yield return null;
+            ScreenCapture1080.Capture("t-c-formation-long.png", width: 2340, height: 1080);
+            yield return null;
+
+            _step = "F3 vào trận";
+            yield return ClickWhenReady(ChessSteps.StartButton);
+            yield return WaitForScene(ChessBattleView.SceneName);
+            var battle = Object.FindFirstObjectByType<ChessBattleView>().Battle;
+            Assert.IsNotEmpty(battle.Ticket, Where("trận thật có vé của server"));
+            CollectionAssert.AreEquivalent(session.Save.Formation.Select(p => (p.CharacterId, p.Cell)),
+                battle.State.Pieces.Where(p => p.Side == (int)ChessSide.Player).Select(p => (p.CharacterId, p.Cell)), Where("quân trên bàn là đội vừa xếp"));
+            Assert.AreEqual(staminaBefore - battle.Stage.StaminaCost, combat.Stamina.Current, Where("thể lực"));
+        }
+
+        // Mở từ Lobby: không có quân địch, nút dưới là Lưu, bấm thì đội vào save mà không vào trận.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Formation_FromLobby_NoEnemies_SaveButton()
+        {
+            _step = "L1 mở Đội hình từ Lobby";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            yield return ClickWhenReady("FormationButton_PH_110x110");
+            yield return null;
+            Assert.IsTrue(Formation().IsOpen, Where("Đội hình phải mở"));
+            Assert.AreEqual(UiText.Get("formation.save"), GameObject.Find(ChessSteps.StartButton).GetComponentInChildren<Text>().text.Split('\n')[0], Where("chữ trên nút"));
+
+            _step = "L2 xếp hai mèo rồi Lưu"; // một mình Vua chưa đủ quân nên nút Lưu còn khoá
+            var board = Formation().GetComponentInChildren<ChessBoardView>();
+            var team = session.Roster.GetOwned().OrderByDescending(c => c.ChessClass == ChessClass.King).Take(2).Select(c => c.Id).ToList();
+            for (var cell = 0; cell < team.Count; cell++)
+            {
+                var card = Formation().GetComponentsInChildren<FormationCardView>().First(c => c.Row.Character.Id == team[cell]);
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(card.Button).Status, Where("thẻ " + team[cell]));
+                Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click(board.CellAt(cell).GetComponent<Button>()).Status, Where("ô " + cell));
+                yield return null;
+            }
+
+            Assert.AreEqual(team.Count, board.Pieces.Count, Where("chỉ có quân của mình, không có địch"));
+            yield return ClickWhenReady(ChessSteps.StartButton);
+            CollectionAssert.AreEqual(team.Select((id, i) => (id, i)), session.Save.Formation.Select(p => (p.CharacterId, p.Cell)), Where("đội trong save"));
+            Assert.IsTrue(Formation().IsOpen, Where("Lưu xong vẫn ở Đội hình"));
+        }
+
+        // Quét ở thông tin màn (spec Trận cờ 6, khung C): có vé, đã qua màn thì trả thưởng cố định ngay, không vào trận.
+        [UnityTest, Timeout(180000)]
+        public IEnumerator Stage_Sweep_GivesReward()
+        {
+            _step = "Q1 chưa có vé";
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            var combat = ServiceLocator.Get<CombatService>();
+            var stage = combat.Config.Stages.Items.First(st => st.Kind == StageKind.Battle);
+            foreach (var st in combat.Config.Stages.Items)
+            {
+                _server.State.ClearedStages.Add(st.Id);
+                if (st == stage) break;
+            }
+
+            session.ApplyServerState(_server.State);
+            yield return OpenInfoOfFirstBattle(combat);
+            Assert.AreEqual(ClickStatus.NotInteractable, UiDriver.Click("SweepButton_PH_500x130").Status, Where("không vé: Quét phải xám"));
+
+            _step = "Q2 có 2 vé";
+            _server.State.Items.Add(new ItemCount(ServerHandlers.SweepTicketId, 2));
+            session.ApplyServerState(_server.State);
+            yield return ClickWhenReady("CancelButton");
+            yield return ClickWhenReady("Node" + combat.Config.Stages.Items.ToList().IndexOf(stage));
+            var coin = _server.State.Coin;
+            var stamina = combat.Stamina.Current;
+            yield return ClickWhenReady("SweepButton_PH_500x130");
+            yield return null;
+
+            Assert.AreEqual(1, combat.Progress.SweepTickets, Where("mất một vé"));
+            Assert.AreEqual(stamina - stage.StaminaCost, combat.Stamina.Current, Where("thể lực"));
+            Assert.AreEqual(coin + stage.RepeatReward.Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount), _server.State.Coin, Where("Coin cố định"));
+            Assert.AreEqual("Restaurant", SceneManager.GetActiveScene().name, Where("quét không vào trận"));
+            ScreenCapture1080.Capture("t-c-sweep.png");
+            yield return null;
         }
 
         [UnityTest, Timeout(180000)]
@@ -2436,13 +2509,7 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return ClickWhenReady("Node" + battleIndex);
-            yield return ClickWhenReady("ChallengeButton");
-            var teamSize = Math.Min(session.Roster.GetOwned().Count, Roster.MaxBattleTeamSize);
-            for (var i = 0; i < teamSize; i++) yield return ClickWhenReady("TeamCard" + i);
-            yield return ClickWhenReady("StartButton");
-            if (BattleFormation.GetEntryStatus(teamSize) == TeamEntryStatus.NeedsConfirm)
-                yield return ClickWhenReady("SmallConfirmYesButton");
-            yield return WaitForScene(BattleView.BattleScene);
+            yield return StartChess();
             for (var i = 0; i < 30; i++) yield return null;
             Shot(tag + "battle"); yield return null; yield return null;
         }
@@ -2994,7 +3061,7 @@ namespace BunDauPeo.PlayModeTests
                 Assert.IsFalse(OnlineOverlay.IsShown, Where("hộp đóng"));
                 var save = Object.FindFirstObjectByType<GameBootstrap>().Session.Save;
                 Assert.AreEqual("seeded", save.PlayerName, Where("dùng save trên server"));
-                Assert.AreEqual(0, save.OwnedCharacterIds.Count, Where("không cấp nhân vật khởi đầu lên save có sẵn"));
+                Assert.AreEqual(LoadNewGameConfig().StarterCharacters.Length, save.OwnedCharacterIds.Count, Where("server phát bù đủ mèo khởi đầu cho tài khoản cũ (spec Trận cờ 3.3)"));
             }
             finally
             {
@@ -3334,34 +3401,18 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
             Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("▶ về chapter 2"));
 
-            _step = "D3 vào trận chapter 2";
-            var stage1 = chapters.Stages(1).First(st => st.Kind == StageKind.Battle);
-            yield return ClickWhenReady("Node" + chapters.Stages(1).ToList().IndexOf(stage1));
-            yield return ClickWhenReady("ChallengeButton");
-            var teamSize = Math.Min(session.Roster.GetOwned().Count, Roster.MaxBattleTeamSize);
-            for (var i = 0; i < teamSize; i++) yield return ClickWhenReady("TeamCard" + i);
-            yield return ClickWhenReady("StartButton");
-            if (BattleFormation.GetEntryStatus(teamSize) == TeamEntryStatus.NeedsConfirm)
-                yield return ClickWhenReady("SmallConfirmYesButton");
-            yield return WaitForScene(BattleView.BattleScene);
-            yield return ClickWhenReady("SpeedButton");
-            yield return ClickWhenReady("AutoButton");
-            var deadline = Time.realtimeSinceStartup + BattleTimeout;
-            while (combat.Current == null || (combat.Current.State != BattleState.Won && combat.Current.State != BattleState.Lost))
-            {
-                if (Time.realtimeSinceStartup > deadline)
-                    Assert.Fail(Where($"{BattleTimeout}s mà trận chưa xong. Nút: {UiDriver.DescribeVisibleButtons()}"));
-                yield return null;
-            }
+            // Chương 2 chưa có quân địch nên chưa vào trận được: đánh chương 1, khi mặc định đang là chương 2.
+            _step = "D3 vào trận chapter 1";
+            yield return ClickWhenReady("ChapterPrev_PH_88x88");
+            yield return null;
+            var stage1 = chapters.Stages(0).First(st => st.Kind == StageKind.Battle);
+            yield return ClickWhenReady("Node" + chapters.Stages(0).ToList().IndexOf(stage1));
+            yield return StartChess();
 
             _step = "D4 về Bản đồ";
-            // Demo: 2-1 khó với đội khởi đầu nên có thể thua; thắng thì Xác nhận phần thưởng, thua thì Về bản đồ.
-            var won = combat.Current.State == BattleState.Won;
-            yield return new WaitForSecondsRealtime(2f); // bảng kết quả hiện sau khoảnh khắc hoạt ảnh
-            yield return ClickWhenReady(won ? "ConfirmButton" : "BackButton");
-            yield return WaitForScene(BattleView.RestaurantScene);
-            yield return WaitForButtonStep("ChapterPrev_PH_88x88");
-            Assert.AreEqual(chapters.Get(1).Title, ChapterTitleText(), Where("về từ Trận: Bản đồ ở chapter của màn vừa chơi (không phải chapter mặc định)"));
+            yield return LeaveChess();
+            yield return WaitForButtonStep("ChapterNext_PH_88x88");
+            Assert.AreEqual(chapters.Get(0).Title, ChapterTitleText(), Where("về từ Trận: Bản đồ ở chapter của màn vừa chơi (không phải chapter mặc định)"));
         }
 
         // Review nhánh: Wallet.Changed (vẽ lại Bản đồ) không được đặt lại vị trí cuộn người chơi đã kéo; chỉ mở/đổi chapter mới cuộn tới NEXT.

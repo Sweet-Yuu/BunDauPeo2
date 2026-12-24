@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using BunDauPeo.Characters;
@@ -24,27 +25,27 @@ namespace BunDauPeo.Combat
 
     public enum EnterStageStatus
     {
-        Entered, InvalidConfig, BattleInProgress, Unknown, Invalid, WrongKind, Locked, EmptyTeam, NotEnoughStamina, InvalidCharacter, SaveFailed, Offline
+        Entered, InvalidConfig, Unknown, Invalid, WrongKind, Locked, EmptyTeam, NotEnoughStamina, InvalidCharacter, Offline, BadFormation
     }
 
     public readonly struct EnterStageResult
     {
-        public EnterStageResult(EnterStageStatus status, BattleSession session = null, int staminaSpent = 0, bool saved = false)
+        public EnterStageResult(EnterStageStatus status, ChessBattle battle = null, int staminaSpent = 0, bool saved = false)
         {
             Status = status;
-            Session = session;
+            Battle = battle;
             StaminaSpent = staminaSpent;
             Saved = saved;
         }
 
         public EnterStageStatus Status { get; }
-        public BattleSession Session { get; }
+        public ChessBattle Battle { get; }
         public int StaminaSpent { get; }
         public bool Saved { get; }
     }
 
-    // Giữ trận đang đánh và dựng trận mới từ đội của Roster. EnterStage là đường vào trận thật (kiểm màn, trừ thể lực, lưu);
-    // StartBattle chỉ cho dải DEV, không kiểm mở màn hay thể lực.
+    // EnterStage là đường vào trận cờ thật: server kiểm màn và đội hình, trừ thể lực, cấp vé và hạt giống.
+    // StartBattle và Current là trận cũ, chỉ còn dải DEV mở được, tới khi Task 13 của kế hoạch Trận cờ gỡ.
     public sealed class CombatService
     {
         private readonly Roster _roster;
@@ -57,13 +58,15 @@ namespace BunDauPeo.Combat
         private readonly IGameServer _server;
         private readonly CommandGate _gate;
         private readonly Func<ServerState, bool> _apply;
+        private readonly GameData _data;
 
         // apply chép state server vào PlayerSave và báo view; trả false khi lưu bản đệm thất bại.
         public CombatService(CombatConfig config, Roster roster, StarService stars, CharacterLevelService levels,
             PlayerLevelService playerLevel, LevelConfig levelConfig, StarConfig starConfig, StaminaService stamina,
             StageProgressService progress, System.Random random, Func<bool> persist,
-            IGameServer server, CommandGate gate, Func<ServerState, bool> apply)
+            IGameServer server, CommandGate gate, Func<ServerState, bool> apply, GameData data)
         {
+            _data = data ?? throw new ArgumentNullException(nameof(data));
             _server = server ?? throw new ArgumentNullException(nameof(server));
             _gate = gate ?? throw new ArgumentNullException(nameof(gate));
             _apply = apply ?? throw new ArgumentNullException(nameof(apply));
@@ -114,29 +117,22 @@ namespace BunDauPeo.Combat
             return new StartBattleResult(StartBattleStatus.Success, Current);
         }
 
-        // Máy kiểm trước để không gửi lệnh thừa; server tính lại, trừ thể lực và cấp vé (spec con 6.2). Thất bại thì
-        // thể lực, ví, save và Current đều nguyên.
-        public async Task<EnterStageResult> EnterStageAsync(string stageId)
+        // Máy kiểm trước để không gửi lệnh thừa; server kiểm lại tất cả, trừ thể lực và cấp vé, hạt giống, cấp và sao của đội
+        // (spec Trận cờ 5.4). Thất bại thì thể lực, ví, save đều nguyên. Bấm đôi: cổng lệnh chỉ nhận một lệnh mỗi lúc.
+        public async Task<EnterStageResult> EnterStageAsync(string stageId, IReadOnlyList<ChessPlacement> team)
         {
             if (!IsRunning) return new EnterStageResult(EnterStageStatus.InvalidConfig);
-            // Trận đã Won/Lost không chặn (Thử lại); đang đánh dở thì bấm đôi sẽ không trừ hai lần.
-            if (Current != null && (Current.State == BattleState.PlayerTurn || Current.State == BattleState.EnemyTurn))
-                return new EnterStageResult(EnterStageStatus.BattleInProgress);
-
-            var team = _roster.GetBattleTeam();
-            var can = Progress.CanEnter(stageId, team.Count);
+            var can = Progress.CanEnter(stageId, team?.Count ?? 0);
             if (can != StageEnterStatus.Ready) return new EnterStageResult(RejectionOf(can));
 
-            if (team.Any(c => !IsBattleReady(c))) return new EnterStageResult(EnterStageStatus.InvalidCharacter);
+            // Màn chưa có đội địch (chương chưa làm).
+            var stage = _data.Stages.Find(s => s.Id == stageId);
+            if (stage == null || stage.Enemies.Count == 0) return new EnterStageResult(EnterStageStatus.Invalid);
+            if (ChessRules.CheckFormation(_data, team) != ChessFormationError.None) return new EnterStageResult(EnterStageStatus.BadFormation);
 
-            // CanEnter vừa tra được màn này; nếu hai danh mục lệch nhau thì dừng trước khi gửi.
-            if (!Config.Stages.TryGet(stageId, out var stage)) return new EnterStageResult(EnterStageStatus.Unknown);
-            // Dựng trận trước lệnh: dựng ném lỗi thì server chưa trừ gì.
-            var session = new BattleSession(team, stage, Config, _random, StatsOf);
-            var ids = team.Select(c => c.Id).ToList();
-
-            var result = await _gate.RunAsync(id => _server.EnterStageAsync(id, stageId, ids));
-            // Lỗi mạng cuối cùng (hộp mạng đã hiện) hoặc phiên hỏng: không đổi gì.
+            var mark = ChessReplay.DataMark(_data);
+            var result = await _gate.RunAsync(id => _server.EnterStageAsync(id, stageId, team, mark));
+            // Lỗi mạng cuối cùng, phiên hỏng hoặc số liệu khác server (hộp đã hiện): không đổi gì.
             if (!result.Ok) return new EnterStageResult(EnterStageStatus.Offline);
 
             var response = result.Value;
@@ -156,13 +152,10 @@ namespace BunDauPeo.Combat
             if (payload == null || response.State == null || string.IsNullOrEmpty(payload.Ticket))
                 return new EnterStageResult(EnterStageStatus.Offline);
 
-            session.Ticket = payload.Ticket;
-            session.EntryPaid = true;
-            // Lưu trước, rồi mới có trận (như cũ): lưu ném lỗi thì không có trận nửa vời.
             // EXP và Coin lên cấp do server cộng, đã nằm trong state.
             var saved = _apply(response.State);
-            Current = session;
-            return new EnterStageResult(EnterStageStatus.Entered, session, stage.StaminaCost, saved);
+            var battle = new ChessBattle(_data, stage, payload.Team, payload.Seed) { Ticket = payload.Ticket };
+            return new EnterStageResult(EnterStageStatus.Entered, battle, payload.StaminaCost, saved);
         }
 
         // Chỉ số trong trận = gốc + % sao + % cấp; config cấp hoặc sao lỗi thì dùng chỉ số theo sao như trước.
@@ -179,6 +172,7 @@ namespace BunDauPeo.Combat
             CommandCode.EmptyTeam => EnterStageStatus.EmptyTeam,
             CommandCode.NotEnoughStamina => EnterStageStatus.NotEnoughStamina,
             CommandCode.NotOwned => EnterStageStatus.InvalidCharacter,
+            CommandCode.BadFormation => EnterStageStatus.BadFormation,
             _ => EnterStageStatus.Unknown,
         };
 

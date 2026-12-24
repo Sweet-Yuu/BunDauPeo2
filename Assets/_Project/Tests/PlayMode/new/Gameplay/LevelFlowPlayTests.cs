@@ -116,8 +116,7 @@ namespace BunDauPeo.PlayModeTests
             }
 
             session.ApplyServerState(_server.State);
-            var roster = ServiceLocator.Get<Roster>();
-            if (roster.GetBattleTeam().Count == 0) roster.AddToTeam(roster.GetOwned()[0].Id);
+            ChessSteps.SaveTeam();
             RefillStamina(session, combat);
             return battle;
         }
@@ -134,25 +133,17 @@ namespace BunDauPeo.PlayModeTests
             session.ApplyServerState(_server.State);
         }
 
-        private IEnumerator Enter(CombatService combat, string stageId)
+        private IEnumerator Enter(CombatService combat, string stageId, Action<ChessBattle> entered = null)
         {
-            var enter = combat.EnterStageAsync(stageId);
+            var enter = combat.EnterStageAsync(stageId, ServiceLocator.Get<FormationService>().Current);
             yield return new WaitUntil(() => enter.IsCompleted);
             Assert.AreEqual(EnterStageStatus.Entered, enter.Result.Status, Where("vào trận"));
+            entered?.Invoke(enter.Result.Battle);
         }
 
-        private static void Win(BattleSession played)
-        {
-            for (var i = 0; i < 5000 && (played.State == BattleState.PlayerTurn || played.State == BattleState.EnemyTurn); i++)
-            {
-                if (played.State == BattleState.PlayerTurn)
-                {
-                    var choice = AutoPolicy.Choose(played);
-                    played.PlayerAct(choice.Kind, choice.Target);
-                }
-                else played.EnemyAct();
-            }
-        }
+        // Quân của mèo trong trận.
+        private static ChessPiece PieceOf(ChessBattle battle, string id) =>
+            battle.State.Pieces.First(p => p.Side == (int)ChessSide.Player && p.CharacterId == id);
 
         [UnityTest, Timeout(180000)]
         public IEnumerator EnterStage_GivesExp_AndLevelsUpPlayer()
@@ -170,7 +161,6 @@ namespace BunDauPeo.PlayModeTests
             for (var i = 0; i < 20 && player.Level < 2; i++)
             {
                 yield return Enter(combat, battle.Id);
-                combat.EndBattle();
                 RefillStamina(session, combat);
             }
 
@@ -222,26 +212,29 @@ namespace BunDauPeo.PlayModeTests
             var startCoin = _server.State.Coin;
             var combat = ServiceLocator.Get<CombatService>();
             var levels = ServiceLocator.Get<CharacterLevelService>();
-            var config = ServiceLocator.Get<LevelConfig>();
             var battle = PrepareFirstBattle(session, combat);
-            var starter = ServiceLocator.Get<Roster>().GetBattleTeam()[0].Id;
-            yield return Enter(combat, battle.Id);
-            var first = combat.Current.Allies.First(u => u.Character.Id == starter);
-            var hpLv1 = first.MaxHp;
+            var starter = ServiceLocator.Get<FormationService>().Current[0].CharacterId;
+            ChessBattle played = null;
+            yield return Enter(combat, battle.Id, b => played = b);
+            var hpLv1 = PieceOf(played, starter).MaxHp;
+
+            // Trận nhận thưởng dùng đội mạnh để chắc thắng, xong trả cấp về như cũ.
+            ChessSteps.LiftTeam();
+            RefillStamina(session, combat);
+            yield return Enter(combat, battle.Id, b => played = b);
 
             _step = "F2 thắng, nhận thưởng";
-            var played = combat.Current;
             var gemBefore = _server.State.Gem;
-            Win(played);
-            Assert.AreEqual(BattleState.Won, played.State, Where("thắng màn Battle đầu"));
-            var done = combat.Progress.CompleteBattleAsync(played);
+            ChessSteps.Win(played);
+            var done = combat.Progress.CompleteAsync(played);
             yield return new WaitUntil(() => done.IsCompleted);
             Assert.AreEqual(StageCompleteStatus.Success, done.Result.Status, Where("nhận thưởng"));
-            var gem = battle.FirstClearReward.Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount);
+            var gem = battle.FirstClearReward.Concat(battle.RepeatReward).Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount);
             Assert.Greater(gem, 0, Where("màn đầu phải có thưởng Gem lần đầu"));
             Assert.AreEqual(gemBefore + gem, session.Wallet.Get(CurrencyType.Gem), Where("Gem lần đầu về ví"));
 
             _step = "F3 nâng nhân vật";
+            _server.State.CharacterLevels.Clear();
             SetServerCoin(session, 1000);
             var up = levels.TryLevelUpAsync(starter);
             yield return new WaitUntil(() => up.IsCompleted);
@@ -249,14 +242,13 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(2, new SaveService(GameBootstrap.SavePathOverride).Load().CharacterLevels.Single(l => l.CharacterId == starter).Level, Where("lưu"));
 
             _step = "F4 vào lại, chỉ số tăng";
-            combat.EndBattle();
             RefillStamina(session, combat);
-            yield return Enter(combat, battle.Id);
-            var after = combat.Current.Allies.First(u => u.Character.Id == starter);
-            Assert.Greater(after.MaxHp, hpLv1, Where("HP đồng minh tăng sau nâng cấp"));
-            var expected = GrowthStats.Get(after.Character, ServiceLocator.Get<StarService>().GetStarUps(starter), 2,
-                ServiceLocator.Get<StarConfig>().StatPercentPerStar, config.StatPercentPerLevel);
-            Assert.AreEqual(expected.HP, after.MaxHp, Where("HP đúng công thức"));
+            yield return Enter(combat, battle.Id, b => played = b);
+            var after = PieceOf(played, starter);
+            Assert.Greater(after.MaxHp, hpLv1, Where("HP quân mình tăng sau nâng cấp"));
+            var piece = ChessRules.Setup(played.Data, new System.Collections.Generic.List<ChessEnemyData>(),
+                new[] { new ChessPlacement { CharacterId = starter, Cell = 0, Level = 2, StarUps = ServiceLocator.Get<StarService>().GetStarUps(starter) } }).Pieces[0];
+            Assert.AreEqual(piece.MaxHp, after.MaxHp, Where("HP đúng công thức ở Lv2"));
 
             _step = "F5 Reset xoá hết";
             Assert.AreEqual(OnlineStatus.Ok, ServiceLocator.Get<GameResetter>().ResetAsync().Result, Where("Reset"));

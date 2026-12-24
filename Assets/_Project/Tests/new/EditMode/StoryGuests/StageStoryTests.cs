@@ -37,8 +37,7 @@ namespace BunDauPeo.Tests
 
         private static void Win(CombatRig rig, string id)
         {
-            CombatTestData.PaidWin(rig.Service, id);
-            Assert.AreEqual(StageCompleteStatus.Success, rig.Progress.CompleteBattleAsync(rig.Service.Current).Sync().Status);
+            Assert.AreEqual(StageCompleteStatus.Success, rig.Progress.CompleteAsync(rig.Win(id)).Sync().Status);
         }
 
         [Test]
