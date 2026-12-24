@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-094 — Hiểu sai lời user về thời hạn hiệu ứng rồi báo "code đã đúng" (2026-12-24)  #process #script
+- Triệu chứng: 🔨 báo 🧭 sai hai lần về luật choáng (lần đầu "câm lặng", lần sau "giữ nguyên"), user phải giải thích ba lần.
+- Nguyên nhân gốc: so lời user với cụm "1 lượt" trong spec, không so từng lượt; test `Stun_NoMoveNoSkillNoCounter_OneTurn` cũng không kiểm đánh trả ở lượt kế của đối thủ.
+- Luật từ nay: luật có thời hạn thì viết ra từng lượt (A làm choáng → B → A → B), ghi mỗi lượt quân đó làm được gì, đưa user xác nhận rồi mới kết luận đúng hay sai.
+
 ### L-093 — Hướng dẫn user chơi thử mà không dặn chế độ server của Editor (2026-12-24)  #process #script
 - Triệu chứng: user không qua được Tiêu đề, game báo lỗi kết nối dù mạng tốt.
 - Nguyên nhân gốc: Editor đang ở `Online Mode/UGS (development)`, mà server `development` còn bản cũ, trả field `fragments` máy mới không còn: `DeserializationException` bị gộp vào hộp "không kết nối được".
