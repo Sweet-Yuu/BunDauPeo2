@@ -18,7 +18,7 @@ Commit theo từng báo cáo (một báo cáo = một cụm task), không theo t
    - Luôn commit bằng `git commit -F <file> -- <các file được nhờ>`; trước commit chạy `git diff --cached --name-only` và báo nếu index có file ngoài danh sách (L-055).
 4. Commit theo kiểu message đang có (`feat:`, `fix:`, `test:`, `docs:`), ghi Task a–b trong thân. Message nhiều dòng: ghi ra file trong scratchpad rồi `git commit -F` (L-017). Kết thúc bằng dòng Co-Authored-By theo hướng dẫn hệ thống.
 5. `git push origin <nhánh>` (chưa có upstream thì `-u`). Không force push. Kiểm `git log --oneline -3 origin/<nhánh>`.
-   - Gộp nhánh task vào `user/temp` (chỉ theo lời user, L-086) xong: xoá nhánh đó trên GitHub (`git push origin --delete <nhánh>`) và trên máy, gỡ worktree của nó ([unity-workflow, mục Git](../../guides/unity-workflow.md#git)).
+   - Kênh nhắn "gộp rồi xoá" nhánh task: gộp `--no-ff` vào `user/temp` luôn, không hỏi lại user (user chốt 2026-12-24); chưa rõ nội dung đã duyệt hay có xung đột thì dừng, hỏi. Gộp xong: xoá nhánh đó trên GitHub (`git push origin --delete <nhánh>`) và trên máy, gỡ worktree của nó ([unity-workflow, mục Git](../../guides/unity-workflow.md#git)).
 6. Ghi trong kênh: **Commit** (hash, dòng đầu), **Thay đổi** (gom theo nhóm code/test/scene/docs), **Để lại** (file không add và vì sao).
 7. Nhắn Leader của luồng (và 👑 CEO nếu báo cáo đến từ CEO hoặc đổi luật) một dòng: "Đã commit `<hash>` trên `<nhánh>`; việc treo: <…>". Rồi hỏi user một câu: "Cho Leader <luồng> làm tiếp?".
 
