@@ -19,6 +19,7 @@ namespace BunDauPeo.Tests
         private GameObject _host;
         private LocalGameServer _server;
         private OnlineStartup _startup;
+        private GameData _data;
 
         [SetUp]
         public void SetUp()
@@ -32,6 +33,7 @@ namespace BunDauPeo.Tests
                 Stamina = new StaminaData { Max = 100, RegenSeconds = 300 },
                 FurniturePrices = { new FurniturePriceData { Id = "plant", CoinCost = 200 } },
             };
+            _data = data;
             _server = new LocalGameServer(data);
             var a = TestData.Character("a");
             _startup = new OnlineStartup(_server, new ServerTime(), Path.Combine(_dir, "save.json"),
@@ -154,6 +156,62 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(gifted + 1, _startup.Restaurant.Furniture.OwnedCount("plant"), $"restart {restart}");
                 Assert.AreEqual((300L, 300L), (_server.State.Coin, ServiceLocator.Get<Wallet>().Get(CurrencyType.Coin)));
             }
+        }
+
+        // Máy B mua món rồi đẩy save; máy A (đang mở từ trước, state cũ) khởi động lại: món chỉ được tính một lần dù mở lại nhiều lần.
+        [Test]
+        public async Task TwoDevices_BuyOnOther_ThenRestartHere_ItemCountedOnce()
+        {
+            Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
+            await _startup.Sync.FlushAsync();
+            var hostB = new GameObject("OnlineStartupTests-B");
+            try
+            {
+                var a = TestData.Character("a");
+                var other = new OnlineStartup(_server, new ServerTime(), Path.Combine(_dir, "other.json"),
+                    TestData.Catalog(a), TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a),
+                    TestData.GachaCatalog(TestData.Banner("b", a)), RestaurantTestData.Config(), CombatTestData.Config(),
+                    ScriptableObject.CreateInstance<StarConfig>(), _data, hostB);
+                Assert.AreEqual(OnlineStatus.Ok, await other.StartAsync());
+                Assert.AreEqual(FurnitureStatus.Success, (await other.Restaurant.Furniture.BuyAsync("plant", false)).Status);
+                await other.Sync.FlushAsync();
+                other.Shutdown();
+                ServiceLocator.Clear();
+                _startup.RegisterBase();
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(hostB);
+            }
+
+            Assert.AreEqual(1, _server.State.FurnitureBought.Single(b => b.Id == "plant").Count, "setup: the server sold one");
+            for (var restart = 0; restart < 3; restart++)
+            {
+                _startup.Shutdown();
+                Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
+                Assert.AreEqual(1, _startup.Restaurant.Furniture.OwnedCount("plant"), $"restart {restart}");
+                await _startup.Sync.FlushAsync();
+            }
+        }
+
+        // Build ném lỗi sau khi state đã áp (nhà chứa bị huỷ): lần Thử lại dựng lại từ cùng bản đã tải, món server bán không được cộng thêm lần hai.
+        [Test]
+        public async Task BuildThrows_Retry_DoesNotAddFurnitureTwice()
+        {
+            await _server.SignInAsync();
+            await _server.BootstrapAsync();
+            _server.State.FurnitureBought.Add(new ItemCount("plant", 1));
+            var hostField = typeof(OnlineStartup).GetField("_host", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var dead = new GameObject("dead");
+            UnityEngine.Object.DestroyImmediate(dead);
+            hostField.SetValue(_startup, dead);
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(".*"));
+
+            Assert.AreEqual(OnlineStatus.ServerError, await _startup.StartAsync(), "Build threw");
+
+            hostField.SetValue(_startup, _host);
+            Assert.AreEqual(OnlineStatus.Ok, await _startup.StartAsync());
+            Assert.AreEqual(1, _startup.Restaurant.Furniture.OwnedCount("plant"));
         }
 
         [Test]

@@ -511,7 +511,8 @@ namespace BunDauPeo.Tests
         private (GameSession Session, LocalGameServer Server, CloudSync Sync) OnlineSession(Func<DateTime> now = null)
         {
             var server = new LocalGameServer(now ?? (() => DateTime.UtcNow),
-                new GameData { NewGame = new NewGameData { StartingCoin = 500 }, RestaurantCoinPerMinuteCap = 6000 });
+                new GameData { NewGame = new NewGameData { StartingCoin = 500 }, RestaurantCoinPerMinuteCap = 6000,
+                    FurniturePrices = { new FurniturePriceData { Id = "plant", CoinCost = 10 } } });
             Assert.AreEqual(OnlineStatus.Ok, server.SignInAsync().Result);
             var session = new GameSession(_service, _catalog, _config, null);
             session.Roster.Add("a"); // như bản server đã cấp
@@ -573,6 +574,29 @@ namespace BunDauPeo.Tests
             var retry = session.ResetToDefaultsAsync(server, sync);
             Assert.AreEqual(OnlineStatus.Ok, retry.Result);
             Assert.AreEqual(500, new Wallet(JsonUtility.FromJson<PlayerSave>(server.StoredSave)).Get(CurrencyType.Coin), "the server holds the new game");
+        }
+
+        // Review I-c: server Reset xong nhưng xoá bản đệm lỗi; mua lại đúng món cũ vẫn phải về máy đúng một lần.
+        [Test]
+        public void Reset_ServerOk_CacheDeleteFails_RebuySameItem_ArrivesOnce()
+        {
+            var (session, server, sync) = OnlineSession();
+            Assert.IsTrue(server.BootstrapAsync().Result.Ok);
+            server.State.FurnitureBought.Add(new ItemCount("plant", 1));
+            session.ApplyServerState(server.State.Clone());
+            Assert.AreEqual(1, session.Save.Furniture.Owned[0].Count, "setup");
+
+            LogAssert.Expect(LogType.Error, new Regex("Reset failed"));
+            System.Threading.Tasks.Task<OnlineStatus> reset;
+            using (new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.None))
+                reset = session.ResetToDefaultsAsync(server, sync);
+            Assert.AreEqual(OnlineStatus.ServerError, reset.Result);
+            Assert.AreEqual(0, server.State.FurnitureBought.Count, "server reset");
+
+            var bought = server.BuyFurnitureAsync("rebuy", "plant").Result.Value;
+            session.ApplyServerState(bought.State);
+
+            Assert.AreEqual(2, session.Save.Furniture.Owned[0].Count, "the new purchase arrived");
         }
 
         // Trọng tâm D-005 của Item v2: Coin, Item, thư, EXP, cấp và Coin quán đang chờ đều mất; Coin về StartingCoin của server.

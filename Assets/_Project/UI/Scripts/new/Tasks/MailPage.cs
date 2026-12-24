@@ -53,6 +53,7 @@ namespace BunDauPeo.UI
         private IReadOnlyList<MailItem> _items = Array.Empty<MailItem>();
         private string _selectedId = "";
         private GiftService _gifts;
+        private RewardMailService _rewards;
         private readonly List<GameObject> _chips = new();
         private TweenCallback _hideToast;
 
@@ -67,6 +68,7 @@ namespace BunDauPeo.UI
                 _service = ServiceLocator.Get<MailService>();
                 _restaurant = ServiceLocator.Get<RestaurantService>();
                 _gifts = ServiceLocator.Get<GiftService>();
+                _rewards = ServiceLocator.Get<RewardMailService>();
             }
             catch (InvalidOperationException e)
             {
@@ -98,6 +100,7 @@ namespace BunDauPeo.UI
             _service = null;
             _restaurant = null;
             _gifts = null;
+            _rewards = null;
         }
 
         private bool HasAllReferences()
@@ -191,15 +194,16 @@ namespace BunDauPeo.UI
                 var isGift = selected.Action == MailAction.ClaimGift;
                 _expiryText.text = isGift ? UiText.Format("mail.gift_expiry", GiftFormat.Long(selected.ExpiresUtcTicks)) : "";
                 // Nút của thư: Liên kết (đợt 3) hoặc Nhận (đợt 4; mờ "Đã nhận" khi đã nhận).
-                _actionButton.gameObject.SetActive(selected.Action == MailAction.LinkAccount || isGift);
+                var isReward = selected.Action == MailAction.ClaimReward;
+                _actionButton.gameObject.SetActive(selected.Action == MailAction.LinkAccount || isGift || isReward);
                 _actionButton.GetComponentInChildren<Text>().text =
-                    UiText.Get(isGift ? (selected.Claimed ? "mail.gift_claimed" : "mail.gift_claim") : "mail.link_btn");
+                    UiText.Get(isReward ? "mail.overflow_claim" : isGift ? (selected.Claimed ? "mail.gift_claimed" : "mail.gift_claim") : "mail.link_btn");
                 _actionButton.interactable = !(isGift && selected.Claimed);
                 SetAlpha(_actionButton.targetGraphic, _actionButton.interactable ? 1f : 0.4f);
             }
 
             _countText.text = UiText.Format("mail.count", _items.Count, MailRule.Capacity);
-            _claimAllButton.interactable = _gifts.ClaimableCount > 0;
+            _claimAllButton.interactable = _gifts.ClaimableCount > 0 || RewardMailCount() > 0;
             _deleteReadButton.interactable = _service.CanDeleteRead();
             // Mờ khi không bấm được (nút dựng bằng Image màu, không có tint tắt).
             foreach (var button in new[] { _claimAllButton, _deleteReadButton })
@@ -210,6 +214,14 @@ namespace BunDauPeo.UI
             }
         }
 
+        private int RewardMailCount()
+        {
+            var n = 0;
+            foreach (var item in _items)
+                if (item.Action == MailAction.ClaimReward) n++;
+            return n;
+        }
+
         private void RefreshDot() => _openDot.SetActive(_service != null && _service.HasRedDot());
 
         // Tên thư quà lấy từ Dashboard theo ngôn ngữ (không qua UiText); thư khác theo khoá.
@@ -217,6 +229,7 @@ namespace BunDauPeo.UI
 
         private static string SenderOf(MailItem item)
         {
+            if (item.Action == MailAction.ClaimReward) return UiText.Format("mail.overflow_source", GiftFormat.SourceLine(item.SourceKey, item.SourceArg));
             if (item.Action != MailAction.ClaimGift) return UiText.Get("mail.sender");
             return item.Claimed ? UiText.Get("mail.gift_claimed") : UiText.Format("mail.gift_row_expiry", GiftFormat.Short(item.ExpiresUtcTicks));
         }
@@ -233,7 +246,8 @@ namespace BunDauPeo.UI
         // Chip đính kèm gộp theo loại (Gem, Coin, Material): mỗi loại một chip.
         private void ShowChips(MailItem item)
         {
-            var lines = item.Action == MailAction.ClaimGift ? GiftFormat.Lines(item.Rewards) : new List<string>();
+            var lines = item.Action == MailAction.ClaimGift ? GiftFormat.Lines(item.Rewards)
+                : item.Action == MailAction.ClaimReward ? GiftFormat.ItemLines(item.Items) : new List<string>();
             while (_chips.Count < lines.Count)
             {
                 var chip = Instantiate(_chipTemplate, _attachChips);
@@ -270,13 +284,45 @@ namespace BunDauPeo.UI
             switch (result.Status)
             {
                 case GiftClaimStatus.Ok:
-                    ShowToast(UiText.Format("mail.gift_got", string.Join(", ", GiftFormat.Lines(result.Gem, result.Coin))));
+                    ShowToast(GiftToast(result));
                     break;
                 case GiftClaimStatus.NotInWindow: ShowToast(UiText.Get("mail.gift_expired")); break;
                 case GiftClaimStatus.AlreadyClaimed: ShowToast(UiText.Get("mail.gift_claimed")); break;
                 case GiftClaimStatus.NothingToClaim: ShowToast(UiText.Get("mail.gift_none")); break;
                 // Offline: hộp Mất kết nối của cổng đã hiện; Invalid: danh sách đã được làm mới trong GiftService, trang tự vẽ lại qua Changed.
             }
+        }
+
+        // Quà Gem/Coin/Item đã nhận; Item vượt trần vào Hộp quà thì thêm dòng báo.
+        private static string GiftToast(GiftClaimResult result)
+        {
+            var lines = GiftFormat.Lines(result.Gem, result.Coin);
+            lines.AddRange(GiftFormat.ItemLines(result.Items));
+            var text = UiText.Format("mail.gift_got", string.Join(", ", lines));
+            var mailed = GiftFormat.Total(result.Mailed);
+            return mailed > 0 ? text + "\n" + UiText.Format("mail.gift_overflow", mailed) : text;
+        }
+
+        private void ShowRewardResult(RewardClaimResult result)
+        {
+            switch (result.Status)
+            {
+                case RewardClaimStatus.Ok:
+                    ShowToast(UiText.Format("mail.reward_got", string.Join(", ", GiftFormat.ItemLines(result.Stored)))
+                              + (result.MailsLeft > 0 ? "\n" + UiText.Format("mail.reward_left", RewardItemsLeft()) : ""));
+                    break;
+                case RewardClaimStatus.InventoryFull: ShowToast(UiText.Get("mail.reward_full")); break;
+                case RewardClaimStatus.NothingToClaim: ShowToast(UiText.Get("mail.gift_none")); break;
+            }
+        }
+
+        // Số Item còn nằm trong các thư thưởng (đọc từ state vừa áp, qua nguồn thư).
+        private long RewardItemsLeft()
+        {
+            long left = 0;
+            foreach (var item in _service.Items())
+                if (item.Action == MailAction.ClaimReward) left += GiftFormat.Total(item.Items);
+            return left;
         }
 
         private Row NewRow()
@@ -307,6 +353,13 @@ namespace BunDauPeo.UI
                 return;
             }
 
+            if (item.Action == MailAction.ClaimReward)
+            {
+                var reward = await _rewards.ClaimAsync(item.Id.Substring(RewardMailSource.Prefix.Length));
+                if (_service != null) ShowRewardResult(reward);
+                return;
+            }
+
             if (item.Action != MailAction.ClaimGift || item.Claimed) return;
             var result = await _gifts.ClaimAsync(item.Id.Substring(GiftMailSource.Prefix.Length));
             if (_service != null) ShowResult(result);
@@ -314,8 +367,17 @@ namespace BunDauPeo.UI
 
         private async void OnClaimAll()
         {
-            var result = await _gifts.ClaimAllAsync();
-            if (_service != null) ShowResult(result);
+            // Quà Dashboard trước, thư thưởng sau (spec Item 6.3); toast cuối là kết quả của bước cuối có việc.
+            var hadGifts = _gifts.ClaimableCount > 0;
+            if (hadGifts)
+            {
+                var result = await _gifts.ClaimAllAsync();
+                if (_service != null) ShowResult(result);
+            }
+
+            if (_service == null || RewardMailCount() == 0) return;
+            var rewards = await _rewards.ClaimAllAsync();
+            if (_service != null) ShowRewardResult(rewards);
         }
 
         private void OnDeleteRead() => _service?.DeleteRead();

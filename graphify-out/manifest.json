@@ -141,21 +141,21 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Session/GameSession.cs": {
-    "mtime": 1798040500.9946914,
-    "seen": 1798042074.7348456,
-    "ast_hash": "d57cec2ed3ee3a2db4b0882ac60cd043",
+    "mtime": 1798051865.994098,
+    "seen": 1798060557.941984,
+    "ast_hash": "5c35a43d2fb85b7611f8da56879ac257",
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/GameBootstrap.cs": {
-    "mtime": 1798040500.99269,
-    "seen": 1798042074.7348492,
-    "ast_hash": "737b039073026128b24af87e60daaa3c",
+    "mtime": 1798051953.7595084,
+    "seen": 1798060557.9419887,
+    "ast_hash": "0c2015e08d0b6c3abe9e367fa00d914a",
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/OnlineStartup.cs": {
-    "mtime": 1798049448.5500865,
-    "seen": 1798049577.8463478,
-    "ast_hash": "e5fda6b3a4e71b1d7949a8f1e355d46c",
+    "mtime": 1798057941.7140017,
+    "seen": 1798060557.9419923,
+    "ast_hash": "1b4a4c7df59747126c966ab1e258fa2a",
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/ServerChoice.cs": {
@@ -693,9 +693,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/BattleSceneBuilder.cs": {
-    "mtime": 1797762435.2393234,
-    "seen": 1797925135.2864518,
-    "ast_hash": "7ef948716d81dcee13a146ba72117f3b",
+    "mtime": 1798090254.7974472,
+    "seen": 1798091943.4417639,
+    "ast_hash": "b65005e7f628fa09dee7043d423c1c8d",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/CharactersSceneBuilder.cs": {
@@ -717,15 +717,15 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/InventoryPrefabBuilder.cs": {
-    "mtime": 1798040759.7136598,
-    "seen": 1798042074.7351925,
-    "ast_hash": "9e8ee14ab33794817c56102e397a71b8",
+    "mtime": 1798090636.5364153,
+    "seen": 1798091943.441789,
+    "ast_hash": "03710b1919d4d7e0d0e3a89ed76304e2",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/MailPageBuilder.cs": {
-    "mtime": 1796378144.3655512,
-    "seen": 1797925135.286474,
-    "ast_hash": "ef4ab6d8271df5f96f5a9308fdbd1b6f",
+    "mtime": 1798090254.7983506,
+    "seen": 1798091943.4417949,
+    "ast_hash": "72c8f3bc7c2f27d0df77fce4f29c2064",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/MissionsPageBuilder.cs": {
@@ -735,9 +735,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/NavBarBuilder.cs": {
-    "mtime": 1798040759.712659,
-    "seen": 1798042074.735202,
-    "ast_hash": "d6c6e9c7526bd0326802f87716f9527a",
+    "mtime": 1798052032.4980593,
+    "seen": 1798060557.9423435,
+    "ast_hash": "24d8691edb3e30fc2b537ca76b35aa84",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/OverlayPrefabBuilder.cs": {
@@ -753,9 +753,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/RestaurantSceneBuilder.cs": {
-    "mtime": 1798040759.7075355,
-    "seen": 1798042074.7352114,
-    "ast_hash": "6a66a97c2bef49ff77813fc2cef2f5c7",
+    "mtime": 1798060214.969143,
+    "seen": 1798060557.9423532,
+    "ast_hash": "b921a294f771916350b3fe852ae4e342",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/StageSelectSceneBuilder.cs": {
@@ -861,9 +861,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Missions/Scripts/new/Data/MailRule.cs": {
-    "mtime": 1795658229.576151,
-    "seen": 1797925135.2865758,
-    "ast_hash": "79dc89342997d65821b563a01df1e770",
+    "mtime": 1798057934.9064097,
+    "seen": 1798060557.942424,
+    "ast_hash": "421b6833e0e10f8a0479e9988f61e285",
     "semantic_hash": ""
   },
   "Assets/_Project/Missions/Scripts/new/Data/MissionCatalog.cs": {
@@ -885,9 +885,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Missions/Scripts/new/Services/MailService.cs": {
-    "mtime": 1795658254.1265893,
-    "seen": 1797925135.2865934,
-    "ast_hash": "55c099f3f70176109d0646add531af8a",
+    "mtime": 1798057935.0539587,
+    "seen": 1798060557.9424372,
+    "ast_hash": "99cf08c4553ba58e8439e9da4bdaf527",
     "semantic_hash": ""
   },
   "Assets/_Project/Missions/Scripts/new/Services/MissionService.cs": {
@@ -1431,9 +1431,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/CommandGateTests.cs": {
-    "mtime": 1798041676.7356584,
-    "seen": 1798042074.735623,
-    "ast_hash": "a5101a98d0fa3895ac1f4a057b64a8a5",
+    "mtime": 1798058201.4607863,
+    "seen": 1798060557.9427748,
+    "ast_hash": "2a4495a6cc6a722ef49ea4b4999f4140",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/CommandRunnerTests.cs": {
@@ -1443,9 +1443,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/GameSessionTests.cs": {
-    "mtime": 1798048141.7955985,
-    "seen": 1798049577.8477051,
-    "ast_hash": "b27a9c6979362c04906c12835eec5a19",
+    "mtime": 1798051877.073244,
+    "seen": 1798060557.942781,
+    "ast_hash": "89dd6e207891b911354ce7fb7fdd732c",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/ItchAccountTests.cs": {
@@ -1575,9 +1575,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Characters/OnlineStartupTests.cs": {
-    "mtime": 1798049360.1181903,
-    "seen": 1798049577.8478563,
-    "ast_hash": "e7a27c64633b2aeb7e49db4d2fe47d9b",
+    "mtime": 1798058254.6929114,
+    "seen": 1798060557.9428542,
+    "ast_hash": "b5b40ca06d72aa9f1021f83285500010",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Characters/PlayerLevelBarRuleTests.cs": {
@@ -1857,9 +1857,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/UiTuningTests.cs": {
-    "mtime": 1798041968.2421126,
-    "seen": 1798042074.7358596,
-    "ast_hash": "7ecf9be5f3e8e46e4f55b403c12f0045",
+    "mtime": 1798059064.0563402,
+    "seen": 1798060557.9430153,
+    "ast_hash": "46b974766cab52b5b4c10393b0298b08",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/WalletTests.cs": {
@@ -2091,9 +2091,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Inventory/InventoryTests.cs": {
-    "mtime": 1798043691.8915415,
-    "seen": 1798044878.3017673,
-    "ast_hash": "8621115b61e8dd72d55a1479e20826b0",
+    "mtime": 1798089868.084383,
+    "seen": 1798091943.443159,
+    "ast_hash": "7fe31695753504feaa3b6ac8539bd3ce",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/GameLanguageTests.cs": {
@@ -2745,9 +2745,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/BattleResultView.cs": {
-    "mtime": 1797933723.5762658,
-    "seen": 1798012973.6829183,
-    "ast_hash": "14c363f4c01dd88ff8903d1f27799b85",
+    "mtime": 1798057981.6268833,
+    "seen": 1798060557.943532,
+    "ast_hash": "150611b4334b94c0c3f2aab6abef975f",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/BattleUnitView.cs": {
@@ -2763,9 +2763,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/CombatViewText.cs": {
-    "mtime": 1798040665.478598,
-    "seen": 1798042074.7363765,
-    "ast_hash": "4c7675e2ba3c36c129c5c83c0cacb985",
+    "mtime": 1798057981.625955,
+    "seen": 1798060557.9435418,
+    "ast_hash": "864173651a2b6aa98e39088951aaff20",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ModeSelectView.cs": {
@@ -2985,9 +2985,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/MenuView.cs": {
-    "mtime": 1797933895.311303,
-    "seen": 1798012973.6830523,
-    "ast_hash": "199cdab807a0469872b6d74058297fef",
+    "mtime": 1798052027.127296,
+    "seen": 1798060557.9436655,
+    "ast_hash": "18e737a0293155edbae151420ccb81c9",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/MenuViewText.cs": {
@@ -3038,18 +3038,6 @@
     "ast_hash": "78154f837e118997f72cf01947bfa948",
     "semantic_hash": ""
   },
-  "Assets/_Project/UI/Scripts/new/Inventory/InventoryItemKind.cs": {
-    "mtime": 1798040665.5896835,
-    "seen": 1798042074.7365432,
-    "ast_hash": "20ea8cc9ded62047e79a1a773b28dc4b",
-    "semantic_hash": ""
-  },
-  "Assets/_Project/UI/Scripts/new/Inventory/InventoryItemView.cs": {
-    "mtime": 1797761081.9900243,
-    "seen": 1797925135.2882633,
-    "ast_hash": "b37563b9dca62cb3a29b4c30d702244c",
-    "semantic_hash": ""
-  },
   "Assets/_Project/UI/Scripts/new/Inventory/InventoryOverlay.cs": {
     "mtime": 1797924193.0242999,
     "seen": 1797925135.2882676,
@@ -3057,9 +3045,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Inventory/InventoryPanelView.cs": {
-    "mtime": 1798040665.5896835,
-    "seen": 1798042074.7365527,
-    "ast_hash": "a731e82649f2c8463e5a99447cf8f0de",
+    "mtime": 1798059064.0543392,
+    "seen": 1798060557.9437048,
+    "ast_hash": "7cc73a906d5f223782a7969926d6b535",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Restaurant/CastPanel.cs": {
@@ -3393,9 +3381,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiPalette.cs": {
-    "mtime": 1798040914.8772023,
-    "seen": 1798042074.7367458,
-    "ast_hash": "e6426f0d9a20769398e8d794dcb88b60",
+    "mtime": 1798059064.053339,
+    "seen": 1798060557.9439018,
+    "ast_hash": "d3d9076b4d80e15395bc5db7c2d19e0d",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiTuning.cs": {
@@ -3477,15 +3465,15 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Tasks/GiftFormat.cs": {
-    "mtime": 1798040665.4775827,
-    "seen": 1798042074.7367926,
-    "ast_hash": "e0c667b5f05b5139de7479c8d2f826fc",
+    "mtime": 1798058684.9142005,
+    "seen": 1798060557.943949,
+    "ast_hash": "ce3e31cfbe47fd2e97350e00e79f5d28",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Tasks/MailPage.cs": {
-    "mtime": 1798040665.4775827,
-    "seen": 1798042074.7367954,
-    "ast_hash": "d6396433f4205e818e876d0ab8c83bf3",
+    "mtime": 1798058643.1813765,
+    "seen": 1798060557.943952,
+    "ast_hash": "fb28e323ca7773c39f4c98c269cbe308",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Tasks/MissionClaimFlow.cs": {
@@ -3717,9 +3705,9 @@
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
-    "mtime": 1798043822.4456766,
-    "seen": 1798044878.3027627,
-    "ast_hash": "b1c269bd4f43ee0e9309f806ad1185f5",
+    "mtime": 1798049592.3610778,
+    "seen": 1798060557.9442391,
+    "ast_hash": "bb7f89d1486f2049c4bb3e43c39c584e",
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
@@ -3741,9 +3729,9 @@
     "semantic_hash": ""
   },
   "docs/references/ui-screens.md": {
-    "mtime": 1798021885.632368,
-    "seen": 1798022587.2711024,
-    "ast_hash": "0d59b74434be695821ce058c997ffd11",
+    "mtime": 1798057876.3991416,
+    "seen": 1798060557.9442527,
+    "ast_hash": "510956d9d4ee253ec034ea4d5409c569",
     "semantic_hash": ""
   },
   "docs/release/demo-deploy.md": {
@@ -5187,15 +5175,15 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798045140.3364713,
-    "seen": 1798049577.8501666,
-    "ast_hash": "261d8ee10170eeec20a6ce85114fcfba",
+    "mtime": 1798057926.8229308,
+    "seen": 1798060557.9443305,
+    "ast_hash": "db894f164069e3bb170121ba91205f10",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
-    "mtime": 1798048437.2599337,
-    "seen": 1798049577.8508067,
-    "ast_hash": "dcce06a0205f52570f6276134705611e",
+    "mtime": 1798057876.403196,
+    "seen": 1798060557.9446728,
+    "ast_hash": "1b5d790e16a680b27708553c7f5fe1da",
     "semantic_hash": ""
   },
   "ReferenceImages/title-storefront-city-isometric-en.jpg": {
@@ -5211,9 +5199,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-23-kattery-item-inventory.md": {
-    "mtime": 1798044849.2203462,
-    "seen": 1798044878.3029933,
-    "ast_hash": "033483c747901f9411dc01a3bc2a4eed",
+    "mtime": 1798061309.2208605,
+    "seen": 1798091943.4451895,
+    "ast_hash": "d67b8026d02991d1d0f0cdc561a5902b",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-inventory-mockup.html": {
@@ -5307,9 +5295,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/KatteryCleanup.cs": {
-    "mtime": 1798040846.7401118,
-    "seen": 1798042074.7351658,
-    "ast_hash": "fbcfe7c1ea6fca2536ae3d5c070a9899",
+    "mtime": 1798058355.7181647,
+    "seen": 1798060557.9423063,
+    "ast_hash": "cce3e9042592021aad6cb4836bde8987",
     "semantic_hash": ""
   },
   "Assets/_Project/Restaurant/Scripts/new/Furniture/FurniturePurchase.cs": {
@@ -5346,6 +5334,786 @@
     "mtime": 1798031560.4638898,
     "seen": 1798042074.7374265,
     "ast_hash": "356bc44a4f701910dc715bd879509307",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Items/Scripts/new/Data/ItemLookup.cs": {
+    "mtime": 1798051941.3340642,
+    "seen": 1798060557.94242,
+    "ast_hash": "b9c44e77736d5be9e273c7b4e6a7d72a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Missions/Scripts/new/Services/RewardMailService.cs": {
+    "mtime": 1798058643.1823769,
+    "seen": 1798060557.9424438,
+    "ast_hash": "7f5e55da3ad9a612968a029a9d499b1b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/PlayMode/new/Gameplay/ItemUiPlayTests.cs": {
+    "mtime": 1798090274.5908277,
+    "seen": 1798091943.442424,
+    "ast_hash": "229e72596a34f6748d2bce8d04791a58",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Tasks/RewardMailboxTests.cs": {
+    "mtime": 1798058727.937355,
+    "seen": 1798060557.943438,
+    "ast_hash": "fb1726059f9a11707a64bdf773c66c99",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Inventory/InventoryEntryButton.cs": {
+    "mtime": 1798052013.990895,
+    "seen": 1798060557.9436953,
+    "ast_hash": "0ba44beca3f7006ce2df5e9aad78bedc",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Inventory/InventoryListing.cs": {
+    "mtime": 1798051961.9260364,
+    "seen": 1798060557.9436982,
+    "ast_hash": "9f129e535d42a6043b5d9fb771b53965",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Inventory/InventoryText.cs": {
+    "mtime": 1798058643.1793861,
+    "seen": 1798060557.943708,
+    "ast_hash": "59a59b6f1499a94b30bd1ccf17a2ed42",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Inventory/ItemCardView.cs": {
+    "mtime": 1798059064.0553393,
+    "seen": 1798060557.9437108,
+    "ast_hash": "8cd219d2ee29cc1b6e7a463c02ade6b8",
+    "semantic_hash": ""
+  },
+  "tools/gen_battle_art.py": {
+    "mtime": 1798057876.6160977,
+    "seen": 1798060557.9440536,
+    "ast_hash": "33122761e1e8803d2ebc3778d58c6662",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-12-24-kattery-chess-battle.md": {
+    "mtime": 1798057876.4009228,
+    "seen": 1798060557.944478,
+    "ast_hash": "150850fa567fe4401969900808205e6a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-kattery-chess-battle-design.md": {
+    "mtime": 1798057876.5915463,
+    "seen": 1798060557.9446757,
+    "ast_hash": "7f1b414b694183bf3518790b8db16d58",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-kattery-chess-battle-mockup.html": {
+    "mtime": 1798057876.5995748,
+    "seen": 1798060557.9446785,
+    "ast_hash": "c085737090459432181df824818647a3",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/old/2026-12-24-kattery-chess-battle-mockup-v1.html": {
+    "mtime": 1798057876.6015658,
+    "seen": 1798060557.944682,
+    "ast_hash": "834e00d162007b5e6a86769a02a18637",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/old/2026-12-24-kattery-chess-battle-mockup-v2.html": {
+    "mtime": 1798057876.6060977,
+    "seen": 1798060557.9446852,
+    "ast_hash": "4a79dbe2148465a3daf9693c295d3924",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/old/2026-12-24-kattery-chess-battle-mockup-v3.html": {
+    "mtime": 1798057876.613099,
+    "seen": 1798060557.944688,
+    "ast_hash": "a0e68b9091d0faa8abd351e75c4b0bb7",
+    "semantic_hash": ""
+  },
+  "ReferenceImages/character-cat-style.jpg": {
+    "mtime": 1798057876.3859541,
+    "seen": 1798060557.9449894,
+    "ast_hash": "3d4d017d401ead62f808044fd021347d",
+    "semantic_hash": ""
+  },
+  "ReferenceImages/character-cat-walk-01.png": {
+    "mtime": 1798057876.388678,
+    "seen": 1798060557.9449925,
+    "ast_hash": "ad07ef6b29af1ae572648eb109f99dd8",
+    "semantic_hash": ""
+  },
+  "ReferenceImages/character-cat-walk-02.png": {
+    "mtime": 1798057876.3930411,
+    "seen": 1798060557.944996,
+    "ast_hash": "6b12d4d6344f43b5742d412e3e489ac9",
+    "semantic_hash": ""
+  },
+  "ReferenceImages/character-cat-walk-03.png": {
+    "mtime": 1798057876.3954182,
+    "seen": 1798060557.9449995,
+    "ast_hash": "04a2058821cf8db0164cf480e4e01342",
+    "semantic_hash": ""
+  },
+  "ReferenceImages/character-cat-walk-04.png": {
+    "mtime": 1798057876.3973925,
+    "seen": 1798060557.9450026,
+    "ast_hash": "6b12d4d6344f43b5742d412e3e489ac9",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Attack_01_PH_512x512.png": {
+    "mtime": 1798057876.404932,
+    "seen": 1798060557.9451356,
+    "ast_hash": "fedaa90c74c94e3dc809f26752dc7c7e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Attack_02_PH_512x512.png": {
+    "mtime": 1798057876.4075868,
+    "seen": 1798060557.9451387,
+    "ast_hash": "c97c05aac9eeca3b40ccb4b57f3c52da",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Attack_03_PH_512x512.png": {
+    "mtime": 1798057876.4133105,
+    "seen": 1798060557.9451413,
+    "ast_hash": "0dc45b7fd7fb23c7547460cddbb9d98a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Attack_04_PH_512x512.png": {
+    "mtime": 1798057876.4163089,
+    "seen": 1798060557.9451442,
+    "ast_hash": "1877eab5f555d0856cf6dfcfc6336ae7",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Cast_01_PH_512x512.png": {
+    "mtime": 1798057876.4188552,
+    "seen": 1798060557.9451468,
+    "ast_hash": "4aeeb8412a6f75138a9b3bb189ca489d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Cast_02_PH_512x512.png": {
+    "mtime": 1798057876.4198494,
+    "seen": 1798060557.9451501,
+    "ast_hash": "2d16b8da6a40b9dc4b27478b1a4b8515",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Cast_03_PH_512x512.png": {
+    "mtime": 1798057876.4208486,
+    "seen": 1798060557.9451532,
+    "ast_hash": "825b2fee45de1d88ac130d4354eb710f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Cast_04_PH_512x512.png": {
+    "mtime": 1798057876.423045,
+    "seen": 1798060557.945156,
+    "ast_hash": "c1f7d96b725c7b7f0dbe7178dbc0b2c6",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Down_01_PH_512x512.png": {
+    "mtime": 1798057876.4264784,
+    "seen": 1798060557.9451587,
+    "ast_hash": "bc82135303cec2c5a2407961a07825e6",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Down_02_PH_512x512.png": {
+    "mtime": 1798057876.42921,
+    "seen": 1798060557.9451616,
+    "ast_hash": "8fdc0654017f620e8c7c111ab45409b9",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Down_03_PH_512x512.png": {
+    "mtime": 1798057876.431235,
+    "seen": 1798060557.9451642,
+    "ast_hash": "1fc8e827c599538d0a6c07611cc2ac94",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Down_04_PH_512x512.png": {
+    "mtime": 1798057876.4342313,
+    "seen": 1798060557.945167,
+    "ast_hash": "ad3fdb9b45d700f88849ec8fb389e5c4",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Hurt_01_PH_512x512.png": {
+    "mtime": 1798057876.4362297,
+    "seen": 1798060557.9451697,
+    "ast_hash": "8e8e074da910fa26c1e247f9ed8999e3",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Hurt_02_PH_512x512.png": {
+    "mtime": 1798057876.4388702,
+    "seen": 1798060557.9451723,
+    "ast_hash": "03c585281b00299ab217521bc2093b37",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Hurt_03_PH_512x512.png": {
+    "mtime": 1798057876.4406195,
+    "seen": 1798060557.945175,
+    "ast_hash": "ba2ab6fd021a9b568dbd76f9bd8d839d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Idle_01_PH_512x512.png": {
+    "mtime": 1798057876.443192,
+    "seen": 1798060557.9451776,
+    "ast_hash": "4ccaa621c737fefab2f6edb921de895b",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Idle_02_PH_512x512.png": {
+    "mtime": 1798057876.445503,
+    "seen": 1798060557.9451802,
+    "ast_hash": "a202a8af7ced6fdfbe793ff5ab5a5965",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Promote_01_PH_512x512.png": {
+    "mtime": 1798057876.448534,
+    "seen": 1798060557.945183,
+    "ast_hash": "e857852890dbe741a514d127ced19e23",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Promote_02_PH_512x512.png": {
+    "mtime": 1798057876.4511845,
+    "seen": 1798060557.945186,
+    "ast_hash": "8b9ac2e3a9ef98b49752c0865313dff4",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Promote_03_PH_512x512.png": {
+    "mtime": 1798057876.4546888,
+    "seen": 1798060557.9451883,
+    "ast_hash": "151732e1f35e45b4ff1dc33eb87e7d80",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Promote_04_PH_512x512.png": {
+    "mtime": 1798057876.4574757,
+    "seen": 1798060557.9451914,
+    "ast_hash": "2f6c343a6d2812680b6df09966c99f64",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Walk_01_PH_512x512.png": {
+    "mtime": 1798057876.4600146,
+    "seen": 1798060557.945194,
+    "ast_hash": "4ccaa621c737fefab2f6edb921de895b",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Walk_02_PH_512x512.png": {
+    "mtime": 1798057876.4617176,
+    "seen": 1798060557.9451969,
+    "ast_hash": "2df5b024db201a1025453c9ff6cd1cd2",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Walk_03_PH_512x512.png": {
+    "mtime": 1798057876.464608,
+    "seen": 1798060557.9452002,
+    "ast_hash": "da6668e1ca51551c830ffca601c07b2e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Cat_Walk_04_PH_512x512.png": {
+    "mtime": 1798057876.4673488,
+    "seen": 1798060557.9452026,
+    "ast_hash": "2df5b024db201a1025453c9ff6cd1cd2",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_BuffAttack_01_PH_256x256.png": {
+    "mtime": 1798057876.469422,
+    "seen": 1798060557.9452055,
+    "ast_hash": "5afeb5dc755147a56d14a0c997db81e0",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_BuffAttack_02_PH_256x256.png": {
+    "mtime": 1798057876.4704356,
+    "seen": 1798060557.945208,
+    "ast_hash": "82cfcea546efe10f7b559a13d2253181",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_BuffAttack_03_PH_256x256.png": {
+    "mtime": 1798057876.472451,
+    "seen": 1798060557.9452112,
+    "ast_hash": "9b6280e265a258a6774fff3af3afd398",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_BuffAttack_04_PH_256x256.png": {
+    "mtime": 1798057876.473996,
+    "seen": 1798060557.9452143,
+    "ast_hash": "713289aebe25b1c4b1165abbefec266f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Claw_01_PH_256x256.png": {
+    "mtime": 1798057876.476012,
+    "seen": 1798060557.9452167,
+    "ast_hash": "8433a396f8482583f056b5052cdde03b",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Claw_02_PH_256x256.png": {
+    "mtime": 1798057876.4780145,
+    "seen": 1798060557.9452195,
+    "ast_hash": "d452186d91773e93768f95534c3768ee",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Claw_03_PH_256x256.png": {
+    "mtime": 1798057876.4795537,
+    "seen": 1798060557.9452224,
+    "ast_hash": "4d0ee3b97f48385af4ea713721c9834e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Claw_04_PH_256x256.png": {
+    "mtime": 1798057876.48157,
+    "seen": 1798060557.9452255,
+    "ast_hash": "e67b559da956b1e0ede7a6bd2ff359c5",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Command_01_PH_256x256.png": {
+    "mtime": 1798057876.4825704,
+    "seen": 1798060557.945228,
+    "ast_hash": "3e292bd28758860f302ccdb0fd597c60",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Command_02_PH_256x256.png": {
+    "mtime": 1798057876.4845712,
+    "seen": 1798060557.9452305,
+    "ast_hash": "dfe86fa15a26c2d841549c83845eca16",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Command_03_PH_256x256.png": {
+    "mtime": 1798057876.4865716,
+    "seen": 1798060557.9452333,
+    "ast_hash": "388771bc716f34265ff108716647f030",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Command_04_PH_256x256.png": {
+    "mtime": 1798057876.4875681,
+    "seen": 1798060557.9452362,
+    "ast_hash": "2ce95037c388f09683f73bf235bda313",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_CritUp_01_PH_256x256.png": {
+    "mtime": 1798057876.4895718,
+    "seen": 1798060557.9452393,
+    "ast_hash": "c86b4681dc328f2ea8f254f259a07dec",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_CritUp_02_PH_256x256.png": {
+    "mtime": 1798057876.4910295,
+    "seen": 1798060557.945242,
+    "ast_hash": "d4287d36f0ce926801c2084b4638f12b",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_CritUp_03_PH_256x256.png": {
+    "mtime": 1798057876.4928863,
+    "seen": 1798060557.9452448,
+    "ast_hash": "314ef46cc2968bc19f68424ba8bd60c5",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_CritUp_04_PH_256x256.png": {
+    "mtime": 1798057876.4940789,
+    "seen": 1798060557.9452474,
+    "ast_hash": "b5b25fd8f0eb0a92ad0f72fdc2a7ad7d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Crit_01_PH_256x256.png": {
+    "mtime": 1798057876.496421,
+    "seen": 1798060557.9452503,
+    "ast_hash": "ff43999df2a6bd21300967dd8a2a0688",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Crit_02_PH_256x256.png": {
+    "mtime": 1798057876.4979432,
+    "seen": 1798060557.9452531,
+    "ast_hash": "238ca862e500174b06a1b50babccb99b",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Crit_03_PH_256x256.png": {
+    "mtime": 1798057876.5002205,
+    "seen": 1798060557.945256,
+    "ast_hash": "1a19b708484209e6eea34dce4c68c99e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Crit_04_PH_256x256.png": {
+    "mtime": 1798057876.501949,
+    "seen": 1798060557.9452584,
+    "ast_hash": "d61eaaa07389e8bf0b7fa92f1f09bb22",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Curse_01_PH_256x256.png": {
+    "mtime": 1798057876.5032399,
+    "seen": 1798060557.9452612,
+    "ast_hash": "9a90982c8236a82e6740b27602e0acb3",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Curse_02_PH_256x256.png": {
+    "mtime": 1798057876.5051265,
+    "seen": 1798060557.945264,
+    "ast_hash": "43183e4368fbdc214845748175d6c604",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Curse_03_PH_256x256.png": {
+    "mtime": 1798057876.508582,
+    "seen": 1798060557.9452667,
+    "ast_hash": "fdd31b6a0ad3177fb4ec12a8994aad62",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Curse_04_PH_256x256.png": {
+    "mtime": 1798057876.5103834,
+    "seen": 1798060557.9452696,
+    "ast_hash": "1de20239bc45343af7fd107e63d8acac",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dash_01_PH_256x256.png": {
+    "mtime": 1798057876.5115542,
+    "seen": 1798060557.9452722,
+    "ast_hash": "2a61809d8adb461c5701cf677cd745fe",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dash_02_PH_256x256.png": {
+    "mtime": 1798057876.5132728,
+    "seen": 1798060557.9452753,
+    "ast_hash": "d2a0b614e5e2b65d52b2cc249e10edc8",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dash_03_PH_256x256.png": {
+    "mtime": 1798057876.5161128,
+    "seen": 1798060557.9452784,
+    "ast_hash": "598e34eeb34aa6b47b6d1f0e8934b9a0",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dash_04_PH_256x256.png": {
+    "mtime": 1798057876.5178223,
+    "seen": 1798060557.9452813,
+    "ast_hash": "667a4fe2706e75c62f6c23ccafb6c596",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dust_01_PH_256x256.png": {
+    "mtime": 1798057876.5194578,
+    "seen": 1798060557.9452841,
+    "ast_hash": "71be33325f3adae14e34fb2aef47965c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dust_02_PH_256x256.png": {
+    "mtime": 1798057876.5218816,
+    "seen": 1798060557.945287,
+    "ast_hash": "3c81aa838d8d3ae3853fa384fb5f637a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dust_03_PH_256x256.png": {
+    "mtime": 1798057876.5237813,
+    "seen": 1798060557.9452896,
+    "ast_hash": "fa8663f0e172d7583c941d6f456db80f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Dust_04_PH_256x256.png": {
+    "mtime": 1798057876.5251367,
+    "seen": 1798060557.9452922,
+    "ast_hash": "526ec2c41d6632ff036e0d452fd2ea79",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Heal_01_PH_256x256.png": {
+    "mtime": 1798057876.5263102,
+    "seen": 1798060557.9452953,
+    "ast_hash": "84bff3b0c66c9a28ac5670964d0c3f74",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Heal_02_PH_256x256.png": {
+    "mtime": 1798057876.5275426,
+    "seen": 1798060557.945298,
+    "ast_hash": "8a44c278ccae64a8135bc67bc214680f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Heal_03_PH_256x256.png": {
+    "mtime": 1798057876.5293982,
+    "seen": 1798060557.9453006,
+    "ast_hash": "704ac2ff43806ea601c816f5102df3a4",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Heal_04_PH_256x256.png": {
+    "mtime": 1798057876.53035,
+    "seen": 1798060557.9453032,
+    "ast_hash": "bcc54524b16eb4623fc4c1c118aab17a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Hit_01_PH_256x256.png": {
+    "mtime": 1798057876.530864,
+    "seen": 1798060557.945306,
+    "ast_hash": "db266aa304ba9988d69503136fcf2879",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Hit_02_PH_256x256.png": {
+    "mtime": 1798057876.532037,
+    "seen": 1798060557.945309,
+    "ast_hash": "e4bbefb03046b76bd238df792a6f4058",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Hit_03_PH_256x256.png": {
+    "mtime": 1798057876.5329041,
+    "seen": 1798060557.9453118,
+    "ast_hash": "0bb90aee25f4b98849575ac44c932416",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Hit_04_PH_256x256.png": {
+    "mtime": 1798057876.5339034,
+    "seen": 1798060557.9453144,
+    "ast_hash": "2fd8984574b4821b01e64241ffa2648a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_HolyLight_01_PH_256x256.png": {
+    "mtime": 1798057876.5354252,
+    "seen": 1798060557.9453173,
+    "ast_hash": "150c57b02eb3531801cc7856b28e263f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_HolyLight_02_PH_256x256.png": {
+    "mtime": 1798057876.5364454,
+    "seen": 1798060557.9453201,
+    "ast_hash": "f1237e5849223d3acf602629b342474d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_HolyLight_03_PH_256x256.png": {
+    "mtime": 1798057876.5374472,
+    "seen": 1798060557.945323,
+    "ast_hash": "2dec3eece3ac44fbf49e3a1bcb69195a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_HolyLight_04_PH_256x256.png": {
+    "mtime": 1798057876.5384457,
+    "seen": 1798060557.9453259,
+    "ast_hash": "0b63876e79c66e684a8e2d0a10fcec81",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Pierce_01_PH_256x256.png": {
+    "mtime": 1798057876.5394447,
+    "seen": 1798060557.9453285,
+    "ast_hash": "0501305ba4b661ed7c7a8d4ab010dc60",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Pierce_02_PH_256x256.png": {
+    "mtime": 1798057876.540447,
+    "seen": 1798060557.945331,
+    "ast_hash": "57eaed42dd680bffbfa0657738e471c4",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Pierce_03_PH_256x256.png": {
+    "mtime": 1798057876.540964,
+    "seen": 1798060557.945334,
+    "ast_hash": "616a5f1981a945086eb01d9bde923399",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Pierce_04_PH_256x256.png": {
+    "mtime": 1798057876.541983,
+    "seen": 1798060557.9453366,
+    "ast_hash": "185c85dd25eca8621d132b414b24f74a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Promote_01_PH_256x256.png": {
+    "mtime": 1798057876.5429857,
+    "seen": 1798060557.9453394,
+    "ast_hash": "f9dd0123201882375098d54e8e44b7ed",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Promote_02_PH_256x256.png": {
+    "mtime": 1798057876.544986,
+    "seen": 1798060557.945342,
+    "ast_hash": "131ceefd53495b3524c4d396123ff3ce",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Promote_03_PH_256x256.png": {
+    "mtime": 1798057876.5459833,
+    "seen": 1798060557.9453444,
+    "ast_hash": "4d72d4736a391c03a495141b4efc3025",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Promote_04_PH_256x256.png": {
+    "mtime": 1798057876.5469837,
+    "seen": 1798060557.945347,
+    "ast_hash": "96f2c9192444f47761e6ac67cd71de5f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_QueenBlast_01_PH_256x256.png": {
+    "mtime": 1798057876.547983,
+    "seen": 1798060557.94535,
+    "ast_hash": "db5d5634095376296a1ddd02a1112764",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_QueenBlast_02_PH_256x256.png": {
+    "mtime": 1798057876.548983,
+    "seen": 1798060557.9453526,
+    "ast_hash": "99f87304c2b60798224bfa66d4777598",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_QueenBlast_03_PH_256x256.png": {
+    "mtime": 1798057876.5509844,
+    "seen": 1798060557.9453552,
+    "ast_hash": "12c32e03047b20d01fb751e0aba039ab",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_QueenBlast_04_PH_256x256.png": {
+    "mtime": 1798057876.5525227,
+    "seen": 1798060557.9453578,
+    "ast_hash": "1a3cc3150e8c622580e390f0b236ff2b",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Shield_01_PH_256x256.png": {
+    "mtime": 1798057876.5535214,
+    "seen": 1798060557.9453604,
+    "ast_hash": "0e6614aaece401cbafa9044be8c168ec",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Shield_02_PH_256x256.png": {
+    "mtime": 1798057876.5555203,
+    "seen": 1798060557.9453633,
+    "ast_hash": "1879493f5f673ef198d4d9fabbda9c9e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Shield_03_PH_256x256.png": {
+    "mtime": 1798057876.557522,
+    "seen": 1798060557.945366,
+    "ast_hash": "cfafff41a634071ac6f11066fb309d0a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Shield_04_PH_256x256.png": {
+    "mtime": 1798057876.5585215,
+    "seen": 1798060557.9453688,
+    "ast_hash": "f8e2e65eec59bdaf406575acd9e687ce",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Smoke_01_PH_256x256.png": {
+    "mtime": 1798057876.5605326,
+    "seen": 1798060557.9453714,
+    "ast_hash": "f6b88bd36b517086d273ea5f05543c95",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Smoke_02_PH_256x256.png": {
+    "mtime": 1798057876.562236,
+    "seen": 1798060557.9453743,
+    "ast_hash": "0c1f49e8a0f9e702cb26d2ae0ed440dc",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Smoke_03_PH_256x256.png": {
+    "mtime": 1798057876.5643165,
+    "seen": 1798060557.945377,
+    "ast_hash": "2daddcdcdc8ac3719fd47c5eecee1274",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Smoke_04_PH_256x256.png": {
+    "mtime": 1798057876.5663457,
+    "seen": 1798060557.9453795,
+    "ast_hash": "04e0905700edd72526fc108624e92788",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stomp_01_PH_256x256.png": {
+    "mtime": 1798057876.5675528,
+    "seen": 1798060557.9453826,
+    "ast_hash": "3be0110ca48299cc2c06467a2a673b55",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stomp_02_PH_256x256.png": {
+    "mtime": 1798057876.5697534,
+    "seen": 1798060557.9453855,
+    "ast_hash": "ee68baf6e002fd815e4cc4c1269e4d84",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stomp_03_PH_256x256.png": {
+    "mtime": 1798057876.5715969,
+    "seen": 1798060557.9453883,
+    "ast_hash": "794669bbcf95354b3719931aa774cb80",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stomp_04_PH_256x256.png": {
+    "mtime": 1798057876.5732627,
+    "seen": 1798060557.945391,
+    "ast_hash": "fff9127bace3c84d610feee96a852207",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stun_01_PH_256x256.png": {
+    "mtime": 1798057876.5749505,
+    "seen": 1798060557.9453933,
+    "ast_hash": "1f0763a47cf8670e76be316a80540c8d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stun_02_PH_256x256.png": {
+    "mtime": 1798057876.5763755,
+    "seen": 1798060557.9453962,
+    "ast_hash": "0dc70d18aab034bb615a8fe7d272b16e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stun_03_PH_256x256.png": {
+    "mtime": 1798057876.5782557,
+    "seen": 1798060557.945399,
+    "ast_hash": "a354e2a2e0a9ed33af3950d115704d57",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Stun_04_PH_256x256.png": {
+    "mtime": 1798057876.579428,
+    "seen": 1798060557.945402,
+    "ast_hash": "c5519b704dc197e2e9a922f8f0d6ed8a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Sweep_01_PH_256x256.png": {
+    "mtime": 1798057876.5805454,
+    "seen": 1798060557.9454045,
+    "ast_hash": "b435db9867541777c2059e35f85e35de",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Sweep_02_PH_256x256.png": {
+    "mtime": 1798057876.581744,
+    "seen": 1798060557.9454072,
+    "ast_hash": "a2feb2659682ba432801e29fb1d218c9",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Sweep_03_PH_256x256.png": {
+    "mtime": 1798057876.5836678,
+    "seen": 1798060557.9454098,
+    "ast_hash": "fe9d84a38e269798d863586a922f2e9f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_Sweep_04_PH_256x256.png": {
+    "mtime": 1798057876.5848434,
+    "seen": 1798060557.9454126,
+    "ast_hash": "756e4ea3badf47c663ae3d330321fabd",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_SwordStorm_01_PH_256x256.png": {
+    "mtime": 1798057876.5860205,
+    "seen": 1798060557.9454155,
+    "ast_hash": "011b98fb41d89ae91c840a4ed30dc0ec",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_SwordStorm_02_PH_256x256.png": {
+    "mtime": 1798057876.5876796,
+    "seen": 1798060557.9454184,
+    "ast_hash": "4504e61971d5da92536c540838edf4d8",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_SwordStorm_03_PH_256x256.png": {
+    "mtime": 1798057876.589272,
+    "seen": 1798060557.9454207,
+    "ast_hash": "3042bf87c4f1d7452a17cc9f46de9c57",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Fx_SwordStorm_04_PH_256x256.png": {
+    "mtime": 1798057876.589272,
+    "seen": 1798060557.9454238,
+    "ast_hash": "cccb179a641ecf4566593e8b3e95bbed",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/kattery-inventory-impl/i-c-inventory-all.png": {
+    "mtime": 1798091884.8729315,
+    "seen": 1798091943.4470062,
+    "ast_hash": "d09a5e1bd39f9a69b9b23bce4acaa3af",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/kattery-inventory-impl/i-c-inventory-empty.png": {
+    "mtime": 1798091884.925825,
+    "seen": 1798091943.447012,
+    "ast_hash": "6fbdc17c91b1802514a1d09ba24b477c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/kattery-inventory-impl/i-c-mail-overflow.png": {
+    "mtime": 1798091885.0069473,
+    "seen": 1798091943.4470227,
+    "ast_hash": "ebd5a60bae446efbba73fcd3ff2507e6",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/kattery-inventory-impl/i-c-battle-result-items.png": {
+    "mtime": 1798091885.0632582,
+    "seen": 1798091943.4469993,
+    "ast_hash": "90eaf51b68db3c1912aef6a818f01367",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/kattery-inventory-impl/i-c-mail-overflow-vi.png": {
+    "mtime": 1798091885.1166935,
+    "seen": 1798091943.4470172,
+    "ast_hash": "f5edd5f8918445ec97c5e7637f21bd69",
     "semantic_hash": ""
   }
 }

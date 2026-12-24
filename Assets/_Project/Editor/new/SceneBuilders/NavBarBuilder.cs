@@ -596,8 +596,7 @@ namespace BunDauPeo.EditorTools
 
             // Nhãn Ngôn ngữ do MenuView ghi lúc chạy (theo ngôn ngữ hiện tại), nên không gắn LocalizedText.
             // Online đợt 1 (ảnh mô phỏng bản 1): Xoá tài khoản ngay dưới Reset; cả cột dịch lên để Đóng vẫn trên vạch 120 px.
-            var language = NewButton("MenuLanguageBtn_PH_700x100", frame, sprite, font, "", ButtonColor, Center, new Vector2(0, 364), new Vector2(700, 100));
-            var inventory = BattleSceneBuilder.LabelButton("MenuInventoryBtn_PH_700x100", frame, sprite, font, "hub.inventory", ButtonColor, Center, new Vector2(0, 260), new Vector2(700, 100));
+            var language = NewButton("MenuLanguageBtn_PH_700x100", frame, sprite, font, "", ButtonColor, Center, new Vector2(0, 260), new Vector2(700, 100));
             AudioBuilder.BuildMenuSection(frame, sprite, font, new Vector2(0, 101));
             var reset = BattleSceneBuilder.LabelButton("MenuResetBtn_PH_700x100", frame, sprite, font, "hub.reset", DangerColor, Center, new Vector2(0, -58), new Vector2(700, 100));
             var deleteAccount = BattleSceneBuilder.LabelButton("MenuDeleteAccountBtn_PH_700x100", frame, sprite, font, "menu.delete_account", GreyButton, Center, new Vector2(0, -162), new Vector2(700, 100));
@@ -672,7 +671,6 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_resetButton").objectReferenceValue = reset;
             so.FindProperty("_devButton").objectReferenceValue = dev;
             so.FindProperty("_closeButton").objectReferenceValue = close;
-            so.FindProperty("_inventoryButton").objectReferenceValue = inventory;
             so.FindProperty("_statusText").objectReferenceValue = status;
             so.FindProperty("_resetConfirmRoot").objectReferenceValue = confirmRoot.gameObject;
             so.FindProperty("_resetYesButton").objectReferenceValue = yes;

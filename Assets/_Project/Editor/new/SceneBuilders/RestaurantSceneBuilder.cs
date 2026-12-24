@@ -190,6 +190,7 @@ namespace BunDauPeo.EditorTools
             buildRow.gameObject.SetActive(false);
             // Menu quán (spec Menu quán 2.1): Xếp nhân vật và Nâng cấp mở từ đây, không còn ở hàng Build.
             var menu = BuildMenu(lobbyHud, drag, font, sprite, knob);
+            BuildInventoryButton(lobbyHud, font, sprite, knob);
             var castPanel = BuildCastPanel(canvas, menu.Cast, font, sprite, knob);
             var upgradePanel = BuildUpgradePanel(canvas, menu.Upgrade, font, sprite, knob);
             var storyPlayer = IconicSceneBuilder.BuildStoryPlayer(canvas, font, sprite);
@@ -1097,6 +1098,38 @@ namespace BunDauPeo.EditorTools
             SetRefs(so.FindProperty("_items"), items);
             so.ApplyModifiedPropertiesWithoutUndo();
             return (root, items[0], items[1], items[2], items[3]);
+        }
+
+        // Icon Kho đồ ở slot 1 của cột phải (spec Item 9.1, chỗ cũ của Thu AFK): bấm mở Kho đồ; chấm đỏ khi kho đầy (InventoryEntryButton).
+        internal static Button BuildInventoryButton(RectTransform lobbyHud, Font font, Sprite sprite, Sprite knob)
+        {
+            var button = LabelButton("InventoryButton_PH_110x110", lobbyHud, knob, font, "inventory.title", ButtonColor, TopRightAnchor, ColumnPos(1), ColumnSize);
+            ((Image)button.targetGraphic).type = Image.Type.Simple;
+            var text = button.GetComponentInChildren<Text>();
+            // Nhãn nằm gọn trong vòng tròn, dưới icon (không tràn ra ngoài nút).
+            text.alignment = TextAnchor.MiddleCenter;
+            text.fontSize = 18;
+            FitText(text, 11, 18);
+            var label = text.rectTransform;
+            label.anchorMin = Vector2.zero;
+            label.anchorMax = new Vector2(1f, 0f);
+            label.pivot = new Vector2(0.5f, 0f);
+            label.anchoredPosition = new Vector2(0f, 16f);
+            label.sizeDelta = new Vector2(-30f, 28f);
+            var icon = NewRect("InventoryIcon_PH_44x44", button.transform);
+            Place(icon, Center, Center, new Vector2(0, 16), new Vector2(44, 44));
+            AddImage(icon, sprite, Color.white, raycast: false).type = Image.Type.Simple;
+            var dot = NewRect("InventoryFullDot_PH_24x24", button.transform);
+            Place(dot, TopRightAnchor, Center, new Vector2(-6, -6), new Vector2(24, 24));
+            AddImage(dot, knob, new Color(0.9f, 0.2f, 0.2f), raycast: false).type = Image.Type.Simple;
+            dot.gameObject.SetActive(false);
+
+            var entry = button.gameObject.AddComponent<InventoryEntryButton>();
+            var so = new SerializedObject(entry);
+            so.FindProperty("_button").objectReferenceValue = button;
+            so.FindProperty("_fullDot").objectReferenceValue = dot.gameObject;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return button;
         }
 
         // 6 nâng cấp quán không bán nữa (Kattery v2, spec Item 8.3): ẩn mục Nâng cấp, dồn Khách quen lên chỗ trống. KatteryCleanup vá scene đang có bằng hàm này.

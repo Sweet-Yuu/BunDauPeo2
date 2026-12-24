@@ -2335,6 +2335,150 @@ MonoBehaviour:
     m_Key: restaurant.upgrade_unavailable
     m_Metadata:
       m_Items: []
+  - m_Id: 2776131707301904
+    m_Key: inventory.have
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496192
+    m_Key: inventory.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496193
+    m_Key: inventory.cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496194
+    m_Key: inventory.full_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496204
+    m_Key: mail.reward_got
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496205
+    m_Key: mail.reward_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496206
+    m_Key: mail.reward_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496207
+    m_Key: mail.gift_overflow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496208
+    m_Key: combat.items_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496209
+    m_Key: combat.items_overflow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166200594432
+    m_Key: inventory.tab_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452032
+    m_Key: inventory.tab_ingredient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452033
+    m_Key: inventory.tab_upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452034
+    m_Key: inventory.tab_fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452035
+    m_Key: inventory.tab_other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452036
+    m_Key: inventory.tag_ingredient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452037
+    m_Key: inventory.tag_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452038
+    m_Key: inventory.group_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452039
+    m_Key: inventory.group_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452040
+    m_Key: inventory.group_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452041
+    m_Key: inventory.group_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452042
+    m_Key: inventory.group_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452043
+    m_Key: inventory.group_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452044
+    m_Key: inventory.group_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452045
+    m_Key: inventory.group_unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452046
+    m_Key: inventory.rule_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646336
+    m_Key: inventory.rule_nocap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646337
+    m_Key: mail.overflow_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646338
+    m_Key: mail.overflow_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646339
+    m_Key: mail.overflow_source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646340
+    m_Key: mail.overflow_claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646341
+    m_Key: mail.source_stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646342
+    m_Key: mail.source_mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646343
+    m_Key: mail.source_gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646344
+    m_Key: mail.source_gacha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646345
+    m_Key: mail.source_dev
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -12,8 +12,9 @@ namespace BunDauPeo.Missions
         private readonly IReadOnlyList<IMailSource> _sources;
         private readonly IAccountService _account;
         private readonly GiftService _gifts;
+        private readonly RewardMailService _rewards;
 
-        public MailService(PlayerSave save, Func<bool> persist, IReadOnlyList<IMailSource> sources, IAccountService account, GiftService gifts = null)
+        public MailService(PlayerSave save, Func<bool> persist, IReadOnlyList<IMailSource> sources, IAccountService account, GiftService gifts = null, RewardMailService rewards = null)
         {
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _persist = persist ?? throw new ArgumentNullException(nameof(persist));
@@ -24,6 +25,9 @@ namespace BunDauPeo.Missions
             // Quà đổi (làm mới, nhận) thì trang và chấm đỏ vẽ lại.
             _gifts = gifts;
             if (gifts != null) gifts.Changed += OnAccountChanged;
+            // Thư thưởng vượt trần đổi (nhận, hoặc state mới có thư) thì trang và chấm đỏ vẽ lại.
+            _rewards = rewards;
+            if (rewards != null) rewards.Changed += OnAccountChanged;
         }
 
         public event Action Changed;
@@ -33,6 +37,7 @@ namespace BunDauPeo.Missions
         {
             if (_account != null) _account.Changed -= OnAccountChanged;
             if (_gifts != null) _gifts.Changed -= OnAccountChanged;
+            if (_rewards != null) _rewards.Changed -= OnAccountChanged;
         }
 
         private void OnAccountChanged() => Changed.SafeInvoke();

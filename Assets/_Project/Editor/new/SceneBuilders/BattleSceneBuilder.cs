@@ -390,17 +390,17 @@ namespace BunDauPeo.EditorTools
 
             var banner = NewText("Banner", box, font, "", 130, TextAnchor.MiddleCenter, Gold);
             banner.fontStyle = FontStyle.Bold;
-            Place(banner.rectTransform, Center, Center, new Vector2(0, 270), new Vector2(1200, 170));
-            var rewardRow = BuildRewardRow(box, "RewardRow", font, Center, new Vector2(-340, 130));
+            Place(banner.rectTransform, Center, Center, new Vector2(0, 290), new Vector2(1200, 170));
+            var rewardRow = BuildRewardRow(box, "RewardRow", font, Center, new Vector2(-340, 170));
             var reward = NewText("RewardText", box, font, "", 44, TextAnchor.MiddleCenter, Color.white);
-            Place(reward.rectTransform, Center, Center, new Vector2(0, 60), new Vector2(1280, 100));
+            Place(reward.rectTransform, Center, Center, new Vector2(0, 22), new Vector2(1280, 44));
             var stamina = NewText("StaminaText", box, font, "", 40, TextAnchor.MiddleCenter, Color.white);
             Place(stamina.rectTransform, Center, Center, new Vector2(0, -40), new Vector2(1280, 70));
             var warning = NewText("WarningText", box, font, "", 32, TextAnchor.MiddleCenter, new Color(1f, 0.55f, 0.45f));
             Place(warning.rectTransform, Center, Center, new Vector2(0, -110), new Vector2(1280, 50));
-            // Lý do Thử lại không được: nằm ngay trên nút Thử lại (dưới-phải).
-            var message = NewText("MessageText", box, font, "", 32, TextAnchor.MiddleRight, new Color(1f, 0.65f, 0.45f));
-            Place(message.rectTransform, Center, Center, new Vector2(300, -200), new Vector2(640, 50));
+            // Lý do Thử lại không được, hoặc dòng "N vật phẩm vào Hộp quà": một dòng giữa hộp, ngay trên hàng nút.
+            var message = NewText("MessageText", box, font, "", 32, TextAnchor.MiddleCenter, new Color(1f, 0.65f, 0.45f));
+            Place(message.rectTransform, Center, Center, new Vector2(0, -195), new Vector2(1280, 50));
 
             var confirm = LabelButton("ConfirmButton", box, sprite, font, "combat.confirm", ButtonColor, Center, new Vector2(0, -290), new Vector2(380, 110));
             var retry = LabelButton("RetryButton", box, sprite, font, "combat.retry", ButtonColor, Center, new Vector2(300, -290), new Vector2(380, 110));

@@ -2370,6 +2370,152 @@ MonoBehaviour:
     m_Localized: Upgrades are unavailable for now.
     m_Metadata:
       m_Items: []
+  - m_Id: 2776131707301904
+    m_Localized: 'Owned:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496192
+    m_Localized: No items yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496193
+    m_Localized: Ingredients {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496194
+    m_Localized: 'Inventory full: farms stop collecting, new rewards go to the Gift
+      box'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496204
+    m_Localized: 'Got: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496205
+    m_Localized: '{0} items still in the mail'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496206
+    m_Localized: 'Inventory full: nothing could be claimed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496207
+    m_Localized: '{0} items went to the Gift box because the inventory is full'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496208
+    m_Localized: 'Items: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2776131711496209
+    m_Localized: '{0} items went to the Gift box because the inventory is full'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166200594432
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452032
+    m_Localized: Ingredients
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452033
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452034
+    m_Localized: Fragments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452035
+    m_Localized: Other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452036
+    m_Localized: ingredient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452037
+    m_Localized: key item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452038
+    m_Localized: Farm ingredient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452039
+    m_Localized: Rare ingredient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452040
+    m_Localized: Dish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452041
+    m_Localized: Blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452042
+    m_Localized: Ascension material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452043
+    m_Localized: Sweep ticket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452044
+    m_Localized: Character fragment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452045
+    m_Localized: Unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166305452046
+    m_Localized: counts toward the cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646336
+    m_Localized: not counted in the cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646337
+    m_Localized: 'Inventory full: rewards held'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646338
+    m_Localized: Rewards over the inventory cap are held here. Claim when there is
+      room; what does not fit stays in the mail.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646339
+    m_Localized: 'From: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646340
+    m_Localized: Claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646341
+    m_Localized: Stage {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646342
+    m_Localized: Mission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646343
+    m_Localized: Event gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646344
+    m_Localized: Summon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2778166309646345
+    m_Localized: DEV button
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

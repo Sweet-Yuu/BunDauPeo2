@@ -16,6 +16,7 @@ namespace BunDauPeo.UI
         [SerializeField] private RestaurantPalette _restaurant = new();
         [SerializeField] private HubPalette _hub = new();
         [SerializeField] private MiniGamesPalette _miniGames = new();
+        [SerializeField] private InventoryPalette _inventory = new();
         [SerializeField] private DevPalette _dev = new();
 
         public BattlePalette Battle => _battle;
@@ -23,6 +24,7 @@ namespace BunDauPeo.UI
         public RestaurantPalette Restaurant => _restaurant;
         public HubPalette Hub => _hub;
         public MiniGamesPalette MiniGames => _miniGames;
+        public InventoryPalette Inventory => _inventory;
         public DevPalette Dev => _dev;
 
         private static UiPalette _current;
@@ -86,6 +88,25 @@ namespace BunDauPeo.UI
         public Color MissionGotoText = new(0.2f, 0.22f, 0.3f);
         [Tooltip("Chữ các nút nhiệm vụ còn lại.")]
         public Color MissionButtonText = Color.white;
+    }
+
+    [Serializable]
+    public sealed class InventoryPalette
+    {
+        [Tooltip("Kho đồ: tab đang chọn (nền cam); tab khác chữ cam trên nền trắng.")]
+        public Color TabOn = new(0.79f, 0.54f, 0.23f, 1f);
+        public Color TabOff = Color.white;
+        [Tooltip("Kho đồ: chữ tab đang chọn (trắng trên nền cam).")]
+        public Color TabLabelOn = Color.white;
+        [Tooltip("Kho đồ: số đếm ở đáy bình thường, và đỏ khi đầy.")]
+        public Color CapNormal = new(0.2f, 0.2f, 0.2f, 1f);
+        public Color CapFull = new(0.85f, 0.2f, 0.2f, 1f);
+        [Tooltip("Kho đồ: icon của Id lạ (xám) và nhãn thẻ nguyên liệu / mảnh-vé.")]
+        public Color UnknownIcon = new(0.55f, 0.55f, 0.55f, 1f);
+        [Tooltip("Kho đồ: icon của Item đã biết (không nhuộm).")]
+        public Color KnownIcon = Color.white;
+        public Color IngredientTag = new(0.40f, 0.65f, 0.35f, 1f);
+        public Color KeyTag = new(0.35f, 0.55f, 0.75f, 1f);
     }
 
     [Serializable]

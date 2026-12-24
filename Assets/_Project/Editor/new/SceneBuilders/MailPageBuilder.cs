@@ -99,6 +99,7 @@ namespace BunDauPeo.EditorTools
             AddImage(attach, sprite, RowColor, raycast: false);
             var attachText = NewLabel("AttachText", attach, font, "mail.attachments", 32, TextAnchor.MiddleLeft, Soft);
             Place(attachText.rectTransform, TopLeft, TopLeft, new Vector2(20, 0), new Vector2(200, 120));
+            FitAttachLabel(attachText);
             // Chip đính kèm của thư quà (spec đợt 4 mục 6): mẫu tắt + hàng chip xếp ngang.
             var chips = NewRect("AttachChips", attach);
             Place(chips, TopLeft, TopLeft, new Vector2(240, -25), new Vector2(740, 70));
@@ -166,6 +167,15 @@ namespace BunDauPeo.EditorTools
         }
 
         // Dòng thư mẫu (tắt): phong thư, tiêu đề, người gửi, ★ ghim, chấm đỏ chưa đọc.
+        // Nhãn "Attachments"/"Đính kèm" vừa khung 200 px: cỡ 26 (cỡ 32 làm "Attachments" gãy giữa từ). Patch dùng lại cho scene đã dựng.
+        internal const int AttachLabelSize = 26;
+
+        internal static void FitAttachLabel(Text text)
+        {
+            text.resizeTextForBestFit = false;
+            text.fontSize = AttachLabelSize;
+        }
+
         private static Button BuildItem(RectTransform box, Font font, Sprite sprite, Sprite knob)
         {
             var item = NewRect("MailItem_PH_600x120", box);

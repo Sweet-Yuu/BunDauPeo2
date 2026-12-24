@@ -41,7 +41,6 @@ namespace BunDauPeo.EditorTools
             CleanTexts();
             CleanData();
             CleanCharactersPanel();
-            CleanInventoryPanel();
             CleanRestaurantScene();
             MoveToOld($"{PrefabsNew}/Restaurant/Popups/AfkPopup.prefab", $"{PrefabsOld}/Restaurant/Popups");
             MoveToOld($"{PrefabsNew}/Items/Item_Material.prefab", $"{PrefabsOld}/Items");
@@ -133,24 +132,6 @@ namespace BunDauPeo.EditorTools
                 if (potion == null) return false;
                 ((RectTransform)Find(root, "CoinText")).anchoredPosition = ((RectTransform)potion).anchoredPosition;
                 UnityEngine.Object.DestroyImmediate(potion.gameObject);
-                return true;
-            });
-        }
-
-        private static void CleanInventoryPanel()
-        {
-            EditPrefab(InventoryPrefabBuilder.PanelPath, root =>
-            {
-                var dead = new[] { Find(root, "Item_Material"), Find(root, "Item_ExpPotion") }.Where(t => t != null).ToArray();
-                if (dead.Length == 0) return false;
-                foreach (var t in dead) UnityEngine.Object.DestroyImmediate(t.gameObject);
-
-                var so = new SerializedObject(root.GetComponent<InventoryPanelView>());
-                var items = so.FindProperty("_items");
-                RemoveMissing(items);
-                for (var i = 0; i < items.arraySize; i++)
-                    ((RectTransform)((InventoryItemView)items.GetArrayElementAtIndex(i).objectReferenceValue).transform).anchoredPosition = InventoryPrefabBuilder.ItemPos(i);
-                so.ApplyModifiedPropertiesWithoutUndo();
                 return true;
             });
         }

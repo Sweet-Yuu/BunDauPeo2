@@ -19,7 +19,6 @@ namespace BunDauPeo.UI
         // Khai báo ngoài #if: không [SerializeField] trong #if (lệch bố cục serialize).
         [SerializeField] private Button _devButton;
         [SerializeField] private Button _closeButton;
-        [SerializeField] private Button _inventoryButton;
         [SerializeField] private Text _statusText;
         [SerializeField] private GameObject _resetConfirmRoot;
         [SerializeField] private Button _resetYesButton;
@@ -52,7 +51,6 @@ namespace BunDauPeo.UI
             RefreshItch();
             _languageLabel.text = MenuViewText.LanguageLabel();
             _closeButton.onClick.AddListener(_hub.CloseMenu);
-            _inventoryButton.onClick.AddListener(OpenInventory);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _devButton.onClick.AddListener(OpenDev);
 #else
@@ -133,7 +131,6 @@ namespace BunDauPeo.UI
         private void OnDisable()
         {
             if (_closeButton != null && _hub != null) _closeButton.onClick.RemoveListener(_hub.CloseMenu);
-            if (_inventoryButton != null) _inventoryButton.onClick.RemoveListener(OpenInventory);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_devButton != null) _devButton.onClick.RemoveListener(OpenDev);
 #endif
@@ -260,12 +257,10 @@ namespace BunDauPeo.UI
             });
         }
 
-        private static void OpenInventory() => InventoryOverlay.Show();
-
         private bool HasAllReferences()
         {
             var ok = _hub != null && _languageButton != null && _languageLabel != null && _resetButton != null && _devButton != null
-                     && _closeButton != null && _inventoryButton != null && _statusText != null && _resetConfirmRoot != null && _resetYesButton != null && _resetNoButton != null
+                     && _closeButton != null && _statusText != null && _resetConfirmRoot != null && _resetYesButton != null && _resetNoButton != null
                      && _deleteAccountButton != null && _deleteConfirmRoot != null && _deleteYesButton != null && _deleteNoButton != null;
             if (!ok) Debug.LogError($"{nameof(MenuView)}: references are not assigned.", this);
             return ok;

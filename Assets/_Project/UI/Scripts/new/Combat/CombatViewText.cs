@@ -5,6 +5,7 @@ using System.Linq;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using UnityEngine;
 
 namespace BunDauPeo.UI
@@ -68,6 +69,19 @@ namespace BunDauPeo.UI
             StageEnterStatus.WrongKind => EnterStageStatus.WrongKind,
             _ => EnterStageStatus.Unknown,
         });
+
+        // Item thưởng của trận thắng ("Vật phẩm: Mảnh X ×2") và dòng báo phần vượt trần đã vào Hộp quà (spec Item 8.3); rỗng khi không có.
+        public static string ItemsLine(IReadOnlyList<ItemCount> items)
+        {
+            var lines = GiftFormat.ItemLines(items);
+            return lines.Count == 0 ? "" : UiText.Format("combat.items_line", string.Join(", ", lines));
+        }
+
+        public static string OverflowLine(IReadOnlyList<ItemCount> mailed)
+        {
+            var total = GiftFormat.Total(mailed);
+            return total > 0 ? UiText.Format("combat.items_overflow", GiftFormat.Amount(total)) : "";
+        }
 
         // Chỉ trận chưa trả thể lực (NotPaid, từ dải DEV) là "trận thử"; trận đã trả mà không nhận được thưởng thì báo thẳng.
         public static string NoRewardLine(StageCompleteStatus status) =>

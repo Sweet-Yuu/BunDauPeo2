@@ -98,6 +98,8 @@ namespace BunDauPeo.UI
                 _rewardRow.Show(result.Rewards, result.FirstClear ? UiText.Get("combat.first_clear_tag") : "");
                 _staminaText.text = CombatViewText.WithExp(CombatViewText.StaminaUsed(result.StaminaSpent), result.StaminaSpent, service.IsPlayerAtMaxLevel);
                 _warningText.text = RestaurantViewText.SaveWarning(result.Saved);
+                _rewardText.text = CombatViewText.ItemsLine(result.Items);
+                _messageText.text = CombatViewText.OverflowLine(result.Mailed);
             }
             else
             {

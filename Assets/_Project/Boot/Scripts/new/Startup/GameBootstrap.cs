@@ -130,6 +130,7 @@ namespace BunDauPeo.Boot
             var gameData = GameDataBuilder.Build(_catalog, _bannerCatalog, _starConfig, _combatConfig, _newGameConfig, _missionCatalog,
                 _itemCatalog, _levelConfig, _restaurantConfig);
 
+            ItemCatalog devItems = null;
             var server = ServerFactory != null
                 ? ServerFactory()
                 : ServerChoice.Create(Application.isEditor, UseUgsInEditor, Debug.isDebugBuild);
@@ -138,7 +139,7 @@ namespace BunDauPeo.Boot
                 // Editor chế độ Local: bản đệm làm dữ liệu "server" để tiến độ còn qua các lần Play.
 #if UNITY_EDITOR
                 // Nút DEV "+Item" cấp Item thử (DevGrantItem); chỉ vào dữ liệu của server Local trong Editor, không vào bản xuất cho server thật.
-                var devItems = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemCatalog>(DevItemCatalogPath);
+                devItems = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemCatalog>(DevItemCatalogPath);
                 if (devItems != null) gameData.Items.AddRange(GameDataBuilder.ItemsOf(devItems));
 #endif
                 var local = new LocalGameServer(gameData);
@@ -158,6 +159,7 @@ namespace BunDauPeo.Boot
                 _restaurantConfig, _combatConfig, _starConfig, gameData, gameObject, account, _levelConfig);
             // Cache có thể null (game mới): khi đó chỉ giữ trong bộ nhớ tới lúc session dựng (Bind lưu hộ).
             _startup.Sound = new SoundSettings(cached, () => cached == null || new SaveService(SavePath).Save(cached));
+            _startup.Items = new ItemLookup(_itemCatalog, devItems);
             _startup.RegisterBase();
 
             _active = this;

@@ -64,6 +64,8 @@ namespace BunDauPeo.Boot
 
         // Cài đặt âm thanh sống suốt app (Tiêu đề cần trước khi có session); GameBootstrap gán trước RegisterBase.
         public SoundSettings Sound { get; set; }
+        // Tên, icon Item cho Kho đồ (GameBootstrap gán); null = mọi Id hiện như Id lạ.
+        public BunDauPeo.Items.ItemLookup Items { get; set; }
         public GameSession Session { get; private set; }
         public RestaurantService Restaurant { get; private set; }
         public CloudSync Sync { get; private set; }
@@ -80,6 +82,7 @@ namespace BunDauPeo.Boot
         {
             ServiceLocator.Register<IGameStarter>(this);
             if (Sound != null) ServiceLocator.Register(Sound);
+            if (Items != null) ServiceLocator.Register(Items);
             ServiceLocator.Register(_server);
             ServiceLocator.Register(_time);
             ServiceLocator.Register(_data);
@@ -316,10 +319,15 @@ namespace BunDauPeo.Boot
             var gifts = _gifts = new GiftService(_server, _gate, session.ApplyServerState,
                 () => GameLanguage.Code(GameLanguage.Current), () => _time.UtcNow.Ticks);
             ServiceLocator.Register(gifts);
+            var rewardMails = new RewardMailService(_server, _gate, session.ApplyServerState);
+            session.StateApplied += rewardMails.NotifyStateApplied;
+            ServiceLocator.Register(rewardMails);
+            var rewardSource = new RewardMailSource(session.Save);
             _mail = new MailService(session.Save, session.Persist,
                 WebDemo.IsWeb
-                    ? new IMailSource[] { new GiftMailSource(gifts, session.Save) } // web: nhắc đăng nhập đã nằm ở Hồ sơ (D-021)
-                    : new IMailSource[] { new LinkAccountMailSource(_account), new GiftMailSource(gifts, session.Save) }, _account, gifts);
+                    ? new IMailSource[] { new GiftMailSource(gifts, session.Save), rewardSource } // web: nhắc đăng nhập đã nằm ở Hồ sơ (D-021)
+                    : new IMailSource[] { new LinkAccountMailSource(_account), new GiftMailSource(gifts, session.Save), rewardSource },
+                _account, gifts, rewardMails);
             ServiceLocator.Register(_mail);
             var playerLevel = new PlayerLevelService(session.Save, _levelConfig, session.Persist);
             session.StateApplied += playerLevel.NotifyStateApplied;

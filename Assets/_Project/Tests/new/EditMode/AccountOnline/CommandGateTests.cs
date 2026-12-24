@@ -92,6 +92,36 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, settled);
         }
 
+        // Lô A xong thì lô kế B (Coin quán gom tiếp) được giữ chỗ ngay trong callback: B mất trả lời phải gửi lại bằng mã CỦA B,
+        // không mượn mã của A (server sẽ coi là gói đã nhận) và không đổi mã giữa hai lượt (server sẽ cộng hai lần).
+        [Test]
+        public async Task StagedNextBatch_LostReply_KeepsItsOwnRequestId()
+        {
+            string idA = null;
+            var idsB = new List<string>();
+            var settledB = 0;
+            _gate.Stage(id =>
+            {
+                idA = id;
+                return Task.FromResult(Reply(CommandCode.Ok));
+            }, _ => _gate.Stage(id =>
+            {
+                idsB.Add(id);
+                return Task.FromResult(idsB.Count == 1 ? OnlineResult<CommandResponse>.Fail(OnlineStatus.NetworkError) : Reply(CommandCode.Ok));
+            }, _ => settledB++));
+
+            await _gate.SendStagedAsync();
+            Assert.AreEqual(1, idsB.Count, "B was sent right after A in the same pass");
+            Assert.AreEqual(0, settledB, "B's reply was lost: not settled");
+
+            await _gate.SendStagedAsync();
+
+            Assert.AreEqual(2, idsB.Count);
+            Assert.AreEqual(idsB[0], idsB[1], "the retry keeps B's RequestId");
+            Assert.AreNotEqual(idA, idsB[0], "B has its own RequestId");
+            Assert.AreEqual(1, settledB);
+        }
+
         [Test]
         public async Task Unstage_LateReplyIsIgnored()
         {

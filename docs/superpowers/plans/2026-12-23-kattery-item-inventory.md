@@ -212,17 +212,17 @@ Song song: không. Task 1–5 nối tiếp (cùng `Rules`), 6–7 cùng dịch v
 
 **Interfaces — Consumes:** `Inventory`, `ItemCatalog`.
 
-- [ ] **Test trước** EditMode: `InventoryPrefab_HasNamedPlaceholders` (đủ tên `_PH` ở spec 9.2), `InventoryView_Tabs_FilterByGroup` (Khác chứa vé + Id lạ), `InventoryView_HidesZeroCount_OrderByGroupThenCatalog`, `InventoryView_EmptyTab_ShowsEmptyText_HidesInfo`, `InventoryView_Full_CounterRed_ShowsFullLine`, `RestaurantColumn_Slot1_IsInventoryButton_NoAfkButton`, `MenuHub_NoInventoryButton`, Review Focus 5: `InventoryView_UnknownId_GreyIconIdName`.
-- [ ] **Cài:** viết lại `InventoryPrefabBuilder` + `InventoryPanelView` theo spec 9.2 (dùng lại `InventoryOverlay`); icon `InventoryButton_PH_110x110` + `InventoryFullDot_PH_24x24` ở `ColumnPos(1)` bằng hàm vá scene chạy lại được; bỏ `_inventoryButton` khỏi `MenuView`. Khoá `inventory.*` vi+en.
-- [ ] **PlayMode** `Inventory_OpenFromRestaurantIcon_ShowsItems`.
-- [ ] EditMode **+~8**, PlayMode **+1**, 0 đỏ. Ảnh chụp 16:9 và 4:3 so với mockup.
+- [x] **Test trước** EditMode: `InventoryPrefab_HasNamedPlaceholders` (đủ tên `_PH` ở spec 9.2), `InventoryView_Tabs_FilterByGroup` (Khác chứa vé + Id lạ), `InventoryView_HidesZeroCount_OrderByGroupThenCatalog`, `InventoryView_EmptyTab_ShowsEmptyText_HidesInfo`, `InventoryView_Full_CounterRed_ShowsFullLine`, `RestaurantColumn_Slot1_IsInventoryButton_NoAfkButton`, `MenuHub_NoInventoryButton`, Review Focus 5: `InventoryView_UnknownId_GreyIconIdName`.
+- [x] **Cài:** viết lại `InventoryPrefabBuilder` + `InventoryPanelView` theo spec 9.2 (dùng lại `InventoryOverlay`); icon `InventoryButton_PH_110x110` + `InventoryFullDot_PH_24x24` ở `ColumnPos(1)` bằng hàm vá scene chạy lại được; bỏ `_inventoryButton` khỏi `MenuView`. Khoá `inventory.*` vi+en.
+- [x] **PlayMode** `Inventory_OpenFromRestaurantIcon_ShowsItems`.
+- [x] EditMode **+~8**, PlayMode **+1**, 0 đỏ. Ảnh chụp 16:9 (bỏ 4:3 theo unity-workflow.md, 🧭 đồng ý) ở `docs/superpowers/specs/kattery-inventory-impl/`. *(I-c: thực tế EditMode 2183 (+16 gồm 3 test review), PlayMode 136 (+2); icon đặt dưới nút mắt HUD vì scene đã chỉnh tay xếp nút mắt vào slot 1; khoá chữ đổi thành `inventory.tab_all`… vì bảng UI chỉ cho khoá một dấu chấm.)*
 
 ### Task 10: Hộp quà và màn kết quả trận (spec 6.3, 8.3)
 
-- [ ] **Test trước:** `Mailbox_ListsRewardMails_WithDashboardGifts`, `Mailbox_ClaimRewardMail_PartialFit_RemainderShown`, `Mailbox_ClaimAll_IncludesRewardMails`, `GiftFormat_ItemLine_IconNameCount`, `StageResult_ShowsItems_AndOverflowLine`.
-- [ ] **Cài:** dòng thư "Kho đầy: thưởng còn giữ" + nguồn (`mail.overflow.*`, `mail.source.*`) theo mockup C; màn kết quả hiện Item + dòng "N vật phẩm vào Hộp quà vì kho đầy".
-- [ ] **PlayMode** `Mailbox_ClaimOverflowMail`, `Character_LevelUpWithCoin`.
-- [ ] EditMode **+~5**, PlayMode **+2**, 0 đỏ. **Dừng playtest** (bảng Chia phiên).
+- [x] **Test trước:** `Mailbox_ListsRewardMails_WithDashboardGifts`, `Mailbox_ClaimRewardMail_PartialFit_RemainderShown`, `Mailbox_ClaimAll_IncludesRewardMails`, `GiftFormat_ItemLine_IconNameCount`, `StageResult_ShowsItems_AndOverflowLine`.
+- [x] **Cài:** dòng thư "Kho đầy: thưởng còn giữ" + nguồn (`mail.overflow.*`, `mail.source.*`) theo mockup C; màn kết quả hiện Item + dòng "N vật phẩm vào Hộp quà vì kho đầy".
+- [x] **PlayMode** `Mailbox_ClaimOverflowMail`, `Character_LevelUpWithCoin`.
+- [x] EditMode **+~5**, PlayMode **+2**, 0 đỏ. **Dừng playtest** (bảng Chia phiên). *(`Character_LevelUpWithCoin` đã phủ bởi `LevelFlowPlayTests.UpgradeCharacter_RaisesStatsAndSpendsCost`; ảnh màn kết quả trận chụp bằng test `BattleResult_ShowsItemsAndOverflowLine` với dữ liệu test, vì không màn thật nào thưởng Item: `kattery-inventory-impl/i-c-battle-result-items.png`. Chơi thử do test tự động làm theo lời user; chưa ai chơi tay.)*
 
 ### Task 11: Docs, Archify, graphify (spec 11)
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using BunDauPeo.Core;
+using BunDauPeo.Items;
 using BunDauPeo.Rules;
 
 namespace BunDauPeo.UI
@@ -29,18 +30,23 @@ namespace BunDauPeo.UI
             return GameLanguage.Current == Language.Vi ? text.Replace(',', '.') : text;
         }
 
-        // Gộp theo loại, thứ tự Gem, Coin; bỏ loại tổng 0 hoặc loại lạ. Dòng Item thêm ở Task 10 của spec Item.
+        // Gộp theo loại, thứ tự Gem, Coin, rồi Item (Type = Id Item, spec Item 7.1) theo thứ tự quà; bỏ loại tổng 0 và loại không phải Gem/Coin/Item đã biết (Id lạ của server mới hơn).
         public static List<string> Lines(IEnumerable<GiftReward> rewards)
         {
             long gem = 0, coin = 0;
+            ServiceLocator.TryGet(out ItemLookup lookup);
+            var items = new List<ItemCount>();
             foreach (var r in rewards)
             {
                 if (r == null) continue;
                 if (r.Type == GiftRules.Gem) gem += r.Amount;
                 else if (r.Type == GiftRules.Coin) coin += r.Amount;
+                else if (r.Amount > 0 && lookup?.Find(r.Type) != null) items.Add(new ItemCount(r.Type, r.Amount));
             }
 
-            return Lines(gem, coin);
+            var lines = Lines(gem, coin);
+            lines.AddRange(ItemLines(items));
+            return lines;
         }
 
         public static List<string> Lines(long gem, long coin)
@@ -49,6 +55,49 @@ namespace BunDauPeo.UI
             if (gem > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Gem) + " " + Amount(gem));
             if (coin > 0) lines.Add(CombatViewText.CurrencyName(CurrencyType.Coin) + " " + Amount(coin));
             return lines;
+        }
+
+        // "Cá khô ×6": mỗi Item một dòng, tên theo ItemLookup (Id lạ hiện Id), gộp Id trùng.
+        public static List<string> ItemLines(IEnumerable<ItemCount> items)
+        {
+            ServiceLocator.TryGet(out ItemLookup lookup);
+            var merged = new List<ItemCount>();
+            if (items != null)
+                foreach (var item in items)
+                {
+                    if (item.Count <= 0) continue;
+                    var at = merged.FindIndex(m => m.Id == item.Id);
+                    if (at < 0) merged.Add(item);
+                    else merged[at] = new ItemCount(item.Id, merged[at].Count + item.Count);
+                }
+
+            return merged.ConvertAll(m => InventoryText.Line(lookup?.Find(m.Id), m.Id, m.Count));
+        }
+
+        public static long Total(IEnumerable<ItemCount> items)
+        {
+            long total = 0;
+            if (items != null)
+                foreach (var item in items) total += item.Count;
+            return total;
+        }
+
+        // Khoá nguồn của server → khoá chữ UI (bảng UI chỉ cho khoá một dấu chấm).
+        private static readonly Dictionary<string, string> SourceKeys = new()
+        {
+            { "mail.source.stage", "mail.source_stage" }, { "mail.source.mission", "mail.source_mission" }, { "mail.source.gift", "mail.source_gift" },
+            { "mail.source.gacha", "mail.source_gacha" }, { "mail.source.dev", "mail.source_dev" },
+        };
+
+        // Nguồn thư thưởng: khoá của server + tham số (stage "st_1_3" → "Ải 1-3"). Khoá lạ (server mới hơn) hiện nguyên khoá.
+        public static string SourceLine(string key, string arg)
+        {
+            if (string.IsNullOrEmpty(key)) return "";
+            if (!SourceKeys.TryGetValue(key, out var uiKey)) return key;
+            arg ??= "";
+            var at = arg.IndexOf('_');
+            if (key == "mail.source.stage" && at >= 0) arg = arg.Substring(at + 1).Replace('_', '-');
+            return string.Format(CultureInfo.InvariantCulture, UiText.Get(uiKey), arg);
         }
     }
 }

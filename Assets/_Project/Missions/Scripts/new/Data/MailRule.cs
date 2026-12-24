@@ -5,7 +5,7 @@ using BunDauPeo.Rules;
 
 namespace BunDauPeo.Missions
 {
-    public enum MailAction { None, LinkAccount, ClaimGift }
+    public enum MailAction { None, LinkAccount, ClaimGift, ClaimReward }
 
     // Một thư trong Hộp thư (spec đợt 3 8.2). Id ổn định: MailRead của save lưu các Id đã mở.
     public sealed class MailItem
@@ -21,6 +21,10 @@ namespace BunDauPeo.Missions
         public List<GiftReward> Rewards = new();
         public long ExpiresUtcTicks;
         public bool Claimed;
+        // Thư thưởng vượt trần kho (spec Item 6.3): Item còn giữ và nguồn (SourceKey + SourceArg); thư hết Item thì server xoá.
+        public List<ItemCount> Items = new();
+        public string SourceKey = "";
+        public string SourceArg = "";
     }
 
     // Nguồn thư: đợt 3 chỉ có LinkAccountMailSource; đợt 4 thêm nguồn thư quà từ server mà không sửa trang.
@@ -76,9 +80,9 @@ namespace BunDauPeo.Missions
             return count;
         }
 
-        // Thư ghim không xoá được; thư quà chưa nhận không xoá được dù đã đọc (spec đợt 4 3.4).
+        // Thư ghim không xoá được; thư quà chưa nhận không xoá được dù đã đọc (spec đợt 4 3.4); thư thưởng vượt trần tự mất khi nhận hết (server xoá).
         private static bool Deletable(MailItem item, PlayerSave save) =>
-            !item.Pinned && !Unread(item, save) && (item.Action != MailAction.ClaimGift || item.Claimed);
+            !item.Pinned && !Unread(item, save) && item.Action != MailAction.ClaimReward && (item.Action != MailAction.ClaimGift || item.Claimed);
 
         public static bool CanDeleteRead(IEnumerable<MailItem> items, PlayerSave save)
         {

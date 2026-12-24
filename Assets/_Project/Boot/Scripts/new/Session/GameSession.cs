@@ -170,6 +170,8 @@ namespace BunDauPeo.Boot
 
             coins?.Clear();
             var reset = ResetToDefaults();
+            // Server đã xoá số món mua: máy không xoá được bản đệm vẫn phải quên số đã nhận, nếu không món mua lại đúng số cũ bị coi là đã nhận.
+            if (!reset) Save.Furniture.BoughtReceived.Clear();
             // Xoá bản đệm lỗi thì bộ nhớ giữ nguyên (không đổi nửa vời); Gem/nhân vật khớp server ở lần mở sau.
             if (reset && result.Value != null) ApplyServerState(result.Value);
             sync.Resume();
