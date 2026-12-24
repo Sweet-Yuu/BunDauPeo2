@@ -47,7 +47,7 @@ Không tự đổi hướng game so với `docs/vision/vision.md`; muốn đổi
 - Giữ nguyên `.asmdef` và `AssemblyInfo.cs` ở gốc thư mục tương ứng; không tạo thêm assembly/namespace khi chỉ tổ chức lại folder. Bản đồ chi tiết ở [docs/project/structure.md](../project/structure.md).
 - Chuyển code/ảnh vào `old/` phải di chuyển **cùng file `.meta`** để giữ GUID; không sửa/xoá tay nội dung `.meta`. Khi chuyển asset ra khỏi `old/`, cập nhật mọi đường dẫn hard-code (`Resources.Load`, editor builder, test đọc file, tool Python).
 - **Code C# trong `old/` tắt biên dịch (D-025):** thư mục `old/` có file `.cs` thì có `.asmdef` riêng `BunDauPeo.<Tính năng>.Old` với `defineConstraints: ["BDP_OLD"]` (test cũ tương tự). Không định nghĩa `BDP_OLD` trong ProjectSettings; code `new/` không tham chiếu assembly `.Old`. Đây là ngoại lệ duy nhất của luật không tạo thêm assembly ở trên. `defineConstraints` chỉ có tác dụng trong Unity: code vào `Rules/old/` thì phải loại khỏi csproj của `ServerModule` nữa.
-- Ngoại lệ giữ nguyên đường dẫn engine/Addressables: `Scenes/`, `Settings/`, `Localization/`, `AddressableAssetsData/`, `Assets/Plugins/`, `__Vux/`, `_Scratch/`. Các thư mục chỉ có `.gitkeep` giữ chỗ dùng `new/.gitkeep` + `old/.gitkeep`.
+- Ngoại lệ giữ nguyên đường dẫn engine/Addressables: `_Scenes/`, `Settings/`, `Localization/`, `AddressableAssetsData/`, `Assets/Plugins/`, `__Vux/`, `_Scratch/`. Các thư mục chỉ có `.gitkeep` giữ chỗ dùng `new/.gitkeep` + `old/.gitkeep`.
 - `Resources.Load` đi qua `Resources/new/...`; resource path trong code/editor/test phải trỏ theo `new/...`; test kiểm tra scene không phụ thuộc `old/` dùng `/old/`.
 
 ### 2.2. Graphify + Archify song song với thiết kế game (user chốt 2026-12-22)
