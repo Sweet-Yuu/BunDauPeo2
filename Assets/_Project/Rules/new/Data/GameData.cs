@@ -11,6 +11,14 @@ namespace BunDauPeo.Rules
         public string Id = "";
         public int Rarity;
         public int BaseStars;
+        // Trận cờ (spec Trận cờ 5.2). ChessClass: giá trị enum cùng tên, 0 là chưa có số liệu.
+        public int ChessClass;
+        public int Hp;
+        public int Attack;
+        public int CritPercent;
+        public List<ChessSkillData> Skills = new();
+        public ChessSkillData Ultimate = new();
+        public ChessPromotionData Promotion = new();
     }
 
     [Serializable]
@@ -48,6 +56,9 @@ namespace BunDauPeo.Rules
         public int StaminaCost;
         public RewardData FirstClear = new();
         public RewardData Repeat = new();
+        public int RecommendedLevel;
+        public int AiLevel;
+        public List<ChessEnemyData> Enemies = new();
     }
 
     [Serializable]
@@ -123,5 +134,6 @@ namespace BunDauPeo.Rules
         public List<FurniturePriceData> FurniturePrices = new();
         // Lệnh tạm ReportRestaurantCoin (spec Item 7.6).
         public long RestaurantCoinPerMinuteCap;
+        public ChessRulesData Chess = new();
     }
 }

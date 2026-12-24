@@ -30,6 +30,7 @@
 Dùng đúng khối lệnh trong [kế hoạch Item](2026-12-23-kattery-item-inventory.md) mục "Lệnh dùng chung". Chạy `unity status` thành một lệnh riêng trước lệnh batch (L-020).
 
 **Số gốc:** Task 1 đo và ghi vào đây: EditMode **E0**, PlayMode **P0**, dotnet **D0**. Đỏ có sẵn thì dừng, báo 🧭. r = số test chuyển vào `old/`.
+Đo 2026-12-24 (sau Item I-d, `b837e0e`): **E0 = 2183** (2175 đạt / 8 skip), **P0 = 139** (127 đạt / 12 skip), **D0 = 51** (51 đạt), 0 đỏ.
 
 ## Review Focus
 
@@ -92,18 +93,18 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 - `static class ChessRules`: `ChessState Create(GameData data, StageData stage, IReadOnlyList<ChessPlacement> team, uint seed)`; `List<ChessMove> LegalMoves(GameData data, ChessState s)`; `void Apply(GameData data, ChessState s, ChessMove m, List<ChessEvent> events)`; `ChessFormationError CheckFormation(GameData data, IReadOnlyList<ChessPlacement> team)` với `{ None, NoKing, TooManyKings, TooManyQueens, TooManySlots, TooFewPieces, DuplicateCharacter, BadCell, UnknownCharacter }`.
 - `GameData` thêm `ChessRulesData Chess { int TurnLimit, CritPercent, UltimateStartCooldown, SlotLimit, PercentPerLevel, PercentPerStar; List<ChessClassData> Classes { int Class, Slots, MaxCount } }`. `CharacterData` thêm `ChessClass, Hp, Attack, CritPercent, List<ChessSkillData> Skills, ChessSkillData Ultimate, ChessPromotionData Promotion`. `StageData` thêm `RecommendedLevel, AiLevel, List<ChessEnemyData> Enemies { string CharacterId; int Level, Column, Row }`. Kiểu chiêu ở Task 2.
 
-- [ ] **Số gốc** E0, P0, D0, ghi vào mục Lệnh dùng chung.
-- [ ] **`ChessTestData`** (không dùng Unity, để dotnet biên dịch chung): 6 nhân vật, số giữa khoảng: Vua 300/15/0, Hậu 150/40/20, Xe 170/29/8, Tượng 100/25/12, Mã 118/33/25, Tốt 70/18/10; hàm `Board("...")` dựng bàn từ 6 dòng chữ (hoa = mình, thường = địch).
-- [ ] **Test trước (đỏ)** `ChessMoveTests`: `King_CenterOfEmptyBoard_8Moves`, `Rook_StopsAtAlly_CapturesFirstEnemy`, `Bishop_…` cùng ý, `Queen_…` cùng ý, `Knight_JumpsOverPieces`, `Pawn_ForwardOneOnly_NotWhenBlocked`, `Pawn_CapturesDiagonalForwardOnly`, `EnemyPawn_MovesTowardRow0`; nhập thành: `Castle_ThreeEmpty_KingMovesTwo_RookBeside`, `Castle_OneEmpty_KingMovesOne`, `Castle_Adjacent_Swap`, `Castle_NotOnHomeRow_Illegal`, `Castle_Blocked_Illegal`, `Castle_SecondTime_Illegal`, `Castle_AfterKingMovedAndReturned_StillLegal`.
-- [ ] **Test trước** `ChessCaptureTests`:
+- [x] **Số gốc** E0, P0, D0, ghi vào mục Lệnh dùng chung.
+- [x] **`ChessTestData`** (không dùng Unity, để dotnet biên dịch chung): 6 nhân vật, số giữa khoảng: Vua 300/15/0, Hậu 150/40/20, Xe 170/29/8, Tượng 100/25/12, Mã 118/33/25, Tốt 70/18/10; hàm `Board("...")` dựng bàn từ 6 dòng chữ (hoa = mình, thường = địch).
+- [x] **Test trước (đỏ)** `ChessMoveTests`: `King_CenterOfEmptyBoard_8Moves`, `Rook_StopsAtAlly_CapturesFirstEnemy`, `Bishop_…` cùng ý, `Queen_…` cùng ý, `Knight_JumpsOverPieces`, `Pawn_ForwardOneOnly_NotWhenBlocked`, `Pawn_CapturesDiagonalForwardOnly`, `EnemyPawn_MovesTowardRow0`; nhập thành: `Castle_ThreeEmpty_KingMovesTwo_RookBeside`, `Castle_OneEmpty_KingMovesOne`, `Castle_Adjacent_Swap`, `Castle_NotOnHomeRow_Illegal`, `Castle_Blocked_Illegal`, `Castle_SecondTime_Illegal`, `Castle_AfterKingMovedAndReturned_StillLegal`.
+- [x] **Test trước** `ChessCaptureTests`:
   - `Capture_DefenderSurvives_CountersAndAttackerBounces`: Mã 118 đánh Vua 300, không chí mạng → Vua 267, Mã 103, Mã ở ô cũ.
   - `Capture_DefenderDies_AttackerTakesCell_NoCounter`; `Capture_AttackerDiesFromCounter_OldCellEmpty`.
   - `Damage_Crit_150Percent` (33 → 50: làm tròn nửa lên từ 49,5), `Damage_Minimum1`, `Damage_IntegerRounding_MultipliesInAppliedOrder`.
   - `Stats_Level5Star1_Plus18Percent_HpAttackOnly` (4 cấp × 2% + 10%; chí mạng không đổi).
   - `CheckFormation_*`: một test mỗi mã lỗi, và `CheckFormation_KingQueenRookBishopKnight_Valid` (đúng 6 chỗ).
-- [ ] **Cài** các kiểu trên. `ChessRandom`: xorshift32 trên `ChessState.Random`, `int Next(ref uint state, int max)`; seed 0 đổi thành hằng khác 0. Chí mạng: `Next(100) < Crit`. Mỗi đòn luôn rút đúng một số, kể cả khi chí mạng 0%, để thứ tự RNG không phụ thuộc chỉ số.
-- [ ] `LegalMoves` trả thứ tự cố định: theo `Id` quân, rồi loại nước, rồi chiêu, rồi ô. Test `LegalMoves_OrderIsStable`.
-- [ ] EditMode **E0+~22**, 0 đỏ.
+- [x] **Cài** các kiểu trên. `ChessRandom`: xorshift32 trên `ChessState.Random`, `int Next(ref uint state, int max)`; seed 0 đổi thành hằng khác 0. Chí mạng: `Next(100) < Crit`. Mỗi đòn luôn rút đúng một số, kể cả khi chí mạng 0%, để thứ tự RNG không phụ thuộc chỉ số.
+- [x] `LegalMoves` trả thứ tự cố định: theo `Id` quân, rồi loại nước, rồi chiêu, rồi ô. Test `LegalMoves_OrderIsStable`.
+- [x] EditMode **E0+~22**, 0 đỏ.
 
 ### Task 2: Chiêu, hiệu ứng, phong cấp, kết thúc trận (spec 3.2, 4.2, 4.3, 4.5)
 
@@ -114,23 +115,23 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 
 `Around` = không cần chọn, vùng tính từ chính quân dùng. `Any` tính cả chéo, bỏ qua quân chắn; `Line` và `Diagonal` bị chắn; `SameRowColumn` không bị chắn.
 
-- [ ] **`ChessTestData`** thêm đủ 24 chiêu + phong cấp đúng bảng spec 3.2.
-- [ ] **Test trước** `ChessSkillTests`: **một test cho mỗi chiêu**, tên `<TênChiêuTiếngAnh>_<kết quả>`, kiểm tầm, vùng, số và CD theo bảng spec 3.2. Các điểm dễ sai phải có tên riêng:
+- [x] **`ChessTestData`** thêm đủ 24 chiêu + phong cấp đúng bảng spec 3.2.
+- [x] **Test trước** `ChessSkillTests`: **một test cho mỗi chiêu**, tên `<TênChiêuTiếngAnh>_<kết quả>`, kiểm tầm, vùng, số và CD theo bảng spec 3.2. Các điểm dễ sai phải có tên riêng:
   - `Rally_Stacks_225Percent` (×1,5 hai lần), `Fortress_IncludesKing_3x3Only`, `Command_ReducesUltimateToo_NotSelf`.
   - `DoubleDash_FirstMoveCaptured_NoSecond`, `DoubleDash_SecondMayCapture`, `DoubleDash_SkipExtra_EndsTurn`.
   - `Pierce_BlockedByPiece`, `Shelter_IgnoresBlockers`, `Sweep_HitsThroughPieces_NotAllies`.
   - `Smite_NoDamage_HealsAlliesOnly_NotAboveMax`, `Curse_DiagonalOnly_150Percent`.
   - `KnightDash_PassesOverPieces_RookDashDoesNot`, `FinalPounce_Kill_GrantsExtraMove`, `FinalPounce_NoKill_NoExtra`, `ExtraMove_CannotUseSkill`.
   - `DamageSkill_NoCounter_CasterStays`, `AreaSkill_NoTarget_NotLegal`, `MoveSkill_CapturesWithCounter`.
-- [ ] **Test trước** `ChessTurnTests`:
+- [x] **Test trước** `ChessTurnTests`:
   - CD: `Cooldown3_NeedsThreeOwnMoves`, `Ultimate_StartsAt2_SkillsReady`, `Cooldown_CountsOwnSideOnly`.
   - Hiệu ứng: `Buff2Turns_LastsTwoOwnMovesAfterCast`, `Debuff2Turns_CountsVictimSideMoves`, `Stun_NoMoveNoSkillNoCounter_OneTurn`, `CritBonus_TakesHighest_Max100`.
   - Phong cấp: `Pawn_ReachesLastRow_BecomesQueen_Hp150Attack150_Heal50_StatusesCleared`, `Pawn_PromotesBySideStepOrCapture`, `Promoted_OnlyUltimate_Cooldown3_ReadyNextMove`, `Promotion_IgnoresQueenLimit`.
   - Kết thúc: `EnemyKingDies_Won`, `LoneKing_KeepsPlaying`, `Turn50Ends_Lost`, `TurnsUsed_CountsBothSides` (0 lúc đầu, 1 sau nước của địch).
   - Review Focus 4: `NoMoves_PassesWithEvent`, `BothSidesStuck_EndsAtTurn50`.
   - Review Focus 5: `PlayerKingDiesFromCounter_LostImmediately`, `EnemyKingDiesInAreaUltimate_WonNoExtraMove`.
-- [ ] **Cài** `ChessSkills` (tầm, vùng, áp hiệu ứng; `ChessRules.AreaCells/RangeCells` gọi sang đây) và phần kết thúc nước trong `ChessRules`. `Apply` tự qua lượt cho bên không còn nước, phát `TurnPassed`. Nước không hợp lệ thì ném `ArgumentException`, không đổi state.
-- [ ] EditMode **E0+~58**, 0 đỏ.
+- [x] **Cài** `ChessSkills` (tầm, vùng, áp hiệu ứng; `ChessRules.AreaCells/RangeCells` gọi sang đây) và phần kết thúc nước trong `ChessRules`. `Apply` tự qua lượt cho bên không còn nước, phát `TurnPassed`. Nước không hợp lệ thì ném `ArgumentException`, không đổi state.
+- [x] EditMode **E0+~58**, 0 đỏ.
 
 ### Task 3: AI địch và chơi lại trận (spec 5.1, 5.3, 5.4)
 
@@ -138,13 +139,13 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 - `static class ChessAi { ChessMove Choose(GameData data, ChessState s, int level); }`, `ChessAiLevel { Easy = 0, Normal = 1 }`. Không đổi `s`, không tiêu `s.Random`.
 - `static class ChessReplay { ChessReplayResult Run(GameData data, StageData stage, IReadOnlyList<ChessPlacement> team, uint seed, IReadOnlyList<ChessMove> playerMoves); string DataMark(GameData data); }`; `struct ChessReplayResult { ChessReplayStatus Status; int TurnsUsed; uint Checksum; }`, `ChessReplayStatus { Won, Lost, Unfinished, IllegalMove, TooManyMoves }`.
 
-**Điểm của AI** (số nguyên, đơn vị 1/1000; lấy từ bot đã thử): thắng/thua ±100.000.000. Vua: `10000 × máu/máu tối đa`. Quân khác: `giá × (500 + 500 × máu/tối đa) / 1000`, giá Hậu 9000, Xe 5000, Mã 4000, Tượng 3500, Tốt 1500, đã phong cấp 7000. Tốt +250 mỗi hàng đã tiến. Mỗi buff +120, mỗi debuff −600. Mỗi quân mình (trừ Vua) −90 × khoảng cách ô tới Vua đối phương. Điểm = tổng bên mình − tổng đối phương (khoảng cách chỉ tính cho bên mình). Thử nước với `NoCrit = true`. **Dễ** cộng ngẫu nhiên 0–1999 mỗi nước, RNG lấy từ bản sao `s.Random` trộn hằng số.
+**Điểm của AI** (số nguyên, đơn vị 1/1000; lấy từ bot đã thử): thắng/thua ±100.000.000. Vua: `10000 × máu/máu tối đa`. Quân khác: `giá × (500 + 500 × máu/tối đa) / 1000`, giá Hậu 9000, Xe 5000, Mã 4000, Tượng 3500, Tốt 1500, đã phong cấp 7000. Tốt +250 mỗi hàng đã tiến. Mỗi buff +120, mỗi debuff −600. Mỗi quân mình (trừ Vua) −90 × khoảng cách ô tới Vua đối phương. Điểm = tổng bên mình − tổng đối phương (khoảng cách chỉ tính cho bên mình). Thử nước với `NoCrit = true`. **Dễ** cộng ngẫu nhiên 0–1999 mỗi nước, RNG lấy từ bản sao `s.Random` trộn hằng số và số lượt (chỉ trộn hằng số thì khi chưa ai đánh, địch lặp lại một nước mãi).
 
-- [ ] **Test trước** `ChessAiTests`: `Choose_AlwaysLegal_200RandomPositions`, `Normal_KillsKingWhenPossible`, `Normal_SameState_SameMove`, `Choose_DoesNotChangeState`, `Easy_SometimesDiffersFromNormal`, `Ai_AdvancesTowardKing_WithinTenMoves` (bàn trống hai Vua + 1 Xe địch: khoảng cách giảm).
-- [ ] **Test trước** `ChessReplayTests`: `Run_RecordedWin_ReturnsWon_SameChecksum`, `Run_IllegalMove_Rejected`, `Run_MovesAfterEnd_Rejected`, `Run_MissingMoves_Unfinished`, `Run_Over100Moves_TooManyMoves` (trần = `TurnLimit × 2`), `DataMark_ChangesWithSkillNumber_NotWithGachaPrice`.
-- [ ] **So Unity với server:** `ChessParity_200Games_ChecksumMatches`: hai AI mức Vừa (`Normal`) tự đánh 200 ván từ `ChessTestData`, seed 1–200, gộp checksum thành một số. Cùng hằng số mong đợi trong test Unity và `ChessParityTests` (dotnet; csproj test thêm `<Compile Include>` tới `ChessTestData.cs`). Đổi luật thì đổi cả hai trong cùng task.
-- [ ] **Đo sơ bộ** trong dotnet: `Replay_LongestGame_Under100ms` (50 lượt, địch 8 quân, lấy trung vị 20 lần).
-- [ ] EditMode **E0+~70**, dotnet **D0+~3**, 0 đỏ. Review độc lập xhigh. Hết phiên T-a.
+- [x] **Test trước** `ChessAiTests`: `Choose_AlwaysLegal_200RandomPositions`, `Normal_KillsKingWhenPossible`, `Normal_SameState_SameMove`, `Choose_DoesNotChangeState`, `Easy_SometimesDiffersFromNormal`, `Ai_AdvancesTowardKing_WithinTenMoves` (bàn trống hai Vua + 1 Xe địch: khoảng cách giảm).
+- [x] **Test trước** `ChessReplayTests`: `Run_RecordedWin_ReturnsWon_SameChecksum`, `Run_IllegalMove_Rejected`, `Run_MovesAfterEnd_Rejected`, `Run_MissingMoves_Unfinished`, `Run_Over100Moves_TooManyMoves` (trần = `TurnLimit × 2`), `DataMark_ChangesWithSkillNumber_NotWithGachaPrice`.
+- [x] **So Unity với server:** `ChessParity_200Games_ChecksumMatches`: hai AI mức Vừa (`Normal`) tự đánh 200 ván từ `ChessTestData`, seed 1–200, gộp checksum thành một số. Cùng hằng số mong đợi trong test Unity và `ChessParityTests` (dotnet; csproj test thêm `<Compile Include>` tới `ChessTestData.cs`). Đổi luật thì đổi cả hai trong cùng task.
+- [x] **Đo sơ bộ** trong dotnet: `Replay_LongestGame_ReportsTime` (50 lượt, địch 8 quân, trung vị 20 lần; chỉ ghi số, không đặt ngưỡng theo brief T-a). Đo 2026-12-24: khoảng **40 ms**.
+- [x] EditMode **E0+~70**, dotnet **D0+~3**, 0 đỏ. Review độc lập xhigh. Hết phiên T-a.
 
 ### Task 4: Dữ liệu trong Inspector và xuất cho server (spec 3, 5.2, 7)
 

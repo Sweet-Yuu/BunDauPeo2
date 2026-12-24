@@ -22,6 +22,11 @@
         <Using Include="NUnit.Framework" />
     </ItemGroup>
 
+    <!-- Trận cờ mẫu dùng chung với test Unity, để hai bên so cùng một hằng số (ChessParityTests). -->
+    <ItemGroup>
+        <Compile Include="..\..\Assets\_Project\Tests\new\EditMode\Chess\ChessTestData.cs" Link="ChessTestData.cs" />
+    </ItemGroup>
+
     <ItemGroup>
         <ProjectReference Include="..\BunDauPeoServer\BunDauPeoServer.csproj" />
     </ItemGroup>

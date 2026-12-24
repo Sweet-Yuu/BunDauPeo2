@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-091 — AI lấy số ngẫu nhiên từ RNG của trận nên lặp mãi một nước (2026-12-24)  #script #process
+- Triệu chứng: AI Dễ của trận cờ đi qua đi lại hai ô tới hết 50 lượt khi hai bên chưa đánh nhau (khoảng 1/6 số hạt giống ở một thế thử).
+- Nguyên nhân gốc: điểm ngẫu nhiên lấy từ bản sao `s.Random`, mà số này chỉ đổi khi có đòn đánh; test tiến lên chỉ thử một hạt giống.
+- Luật từ nay: số ngẫu nhiên suy từ trạng thái phải trộn thứ luôn đổi mỗi lượt (`TurnsUsed`); test hành vi AI chạy nhiều hạt giống và có ca đối thủ đứng yên.
+
 ### L-090 — Sửa hàng chờ ở một đường gửi mà bỏ sót đường kia (2026-12-24)  #script #process
 - Triệu chứng: sau một lần mất trả lời, hàng chờ Coin quán mãi chậm một lô: tạm dừng app không gửi hết. Vòng "lô cũ xong thì gửi lô kế" chỉ được thêm ở `CommandGate.RunAsync`, thiếu ở `SendOnceAsync`; test cũ lại ghi luôn số sai làm mong đợi.
 - Luật từ nay: sửa cách gửi hay chốt lô thì sửa cả hai đường của `CommandGate` (lệnh người chơi và gửi nền), kèm test "lỗi một lần rồi mạng tốt nhiều lượt" kiểm số chờ về 0.
