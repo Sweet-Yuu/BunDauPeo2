@@ -35,6 +35,51 @@ namespace BunDauPeo.UI
         }
     }
 
+    public enum StageOpen { None, Info, Formation }
+
+    // Việc mở thêm sau khi nạp lại Lobby từ màn kết quả trận cờ: chi tiết một mèo, hoặc hộp thông tin / đội hình của màn đang chọn
+    // (màn lấy từ focusStageId của HubPending). Chỉ có nghĩa với lần nạp kế; HubNav.Awake lấy rồi xoá.
+    public static class HubFocus
+    {
+        private static string _character;
+        private static bool _starTab;
+        private static StageOpen _stage;
+
+        public static void Character(string id, bool starTab)
+        {
+            _character = id;
+            _starTab = starTab;
+        }
+
+        public static void Stage(StageOpen what) => _stage = what;
+
+        public static bool TakeCharacter(out string id, out bool starTab)
+        {
+            id = _character;
+            starTab = _starTab;
+            _character = null;
+            _starTab = false;
+            return id != null;
+        }
+
+        public static StageOpen TakeStage()
+        {
+            var what = _stage;
+            _stage = StageOpen.None;
+            return what;
+        }
+
+        public static void Clear()
+        {
+            TakeCharacter(out _, out _);
+            TakeStage();
+        }
+
+        // Tắt domain reload thì static sống qua các lần Play.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Clear();
+    }
+
     // Ô chờ mở sau khi nạp lại Restaurant (đổi ngôn ngữ, về từ trận). Lấy một lần rồi xoá.
     public static class HubPending
     {

@@ -115,7 +115,15 @@ namespace BunDauPeo.UI
             {
                 _stageMap.Open(focusStageId);
                 ApplyLobbyHud();
+                switch (HubFocus.TakeStage())
+                {
+                    case StageOpen.Info: _stageMap.OpenInfo(focusStageId); break;
+                    case StageOpen.Formation: _stageMap.OpenFormation(focusStageId); break;
+                }
             }
+
+            // Mèo cần mở chi tiết do CharactersView lấy lúc bật panel; ô chờ không phải Nhân vật thì bỏ để lần sau không mở nhầm.
+            if (State.Current != HubTab.Characters) HubFocus.TakeCharacter(out _, out _);
         }
 
         private void OnEnable()

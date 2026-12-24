@@ -171,7 +171,7 @@ namespace BunDauPeo.PlayModeTests
             Debug.Log("Smoke test screenshot: " + shot);
 
             _step = "7 về bản đồ";
-            yield return ClickWhenReady(ChessSteps.LeaveButton);
+            yield return ClickWhenReady(ChessSteps.WinMapButton);
             yield return WaitForScene(BattleView.RestaurantScene);
 
             // So từng trường chứ không so cả JSON: quán còn chạy ngầm và đổi DailyPresence, Coin chờ gửi trong bộ nhớ sau lần lưu cuối.

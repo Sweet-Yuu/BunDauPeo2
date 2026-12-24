@@ -18,9 +18,12 @@ namespace BunDauPeo.Combat
     {
         private static readonly IReadOnlyList<CurrencyAmount> NoRewards = Array.Empty<CurrencyAmount>();
 
-        internal StageCompleteResult(StageCompleteStatus status, bool firstClear = false, IReadOnlyList<CurrencyAmount> rewards = null,
-            int staminaSpent = 0, bool saved = false, IReadOnlyList<ItemCount> items = null, IReadOnlyList<ItemCount> mailed = null)
+        public StageCompleteResult(StageCompleteStatus status, bool firstClear = false, IReadOnlyList<CurrencyAmount> rewards = null,
+            int staminaSpent = 0, bool saved = false, IReadOnlyList<ItemCount> items = null, IReadOnlyList<ItemCount> mailed = null,
+            RewardData fixedReward = null, RewardData onceReward = null)
         {
+            Fixed = fixedReward ?? new RewardData();
+            Once = onceReward ?? new RewardData();
             Status = status;
             FirstClear = firstClear;
             Rewards = rewards ?? NoRewards;
@@ -36,6 +39,9 @@ namespace BunDauPeo.Combat
         // Item thưởng đã vào kho, và phần dư vào thư vì kho đầy.
         public IReadOnlyList<ItemCount> Items { get; }
         public IReadOnlyList<ItemCount> Mailed { get; }
+        // Server tách thưởng theo nguồn (spec Trận cờ 8): Cố định mỗi lần thắng, Một lần chỉ ở lần đầu.
+        public RewardData Fixed { get; }
+        public RewardData Once { get; }
         // Thể lực đã trả (lúc vào trận, hoặc trong lệnh quét), chỉ để hiện.
         public int StaminaSpent { get; }
         public bool Saved { get; }
@@ -278,7 +284,7 @@ namespace BunDauPeo.Combat
             if (payload.Coin > 0) rewards.Add(new CurrencyAmount(CurrencyType.Coin, payload.Coin));
             if (payload.Gem > 0) rewards.Add(new CurrencyAmount(CurrencyType.Gem, payload.Gem));
             return new StageCompleteResult(StageCompleteStatus.Success, payload.FirstClear, rewards, staminaPaid + payload.StaminaCost, saved,
-                payload.Items, payload.Mailed);
+                payload.Items, payload.Mailed, payload.Fixed, payload.Once);
         }
 
         public async Task<StageCompleteResult> CompleteStoryAsync(string id)
@@ -314,6 +320,15 @@ namespace BunDauPeo.Combat
             var saved = _apply(response.State);
             Changed.SafeInvoke();
             return new StageCompleteResult(StageCompleteStatus.Success, saved: saved);
+        }
+
+        public StageDefinition Find(string id) => TryGetStage(id, out var stage) ? stage : null;
+
+        // Màn đứng ngay sau màn này trong danh mục (có thể là Truyện hoặc sang chương khác); null nếu là màn cuối.
+        public StageDefinition NextStage(string id)
+        {
+            var index = IndexOf(id);
+            return index >= 0 && index + 1 < _catalog.Items.Count ? _catalog.Items[index + 1] : null;
         }
 
         private int IndexOf(string id)

@@ -479,5 +479,25 @@ namespace BunDauPeo.Tests
                 if (text.resizeTextForBestFit) Assert.GreaterOrEqual(text.resizeTextMinSize, 28, text.name);
             }
         });
+
+        // Coiny chỉ có một độ đậm: FontStyle.Bold là Unity làm đậm giả, nét chữ nhỏ bị nhoè (ảnh t-d1-battle-Vi.png).
+        [Test]
+        public void BattleTexts_NoFakeBold() => WithScene(view =>
+        {
+            var piece = AssetDatabase.LoadAssetAtPath<GameObject>(ChessBattleBuilder.PiecePrefabPath);
+            foreach (var text in view.transform.root.GetComponentsInChildren<Text>(true).Concat(piece.GetComponentsInChildren<Text>(true)))
+                Assert.AreEqual(FontStyle.Normal, text.fontStyle, text.name);
+        });
+
+        [Test]
+        public void ResultViews_Built_ClosedAtStart() => WithScene(view =>
+        {
+            Assert.IsNotNull(view.Win);
+            Assert.IsNotNull(view.Lose);
+            view.Begin(RealBattle());
+            Assert.IsFalse(view.Win.gameObject.activeSelf);
+            Assert.IsFalse(view.Lose.gameObject.activeSelf);
+            Assert.IsFalse(view.Ended);
+        });
     }
 }

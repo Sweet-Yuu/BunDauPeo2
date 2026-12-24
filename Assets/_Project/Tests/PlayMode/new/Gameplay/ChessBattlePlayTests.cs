@@ -102,11 +102,11 @@ namespace BunDauPeo.PlayModeTests
             }
 
             Assert.AreEqual((int)ChessResult.Won, battle.State.Result);
-            Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text.StartsWith(UiText.Get("chess.won"))));
+            Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text.StartsWith(UiText.Get("chess.win_title"))));
             AssertViewMatches(view);
             ScreenCapture1080.Capture("t-b-won.png");
             yield return null;
-            Click(LeaveButton);
+            Click(ChessSteps.WinMapButton);
             yield return WaitForScene(BattleView.RestaurantScene);
         }
 

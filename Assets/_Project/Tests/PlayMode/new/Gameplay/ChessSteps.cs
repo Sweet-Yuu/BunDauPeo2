@@ -21,6 +21,10 @@ namespace BunDauPeo.PlayModeTests
         public const string LeaveButton = "LeaveButton_PH_340x110";
         // Bỏ trận dở thì hỏi lại.
         public const string LeaveYesButton = "LeaveYesButton_PH_340x110";
+        // Màn Thắng và màn Thua (Task 12).
+        public const string WinMapButton = "WinMapButton_PH_420x110", WinNextButton = "WinNextButton_PH_420x110",
+            LoseMapButton = "LoseMapButton_PH_380x110", LoseFormationButton = "LoseFormationButton_PH_380x110",
+            LoseRetryButton = "LoseRetryButton_PH_380x110", TipGoButton = "TipGoButton_PH_170x90";
 
         // Vua trước, rồi mèo nào còn vừa ô và số suất thì vào.
         public static FormationService SaveTeam()

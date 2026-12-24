@@ -59,6 +59,7 @@ namespace BunDauPeo.UI
         private CharacterListSettings _settings;
         // null = đang ở danh sách; khác null = panel chi tiết của nhân vật đó.
         private string _selectedId;
+        public string SelectedId => _selectedId;
         private bool _starTab;
         private bool _subscribed;
         // Kết quả lần bấm cuối (nâng cấp, nâng sao); rỗng thì dòng trạng thái hiện lý do nút Nâng cấp mờ.
@@ -109,6 +110,7 @@ namespace BunDauPeo.UI
             _starTab = false;
             _message = "";
             Redraw();
+            if (HubFocus.TakeCharacter(out var focusId, out var focusStar)) SelectById(focusId, focusStar);
         }
 
         private void OnDisable()
@@ -140,13 +142,13 @@ namespace BunDauPeo.UI
         }
 
         // Mở chi tiết theo id ở tab Sao (nút Thông báo "đủ mảnh"); id không có trong danh sách thì không làm gì.
-        public void SelectById(string id)
+        public void SelectById(string id, bool starTab = true)
         {
             if (!_subscribed || id == null) return;
 
             if (!AllRows().Any(r => r.Character.Id == id)) return;
             _selectedId = id;
-            _starTab = true;
+            _starTab = starTab;
             _message = "";
             Redraw();
         }

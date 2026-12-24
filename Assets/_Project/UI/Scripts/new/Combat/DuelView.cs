@@ -74,7 +74,8 @@ namespace BunDauPeo.UI
         {
             from.Attack(speed);
             to.Hurt(hit, hit.Crit ? _crit : _hit, speed);
-            AudioPlayer.Sound.Play(hit.Crit ? SoundCue.HitHeavy : SoundCue.HitLight);
+            AudioPlayer.Sound.Play(SoundCue.ChessSwing);
+            AudioPlayer.Sound.Play(hit.Crit ? SoundCue.ChessCrit : SoundCue.ChessHit);
         }
     }
 }

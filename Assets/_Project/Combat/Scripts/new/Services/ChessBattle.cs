@@ -17,6 +17,7 @@ namespace BunDauPeo.Combat
             Team = team;
             Seed = seed;
             State = ChessRules.Create(data, stage, team, seed);
+            Stats = new BattleStats(State);
         }
 
         public StageData Stage { get; }
@@ -26,6 +27,8 @@ namespace BunDauPeo.Combat
         public string Ticket { get; set; } = "";
         public bool RewardsClaimed { get; set; }
         public ChessState State { get; }
+        // Thống kê cho màn thắng (spec 6, khung G); cộng từ mọi sự kiện của cả hai bên.
+        public BattleStats Stats { get; }
         public GameData Data => _data;
         public IReadOnlyList<ChessMove> PlayerMoves => _playerMoves;
         public bool IsOver => State.Result != (int)ChessResult.None;
@@ -39,6 +42,7 @@ namespace BunDauPeo.Combat
             var events = new List<ChessEvent>();
             ChessRules.Apply(_data, State, move, events);
             _playerMoves.Add(move);
+            events.ForEach(Stats.Add);
             return events;
         }
 
@@ -54,6 +58,7 @@ namespace BunDauPeo.Combat
             if (IsOver || IsPlayerTurn) throw new InvalidOperationException("not the enemy's turn");
             var events = new List<ChessEvent>();
             ChessRules.Apply(_data, State, ChessAi.Choose(_data, State, Stage.AiLevel), events);
+            events.ForEach(Stats.Add);
             return events;
         }
     }

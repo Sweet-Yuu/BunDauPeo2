@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
@@ -47,6 +48,9 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _continueButton;
         [SerializeField] private Button _leaveButton;
         [SerializeField] private Text _leaveLabel;
+        [Header("Màn Thắng và màn Thua")]
+        [SerializeField] private ChessWinView _win;
+        [SerializeField] private ChessLoseView _lose;
         [Header("Hỏi lại trước khi bỏ trận")]
         [SerializeField] private GameObject _leaveBox;
         [SerializeField] private Button _leaveYesButton;
@@ -69,7 +73,9 @@ namespace BunDauPeo.UI
         public ChessBoardInput Input => _input;
         public ChessBoardView Board => _board;
         public bool WaitingForPlayer => _battle != null && !_paused && !_input.Locked;
-        public bool Ended => _battle != null && _battle.IsOver && _box.activeSelf;
+        public bool Ended => _battle != null && _battle.IsOver && (_win.gameObject.activeSelf || _lose.gameObject.activeSelf);
+        public ChessWinView Win => _win;
+        public ChessLoseView Lose => _lose;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => _next = null;
@@ -99,6 +105,8 @@ namespace BunDauPeo.UI
             _leaveButton.onClick.AddListener(OnLeave);
             _leaveYesButton.onClick.AddListener(Leave);
             _leaveNoButton.onClick.AddListener(() => _leaveBox.SetActive(false));
+            _win.Init(Leave, GoNext);
+            _lose.Init(Leave, GoFormation, Retry, GoTip);
             // Mở thẳng scene trong Editor hoặc test: chưa có save thì dùng mặc định, không lưu.
             if (!ServiceLocator.TryGet(out _settings)) _settings = new BattleSettings(new PlayerSave(), () => true, () => DateTime.UtcNow);
             _player.Init(_settings.TakeCutscene);
@@ -108,6 +116,8 @@ namespace BunDauPeo.UI
             DrawAuto();
             _notice.SetActive(false);
             _box.SetActive(false);
+            _win.gameObject.SetActive(false);
+            _lose.gameObject.SetActive(false);
             _leaveBox.SetActive(false);
             _tip.Hide();
 
@@ -291,9 +301,17 @@ namespace BunDauPeo.UI
             if (_battle.IsOver)
             {
                 var won = _battle.State.Result == (int)ChessResult.Won;
-                AudioPlayer.Sound.Play(won ? SoundCue.BattleWin : SoundCue.BattleLose);
-                ShowBox(ChessViewText.Result(_battle.State.Result), canContinue: false);
-                if (won) Claim();
+                AudioPlayer.Sound.Play(won ? SoundCue.ChessWin : SoundCue.ChessLose);
+                if (won)
+                {
+                    ShowWin();
+                    Claim();
+                }
+                else
+                {
+                    ShowLose();
+                }
+
                 return;
             }
 
@@ -378,23 +396,145 @@ namespace BunDauPeo.UI
             else _box.SetActive(false);
         }
 
-        // Gửi ngay ở nền; chữ Thắng không chờ mạng. Rời scene trước khi có trả lời thì server vẫn trao thưởng (spec Trận cờ 5.4).
-        // Thua hoặc bỏ trận không gửi gì.
+        // Gửi ngay ở nền; màn Thắng không chờ mạng, vùng thưởng chờ tới khi server trả lời. Rời scene trước khi có trả lời thì server vẫn
+        // trao thưởng (spec Trận cờ 5.4). Thua hoặc bỏ trận không gửi gì.
         private async void Claim()
         {
-            if (!ServiceLocator.TryGet<CombatService>(out var service)) return;
-            try
+            var result = new StageCompleteResult(StageCompleteStatus.NotPaid);
+            if (ServiceLocator.TryGet<CombatService>(out var service))
             {
-                var result = await service.Progress.CompleteAsync(_battle);
-                if (this == null) return;
-                var lines = CombatViewText.RewardLines(result);
-                if (lines != "") _boxText.text = $"{ChessViewText.Result(_battle.State.Result)}\n<size=34>{lines}</size>";
+                try
+                {
+                    result = await service.Progress.CompleteAsync(_battle);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    result = new StageCompleteResult(StageCompleteStatus.Offline);
+                }
             }
-            catch (Exception e)
-            {
-                Debug.LogException(e);
-            }
+
+            if (this == null) return;
+            _win.ShowReward(ChessResultText.Reward(result));
         }
+
+        private bool HasTicket => _battle != null && !string.IsNullOrEmpty(_battle.Ticket);
+
+        private StageProgressService Progress => ServiceLocator.TryGet<CombatService>(out var service) ? service.Progress : null;
+
+        private string StageName => Progress?.Find(_battle.Stage.Id)?.DisplayName ?? _battle.Stage.Id;
+
+        private void ShowWin()
+        {
+            var stats = _battle.Stats;
+            var line = ChessResultText.WinLine(StageName, _battle.State.TurnsUsed, _battle.Data.Chess.TurnLimit);
+            _win.Show(line, stats.Rows, stats.Mvp, Character, HasTicket && Progress?.NextStage(_battle.Stage.Id) != null);
+        }
+
+        // Vua còn sống nghĩa là thua vì hết lượt.
+        private void ShowLose()
+        {
+            var king = _battle.State.Pieces.Find(p => p.Side == (int)ChessSide.Player && p.Class == (int)ChessClass.King && p.Hp > 0);
+            var reason = ChessResultText.LoseReason(king != null, _battle.State.TurnsUsed, _battle.Data.Chess.TurnLimit);
+            _tips = GatherTips();
+            var texts = _tips.Select(TipText).ToList();
+            var retry = RetryCheck();
+            _lose.Show(reason, KingPicture(), texts, retry == StageEnterStatus.Ready, HasTicket, RetryNote(retry));
+        }
+
+        private Sprite KingPicture()
+        {
+            foreach (var row in _battle.Stats.Rows)
+            {
+                var who = Character(row.CharacterId);
+                if (who != null && who.ChessClass == ChessClass.King) return ChessUnitCard.PictureOf(who);
+            }
+
+            return null;
+        }
+
+        // Chỉ những việc làm được ngay (đủ Coin, đủ mảnh, đủ Gem, còn chỗ trong đội).
+        private List<PowerTip> GatherTips()
+        {
+            if (!ServiceLocator.TryGet(out CharacterLevelService levels) || !ServiceLocator.TryGet(out StarService stars)
+                || !ServiceLocator.TryGet(out Roster roster) || !ServiceLocator.TryGet(out Wallet wallet)) return new List<PowerTip>();
+            var members = _battle.Team.Select(t => new TipMember(t.CharacterId, levels.GetLevel(t.CharacterId), levels.CanLevelUp(t.CharacterId), stars.CanStarUp(t.CharacterId))).ToList();
+            var fill = PowerTips.FindFill(_battle.Data, _battle.Team, roster.GetOwned().Select(c => c.Id));
+            var gem = wallet.Get(CurrencyType.Gem);
+            var canPull = _battle.Data.Banners.Any(b => b.SingleCostGem > 0 && gem >= b.SingleCostGem);
+            return PowerTips.Build(members, fill, canPull);
+        }
+
+        private (string Title, string Detail) TipText(PowerTip tip)
+        {
+            var who = Character(tip.CharacterId);
+            var name = who != null ? who.DisplayName : tip.CharacterId;
+            var level = ServiceLocator.TryGet(out CharacterLevelService levels) ? levels.GetLevel(tip.CharacterId) : 0;
+            return (ChessResultText.TipTitle(tip, name), ChessResultText.TipDetail(tip, name, level, _battle.Stage.RecommendedLevel));
+        }
+
+        private StageEnterStatus RetryCheck() => HasTicket && Progress != null ? Progress.CanEnter(_battle.Stage.Id, _battle.Team.Count) : StageEnterStatus.Invalid;
+
+        // Trận thử không vé thì không có Đánh lại; không đủ thể lực thì nói rõ lý do.
+        private string RetryNote(StageEnterStatus status) => !HasTicket ? ""
+            : status == StageEnterStatus.Ready ? CombatViewText.StaminaUsed(_battle.Stage.StaminaCost) : CombatViewText.EnterFailedLine(status);
+
+        // "Đi" ở một gợi ý: về Lobby, mở đúng chỗ làm việc đó.
+        private void GoTip(int index)
+        {
+            if (index < 0 || index >= _tips.Count) return;
+            var tip = _tips[index];
+            switch (tip.Kind)
+            {
+                case PowerTipKind.LevelUp:
+                case PowerTipKind.StarUp:
+                    HubFocus.Character(tip.CharacterId, tip.Kind == PowerTipKind.StarUp);
+                    HubNav.OpenOnNextLoad(HubTab.Characters, menu: false, stageMap: false, focusStageId: null);
+                    break;
+                case PowerTipKind.FillSlot:
+                    GoFormation();
+                    return;
+                default:
+                    HubNav.OpenOnNextLoad(HubTab.Gacha, menu: false, stageMap: false, focusStageId: null);
+                    break;
+            }
+
+            SceneManager.LoadScene(BattleView.RestaurantScene);
+        }
+
+        // Về bản đồ và mở thẳng trang Đội hình của màn vừa thua.
+        private void GoFormation()
+        {
+            HubFocus.Stage(StageOpen.Formation);
+            Leave();
+        }
+
+        // Về bản đồ và mở thông tin màn sau.
+        private void GoNext()
+        {
+            var next = Progress?.NextStage(_battle.Stage.Id);
+            if (next == null)
+            {
+                Leave();
+                return;
+            }
+
+            HubFocus.Stage(StageOpen.Info);
+            HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true, focusStageId: next.Id);
+            SceneManager.LoadScene(BattleView.RestaurantScene);
+        }
+
+        // Đánh lại giữ đội hình và trả thể lực qua EnterStage như lần đầu; thất bại thì ở lại màn Thua và báo lý do.
+        private async void Retry()
+        {
+            if (!HasTicket || !ServiceLocator.TryGet<CombatService>(out var service)) return;
+            var result = await service.EnterStageAsync(_battle.Stage.Id, _battle.Team);
+            if (this == null) return;
+            if (result.Status == EnterStageStatus.Entered) Open(result.Battle);
+            else _lose.SetRetryNote(CombatViewText.EnterFailedLine(result.Status));
+        }
+
+        private List<PowerTip> _tips = new();
 
         // Trận chưa xong thì hỏi lại: bỏ trận không hoàn thể lực.
         private void OnLeave()

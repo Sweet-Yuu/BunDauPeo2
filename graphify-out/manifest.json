@@ -345,9 +345,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Services/StageProgressService.cs": {
-    "mtime": 1798126820.5627978,
-    "seen": 1798127801.4287724,
-    "ast_hash": "9abd3778cf8fc93f6e33e92ce76508b5",
+    "mtime": 1798139134.8696742,
+    "seen": 1798143209.3665671,
+    "ast_hash": "ff821332dc2ee4ff6eb8316bf5739e05",
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Services/StaminaService.cs": {
@@ -429,9 +429,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Audio/SoundCue.cs": {
-    "mtime": 1796900997.9207187,
-    "seen": 1797925135.2862346,
-    "ast_hash": "83b544a923fd81a14a56169456b9d56c",
+    "mtime": 1798138707.0803404,
+    "seen": 1798143209.3666553,
+    "ast_hash": "a3bea59799902d9a099f3245efbf6cb8",
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Localization/GameLanguage.cs": {
@@ -1341,9 +1341,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/SmokeLoopTests.cs": {
-    "mtime": 1798130389.5571463,
-    "seen": 1798132757.9503205,
-    "ast_hash": "b4e257fa08adeb0449b6904b830b959d",
+    "mtime": 1798139465.8030741,
+    "seen": 1798143209.3676813,
+    "ast_hash": "f4abd4910680cd41f5f2ba6620450622",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/TitleFirstRunPlayTests.cs": {
@@ -1791,9 +1791,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/AudioTests.cs": {
-    "mtime": 1798041140.0883014,
-    "seen": 1798042074.7358203,
-    "ast_hash": "ad581d78fca7fb9d584301f4b77fb0a8",
+    "mtime": 1798138707.0823514,
+    "seen": 1798143209.3681839,
+    "ast_hash": "1c48393f91c80e77a2fc376ef4da1d2f",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/CatalogTests.cs": {
@@ -1809,9 +1809,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/FxAndCueTests.cs": {
-    "mtime": 1798048141.7837217,
-    "seen": 1798049577.848078,
-    "ast_hash": "ea7f5b1239c67d565f02a2f8cf9cb497",
+    "mtime": 1798138707.083353,
+    "seen": 1798143209.3681993,
+    "ast_hash": "ccfaa7879afd7d74fb2b0f2549a30935",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/FxSpotTests.cs": {
@@ -2703,9 +2703,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Characters/CharactersView.cs": {
-    "mtime": 1798040665.3708837,
-    "seen": 1798042074.7363443,
-    "ast_hash": "4b141fa7e4e4eebc386ba9003822a8fd",
+    "mtime": 1798139153.0295107,
+    "seen": 1798143209.3690405,
+    "ast_hash": "5016e4c0b5261ff56fc5d071fd86a05a",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Characters/CharactersViewText.cs": {
@@ -2781,9 +2781,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/StageMapView.cs": {
-    "mtime": 1798112368.77557,
-    "seen": 1798118002.8366172,
-    "ast_hash": "0bd5b4c86676efc43420b77fb797e51b",
+    "mtime": 1798139134.870615,
+    "seen": 1798143209.3692532,
+    "ast_hash": "18062eb46dd2d3caf53056fc20d860c6",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/StageNodeView.cs": {
@@ -2943,15 +2943,15 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/HubNav.cs": {
-    "mtime": 1797760060.6006482,
-    "seen": 1797925135.2881837,
-    "ast_hash": "b3c4aa7af3a82587c3bc2db25ff971b1",
+    "mtime": 1798139153.0267775,
+    "seen": 1798143209.3694146,
+    "ast_hash": "b9a5ebfcc661d083659211ca8b915cf5",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/HubNavState.cs": {
-    "mtime": 1796876791.4279983,
-    "seen": 1797925135.2881887,
-    "ast_hash": "df2a10cdfbed7277c59638ce69b71cb2",
+    "mtime": 1798139031.772277,
+    "seen": 1798143209.3694196,
+    "ast_hash": "41953ac50a5bfe5300e96fcf23dd36e4",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/HubTab.cs": {
@@ -3231,9 +3231,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/AudioPlayer.cs": {
-    "mtime": 1798101504.3752694,
-    "seen": 1798102855.1810474,
-    "ast_hash": "2e5f13724cac405c33c2e396f8f1484f",
+    "mtime": 1798138720.2146251,
+    "seen": 1798143209.3696945,
+    "ast_hash": "3de4985f8448ee87a996f628af440651",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/AudioSettingsPanel.cs": {
@@ -3345,9 +3345,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/SoundBank.cs": {
-    "mtime": 1796901026.7157235,
-    "seen": 1797925135.2885041,
-    "ast_hash": "272c4532feb99520adcf64845101a325",
+    "mtime": 1798138725.792906,
+    "seen": 1798143209.3698,
+    "ast_hash": "6d5820a56f702b4fe19f05fe6a8d6466",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/SoundRoute.cs": {
@@ -3585,9 +3585,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Audio/new/Sfx/README.md": {
-    "mtime": 1796956965.9969783,
-    "seen": 1797925135.2888215,
-    "ast_hash": "97d45a13638686771f8016d79dc55fc5",
+    "mtime": 1798138764.1192472,
+    "seen": 1798143209.3701358,
+    "ast_hash": "b3b1b638ee4c93e064c262eb56a773de",
     "semantic_hash": ""
   },
   "Assets/_Project/Restaurant/Data/new/Wordle_Answers.txt": {
@@ -3669,9 +3669,9 @@
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
-    "mtime": 1798132249.650295,
-    "seen": 1798132757.9527924,
-    "ast_hash": "9050d556e374c93526de2991aad53b05",
+    "mtime": 1798140635.4770875,
+    "seen": 1798143209.3702235,
+    "ast_hash": "a82ea85d4fec1c608c80298bd7dfb2d4",
     "semantic_hash": ""
   },
   "docs/guides/architecture.md": {
@@ -3705,15 +3705,15 @@
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
-    "mtime": 1798135938.1913545,
-    "seen": 1798136285.3972006,
-    "ast_hash": "85917271c1fc9580d7c1006c6315d0bd",
+    "mtime": 1798140600.3379247,
+    "seen": 1798143209.370262,
+    "ast_hash": "8cfdf72111cff14298c3001dbe718e02",
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
-    "mtime": 1798126820.609161,
-    "seen": 1798127801.4326265,
-    "ast_hash": "19281eb161759f3217977389c1f93095",
+    "mtime": 1798140611.2224078,
+    "seen": 1798143209.370267,
+    "ast_hash": "e99395ede4d10cf0234f124a5c2be898",
     "semantic_hash": ""
   },
   "docs/project/tech-stack.md": {
@@ -5175,9 +5175,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798128984.120704,
-    "seen": 1798132757.9529705,
-    "ast_hash": "9499accca12a0212b2cebdbd7da535fb",
+    "mtime": 1798136497.911294,
+    "seen": 1798143209.3704085,
+    "ast_hash": "95b750e1190ebdca5ca3a9b7998db562",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
@@ -6255,9 +6255,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Services/ChessBattle.cs": {
-    "mtime": 1798133598.9254708,
-    "seen": 1798134149.9716642,
-    "ast_hash": "c13764d2288b5dec64257b9cd45d52f2",
+    "mtime": 1798138968.131199,
+    "seen": 1798143209.3665347,
+    "ast_hash": "3d9f003aa8764a730d46be39ff21265d",
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Animation/FrameClip.cs": {
@@ -6279,21 +6279,21 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ChessDataSetup.cs": {
-    "mtime": 1798132161.4353242,
-    "seen": 1798132757.9495604,
-    "ast_hash": "2c976ad9bbe1d8eb2a988e800f60e9b7",
+    "mtime": 1798139438.631642,
+    "seen": 1798143209.3669074,
+    "ast_hash": "58e476c3645cbd3f183cb4324817e6e9",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/ChessBattleBuilder.cs": {
-    "mtime": 1798132236.7624986,
-    "seen": 1798132757.9495995,
-    "ast_hash": "fb3df5fb5d79c1b459b23b7658250b33",
+    "mtime": 1798141961.44086,
+    "seen": 1798143209.3669457,
+    "ast_hash": "e0df73f1dd91345b53cce42c64707bd4",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/ChessBattlePlayTests.cs": {
-    "mtime": 1798134678.7815278,
-    "seen": 1798135303.5978992,
-    "ast_hash": "1e4dd9f1cfed30c0b9897320fa141997",
+    "mtime": 1798139465.7985432,
+    "seen": 1798143209.3676274,
+    "ast_hash": "13a7a2dee8995173d17988d4e51f14ca",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessBattleTests.cs": {
@@ -6309,9 +6309,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessBattleView.cs": {
-    "mtime": 1798132161.433644,
-    "seen": 1798132757.9517086,
-    "ast_hash": "cd44f25b51f418bf42b7906e5e724316",
+    "mtime": 1798139351.7418451,
+    "seen": 1798143209.3690932,
+    "ast_hash": "3db592204b2ab672553f2688d6d98296",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessBoardInput.cs": {
@@ -6333,9 +6333,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessEventPlayer.cs": {
-    "mtime": 1798131821.2988086,
-    "seen": 1798132757.9517357,
-    "ast_hash": "7c31b87a4659740282e6816beafcdf33",
+    "mtime": 1798138739.8709004,
+    "seen": 1798143209.3691216,
+    "ast_hash": "dfe94eda802837ead0c12bb8e85f081b",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessPieceView.cs": {
@@ -7017,9 +7017,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/ChessSteps.cs": {
-    "mtime": 1798133598.92246,
-    "seen": 1798134149.972799,
-    "ast_hash": "b37be3164d69de2d422eb040df300756",
+    "mtime": 1798139465.797638,
+    "seen": 1798143209.3676417,
+    "ast_hash": "0e1cfccb72fbff3bfbe731821ecf1fd4",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Combat/FormationServiceTests.cs": {
@@ -7383,9 +7383,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessBattleUiTests.cs": {
-    "mtime": 1798131821.3018024,
-    "seen": 1798132757.950581,
-    "ast_hash": "98c1b1bfaf893d6ec3a858f1e9987773",
+    "mtime": 1798139529.3119378,
+    "seen": 1798143209.3679628,
+    "ast_hash": "56cea86bd374f7b9ede9987c59a804a9",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessEffectText.cs": {
@@ -7407,9 +7407,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/DuelView.cs": {
-    "mtime": 1798131821.2857583,
-    "seen": 1798132757.9517806,
-    "ast_hash": "1433f698a28cb546dfe3dddb1acba73f",
+    "mtime": 1798138739.8728988,
+    "seen": 1798143209.3691878,
+    "ast_hash": "bf7125918195fd8ed2c0867f65d62188",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/EffectTipView.cs": {
@@ -7620,6 +7620,264 @@
     "mtime": 1798128947.1665175,
     "seen": 1798132757.9558372,
     "ast_hash": "4df832bbb5a8b91db97f0b89c49be293",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Combat/Scripts/new/Services/BattleStats.cs": {
+    "mtime": 1798138961.5703259,
+    "seen": 1798143209.3665183,
+    "ast_hash": "f4947f4054641f3f6ea4d50829ed1c5f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Combat/Scripts/new/Services/PowerTips.cs": {
+    "mtime": 1798139277.2583165,
+    "seen": 1798143209.3665612,
+    "ast_hash": "dc5f3221aec36c89eb8266f1eded7407",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/PlayMode/new/Gameplay/ChessResultPlayTests.cs": {
+    "mtime": 1798141961.4418614,
+    "seen": 1798143209.3676348,
+    "ast_hash": "cbd4cd0a74d7e4aa7d42aa067451d11d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/PlayMode/new/UI/AudioPlayClipPlayTests.cs": {
+    "mtime": 1798138817.2621238,
+    "seen": 1798143209.3677318,
+    "ast_hash": "44d3ec5c35109ae0d05d2a525e963b06",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessAudioTests.cs": {
+    "mtime": 1798138809.3416448,
+    "seen": 1798143209.367947,
+    "ast_hash": "07de24e48b14377418cd6b6bc5a14a28",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessResultTests.cs": {
+    "mtime": 1798139517.241298,
+    "seen": 1798143209.3679912,
+    "ast_hash": "51975c7619118d7527dc676e0ea1b6bd",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessLoseView.cs": {
+    "mtime": 1798139291.9519439,
+    "seen": 1798143209.3691275,
+    "ast_hash": "c74015213b8ad481de9caa874b2ee10f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessResultText.cs": {
+    "mtime": 1798140306.2663882,
+    "seen": 1798143209.369139,
+    "ast_hash": "bf87fe6c398129cbadb1aa41e0838c55",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessWinView.cs": {
+    "mtime": 1798139291.9055946,
+    "seen": 1798143209.3691716,
+    "ast_hash": "089625d46596286e44eb4a33072e9282",
+    "semantic_hash": ""
+  },
+  "tools/gen_battle_sfx.py": {
+    "mtime": 1798138694.3452132,
+    "seen": 1798143209.3700967,
+    "ast_hash": "c5925ec09c4fa71ea870cc523634e1e4",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_BladeStorm_PH.wav": {
+    "mtime": 1798138698.9311328,
+    "seen": 1798143209.3733227,
+    "ast_hash": "ef81d52ae2df0bdc2a8a0e0128258b46",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessCrit_PH.wav": {
+    "mtime": 1798138699.2931547,
+    "seen": 1798143209.373329,
+    "ast_hash": "3b96601e0092f020ec2ba77b471b8890",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessDown_PH.wav": {
+    "mtime": 1798138699.3122084,
+    "seen": 1798143209.3733346,
+    "ast_hash": "9612c3096e1d371c802e2ec685596b47",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessHit_PH.wav": {
+    "mtime": 1798138699.27561,
+    "seen": 1798143209.3733397,
+    "ast_hash": "8baf484b12a57cf499d277bd7135bf2f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessLose_PH.wav": {
+    "mtime": 1798138699.3518443,
+    "seen": 1798143209.3733451,
+    "ast_hash": "efd214561a9e681edbb33fa42a954957",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessPromote_PH.wav": {
+    "mtime": 1798138699.3228433,
+    "seen": 1798143209.3733509,
+    "ast_hash": "e53d80202453140dfea388dd5b78560d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessStep_PH.wav": {
+    "mtime": 1798138699.2570996,
+    "seen": 1798143209.3733563,
+    "ast_hash": "263c442157ae9b448148d804a83c3600",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessSwing_PH.wav": {
+    "mtime": 1798138699.2660937,
+    "seen": 1798143209.3733613,
+    "ast_hash": "199a7218a9325cd83ef4d558c9714f1f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_ChessWin_PH.wav": {
+    "mtime": 1798138699.3398454,
+    "seen": 1798143209.373366,
+    "ast_hash": "73da618d658e930eeaf26eea28d107ee",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Command_PH.wav": {
+    "mtime": 1798138698.8315828,
+    "seen": 1798143209.3733714,
+    "ast_hash": "0ec10ce786f13b10162c75711995eaaa",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_CrownedWrath_PH.wav": {
+    "mtime": 1798138699.2475657,
+    "seen": 1798143209.3733766,
+    "ast_hash": "88b49ba41a50229520eafb40d4586a97",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Curse_PH.wav": {
+    "mtime": 1798138699.0311792,
+    "seen": 1798143209.3733814,
+    "ast_hash": "2b3ed839ac0613b47519032869a36fd6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_DiagonalGlide_PH.wav": {
+    "mtime": 1798138698.9826522,
+    "seen": 1798143209.3733857,
+    "ast_hash": "8a12c1cae4ba6cf582acea00839c46cf",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_DoubleDash_PH.wav": {
+    "mtime": 1798138698.87061,
+    "seen": 1798143209.3733907,
+    "ast_hash": "e207172375af08b0d40fca5996b44958",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_FinalPounce_PH.wav": {
+    "mtime": 1798138699.1545005,
+    "seen": 1798143209.3733954,
+    "ast_hash": "5df5fe1c0d301ad46ef7044b513083e6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Fortress_PH.wav": {
+    "mtime": 1798138698.8165877,
+    "seen": 1798143209.3734002,
+    "ast_hash": "fb1aa7e789bb50cd3a367aad92876a26",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Guard_PH.wav": {
+    "mtime": 1798138699.1665156,
+    "seen": 1798143209.3734055,
+    "ast_hash": "4e5f5b7e000708c8d49531806957ea7f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Jab_PH.wav": {
+    "mtime": 1798138699.1675024,
+    "seen": 1798143209.3734105,
+    "ast_hash": "e25ee273af315ab066e01fdff91e5e13",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_KnightDash_PH.wav": {
+    "mtime": 1798138699.1275055,
+    "seen": 1798143209.373416,
+    "ast_hash": "51cf092deb1321ea5917fcd674dc07ca",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Mend_PH.wav": {
+    "mtime": 1798138699.0231843,
+    "seen": 1798143209.3734207,
+    "ast_hash": "59658a1689c3f7003593552619983eb6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Momentum_PH.wav": {
+    "mtime": 1798138698.849597,
+    "seen": 1798143209.373426,
+    "ast_hash": "e911046bff4b423e7153b113fcd649e3",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_NeverGiveUp_PH.wav": {
+    "mtime": 1798138699.201038,
+    "seen": 1798143209.3734312,
+    "ast_hash": "16c3d0221e48092fd064875e8be3c0cb",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Pierce_PH.wav": {
+    "mtime": 1798138698.8335829,
+    "seen": 1798143209.3734367,
+    "ast_hash": "cdf874fb55f7839111df968f7c8905cd",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Rally_PH.wav": {
+    "mtime": 1798138698.7931125,
+    "seen": 1798143209.3734417,
+    "ast_hash": "8a7ee29254d2b1d310dd7d8dbeed16bf",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Ram_PH.wav": {
+    "mtime": 1798138698.9676437,
+    "seen": 1798143209.373447,
+    "ast_hash": "a7b0440baea0e2c02a7ce99e5d303367",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Shelter_PH.wav": {
+    "mtime": 1798138698.9391322,
+    "seen": 1798143209.3734515,
+    "ast_hash": "51e5fb7f6dbb99c2de00c5af264a2231",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_SideStep_PH.wav": {
+    "mtime": 1798138699.1765113,
+    "seen": 1798143209.3734572,
+    "ast_hash": "3ffc9497b20b087b589ba653bc9740ba",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Smite_PH.wav": {
+    "mtime": 1798138699.0604205,
+    "seen": 1798143209.3734615,
+    "ast_hash": "47e2202edf4c1f5ac11da203b258c881",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Stalk_PH.wav": {
+    "mtime": 1798138699.107511,
+    "seen": 1798143209.3734663,
+    "ast_hash": "5d71fa358f2c1963ad349ab3f89d4eac",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_StepBack_PH.wav": {
+    "mtime": 1798138698.8295827,
+    "seen": 1798143209.373471,
+    "ast_hash": "a9d906f5e201bc92e4e6160e68b2ce39",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Stomp_PH.wav": {
+    "mtime": 1798138699.0754323,
+    "seen": 1798143209.3734758,
+    "ast_hash": "f8a7ed1faf1d185e89b9669a88667697",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_StraightGlide_PH.wav": {
+    "mtime": 1798138699.0444207,
+    "seen": 1798143209.3734806,
+    "ast_hash": "94d60297e56ca6850e2b4adf50a7fedd",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Audio/new/Sfx/Battle/Sfx_Sweep_PH.wav": {
+    "mtime": 1798138699.0161731,
+    "seen": 1798143209.373485,
+    "ast_hash": "4c94248845df626bd0ca4e0fc8bd4ca2",
     "semantic_hash": ""
   }
 }

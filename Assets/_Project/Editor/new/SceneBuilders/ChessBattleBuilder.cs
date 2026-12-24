@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.UI;
@@ -72,6 +73,8 @@ namespace BunDauPeo.EditorTools
             // Che cả hai cột và phần thừa của màn dài, nhưng dưới hộp tạm dừng và kết quả.
             Set(so, "_player", BuildPlayer(frame, board, BuildDuel(canvas), BuildStrip(canvas)));
             BuildBox(canvas, so);
+            BuildWin(canvas, so);
+            BuildLose(canvas, so);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             FxBuilder.AddLayer(canvas, withHooks: false);
@@ -314,7 +317,6 @@ namespace BunDauPeo.EditorTools
             var frames = cat.gameObject.AddComponent<FramePlayer>();
             Assign(frames, "_image", cat);
             var title = Outlined(Label(root, "DuelName_PH_440x60", textX, 216, 440, 60, 40, TextAnchor.MiddleCenter, Color.white));
-            title.fontStyle = FontStyle.Bold;
             Fit(title, 28);
             var hp = Bar(root, "DuelHpBar_PH_440x30", textX, 800, 440, 30);
             var hpText = Outlined(Label(root, "DuelHpText", textX, 838, 440, 50, 34, TextAnchor.MiddleCenter, Color.white));
@@ -326,7 +328,6 @@ namespace BunDauPeo.EditorTools
             var fx = fxRect.gameObject.AddComponent<FramePlayer>();
             Assign(fx, "_image", fxImage);
             var damage = Outlined(Label(root, "DamageText_PH_300x90", damageX, 330, 300, 90, 76, TextAnchor.MiddleCenter, Yellow));
-            damage.fontStyle = FontStyle.Bold;
             var crit = NewLabel("CritText", root, _font, "chess.crit", 36, TextAnchor.MiddleCenter, Hex("#ff8a3c"));
             At(crit.rectTransform, damageX, 420, 300, 50);
             Outlined(crit);
@@ -368,7 +369,6 @@ namespace BunDauPeo.EditorTools
             portrait.preserveAspect = true;
             var name = Outlined(Label(content, "UltiName", 640, 215, 1040, 56, 40, TextAnchor.MiddleCenter, Color.white));
             var skill = Outlined(Label(content, "UltiSkill", 640, 265, 1040, 130, 92, TextAnchor.MiddleCenter, Color.white));
-            skill.fontStyle = FontStyle.Bold;
             Fit(skill, 48);
 
             root.gameObject.SetActive(false);
@@ -417,7 +417,6 @@ namespace BunDauPeo.EditorTools
             picture.preserveAspect = true;
             Place(picture.rectTransform, TopLeft, Center, new Vector2(108, -101), new Vector2(184, 162));
             var name = Label(root, "UnitName", 204, 20, 200, 100, 40, TextAnchor.LowerCenter, Ink);
-            name.fontStyle = FontStyle.Bold;
             Fit(name, 28);
             var classText = Label(root, "ClassText", 204, 124, 200, 50, 34, TextAnchor.MiddleCenter, Ink);
             var hp = Bar(root, "UnitHp", 22, 196, 376, 48);
@@ -491,7 +490,6 @@ namespace BunDauPeo.EditorTools
             var box = Box(detail, "SkillDetail_PH_450x316", 0, 0, 450, 316, _sprite, Border);
             Inside(box.rectTransform, Panel);
             var name = Label(box.rectTransform, "DetailName", 20, 12, 410, 52, 36, TextAnchor.MiddleLeft, Ink);
-            name.fontStyle = FontStyle.Bold;
             Fit(name, 28);
             var meta = Label(box.rectTransform, "DetailMeta", 20, 64, 410, 40, 28, TextAnchor.MiddleLeft, StatusInk);
             var text = Label(box.rectTransform, "DetailText", 20, 106, 410, 200, 30, TextAnchor.UpperLeft, Ink);
@@ -536,7 +534,6 @@ namespace BunDauPeo.EditorTools
             var cover = Box(root, "WaitCover_PH_100x108", 14, 19, 100, 108, _sprite, Hex("#000000aa"));
             var wait = Label(cover.rectTransform, "WaitText", 0, 0, 100, 108, 60, TextAnchor.MiddleCenter, Color.white);
             var name = Label(root, "SkillName", 126, 14, 312, 54, 34, TextAnchor.MiddleLeft, Ink);
-            name.fontStyle = FontStyle.Bold;
             Fit(name, 28);
 
             var chips = NewRect("Chips", root);
@@ -552,13 +549,11 @@ namespace BunDauPeo.EditorTools
                 roots[i] = chip.gameObject;
                 icons[i] = Sized(Box(chip, "ChipIcon_PH_44x44", 0, 0, 44, 44, Icon("Damage"), Color.white), 44, 44);
                 var chipText = Label(chip, "ChipText", 0, 0, 86, 44, 30, TextAnchor.MiddleLeft, Ink);
-                chipText.fontStyle = FontStyle.Bold;
                 chipText.horizontalOverflow = HorizontalWrapMode.Overflow;
                 texts[i] = chipText;
             }
 
             var reason = Label(root, "ReasonText", 126, 74, 312, 52, 30, TextAnchor.MiddleLeft, Hex("#a01f1f"));
-            reason.fontStyle = FontStyle.Bold;
 
             var view = root.gameObject.AddComponent<ChessSkillButton>();
             var so = new SerializedObject(view);
@@ -591,7 +586,6 @@ namespace BunDauPeo.EditorTools
             box.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             Inside(box, Panel).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var title = Label(box, "TipTitle", 0, 0, 520, 50, 40, TextAnchor.MiddleLeft, Ink);
-            title.fontStyle = FontStyle.Bold;
             // Font Coiny báo một dòng chỉ cao khoảng nửa cỡ chữ: không đặt sàn thì dòng dưới đè lên.
             title.gameObject.AddComponent<LayoutElement>().minHeight = 48;
             var detail = Label(box, "TipDetail", 0, 0, 520, 90, 28, TextAnchor.UpperLeft, Ink);
@@ -612,7 +606,6 @@ namespace BunDauPeo.EditorTools
                 Column(column, 2);
                 column.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                 var rowTitle = Label(column, "RowTitle", 0, 0, 420, 40, 32, TextAnchor.MiddleLeft, Ink);
-                rowTitle.fontStyle = FontStyle.Bold;
                 rowTitle.gameObject.AddComponent<LayoutElement>().minHeight = 38;
                 titles[i] = rowTitle;
                 texts[i] = Label(column, "RowText", 0, 0, 420, 70, 28, TextAnchor.UpperLeft, Ink);
@@ -709,6 +702,173 @@ namespace BunDauPeo.EditorTools
             Set(view, "_leaveYesButton", yes);
             Set(view, "_leaveNoButton", no);
             ask.gameObject.SetActive(false);
+        }
+
+
+        // ---- Màn Thắng và màn Thua (spec Trận cờ 6, khung G và H) ----
+
+        private static readonly Color DimBack = Hex("#141c27");
+
+        // Gốc phủ kín, bên trong là khung 1920×1080 giữa màn để màn dài vẫn bố cục như 16:9.
+        private static RectTransform ResultFrame(RectTransform canvas, string name)
+        {
+            var root = NewRect(name, canvas);
+            Stretch(root);
+            AddImage(root, null, DimBack, raycast: true);
+            var frame = NewRect($"{name}Frame", root);
+            Place(frame, Center, Center, Vector2.zero, new Vector2(1920, 1080));
+            return frame;
+        }
+
+        private static Text Title(RectTransform frame, string name, string key, int size, Color color, float y, float h)
+        {
+            var text = Label(frame, name, 0, y, 1920, h, size, TextAnchor.MiddleCenter, color);
+            text.gameObject.AddComponent<LocalizedText>().SetKey(key);
+            return text;
+        }
+
+        private static Text Keyed(RectTransform parent, string name, string key, float x, float y, float w, float h, int size, TextAnchor align, Color color)
+        {
+            var text = Label(parent, name, x, y, w, h, size, align, color);
+            text.gameObject.AddComponent<LocalizedText>().SetKey(key);
+            return text;
+        }
+
+        private static void BuildWin(RectTransform canvas, SerializedObject view)
+        {
+            var frame = ResultFrame(canvas, "WinBox");
+            var win = frame.parent.gameObject.AddComponent<ChessWinView>();
+            var so = new SerializedObject(win);
+            Title(frame, "WinTitle", "chess.win_title", 80, Yellow, 30, 110);
+            Set(so, "_line", Label(frame, "WinLine", 0, 140, 1920, 64, 40, TextAnchor.MiddleCenter, Color.white));
+
+            // Bảng: ảnh, tên, bốn cột số. Sáu hàng là số quân tối đa của đội.
+            const int rowCount = 6;
+            var table = Box(frame, "StatTable_PH_1140x500", 60, 230, 1140, 500, _sprite, TopBox);
+            var columns = new[] { 450f, 620f, 790f, 960f };
+            var heads = new[] { "chess.stat_dealt", "chess.stat_taken", "chess.stat_healed", "chess.stat_kills" };
+            for (var c = 0; c < columns.Length; c++)
+                Keyed(table.rectTransform, $"Head{c}", heads[c], columns[c] - 60, 10, 170, 50, 30, TextAnchor.MiddleCenter, Yellow);
+            var rows = new List<Object>();
+            var pictures = new List<Object>();
+            var names = new List<Object>();
+            var values = new List<Object>();
+            for (var i = 0; i < rowCount; i++)
+            {
+                var row = NewRect($"StatRow{i}", table.rectTransform);
+                At(row, 0, 70 + i * 70, 1140, 64);
+                rows.Add(row.gameObject);
+                var picture = Box(row, "Picture", 20, 4, 56, 56, null, Color.white);
+                picture.preserveAspect = true;
+                pictures.Add(picture);
+                names.Add(Label(row, "Name", 90, 0, 290, 64, 32, TextAnchor.MiddleLeft, Color.white));
+                foreach (var x in columns)
+                    values.Add(Label(row, "Value", x - 60, 0, 170, 64, 32, TextAnchor.MiddleCenter, Color.white));
+            }
+
+            ProjectSetup.SetObjects(so.FindProperty("_rows"), rows.ToArray());
+            ProjectSetup.SetObjects(so.FindProperty("_rowPictures"), pictures.ToArray());
+            ProjectSetup.SetObjects(so.FindProperty("_rowNames"), names.ToArray());
+            ProjectSetup.SetObjects(so.FindProperty("_rowValues"), values.ToArray());
+
+            // Hai khối thưởng: cố định mỗi lần thắng, và một lần ở lần thắng đầu.
+            var fixedPanel = Box(frame, "RewardFixed_PH_620x230", 1240, 230, 620, 230, _sprite, TopBox);
+            var fixedText = Label(fixedPanel.rectTransform, "Text", 24, 12, 572, 206, 34, TextAnchor.UpperLeft, Color.white);
+            Fit(fixedText, 28);
+            var oncePanel = Box(frame, "RewardOnce_PH_620x230", 1240, 480, 620, 230, _sprite, TopBox);
+            var onceText = Label(oncePanel.rectTransform, "Text", 24, 12, 572, 206, 34, TextAnchor.UpperLeft, Color.white);
+            Fit(onceText, 28);
+            var status = Label(frame, "RewardStatus", 1240, 725, 620, 150, 34, TextAnchor.UpperCenter, Color.white);
+            Fit(status, 28);
+            Set(so, "_fixedPanel", fixedPanel.gameObject);
+            Set(so, "_fixedText", fixedText);
+            Set(so, "_oncePanel", oncePanel.gameObject);
+            Set(so, "_onceText", onceText);
+            Set(so, "_status", status);
+
+            // MVP: ảnh, nhãn, tên, số liệu.
+            var mvp = NewRect("Mvp", frame);
+            At(mvp, 60, 740, 1140, 170);
+            var portrait = Box(mvp, "MvpPortrait_PH_160x160", 10, 5, 160, 160, null, Color.white);
+            portrait.preserveAspect = true;
+            var badge = Box(mvp, "MvpBadge_PH_170x70", 200, 10, 170, 70, _sprite, Yellow);
+            var badgeText = Keyed(badge.rectTransform, "Text", "chess.mvp", 0, 0, 170, 70, 44, TextAnchor.MiddleCenter, Ink);
+            Fit(badgeText, 28);
+            var mvpName = Label(mvp, "MvpName", 390, 5, 740, 80, 54, TextAnchor.MiddleLeft, Color.white);
+            Fit(mvpName, 36);
+            var mvpLine = Label(mvp, "MvpLine", 200, 95, 930, 64, 38, TextAnchor.MiddleLeft, Color.white);
+            Fit(mvpLine, 28);
+            Set(so, "_mvpRoot", mvp.gameObject);
+            Set(so, "_mvpPicture", portrait);
+            Set(so, "_mvpName", mvpName);
+            Set(so, "_mvpLine", mvpLine);
+
+            var map = Push(frame, "WinMapButton_PH_420x110", 500, 930, 420, 110, Grey);
+            BattleSceneBuilder.Localized(map, "chess.to_map");
+            var next = Push(frame, "WinNextButton_PH_420x110", 1000, 930, 420, 110, Green);
+            BattleSceneBuilder.Localized(next, "chess.next_stage");
+            Set(so, "_mapButton", map);
+            Set(so, "_nextButton", next);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Set(view, "_win", win);
+            frame.parent.gameObject.SetActive(false);
+        }
+
+        private static void BuildLose(RectTransform canvas, SerializedObject view)
+        {
+            var frame = ResultFrame(canvas, "LoseBox");
+            var lose = frame.parent.gameObject.AddComponent<ChessLoseView>();
+            var so = new SerializedObject(lose);
+            Title(frame, "LoseTitle", "chess.lose_title", 80, Hex("#ff7a6a"), 30, 110);
+            Set(so, "_reason", Label(frame, "LoseReason", 0, 140, 1920, 70, 44, TextAnchor.MiddleCenter, Color.white));
+            var portrait = Box(frame, "LosePortrait_PH_420x420", 80, 250, 420, 420, null, Hex("#8a8a8a"));
+            portrait.preserveAspect = true;
+            Set(so, "_picture", portrait);
+
+            var rows = new List<Object>();
+            var titles = new List<Object>();
+            var details = new List<Object>();
+            var goes = new List<Object>();
+            for (var i = 0; i < ChessLoseView.TipCount; i++)
+            {
+                var row = Box(frame, "TipRow_PH_1300x150", 540, 240 + i * 165, 1300, 150, _sprite, TopBox);
+                rows.Add(row.gameObject);
+                var title = Label(row.rectTransform, "TipTitle", 24, 10, 1040, 60, 44, TextAnchor.MiddleLeft, Yellow);
+                Fit(title, 32);
+                titles.Add(title);
+                var detail = Label(row.rectTransform, "TipDetail", 24, 72, 1040, 70, 32, TextAnchor.UpperLeft, Color.white);
+                Fit(detail, 28);
+                details.Add(detail);
+                var go = Push(row.rectTransform, "TipGoButton_PH_170x90", 1090, 30, 170, 90, Green);
+                BattleSceneBuilder.Localized(go, "chess.tip_go");
+                goes.Add(go);
+            }
+
+            ProjectSetup.SetObjects(so.FindProperty("_tipRows"), rows.ToArray());
+            ProjectSetup.SetObjects(so.FindProperty("_tipTitles"), titles.ToArray());
+            ProjectSetup.SetObjects(so.FindProperty("_tipDetails"), details.ToArray());
+            ProjectSetup.SetObjects(so.FindProperty("_tipGoButtons"), goes.ToArray());
+            var none = Keyed(frame, "NoTips", "chess.tip_none", 540, 300, 1300, 260, 44, TextAnchor.MiddleCenter, Color.white);
+            Fit(none, 32);
+            Set(so, "_noTips", none);
+
+            var map = Push(frame, "LoseMapButton_PH_380x110", 400, 910, 380, 110, Grey);
+            BattleSceneBuilder.Localized(map, "chess.to_map");
+            var formation = Push(frame, "LoseFormationButton_PH_380x110", 820, 910, 380, 110, Hex("#3a78c2"));
+            BattleSceneBuilder.Localized(formation, "chess.lose_formation");
+            var retry = Push(frame, "LoseRetryButton_PH_380x110", 1240, 910, 380, 110, Green);
+            BattleSceneBuilder.Localized(retry, "chess.lose_retry");
+            var note = Label(frame, "RetryNote", 460, 1024, 1000, 48, 32, TextAnchor.MiddleCenter, Color.white);
+            Fit(note, 28);
+            Set(so, "_mapButton", map);
+            Set(so, "_formationButton", formation);
+            Set(so, "_retryButton", retry);
+            Set(so, "_retryNote", note);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Set(view, "_lose", lose);
+            frame.parent.gameObject.SetActive(false);
         }
 
         // ---- Tiện ích ----

@@ -196,6 +196,35 @@ namespace BunDauPeo.EditorTools
             ("chess.turns_left", "Còn {0} lượt", "{0} turns left"),
             ("chess.won", "Thắng!", "Victory!"),
             ("chess.lost", "Thua", "Defeat"),
+            ("chess.win_title", "CHIẾN THẮNG", "VICTORY"),
+            ("chess.win_line", "Màn {0} · {1}/{2} lượt", "Stage {0} · {1}/{2} turns"),
+            ("chess.stat_dealt", "Gây", "Dealt"),
+            ("chess.stat_taken", "Nhận", "Taken"),
+            ("chess.stat_healed", "Hồi máu", "Healed"),
+            ("chess.stat_kills", "Hạ quân", "Kills"),
+            ("chess.reward_wait", "Đang nhận thưởng...", "Claiming reward..."),
+            ("chess.reward_offline", "Chưa gửi được thưởng. Game sẽ gửi lại khi có mạng.", "The reward was not sent yet. The game will retry when you are online."),
+            ("chess.reward_fixed", "Thưởng cố định", "Fixed reward"),
+            ("chess.reward_once", "Thưởng một lần", "One-time reward"),
+            ("chess.mvp", "MVP", "MVP"),
+            ("chess.mvp_line", "{0} sát thương · hạ {1} quân", "{0} damage · {1} kills"),
+            ("chess.to_map", "Về bản đồ", "Back to map"),
+            ("chess.next_stage", "Màn sau", "Next stage"),
+            ("chess.lose_title", "THUA RỒI", "DEFEAT"),
+            ("chess.lose_king", "Vua của bạn đã bị hạ · {0}/{1} lượt", "Your King fell · {0}/{1} turns"),
+            ("chess.lose_turns", "Hết {0} lượt mà chưa hạ được Vua địch", "Out of turns ({0}) before the enemy King fell"),
+            ("chess.tip_level_title", "Lên cấp cho {0}", "Level up {0}"),
+            ("chess.tip_level_detail", "Cấp {0}, màn này đề xuất cấp {1}. Bạn đủ Coin để lên cấp.", "Level {0}, this stage suggests level {1}. You have enough Coin."),
+            ("chess.tip_star_title", "Nâng sao cho {0}", "Star up {0}"),
+            ("chess.tip_star_detail", "Đã đủ mảnh để nâng sao.", "You have enough shards to star up."),
+            ("chess.tip_slot_title", "Thêm mèo vào đội", "Add a cat to the team"),
+            ("chess.tip_slot_detail", "Đội còn chỗ, {0} chưa ra trận.", "The team has room, and {0} is not in it."),
+            ("chess.tip_gacha_title", "Quay thêm mèo mới", "Pull a new cat"),
+            ("chess.tip_gacha_detail", "Bạn đang có đủ Gem cho 1 lượt quay.", "You have enough Gem for one pull."),
+            ("chess.tip_go", "Đi", "Go"),
+            ("chess.tip_none", "Chưa có gì làm được ngay. Thử đổi đội hình hoặc đánh lại.", "Nothing to do right now. Try changing the formation or retry."),
+            ("chess.lose_formation", "Đổi đội hình", "Formation"),
+            ("chess.lose_retry", "Đánh lại", "Retry"),
             ("combat.enter_bad_formation", "Đội hình chưa hợp lệ.", "The formation is not valid."),
             ("combat.reward_done", "Thưởng của trận này đã nhận.", "This battle's reward was already claimed."),
             ("combat.reward_outdated", "Game vừa cập nhật giữa trận nên chưa có thưởng. Đã hoàn thể lực.", "The game was updated mid-battle, so there is no reward. Stamina was refunded."),
@@ -273,6 +302,7 @@ namespace BunDauPeo.EditorTools
             Rename("UI", "chess.no_status", "Không có hiệu ứng", "No effects", "Không có trạng thái", "No status");
             Rename("UI", "chess.no_target", "Chưa có mục tiêu trong tầm", "No target in range", "Chưa có mục tiêu", "No target");
             EnsureEffectIcons();
+            EnsureSounds();
             foreach (var row in CharacterTable) EnsureCharacter(row, animations);
             ExtendStarters();
             foreach (var row in StageTable) EnsureStage(row);
@@ -294,6 +324,35 @@ namespace BunDauPeo.EditorTools
 
             if (added) EditorUtility.SetDirty(palette);
         }
+
+        // Tiếng tạm (tools/gen_battle_sfx.py) vào ô Sound của chiêu và vào các cue trận cờ của bảng âm; ô đã có clip là user chọn thì giữ.
+        internal static void EnsureSounds()
+        {
+            foreach (var row in SkillTable)
+            {
+                var skill = LoadSkill(row.Id);
+                if (skill == null || skill.Sound != null) continue;
+                var clip = LoadSound(string.Concat(row.Id.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w.Substring(1))));
+                if (clip != null) ProjectSetup.Apply(skill, so => so.FindProperty("_sound").objectReferenceValue = clip);
+            }
+
+            var bank = AudioBuilder.EnsureBank();
+            foreach (SoundCue cue in Enum.GetValues(typeof(SoundCue)))
+            {
+                var slot = bank.Find(cue);
+                if (!cue.ToString().StartsWith("Chess") || slot == null || slot.Clips.Length > 0) continue;
+                var clip = LoadSound(cue.ToString());
+                if (clip == null) continue;
+                slot.Clips = new[] { clip };
+                EditorUtility.SetDirty(bank);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        internal static string SoundPath(string name) => $"{AudioFolderImporter.SfxFolder}/Battle/Sfx_{name}_PH.wav";
+
+        private static AudioClip LoadSound(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(SoundPath(name));
 
         internal static string IconPath(string name) => $"{BattleArtImporter.Folder}/Icon/Ico_{name}_PH_128x128.png";
 

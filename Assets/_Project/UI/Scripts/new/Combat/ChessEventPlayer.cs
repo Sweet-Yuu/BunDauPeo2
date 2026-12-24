@@ -92,11 +92,13 @@ namespace BunDauPeo.UI
                     // Đánh thường diễn ở cảnh phóng to nên trên bàn quân vẫn ở ô cũ, không có gì để lùi.
                     if (e.Kind == (int)ChessEventKind.Bounced && piece != null && piece.Cell == e.To && piece.Rect.anchoredPosition == _board.Position(e.To)) return 0f;
                     _board.PlayFx(_dust, e.From, _speed);
+                    AudioPlayer.Sound.Play(SoundCue.ChessStep);
                     MoveTo(piece, e.From, e.To);
                     return tuning.MoveSeconds;
 
                 case ChessEventKind.Castled:
                     _notice(UiText.Get("chess.castled"));
+                    AudioPlayer.Sound.Play(SoundCue.ChessStep);
                     MoveTo(piece, e.From, e.To);
                     var rook = _board.Piece(e.OtherId);
                     if (rook != null) MoveTo(rook, rook.Cell, e.Value);
@@ -110,7 +112,7 @@ namespace BunDauPeo.UI
                     if (piece == null) return 0f;
                     _board.PlayFx(_smoke, piece.Cell, _speed);
                     piece.Die(_speed, tuning.DeathSeconds);
-                    AudioPlayer.Sound.Play(SoundCue.UnitDown);
+                    AudioPlayer.Sound.Play(SoundCue.ChessDown);
                     return tuning.DeathSeconds;
 
                 case ChessEventKind.Healed:
@@ -138,7 +140,7 @@ namespace BunDauPeo.UI
                     if (after != null) piece.SetHp(after.Hp, after.MaxHp);
                     piece.Promote(_speed);
                     _board.PlayFx(_promote, piece.Cell, _speed);
-                    AudioPlayer.Sound.Play(SoundCue.LevelUp);
+                    AudioPlayer.Sound.Play(SoundCue.ChessPromote);
                     return tuning.NoticeSeconds;
 
                 case ChessEventKind.TurnPassed:
@@ -184,7 +186,7 @@ namespace BunDauPeo.UI
             target.SetHp(target.Hp - e.Value, target.MaxHp);
             _board.PlayFx(crit ? _crit : _hit, target.Cell, _speed);
             _board.Float(crit ? $"-{e.Value}!" : $"-{e.Value}", UiPalette.Current.Chess.Damage, target.Cell);
-            AudioPlayer.Sound.Play(crit ? SoundCue.HitHeavy : SoundCue.HitLight);
+            AudioPlayer.Sound.Play(crit ? SoundCue.ChessCrit : SoundCue.ChessHit);
             return UiTuning.Current.Chess.StrikeSeconds;
         }
 
@@ -194,6 +196,7 @@ namespace BunDauPeo.UI
             if (skill == null) return 0f;
             caster.Face(e.From, e.To);
             caster.Cast(_speed);
+            AudioPlayer.Sound.PlayClip(skill.Sound);
             foreach (var cell in ChessRules.AreaCells(skill.ToData(), e.From, e.To)) _board.PlayFx(skill.Effect, cell, _speed);
             return UiTuning.Current.Chess.SkillSeconds;
         }

@@ -445,6 +445,78 @@ MonoBehaviour:
     CooldownMs: 0
     Loop: 0
     Duck: 0
+  - Label: chess_step_PH
+    Cue: 54
+    Clips:
+    - {fileID: 8300000, guid: bffd88bb0d3873d40b8e7c5fb60c8d84, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: chess_swing_PH
+    Cue: 55
+    Clips:
+    - {fileID: 8300000, guid: 5e30a446a8ece984a94c609321591144, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: chess_hit_PH
+    Cue: 56
+    Clips:
+    - {fileID: 8300000, guid: 405bc94b1c2261d499cddffc369457f3, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: chess_crit_PH
+    Cue: 57
+    Clips:
+    - {fileID: 8300000, guid: b93518c4669aad04cb688d8824ea69c5, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: chess_down_PH
+    Cue: 58
+    Clips:
+    - {fileID: 8300000, guid: a2dc4692852761f4b84dd03485cc8e08, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: chess_promote_PH
+    Cue: 59
+    Clips:
+    - {fileID: 8300000, guid: f4d40b2bf9fedfa4bb920b1fd559df57, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 0
+  - Label: chess_win_PH
+    Cue: 60
+    Clips:
+    - {fileID: 8300000, guid: 92bbd45806b735846babbd3d3f7694bc, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
+  - Label: chess_lose_PH
+    Cue: 61
+    Clips:
+    - {fileID: 8300000, guid: 2600fc5cca705554ca616663b8c44980, type: 3}
+    Volume: 1
+    PitchJitter: 0
+    CooldownMs: 0
+    Loop: 0
+    Duck: 1
   _tracks:
   - Label: bgm_title_PH
     Track: 1

@@ -3075,6 +3075,122 @@ MonoBehaviour:
     m_Localized: Auto battle
     m_Metadata:
       m_Items: []
+  - m_Id: 3120068594724864
+    m_Localized: VICTORY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193856
+    m_Localized: "Stage {0} \xB7 {1}/{2} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193857
+    m_Localized: Dealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193858
+    m_Localized: Taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193859
+    m_Localized: Healed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193860
+    m_Localized: Kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193861
+    m_Localized: Claiming reward...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193862
+    m_Localized: The reward was not sent yet. The game will retry when you are online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193863
+    m_Localized: Fixed reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193864
+    m_Localized: One-time reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193865
+    m_Localized: MVP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193866
+    m_Localized: "{0} damage \xB7 {1} kills"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193867
+    m_Localized: Back to map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193868
+    m_Localized: Next stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193869
+    m_Localized: DEFEAT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193870
+    m_Localized: "Your King fell \xB7 {0}/{1} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193871
+    m_Localized: Out of turns ({0}) before the enemy King fell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193872
+    m_Localized: Level up {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193873
+    m_Localized: Level {0}, this stage suggests level {1}. You have enough Coin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193874
+    m_Localized: Star up {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193875
+    m_Localized: You have enough shards to star up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193876
+    m_Localized: Add a cat to the team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193877
+    m_Localized: The team has room, and {0} is not in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193878
+    m_Localized: Pull a new cat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193879
+    m_Localized: You have enough Gem for one pull.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193880
+    m_Localized: Go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193881
+    m_Localized: Nothing to do right now. Try changing the formation or retry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193882
+    m_Localized: Formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193883
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

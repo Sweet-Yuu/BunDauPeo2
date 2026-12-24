@@ -15,6 +15,7 @@ namespace BunDauPeo.Tests
         {
             public readonly List<SoundCue> Cues = new();
             public void Play(SoundCue cue) => Cues.Add(cue);
+            public void PlayClip(AudioClip clip) { }
             public void PlayMusic(MusicTrack track) { }
             public void StopLoop(SoundCue cue) { }
         }

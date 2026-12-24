@@ -28,4 +28,4 @@ MonoBehaviour:
     MoveLimit: 0
     IgnoreBlockers: 0
   _effect: {fileID: 11400000, guid: 64de178ae97743248a7e2fae370e4c67, type: 2}
-  _sound: {fileID: 0}
+  _sound: {fileID: 8300000, guid: de29447db07a58343a16587d0dcec302, type: 3}

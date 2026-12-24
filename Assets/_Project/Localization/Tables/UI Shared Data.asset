@@ -3031,6 +3031,122 @@ MonoBehaviour:
     m_Key: chess.auto_turn
     m_Metadata:
       m_Items: []
+  - m_Id: 3120068594724864
+    m_Key: chess.win_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193856
+    m_Key: chess.win_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193857
+    m_Key: chess.stat_dealt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193858
+    m_Key: chess.stat_taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193859
+    m_Key: chess.stat_healed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193860
+    m_Key: chess.stat_kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193861
+    m_Key: chess.reward_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193862
+    m_Key: chess.reward_offline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193863
+    m_Key: chess.reward_fixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193864
+    m_Key: chess.reward_once
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193865
+    m_Key: chess.mvp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193866
+    m_Key: chess.mvp_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193867
+    m_Key: chess.to_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193868
+    m_Key: chess.next_stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193869
+    m_Key: chess.lose_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193870
+    m_Key: chess.lose_king
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193871
+    m_Key: chess.lose_turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193872
+    m_Key: chess.tip_level_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193873
+    m_Key: chess.tip_level_detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193874
+    m_Key: chess.tip_star_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193875
+    m_Key: chess.tip_star_detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193876
+    m_Key: chess.tip_slot_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193877
+    m_Key: chess.tip_slot_detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193878
+    m_Key: chess.tip_gacha_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193879
+    m_Key: chess.tip_gacha_detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193880
+    m_Key: chess.tip_go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193881
+    m_Key: chess.tip_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193882
+    m_Key: chess.lose_formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3120068691193883
+    m_Key: chess.lose_retry
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

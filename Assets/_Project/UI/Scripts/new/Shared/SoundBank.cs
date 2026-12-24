@@ -83,7 +83,8 @@ namespace BunDauPeo.UI
         }
 
         private static bool IsJingle(SoundCue c) =>
-            c is SoundCue.LevelUp or SoundCue.MgWin or SoundCue.MgLose or SoundCue.BattleWin or SoundCue.BattleLose or SoundCue.StoryUnlock;
+            c is SoundCue.LevelUp or SoundCue.MgWin or SoundCue.MgLose or SoundCue.BattleWin or SoundCue.BattleLose or SoundCue.StoryUnlock
+                or SoundCue.ChessWin or SoundCue.ChessLose;
 
         private static string Snake(string pascal)
         {

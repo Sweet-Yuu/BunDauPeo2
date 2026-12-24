@@ -272,17 +272,18 @@ Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lạ
 
 ### Task 11: Âm thanh tạm (spec 6)
 
-- [ ] Tạo file WAV tạm bằng script `tools/gen_battle_sfx.py` (mono, 44,1 kHz, tối đa 1 giây, tên `Sfx_<Tên>_PH.wav`): 25 tiếng chiêu + bước chân, đánh, trúng, chí mạng, ngã, phong cấp, thắng, thua. Gán vào `ChessSkillDefinition.Sound` và `SoundBank` (cue mới thêm ở cuối enum).
-- [ ] **Test trước:** `EverySkill_HasEffectAndSound`, `AudioPlayer_PlayClip_RespectsMuteAndVolume`. **Cài** `ISoundPlayer.PlayClip(AudioClip clip)`.
-- [ ] Quyền dùng ghi ở `Audio/new/Sfx/README.md`: tự tạo bằng script. EditMode **E0+~138**, 0 đỏ.
+- [x] Tạo file WAV tạm bằng script `tools/gen_battle_sfx.py` (mono, 44,1 kHz, tối đa 1 giây, tên `Sfx_<Tên>_PH.wav`): 25 tiếng chiêu + bước chân, đánh, trúng, chí mạng, ngã, phong cấp, thắng, thua. Gán vào `ChessSkillDefinition.Sound` và `SoundBank` (cue mới thêm ở cuối enum).
+- [x] **Test trước:** `EverySkill_HasEffectAndSound`, `AudioPlayer_PlayClip_RespectsMuteAndVolume` (đổi sang **PlayMode** vì `AudioPlayer.Awake` không chạy ở EditMode). **Cài** `ISoundPlayer.PlayClip(AudioClip clip)`.
+- [x] Quyền dùng ghi ở `Audio/new/Sfx/README.md`: tự tạo bằng script. EditMode **E0+~138**, 0 đỏ.
 
 ### Task 12: Màn thắng và màn thua (spec 6, khung G, H)
 
-**Interfaces — Produces:** `BattleStats.Add(ChessEvent e, ChessState s)`, `.Rows` (`CharacterId, Dealt, Taken, Healed, Kills`), `.Mvp`; `PowerTips.Build(...)` → tối đa 4 `PowerTip { Kind, CharacterId }`, `Kind { LevelUp, StarUp, FillSlot, Gacha }`.
+**Interfaces — Produces:** `new BattleStats(ChessState start)` + `.Add(ChessEvent e)` (đổi so với bản đầu: trạng thái đầu trận đưa vào constructor để chặn sát thương ở máu còn lại), `.Rows` (`CharacterId, Dealt, Taken, Healed, Kills`), `.Mvp`; `PowerTips.Build(...)` → tối đa 4 `PowerTip { Kind, CharacterId }`, `Kind { LevelUp, StarUp, FillSlot, Gacha }`.
 
-- [ ] **Test trước:** `Stats_DealtCapsAtRemainingHp`, `Stats_CounterDamageCounts`, `Mvp_DealtPlusHealed_TieByKills`, `Stats_DeadPieceStillListed`, `Tips_OnlyAffordable`, `Tips_LowestLevelFirst_Max4`, `Tips_NothingAffordable_ShowsNoList`, `Win_RewardWaitsForServer_ThenShows`, `Win_ServerRejected_ShowsMessageNoReward`, `Win_OverflowToMail_LineShown`, `Lose_ReasonKingOrTurns`.
-- [ ] **Cài** `ChessWinView` (MVP bên phải), `ChessLoseView` (nút Đi mở đúng màn và nhân vật; Đổi đội hình; Đánh lại giữ đội hình, trừ thể lực qua `EnterStage`). Mất mạng: dùng hộp mạng đang có, ô thưởng quay tiếp.
-- [ ] **PlayMode** `Win_LostResponse_Retry_RewardShownOnce`, `Lose_TipGoesToCharacter`, `Loop_LobbyToRewardAndBack`. EditMode **E0+~149**, PlayMode **P0+8**, 0 đỏ.
+- [x] **Test trước:** `Stats_DealtCapsAtRemainingHp`, `Stats_CounterDamageCounts`, `Mvp_DealtPlusHealed_TieByKills`, `Stats_DeadPieceStillListed`, `Tips_OnlyAffordable`, `Tips_LowestLevelFirst_Max4`, `Tips_NothingAffordable_ShowsNoList`, `Win_RewardWaitsForServer_ThenShows`, `Win_ServerRejected_ShowsMessageNoReward`, `Win_OverflowToMail_LineShown`, `Lose_ReasonKingOrTurns`.
+- [x] **Cài** `ChessWinView` (MVP bên phải), `ChessLoseView` (nút Đi mở đúng màn và nhân vật; Đổi đội hình; Đánh lại giữ đội hình, trừ thể lực qua `EnterStage`). Mất mạng: dùng hộp mạng đang có, ô thưởng quay tiếp.
+- [x] **PlayMode** `Win_LostResponse_Retry_RewardShownOnce`, `Lose_TipGoesToCharacter`, `Loop_LobbyToRewardAndBack` (file `ChessResultPlayTests`, thêm ca chụp ảnh `Screens_WinLose_ViEn_Shots`). EditMode **E0+~149**, PlayMode **P0+8**, 0 đỏ. **Đo cuối phiên T-d2 (2026-12-25): EditMode 2467 (2459 đạt / 8 bỏ qua), PlayMode 154 (142 đạt / 12 bỏ qua), dotnet 61/61, 0 đỏ** (so Ed 2444 đạt, Pd 137 đạt, D 61).
+  - Chưa tick: **Build APK và web** và **DỪNG CHƠI THỬ 2** bên dưới, làm sau khi 👑 deploy `development` (lệnh của 🧭 cho phiên này: không build).
 - [ ] Build APK và web theo quy trình của dự án. **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên điện thoại và web. Ghi thời gian mỗi trận, tỉ lệ thắng, màn nào quá khó. Hỏi thêm: chữ và icon có đọc được trên điện thoại không, Auto có làm trận mất vui không. Chỉnh số trong asset theo ý user.
 
 ### Task 13: Code cũ vào `old/` (spec 9)

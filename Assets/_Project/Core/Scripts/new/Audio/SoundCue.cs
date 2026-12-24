@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace BunDauPeo.Core
 {
     // Tên cue theo spec 2026-12-10-audio-fx-design.md mục 3; thứ tự không quan trọng (SoundBank tìm theo giá trị enum).
@@ -11,6 +13,8 @@ namespace BunDauPeo.Core
         TilePick, TileConnect, TileShuffle, KeyTap, RowSubmit, LetterHit, LetterNear, LetterMiss,
         BattleStart, BattleWin, BattleLose, HitLight, HitHeavy, Heal, UnitDown, BossRoar, AutoToggle,
         GachaPull, GachaRevealLow, GachaRevealMid, GachaRevealTop,
+        // Trận cờ (spec Trận cờ 6): thêm ở cuối để số enum cũ không đổi. Tiếng riêng của từng chiêu nằm ở ChessSkillDefinition.Sound.
+        ChessStep, ChessSwing, ChessHit, ChessCrit, ChessDown, ChessPromote, ChessWin, ChessLose,
     }
 
     public enum MusicTrack { None, Title, Restaurant, MiniGame, Battle }
@@ -19,6 +23,8 @@ namespace BunDauPeo.Core
     public interface ISoundPlayer
     {
         void Play(SoundCue cue);
+        // Phát một clip không qua bảng cue (tiếng riêng của chiêu), vẫn theo mute và âm lượng Sfx.
+        void PlayClip(AudioClip clip);
         void PlayMusic(MusicTrack track);
         void StopLoop(SoundCue cue);
     }
@@ -27,6 +33,7 @@ namespace BunDauPeo.Core
     {
         public static readonly NullSoundPlayer Instance = new();
         public void Play(SoundCue cue) { }
+        public void PlayClip(AudioClip clip) { }
         public void PlayMusic(MusicTrack track) { }
         public void StopLoop(SoundCue cue) { }
     }

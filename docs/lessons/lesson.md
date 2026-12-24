@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-101 — `FontStyle.Bold` trên Coiny-Regular làm chữ nhỏ nhoè (2026-12-25)  #ui #art-import
+- Triệu chứng: tên chiêu, hiệu ứng, lý do ở nút chiêu và tên mèo trong ảnh `t-d1-battle-Vi.png` nhoè, còn chữ không đậm (banner, Auto) vẫn nét.
+- Nguyên nhân gốc: Coiny chỉ có một độ đậm; `fontStyle = FontStyle.Bold` làm Unity vẽ đậm giả bằng cách chồng chữ lệch một chút, nét nhỏ bị nhoè.
+- Luật từ nay: không đặt `FontStyle.Bold` (hay Italic) cho Text dùng Coiny; muốn nổi thì đổi cỡ, màu hoặc viền. Test `BattleTexts_NoFakeBold` giữ màn trận cờ sạch; các builder khác còn dùng Bold (xem báo cáo T-d2), sửa từng màn khi chạm tới.
+
 ### L-100 — Lọc PlayMode theo tên class làm chạy cả test `[Explicit]` chạm server thật (2026-12-25)  #process
 - Triệu chứng: chia bộ PlayMode bằng `--filter` có chữ `Online`; `OnlinePlaytest2` (bộ thường luôn bỏ qua) chạy thật, tạo tài khoản thử trên `development` và để sót một cái.
 - Nguyên nhân gốc: test `[Explicit]` vẫn chạy khi bộ lọc khớp tên class của nó.

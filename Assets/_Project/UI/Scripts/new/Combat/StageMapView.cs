@@ -344,11 +344,26 @@ namespace BunDauPeo.UI
             return line + " · " + UiText.Get("chapter.story_only");
         }
 
-        private void OnNodeClicked(StageNodeView node)
-        {
-            if (node.Stage == null || _service == null) return;
+        private void OnNodeClicked(StageNodeView node) => OpenStage(node.Stage);
 
-            switch (_service.Progress.GetStatus(node.Stage.Id))
+        // Từ màn kết quả trận: mở thẳng hộp thông tin của màn (màn sau), như bấm vào nút màn đó.
+        public void OpenInfo(string stageId)
+        {
+            OpenStage(_service?.Progress.Find(stageId));
+        }
+
+        // Từ màn thua: mở thẳng trang Đội hình của màn đó.
+        public void OpenFormation(string stageId)
+        {
+            var stage = _service?.Progress.Find(stageId);
+            if (stage != null && stage.Kind == StageKind.Battle) OnChallenge(stage);
+        }
+
+        private void OpenStage(StageDefinition stage)
+        {
+            if (stage == null || _service == null) return;
+
+            switch (_service.Progress.GetStatus(stage.Id))
             {
                 case StageStatus.Locked:
                     _hintText.text = CombatViewText.LockedHint();
@@ -359,8 +374,8 @@ namespace BunDauPeo.UI
                     break;
                 case StageStatus.Available:
                 case StageStatus.Cleared:
-                    if (node.Stage.Kind == StageKind.Battle) _info.Open(_service, node.Stage);
-                    else _story.Open(_service, node.Stage);
+                    if (stage.Kind == StageKind.Battle) _info.Open(_service, stage);
+                    else _story.Open(_service, stage);
                     break;
             }
         }

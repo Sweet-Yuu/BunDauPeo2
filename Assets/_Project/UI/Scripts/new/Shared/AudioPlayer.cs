@@ -56,6 +56,9 @@ namespace BunDauPeo.UI
         private readonly Dictionary<SoundCue, AudioSource> _loops = new();
 
         public bool Unlocked => _unlocked;
+
+        // Thao tác đầu của người dùng mở khoá âm; test gọi thẳng vì không có chuột thật.
+        public void Unlock() => _unlocked = true;
         public MusicTrack Wanted => _wanted;
 
         private void Awake()
@@ -132,7 +135,11 @@ namespace BunDauPeo.UI
             }
         }
 
-        private float Volume(AudioBus bus) => _settings != null ? _settings.Effective(bus) : new AudioPrefs().Effective(bus);
+        private float Volume(AudioBus bus)
+        {
+            if (_settings == null) ServiceLocator.TryGet(out _settings);
+            return _settings != null ? _settings.Effective(bus) : new AudioPrefs().Effective(bus);
+        }
 
         public void Play(SoundCue cue)
         {
@@ -152,6 +159,18 @@ namespace BunDauPeo.UI
             src.Play();
             if (slot.Loop) _loops[cue] = src;
             if (slot.Duck) _duckUntil = Mathf.Max(_duckUntil, now + clip.length);
+        }
+
+        // Tiếng riêng của chiêu: không có bảng cue nên không có cooldown, jitter hay duck; clip trống thì im lặng.
+        public void PlayClip(AudioClip clip)
+        {
+            if (!_unlocked || clip == null) return;
+            var src = FreeVoice();
+            src.clip = clip;
+            src.loop = false;
+            src.pitch = 1f;
+            src.volume = Volume(AudioBus.Sfx);
+            src.Play();
         }
 
         public void StopLoop(SoundCue cue)
