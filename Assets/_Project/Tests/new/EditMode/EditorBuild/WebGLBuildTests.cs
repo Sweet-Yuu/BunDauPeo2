@@ -66,7 +66,7 @@ namespace BunDauPeo.Tests
             var c = Good();
             c.Scenes = new string[0];
             Assert.IsTrue(WebGLBuild.Problems(c).Any(m => m.Contains("rỗng")));
-            c.Scenes = new[] { "Assets/_Project/Scenes/Lobby.unity" };
+            c.Scenes = new[] { "Assets/_Project/_Scenes/Lobby.unity" };
             Assert.IsTrue(WebGLBuild.Problems(c).Any(m => m.Contains("Scene đầu tiên")));
         }
 

@@ -244,7 +244,7 @@ Các hình này đặt **bất kỳ đâu**, đề nghị `Assets/_Project/Art/n
 4. Muốn một Image **giữ màu nhuộm** thì nhờ 🔨 gắn `UiArtKeepTint`.
 
 Gán tay vào scene **Trận** vẫn mất khi dựng lại; chỉ dùng để xem thử nhanh một nút:
-1. Mở scene: Project ▸ `Assets/_Project/Scenes/Restaurant.unity` (bấm đúp). Nếu hỏi lưu scene cũ, bấm Save hoặc Don't Save.
+1. Mở scene: Project ▸ `Assets/_Project/_Scenes/Restaurant.unity` (bấm đúp). Nếu hỏi lưu scene cũ, bấm Save hoặc Don't Save.
 2. Trên **Hierarchy** gõ tên đối tượng vào ô tìm (vd `NavTabGacha_PH_320x120`), bấm chọn.
 3. Inspector ▸ component **Image** ▸ kéo hình thật vào ô **Source Image**. Chọn **Image Type**: Simple cho hình thường, Sliced cho khung đã 9-slice.
 4. **Ctrl+S**. Ghi chú trong tin nhắn cho 🔨/📋 rằng đây là **thay thử** sẽ mất khi dựng lại.

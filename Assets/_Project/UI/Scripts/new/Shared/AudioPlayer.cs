@@ -75,7 +75,8 @@ namespace BunDauPeo.UI
             {
                 case "Title": PlayMusic(MusicTrack.Title); break;
                 case "Restaurant": PlayMusic(MusicTrack.Restaurant); break;
-                case "Battle": PlayMusic(MusicTrack.Battle); Play(SoundCue.BattleStart); break;
+                case "Battle":
+                case ChessBattleView.SceneName: PlayMusic(MusicTrack.Battle); Play(SoundCue.BattleStart); break;
             }
         }
 

@@ -1,0 +1,46 @@
+using System;
+using System.Collections.Generic;
+using BunDauPeo.Rules;
+
+namespace BunDauPeo.Combat
+{
+    // Một trận cờ đang đánh. Màn hình chỉ đổi trận qua lớp này, nên danh sách nước đã ghi luôn đủ để máy chủ chạy lại (spec 5.3).
+    public sealed class ChessBattle
+    {
+        private readonly GameData _data;
+        private readonly List<ChessMove> _playerMoves = new();
+
+        public ChessBattle(GameData data, StageData stage, IReadOnlyList<ChessPlacement> team, uint seed)
+        {
+            _data = data;
+            Stage = stage;
+            State = ChessRules.Create(data, stage, team, seed);
+        }
+
+        public StageData Stage { get; }
+        public ChessState State { get; }
+        public GameData Data => _data;
+        public IReadOnlyList<ChessMove> PlayerMoves => _playerMoves;
+        public bool IsOver => State.Result != (int)ChessResult.None;
+        public bool IsPlayerTurn => !IsOver && State.Side == (int)ChessSide.Player;
+
+        public List<ChessMove> LegalMoves() => ChessRules.LegalMoves(_data, State);
+
+        public List<ChessEvent> Play(ChessMove move)
+        {
+            if (!IsPlayerTurn) throw new InvalidOperationException("not the player's turn");
+            var events = new List<ChessEvent>();
+            ChessRules.Apply(_data, State, move, events);
+            _playerMoves.Add(move);
+            return events;
+        }
+
+        public List<ChessEvent> PlayEnemy()
+        {
+            if (IsOver || IsPlayerTurn) throw new InvalidOperationException("not the enemy's turn");
+            var events = new List<ChessEvent>();
+            ChessRules.Apply(_data, State, ChessAi.Choose(_data, State, Stage.AiLevel), events);
+            return events;
+        }
+    }
+}

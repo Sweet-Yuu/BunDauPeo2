@@ -12,6 +12,7 @@ namespace BunDauPeo.UI
         public const string ResourcePath = "new/UiTuning";
 
         [SerializeField] private BattleTuning _battle = new();
+        [SerializeField] private ChessTuning _chess = new();
         [SerializeField] private ShakeTuning _shake = new();
         [SerializeField] private GachaTuning _gacha = new();
         [SerializeField] private RestaurantTuning _restaurant = new();
@@ -22,6 +23,7 @@ namespace BunDauPeo.UI
         [SerializeField] private LayoutTuning _layout = new();
 
         public BattleTuning Battle => _battle;
+        public ChessTuning Chess => _chess;
         public ShakeTuning Shake => _shake;
         public GachaTuning Gacha => _gacha;
         public RestaurantTuning Restaurant => _restaurant;
@@ -81,6 +83,35 @@ namespace BunDauPeo.UI
         [Tooltip("Mờ dần khi chết trong bao lâu (giây).")]
         [Min(0.01f)]
         public float DeathFadeSeconds = 0.4f;
+    }
+
+    // Trận cờ. Mọi thời gian là giây ở tốc độ x1.
+    [Serializable]
+    public sealed class ChessTuning
+    {
+        [Tooltip("Địch nghĩ bao lâu trước khi đi.")]
+        public float EnemyDelay = 0.4f;
+        [Tooltip("Đi từ ô này sang ô khác.")]
+        public float MoveSeconds = 0.3f;
+        [Tooltip("Một đòn đánh, hồi máu hoặc choáng.")]
+        public float StrikeSeconds = 0.45f;
+        [Tooltip("Người đánh áp sát tới cách mục tiêu bao nhiêu ô.")]
+        public float StrikeGap = 0.6f;
+        [Tooltip("Hiệu ứng dùng chiêu.")]
+        public float SkillSeconds = 0.4f;
+        [Tooltip("Ngã và mờ dần khi bị hạ.")]
+        public float DeathSeconds = 0.5f;
+        [Tooltip("Thông báo ngắn: qua lượt, phong cấp, nhập thành, sắp hết lượt.")]
+        public float NoticeSeconds = 1f;
+        [Tooltip("Giữ một ô bao lâu thì tính là xem.")]
+        public float HoldSeconds = 0.5f;
+        [Tooltip("Số sát thương bay lên bao nhiêu px.")]
+        public float FloatRise = 70f;
+        [Tooltip("Số sát thương hiện bao lâu.")]
+        [Min(0.01f)]
+        public float FloatSeconds = 0.8f;
+        [Tooltip("Tốc độ của nút x2.")]
+        public float FastSpeed = 2f;
     }
 
     [Serializable]

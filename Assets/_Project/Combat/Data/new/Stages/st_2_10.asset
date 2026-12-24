@@ -27,13 +27,16 @@ MonoBehaviour:
   - _enemies:
     - {fileID: 11400000, guid: 0cf9c00644feef0419a9b736a7b0afbf, type: 2}
   _staminaCost: 10
-  _firstClearReward:
-  - Type: 1
-    Amount: 500
   _repeatReward:
   - Type: 1
     Amount: 100
-  _firstClearItems: []
   _repeatItems: []
+  _firstClearReward:
+  - Type: 1
+    Amount: 500
+  _firstClearItems: []
+  _recommendedLevel: 0
+  _aiLevel: 0
+  _chessEnemies: []
   _isBoss: 1
   _story: {fileID: 11400000, guid: 76001927efe9cf145be4ca0e22964cfb, type: 2}

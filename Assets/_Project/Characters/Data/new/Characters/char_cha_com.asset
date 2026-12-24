@@ -36,3 +36,19 @@ MonoBehaviour:
     AttackPercent: 0
     DefensePercent: 0
     SpeedPercent: 10
+  _chessClass: 5
+  _chessHp: 118
+  _chessAttack: 33
+  _chessCrit: 25
+  _chessSkills:
+  - {fileID: 11400000, guid: 69cb048a3fee3e24db4cd3bb0acd905b, type: 2}
+  - {fileID: 11400000, guid: 84dfb48c33a07e141b0fb099acb7c8b3, type: 2}
+  - {fileID: 11400000, guid: 9b473b4db1bf0c347a2cb45fc356a099, type: 2}
+  _chessUltimate: {fileID: 11400000, guid: 60d641dbb5567e242b66768e1a09422d, type: 2}
+  _chessPromotion:
+    Class: 0
+    HpPercent: 0
+    AttackPercent: 0
+    HealPercent: 0
+    Ultimate: {fileID: 0}
+  _animations: {fileID: 11400000, guid: bdfe0cf0d4e257a46bdc8debee629d31, type: 2}

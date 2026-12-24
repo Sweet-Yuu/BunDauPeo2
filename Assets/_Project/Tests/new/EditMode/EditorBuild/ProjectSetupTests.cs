@@ -181,7 +181,7 @@ namespace BunDauPeo.Tests
             // Đọc lại sau Run (L-032): dựng scene bằng NewScene(Single) dỡ mọi asset đã nạp trước đó.
             var scenes = EditorBuildSettings.scenes;
             CollectionAssert.AreEqual(
-                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath },
+                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath, ProjectSetup.ChessBattleScenePath },
                 scenes.Select(s => s.path).ToArray());
             Assert.IsTrue(scenes.All(s => s.enabled));
             foreach (var path in ProjectSetup.RemovedScenePaths)
@@ -193,7 +193,7 @@ namespace BunDauPeo.Tests
             // Chạy lại không lỗi và không đổi thứ tự.
             Assert.DoesNotThrow(ProjectSetup.Run);
             CollectionAssert.AreEqual(
-                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath },
+                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath, ProjectSetup.ChessBattleScenePath },
                 EditorBuildSettings.scenes.Select(s => s.path).ToArray());
         }
 

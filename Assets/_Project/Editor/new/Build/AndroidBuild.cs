@@ -17,7 +17,7 @@ namespace BunDauPeo.EditorTools
         public const int VersionCode = 1; // +1 mỗi lần upload; ProjectSetup ghi vào PlayerSettings
         public const string DefaultOutput = "../../bdp_BunDauPeo/android/BunDauPeo.apk"; // so với thư mục project
 
-        private const string SceneFolder = "Assets/_Project/Scenes/";
+        private const string SceneFolder = "Assets/_Project/_Scenes/";
 
         public enum BuildKind { DebugApk, ReleaseAab }
 

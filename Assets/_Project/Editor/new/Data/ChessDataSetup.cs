@@ -1,0 +1,358 @@
+using System;
+using System.IO;
+using System.Linq;
+using BunDauPeo.Boot;
+using BunDauPeo.Characters;
+using BunDauPeo.Combat;
+using BunDauPeo.Core;
+using BunDauPeo.Rules;
+using UnityEditor;
+using UnityEditor.Localization;
+using UnityEngine;
+using UnityEngine.Localization.Tables;
+using Object = UnityEngine.Object;
+
+namespace BunDauPeo.EditorTools
+{
+    // Số khởi điểm của trận cờ (spec Trận cờ 3 và 7). Chỉ tạo asset còn thiếu và điền chỗ còn trống:
+    // số đã chỉnh trong Inspector không bị ghi đè, nên chạy lại bao nhiêu lần cũng được.
+    public static class ChessDataSetup
+    {
+        private const string Data = "Assets/_Project/Characters/Data/new";
+        private const string AnimationsFolder = Data + "/Animations";
+        private const string StagesFolder = "Assets/_Project/Combat/Data/new/Stages";
+
+        public static string SkillPath(string id) => $"{Data}/ChessSkills/ChessSkill_{id}.asset";
+        public static string ClipPath(string file) => $"{AnimationsFolder}/{file}.asset";
+        public static string FxClipPath(string name) => ClipPath($"Fx{name}_PH");
+
+        private static string CharacterPath(string id) => $"{Data}/Characters/{id}.asset";
+
+        // Cột Fx: hoạt ảnh tạm theo bảng khung K của mockup.
+        private static readonly (string Id, int Cooldown, ChessTarget Target, ChessRange Range, int Cells, ChessArea Area, ChessSkillEffect[] Effects, string Fx,
+            string Vi, string En, string DescVi, string DescEn)[] SkillTable =
+        {
+            ("rally", 3, ChessTarget.Ally, ChessRange.Any, 2, ChessArea.Single, new[] { Ally(ChessEffectKind.AttackPercent, 150, 2) }, "BuffAttack",
+                "Hiệu triệu", "Rally", "1 quân mình trong {0} ô: tấn công {1}%, {2} lượt", "1 ally within {0} cells: attack {1}%, {2} turns"),
+            ("fortress", 4, ChessTarget.Around, ChessRange.Any, 0, ChessArea.Square3, new[] { Ally(ChessEffectKind.TakenPercent, 60, 2) }, "Shield",
+                "Thủ thành", "Fortress", "Quân mình ở 3×3 quanh Vua, kể cả Vua: nhận {1}% sát thương, {2} lượt", "Allies in the 3×3 around the King, King included: take {1}% damage, {2} turns"),
+            ("step_back", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Knight, 0) }, "Dash",
+                "Lùi bước", "Step Back", "Đi như Mã", "Move like a Knight"),
+            ("command", 6, ChessTarget.AllyOther, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.ReduceCooldown, 3) }, "Command",
+                "Hiệu lệnh", "Command", "1 quân mình khác, ở bất kỳ đâu: giảm {1} nước chờ của mọi chiêu, kể cả Ulti", "1 other ally anywhere: every skill waits {1} fewer moves, Ultimate included"),
+
+            ("pierce", 3, ChessTarget.Enemy, ChessRange.Line, 3, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 60) }, "Pierce",
+                "Đâm xuyên", "Pierce", "1 địch thẳng hoặc chéo trong {0} ô: {1}% tấn công", "1 enemy straight or diagonal within {0} cells: {1}% attack"),
+            ("momentum", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.AttackPercent, 150, 2) }, "BuffAttack",
+                "Khí thế", "Momentum", "Bản thân: tấn công {1}%, {2} lượt", "Self: attack {1}%, {2} turns"),
+            ("double_dash", 4, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { Foe(ChessEffectKind.DoubleMove, 0) }, "Dash",
+                "Lướt đôi", "Double Dash", "Đi 2 lần trong nước này; lần đầu đã ăn quân thì không có lần sau", "Move twice this turn; no second move if the first one captures"),
+            ("blade_storm", 7, ChessTarget.Cell, ChessRange.Any, 3, ChessArea.Cross, new[] { Foe(ChessEffectKind.Damage, 90) }, "SwordStorm",
+                "Bão kiếm", "Blade Storm", "Chọn ô trong {0} ô, vùng chữ thập: {1}% tấn công", "Pick a cell within {0} cells, cross area: {1}% attack"),
+
+            ("shelter", 4, ChessTarget.Ally, ChessRange.SameRowColumn, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.TakenPercent, 50, 2) }, "Shield",
+                "Che chắn", "Shelter", "1 quân mình cùng hàng hoặc cột: nhận {1}% sát thương, {2} lượt", "1 ally in the same row or column: takes {1}% damage, {2} turns"),
+            ("ram", 5, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 50), Foe(ChessEffectKind.Stun, 0, 1) }, "Stomp",
+                "Húc", "Ram", "1 địch ở ô kề: {1}% tấn công, choáng {4} lượt", "1 adjacent enemy: {1}% attack, stunned for {4} turn"),
+            ("diagonal_glide", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Bishop, 2) }, "Dash",
+                "Lượn chéo", "Diagonal Glide", "Đi chéo tối đa {0} ô", "Move diagonally up to {0} cells"),
+            ("sweep", 7, ChessTarget.Around, ChessRange.Any, 0, ChessArea.RowColumn, new[] { Foe(ChessEffectKind.Damage, 60) }, "Sweep",
+                "Càn quét", "Sweep", "Mọi địch cùng hàng và cột, xuyên quân: {1}% tấn công", "Every enemy in the same row and column, through pieces: {1}% attack"),
+
+            ("mend", 4, ChessTarget.Ally, ChessRange.Any, 2, ChessArea.Single, new[] { Ally(ChessEffectKind.Heal, 15) }, "Heal",
+                "Hồi máu", "Mend", "1 quân mình trong {0} ô: hồi {1}% máu tối đa", "1 ally within {0} cells: heals {1}% max HP"),
+            ("curse", 4, ChessTarget.Enemy, ChessRange.Diagonal, 4, ChessArea.Single, new[] { Foe(ChessEffectKind.TakenPercent, 150, 2) }, "Curse",
+                "Nguyền", "Curse", "1 địch trên đường chéo trong {0} ô: nhận {1}% sát thương, {2} lượt", "1 enemy on a diagonal within {0} cells: takes {1}% damage, {2} turns"),
+            ("straight_glide", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Rook, 2) }, "Dash",
+                "Lướt thẳng", "Straight Glide", "Đi thẳng tối đa {0} ô", "Move straight up to {0} cells"),
+            ("smite", 7, ChessTarget.Cell, ChessRange.Any, 4, ChessArea.Square3, new[] { Ally(ChessEffectKind.Heal, 40) }, "HolyLight",
+                "Thánh quang", "Holy Light", "Chọn ô trong {0} ô, vùng 3×3: quân mình hồi {1}% máu", "Pick a cell within {0} cells, 3×3 area: allies heal {1}% HP"),
+
+            ("stomp", 3, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 80) }, "Stomp",
+                "Đạp", "Stomp", "1 địch ở ô kề: {1}% tấn công", "1 adjacent enemy: {1}% attack"),
+            ("stalk", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.CritBonus, 50, 2) }, "CritUp",
+                "Rình mồi", "Stalk", "Bản thân: +{1}% chí mạng, {2} lượt", "Self: +{1}% crit, {2} turns"),
+            ("knight_dash", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Rook, 3, true) }, "Dash",
+                "Phi thẳng", "Straight Leap", "Đi thẳng tối đa {0} ô, nhảy qua quân", "Move straight up to {0} cells, jumping over pieces"),
+            ("final_pounce", 7, ChessTarget.Enemy, ChessRange.KnightJump, 0, ChessArea.Single,
+                new[] { Foe(ChessEffectKind.Damage, 150), Foe(ChessEffectKind.ExtraMoveOnKill, 0) }, "Claw",
+                "Cú vồ cuối", "Final Pounce", "1 địch ở ô chữ L: {1}% tấn công; hạ được thì đi thêm 1 lần", "1 enemy an L-jump away: {1}% attack; move once more on a kill"),
+
+            ("guard", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.TakenPercent, 50, 2) }, "Shield",
+                "Lá chắn", "Guard", "Bản thân: nhận {1}% sát thương, {2} lượt", "Self: takes {1}% damage, {2} turns"),
+            ("jab", 3, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 90) }, "Pierce",
+                "Thọc", "Jab", "1 địch ở ô kề: {1}% tấn công", "1 adjacent enemy: {1}% attack"),
+            ("side_step", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.King, 1) }, "Dash",
+                "Bước ngang", "Side Step", "Đi như Vua", "Move like a King"),
+            ("never_give_up", 6, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single,
+                new[] { Ally(ChessEffectKind.Heal, 50), Ally(ChessEffectKind.TakenPercent, 40, 2) }, "Heal",
+                "Không bỏ cuộc", "Never Give Up", "Bản thân: hồi {1}% máu, nhận {3}% sát thương, {4} lượt", "Self: heals {1}% HP, takes {3}% damage, {4} turns"),
+
+            // Ulti của Tốt đã phong cấp; spec chưa đặt tên nên đây là tên tạm.
+            ("crowned_wrath", 3, ChessTarget.Around, ChessRange.Any, 0, ChessArea.RowColumnDiagonals, new[] { Foe(ChessEffectKind.Damage, 80) }, "QueenBlast",
+                "Cơn thịnh nộ", "Crowned Wrath", "Mọi địch trên hàng, cột và hai đường chéo: {1}% tấn công", "Every enemy on the row, column and both diagonals: {1}% attack"),
+        };
+
+        // Skills: 3 Kĩ năng rồi Ulti. OldVi, OldEn: tên món cũ, chỉ đổi khi bảng chữ vẫn còn đúng tên đó.
+        private static readonly (string Id, ChessClass Class, int Hp, int Attack, int Crit, string Skills, string OldVi, string OldEn, string Vi, string En)[] CharacterTable =
+        {
+            ("char_long_doi", ChessClass.King, 300, 15, 0, "rally fortress step_back command", "Lòng Dồi", "Long Doi", "Vua", "King"),
+            ("char_bun_la", ChessClass.Queen, 150, 40, 20, "pierce momentum double_dash blade_storm", "Bún Lá", "Bun La", "Hậu", "Queen"),
+            ("char_mam_tom", ChessClass.Rook, 170, 29, 8, "shelter ram diagonal_glide sweep", "Mắm Tôm", "Mam Tom", "Xe", "Rook"),
+            ("char_dau_phu", ChessClass.Bishop, 100, 25, 12, "mend curse straight_glide smite", "Đậu Phụ", "Dau Phu", "Tượng", "Bishop"),
+            ("char_cha_com", ChessClass.Knight, 118, 33, 25, "stomp stalk knight_dash final_pounce", "Chả Cốm", "Cha Com", "Mã", "Knight"),
+            ("char_nem_chua", ChessClass.Pawn, 70, 18, 10, "guard jab side_step never_give_up", "Nem Chua", "Nem Chua", "Tốt", "Pawn"),
+        };
+
+        // Chương 1 (spec 7). K Q R B N P là class; PP là hai Tốt. Cấp quân địch bằng cấp đề xuất.
+        private static readonly (string Id, string Enemies, ChessAiLevel Ai, int Level)[] StageTable =
+        {
+            ("st_1_1", "KP", ChessAiLevel.Easy, 1), ("st_1_2", "KPP", ChessAiLevel.Easy, 1), ("st_1_3", "KNP", ChessAiLevel.Easy, 2),
+            ("st_1_4", "KRPP", ChessAiLevel.Easy, 3), ("st_1_5", "KRNP", ChessAiLevel.Easy, 4), ("st_1_6", "KQPP", ChessAiLevel.Easy, 5),
+            ("st_1_7", "KRNPP", ChessAiLevel.Easy, 6), ("st_1_8", "KQRP", ChessAiLevel.Easy, 7), ("st_1_9", "KBPP", ChessAiLevel.Easy, 8),
+            ("st_1_10", "KQRPP", ChessAiLevel.Normal, 10),
+        };
+
+        // Chữ của màn trận cờ. Dòng đã có thì giữ chữ đã sửa.
+        private static readonly (string Key, string Vi, string En)[] UiRows =
+        {
+            ("chess.turns", "{0}/{1}", "{0}/{1}"),
+            ("chess.your_turn", "Lượt của bạn", "Your turn"),
+            ("chess.enemy_turn", "Lượt của địch", "Enemy turn"),
+            ("chess.class_king", "Vua", "King"),
+            ("chess.class_queen", "Hậu", "Queen"),
+            ("chess.class_rook", "Xe", "Rook"),
+            ("chess.class_bishop", "Tượng", "Bishop"),
+            ("chess.class_knight", "Mã", "Knight"),
+            ("chess.class_pawn", "Tốt", "Pawn"),
+            ("chess.enemy_name", "{0} địch · cấp {1}", "Enemy {0} · Lv {1}"),
+            ("chess.class_hp", "Class: {0} · Máu {1}/{2}", "Class: {0} · HP {1}/{2}"),
+            ("chess.stats", "Tấn công {0} · Chí mạng {1}%", "Attack {0} · Crit {1}%"),
+            ("chess.no_status", "Không có hiệu ứng", "No effects"),
+            ("chess.status_attack", "Tấn công {0}%, còn {1} lượt", "Attack {0}%, {1} turns left"),
+            ("chess.status_taken", "Nhận {0}% sát thương, còn {1} lượt", "Takes {0}% damage, {1} turns left"),
+            ("chess.status_crit", "+{0}% chí mạng, còn {1} lượt", "+{0}% crit, {1} turns left"),
+            ("chess.status_stun", "Choáng, còn {1} lượt", "Stunned, {1} turns left"),
+            ("chess.cooldown", "Còn chờ {0} nước", "Ready in {0} moves"),
+            ("chess.no_target", "Chưa có mục tiêu trong tầm", "No target in range"),
+            ("chess.view_only", "Chỉ để xem", "View only"),
+            ("chess.use", "Dùng", "Use"),
+            ("chess.cancel", "Huỷ", "Cancel"),
+            ("chess.skip_extra", "Không đi", "Skip"),
+            ("chess.use_hint", "Chọn ô rồi bấm Dùng.", "Pick a cell, then tap Use."),
+            ("chess.extra_title", "Đi thêm 1 lần", "Move once more"),
+            ("chess.extra_hint", "Chạm ô xanh hoặc viền đỏ để đi tiếp, hoặc bấm Không đi.", "Tap a green cell or a red frame to move again, or tap Skip."),
+            ("chess.passed", "Không còn nước đi, qua lượt", "No moves left, turn passed"),
+            ("chess.enemy_passed", "Địch không còn nước đi, qua lượt", "Enemy has no moves, turn passed"),
+            ("chess.promoted", "Phong cấp!", "Promoted!"),
+            ("chess.castled", "Nhập thành", "Castling"),
+            ("chess.turns_left", "Còn {0} lượt", "{0} turns left"),
+            ("chess.won", "Thắng!", "Victory!"),
+            ("chess.lost", "Thua", "Defeat"),
+        };
+
+        // Lệnh: `unity run . -- -executeMethod BunDauPeo.EditorTools.ChessDataSetup.Run` (Editor đóng).
+        public static void Run()
+        {
+            Ensure();
+            ProjectSetup.WireBootScene();
+        }
+
+        public static void Ensure()
+        {
+            ProjectSetup.GetOrCreateAsset<ChessConfig>(ProjectSetup.ChessConfigPath, null);
+            var animations = EnsureAnimations();
+            foreach (var row in SkillTable)
+            {
+                ProjectSetup.GetOrCreateAsset<ChessSkillDefinition>(SkillPath(row.Id), asset => ProjectSetup.Apply(asset, so =>
+                {
+                    WriteSkill(so, row.Id, row.Cooldown, row.Target, row.Range, row.Cells, row.Area, row.Effects);
+                    var clip = AssetDatabase.LoadAssetAtPath<FrameClip>(FxClipPath(row.Fx));
+                    so.FindProperty("_effect").objectReferenceValue = clip;
+                    // Biểu tượng tạm: khung thứ ba của hiệu ứng, lúc hình rõ nhất.
+                    so.FindProperty("_icon").objectReferenceValue = clip != null && clip.Frames.Count > 2 ? clip.Frames[2] : null;
+                }));
+                ProjectSetup.AddTextRow("Names", $"ChessSkill_{row.Id}.name", row.Vi, row.En);
+                ProjectSetup.AddTextRow("Names", $"ChessSkill_{row.Id}.desc", row.DescVi, row.DescEn);
+            }
+
+            foreach (var (key, vi, en) in UiRows) ProjectSetup.AddTextRow("UI", key, vi, en);
+            foreach (var row in CharacterTable) EnsureCharacter(row, animations);
+            ExtendStarters();
+            foreach (var row in StageTable) EnsureStage(row);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void EnsureCharacter((string Id, ChessClass Class, int Hp, int Attack, int Crit, string Skills, string OldVi, string OldEn, string Vi, string En) row,
+            CharacterAnimationSet animations)
+        {
+            var character = AssetDatabase.LoadAssetAtPath<CharacterDefinition>(CharacterPath(row.Id));
+            if (character == null) return;
+            if (character.ChessClass == ChessClass.None)
+            {
+                ProjectSetup.Apply(character, so =>
+                {
+                    WriteStats(so, row.Class, row.Hp, row.Attack, row.Crit);
+                    var skills = row.Skills.Split(' ').Select(LoadSkill).ToArray();
+                    ProjectSetup.SetObjects(so.FindProperty("_chessSkills"), skills.Take(3).ToArray());
+                    so.FindProperty("_chessUltimate").objectReferenceValue = skills[3];
+                    so.FindProperty("_animations").objectReferenceValue = animations;
+                    if (row.Class != ChessClass.Pawn) return;
+                    var promotion = so.FindProperty("_chessPromotion");
+                    promotion.FindPropertyRelative("Class").intValue = (int)ChessClass.Queen;
+                    promotion.FindPropertyRelative("HpPercent").intValue = 150;
+                    promotion.FindPropertyRelative("AttackPercent").intValue = 150;
+                    promotion.FindPropertyRelative("HealPercent").intValue = 50;
+                    promotion.FindPropertyRelative("Ultimate").objectReferenceValue = LoadSkill("crowned_wrath");
+                });
+                EditorUtility.SetDirty(character);
+            }
+
+            var fragment = "item.item_frag_" + row.Id.Substring("char_".Length);
+            Rename("Names", $"{row.Id}.name", row.OldVi, row.OldEn, row.Vi, row.En);
+            Rename("UI", $"{fragment}.name", $"Mảnh {row.OldVi}", $"{row.OldEn} Fragment", $"Mảnh {row.Vi}", $"{row.En} Fragment");
+            Rename("UI", $"{fragment}.desc", $"Dùng để nâng sao {row.OldVi}.", $"Used to raise {row.OldEn}'s stars.",
+                $"Dùng để nâng sao {row.Vi}.", $"Used to raise {row.En}'s stars.");
+        }
+
+        private static ChessSkillDefinition LoadSkill(string id) => AssetDatabase.LoadAssetAtPath<ChessSkillDefinition>(SkillPath(id));
+
+        // Chỉ thay khi chữ vẫn là mặc định cũ; chữ user đã sửa thì giữ.
+        private static void Rename(string tableName, string key, string oldVi, string oldEn, string vi, string en)
+        {
+            var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
+            foreach (var (code, from, to) in new[] { ("vi", oldVi, vi), ("en", oldEn, en) })
+            {
+                var table = (StringTable)collection.GetTable(code);
+                var entry = table.GetEntry(key);
+                if (entry == null || entry.Value != from) continue;
+                entry.Value = to;
+                EditorUtility.SetDirty(table);
+            }
+        }
+
+        // Người mới cần Vua mới lập được đội (spec 7). Danh sách khác mặc định cũ là user đã chọn lại: giữ nguyên.
+        private static void ExtendStarters()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<NewGameConfig>(ProjectSetup.NewGameConfigPath);
+            if (config == null) return;
+            ProjectSetup.Apply(config, so =>
+            {
+                var list = so.FindProperty("_starterCharacters");
+                var ids = Enumerable.Range(0, list.arraySize).Select(i => list.GetArrayElementAtIndex(i).objectReferenceValue)
+                    .Select(c => c != null ? c.name : "").ToArray();
+                if (!ids.SequenceEqual(new[] { "char_nem_chua", "char_cha_com", "char_dau_phu" })) return;
+                ProjectSetup.SetObjects(list, ids.Concat(new[] { "char_long_doi", "char_mam_tom" })
+                    .Select(id => (Object)AssetDatabase.LoadAssetAtPath<CharacterDefinition>(CharacterPath(id))).ToArray());
+            });
+            EditorUtility.SetDirty(config);
+        }
+
+        private static void EnsureStage((string Id, string Enemies, ChessAiLevel Ai, int Level) row)
+        {
+            var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>($"{StagesFolder}/{row.Id}.asset");
+            if (stage == null || stage.Enemies.Count > 0) return;
+            var pawns = 0;
+            var enemies = row.Enemies.Select(letter =>
+            {
+                var chessClass = (ChessClass)".KQRBNP".IndexOf(letter);
+                var (column, line) = chessClass switch
+                {
+                    ChessClass.King => (3, 5),
+                    ChessClass.Queen => (2, 5),
+                    ChessClass.Rook => (0, 5),
+                    ChessClass.Bishop => (4, 5),
+                    ChessClass.Knight => (1, 5),
+                    _ => (pawns++ == 0 ? 2 : 4, 4),
+                };
+                var id = CharacterTable.Single(c => c.Class == chessClass).Id;
+                return (AssetDatabase.LoadAssetAtPath<CharacterDefinition>(CharacterPath(id)), column, line);
+            }).ToArray();
+            ProjectSetup.Apply(stage, so => WriteStage(so, row.Level, row.Ai, enemies));
+            EditorUtility.SetDirty(stage);
+        }
+
+        // ---- Hoạt ảnh ----
+
+        // Mỗi nhóm ảnh cùng tên trong Art/new/Battle thành một FrameClip; ảnh thay bằng tay trong clip thì giữ.
+        private static CharacterAnimationSet EnsureAnimations()
+        {
+            foreach (var path in Files("Fx").Select(ClipName).Distinct()) Clip("Fx", path, 12f, false);
+            var cat = Files("Cat").Select(ClipName).Distinct()
+                .ToDictionary(name => name, name => Clip("Cat", name, 8f, name is "Idle" or "Walk"));
+            return ProjectSetup.GetOrCreateAsset<CharacterAnimationSet>(ClipPath("CatAnimations_PH"), asset => ProjectSetup.Apply(asset, so =>
+            {
+                foreach (var pair in cat) so.FindProperty("_" + pair.Key.ToLowerInvariant()).objectReferenceValue = pair.Value;
+            }));
+        }
+
+        private static string[] Files(string kind) =>
+            Directory.GetFiles($"{BattleArtImporter.Folder}/{kind}", $"{kind}_*.png").Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).ToArray();
+
+        // "Cat_Idle_01_PH_512x512.png" → "Idle".
+        private static string ClipName(string file) => Path.GetFileName(file).Split('_')[1];
+
+        private static FrameClip Clip(string kind, string name, float framesPerSecond, bool loop) =>
+            ProjectSetup.GetOrCreateAsset<FrameClip>(ClipPath($"{kind}{name}_PH"), asset => ProjectSetup.Apply(asset, so =>
+            {
+                var frames = Files(kind).Where(f => ClipName(f) == name).Select(f => (Object)AssetDatabase.LoadAssetAtPath<Sprite>(f)).ToArray();
+                ProjectSetup.SetObjects(so.FindProperty("_frames"), frames);
+                so.FindProperty("_framesPerSecond").floatValue = framesPerSecond;
+                so.FindProperty("_loop").boolValue = loop;
+            }));
+
+        // ---- Ghi field (test dùng chung) ----
+
+        internal static void WriteSkill(SerializedObject so, string id, int cooldown, ChessTarget target, ChessRange range, int cells, ChessArea area, ChessSkillEffect[] effects)
+        {
+            so.FindProperty("_id").stringValue = id;
+            so.FindProperty("_cooldown").intValue = cooldown;
+            so.FindProperty("_target").intValue = (int)target;
+            so.FindProperty("_range").intValue = (int)range;
+            so.FindProperty("_rangeCells").intValue = cells;
+            so.FindProperty("_area").intValue = (int)area;
+            var list = so.FindProperty("_effects");
+            list.arraySize = effects.Length;
+            for (var i = 0; i < effects.Length; i++)
+            {
+                var e = list.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("Kind").intValue = (int)effects[i].Kind;
+                e.FindPropertyRelative("Value").intValue = effects[i].Value;
+                e.FindPropertyRelative("Turns").intValue = effects[i].Turns;
+                e.FindPropertyRelative("OnAllies").boolValue = effects[i].OnAllies;
+                e.FindPropertyRelative("MoveClass").intValue = (int)effects[i].MoveClass;
+                e.FindPropertyRelative("MoveLimit").intValue = effects[i].MoveLimit;
+                e.FindPropertyRelative("IgnoreBlockers").boolValue = effects[i].IgnoreBlockers;
+            }
+        }
+
+        internal static void WriteStats(SerializedObject so, ChessClass chessClass, int hp, int attack, int crit)
+        {
+            so.FindProperty("_chessClass").intValue = (int)chessClass;
+            so.FindProperty("_chessHp").intValue = hp;
+            so.FindProperty("_chessAttack").intValue = attack;
+            so.FindProperty("_chessCrit").intValue = crit;
+        }
+
+        internal static void WriteStage(SerializedObject so, int level, ChessAiLevel ai, (CharacterDefinition Character, int Column, int Row)[] enemies)
+        {
+            so.FindProperty("_recommendedLevel").intValue = level;
+            so.FindProperty("_aiLevel").intValue = (int)ai;
+            var list = so.FindProperty("_chessEnemies");
+            list.arraySize = enemies.Length;
+            for (var i = 0; i < enemies.Length; i++)
+            {
+                var e = list.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("Character").objectReferenceValue = enemies[i].Character;
+                e.FindPropertyRelative("Level").intValue = level;
+                e.FindPropertyRelative("Column").intValue = enemies[i].Column;
+                e.FindPropertyRelative("Row").intValue = enemies[i].Row;
+            }
+        }
+
+        private static ChessSkillEffect Ally(ChessEffectKind kind, int value, int turns = 0) => new() { Kind = kind, Value = value, Turns = turns, OnAllies = true };
+        private static ChessSkillEffect Foe(ChessEffectKind kind, int value, int turns = 0) => new() { Kind = kind, Value = value, Turns = turns };
+        private static ChessSkillEffect MoveAs(ChessClass c, int limit, bool jump = false) =>
+            new() { Kind = ChessEffectKind.MoveAs, MoveClass = c, MoveLimit = limit, IgnoreBlockers = jump };
+    }
+}

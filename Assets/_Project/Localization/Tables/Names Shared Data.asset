@@ -407,6 +407,206 @@ MonoBehaviour:
     m_Key: char_bun_la.passive_desc
     m_Metadata:
       m_Items: []
+  - m_Id: 2956019269595136
+    m_Key: ChessSkill_rally.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956019366064128
+    m_Key: ChessSkill_rally.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956019777105920
+    m_Key: ChessSkill_fortress.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956019777105921
+    m_Key: ChessSkill_fortress.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020158787584
+    m_Key: ChessSkill_step_back.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020158787585
+    m_Key: ChessSkill_step_back.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020553052160
+    m_Key: ChessSkill_command.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020553052161
+    m_Key: ChessSkill_command.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020951511040
+    m_Key: ChessSkill_pierce.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020951511041
+    m_Key: ChessSkill_pierce.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021333192704
+    m_Key: ChessSkill_momentum.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021333192705
+    m_Key: ChessSkill_momentum.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021727457280
+    m_Key: ChessSkill_double_dash.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021727457281
+    m_Key: ChessSkill_double_dash.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022121721856
+    m_Key: ChessSkill_blade_storm.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022121721857
+    m_Key: ChessSkill_blade_storm.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022515986432
+    m_Key: ChessSkill_shelter.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022515986433
+    m_Key: ChessSkill_shelter.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022927028224
+    m_Key: ChessSkill_ram.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022927028225
+    m_Key: ChessSkill_ram.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023325487104
+    m_Key: ChessSkill_diagonal_glide.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023325487105
+    m_Key: ChessSkill_diagonal_glide.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023728140288
+    m_Key: ChessSkill_sweep.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023728140289
+    m_Key: ChessSkill_sweep.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024130793472
+    m_Key: ChessSkill_mend.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024130793473
+    m_Key: ChessSkill_mend.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024575389696
+    m_Key: ChessSkill_curse.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024575389697
+    m_Key: ChessSkill_curse.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025015791616
+    m_Key: ChessSkill_straight_glide.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025015791617
+    m_Key: ChessSkill_straight_glide.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025435222016
+    m_Key: ChessSkill_smite.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025435222017
+    m_Key: ChessSkill_smite.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025867235328
+    m_Key: ChessSkill_stomp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025867235329
+    m_Key: ChessSkill_stomp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026320220160
+    m_Key: ChessSkill_stalk.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026320220161
+    m_Key: ChessSkill_stalk.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026840313856
+    m_Key: ChessSkill_knight_dash.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026840313857
+    m_Key: ChessSkill_knight_dash.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027272327168
+    m_Key: ChessSkill_final_pounce.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027272327169
+    m_Key: ChessSkill_final_pounce.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027704340480
+    m_Key: ChessSkill_guard.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027704340481
+    m_Key: ChessSkill_guard.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028153131008
+    m_Key: ChessSkill_jab.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028153131009
+    m_Key: ChessSkill_jab.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028610310144
+    m_Key: ChessSkill_side_step.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028610310145
+    m_Key: ChessSkill_side_step.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029080072192
+    m_Key: ChessSkill_never_give_up.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029080072193
+    m_Key: ChessSkill_never_give_up.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029524668416
+    m_Key: ChessSkill_crowned_wrath.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029524668417
+    m_Key: ChessSkill_crowned_wrath.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

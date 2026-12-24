@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62a3342132d81294f863c58e095edcd5, type: 3}
+  m_Name: ChessSkill_diagonal_glide
+  m_EditorClassIdentifier: BunDauPeo.Characters::BunDauPeo.Characters.ChessSkillDefinition
+  _id: diagonal_glide
+  _icon: {fileID: 21300000, guid: f22d1ce2609bec74c82cf45857cd9a5d, type: 3}
+  _cooldown: 3
+  _target: 6
+  _range: 0
+  _rangeCells: 0
+  _area: 0
+  _effects:
+  - Kind: 7
+    Value: 0
+    Turns: 0
+    OnAllies: 0
+    MoveClass: 4
+    MoveLimit: 2
+    IgnoreBlockers: 0
+  _effect: {fileID: 11400000, guid: 31c7ce0ddc59ccf4ba612ae6ffead36c, type: 2}
+  _sound: {fileID: 0}

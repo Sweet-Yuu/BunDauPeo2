@@ -23,6 +23,7 @@ namespace BunDauPeo.Tests
         {
             (typeof(CharacterDefinition), new[] { "name", "passive", "passive_desc" }),
             (typeof(SkillDefinition), new[] { "name" }),
+            (typeof(ChessSkillDefinition), new[] { "name", "desc" }),
             (typeof(EnemyDefinition), new[] { "name" }),
             (typeof(StageDefinition), new[] { "name" }),
             (typeof(ChapterDefinition), new[] { "title", "summary" }),

@@ -1,9 +1,22 @@
+using System;
 using System.Collections.Generic;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using UnityEngine;
 
 namespace BunDauPeo.Characters
 {
+    // Class None: nhân vật không phong cấp.
+    [Serializable]
+    public struct ChessPromotion
+    {
+        public ChessClass Class;
+        [Tooltip("150: máu tối đa thành gấp rưỡi")] public int HpPercent;
+        [Tooltip("150: tấn công thành gấp rưỡi")] public int AttackPercent;
+        [Tooltip("Hồi bao nhiêu % máu tối đa mới")] public int HealPercent;
+        public ChessSkillDefinition Ultimate;
+    }
+
     [CreateAssetMenu(menuName = "BunDauPeo/Characters/Character")]
     public class CharacterDefinition : GameDefinition
     {
@@ -24,6 +37,17 @@ namespace BunDauPeo.Characters
         // Rỗng = không bonus. Tên và mô tả ở bảng Names: <file>.passive, <file>.passive_desc.
         [SerializeField] private PassiveDefinition _passive;
 
+        // Số cấp 1 (spec Trận cờ 3). None = chưa đặt: ChessDataSetup điền theo bảng mẫu.
+        [Header("Trận cờ")]
+        [SerializeField] private ChessClass _chessClass;
+        [SerializeField] private int _chessHp;
+        [SerializeField] private int _chessAttack;
+        [SerializeField, Tooltip("% chí mạng")] private int _chessCrit;
+        [SerializeField, Tooltip("Đúng 3 Kĩ năng")] private ChessSkillDefinition[] _chessSkills = Array.Empty<ChessSkillDefinition>();
+        [SerializeField] private ChessSkillDefinition _chessUltimate;
+        [SerializeField] private ChessPromotion _chessPromotion;
+        [SerializeField] private CharacterAnimationSet _animations;
+
         public string DisplayName => GameText.Name(this);
         public Rarity Rarity => _rarity;
         // Sao khởi điểm; sao hiện tại ở StarService.GetStars.
@@ -41,6 +65,15 @@ namespace BunDauPeo.Characters
         public string PassiveName => GameText.Name(this, "passive");
         public string PassiveDescription => GameText.Name(this, "passive_desc");
 
+        public ChessClass ChessClass => _chessClass;
+        public int ChessHp => _chessHp;
+        public int ChessAttack => _chessAttack;
+        public int ChessCrit => _chessCrit;
+        public IReadOnlyList<ChessSkillDefinition> ChessSkills => _chessSkills;
+        public ChessSkillDefinition ChessUltimate => _chessUltimate;
+        public ChessPromotion ChessPromotion => _chessPromotion;
+        public CharacterAnimationSet Animations => _animations;
+
         public List<string> Validate()
         {
             var errors = new List<string>();
@@ -51,7 +84,33 @@ namespace BunDauPeo.Characters
             if (_class == CharacterClass.Unset) errors.Add("Class: must be set");
             if (_auraMax < 1) errors.Add($"AuraMax: must be >= 1, found {_auraMax}");
             _passive.Validate(errors);
+            if (_chessClass != ChessClass.None) errors.AddRange(ValidateChess());
             return errors;
+        }
+
+        // Máu phải dương: AI chia cho máu tối đa.
+        public List<string> ValidateChess()
+        {
+            var errors = new List<string>();
+            if (_chessClass == ChessClass.None) errors.Add("ChessClass: must be set");
+            if (_chessHp < 1) errors.Add($"ChessHp: must be >= 1, found {_chessHp}");
+            if (_chessAttack < 1) errors.Add($"ChessAttack: must be >= 1, found {_chessAttack}");
+            if (_chessCrit < 0 || _chessCrit > 100) errors.Add($"ChessCrit: must be 0..100, found {_chessCrit}");
+            if (_chessSkills.Length != ChessRules.UltimateIndex) errors.Add($"ChessSkills: needs exactly {ChessRules.UltimateIndex}, found {_chessSkills.Length}");
+            for (var i = 0; i < _chessSkills.Length; i++) CheckChessSkill(errors, $"ChessSkills[{i}]", _chessSkills[i]);
+            CheckChessSkill(errors, "ChessUltimate", _chessUltimate);
+            if (_chessPromotion.Class == ChessClass.None) return errors;
+
+            CheckChessSkill(errors, "ChessPromotion.Ultimate", _chessPromotion.Ultimate);
+            if (_chessPromotion.HpPercent < 1 || _chessPromotion.AttackPercent < 1 || _chessPromotion.HealPercent < 0)
+                errors.Add("ChessPromotion: HpPercent and AttackPercent must be >= 1, HealPercent >= 0");
+            return errors;
+        }
+
+        private static void CheckChessSkill(List<string> errors, string slot, ChessSkillDefinition skill)
+        {
+            if (skill == null) errors.Add($"{slot}: missing skill");
+            else foreach (var error in skill.Validate()) errors.Add($"{slot}: {error}");
         }
 
         private static void CheckSkill(List<string> errors, string slot, SkillDefinition skill, SkillKind expected)

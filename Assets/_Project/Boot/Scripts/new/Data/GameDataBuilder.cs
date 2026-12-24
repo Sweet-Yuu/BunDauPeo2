@@ -19,12 +19,29 @@ namespace BunDauPeo.Boot
         // items/leveling/restaurant null (test cũ) thì phần tương ứng của GameData để mặc định.
         public static GameData Build(CharacterCatalog characters, GachaBannerCatalog banners, StarConfig stars,
             CombatConfig combat, NewGameConfig newGame, MissionCatalog missions = null,
-            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null)
+            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, ChessConfig chess = null)
         {
             var data = new GameData { MaxStars = StarConfig.MaxStars, MaxTeamSize = Roster.MaxBattleTeamSize };
 
             foreach (var c in characters.Items)
-                data.Characters.Add(new CharacterData { Id = c.Id, Rarity = (int)c.Rarity, BaseStars = c.Stars });
+            {
+                var character = new CharacterData
+                {
+                    Id = c.Id, Rarity = (int)c.Rarity, BaseStars = c.Stars,
+                    ChessClass = (int)c.ChessClass, Hp = c.ChessHp, Attack = c.ChessAttack, CritPercent = c.ChessCrit, Ultimate = Skill(c.ChessUltimate),
+                };
+                foreach (var skill in c.ChessSkills) character.Skills.Add(Skill(skill));
+                var promotion = c.ChessPromotion;
+                if (promotion.Class != ChessClass.None)
+                    character.Promotion = new ChessPromotionData
+                    {
+                        Class = (int)promotion.Class, HpPercent = promotion.HpPercent, AttackPercent = promotion.AttackPercent,
+                        HealPercent = promotion.HealPercent, Ultimate = Skill(promotion.Ultimate),
+                    };
+                data.Characters.Add(character);
+            }
+
+            if (chess != null) data.Chess = chess.ToData(leveling != null ? leveling.StatPercentPerLevel : 0, stars.StatPercentPerStar);
 
             foreach (var b in banners.Items)
             {
@@ -54,14 +71,19 @@ namespace BunDauPeo.Boot
 
             foreach (var s in combat.Stages.Items)
             {
-                data.Stages.Add(new StageData
+                var stage = new StageData
                 {
                     Id = s.Id,
                     Kind = (int)s.Kind,
                     StaminaCost = s.StaminaCost,
                     FirstClear = Reward(s.FirstClearReward, s.FirstClearItems),
                     Repeat = Reward(s.RepeatReward, s.RepeatItems),
-                });
+                    RecommendedLevel = s.RecommendedLevel,
+                    AiLevel = (int)s.AiLevel,
+                };
+                foreach (var e in s.Enemies)
+                    stage.Enemies.Add(new ChessEnemyData { CharacterId = e.Character != null ? e.Character.Id : "", Level = e.Level, Column = e.Column, Row = e.Row });
+                data.Stages.Add(stage);
             }
 
             if (missions != null)
@@ -127,9 +149,10 @@ namespace BunDauPeo.Boot
         // items null: bỏ các luật của danh mục (test cũ); Item thưởng vẫn phải có trong danh mục.
         public static List<string> Validate(CharacterCatalog characters, GachaBannerCatalog banners, StarConfig stars,
             CombatConfig combat, NewGameConfig newGame, MissionCatalog missions = null,
-            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, Func<string, bool> hasText = null)
+            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, Func<string, bool> hasText = null, ChessConfig chess = null)
         {
             var errors = new List<string>();
+            if (chess != null) ValidateChess(errors, characters, combat, chess);
             var known = new Dictionary<string, ItemDefinition>();
             if (items != null) ValidateItems(errors, items, characters, banners, hasText, known);
             if (leveling != null) foreach (var e in leveling.Validate()) errors.Add($"LevelConfig: {e}");
@@ -176,6 +199,22 @@ namespace BunDauPeo.Boot
 
             return errors;
         }
+
+        // Trận cờ (spec Trận cờ 5.2): mọi nhân vật đủ số liệu, quân địch là nhân vật trong danh mục.
+        private static void ValidateChess(List<string> errors, CharacterCatalog characters, CombatConfig combat, ChessConfig chess)
+        {
+            foreach (var e in chess.Validate()) errors.Add($"ChessConfig: {e}");
+            foreach (var c in characters.Items)
+                if (c != null) foreach (var e in c.ValidateChess()) errors.Add($"Character {c.Id}: {e}");
+            foreach (var s in combat.Stages.Items)
+            {
+                foreach (var e in s.Validate()) errors.Add($"Stage {s.Id}: {e}");
+                foreach (var e in s.Enemies)
+                    if (e.Character != null && !characters.TryGet(e.Character.Id, out _)) errors.Add($"Stage {s.Id}: enemy {e.Character.Id} is not in the CharacterCatalog");
+            }
+        }
+
+        private static ChessSkillData Skill(ChessSkillDefinition skill) => skill != null ? skill.ToData() : new ChessSkillData();
 
         // Luật danh mục (spec Item 5.2): Id duy nhất đúng mẫu, đủ chữ, mảnh trỏ đúng nhân vật, mỗi nhân vật banner đúng 1 mảnh, trần >= 1.
         private static void ValidateItems(List<string> errors, ItemCatalog items, CharacterCatalog characters, GachaBannerCatalog banners,

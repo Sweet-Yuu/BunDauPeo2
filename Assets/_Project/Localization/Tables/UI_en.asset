@@ -2219,11 +2219,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2657667399249920
-    m_Localized: Nem Chua Fragment
+    m_Localized: Pawn Fragment
     m_Metadata:
       m_Items: []
   - m_Id: 2657667550244864
-    m_Localized: Used to raise Nem Chua's stars.
+    m_Localized: Used to raise Pawn's stars.
     m_Metadata:
       m_Items: []
   - m_Id: 2657667550244865
@@ -2231,11 +2231,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2657667961286656
-    m_Localized: Cha Com Fragment
+    m_Localized: Knight Fragment
     m_Metadata:
       m_Items: []
   - m_Id: 2657667961286657
-    m_Localized: Used to raise Cha Com's stars.
+    m_Localized: Used to raise Knight's stars.
     m_Metadata:
       m_Items: []
   - m_Id: 2657667961286658
@@ -2243,11 +2243,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2657668351356928
-    m_Localized: Dau Phu Fragment
+    m_Localized: Bishop Fragment
     m_Metadata:
       m_Items: []
   - m_Id: 2657668351356929
-    m_Localized: Used to raise Dau Phu's stars.
+    m_Localized: Used to raise Bishop's stars.
     m_Metadata:
       m_Items: []
   - m_Id: 2657668351356930
@@ -2255,11 +2255,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2657668774981632
-    m_Localized: Mam Tom Fragment
+    m_Localized: Rook Fragment
     m_Metadata:
       m_Items: []
   - m_Id: 2657668774981633
-    m_Localized: Used to raise Mam Tom's stars.
+    m_Localized: Used to raise Rook's stars.
     m_Metadata:
       m_Items: []
   - m_Id: 2657668774981634
@@ -2267,11 +2267,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2657669215383552
-    m_Localized: Long Doi Fragment
+    m_Localized: King Fragment
     m_Metadata:
       m_Items: []
   - m_Id: 2657669215383553
-    m_Localized: Used to raise Long Doi's stars.
+    m_Localized: Used to raise King's stars.
     m_Metadata:
       m_Items: []
   - m_Id: 2657669215383554
@@ -2279,11 +2279,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2657669790003200
-    m_Localized: Bun La Fragment
+    m_Localized: Queen Fragment
     m_Metadata:
       m_Items: []
   - m_Id: 2657669790003201
-    m_Localized: Used to raise Bun La's stars.
+    m_Localized: Used to raise Queen's stars.
     m_Metadata:
       m_Items: []
   - m_Id: 2657669790003202
@@ -2514,6 +2514,138 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2778166309646345
     m_Localized: DEV button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493303209984
+    m_Localized: '{0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873280
+    m_Localized: Your turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873281
+    m_Localized: Enemy turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873282
+    m_Localized: King
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873283
+    m_Localized: Queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873284
+    m_Localized: Rook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873285
+    m_Localized: Bishop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873286
+    m_Localized: Knight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873287
+    m_Localized: Pawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873288
+    m_Localized: "Enemy {0} \xB7 Lv {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873289
+    m_Localized: "Class: {0} \xB7 HP {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873290
+    m_Localized: "Attack {0} \xB7 Crit {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873291
+    m_Localized: No effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873292
+    m_Localized: Attack {0}%, {1} turns left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873293
+    m_Localized: Takes {0}% damage, {1} turns left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873294
+    m_Localized: +{0}% crit, {1} turns left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456192
+    m_Localized: Stunned, {1} turns left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456193
+    m_Localized: Ready in {0} moves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456194
+    m_Localized: No target in range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456195
+    m_Localized: View only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456196
+    m_Localized: Use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456197
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456198
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456199
+    m_Localized: Pick a cell, then tap Use.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650496
+    m_Localized: Move once more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650497
+    m_Localized: Tap a green cell or a red frame to move again, or tap Skip.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650498
+    m_Localized: No moves left, turn passed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650499
+    m_Localized: Enemy has no moves, turn passed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650500
+    m_Localized: Promoted!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650501
+    m_Localized: Castling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650502
+    m_Localized: '{0} turns left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650503
+    m_Localized: Victory!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650504
+    m_Localized: Defeat
     m_Metadata:
       m_Items: []
   references:

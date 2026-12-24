@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
 using UnityEngine;
@@ -9,6 +10,16 @@ namespace BunDauPeo.Combat
     // Giá trị số được lưu trong asset: chỉ thêm ở cuối.
     public enum StageKind { Battle = 0, Story = 1 }
 
+    // Một quân địch trên bàn cờ. Cột 0–5 từ trái sang, hàng 0 là hàng đầu của người chơi, hàng 5 là hàng cuối phía địch.
+    [Serializable]
+    public struct ChessEnemy
+    {
+        public CharacterDefinition Character;
+        public int Level;
+        public int Column;
+        public int Row;
+    }
+
     // Màn Story không có đợt, không tốn thể lực, không thưởng; tên là chữ giữ chỗ cho cốt truyện.
     [CreateAssetMenu(menuName = "BunDauPeo/Combat/Stage")]
     public class StageDefinition : GameDefinition
@@ -16,11 +27,19 @@ namespace BunDauPeo.Combat
         [SerializeField] private StageKind _kind;
         [SerializeField] private WaveDefinition[] _waves = Array.Empty<WaveDefinition>();
         [SerializeField] private int _staminaCost;
-        [SerializeField] private CurrencyAmount[] _firstClearReward = Array.Empty<CurrencyAmount>();
-        [SerializeField] private CurrencyAmount[] _repeatReward = Array.Empty<CurrencyAmount>();
         // Item thưởng (spec Item 5.2): Id phải có trong ItemCatalog, không nhóm Dish (GameDataBuilder.Validate).
-        [SerializeField] private ItemCount[] _firstClearItems = Array.Empty<ItemCount>();
+        // Giữ tên field cũ để không mất số đã nhập (spec Trận cờ 8).
+        [Header("Thưởng cố định (mọi lần thắng)")]
+        [SerializeField] private CurrencyAmount[] _repeatReward = Array.Empty<CurrencyAmount>();
         [SerializeField] private ItemCount[] _repeatItems = Array.Empty<ItemCount>();
+        [Header("Thưởng một lần (cộng thêm lần đầu)")]
+        [SerializeField] private CurrencyAmount[] _firstClearReward = Array.Empty<CurrencyAmount>();
+        [SerializeField] private ItemCount[] _firstClearItems = Array.Empty<ItemCount>();
+        [Header("Trận cờ")]
+        [SerializeField] private int _recommendedLevel;
+        [SerializeField] private ChessAiLevel _aiLevel;
+        [SerializeField] private ChessEnemy[] _chessEnemies = Array.Empty<ChessEnemy>();
+        [Header("Khác")]
         // Cờ trên màn đánh, không phải loại màn mới; chỉ để Bản đồ vẽ nút thủ lĩnh (server không biết).
         [SerializeField] private bool _isBoss;
         // Đoạn cốt truyện mở khi thắng màn lần đầu (demo, dữ liệu tạm); trống = màn không có truyện.
@@ -36,6 +55,9 @@ namespace BunDauPeo.Combat
         public IReadOnlyList<ItemCount> RepeatItems => _repeatItems;
         public bool IsBoss => _isBoss;
         public StoryScript Story => _story;
+        public int RecommendedLevel => _recommendedLevel;
+        public ChessAiLevel AiLevel => _aiLevel;
+        public IReadOnlyList<ChessEnemy> Enemies => _chessEnemies;
 
         // Mỗi lỗi bắt đầu bằng tên field ("Waves[0].Enemies[1]: ...", "FirstClearReward[1]: ...").
         public List<string> Validate()
@@ -62,7 +84,30 @@ namespace BunDauPeo.Combat
 
             CheckRewardLines(errors, "FirstClearReward", _firstClearReward);
             CheckRewardLines(errors, "RepeatReward", _repeatReward);
+            // Màn chưa có quân địch (chương 2) thì chưa đánh cờ được, không phải dữ liệu hỏng.
+            if (_chessEnemies.Length > 0) CheckChessEnemies(errors);
             return errors;
+        }
+
+        // Spec Trận cờ 4.1: đúng một Vua, mỗi quân một ô, trừ hai hàng của người chơi.
+        private void CheckChessEnemies(List<string> errors)
+        {
+            if (_recommendedLevel < 1) errors.Add($"RecommendedLevel: must be >= 1, found {_recommendedLevel}");
+            var kings = 0;
+            var used = new HashSet<(int, int)>();
+            for (var i = 0; i < _chessEnemies.Length; i++)
+            {
+                var e = _chessEnemies[i];
+                var prefix = $"Enemies[{i}]";
+                if (e.Character == null) errors.Add($"{prefix}: missing character");
+                else if (e.Character.ChessClass == ChessClass.King) kings++;
+                if (e.Level < 1) errors.Add($"{prefix}: Level must be >= 1, found {e.Level}");
+                if (e.Column < 0 || e.Column >= ChessBoard.Size || e.Row < 2 || e.Row >= ChessBoard.Size)
+                    errors.Add($"{prefix}: cell ({e.Column}, {e.Row}) must be column 0..5, row 2..5");
+                if (!used.Add((e.Column, e.Row))) errors.Add($"{prefix}: cell ({e.Column}, {e.Row}) is taken");
+            }
+
+            if (kings != 1) errors.Add($"Enemies: needs exactly one King, found {kings}");
         }
 
         private static void CheckWave(List<string> errors, int index, WaveDefinition wave)

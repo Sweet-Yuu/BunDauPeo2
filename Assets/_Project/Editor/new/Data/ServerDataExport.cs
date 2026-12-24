@@ -34,8 +34,9 @@ namespace BunDauPeo.EditorTools
             var items = Load<ItemCatalog>(ProjectSetup.ItemCatalogPath);
             var leveling = Load<LevelConfig>(ProjectSetup.LevelConfigPath);
             var restaurant = Load<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
-            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, HasUiText);
-            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant);
+            var chess = Load<ChessConfig>(ProjectSetup.ChessConfigPath);
+            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, HasUiText, chess);
+            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, chess);
         }
 
         // Chữ Item nằm ở bảng UI; thiếu dòng hoặc để trống ở vi hay en đều là lỗi (spec Item 5.2).

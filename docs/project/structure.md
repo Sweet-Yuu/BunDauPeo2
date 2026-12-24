@@ -12,7 +12,7 @@
 - Muốn dùng lại thứ trong `old/`: chuyển sang `new/`, cập nhật đường dẫn hard-code (`Resources.Load`, builder, test đọc file, tool) rồi chạy Unity/test.
 - `.asmdef` và `AssemblyInfo.cs` giữ ở gốc thư mục assembly tương ứng; không tạo thêm assembly/namespace khi chỉ tổ chức lại folder.
 - Thư mục chỉ giữ chỗ: có `new/.gitkeep` và `old/.gitkeep`.
-- **Ngoại lệ giữ nguyên đường dẫn engine/Addressables:** `Assets/_Project/Scenes/`, `Assets/_Project/Settings/`, `Assets/_Project/Localization/`, `Assets/AddressableAssetsData/`, `Assets/Plugins/`, `Assets/__Vux/`, `_Scratch/`.
+- **Ngoại lệ giữ nguyên đường dẫn engine/Addressables:** `Assets/_Project/_Scenes/`, `Assets/_Project/Settings/`, `Assets/_Project/Localization/`, `Assets/AddressableAssetsData/`, `Assets/Plugins/`, `Assets/__Vux/`, `_Scratch/`.
 
 ## Cây hiện tại
 
@@ -34,7 +34,7 @@ Assets/
       Animations|Art|Prefabs/{new/.gitkeep, old/.gitkeep}
     Characters/              BunDauPeo.Characters
       Scripts/new/{Data,Services}/; Scripts/old/
-      Data/new/{CharacterCatalog,LevelConfig,StarConfig,Characters/,Skills/}; Data/old/
+      Data/new/{CharacterCatalog,LevelConfig,StarConfig,ChessConfig,Characters/,Skills/,ChessSkills/,Animations/}; Data/old/
     Combat/                  BunDauPeo.Combat
       Scripts/new/{Data,Battle,Services}/; Scripts/old/
       Data/new/{CombatConfig,StageCatalog,ChapterCatalog,Enemies,Skills,Stages,Chapters,Stories}/; Data/old/
@@ -85,7 +85,7 @@ Assets/
         new/{Online,Restaurant,UI,Gameplay}/; old/
       old/
     Localization/            cài đặt Unity Localization, Locale vi/en, String Table UI/Names/Story (D-022)
-    Scenes/                  Boot.unity, Title.unity, Restaurant.unity, Battle.unity
+    _Scenes/                 Boot.unity, Title.unity, Restaurant.unity, Battle.unity, ChessBattle.unity (Trận cờ, chỉ vào từ nút DEV tới Task 13 của kế hoạch)
 ```
 
 Tài liệu chi tiết từng class/service/feature vẫn nằm ở các file trong `docs/` và `graphify-out/` (dùng `graphify query/explain` thay vì đọc lại cả dự án).

@@ -6,17 +6,20 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Scenes/Boot.unity
+    path: Assets/_Project/_Scenes/Boot.unity
     guid: ca0caa5edf07d2e4c9797fd52706d3fe
   - enabled: 1
-    path: Assets/_Project/Scenes/Title.unity
+    path: Assets/_Project/_Scenes/Title.unity
     guid: 5bddb2586b9079c4ca8235f8a83f935c
   - enabled: 1
-    path: Assets/_Project/Scenes/Restaurant.unity
+    path: Assets/_Project/_Scenes/Restaurant.unity
     guid: c5c226f104e35304da33bda4c6b2e2d6
   - enabled: 1
-    path: Assets/_Project/Scenes/Battle.unity
+    path: Assets/_Project/_Scenes/Battle.unity
     guid: 0c522e7a18aba364dad66b11eb85e23c
+  - enabled: 1
+    path: Assets/_Project/_Scenes/ChessBattle.unity
+    guid: 713d444796ffc044a914926c3f2b26af
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 73754faa932ddcb4cbdb75e550d28a3a, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

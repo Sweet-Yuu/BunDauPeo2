@@ -156,32 +156,32 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 - `CharacterAnimationSet : ScriptableObject { FrameClip Idle, Walk, Attack, Hurt, Cast, Down, Promote; }`.
 - `CharacterDefinition` thêm `ChessClass, ChessHp, ChessAttack, ChessCrit, ChessSkills (3), ChessUltimate, ChessPromotion, Animations`. `StageDefinition` thêm `RecommendedLevel, AiLevel, Enemies (CharacterDefinition, Level, Column, Row)`.
 
-- [ ] **Test trước** `ChessDataTests`: `ChessConfig_RangeWarnings_OutsideWarns_NotError`, `Skill_ToData_CopiesAllFields`, `Skill_Validate_CooldownBelow1_Error`, `Skill_Validate_StunNot1Turn_Error`, `Character_Validate_NeedsThreeSkillsAndUltimate`, `Stage_Validate_{NoKing,TwoKings,SameCell,InPlayerRows,OutsideBoard}_Error`, `Build_ExportsChess_NoSpritesOrSounds`, `Build_StageRewards_FixedAndOnce`.
-- [ ] **Cài** SO, `GameDataBuilder`, `ServerDataExport`. Nhãn Inspector của `_repeatReward/_repeatItems` → "Thưởng cố định (mọi lần thắng)", `_firstClearReward/_firstClearItems` → "Thưởng một lần (cộng thêm lần đầu)"; **giữ tên field**.
-- [ ] **Tạo asset** bằng `ProjectSetup` (chạy lại được; asset đã có thì **không ghi đè số** user đã sửa): `ChessConfig`, 24 `ChessSkillDefinition` + Ulti phong cấp đúng spec 3.2, gán 6 nhân vật đúng spec 3.3 với số ở Task 1, 10 màn đúng bảng spec 7. Ô đứng mặc định: Vua (3,5), Hậu (2,5), Xe (0,5), Tượng (4,5), Mã (1,5), Tốt (2,4), Tốt 2 (4,4) theo (cột, hàng). Người chơi mới có Vua, Xe, Tượng, Mã, Tốt.
-- [ ] Tên nhân vật tạm (Vua, Hậu, Xe, Tượng, Mã, Tốt), tên và mô tả 25 chiêu vào Localization `vi` + `en`; mô tả lấy số từ dữ liệu bằng tham số, không gõ cứng.
-- [ ] Xuất `GameData.json`; `CommittedJson_*` xanh. EditMode **E0+~86**, 0 đỏ.
+- [x] **Test trước** `ChessDataTests`: `ChessConfig_RangeWarnings_OutsideWarns_NotError`, `Skill_ToData_CopiesAllFields`, `Skill_Validate_CooldownBelow1_Error`, `Skill_Validate_StunNot1Turn_Error`, `Character_Validate_NeedsThreeSkillsAndUltimate`, `Stage_Validate_{NoKing,TwoKings,SameCell,InPlayerRows,OutsideBoard}_Error`, `Build_ExportsChess_NoSpritesOrSounds`, `Build_StageRewards_FixedAndOnce`.
+- [x] **Cài** SO, `GameDataBuilder`, `ServerDataExport`. Nhãn Inspector của `_repeatReward/_repeatItems` → "Thưởng cố định (mọi lần thắng)", `_firstClearReward/_firstClearItems` → "Thưởng một lần (cộng thêm lần đầu)"; **giữ tên field**.
+- [x] **Tạo asset** bằng `ProjectSetup` (chạy lại được; asset đã có thì **không ghi đè số** user đã sửa): `ChessConfig`, 24 `ChessSkillDefinition` + Ulti phong cấp đúng spec 3.2, gán 6 nhân vật đúng spec 3.3 với số ở Task 1, 10 màn đúng bảng spec 7. Ô đứng mặc định: Vua (3,5), Hậu (2,5), Xe (0,5), Tượng (4,5), Mã (1,5), Tốt (2,4), Tốt 2 (4,4) theo (cột, hàng). Người chơi mới có Vua, Xe, Tượng, Mã, Tốt.
+- [x] Tên nhân vật tạm (Vua, Hậu, Xe, Tượng, Mã, Tốt), tên và mô tả 25 chiêu vào Localization `vi` + `en`; mô tả lấy số từ dữ liệu bằng tham số, không gõ cứng.
+- [x] Xuất `GameData.json`; `CommittedJson_*` xanh. EditMode **E0+~86**, 0 đỏ.
 
 ### Task 5: Ảnh khung và quân cờ (spec 6, khung J, K)
 
 **Interfaces — Consumes:** `FrameClip`, `CharacterAnimationSet`. **Produces:** `FramePlayer.Play(FrameClip clip, float speed, Action onDone)`, `FramePlayer.Stop()`; `ChessPieceView.Bind(ChessPiece p, CharacterDefinition c, bool enemy)`, `.Face(int fromCell, int toCell)`, `.SetHp(int hp, int max)`.
 
-- [ ] Chép 105 PNG vào `Assets/_Project/Art/new/Battle/{Cat,Fx}/`, để Unity tạo `.meta`; import Sprite, mèo pivot (0,5; 0,08), hiệu ứng giữa, tối đa 512, nén theo cấu hình ảnh UI đang dùng. `tools/gen_battle_art.py` là nguồn vẽ lại.
-- [ ] `ProjectSetup` tạo `FrameClip` (mèo 8 khung/giây, hiệu ứng 12; `Idle`, `Walk` lặp) và gán theo bảng khung K.
-- [ ] **Test trước:** `FramePlayer_FrameAt_LoopsAndClamps`, `FramePlayer_EmptyClip_CallsDoneNoError`, `PieceView_Face_LeftFlips_SameColumnKeeps`, `PieceView_StartFacing_PlayerRight_EnemyLeft`, `PieceView_NoClassIcon` (prefab không có object biểu tượng class).
-- [ ] **Cài.** Lật bằng `localScale.x = -1` của riêng hình, không lật thanh máu. Bệ xanh/đỏ và màu hồng của địch lấy từ `UiPalette`.
-- [ ] EditMode **E0+~91**, 0 đỏ.
+- [x] Chép 105 PNG vào `Assets/_Project/Art/new/Battle/{Cat,Fx}/`, để Unity tạo `.meta`; import Sprite, mèo pivot (0,5; 0,08), hiệu ứng giữa, tối đa 512, nén theo cấu hình ảnh UI đang dùng. `tools/gen_battle_art.py` là nguồn vẽ lại.
+- [x] `ProjectSetup` tạo `FrameClip` (mèo 8 khung/giây, hiệu ứng 12; `Idle`, `Walk` lặp) và gán theo bảng khung K.
+- [x] **Test trước:** `FramePlayer_FrameAt_LoopsAndClamps`, `FramePlayer_EmptyClip_CallsDoneNoError`, `PieceView_Face_LeftFlips_SameColumnKeeps`, `PieceView_StartFacing_PlayerRight_EnemyLeft`, `PieceView_NoClassIcon` (prefab không có object biểu tượng class).
+- [x] **Cài.** Lật bằng `localScale.x = -1` của riêng hình, không lật thanh máu. Bệ xanh/đỏ và màu hồng của địch lấy từ `UiPalette`.
+- [x] EditMode **E0+~91**, 0 đỏ.
 
 ### Task 6: Màn trận tối thiểu, chơi được một màn (spec 6, khung B, B2, I)
 
 **Interfaces — Produces:** `sealed class ChessBattle` (Combat): `ChessBattle(GameData data, StageData stage, IReadOnlyList<ChessPlacement> team, uint seed)`, `ChessState State`, `IReadOnlyList<ChessMove> PlayerMoves`, `List<ChessMove> LegalMoves()`, `List<ChessEvent> Play(ChessMove m)`, `List<ChessEvent> PlayEnemy()`. UI **chỉ** đổi trận qua lớp này.
 
-- [ ] **Test trước** EditMode: `ChessBattle_Play_RecordsOnlyPlayerMoves`, `ChessBattle_RecordedMoves_ReplayGivesSameChecksum`, `Tap_RedFramedEnemy_Attacks`, `Tap_OtherEnemy_ShowsInfo`, `Hold_AnyEnemy_ShowsInfo`, `TurnCounter_StartsAt00Of50`, `SkillPanel_CooldownShowsMovesLeft`, `UnitCard_ShowsClassText`, Review Focus 2: `Tap_WhileEventsPlaying_Ignored`.
-- [ ] **Cài** `ChessBattleBuilder` dựng scene `Battle` theo khung B (tên `_PH` đúng mockup), `ChessBoardView`, `ChessUnitCard`, `ChessSkillPanel`, `ChessEventPlayer` (phát lần lượt sự kiện, chỉ nhận chạm khi phát xong). Chiêu ở task này: bấm chiêu, bấm ô, **Dùng/Huỷ**; vuốt làm ở Task 10. Thông báo khung I. Thắng/thua tạm là một dòng chữ + nút về. AI chạy sau khi hoạt cảnh nước trước xong, chờ `UiTuning.ChessEnemyDelay` 0,4 giây.
-- [ ] Nút dev **"Đánh thử màn cờ"** trong `DevOverlay`: chọn màn 1-1…1-10, đội mẫu Vua, Xe, Tượng, Mã, Tốt đúng cấp đề xuất (thêm công tắc thay Tượng bằng Hậu), không qua server.
-- [ ] **PlayMode** `ChessBattle_PlayStage11_ToWin_ByScript` (nước lấy từ `ChessAi`), Review Focus 2: `ChessBattle_SpamTaps_StateMatchesView`.
-- [ ] EditMode **E0+~101**, PlayMode **P0+2**, 0 đỏ. Ảnh chụp 16:9 và 4:3 so khung B.
-- [ ] **DỪNG CHƠI THỬ 1** (bảng Chia phiên). Đưa user cách mở nút dev, và hỏi thêm: có muốn tô tạm mỗi mèo một màu thân để dễ nhận ra khi thử không. Ghi nguyên văn trả lời vào báo cáo. Chưa có trả lời thì chưa làm Task 7. Thời gian một trận quá dài thì chỉnh máu Vua hoặc `TurnLimit` trong `ChessConfig` rồi cho user thử lại.
+- [x] **Test trước** EditMode: `ChessBattle_Play_RecordsOnlyPlayerMoves`, `ChessBattle_RecordedMoves_ReplayGivesSameChecksum`, `Tap_RedFramedEnemy_Attacks`, `Tap_OtherEnemy_ShowsInfo`, `Hold_AnyEnemy_ShowsInfo`, `TurnCounter_StartsAt00Of50`, `SkillPanel_CooldownShowsMovesLeft`, `UnitCard_ShowsClassText`, Review Focus 2: `Tap_WhileEventsPlaying_Ignored`.
+- [x] **Cài** `ChessBattleBuilder` dựng scene `ChessBattle` (riêng, để trận cũ chạy tới Task 13) theo khung B (tên `_PH` đúng mockup), `ChessBoardView`, `ChessUnitCard`, `ChessSkillPanel`, `ChessEventPlayer` (phát lần lượt sự kiện, chỉ nhận chạm khi phát xong). Chiêu ở task này: bấm chiêu, bấm ô, **Dùng/Huỷ**; vuốt làm ở Task 10. Thông báo khung I. Thắng/thua tạm là một dòng chữ + nút về. AI chạy sau khi hoạt cảnh nước trước xong, chờ `UiTuning.ChessEnemyDelay` 0,4 giây.
+- [x] Nút dev **"Đánh thử màn cờ"** trong `DevOverlay`: chọn màn 1-1…1-10, đội mẫu Vua, Xe, Tượng, Mã, Tốt đúng cấp đề xuất (thêm công tắc thay Tượng bằng Hậu), không qua server.
+- [x] **PlayMode** `ChessBattle_PlayStage11_ToWin_ByScript` (nước lấy từ `ChessAi`), Review Focus 2: `ChessBattle_SpamTaps_StateMatchesView`.
+- [x] EditMode **E0+~101**, PlayMode **P0+2**, 0 đỏ. Ảnh chụp 16:9 so khung B (bỏ 4:3 theo quyết định user 2026-12-09).
+- [x] **DỪNG CHƠI THỬ 1** (bảng Chia phiên). Đưa user cách mở nút dev, và hỏi thêm: có muốn tô tạm mỗi mèo một màu thân để dễ nhận ra khi thử không. Ghi nguyên văn trả lời vào báo cáo. Chưa có trả lời thì chưa làm Task 7. Thời gian một trận quá dài thì chỉnh máu Vua hoặc `TurnLimit` trong `ChessConfig` rồi cho user thử lại.
 
 ### Task 7: Server chơi lại, thưởng, quét (spec 5.4, 8)
 

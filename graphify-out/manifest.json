@@ -74,9 +74,9 @@
     "semantic_hash": "cadcc98bab27cbca2bdede94b9a83522"
   },
   "ServerModule/BunDauPeoServer/GameData.json": {
-    "mtime": 1798098714.0643947,
-    "seen": 1798099819.082688,
-    "ast_hash": "14961ab7173f37fd2c780aaf8987a5d4",
+    "mtime": 1798101845.549414,
+    "seen": 1798102855.181265,
+    "ast_hash": "9e9afb6998613195bba238fc8bcd5a4f",
     "semantic_hash": ""
   },
   "ServerModule/BunDauPeoServer/ItchAuth.cs": {
@@ -123,9 +123,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Data/GameDataBuilder.cs": {
-    "mtime": 1798040500.9936886,
-    "seen": 1798042074.7348301,
-    "ast_hash": "a9be0ba936c4fb522d6cf60f03bcffc4",
+    "mtime": 1798100595.4822052,
+    "seen": 1798102855.1789517,
+    "ast_hash": "9be535bb482eb7c12181af32a62eb5e7",
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Data/NewGameConfig.cs": {
@@ -147,9 +147,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/GameBootstrap.cs": {
-    "mtime": 1798051953.7595084,
-    "seen": 1798060557.9419887,
-    "ast_hash": "0c2015e08d0b6c3abe9e367fa00d914a",
+    "mtime": 1798100595.4842243,
+    "seen": 1798102855.17897,
+    "ast_hash": "0c9e276f14a64a028ddc3664dd2d7af4",
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/OnlineStartup.cs": {
@@ -171,9 +171,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Characters/Scripts/new/Data/CharacterDefinition.cs": {
-    "mtime": 1797490383.1479945,
-    "seen": 1797925135.2860222,
-    "ast_hash": "f7007c8f0986584d812d233cb5dd9453",
+    "mtime": 1798100595.4796753,
+    "seen": 1798102855.178994,
+    "ast_hash": "251ffaa31b532a930e0302287af0c49d",
     "semantic_hash": ""
   },
   "Assets/_Project/Characters/Scripts/new/Data/CharacterEnums.cs": {
@@ -321,9 +321,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Data/StageDefinition.cs": {
-    "mtime": 1798028021.4521348,
-    "seen": 1798030993.127708,
-    "ast_hash": "41f51c3de6835a7b6cb3a35c48b4a802",
+    "mtime": 1798100595.4806707,
+    "seen": 1798102855.1790876,
+    "ast_hash": "3975a7401799ab8b4396c27a5c3f47d2",
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Data/WaveDefinition.cs": {
@@ -651,9 +651,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Build/AndroidBuild.cs": {
-    "mtime": 1797396813.6867735,
-    "seen": 1797925135.2864199,
-    "ast_hash": "c06e373f89d1568dc67d096fd8e15da5",
+    "mtime": 1798107302.6709473,
+    "seen": 1798107406.7591047,
+    "ast_hash": "c930939c20d95261deac8f4943246c43",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Build/AndroidSigning.cs": {
@@ -669,21 +669,21 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Build/WebGLBuild.cs": {
-    "mtime": 1797396813.6867735,
-    "seen": 1797925135.2864335,
-    "ast_hash": "acb68276740b115e779e88d43f0aaa61",
+    "mtime": 1798107302.707723,
+    "seen": 1798107406.759117,
+    "ast_hash": "ab4e45f875ff9c7db70caba062e4d247",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ProjectSetup.cs": {
-    "mtime": 1798040846.6503792,
-    "seen": 1798042074.7351692,
-    "ast_hash": "b68f6f750ae29d5c9ebee3ba9674e1eb",
+    "mtime": 1798107302.7463007,
+    "seen": 1798107406.759131,
+    "ast_hash": "5bb27f6318199d4f2904be615e909691",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ServerDataExport.cs": {
-    "mtime": 1798028141.502125,
-    "seen": 1798030993.1279197,
-    "ast_hash": "2bf9eff7ca1bdd539a32617cafad8310",
+    "mtime": 1798100595.4832237,
+    "seen": 1798102855.1793249,
+    "ast_hash": "453dc290a1e0953f7cc0c02fe79e222e",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/AccountBoxesPrefabBuilder.cs": {
@@ -747,9 +747,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/RestaurantHierarchy.cs": {
-    "mtime": 1798040759.7096574,
-    "seen": 1798042074.7352085,
-    "ast_hash": "ffc24d32ff6abbb3612de4b4c3f89955",
+    "mtime": 1798107302.7876759,
+    "seen": 1798107406.7591755,
+    "ast_hash": "683e64eb18870e9a581fbb113392d235",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/RestaurantSceneBuilder.cs": {
@@ -1857,9 +1857,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/UiTuningTests.cs": {
-    "mtime": 1798059064.0563402,
-    "seen": 1798060557.9430153,
-    "ast_hash": "46b974766cab52b5b4c10393b0298b08",
+    "mtime": 1798107333.633456,
+    "seen": 1798107406.75992,
+    "ast_hash": "3d6256cf22cdd1777a55a69553443d0e",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/WalletTests.cs": {
@@ -1869,9 +1869,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/AndroidBuildTests.cs": {
-    "mtime": 1795535053.1706364,
-    "seen": 1797925135.2873464,
-    "ast_hash": "7a4e9702e2f043ef131f81282988ef45",
+    "mtime": 1798107302.8219807,
+    "seen": 1798107406.7599266,
+    "ast_hash": "9a431f26002058738fda44d3d40b3b58",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/AndroidSigningTests.cs": {
@@ -1917,9 +1917,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/ProjectSetupTests.cs": {
-    "mtime": 1798041676.7377129,
-    "seen": 1798042074.7358928,
-    "ast_hash": "3980d060264321e85588a43a6d1e4729",
+    "mtime": 1798101504.3709555,
+    "seen": 1798102855.1802156,
+    "ast_hash": "4213eb1432bca8a025fe22ac14861d52",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/ResetSaveDataTests.cs": {
@@ -1941,9 +1941,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/WebGLBuildTests.cs": {
-    "mtime": 1796898340.052409,
-    "seen": 1797925135.2873995,
-    "ast_hash": "464e5ee4d4e3977d670512cdbce834af",
+    "mtime": 1798107302.856685,
+    "seen": 1798107406.7599666,
+    "ast_hash": "6afd5f39e8eecadd51a61358b7750d10",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Gacha/GachaBannerTests.cs": {
@@ -2109,9 +2109,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/HardcodedTextTests.cs": {
-    "mtime": 1797924959.467138,
-    "seen": 1797925135.28754,
-    "ast_hash": "4030df6c85522a0853861ccf36973920",
+    "mtime": 1798108494.1494994,
+    "seen": 1798108790.571591,
+    "ast_hash": "fa7a8f878cbcb857198be2236c68f5fd",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/LocalizedNameTests.cs": {
@@ -2205,9 +2205,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Restaurant/LocalizationTablesTests.cs": {
-    "mtime": 1798030455.637273,
-    "seen": 1798030993.1288955,
-    "ast_hash": "c92e9d20d08ffafcf911b328c4d679d5",
+    "mtime": 1798100595.4897656,
+    "seen": 1798102855.1803992,
+    "ast_hash": "61845ac9aa01c046c38e9296bde8042e",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Restaurant/PlaceControllerTests.cs": {
@@ -2937,9 +2937,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/DevOverlay.cs": {
-    "mtime": 1798040759.7145562,
-    "seen": 1798042074.736484,
-    "ast_hash": "702aea0b73f58f6f0d4700362cdba4b1",
+    "mtime": 1798103861.351186,
+    "seen": 1798105093.0341868,
+    "ast_hash": "0723837f3e9f2b24dbe20138aafe24a0",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/HubNav.cs": {
@@ -3231,9 +3231,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/AudioPlayer.cs": {
-    "mtime": 1798010530.0584633,
-    "seen": 1798012973.683199,
-    "ast_hash": "4cff3b346dbf70d9e05961dbb6dfa628",
+    "mtime": 1798101504.3752694,
+    "seen": 1798102855.1810474,
+    "ast_hash": "2e5f13724cac405c33c2e396f8f1484f",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/AudioSettingsPanel.cs": {
@@ -3381,15 +3381,15 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiPalette.cs": {
-    "mtime": 1798059064.053339,
-    "seen": 1798060557.9439018,
-    "ast_hash": "d3d9076b4d80e15395bc5db7c2d19e0d",
+    "mtime": 1798107320.2971635,
+    "seen": 1798107406.7608562,
+    "ast_hash": "d439a6a4954f8d0e06748a8fe3be67b0",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiTuning.cs": {
-    "mtime": 1797924193.0333023,
-    "seen": 1797925135.2885365,
-    "ast_hash": "05bd9d568b9cc1ee5f6e41aafa6f7d8f",
+    "mtime": 1798101504.2097735,
+    "seen": 1798102855.1811373,
+    "ast_hash": "dbde33300d397f15771498550ea1eeda",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiTween.cs": {
@@ -3669,9 +3669,9 @@
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
-    "mtime": 1798094525.1750982,
-    "seen": 1798094592.0543885,
-    "ast_hash": "f5699a9df697e5566eacf3db3e9d344a",
+    "mtime": 1798102346.4697738,
+    "seen": 1798102855.1813655,
+    "ast_hash": "65a100eb67d702ac606bdad490aad47c",
     "semantic_hash": ""
   },
   "docs/guides/architecture.md": {
@@ -3681,9 +3681,9 @@
     "semantic_hash": ""
   },
   "docs/guides/asset-setup-manual.md": {
-    "mtime": 1798094354.3845108,
-    "seen": 1798094592.0543985,
-    "ast_hash": "d6dde07b4ca773a45a13fe17905789be",
+    "mtime": 1798107302.8876863,
+    "seen": 1798107406.7610989,
+    "ast_hash": "fe95aaae47aa7238b9797934d36b4989",
     "semantic_hash": ""
   },
   "docs/guides/code-style.md": {
@@ -3705,15 +3705,15 @@
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
-    "mtime": 1798097303.825243,
-    "seen": 1798099819.082815,
-    "ast_hash": "d2e74fa8b26ec72193f3105bbebc7d83",
+    "mtime": 1798106180.852621,
+    "seen": 1798107406.7611127,
+    "ast_hash": "d88d87608324ea32804e86c00c4ff697",
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
-    "mtime": 1798098748.8573177,
-    "seen": 1798099819.082818,
-    "ast_hash": "4a51b29d960aafd1693710e88f9bc1aa",
+    "mtime": 1798107413.2354715,
+    "seen": 1798108790.5733092,
+    "ast_hash": "3c2fb512359e28405e9aa78790bdfb25",
     "semantic_hash": ""
   },
   "docs/project/tech-stack.md": {
@@ -3765,9 +3765,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1798098754.8447652,
-    "seen": 1798099819.0828552,
-    "ast_hash": "fc76cbb6dc8d46d43d44a862e5983b2d",
+    "mtime": 1798107370.9643033,
+    "seen": 1798107406.761153,
+    "ast_hash": "e3db50a204abc9c4a5680ebfe29a97e1",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -5175,9 +5175,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798096521.4866626,
-    "seen": 1798099819.082905,
-    "ast_hash": "7bb31301ccc5051726f8dc02f9d87129",
+    "mtime": 1798100099.783034,
+    "seen": 1798102855.1814785,
+    "ast_hash": "361217ffa91f5b7fe96148ab94468b41",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
@@ -5391,9 +5391,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-24-kattery-chess-battle.md": {
-    "mtime": 1798099754.5800421,
-    "seen": 1798099819.0830505,
-    "ast_hash": "a1c8cff0405b2fac8b5b16ff5a1b9227",
+    "mtime": 1798107370.9627156,
+    "seen": 1798107406.761351,
+    "ast_hash": "140aaf67258e55b62362406d27d84000",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-24-kattery-chess-battle-design.md": {
@@ -6234,6 +6234,774 @@
     "mtime": 1798097231.643146,
     "seen": 1798099819.0832589,
     "ast_hash": "c01586c4247433cdf898e1d9eacf8bb2",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Characters/Scripts/new/Data/CharacterAnimationSet.cs": {
+    "mtime": 1798100591.8478994,
+    "seen": 1798102855.1789858,
+    "ast_hash": "81ba2254e4735cbffd69d98bddb6c27f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Characters/Scripts/new/Data/ChessConfig.cs": {
+    "mtime": 1798100593.5169075,
+    "seen": 1798102855.179004,
+    "ast_hash": "adebc454223e307f51507777278b177c",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Characters/Scripts/new/Data/ChessSkillDefinition.cs": {
+    "mtime": 1798100592.673157,
+    "seen": 1798102855.1790078,
+    "ast_hash": "955b599ea760b9a21cf7789c1c1bf966",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Combat/Scripts/new/Services/ChessBattle.cs": {
+    "mtime": 1798101504.1998372,
+    "seen": 1798102855.179098,
+    "ast_hash": "867f8fe4bb34aa0f90896d0b6de3d826",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Core/Scripts/new/Animation/FrameClip.cs": {
+    "mtime": 1798100591.0504837,
+    "seen": 1798102855.179154,
+    "ast_hash": "ef7590113cac0634ed37b0a6f9e946c9",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Editor/new/ArtQuality/BattleArtImporter.cs": {
+    "mtime": 1798100850.2129326,
+    "seen": 1798102855.1792836,
+    "ast_hash": "d9a7ceee941d85f9cfa96f225f6e95d6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Editor/new/Data/CharacterDefinitionEditor.cs": {
+    "mtime": 1798100834.8691754,
+    "seen": 1798102855.1793115,
+    "ast_hash": "91437812868dd64eb320a1cf453ca632",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Editor/new/Data/ChessDataSetup.cs": {
+    "mtime": 1798101504.2167778,
+    "seen": 1798102855.1793149,
+    "ast_hash": "097900d05d06bd7139ab283c3cb67d70",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Editor/new/SceneBuilders/ChessBattleBuilder.cs": {
+    "mtime": 1798102617.238964,
+    "seen": 1798102855.179339,
+    "ast_hash": "30f2a918133797607cd1b8ba5fbd2ae9",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/PlayMode/new/Gameplay/ChessBattlePlayTests.cs": {
+    "mtime": 1798102773.5974703,
+    "seen": 1798102855.1797545,
+    "ast_hash": "14f1c84d6931267cb07b58cf566ce5df",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessBattleTests.cs": {
+    "mtime": 1798107333.6344562,
+    "seen": 1798107406.7597492,
+    "ast_hash": "fdf9b4365a842cccbee80cf0bf95cebb",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessDataTests.cs": {
+    "mtime": 1798100590.0894897,
+    "seen": 1798102855.1799388,
+    "ast_hash": "d87d25962c01d11e5b0bde9f551fb88f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessBattleView.cs": {
+    "mtime": 1798101504.4079275,
+    "seen": 1798102855.1807406,
+    "ast_hash": "f85857c033f3740006f88e16c41e2ae6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessBoardInput.cs": {
+    "mtime": 1798101504.1116784,
+    "seen": 1798102855.1807444,
+    "ast_hash": "b904e2a2cb2e939d1901b97e55504acc",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessBoardView.cs": {
+    "mtime": 1798101504.1126776,
+    "seen": 1798102855.1807475,
+    "ast_hash": "9680d395f8252f72729693b2034d2007",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessCellView.cs": {
+    "mtime": 1798101504.1146872,
+    "seen": 1798102855.1807506,
+    "ast_hash": "e68614f16d997d96f978003ce0ab79b3",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessEventPlayer.cs": {
+    "mtime": 1798101504.1167908,
+    "seen": 1798102855.1807537,
+    "ast_hash": "d95787d9e97979ea1a52226514127ee1",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessPieceView.cs": {
+    "mtime": 1798101504.1362884,
+    "seen": 1798102855.1807566,
+    "ast_hash": "c225e466dd52a95ac3f8b0b4e277ac2f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessSkillButton.cs": {
+    "mtime": 1798101504.1382892,
+    "seen": 1798102855.1807604,
+    "ast_hash": "ea4770f0e00aaecbde6fbee028007e31",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessSkillPanel.cs": {
+    "mtime": 1798101504.139294,
+    "seen": 1798102855.1807637,
+    "ast_hash": "e5b9e82cdf8cbc06bb54323e82a53082",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessUnitCard.cs": {
+    "mtime": 1798101504.1668477,
+    "seen": 1798102855.1807668,
+    "ast_hash": "3ef5de6a329314f1f1931d49183d76db",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessViewText.cs": {
+    "mtime": 1798107333.8924844,
+    "seen": 1798107406.7604873,
+    "ast_hash": "3ca0c07c2af24507580394a48609b34b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Shared/FramePlayer.cs": {
+    "mtime": 1798101504.1978414,
+    "seen": 1798102855.1810641,
+    "ast_hash": "cc44c4ee390b324e0e6f2ac15f23dd75",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Attack_01_PH_512x512.png": {
+    "mtime": 1798100832.357711,
+    "seen": 1798102855.1818857,
+    "ast_hash": "fedaa90c74c94e3dc809f26752dc7c7e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Attack_02_PH_512x512.png": {
+    "mtime": 1798100832.3782806,
+    "seen": 1798102855.181889,
+    "ast_hash": "c97c05aac9eeca3b40ccb4b57f3c52da",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Attack_03_PH_512x512.png": {
+    "mtime": 1798100832.4033277,
+    "seen": 1798102855.1818917,
+    "ast_hash": "0dc45b7fd7fb23c7547460cddbb9d98a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Attack_04_PH_512x512.png": {
+    "mtime": 1798100832.4233954,
+    "seen": 1798102855.1818945,
+    "ast_hash": "1877eab5f555d0856cf6dfcfc6336ae7",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Cast_01_PH_512x512.png": {
+    "mtime": 1798100832.4434555,
+    "seen": 1798102855.1818974,
+    "ast_hash": "4aeeb8412a6f75138a9b3bb189ca489d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Cast_02_PH_512x512.png": {
+    "mtime": 1798100832.462572,
+    "seen": 1798102855.1819003,
+    "ast_hash": "2d16b8da6a40b9dc4b27478b1a4b8515",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Cast_03_PH_512x512.png": {
+    "mtime": 1798100832.4835079,
+    "seen": 1798102855.1819031,
+    "ast_hash": "825b2fee45de1d88ac130d4354eb710f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Cast_04_PH_512x512.png": {
+    "mtime": 1798100832.4995942,
+    "seen": 1798102855.181906,
+    "ast_hash": "c1f7d96b725c7b7f0dbe7178dbc0b2c6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Down_01_PH_512x512.png": {
+    "mtime": 1798100832.5204794,
+    "seen": 1798102855.1819088,
+    "ast_hash": "bc82135303cec2c5a2407961a07825e6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Down_02_PH_512x512.png": {
+    "mtime": 1798100832.5428388,
+    "seen": 1798102855.1819117,
+    "ast_hash": "8fdc0654017f620e8c7c111ab45409b9",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Down_03_PH_512x512.png": {
+    "mtime": 1798100832.5589058,
+    "seen": 1798102855.1819148,
+    "ast_hash": "1fc8e827c599538d0a6c07611cc2ac94",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Down_04_PH_512x512.png": {
+    "mtime": 1798100832.5786002,
+    "seen": 1798102855.1819174,
+    "ast_hash": "ad3fdb9b45d700f88849ec8fb389e5c4",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Hurt_01_PH_512x512.png": {
+    "mtime": 1798100832.5958188,
+    "seen": 1798102855.18192,
+    "ast_hash": "8e8e074da910fa26c1e247f9ed8999e3",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Hurt_02_PH_512x512.png": {
+    "mtime": 1798100832.6207733,
+    "seen": 1798102855.181923,
+    "ast_hash": "03c585281b00299ab217521bc2093b37",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Hurt_03_PH_512x512.png": {
+    "mtime": 1798100832.6448822,
+    "seen": 1798102855.1819258,
+    "ast_hash": "ba2ab6fd021a9b568dbd76f9bd8d839d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Idle_01_PH_512x512.png": {
+    "mtime": 1798100832.6658194,
+    "seen": 1798102855.181929,
+    "ast_hash": "4ccaa621c737fefab2f6edb921de895b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Idle_02_PH_512x512.png": {
+    "mtime": 1798100832.6858776,
+    "seen": 1798102855.181932,
+    "ast_hash": "a202a8af7ced6fdfbe793ff5ab5a5965",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Promote_01_PH_512x512.png": {
+    "mtime": 1798100832.7054923,
+    "seen": 1798102855.1819346,
+    "ast_hash": "e857852890dbe741a514d127ced19e23",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Promote_02_PH_512x512.png": {
+    "mtime": 1798100832.719754,
+    "seen": 1798102855.1819377,
+    "ast_hash": "8b9ac2e3a9ef98b49752c0865313dff4",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Promote_03_PH_512x512.png": {
+    "mtime": 1798100832.740806,
+    "seen": 1798102855.1819406,
+    "ast_hash": "151732e1f35e45b4ff1dc33eb87e7d80",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Promote_04_PH_512x512.png": {
+    "mtime": 1798100832.7638564,
+    "seen": 1798102855.1819432,
+    "ast_hash": "2f6c343a6d2812680b6df09966c99f64",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Walk_01_PH_512x512.png": {
+    "mtime": 1798100832.7819655,
+    "seen": 1798102855.1819458,
+    "ast_hash": "4ccaa621c737fefab2f6edb921de895b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Walk_02_PH_512x512.png": {
+    "mtime": 1798100832.8025615,
+    "seen": 1798102855.181949,
+    "ast_hash": "2df5b024db201a1025453c9ff6cd1cd2",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Walk_03_PH_512x512.png": {
+    "mtime": 1798100832.814844,
+    "seen": 1798102855.181952,
+    "ast_hash": "da6668e1ca51551c830ffca601c07b2e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Cat/Cat_Walk_04_PH_512x512.png": {
+    "mtime": 1798100832.8388937,
+    "seen": 1798102855.1819549,
+    "ast_hash": "2df5b024db201a1025453c9ff6cd1cd2",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_BuffAttack_01_PH_256x256.png": {
+    "mtime": 1798100832.8565347,
+    "seen": 1798102855.1819577,
+    "ast_hash": "5afeb5dc755147a56d14a0c997db81e0",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_BuffAttack_02_PH_256x256.png": {
+    "mtime": 1798100832.876621,
+    "seen": 1798102855.18196,
+    "ast_hash": "82cfcea546efe10f7b559a13d2253181",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_BuffAttack_03_PH_256x256.png": {
+    "mtime": 1798100832.892173,
+    "seen": 1798102855.181963,
+    "ast_hash": "9b6280e265a258a6774fff3af3afd398",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_BuffAttack_04_PH_256x256.png": {
+    "mtime": 1798100832.9102786,
+    "seen": 1798102855.1819656,
+    "ast_hash": "713289aebe25b1c4b1165abbefec266f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Claw_01_PH_256x256.png": {
+    "mtime": 1798100832.9309409,
+    "seen": 1798102855.1819685,
+    "ast_hash": "8433a396f8482583f056b5052cdde03b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Claw_02_PH_256x256.png": {
+    "mtime": 1798100832.9510667,
+    "seen": 1798102855.1819715,
+    "ast_hash": "d452186d91773e93768f95534c3768ee",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Claw_03_PH_256x256.png": {
+    "mtime": 1798100832.9688704,
+    "seen": 1798102855.1819744,
+    "ast_hash": "4d0ee3b97f48385af4ea713721c9834e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Claw_04_PH_256x256.png": {
+    "mtime": 1798100832.9873214,
+    "seen": 1798102855.181977,
+    "ast_hash": "e67b559da956b1e0ede7a6bd2ff359c5",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Command_01_PH_256x256.png": {
+    "mtime": 1798100833.0063734,
+    "seen": 1798102855.18198,
+    "ast_hash": "3e292bd28758860f302ccdb0fd597c60",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Command_02_PH_256x256.png": {
+    "mtime": 1798100833.0229332,
+    "seen": 1798102855.1819828,
+    "ast_hash": "dfe86fa15a26c2d841549c83845eca16",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Command_03_PH_256x256.png": {
+    "mtime": 1798100833.0429842,
+    "seen": 1798102855.1819854,
+    "ast_hash": "388771bc716f34265ff108716647f030",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Command_04_PH_256x256.png": {
+    "mtime": 1798100833.060576,
+    "seen": 1798102855.1819887,
+    "ast_hash": "2ce95037c388f09683f73bf235bda313",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_CritUp_01_PH_256x256.png": {
+    "mtime": 1798100833.084983,
+    "seen": 1798102855.1819916,
+    "ast_hash": "c86b4681dc328f2ea8f254f259a07dec",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_CritUp_02_PH_256x256.png": {
+    "mtime": 1798100833.1013439,
+    "seen": 1798102855.1819944,
+    "ast_hash": "d4287d36f0ce926801c2084b4638f12b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_CritUp_03_PH_256x256.png": {
+    "mtime": 1798100833.1185472,
+    "seen": 1798102855.181997,
+    "ast_hash": "314ef46cc2968bc19f68424ba8bd60c5",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_CritUp_04_PH_256x256.png": {
+    "mtime": 1798100833.1376145,
+    "seen": 1798102855.182,
+    "ast_hash": "b5b25fd8f0eb0a92ad0f72fdc2a7ad7d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Crit_01_PH_256x256.png": {
+    "mtime": 1798100833.1602583,
+    "seen": 1798102855.1820028,
+    "ast_hash": "ff43999df2a6bd21300967dd8a2a0688",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Crit_02_PH_256x256.png": {
+    "mtime": 1798100833.178619,
+    "seen": 1798102855.1820054,
+    "ast_hash": "238ca862e500174b06a1b50babccb99b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Crit_03_PH_256x256.png": {
+    "mtime": 1798100833.2027502,
+    "seen": 1798102855.1820083,
+    "ast_hash": "1a19b708484209e6eea34dce4c68c99e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Crit_04_PH_256x256.png": {
+    "mtime": 1798100833.2225037,
+    "seen": 1798102855.182011,
+    "ast_hash": "d61eaaa07389e8bf0b7fa92f1f09bb22",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Curse_01_PH_256x256.png": {
+    "mtime": 1798100833.2420156,
+    "seen": 1798102855.1820138,
+    "ast_hash": "9a90982c8236a82e6740b27602e0acb3",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Curse_02_PH_256x256.png": {
+    "mtime": 1798100833.2644591,
+    "seen": 1798102855.1820164,
+    "ast_hash": "43183e4368fbdc214845748175d6c604",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Curse_03_PH_256x256.png": {
+    "mtime": 1798100833.2820494,
+    "seen": 1798102855.1820192,
+    "ast_hash": "fdd31b6a0ad3177fb4ec12a8994aad62",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Curse_04_PH_256x256.png": {
+    "mtime": 1798100833.304477,
+    "seen": 1798102855.1820223,
+    "ast_hash": "1de20239bc45343af7fd107e63d8acac",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dash_01_PH_256x256.png": {
+    "mtime": 1798100833.3215451,
+    "seen": 1798102855.1820254,
+    "ast_hash": "2a61809d8adb461c5701cf677cd745fe",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dash_02_PH_256x256.png": {
+    "mtime": 1798100833.342829,
+    "seen": 1798102855.1820283,
+    "ast_hash": "d2a0b614e5e2b65d52b2cc249e10edc8",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dash_03_PH_256x256.png": {
+    "mtime": 1798100833.3639119,
+    "seen": 1798102855.1820316,
+    "ast_hash": "598e34eeb34aa6b47b6d1f0e8934b9a0",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dash_04_PH_256x256.png": {
+    "mtime": 1798100833.3829615,
+    "seen": 1798102855.1820347,
+    "ast_hash": "667a4fe2706e75c62f6c23ccafb6c596",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dust_01_PH_256x256.png": {
+    "mtime": 1798100833.4036584,
+    "seen": 1798102855.1820376,
+    "ast_hash": "71be33325f3adae14e34fb2aef47965c",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dust_02_PH_256x256.png": {
+    "mtime": 1798100833.4247189,
+    "seen": 1798102855.18204,
+    "ast_hash": "3c81aa838d8d3ae3853fa384fb5f637a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dust_03_PH_256x256.png": {
+    "mtime": 1798100833.4490247,
+    "seen": 1798102855.1820428,
+    "ast_hash": "fa8663f0e172d7583c941d6f456db80f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Dust_04_PH_256x256.png": {
+    "mtime": 1798100833.468117,
+    "seen": 1798102855.1820457,
+    "ast_hash": "526ec2c41d6632ff036e0d452fd2ea79",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Heal_01_PH_256x256.png": {
+    "mtime": 1798100833.4903262,
+    "seen": 1798102855.1820486,
+    "ast_hash": "84bff3b0c66c9a28ac5670964d0c3f74",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Heal_02_PH_256x256.png": {
+    "mtime": 1798100833.5133765,
+    "seen": 1798102855.1820514,
+    "ast_hash": "8a44c278ccae64a8135bc67bc214680f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Heal_03_PH_256x256.png": {
+    "mtime": 1798100833.5264828,
+    "seen": 1798102855.1820543,
+    "ast_hash": "704ac2ff43806ea601c816f5102df3a4",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Heal_04_PH_256x256.png": {
+    "mtime": 1798100833.5517788,
+    "seen": 1798102855.1820612,
+    "ast_hash": "bcc54524b16eb4623fc4c1c118aab17a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Hit_01_PH_256x256.png": {
+    "mtime": 1798100833.5749147,
+    "seen": 1798102855.182064,
+    "ast_hash": "db266aa304ba9988d69503136fcf2879",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Hit_02_PH_256x256.png": {
+    "mtime": 1798100833.5936644,
+    "seen": 1798102855.1820672,
+    "ast_hash": "e4bbefb03046b76bd238df792a6f4058",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Hit_03_PH_256x256.png": {
+    "mtime": 1798100833.6126761,
+    "seen": 1798102855.1820698,
+    "ast_hash": "0bb90aee25f4b98849575ac44c932416",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Hit_04_PH_256x256.png": {
+    "mtime": 1798100833.6317585,
+    "seen": 1798102855.1820726,
+    "ast_hash": "2fd8984574b4821b01e64241ffa2648a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_HolyLight_01_PH_256x256.png": {
+    "mtime": 1798100833.6539466,
+    "seen": 1798102855.1820755,
+    "ast_hash": "150c57b02eb3531801cc7856b28e263f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_HolyLight_02_PH_256x256.png": {
+    "mtime": 1798100833.6710398,
+    "seen": 1798102855.1820784,
+    "ast_hash": "f1237e5849223d3acf602629b342474d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_HolyLight_03_PH_256x256.png": {
+    "mtime": 1798100833.6932254,
+    "seen": 1798102855.1820812,
+    "ast_hash": "2dec3eece3ac44fbf49e3a1bcb69195a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_HolyLight_04_PH_256x256.png": {
+    "mtime": 1798100833.7185102,
+    "seen": 1798102855.182084,
+    "ast_hash": "0b63876e79c66e684a8e2d0a10fcec81",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Pierce_01_PH_256x256.png": {
+    "mtime": 1798100833.7393692,
+    "seen": 1798102855.1820872,
+    "ast_hash": "0501305ba4b661ed7c7a8d4ab010dc60",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Pierce_02_PH_256x256.png": {
+    "mtime": 1798100833.7521443,
+    "seen": 1798102855.18209,
+    "ast_hash": "57eaed42dd680bffbfa0657738e471c4",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Pierce_03_PH_256x256.png": {
+    "mtime": 1798100833.7735183,
+    "seen": 1798102855.182093,
+    "ast_hash": "616a5f1981a945086eb01d9bde923399",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Pierce_04_PH_256x256.png": {
+    "mtime": 1798100833.7935445,
+    "seen": 1798102855.1820955,
+    "ast_hash": "185c85dd25eca8621d132b414b24f74a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Promote_01_PH_256x256.png": {
+    "mtime": 1798100833.8123055,
+    "seen": 1798102855.1820982,
+    "ast_hash": "f9dd0123201882375098d54e8e44b7ed",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Promote_02_PH_256x256.png": {
+    "mtime": 1798100833.8310444,
+    "seen": 1798102855.182101,
+    "ast_hash": "131ceefd53495b3524c4d396123ff3ce",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Promote_03_PH_256x256.png": {
+    "mtime": 1798100833.8541565,
+    "seen": 1798102855.1821036,
+    "ast_hash": "4d72d4736a391c03a495141b4efc3025",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Promote_04_PH_256x256.png": {
+    "mtime": 1798100833.8758671,
+    "seen": 1798102855.1821067,
+    "ast_hash": "96f2c9192444f47761e6ac67cd71de5f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_QueenBlast_01_PH_256x256.png": {
+    "mtime": 1798100833.8930905,
+    "seen": 1798102855.182109,
+    "ast_hash": "db5d5634095376296a1ddd02a1112764",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_QueenBlast_02_PH_256x256.png": {
+    "mtime": 1798100833.9117582,
+    "seen": 1798102855.1821125,
+    "ast_hash": "99f87304c2b60798224bfa66d4777598",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_QueenBlast_03_PH_256x256.png": {
+    "mtime": 1798100833.927693,
+    "seen": 1798102855.182115,
+    "ast_hash": "12c32e03047b20d01fb751e0aba039ab",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_QueenBlast_04_PH_256x256.png": {
+    "mtime": 1798100833.9487555,
+    "seen": 1798102855.182118,
+    "ast_hash": "1a3cc3150e8c622580e390f0b236ff2b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Shield_01_PH_256x256.png": {
+    "mtime": 1798100833.9664564,
+    "seen": 1798102855.1821206,
+    "ast_hash": "0e6614aaece401cbafa9044be8c168ec",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Shield_02_PH_256x256.png": {
+    "mtime": 1798100833.9846804,
+    "seen": 1798102855.1821232,
+    "ast_hash": "1879493f5f673ef198d4d9fabbda9c9e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Shield_03_PH_256x256.png": {
+    "mtime": 1798100834.0045974,
+    "seen": 1798102855.182126,
+    "ast_hash": "cfafff41a634071ac6f11066fb309d0a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Shield_04_PH_256x256.png": {
+    "mtime": 1798100834.0226614,
+    "seen": 1798102855.182129,
+    "ast_hash": "f8e2e65eec59bdaf406575acd9e687ce",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Smoke_01_PH_256x256.png": {
+    "mtime": 1798100834.0456705,
+    "seen": 1798102855.182132,
+    "ast_hash": "f6b88bd36b517086d273ea5f05543c95",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Smoke_02_PH_256x256.png": {
+    "mtime": 1798100834.065677,
+    "seen": 1798102855.1821349,
+    "ast_hash": "0c1f49e8a0f9e702cb26d2ae0ed440dc",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Smoke_03_PH_256x256.png": {
+    "mtime": 1798100834.088765,
+    "seen": 1798102855.1821375,
+    "ast_hash": "2daddcdcdc8ac3719fd47c5eecee1274",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Smoke_04_PH_256x256.png": {
+    "mtime": 1798100834.109654,
+    "seen": 1798102855.1821404,
+    "ast_hash": "04e0905700edd72526fc108624e92788",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stomp_01_PH_256x256.png": {
+    "mtime": 1798100834.1257417,
+    "seen": 1798102855.182143,
+    "ast_hash": "3be0110ca48299cc2c06467a2a673b55",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stomp_02_PH_256x256.png": {
+    "mtime": 1798100834.143799,
+    "seen": 1798102855.1821458,
+    "ast_hash": "ee68baf6e002fd815e4cc4c1269e4d84",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stomp_03_PH_256x256.png": {
+    "mtime": 1798100834.1635654,
+    "seen": 1798102855.1821487,
+    "ast_hash": "794669bbcf95354b3719931aa774cb80",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stomp_04_PH_256x256.png": {
+    "mtime": 1798100834.1798725,
+    "seen": 1798102855.182151,
+    "ast_hash": "fff9127bace3c84d610feee96a852207",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stun_01_PH_256x256.png": {
+    "mtime": 1798100834.2122343,
+    "seen": 1798102855.182154,
+    "ast_hash": "1f0763a47cf8670e76be316a80540c8d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stun_02_PH_256x256.png": {
+    "mtime": 1798100834.231295,
+    "seen": 1798102855.1821566,
+    "ast_hash": "0dc70d18aab034bb615a8fe7d272b16e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stun_03_PH_256x256.png": {
+    "mtime": 1798100834.2498856,
+    "seen": 1798102855.1821594,
+    "ast_hash": "a354e2a2e0a9ed33af3950d115704d57",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Stun_04_PH_256x256.png": {
+    "mtime": 1798100834.2706144,
+    "seen": 1798102855.1821623,
+    "ast_hash": "c5519b704dc197e2e9a922f8f0d6ed8a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Sweep_01_PH_256x256.png": {
+    "mtime": 1798100834.2910852,
+    "seen": 1798102855.182165,
+    "ast_hash": "b435db9867541777c2059e35f85e35de",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Sweep_02_PH_256x256.png": {
+    "mtime": 1798100834.3121376,
+    "seen": 1798102855.1821678,
+    "ast_hash": "a2feb2659682ba432801e29fb1d218c9",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Sweep_03_PH_256x256.png": {
+    "mtime": 1798100834.3256876,
+    "seen": 1798102855.1821704,
+    "ast_hash": "fe9d84a38e269798d863586a922f2e9f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_Sweep_04_PH_256x256.png": {
+    "mtime": 1798100834.345927,
+    "seen": 1798102855.1821735,
+    "ast_hash": "756e4ea3badf47c663ae3d330321fabd",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_SwordStorm_01_PH_256x256.png": {
+    "mtime": 1798100834.3621278,
+    "seen": 1798102855.1821766,
+    "ast_hash": "011b98fb41d89ae91c840a4ed30dc0ec",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_SwordStorm_02_PH_256x256.png": {
+    "mtime": 1798100834.381176,
+    "seen": 1798102855.1821797,
+    "ast_hash": "4504e61971d5da92536c540838edf4d8",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_SwordStorm_03_PH_256x256.png": {
+    "mtime": 1798100834.4027832,
+    "seen": 1798102855.1821823,
+    "ast_hash": "3042bf87c4f1d7452a17cc9f46de9c57",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Fx/Fx_SwordStorm_04_PH_256x256.png": {
+    "mtime": 1798100834.4195209,
+    "seen": 1798102855.1821852,
+    "ast_hash": "cccb179a641ecf4566593e8b3e95bbed",
     "semantic_hash": ""
   }
 }

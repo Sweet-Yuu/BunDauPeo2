@@ -10,7 +10,7 @@ namespace BunDauPeo.Tests
     {
         private static readonly string[] GameScenes =
         {
-            ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath,
+            ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath, ProjectSetup.ChessBattleScenePath,
         };
 
         private static AndroidBuild.Config Valid() => new AndroidBuild.Config
@@ -126,7 +126,7 @@ namespace BunDauPeo.Tests
         public void Problems_BadSceneLists_Reported()
         {
             const string sample = "Assets/Scenes/SampleScene.unity";
-            const string missing = "Assets/_Project/Scenes/Missing.unity";
+            const string missing = "Assets/_Project/_Scenes/Missing.unity";
             var cases = new (string Name, string[] Scenes, string MustMention)[]
             {
                 ("empty", new string[0], null),

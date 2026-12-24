@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1977f83135cb49843a6575433a29f949, type: 3}
+  m_Name: FxCritUp_PH
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.FrameClip
+  _frames:
+  - {fileID: 21300000, guid: c2c8cb8731474c841b42751dcc2d087d, type: 3}
+  - {fileID: 21300000, guid: 6111c61b83d53d5419d435756b81beff, type: 3}
+  - {fileID: 21300000, guid: b02666b3d9ca09e4bbcc5bfd0abb0ff3, type: 3}
+  - {fileID: 21300000, guid: 92d9974f4da18b94d97a5f6234b195bb, type: 3}
+  _framesPerSecond: 12
+  _loop: 0

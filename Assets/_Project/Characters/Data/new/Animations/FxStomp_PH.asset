@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1977f83135cb49843a6575433a29f949, type: 3}
+  m_Name: FxStomp_PH
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.FrameClip
+  _frames:
+  - {fileID: 21300000, guid: 7f1d616604d3d04459b5991b9f6b3953, type: 3}
+  - {fileID: 21300000, guid: 878fb62dc41593e4898a80cbf99e040c, type: 3}
+  - {fileID: 21300000, guid: 99fee6bc7da756f4aa24f2ac46beb20f, type: 3}
+  - {fileID: 21300000, guid: 59dd23e27008dad41bcb8bb70bc1922b, type: 3}
+  _framesPerSecond: 12
+  _loop: 0

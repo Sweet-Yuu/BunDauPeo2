@@ -26,6 +26,16 @@
 
 ## Đang hiệu lực
 
+### L-093 — Hướng dẫn user chơi thử mà không dặn chế độ server của Editor (2026-12-24)  #process #script
+- Triệu chứng: user không qua được Tiêu đề, game báo lỗi kết nối dù mạng tốt.
+- Nguyên nhân gốc: Editor đang ở `Online Mode/UGS (development)`, mà server `development` còn bản cũ, trả field `fragments` máy mới không còn: `DeserializationException` bị gộp vào hộp "không kết nối được".
+- Luật từ nay: đổi `ServerState`/`GameData` mà chưa deploy thì hướng dẫn chơi thử phải ghi bước chọn `Tools/BunDauPeo/Online Mode/Local`.
+
+### L-092 — Báo test xanh theo mã thoát của script bọc ngoài (2026-12-24)  #script #process
+- Triệu chứng: 🔨 báo "ba ca PlayMode đã xanh" trong khi 2/3 ca đỏ; phải đính chính ngay sau đó.
+- Nguyên nhân gốc: script gọi `unity test` rồi in thêm kết quả, nên mã thoát là của lệnh in cuối cùng (0), không phải của bộ test.
+- Luật từ nay: script bọc phải trả lại mã thoát của `unity test`; chỉ báo xanh sau khi đọc số `passed`/`failed` trong file kết quả.
+
 ### L-091 — AI lấy số ngẫu nhiên từ RNG của trận nên lặp mãi một nước (2026-12-24)  #script #process
 - Triệu chứng: AI Dễ của trận cờ đi qua đi lại hai ô tới hết 50 lượt khi hai bên chưa đánh nhau (khoảng 1/6 số hạt giống ở một thế thử).
 - Nguyên nhân gốc: điểm ngẫu nhiên lấy từ bản sao `s.Random`, mà số này chỉ đổi khi có đòn đánh; test tiến lên chỉ thử một hạt giống.

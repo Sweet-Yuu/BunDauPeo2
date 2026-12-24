@@ -2479,6 +2479,138 @@ MonoBehaviour:
     m_Key: mail.source_dev
     m_Metadata:
       m_Items: []
+  - m_Id: 2957493303209984
+    m_Key: chess.turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873280
+    m_Key: chess.your_turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873281
+    m_Key: chess.enemy_turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873282
+    m_Key: chess.class_king
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873283
+    m_Key: chess.class_queen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873284
+    m_Key: chess.class_rook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873285
+    m_Key: chess.class_bishop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873286
+    m_Key: chess.class_knight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873287
+    m_Key: chess.class_pawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873288
+    m_Key: chess.enemy_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873289
+    m_Key: chess.class_hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873290
+    m_Key: chess.stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873291
+    m_Key: chess.no_status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873292
+    m_Key: chess.status_attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873293
+    m_Key: chess.status_taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493403873294
+    m_Key: chess.status_crit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456192
+    m_Key: chess.status_stun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456193
+    m_Key: chess.cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456194
+    m_Key: chess.no_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456195
+    m_Key: chess.view_only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456196
+    m_Key: chess.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456197
+    m_Key: chess.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456198
+    m_Key: chess.skip_extra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493416456199
+    m_Key: chess.use_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650496
+    m_Key: chess.extra_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650497
+    m_Key: chess.extra_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650498
+    m_Key: chess.passed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650499
+    m_Key: chess.enemy_passed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650500
+    m_Key: chess.promoted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650501
+    m_Key: chess.castled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650502
+    m_Key: chess.turns_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650503
+    m_Key: chess.won
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2957493420650504
+    m_Key: chess.lost
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

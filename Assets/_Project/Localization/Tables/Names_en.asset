@@ -19,27 +19,27 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 576069791744
-    m_Localized: Bun La
+    m_Localized: Queen
     m_Metadata:
       m_Items: []
   - m_Id: 576120123392
-    m_Localized: Cha Com
+    m_Localized: Knight
     m_Metadata:
       m_Items: []
   - m_Id: 576120123393
-    m_Localized: Dau Phu
+    m_Localized: Bishop
     m_Metadata:
       m_Items: []
   - m_Id: 576120123394
-    m_Localized: Long Doi
+    m_Localized: King
     m_Metadata:
       m_Items: []
   - m_Id: 576128512000
-    m_Localized: Mam Tom
+    m_Localized: Rook
     m_Metadata:
       m_Items: []
   - m_Id: 576128512001
-    m_Localized: Nem Chua
+    m_Localized: Pawn
     m_Metadata:
       m_Items: []
   - m_Id: 576141094912
@@ -408,6 +408,209 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 396321469984771
     m_Localized: HP +10%, Defense +10%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956019269595136
+    m_Localized: Rally
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956019366064128
+    m_Localized: '1 ally within {0} cells: attack {1}%, {2} turns'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956019777105920
+    m_Localized: Fortress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956019777105921
+    m_Localized: "Allies in the 3\xD73 around the King, King included: take {1}%
+      damage, {2} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020158787584
+    m_Localized: Step Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020158787585
+    m_Localized: Move like a Knight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020553052160
+    m_Localized: Command
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020553052161
+    m_Localized: '1 other ally anywhere: every skill waits {1} fewer moves, Ultimate
+      included'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020951511040
+    m_Localized: Pierce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956020951511041
+    m_Localized: '1 enemy straight or diagonal within {0} cells: {1}% attack'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021333192704
+    m_Localized: Momentum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021333192705
+    m_Localized: 'Self: attack {1}%, {2} turns'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021727457280
+    m_Localized: Double Dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956021727457281
+    m_Localized: Move twice this turn; no second move if the first one captures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022121721856
+    m_Localized: Blade Storm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022121721857
+    m_Localized: 'Pick a cell within {0} cells, cross area: {1}% attack'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022515986432
+    m_Localized: Shelter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022515986433
+    m_Localized: '1 ally in the same row or column: takes {1}% damage, {2} turns'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022927028224
+    m_Localized: Ram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956022927028225
+    m_Localized: '1 adjacent enemy: {1}% attack, stunned for {4} turn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023325487104
+    m_Localized: Diagonal Glide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023325487105
+    m_Localized: Move diagonally up to {0} cells
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023728140288
+    m_Localized: Sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956023728140289
+    m_Localized: 'Every enemy in the same row and column, through pieces: {1}% attack'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024130793472
+    m_Localized: Mend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024130793473
+    m_Localized: '1 ally within {0} cells: heals {1}% max HP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024575389696
+    m_Localized: Curse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956024575389697
+    m_Localized: '1 enemy on a diagonal within {0} cells: takes {1}% damage, {2}
+      turns'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025015791616
+    m_Localized: Straight Glide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025015791617
+    m_Localized: Move straight up to {0} cells
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025435222016
+    m_Localized: Holy Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025435222017
+    m_Localized: "Pick a cell within {0} cells, 3\xD73 area: allies heal {1}% HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025867235328
+    m_Localized: Stomp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956025867235329
+    m_Localized: '1 adjacent enemy: {1}% attack'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026320220160
+    m_Localized: Stalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026320220161
+    m_Localized: 'Self: +{1}% crit, {2} turns'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026840313856
+    m_Localized: Straight Leap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956026840313857
+    m_Localized: Move straight up to {0} cells, jumping over pieces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027272327168
+    m_Localized: Final Pounce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027272327169
+    m_Localized: '1 enemy an L-jump away: {1}% attack; move once more on a kill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027704340480
+    m_Localized: Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956027704340481
+    m_Localized: 'Self: takes {1}% damage, {2} turns'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028153131008
+    m_Localized: Jab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028153131009
+    m_Localized: '1 adjacent enemy: {1}% attack'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028610310144
+    m_Localized: Side Step
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956028610310145
+    m_Localized: Move like a King
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029080072192
+    m_Localized: Never Give Up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029080072193
+    m_Localized: 'Self: heals {1}% HP, takes {3}% damage, {4} turns'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029524668416
+    m_Localized: Crowned Wrath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2956029524668417
+    m_Localized: 'Every enemy on the row, column and both diagonals: {1}% attack'
     m_Metadata:
       m_Items: []
   references:

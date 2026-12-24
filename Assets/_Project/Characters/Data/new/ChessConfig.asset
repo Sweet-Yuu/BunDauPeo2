@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fabeb70ec7a6e644d9025b4931907598, type: 3}
+  m_Name: ChessConfig
+  m_EditorClassIdentifier: BunDauPeo.Characters::BunDauPeo.Characters.ChessConfig
+  _turnLimit: 50
+  _critPercent: 150
+  _ultimateStartCooldown: 2
+  _slotLimit: 6
+  _classes:
+  - Class: 1
+    Slots: 1
+    MaxCount: 1
+    Hp: {x: 280, y: 320}
+    Attack: {x: 12, y: 18}
+    Crit: {x: 0, y: 5}
+  - Class: 2
+    Slots: 2
+    MaxCount: 1
+    Hp: {x: 135, y: 165}
+    Attack: {x: 36, y: 44}
+    Crit: {x: 15, y: 25}
+  - Class: 3
+    Slots: 1
+    MaxCount: 0
+    Hp: {x: 155, y: 185}
+    Attack: {x: 26, y: 32}
+    Crit: {x: 5, y: 10}
+  - Class: 4
+    Slots: 1
+    MaxCount: 0
+    Hp: {x: 90, y: 110}
+    Attack: {x: 22, y: 28}
+    Crit: {x: 10, y: 15}
+  - Class: 5
+    Slots: 1
+    MaxCount: 0
+    Hp: {x: 105, y: 130}
+    Attack: {x: 30, y: 36}
+    Crit: {x: 20, y: 30}
+  - Class: 6
+    Slots: 1
+    MaxCount: 0
+    Hp: {x: 60, y: 80}
+    Attack: {x: 15, y: 20}
+    Crit: {x: 5, y: 15}

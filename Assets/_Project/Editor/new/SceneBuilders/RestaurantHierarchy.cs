@@ -11,7 +11,7 @@ namespace BunDauPeo.EditorTools
     // Bảng lấy đúng spec 2026-12-17-restaurant-hierarchy-design mục 4.2 (thứ tự vẽ cũ 1–61, FxLayer 62 đứng ngoài nhóm).
     public static class RestaurantHierarchy
     {
-        public const string ScenePath = "Assets/_Project/Scenes/Restaurant.unity";
+        public const string ScenePath = "Assets/_Project/_Scenes/Restaurant.unity";
 
         public static readonly (string Group, string[] Children)[] Groups =
         {

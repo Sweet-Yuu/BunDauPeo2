@@ -34,6 +34,19 @@ namespace BunDauPeo.Tests
             Near(0.25f, b.HitFlashSeconds, "Battle.HitFlashSeconds");
             Near(0.4f, b.DeathFadeSeconds, "Battle.DeathFadeSeconds");
 
+            var c = t.Chess;
+            Near(0.4f, c.EnemyDelay, "Chess.EnemyDelay");
+            Near(0.3f, c.MoveSeconds, "Chess.MoveSeconds");
+            Near(0.45f, c.StrikeSeconds, "Chess.StrikeSeconds");
+            Near(0.6f, c.StrikeGap, "Chess.StrikeGap");
+            Near(0.4f, c.SkillSeconds, "Chess.SkillSeconds");
+            Near(0.5f, c.DeathSeconds, "Chess.DeathSeconds");
+            Near(1f, c.NoticeSeconds, "Chess.NoticeSeconds");
+            Near(0.5f, c.HoldSeconds, "Chess.HoldSeconds");
+            Near(70f, c.FloatRise, "Chess.FloatRise");
+            Near(0.8f, c.FloatSeconds, "Chess.FloatSeconds");
+            Near(2f, c.FastSpeed, "Chess.FastSpeed");
+
             var s = t.Shake;
             Preset(s.Default, 10f, 0.2f, "Shake.Default");
             Preset(s.Deny, 8f, 0.2f, "Shake.Deny");
@@ -214,6 +227,29 @@ namespace BunDauPeo.Tests
             { "Battle.DamageOnAlly", new[] { 1f, 0.55f, 0.45f, 1f } },
             { "Battle.DamageOnEnemy", new[] { 1f, 1f, 1f, 1f } },
             { "Battle.Heal", new[] { 0.55f, 0.95f, 0.55f, 1f } },
+            { "Chess.KingText", new[] { 0.6f, 0.38f, 0f, 1f } },
+            { "Chess.QueenText", new[] { 0.63f, 0.14f, 0.56f, 1f } },
+            { "Chess.RookText", new[] { 0.12f, 0.37f, 0.75f, 1f } },
+            { "Chess.BishopText", new[] { 0.09f, 0.48f, 0.26f, 1f } },
+            { "Chess.KnightText", new[] { 0.76f, 0.25f, 0.05f, 1f } },
+            { "Chess.PawnText", new[] { 0.35f, 0.39f, 0.44f, 1f } },
+            { "Chess.PlayerCat", new[] { 1f, 1f, 1f, 1f } },
+            { "Chess.EnemyCat", new[] { 1f, 0.68f, 0.76f, 1f } },
+            { "Chess.PlayerBase", new[] { 0.184f, 0.435f, 0.816f, 0.667f } },
+            { "Chess.EnemyBase", new[] { 0.776f, 0.227f, 0.227f, 0.667f } },
+            { "Chess.SelectedBase", new[] { 1f, 0.882f, 0.29f, 1f } },
+            { "Chess.PlayerHp", new[] { 0.263f, 0.769f, 0.388f, 1f } },
+            { "Chess.EnemyHp", new[] { 0.941f, 0.518f, 0.235f, 1f } },
+            { "Chess.PlayerFrame", new[] { 0.788f, 0.541f, 0.227f, 1f } },
+            { "Chess.EnemyFrame", new[] { 0.776f, 0.227f, 0.227f, 1f } },
+            { "Chess.PlayerBanner", new[] { 0.184f, 0.435f, 0.816f, 1f } },
+            { "Chess.EnemyBanner", new[] { 0.549f, 0.184f, 0.184f, 1f } },
+            { "Chess.TurnsNormal", new[] { 1f, 1f, 1f, 1f } },
+            { "Chess.TurnsLate", new[] { 1f, 0.478f, 0.416f, 1f } },
+            { "Chess.SkillReady", new[] { 0.957f, 0.937f, 0.894f, 1f } },
+            { "Chess.SkillUltimate", new[] { 1f, 0.965f, 0.847f, 1f } },
+            { "Chess.SkillWait", new[] { 0.788f, 0.788f, 0.788f, 1f } },
+            { "Chess.Damage", new[] { 1f, 0.45f, 0.4f, 1f } },
             { "Dev.Accent", new[] { 0.3921569f, 0.5843138f, 0.9294118f, 1f } }, // từ Common.Accent, user chỉnh trong f04d3f9 (2026-12-18)
             { "Dev.Box", new[] { 0.12f, 0.12f, 0.16f, 1f } },
             { "Dev.Confirm", new[] { 0.35f, 0.1f, 0.1f, 1f } },

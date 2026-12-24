@@ -34,6 +34,7 @@ namespace BunDauPeo.Tests
             { "Label", "tên object con trong Transform.Find, không hiển thị" },
             { "connect", "mã trò chơi phụ trong IconicText.Rule" },
             { "wordle", "mã trò chơi phụ trong IconicText.Rule" },
+            { "<color=#></color>", "thẻ màu của Text, không phải chữ hiển thị" },
         };
 
         [Test]
@@ -61,7 +62,7 @@ namespace BunDauPeo.Tests
         public void Scenes_BakedVietnamese_IsLocalizedOrWrittenByView()
         {
             var violations = new List<string>();
-            foreach (var path in new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath })
+            foreach (var path in new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath, ProjectSetup.ChessBattleScenePath })
                 RestaurantSceneTests.WithScene(path, scene => violations.AddRange(RestaurantSceneTests.All<Text>(scene)
                     .Where(text => (Vietnamese.IsMatch(text.text) || EnglishWord.IsMatch(text.text)) && !SymbolText.IsMatch(text.text) && text.GetComponent<LocalizedText>() == null)
                     .Select(text => (text.text, path: AnimationUtility.CalculateTransformPath(text.transform, null)))
@@ -109,7 +110,7 @@ namespace BunDauPeo.Tests
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = CutComment(lines[i]);
-                if (line.Contains("Debug.Log") || line.Contains("Tooltip(")) continue;
+                if (line.Contains("Debug.Log") || line.Contains("Tooltip(") || line.Contains("[Header(")) continue;
                 if (!wholeFile && !line.Contains(".text =")) continue;
                 if (EnumTypeText.IsMatch(line)) result.Add($"{fileName}:{i + 1}: tên enum hiện ra màn hình");
                 foreach (var body in StringBodies(line))
@@ -187,8 +188,8 @@ namespace BunDauPeo.Tests
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = CutComment(lines[i]);
-                // Log và Tooltip (chữ Inspector) người chơi không thấy.
-                if (line.Contains("Debug.Log") || line.Contains("Tooltip(")) continue;
+                // Log, Tooltip và Header (chữ Inspector) người chơi không thấy.
+                if (line.Contains("Debug.Log") || line.Contains("Tooltip(") || line.Contains("[Header(")) continue;
                 foreach (Match literal in StringLiteral.Matches(line))
                     if (Vietnamese.IsMatch(literal.Value)) result.Add($"{fileName}:{i + 1}: {literal.Value}");
             }

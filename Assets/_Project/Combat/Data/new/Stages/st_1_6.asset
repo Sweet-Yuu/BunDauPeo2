@@ -22,13 +22,32 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
     - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
   _staminaCost: 10
-  _firstClearReward:
-  - Type: 1
-    Amount: 200
   _repeatReward:
   - Type: 1
     Amount: 40
-  _firstClearItems: []
   _repeatItems: []
+  _firstClearReward:
+  - Type: 1
+    Amount: 200
+  _firstClearItems: []
+  _recommendedLevel: 5
+  _aiLevel: 0
+  _chessEnemies:
+  - Character: {fileID: 11400000, guid: 3c4fc4b71d7c4b34685f3a163f6a8327, type: 2}
+    Level: 5
+    Column: 3
+    Row: 5
+  - Character: {fileID: 11400000, guid: 6908880e21dbf47419d455d1d9de2dd7, type: 2}
+    Level: 5
+    Column: 2
+    Row: 5
+  - Character: {fileID: 11400000, guid: 2dd86ebcfe5bb154c9eb0a455b597ff8, type: 2}
+    Level: 5
+    Column: 2
+    Row: 4
+  - Character: {fileID: 11400000, guid: 2dd86ebcfe5bb154c9eb0a455b597ff8, type: 2}
+    Level: 5
+    Column: 4
+    Row: 4
   _isBoss: 0
   _story: {fileID: 11400000, guid: 042c1856550087f4f81681eff21394b9, type: 2}

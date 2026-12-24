@@ -26,18 +26,18 @@ namespace BunDauPeo.EditorTools
     // Chạy lại được: asset đã có thì giữ nguyên, để không ghi đè số bạn đã chỉnh trong Inspector.
     public static class ProjectSetup
     {
-        public const string BootScenePath = "Assets/_Project/Scenes/Boot.unity";
+        public const string BootScenePath = "Assets/_Project/_Scenes/Boot.unity";
         public const string CatalogPath = "Assets/_Project/Characters/Data/new/CharacterCatalog.asset";
         public const string NewGameConfigPath = "Assets/_Project/Boot/Data/new/NewGameConfig.asset";
-        public const string TitleScenePath = "Assets/_Project/Scenes/Title.unity";
-        public const string RestaurantScenePath = "Assets/_Project/Scenes/Restaurant.unity";
-        public const string BattleScenePath = "Assets/_Project/Scenes/Battle.unity";
+        public const string TitleScenePath = "Assets/_Project/_Scenes/Title.unity";
+        public const string RestaurantScenePath = "Assets/_Project/_Scenes/Restaurant.unity";
+        public const string BattleScenePath = "Assets/_Project/_Scenes/Battle.unity";
         // Chỉ để vá scene chưa có giá trị; số đang dùng nằm trong Boot.unity, chỉnh ở Inspector.
         private const float DefaultTextLoadTimeoutSeconds = 15f;
         // Ba scene cũ đã thành panel trong Restaurant.unity (UI hub); Run xoá chúng bằng AssetDatabase.DeleteAsset khi còn.
         public static readonly string[] RemovedScenePaths =
         {
-            "Assets/_Project/Scenes/Gacha.unity", "Assets/_Project/Scenes/Characters.unity", "Assets/_Project/Scenes/StageSelect.unity",
+            "Assets/_Project/_Scenes/Gacha.unity", "Assets/_Project/_Scenes/Characters.unity", "Assets/_Project/_Scenes/StageSelect.unity",
         };
         public const string BannerPath ="Assets/_Project/Gacha/Data/new/banner_standard.asset";
         public const string BannerCatalogPath = "Assets/_Project/Gacha/Data/new/GachaBannerCatalog.asset";
@@ -50,6 +50,8 @@ namespace BunDauPeo.EditorTools
         public const string MissionCatalogPath = "Assets/_Project/Missions/Data/new/MissionCatalog.asset";
         private const string MissionsFolder = "Assets/_Project/Missions/Data/new/Missions";
         public const string StarConfigPath = "Assets/_Project/Characters/Data/new/StarConfig.asset";
+        public const string ChessBattleScenePath = "Assets/_Project/_Scenes/ChessBattle.unity";
+        public const string ChessConfigPath = "Assets/_Project/Characters/Data/new/ChessConfig.asset";
         public const string LevelConfigPath = "Assets/_Project/Characters/Data/new/LevelConfig.asset";
         public const string ItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog.asset";
         // Catalog thử chỉ cho Editor/dev (spec Item 5.4), không gán vào Boot, không xuất ra server.
@@ -219,7 +221,7 @@ namespace BunDauPeo.EditorTools
 
         private static readonly string[] BossStageIds = { "st_1_10", "st_2_10" };
 
-        private static readonly string[] StarterIds = { "char_nem_chua", "char_cha_com", "char_dau_phu" };
+        private static readonly string[] StarterIds = { "char_nem_chua", "char_cha_com", "char_dau_phu", "char_long_doi", "char_mam_tom" };
 
         [MenuItem("Tools/BunDauPeo/Setup Project")]
         public static void Run()
@@ -271,6 +273,7 @@ namespace BunDauPeo.EditorTools
 
             CreateRestaurantData();
             CreateCombatData();
+            ChessDataSetup.Ensure();
             CreateMissionData();
 
             CreateBootScene();
@@ -278,6 +281,7 @@ namespace BunDauPeo.EditorTools
             CreateRestaurantScene();
             DeleteRemovedScenes();
             CreateBattleScene();
+            CreateChessBattleScene();
             WireBootScene();
             ApplyBuildSettings();
             Debug.Log("ProjectSetup: done.");
@@ -415,7 +419,7 @@ namespace BunDauPeo.EditorTools
                 }
             }
 
-            foreach (var scenePath in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/_Project/Scenes" }).Select(AssetDatabase.GUIDToAssetPath))
+            foreach (var scenePath in AssetDatabase.FindAssets("t:Scene", new[] { "Assets/_Project/_Scenes" }).Select(AssetDatabase.GUIDToAssetPath))
             {
                 var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
                 var roots = scene.GetRootGameObjects();
@@ -730,6 +734,13 @@ namespace BunDauPeo.EditorTools
                     if (itemCatalog.objectReferenceValue == null)
                     {
                         itemCatalog.objectReferenceValue = AssetDatabase.LoadAssetAtPath<ItemCatalog>(ItemCatalogPath);
+                        changed = true;
+                    }
+
+                    var chess = so.FindProperty("_chessConfig");
+                    if (chess.objectReferenceValue == null)
+                    {
+                        chess.objectReferenceValue = AssetDatabase.LoadAssetAtPath<ChessConfig>(ChessConfigPath);
                         changed = true;
                     }
 
@@ -1377,13 +1388,19 @@ namespace BunDauPeo.EditorTools
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BattleScenePath) == null) BattleSceneBuilder.Create(BattleScenePath);
         }
 
-        // Boot luôn đầu tiên (nạp trước mọi scene), rồi Title, Restaurant (Lobby) và Battle.
+        // Trận cờ nằm scene riêng tới khi thay hẳn trận cũ (kế hoạch Trận cờ Task 13).
+        private static void CreateChessBattleScene()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ChessBattleScenePath) == null) ChessBattleBuilder.Create(ChessBattleScenePath);
+        }
+
+        // Boot luôn đầu tiên (nạp trước mọi scene), rồi Title, Restaurant (Lobby), Battle và ChessBattle.
         private static void PutScenesInBuildOrder()
         {
-            var ordered = new[] { BootScenePath, TitleScenePath, RestaurantScenePath, BattleScenePath };
-            // Scene ngoài Assets/_Project/Scenes/ (SampleScene) bị bỏ khỏi build; file scene giữ nguyên. Ba scene cũ đã xoá thì cũng bỏ.
+            var ordered = new[] { BootScenePath, TitleScenePath, RestaurantScenePath, BattleScenePath, ChessBattleScenePath };
+            // Scene ngoài Assets/_Project/_Scenes/ (SampleScene) bị bỏ khỏi build; file scene giữ nguyên. Ba scene cũ đã xoá thì cũng bỏ.
             var rest = EditorBuildSettings.scenes.Where(s => !ordered.Contains(s.path) && !RemovedScenePaths.Contains(s.path)
-                                                             && s.path.StartsWith("Assets/_Project/Scenes/"));
+                                                             && s.path.StartsWith("Assets/_Project/_Scenes/"));
             EditorBuildSettings.scenes = ordered
                 .Select(path => new EditorBuildSettingsScene(path, true))
                 .Concat(rest)
@@ -1487,14 +1504,14 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.CreateFolder(parent, name);
         }
 
-        private static void SetObjects(SerializedProperty array, Object[] values)
+        internal static void SetObjects(SerializedProperty array, Object[] values)
         {
             array.arraySize = values.Length;
             for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
 
         // Gán field private qua SerializedObject, cùng cách với TestData, để không thêm setter vào code game.
-        private static void Apply(Object target, Action<SerializedObject> set)
+        internal static void Apply(Object target, Action<SerializedObject> set)
         {
             var so = new SerializedObject(target);
             set(so);

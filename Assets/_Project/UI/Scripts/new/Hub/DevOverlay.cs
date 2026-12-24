@@ -33,6 +33,9 @@ namespace BunDauPeo.UI
         // Màn mà nút "Chiến đấu thử" dùng; nút "Màn thử" xoay vòng nó.
         private static string _trialStageId;
         private static int _itemIndex;
+        // Trận cờ thử: số màn của chương 1 và đội có Hậu hay Tượng.
+        private static int _chessStage = 1;
+        private static bool _chessQueen;
 
         // Tắt domain reload thì static còn nguyên sang lần Play sau.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -42,6 +45,8 @@ namespace BunDauPeo.UI
             _openPanel = null;
             _trialStageId = null;
             _itemIndex = 0;
+            _chessStage = 1;
+            _chessQueen = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -122,17 +127,10 @@ namespace BunDauPeo.UI
         private static void BuildSettings(Font font, CombatService combat)
         {
             // Nền mờ chặn bấm xuyên xuống game khi panel mở.
-            var dim = NewRect("SettingsPanel", _root.transform, Vector2.zero, Vector2.zero);
-            dim.anchorMin = Vector2.zero;
-            dim.anchorMax = Vector2.one;
-            dim.offsetMin = dim.offsetMax = Vector2.zero;
-            dim.gameObject.AddComponent<Image>().color = UiPalette.Current.Dev.Dim;
+            var dim = NewDim("SettingsPanel");
 
             // Mười một nút xếp hai cột, từ trên xuống, rồi mục Thời tiết (bốn nút + dòng trạng thái) phía trên; hộp xác nhận Reset (cao 170) ở đáy.
-            var box = NewRect("Box", dim, Vector2.zero, new Vector2(1000, 900));
-            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
-            box.anchoredPosition = Vector2.zero;
-            box.gameObject.AddComponent<Image>().color = UiPalette.Current.Dev.Box;
+            var box = NewBox(dim, new Vector2(1000, 900));
 
             AddLabel(box, font, "Cài đặt (DEV)", new Vector2(0, 825), new Vector2(1000, 60), 40);
             AddButton(box, font, "Đóng", new Vector2(820, 825), 160, () => dim.gameObject.SetActive(false));
@@ -216,14 +214,81 @@ namespace BunDauPeo.UI
             });
             var giftButton = giftLabel.transform.parent.gameObject;
             giftButton.name = "SampleGiftButton";
+            var chess = BuildChessTrial(font);
+            AddButton(box, font, "Đánh thử màn cờ", new Vector2(Right, 155), Width, () =>
+            {
+                dim.gameObject.SetActive(false);
+                chess.SetActive(true);
+            });
+            // Hàng nút cuối lấn vào hộp xác nhận: hộp phải nằm trên để đọc được câu hỏi xoá.
+            confirm.SetAsLastSibling();
             dim.gameObject.SetActive(false);
             _openPanel = () =>
             {
                 giftButton.SetActive(ServiceLocator.Get<IGameServer>() is LocalGameServer);
                 languageLabel.text = LanguageButtonLabel(GameLanguage.Current);
                 confirm.gameObject.SetActive(false);
+                chess.SetActive(false);
                 dim.gameObject.SetActive(true);
             };
+        }
+
+        // Bảng riêng chọn màn cờ và đội mẫu, mở thì panel Cài đặt đóng. Không qua máy chủ, không trừ thể lực, không thưởng.
+        private static GameObject BuildChessTrial(Font font)
+        {
+            var dim = NewDim("ChessTrial");
+            var root = NewBox(dim, new Vector2(920, 270));
+            AddLabel(root, font, "Đánh thử màn cờ", new Vector2(0, 190), new Vector2(920, 60), 40);
+            Text stage = null, team = null;
+            stage = AddButton(root, font, ChessStageLabel(), new Vector2(40, 110), 400, () =>
+            {
+                _chessStage = _chessStage % 10 + 1;
+                stage.text = ChessStageLabel();
+            });
+            stage.transform.parent.name = "ChessStageButton";
+            team = AddButton(root, font, ChessTeamLabel(), new Vector2(480, 110), 400, () =>
+            {
+                _chessQueen = !_chessQueen;
+                team.text = ChessTeamLabel();
+            });
+            team.transform.parent.name = "ChessTeamButton";
+            AddButton(root, font, "Đánh", new Vector2(40, 30), 400, StartChessTrial).transform.parent.name = "ChessPlayButton";
+            AddButton(root, font, "Đóng", new Vector2(480, 30), 400, () => dim.gameObject.SetActive(false)).transform.parent.name = "ChessCloseButton";
+            dim.gameObject.SetActive(false);
+            return dim.gameObject;
+        }
+
+        private static string ChessStageLabel() => $"Màn cờ: 1-{_chessStage}";
+
+        private static string ChessTeamLabel() => _chessQueen ? "Đội: có Hậu" : "Đội: có Tượng";
+
+        private static void StartChessTrial()
+        {
+            var data = ServiceLocator.Get<GameData>();
+            var stage = data.Stages.Find(s => s.Id == $"st_1_{_chessStage}");
+            if (stage == null || stage.Enemies.Count == 0)
+            {
+                Debug.LogError($"DevOverlay: st_1_{_chessStage} has no chess enemies.");
+                return;
+            }
+
+            CloseHubPages();
+            _root.transform.Find("ChessTrial").gameObject.SetActive(false);
+            ChessBattleView.Open(new ChessBattle(data, stage, ChessTeam(data, stage, _chessQueen), (uint)Environment.TickCount));
+        }
+
+        // Vua, Xe, Mã, Tốt và Tượng (hoặc Hậu), đúng cấp đề xuất của màn.
+        public static System.Collections.Generic.List<ChessPlacement> ChessTeam(GameData data, StageData stage, bool queen)
+        {
+            var places = new (ChessClass Class, int Column, int Row)[]
+            {
+                (ChessClass.King, 3, 0), (ChessClass.Rook, 0, 0), (ChessClass.Knight, 1, 0),
+                queen ? (ChessClass.Queen, 2, 0) : (ChessClass.Bishop, 4, 0), (ChessClass.Pawn, 2, 1),
+            };
+            return places.Select(p => new ChessPlacement
+            {
+                CharacterId = data.Characters.Find(c => c.ChessClass == (int)p.Class).Id, Cell = ChessBoard.Cell(p.Column, p.Row), Level = stage.RecommendedLevel,
+            }).ToList();
         }
 
         // Một quà mẫu hạn 7 ngày (Gem + Coin), cùng hình Dashboard; id theo giờ nên bấm lại ra quà mới nhận được.
@@ -332,6 +397,26 @@ namespace BunDauPeo.UI
             var now = weather.IsRaining ? $"Mưa, còn {CombatViewText.Clock(weather.RainRemainingSeconds)}" : "Quang";
             var chance = (weather.CurrentChance * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
             return $"Đang: {now}\nChơi liên tục: {(int)weather.ContinuousMinutes} phút · Xác suất mỗi lần quay: {chance}% · Lần quay kế: {CombatViewText.Clock(weather.SecondsToNextRoll)}";
+        }
+
+        // Nền mờ phủ cả màn.
+        private static RectTransform NewDim(string name)
+        {
+            var dim = NewRect(name, _root.transform, Vector2.zero, Vector2.zero);
+            dim.anchorMin = Vector2.zero;
+            dim.anchorMax = Vector2.one;
+            dim.offsetMin = dim.offsetMax = Vector2.zero;
+            dim.gameObject.AddComponent<Image>().color = UiPalette.Current.Dev.Dim;
+            return dim;
+        }
+
+        private static RectTransform NewBox(RectTransform dim, Vector2 size)
+        {
+            var box = NewRect("Box", dim, Vector2.zero, size);
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0.5f, 0.5f);
+            box.anchoredPosition = Vector2.zero;
+            box.gameObject.AddComponent<Image>().color = UiPalette.Current.Dev.Box;
+            return box;
         }
 
         private static RectTransform NewRect(string name, Transform parent, Vector2 position, Vector2 size)

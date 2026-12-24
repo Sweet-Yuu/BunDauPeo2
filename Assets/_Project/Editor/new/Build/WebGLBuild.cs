@@ -16,7 +16,7 @@ namespace BunDauPeo.EditorTools
         public const string DefaultDevOutput = "../../bdp_BunDauPeo/web/dev"; // so với thư mục project
         public const string DefaultReleaseOutput = "../../bdp_BunDauPeo/web/release";
 
-        private const string SceneFolder = "Assets/_Project/Scenes/";
+        private const string SceneFolder = "Assets/_Project/_Scenes/";
 
         public sealed class Config
         {

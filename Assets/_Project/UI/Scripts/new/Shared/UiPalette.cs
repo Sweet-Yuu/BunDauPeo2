@@ -1,4 +1,5 @@
 using System;
+using BunDauPeo.Rules;
 using UnityEngine;
 
 namespace BunDauPeo.UI
@@ -12,6 +13,7 @@ namespace BunDauPeo.UI
         public const string ResourcePath = "new/UiPalette";
 
         [SerializeField] private BattlePalette _battle = new();
+        [SerializeField] private ChessPalette _chess = new();
         [SerializeField] private GachaPalette _gacha = new();
         [SerializeField] private RestaurantPalette _restaurant = new();
         [SerializeField] private HubPalette _hub = new();
@@ -20,6 +22,7 @@ namespace BunDauPeo.UI
         [SerializeField] private DevPalette _dev = new();
 
         public BattlePalette Battle => _battle;
+        public ChessPalette Chess => _chess;
         public GachaPalette Gacha => _gacha;
         public RestaurantPalette Restaurant => _restaurant;
         public HubPalette Hub => _hub;
@@ -59,6 +62,56 @@ namespace BunDauPeo.UI
         public Color CurrencyCoin = new(0.95f, 0.80f, 0.25f);
         [Tooltip("Màu chữ Gem và loại khác.")]
         public Color CurrencyOther = new(0.35f, 0.65f, 0.95f);
+    }
+
+    // Trận cờ dùng chung một bộ hình cho hai phe nên phải tô màu lên hình (spec Trận cờ 6, user duyệt).
+    [Serializable]
+    public sealed class ChessPalette
+    {
+        [Tooltip("Trận cờ: màu chữ tên class trong ô thông tin, để phân biệt khi mèo còn dùng chung hình.")]
+        public Color KingText = new(0.6f, 0.38f, 0f);
+        public Color QueenText = new(0.63f, 0.14f, 0.56f);
+        public Color RookText = new(0.12f, 0.37f, 0.75f);
+        public Color BishopText = new(0.09f, 0.48f, 0.26f);
+        public Color KnightText = new(0.76f, 0.25f, 0.05f);
+        public Color PawnText = new(0.35f, 0.39f, 0.44f);
+
+        public Color ClassText(ChessClass chessClass) => chessClass switch
+        {
+            ChessClass.King => KingText,
+            ChessClass.Queen => QueenText,
+            ChessClass.Rook => RookText,
+            ChessClass.Bishop => BishopText,
+            ChessClass.Knight => KnightText,
+            _ => PawnText,
+        };
+
+        [Tooltip("Trận cờ: màu nhân lên hình mèo của mình (trắng là giữ màu gốc).")]
+        public Color PlayerCat = new(1f, 1f, 1f);
+        [Tooltip("Trận cờ: tô hồng hình mèo của địch.")]
+        public Color EnemyCat = new(1f, 0.68f, 0.76f);
+        [Tooltip("Trận cờ: bệ dưới chân quân mình, quân địch, quân đang chọn.")]
+        public Color PlayerBase = new(0.184f, 0.435f, 0.816f, 0.667f);
+        public Color EnemyBase = new(0.776f, 0.227f, 0.227f, 0.667f);
+        public Color SelectedBase = new(1f, 0.882f, 0.29f);
+        [Tooltip("Trận cờ: thanh máu của mình và của địch.")]
+        public Color PlayerHp = new(0.263f, 0.769f, 0.388f);
+        public Color EnemyHp = new(0.941f, 0.518f, 0.235f);
+        [Tooltip("Trận cờ: viền ô thông tin khi xem quân mình, quân địch.")]
+        public Color PlayerFrame = new(0.788f, 0.541f, 0.227f);
+        public Color EnemyFrame = new(0.776f, 0.227f, 0.227f);
+        [Tooltip("Trận cờ: băng Lượt của bạn, Lượt của địch.")]
+        public Color PlayerBanner = new(0.184f, 0.435f, 0.816f);
+        public Color EnemyBanner = new(0.549f, 0.184f, 0.184f);
+        [Tooltip("Trận cờ: số lượt, và khi còn ít lượt.")]
+        public Color TurnsNormal = new(1f, 1f, 1f);
+        public Color TurnsLate = new(1f, 0.478f, 0.416f);
+        [Tooltip("Trận cờ: nền ô chiêu dùng được, Ulti, đang chờ.")]
+        public Color SkillReady = new(0.957f, 0.937f, 0.894f);
+        public Color SkillUltimate = new(1f, 0.965f, 0.847f);
+        public Color SkillWait = new(0.788f, 0.788f, 0.788f);
+        [Tooltip("Trận cờ: số sát thương bay lên.")]
+        public Color Damage = new(1f, 0.45f, 0.4f);
     }
 
     [Serializable]
