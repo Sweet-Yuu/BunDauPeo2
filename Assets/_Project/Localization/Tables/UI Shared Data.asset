@@ -2827,6 +2827,210 @@ MonoBehaviour:
     m_Key: combat.reward_outdated
     m_Metadata:
       m_Items: []
+  - m_Id: 3079886793306112
+    m_Key: chess.class_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466880
+    m_Key: chess.card_stats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466881
+    m_Key: chess.status_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466882
+    m_Key: chess.stunned_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466883
+    m_Key: chess.skill_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466884
+    m_Key: chess.skill_wait_ulti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466885
+    m_Key: chess.aim_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466886
+    m_Key: chess.aim_place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466887
+    m_Key: chess.aim_from_self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466888
+    m_Key: chess.castle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466889
+    m_Key: chess.castle_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466890
+    m_Key: chess.castle_hint_two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466891
+    m_Key: chess.chip_cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466892
+    m_Key: chess.chip_move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466893
+    m_Key: chess.chip_like
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466894
+    m_Key: chess.tip_turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466895
+    m_Key: chess.tip_turns_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466896
+    m_Key: chess.fx_damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466897
+    m_Key: chess.fx_damage_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466898
+    m_Key: chess.fx_heal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466899
+    m_Key: chess.fx_heal_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466900
+    m_Key: chess.fx_attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466901
+    m_Key: chess.fx_attack_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466902
+    m_Key: chess.fx_guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466903
+    m_Key: chess.fx_guard_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466904
+    m_Key: chess.fx_curse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466905
+    m_Key: chess.fx_curse_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466906
+    m_Key: chess.fx_crit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466907
+    m_Key: chess.fx_crit_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466908
+    m_Key: chess.fx_stun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466909
+    m_Key: chess.fx_stun_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466910
+    m_Key: chess.fx_cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466911
+    m_Key: chess.fx_cooldown_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466912
+    m_Key: chess.fx_move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466913
+    m_Key: chess.fx_move_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466914
+    m_Key: chess.fx_move_limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466915
+    m_Key: chess.fx_move_jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466916
+    m_Key: chess.fx_move_no_jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466917
+    m_Key: chess.fx_double
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466918
+    m_Key: chess.fx_double_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466919
+    m_Key: chess.fx_extra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466920
+    m_Key: chess.fx_extra_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334164832256
+    m_Key: chess.duel_enemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049984
+    m_Key: chess.crit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049985
+    m_Key: cutscene.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049986
+    m_Key: cutscene.always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049987
+    m_Key: cutscene.daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049988
+    m_Key: cutscene.never
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049989
+    m_Key: cutscene.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3085997021818880
+    m_Key: chess.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3085997143453696
+    m_Key: chess.auto_turn
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

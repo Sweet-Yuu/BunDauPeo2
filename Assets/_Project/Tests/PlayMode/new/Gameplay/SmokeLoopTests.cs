@@ -386,6 +386,7 @@ namespace BunDauPeo.PlayModeTests
         {
             yield return ClickWhenReady(ChessSteps.PauseButton);
             yield return ClickWhenReady(ChessSteps.LeaveButton);
+            yield return ClickWhenReady(ChessSteps.LeaveYesButton);
             yield return WaitForScene(BattleView.RestaurantScene);
         }
 
@@ -2109,7 +2110,10 @@ namespace BunDauPeo.PlayModeTests
 
             session.ApplyServerState(_server.State);
             yield return OpenInfoOfFirstBattle(combat);
-            Assert.AreEqual(ClickStatus.NotInteractable, UiDriver.Click("SweepButton_PH_500x130").Status, Where("không vé: Quét phải xám"));
+            Assert.AreEqual(ClickStatus.NotInteractable, UiDriver.Click("SweepButton_PH_580x130").Status, Where("không vé: Quét phải xám"));
+
+            ScreenCapture1080.Capture("t-d1-sweep-locked.png");
+            yield return null;
 
             _step = "Q2 có 2 vé";
             _server.State.Items.Add(new ItemCount(ServerHandlers.SweepTicketId, 2));
@@ -2118,7 +2122,9 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("Node" + combat.Config.Stages.Items.ToList().IndexOf(stage));
             var coin = _server.State.Coin;
             var stamina = combat.Stamina.Current;
-            yield return ClickWhenReady("SweepButton_PH_500x130");
+            ScreenCapture1080.Capture("t-d1-sweep-ready.png");
+            yield return null;
+            yield return ClickWhenReady("SweepButton_PH_580x130");
             yield return null;
 
             Assert.AreEqual(1, combat.Progress.SweepTickets, Where("mất một vé"));

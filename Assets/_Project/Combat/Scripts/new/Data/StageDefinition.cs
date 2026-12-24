@@ -93,6 +93,8 @@ namespace BunDauPeo.Combat
         private void CheckChessEnemies(List<string> errors)
         {
             if (_recommendedLevel < 1) errors.Add($"RecommendedLevel: must be >= 1, found {_recommendedLevel}");
+            // Khó xét nhiều thế cờ: server phải tính lại mọi nước của địch nên chưa dùng được cho màn (spec 5.3).
+            if (_aiLevel == ChessAiLevel.Hard) errors.Add("AiLevel: Hard is only for the player's Auto button");
             var kings = 0;
             var used = new HashSet<(int, int)>();
             for (var i = 0; i < _chessEnemies.Length; i++)

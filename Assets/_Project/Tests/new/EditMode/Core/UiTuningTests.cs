@@ -38,7 +38,6 @@ namespace BunDauPeo.Tests
             Near(0.4f, c.EnemyDelay, "Chess.EnemyDelay");
             Near(0.3f, c.MoveSeconds, "Chess.MoveSeconds");
             Near(0.45f, c.StrikeSeconds, "Chess.StrikeSeconds");
-            Near(0.6f, c.StrikeGap, "Chess.StrikeGap");
             Near(0.4f, c.SkillSeconds, "Chess.SkillSeconds");
             Near(0.5f, c.DeathSeconds, "Chess.DeathSeconds");
             Near(1f, c.NoticeSeconds, "Chess.NoticeSeconds");
@@ -46,6 +45,8 @@ namespace BunDauPeo.Tests
             Near(70f, c.FloatRise, "Chess.FloatRise");
             Near(0.8f, c.FloatSeconds, "Chess.FloatSeconds");
             Near(2f, c.FastSpeed, "Chess.FastSpeed");
+            Near(1.5f, c.DuelSeconds, "Chess.DuelSeconds");
+            Near(1f, c.UltimateSeconds, "Chess.UltimateSeconds");
 
             var s = t.Shake;
             Preset(s.Default, 10f, 0.2f, "Shake.Default");
@@ -244,6 +245,17 @@ namespace BunDauPeo.Tests
             { "Chess.EnemyFrame", new[] { 0.776f, 0.227f, 0.227f, 1f } },
             { "Chess.PlayerBanner", new[] { 0.184f, 0.435f, 0.816f, 1f } },
             { "Chess.EnemyBanner", new[] { 0.549f, 0.184f, 0.184f, 1f } },
+            { "Chess.UltimateFrame", new[] { 0.851f, 0.635f, 0.102f, 1f } },
+            { "Chess.SweepReady", new[] { 0.851f, 0.451f, 0.102f, 1f } },
+            { "Chess.SweepReadyText", new[] { 1f, 1f, 1f, 1f } },
+            { "Chess.SweepLocked", new[] { 0.725f, 0.725f, 0.725f, 1f } },
+            { "Chess.SweepLockedText", new[] { 0.29f, 0.29f, 0.29f, 1f } },
+            { "Chess.OptionOn", new[] { 0.851f, 0.451f, 0.102f, 1f } },
+            { "Chess.OptionOnText", new[] { 1f, 1f, 1f, 1f } },
+            { "Chess.OptionOff", new[] { 1f, 1f, 1f, 1f } },
+            { "Chess.OptionOffText", new[] { 0.62f, 0.365f, 0.067f, 1f } },
+            { "Chess.AutoOn", new[] { 0.851f, 0.451f, 0.102f, 1f } },
+            { "Chess.AutoOff", new[] { 0.357f, 0.4f, 0.471f, 1f } },
             { "Chess.TurnsNormal", new[] { 1f, 1f, 1f, 1f } },
             { "Chess.TurnsLate", new[] { 1f, 0.478f, 0.416f, 1f } },
             { "Chess.SkillReady", new[] { 0.957f, 0.937f, 0.894f, 1f } },

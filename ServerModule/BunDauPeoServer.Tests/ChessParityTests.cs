@@ -12,6 +12,11 @@ public class ChessParityTests
     public void ChessParity_200Games_ChecksumMatches() =>
         Assert.That(ChessTestData.ParityChecksum(), Is.EqualTo(ChessTestData.ParityExpected), ChessTestData.ParityHelp);
 
+    // Auto chạy trên máy người chơi, nhưng nước nó chọn phải giống nhau trên mọi nền tảng .NET.
+    [Test]
+    public void HardParity_10Games_ChecksumMatches() =>
+        Assert.That(ChessTestData.HardParityChecksum(), Is.EqualTo(ChessTestData.HardParityExpected), ChessTestData.HardParityHelp);
+
     [Test]
     public void Replay_RecordedGame_MatchesClient()
     {

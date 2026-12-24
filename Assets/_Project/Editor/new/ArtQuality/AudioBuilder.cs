@@ -15,7 +15,7 @@ namespace BunDauPeo.EditorTools
 
         private static readonly Vector2 TopRight = new(1, 1);
         private static readonly Vector2 TopCenter = new(0.5f, 1);
-        private static readonly Color Panel = new(0.16f, 0.20f, 0.32f);
+        internal static readonly Color Panel = new(0.16f, 0.20f, 0.32f);
 
         // Tạo asset nếu chưa có và thêm slot còn thiếu; không bao giờ xoá clip đã gán.
         [MenuItem("Tools/BunDauPeo/Ensure Sound Bank")]

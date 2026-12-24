@@ -387,8 +387,17 @@ namespace BunDauPeo.EditorTools
             var message = Label(box, "MessageText", 60, 622, 1380, 62, 30, TextAnchor.MiddleCenter, Hex("#a8500a"));
             Fit(message, 20);
 
-            var sweep = Push(box, "SweepButton_PH_500x130", 220, 692, 500, 130, Hex("#3f7fbf"));
+            var sweep = Push(box, "SweepButton_PH_580x130", 160, 692, 580, 130, Color.white);
+            // Trạng thái khoá đã có màu và ổ khoá riêng; Button nhuộm thêm thì chữ khó đọc.
+            sweep.transition = Selectable.Transition.None;
+            var dashes = Dashed((RectTransform)sweep.transform, Hex("#7d7d7d"));
+            var sweepRow = NewRect("Row", (RectTransform)sweep.transform);
+            Stretch(sweepRow);
+            Row(sweepRow, 12, TextAnchor.MiddleCenter);
+            var sweepLock = Sized(Box(sweepRow, "LockIcon_PH_60x60", 0, 0, 60, 60, Icon("Lock"), Color.white), 60, 60);
             var sweepLabel = sweep.GetComponentInChildren<Text>();
+            sweepLabel.transform.SetParent(sweepRow, false);
+            sweepLabel.fontSize = 38;
             sweepLabel.supportRichText = true;
             var prepare = Push(box, "PrepareButton_PH_500x130", 780, 692, 500, 130, Green);
             BattleSceneBuilder.Localized(prepare, "stage.prepare");
@@ -407,6 +416,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_cancelButton").objectReferenceValue = cancel;
             so.FindProperty("_sweepButton").objectReferenceValue = sweep;
             so.FindProperty("_sweepLabel").objectReferenceValue = sweepLabel;
+            ProjectSetup.SetObjects(so.FindProperty("_sweepLocks"), new Object[] { dashes.gameObject, sweepLock.gameObject });
             so.FindProperty("_challengeButton").objectReferenceValue = prepare;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

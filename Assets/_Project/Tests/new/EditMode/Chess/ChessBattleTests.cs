@@ -21,7 +21,7 @@ namespace BunDauPeo.Tests
         [SetUp]
         public void SetUp() => GameLanguage.Current = Language.Vi;
 
-        private static ChessBattle Battle(uint seed = 1, params ChessEnemyData[] enemies)
+        internal static ChessBattle Battle(uint seed = 1, params ChessEnemyData[] enemies)
         {
             var stage = new StageData { Id = "st", RecommendedLevel = 1, AiLevel = (int)ChessAiLevel.Easy };
             stage.Enemies.AddRange(enemies.Length > 0 ? enemies : new[] { ChessTestData.Enemy(ChessClass.King, 3, 5), ChessTestData.Enemy(ChessClass.Pawn, 2, 4) });
@@ -34,7 +34,7 @@ namespace BunDauPeo.Tests
         };
 
         // Bàn dựng sẵn thay cho đội hình thật, để có đúng thế cờ cần thử.
-        private static ChessBattle BattleOn(string rows)
+        internal static ChessBattle BattleOn(string rows)
         {
             var battle = Battle();
             var board = ChessTestData.Board(battle.Data, rows);
@@ -46,8 +46,8 @@ namespace BunDauPeo.Tests
         }
 
         // Xe (0,0) nhìn thẳng thấy Tốt địch (0,3); Mã địch (4,4) ngoài tầm.
-        private const string RookBoard = "...k../....n./p...../....../....../R..K..";
-        private static readonly int RookCell = ChessBoard.Cell(0, 0), PawnCell = ChessBoard.Cell(0, 3), KnightCell = ChessBoard.Cell(4, 4);
+        internal const string RookBoard = "...k../....n./p...../....../....../R..K..";
+        internal static readonly int RookCell = ChessBoard.Cell(0, 0), PawnCell = ChessBoard.Cell(0, 3), KnightCell = ChessBoard.Cell(4, 4);
 
         private static ChessState PlayToEnd(ChessBattle battle)
         {
@@ -195,28 +195,15 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("00/50", ChessViewText.Turns(battle.State.TurnsUsed, battle.Data.Chess.TurnLimit));
         }
 
-        [Test]
-        public void StatusLine_ListsEveryStatusWithTurnsLeft()
-        {
-            var piece = new ChessPiece();
-            Assert.AreEqual("Không có hiệu ứng", ChessViewText.StatusLine(piece));
-            piece.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.CritBonus, Value = 50, TurnsLeft = 2 });
-            piece.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.TakenPercent, Value = 60, TurnsLeft = 1 });
-            Assert.AreEqual("+50% chí mạng, còn 2 lượt\nNhận 60% sát thương, còn 1 lượt", ChessViewText.StatusLine(piece));
-            piece.Statuses.Clear();
-            piece.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.Stun, TurnsLeft = 1 });
-            Assert.AreEqual("Choáng tới đầu lượt sau của bên này", ChessViewText.StatusLine(piece), "không ghi số: choáng kéo qua lượt đối thủ");
-        }
-
         // ---- Scene đã dựng ----
 
-        private static void WithScene(Action<ChessBattleView> check) => RestaurantSceneTests.WithScene(ProjectSetup.ChessBattleScenePath,
+        internal static void WithScene(Action<ChessBattleView> check) => RestaurantSceneTests.WithScene(ProjectSetup.ChessBattleScenePath,
             scene => check(scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ChessBattleView>(true)).Single()));
 
-        private static CharacterDefinition Real(string id) =>
+        internal static CharacterDefinition Real(string id) =>
             AssetDatabase.LoadAssetAtPath<CharacterDefinition>($"Assets/_Project/Characters/Data/new/Characters/{id}.asset");
 
-        private static string[] Texts(Component root) =>
+        internal static string[] Texts(Component root) =>
             root.GetComponentsInChildren<Text>().Where(t => t.gameObject.activeInHierarchy).Select(t => t.text).ToArray();
 
         [Test]
@@ -231,8 +218,8 @@ namespace BunDauPeo.Tests
             panel.Show(input.Selected, Real("char_mam_tom"), input);
 
             var texts = Texts(panel);
-            CollectionAssert.Contains(texts, "Còn chờ 3 nước");
             CollectionAssert.Contains(texts, "3");
+            CollectionAssert.Contains(texts, "Choáng", "đang chờ vẫn thấy hiệu ứng");
             Assert.AreEqual(4, panel.GetComponentsInChildren<ChessSkillButton>().Length);
             Assert.IsFalse(panel.GetComponentsInChildren<ChessSkillButton>()[1].GetComponent<Button>().interactable);
         });
@@ -248,7 +235,7 @@ namespace BunDauPeo.Tests
             var panel = view.GetComponentInChildren<ChessSkillPanel>(true);
             panel.Show(input.Selected, Real("char_mam_tom"), input);
             var sweep = panel.GetComponentsInChildren<ChessSkillButton>()[3];
-            CollectionAssert.Contains(Texts(sweep), Real("char_mam_tom").ChessUltimate.Description);
+            CollectionAssert.DoesNotContain(Texts(sweep), "Chưa có mục tiêu");
             Assert.IsFalse(sweep.GetComponent<Button>().interactable);
         });
 
@@ -270,7 +257,9 @@ namespace BunDauPeo.Tests
             var piece = ChessTestData.Find(BattleOn(RookBoard).State, 'R');
             piece.Hp = 94;
             card.Show(piece, Real("char_mam_tom"), 4);
-            CollectionAssert.Contains(Texts(card), "Class: <color=#1F5EBF>Xe</color> · Máu 94/170");
+            var classText = card.GetComponentsInChildren<Text>().Single(t => t.name == "ClassText");
+            Assert.AreEqual(("Xe", UiPalette.Current.Chess.RookText), (classText.text, classText.color));
+            CollectionAssert.Contains(Texts(card), "94 / 170");
             Assert.AreEqual(6, Enumerable.Range(1, 6).Select(c => UiPalette.Current.Chess.ClassText((ChessClass)c)).Distinct().Count(), "mỗi class một màu");
 
             piece.Side = (int)ChessSide.Enemy;
@@ -292,22 +281,23 @@ namespace BunDauPeo.Tests
             }
         });
 
-        // Mô tả dài nhất vẫn nằm trọn trong ô chiêu, ở cả hai ngôn ngữ, với chữ không nhỏ hơn 16.
+        // Mô tả dài nhất vẫn nằm trọn trong bảng đang dùng chiêu, ở cả hai ngôn ngữ, với chữ 28.
         [Test]
-        public void SkillLine_FitsBox_BothLanguages() => WithScene(view =>
+        public void SkillDetail_FitsBox_BothLanguages() => WithScene(view =>
         {
-            var line = view.GetComponentsInChildren<Text>(true).First(t => t.name == "SkillLine");
+            var line = view.GetComponentsInChildren<Text>(true).First(t => t.name == "DetailText");
             foreach (var language in new[] { Language.Vi, Language.En })
             {
                 GameLanguage.Current = language;
-                foreach (var skill in LocalizationTablesTests.Assets(typeof(ChessSkillDefinition)).Cast<ChessSkillDefinition>())
+                var texts = LocalizationTablesTests.Assets(typeof(ChessSkillDefinition)).Cast<ChessSkillDefinition>().Select(s => s.Description)
+                    .Concat(new[] { "chess.extra_hint", "chess.castle_hint", "chess.castle_hint_two" }.Select(UiText.Get));
+                foreach (var text in texts)
                 {
                     var settings = line.GetGenerationSettings(line.rectTransform.rect.size);
                     settings.resizeTextForBestFit = false;
-                    settings.fontSize = 16;
+                    settings.fontSize = 28;
                     settings.scaleFactor = 1f;
-                    var height = new TextGenerator().GetPreferredHeight(skill.Description, settings);
-                    Assert.LessOrEqual(height, line.rectTransform.rect.height, $"{language} {skill.name}: {skill.Description}");
+                    Assert.LessOrEqual(new TextGenerator().GetPreferredHeight(text, settings), line.rectTransform.rect.height, $"{language}: {text}");
                 }
             }
 
@@ -354,7 +344,7 @@ namespace BunDauPeo.Tests
             }
         }
 
-        private static void WithPiece(bool enemy, Action<ChessPieceView> check)
+        internal static void WithPiece(bool enemy, Action<ChessPieceView> check)
         {
             var view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ChessBattleBuilder.PiecePrefabPath)).GetComponent<ChessPieceView>();
             try

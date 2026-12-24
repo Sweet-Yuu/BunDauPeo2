@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using BunDauPeo.Characters;
 using BunDauPeo.Rules;
 using UnityEngine;
@@ -17,28 +16,20 @@ namespace BunDauPeo.UI
 
         public static string StatLine(ChessPiece piece) => UiText.Format("chess.stats", piece.Attack, piece.Crit);
 
-        public static string StatusLine(ChessPiece piece)
+        // Ulti ghi thêm "Ulti"; dòng này ở bảng khi giữ và bảng đang dùng chiêu.
+        public static string SkillMeta(ChessSkillDefinition skill, bool ultimate) =>
+            UiText.Format(ultimate ? "chess.skill_wait_ulti" : "chess.skill_wait", skill.Cooldown);
+
+        // Vì sao quân mình chưa dùng được một chiêu không phải chờ.
+        public static string BlockedReason(ChessPiece piece) =>
+            UiText.Get(piece.Statuses.Exists(s => s.Kind == (int)ChessEffectKind.Stun) ? "chess.stunned_now" : "chess.no_target");
+
+        public static string AimBanner(ChessAimKind kind) => UiText.Get(kind switch
         {
-            if (piece.Statuses.Count == 0) return UiText.Get("chess.no_status");
-            var lines = new List<string>();
-            foreach (var s in piece.Statuses)
-            {
-                var key = (ChessEffectKind)s.Kind switch
-                {
-                    ChessEffectKind.AttackPercent => "chess.status_attack",
-                    ChessEffectKind.TakenPercent => "chess.status_taken",
-                    ChessEffectKind.CritBonus => "chess.status_crit",
-                    _ => "chess.status_stun",
-                };
-                lines.Add(UiText.Format(key, s.Value, s.TurnsLeft));
-            }
-
-            return string.Join("\n", lines);
-        }
-
-        // Dòng dưới tên chiêu: đang chờ thì ghi còn mấy nước, không thì ghi mô tả.
-        public static string SkillLine(ChessSkillDefinition skill, int cooldown) =>
-            cooldown > 0 ? UiText.Format("chess.cooldown", cooldown) : skill.Description;
+            ChessAimKind.Place => "chess.aim_place",
+            ChessAimKind.FromSelf => "chess.aim_from_self",
+            _ => "chess.aim_target",
+        });
 
         public static string Result(int result) => UiText.Get(result == (int)ChessResult.Won ? "chess.won" : "chess.lost");
 

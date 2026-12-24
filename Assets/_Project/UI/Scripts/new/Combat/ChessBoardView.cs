@@ -18,6 +18,8 @@ namespace BunDauPeo.UI
         [SerializeField] private RectTransform _pieceLayer;
         [SerializeField] private FramePlayer _fxTemplate;
         [SerializeField] private Text _floatTemplate;
+        [SerializeField, Tooltip("Bóng mờ Vua rồi Xe ở chỗ sẽ đứng khi nhập thành")] private Image[] _ghosts;
+        [SerializeField] private Text[] _ghostLabels;
 
         private readonly Dictionary<int, ChessPieceView> _pieces = new();
         private readonly Stack<FramePlayer> _idleFx = new();
@@ -67,6 +69,22 @@ namespace BunDauPeo.UI
         {
             for (var i = 0; i < _cells.Length; i++) _cells[i].Show(marks[i]);
             foreach (var pair in _pieces) pair.Value.SetSelected(pair.Key == selectedId);
+        }
+
+        // Ô âm: không có bóng.
+        public void ShowGhosts(int kingCell, Sprite king, int rookCell, Sprite rook)
+        {
+            Ghost(0, kingCell, king, ChessClass.King);
+            Ghost(1, rookCell, rook, ChessClass.Rook);
+        }
+
+        private void Ghost(int index, int cell, Sprite picture, ChessClass chessClass)
+        {
+            _ghosts[index].gameObject.SetActive(cell >= 0);
+            if (cell < 0) return;
+            _ghosts[index].sprite = picture;
+            _ghosts[index].rectTransform.anchoredPosition = Position(cell);
+            _ghostLabels[index].text = ChessViewText.ClassName((int)chessClass);
         }
 
         public void PlayFx(FrameClip clip, int cell, float speed)

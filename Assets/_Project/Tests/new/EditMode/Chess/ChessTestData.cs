@@ -121,6 +121,19 @@ namespace BunDauPeo.Tests
             return sum;
         }
 
+        public const uint HardParityExpected = 2298959940;
+        public const string HardParityHelp = "AI Khó (nút Auto) chọn nước khác trước. Nếu cố ý: sửa ChessTestData.HardParityExpected rồi chạy cả EditMode lẫn dotnet test. Không cần tăng RulesVersion: server không tính lại nước của Auto.";
+
+        // 10 ván Auto (Khó) gặp địch Vừa: máy nào cũng phải chọn cùng một nước.
+        public static uint HardParityChecksum()
+        {
+            var data = Data();
+            uint sum = 0;
+            for (uint seed = 1; seed <= 10; seed++)
+                sum = unchecked(sum * 31 + Play(data, seed, (int)ChessAiLevel.Hard, (int)ChessAiLevel.Normal).Final.Checksum());
+            return sum;
+        }
+
         // Người chơi do AI cầm; địch luôn do AI mức enemyLevel cầm, đúng như ChessReplay sẽ làm.
         public static Game Play(GameData data, uint seed, int playerLevel, int enemyLevel)
         {

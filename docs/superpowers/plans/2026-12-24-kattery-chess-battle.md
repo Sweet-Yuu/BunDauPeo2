@@ -227,7 +227,7 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 
 ### Task 10A: Nút chiêu, trạng thái, nhập thành, tên class (spec 6, 6.1, 6.2, 6.4; khung M, N, O, P, R, T, U)
 
-Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lại** EditMode, PlayMode, dotnet và ghi vào đây: **Ed = …, Pd = …, Dd = …**. Các số `E0+`, `P0+` ở Task 10–12 viết trước chơi thử 1; từ đây chỉ tính phần tăng: 10A +22/+2, 10 +8/+1, 10B +13/+1 và dotnet +1, 11 +2, 12 +11/+3.
+Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lại** EditMode, PlayMode, dotnet và ghi vào đây: **Ed = 2397 đạt / 2405 (8 bỏ qua), Pd = 132 đạt / 144 (12 bỏ qua), Dd = 60/60**. Các số `E0+`, `P0+` ở Task 10–12 viết trước chơi thử 1; từ đây chỉ tính phần tăng: 10A +22/+2, 10 +8/+1, 10B +13/+1 và dotnet +1, 11 +2, 12 +11/+3.
 
 **Interfaces — Produces:**
 - `UiPalette.Chess.Effects`: danh sách `{ ChessEffectKind Kind; bool Harmful; Sprite Icon; Color Text }`, sửa trong Inspector. `Harmful` tách Nguyền (nhận > 100%) khỏi Giảm sát thương nhận.
@@ -235,18 +235,18 @@ Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lạ
 - `EffectTipView { void Show(string title, string detail, IReadOnlyList<ChessEffectLine> lines, RectTransform near); void Hide(); }`.
 - `enum ChessAimKind { Target, Place, FromSelf }`; `ChessBoardInput` thêm `AimKind`, `CanCastle`, `StartCastle()`, `Castling`, `CastleKingCell`, `CastleRookCell`; `Confirm()` trả nước `Castle` khi đang nhập thành.
 
-- [ ] **Ảnh:** chép 14 `Ico_*_PH_128x128.png` từ `docs/superpowers/specs/2026-12-24-battle-art-ph/` vào `Assets/_Project/Art/new/Battle/Icon/`, import Sprite như ảnh hiệu ứng; `tools/gen_battle_icons.py` là nguồn vẽ lại. Gán vào `UiPalette` bằng `ProjectSetup`, ô đã có ảnh thì không ghi đè.
-- [ ] **Test trước**, chiêu và trạng thái: `Chips_All25Skills_OneOrTwo_WithIconAndText`, `Chips_Move_LimitOrClassName`, `Chips_Curse_NotGuardIcon`, `EffectStyles_EveryKind_HasIconAndColor`, `EffectTip_ListsEveryEffect_WithTurns`, `SkillButton_Stunned_ShowsStunReason`, `SkillButton_CooldownAndStunned_ShowsNumber`, `SkillButton_NoTarget_ShowsReason`, `HoldSkill_DoesNotStartSkill`, `StatusIcons_OnePerStatus_WithTurnsLeft`, `PieceStatus_StunFirst_ThenPlusCount`, `PieceLabel_ClassText_CanTurnOff`.
-- [ ] **Test trước**, thao tác: `Tap_RookWhileKingSelected_SelectsRook_NoCastle`, `CastleButton_OnlyWhenLegal_KingOrRook`, `Castle_Confirm_ReturnsCastleMove`, `Castle_TwoRooks_NearestFirst_TapSwitches`, `AimKind_FromSkillTarget_BannerText`, `FromSelf_NoHit_UseEnabled`, `View_WhileEnemyTurn_Allowed`, `Leave_AsksConfirm_StaminaNotReturned`, `Sweep_Locked_GreyLockReason`, `BattleTexts_FontAtLeast28`.
-- [ ] **Cài.** Lưu ý:
+- [x] **Ảnh:** chép 14 `Ico_*_PH_128x128.png` từ `docs/superpowers/specs/2026-12-24-battle-art-ph/` vào `Assets/_Project/Art/new/Battle/Icon/`, import Sprite như ảnh hiệu ứng; `tools/gen_battle_icons.py` là nguồn vẽ lại. Gán vào `UiPalette` bằng `ProjectSetup`, ô đã có ảnh thì không ghi đè.
+- [x] **Test trước**, chiêu và trạng thái: `Chips_All25Skills_OneOrTwo_WithIconAndText`, `Chips_Move_LimitOrClassName`, `Chips_Curse_NotGuardIcon`, `EffectStyles_EveryKind_HasIconAndColor`, `EffectTip_ListsEveryEffect_WithTurns`, `SkillButton_Stunned_ShowsStunReason`, `SkillButton_CooldownAndStunned_ShowsNumber`, `SkillButton_NoTarget_ShowsReason`, `HoldSkill_DoesNotStartSkill`, `StatusIcons_OnePerStatus_WithTurnsLeft`, `PieceStatus_StunFirst_ThenPlusCount`, `PieceLabel_ClassText_CanTurnOff`.
+- [x] **Test trước**, thao tác: `Tap_RookWhileKingSelected_SelectsRook_NoCastle`, `CastleButton_OnlyWhenLegal_KingOrRook`, `Castle_Confirm_ReturnsCastleMove`, `Castle_TwoRooks_NearestFirst_TapSwitches`, `AimKind_FromSkillTarget_BannerText`, `FromSelf_NoHit_UseEnabled`, `View_WhileEnemyTurn_Allowed`, `Leave_AsksConfirm_StaminaNotReturned`, `Sweep_Locked_GreyLockReason`, `BattleTexts_FontAtLeast28`.
+- [x] **Cài.** Lưu ý:
   - Nước `Castle` luôn có `PieceId` = Vua, `To` = ô Xe. Đang chọn Xe thì tìm nước có `To` = ô Xe đó. Ô đứng mới: `Clone()` trận, `Apply` nước `Castle` rồi đọc ô; không chép lại công thức.
   - Giữ 0,5 giây: dùng chung cách và thời gian giữ của `ChessCellView`.
   - Cột chiêu rộng 450 (x 1444–1894), nút Auto của 10B nằm ở x 1444–1648. Tên và số ở mockup là mẫu.
   - Thứ sót so với mockup cũ làm luôn: nền sau hình chiêu, băng trên cùng đổi chữ theo kiểu chiêu, "Ulti" và số nước chờ lại ở bảng chiêu, viền đỏ ở nút chiêu của địch, xem thông tin trong lúc địch đi, hỏi lại khi bỏ trận.
   - Chữ mới vào Localization `vi` + `en`; asset chữ user đã sửa thì giữ.
-- [ ] **PlayMode** `ChessBattle_CastleButton_MovesBoth`, `ChessBattle_HoldSkill_ShowsTip_ReleaseHides`. EditMode **Ed+~22**, PlayMode **Pd+2**, 0 đỏ.
-- [ ] Chụp ảnh 16:9 bằng dữ liệu tiếng Việt và tiếng Anh, so khung M, N, O2, R, T, U. Chữ hiệu ứng không tràn nút với phông Coiny ("Đi tiếp", "Choáng", "Không bỏ cuộc").
-- [ ] `graphify update .`; cập nhật nhãn màn trận trong sơ đồ Archify nếu sơ đồ đã có màn này.
+- [x] **PlayMode** `ChessBattle_CastleButton_MovesBoth`, `ChessBattle_HoldSkill_ShowsTip_ReleaseHides`. EditMode **Ed+~22**, PlayMode **Pd+2**, 0 đỏ.
+- [x] Chụp ảnh 16:9 bằng dữ liệu tiếng Việt và tiếng Anh, so khung M, N, O2, R, T, U. Chữ hiệu ứng không tràn nút với phông Coiny ("Đi tiếp", "Choáng", "Không bỏ cuộc").
+- [x] `graphify update .`; cập nhật nhãn màn trận trong sơ đồ Archify nếu sơ đồ đã có màn này.
 
 ### Task 10: Vuốt chiêu, zoom ăn quân, Ulti, x2, cài đặt cutscene (spec 6, khung C, D, E, F)
 
@@ -254,9 +254,9 @@ Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lạ
 
 **Interfaces — Produces:** `enum CutsceneMode { Always, OncePerDay, Never }` trong `PlayerSave` (mặc định `OncePerDay`); `static bool CutsceneRule.ShouldShow(CutsceneMode mode, string characterId, int today, int lastShownDay)`; ngày xem gần nhất lưu trong `PlayerSave` dạng danh sách `{CharacterId, Day}` (`JsonUtility` không lưu được dictionary), Reset xoá.
 
-- [ ] **Test trước:** `Aim_DragSnapsToNearestCellInRange`, `Aim_TapCell_MovesArea`, `Aim_InvalidCell_UseDisabled`, `ExtraMove_CancelButtonReadsSkip`, `Speed2_HalvesDurations_Remembered`, `Cutscene_OncePerDay_PerCharacter`, `Cutscene_NewDay_ShowsAgain` (cùng mốc ngày với `MissionRules.RollDay`), `Cutscene_Never_EffectStillPlays`.
-- [ ] **Cài** `SkillAimView`, `DuelView` (tên trên, máu dưới, 1,5 giây, **không** có chạm bỏ qua), `UltimateStrip` 1 giây, nút x2 (`UiTuning.ChessSpeed`), dòng Cutscene trong Cài đặt. Hiệu ứng từng chiêu lấy `ChessSkillDefinition.Effect`; chiêu vùng phát ở từng ô trúng.
-- [ ] **PlayMode** `Skill_DragArea_Confirm_HitsCells`. EditMode **E0+~136**, PlayMode **P0+5**, 0 đỏ.
+- [x] **Test trước:** `Aim_DragSnapsToNearestCellInRange`, `Aim_TapCell_MovesArea`, `Aim_InvalidCell_UseDisabled`, `ExtraMove_CancelButtonReadsSkip`, `Speed2_HalvesDurations_Remembered`, `Cutscene_OncePerDay_PerCharacter`, `Cutscene_NewDay_ShowsAgain` (cùng mốc ngày với `MissionRules.RollDay`), `Cutscene_Never_EffectStillPlays`.
+- [x] **Cài** `SkillAimView`, `DuelView` (tên trên, máu dưới, 1,5 giây, **không** có chạm bỏ qua), `UltimateStrip` 1 giây, nút x2 (`UiTuning.ChessSpeed`), dòng Cutscene trong Cài đặt. Hiệu ứng từng chiêu lấy `ChessSkillDefinition.Effect`; chiêu vùng phát ở từng ô trúng.
+- [x] **PlayMode** `Skill_DragArea_Confirm_HitsCells`. EditMode **E0+~136**, PlayMode **P0+5**, 0 đỏ.
 
 ### Task 10B: AI Khó và Auto (spec 5.3, 5.4, 6.3; khung Q)
 
@@ -264,11 +264,11 @@ Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lạ
 
 **Cách tính** đúng spec 5.3: 3 nước, giữ 6 / 4 / tất cả, chấm bằng `Evaluate` đang có từ phía bên đang chọn; sắp xếp ổn định (bằng điểm thì theo thứ tự `LegalMoves`), cắt nhánh alpha-beta; bỏ nước `IsWasted` như mức Vừa; không còn nước nào khác thì giữ nước đầu. Dùng lại `ChessState` đệm thay vì tạo mới mỗi thế cờ. Bản nháp tham khảo, **không chép**: `ai-kho-nhap.cs` trong thư mục notes chung của luồng.
 
-- [ ] **Test trước**, AI: `Hard_AlwaysLegal_RandomPositions`, `Hard_KillsKingWhenPossible`, `Hard_AvoidsMoveThatLosesKingNextReply`, `Hard_SameState_SameMove`, `Hard_DoesNotChangeState`, `Hard_ExtraMove_ReturnsLegal`, `HardParity_10Games_ChecksumMatches` (cùng hằng số ở Unity và dotnet), `Stage_Validate_HardAi_Error`. `ParityExpected` của mức Vừa **không đổi**; đổi là làm sai.
-- [ ] **Test trước**, Auto: `Auto_MovesRecorded_ReplaySameChecksum`, `Auto_On_CancelsAim`, `Auto_TapBoard_OnlyViews`, `Auto_Off_FinishesMoveThenPlayerTurn`, `Auto_Saved_ResetClears`.
-- [ ] **Cài** nút `AutoButton_PH_204x72`, băng "Tự động đánh". Nước của Auto đi qua `ChessBattle.Play` để vào `PlayerMoves`. Không tăng `ChessReplay.RulesVersion` hay `ServerProtocol.Version`, không sửa handler server.
-- [ ] **Đo** trong Editor: thời gian trung bình, lâu nhất mỗi nước ở 1-10, ghi vào đây. Làm luôn nút dev "Kiểm trận cờ" (mô tả ở Task 15) để đo được trên điện thoại ngay ở chơi thử 2; Task 15 dùng lại.
-- [ ] **PlayMode** `ChessBattle_Auto_PlaysToEnd`. EditMode **+~13**, PlayMode **+1**, dotnet **Dd+1**, 0 đỏ. Review độc lập phần `ChessAi`.
+- [x] **Test trước**, AI: `Hard_AlwaysLegal_RandomPositions`, `Hard_KillsKingWhenPossible`, `Hard_AvoidsMoveThatLosesKingNextReply`, `Hard_SameState_SameMove`, `Hard_DoesNotChangeState`, `Hard_ExtraMove_ReturnsLegal`, `HardParity_10Games_ChecksumMatches` (cùng hằng số ở Unity và dotnet), `Stage_Validate_HardAi_Error`. `ParityExpected` của mức Vừa **không đổi**; đổi là làm sai.
+- [x] **Test trước**, Auto: `Auto_MovesRecorded_ReplaySameChecksum`, `Auto_On_CancelsAim`, `Auto_TapBoard_OnlyViews`, `Auto_Off_FinishesMoveThenPlayerTurn`, `Auto_Saved_ResetClears`.
+- [x] **Cài** nút `AutoButton_PH_204x72`, băng "Tự động đánh". Nước của Auto đi qua `ChessBattle.Play` để vào `PlayerMoves`. Không tăng `ChessReplay.RulesVersion` hay `ServerProtocol.Version`, không sửa handler server.
+- [x] **Đo** trong Editor: thời gian trung bình, lâu nhất mỗi nước ở 1-10, ghi vào đây. **Kết quả (2026-12-25, 20 ván ở 1-10, đội có Hậu, cấp 10):** Khó trung bình 7,5 ms, lâu nhất 23,5 ms (466 nước); Vừa 0,4 ms và 1,8 ms; Auto thắng 18/20; checksum gộp 3370274014. Chưa đo trên điện thoại. Làm luôn nút dev "Kiểm trận cờ" (mô tả ở Task 15) để đo được trên điện thoại ngay ở chơi thử 2; Task 15 dùng lại.
+- [x] **PlayMode** `ChessBattle_Auto_PlaysToEnd`. EditMode **+~13**, PlayMode **+1**, dotnet **Dd+1**, 0 đỏ. Review độc lập phần `ChessAi`. **Kết quả bản cuối 10A + 10 + 10B (2026-12-25):** EditMode 2444 đạt / 2452 (8 bỏ qua), PlayMode 137 đạt / 149 (12 bỏ qua), dotnet 61/61, 0 đỏ. Review: không lỗi chặn.
 
 ### Task 11: Âm thanh tạm (spec 6)
 

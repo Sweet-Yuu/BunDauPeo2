@@ -27,6 +27,8 @@ namespace BunDauPeo.EditorTools
             // Mèo đứng bằng chân nên pivot ở bàn chân; hiệu ứng nở từ giữa.
             settings.spriteAlignment = (int)SpriteAlignment.Custom;
             settings.spritePivot = assetPath.StartsWith(Folder + "/Cat/") ? new Vector2(0.5f, 0.08f) : new Vector2(0.5f, 0.5f);
+            // Khung nét đứt lặp theo cạnh nên cần viền.
+            if (System.IO.Path.GetFileName(assetPath).StartsWith("Frame_")) settings.spriteBorder = new Vector4(16, 16, 16, 16);
             importer.SetTextureSettings(settings);
         }
     }

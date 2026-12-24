@@ -26,12 +26,17 @@ namespace BunDauPeo.UI
         [SerializeField] private ChessEventPlayer _player;
         [SerializeField] private ChessUnitCard _card;
         [SerializeField] private ChessSkillPanel _skills;
+        [SerializeField] private EffectTipView _tip;
+        [SerializeField] private SkillAimView _aim;
         [Header("Thanh trên")]
         [SerializeField] private Text _turnCounter;
         [SerializeField] private Image _turnBanner;
         [SerializeField] private Text _turnBannerText;
         [SerializeField] private Button _speedButton;
         [SerializeField] private Text _speedLabel;
+        [SerializeField] private Button _autoButton;
+        [SerializeField] private Image _autoPicture;
+        [SerializeField] private GameObject _autoFrame;
         [SerializeField] private Button _pauseButton;
         [Header("Thông báo ngắn")]
         [SerializeField] private GameObject _notice;
@@ -41,16 +46,22 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _boxText;
         [SerializeField] private Button _continueButton;
         [SerializeField] private Button _leaveButton;
+        [SerializeField] private Text _leaveLabel;
+        [Header("Hỏi lại trước khi bỏ trận")]
+        [SerializeField] private GameObject _leaveBox;
+        [SerializeField] private Button _leaveYesButton;
+        [SerializeField] private Button _leaveNoButton;
 
         // Trận mà scene này sẽ mở; nơi gọi đặt rồi nạp scene.
         private static ChessBattle _next;
-        // shortcut: nhớ x2 tới khi tắt game; ghi vào PlayerSave khi trận cờ thay hẳn trận cũ (Task 13).
-        private static bool _fast;
 
+        private BattleSettings _settings;
         private ChessBattle _battle;
         private ChessBoardInput _input;
-        private bool _enemyWaiting;
-        private float _enemyDelay;
+        private bool _animating;
+        // Đang chờ một nhịp trước nước của địch, hoặc nước Auto đi hộ.
+        private bool _moveWaiting;
+        private float _moveDelay;
         private float _noticeLeft;
         private bool _paused;
 
@@ -61,11 +72,7 @@ namespace BunDauPeo.UI
         public bool Ended => _battle != null && _battle.IsOver && _box.activeSelf;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics()
-        {
-            _next = null;
-            _fast = false;
-        }
+        private static void ResetStatics() => _next = null;
 
         public static void Open(ChessBattle battle)
         {
@@ -75,18 +82,36 @@ namespace BunDauPeo.UI
 
         private void Start()
         {
+            var battle = _next;
+            _next = null;
+            Begin(battle);
+        }
+
+        public void Begin(ChessBattle battle)
+        {
             _board.Init(OnTap, OnHold);
-            _skills.Init(OnSkill, OnUse, OnCancel);
+            _card.Init(ShowStatusTip, _tip.Hide);
+            _skills.Init(OnSkill, ShowSkillTip, _tip.Hide, OnCastle, OnUse, OnCancel);
             _speedButton.onClick.AddListener(OnSpeed);
+            _autoButton.onClick.AddListener(OnAuto);
             _pauseButton.onClick.AddListener(() => SetPaused(true));
             _continueButton.onClick.AddListener(() => SetPaused(false));
-            _leaveButton.onClick.AddListener(Leave);
-            _speedLabel.text = CombatViewText.SpeedLabel(_fast);
+            _leaveButton.onClick.AddListener(OnLeave);
+            _leaveYesButton.onClick.AddListener(Leave);
+            _leaveNoButton.onClick.AddListener(() => _leaveBox.SetActive(false));
+            // Mở thẳng scene trong Editor hoặc test: chưa có save thì dùng mặc định, không lưu.
+            if (!ServiceLocator.TryGet(out _settings)) _settings = new BattleSettings(new PlayerSave(), () => true, () => DateTime.UtcNow);
+            _player.Init(_settings.TakeCutscene);
+            _aim.Init(OnAimStart, OnAimMove, OnAimEnd);
+            _aim.enabled = false;
+            _speedLabel.text = CombatViewText.SpeedLabel(_settings.Fast);
+            DrawAuto();
             _notice.SetActive(false);
             _box.SetActive(false);
+            _leaveBox.SetActive(false);
+            _tip.Hide();
 
-            _battle = _next;
-            _next = null;
+            _battle = battle;
             if (_battle == null)
             {
                 // Mở thẳng scene này trong Editor, không qua nút thử: không có trận để vẽ.
@@ -99,14 +124,19 @@ namespace BunDauPeo.UI
             // Chọn sẵn Vua để ô thông tin và cột chiêu không trống lúc vào trận.
             var king = _battle.State.Pieces.Find(p => p.Side == (int)ChessSide.Player && p.Class == (int)ChessClass.King);
             if (king != null) _input.Hold(king.Cell);
+            _input.ViewOnly = _settings.Auto;
             Redraw();
+            WaitForMove();
         }
 
-        private void Update()
+        private void Update() => Step(Mathf.Min(Time.unscaledDeltaTime, MaxFrameSeconds));
+
+        // Một khung hình của trận; test gọi thẳng để không phải chờ giờ thật.
+        public void Step(float realSeconds)
         {
             if (_battle == null || _paused) return;
-            var speed = _fast ? UiTuning.Current.Chess.FastSpeed : 1f;
-            var seconds = Mathf.Min(Time.unscaledDeltaTime, MaxFrameSeconds) * speed;
+            var speed = Speed;
+            var seconds = realSeconds * speed;
             DOTween.ManualUpdate(seconds, seconds);
             if (_noticeLeft > 0f)
             {
@@ -115,27 +145,50 @@ namespace BunDauPeo.UI
             }
 
             _player.Tick(seconds, speed);
-            if (!_enemyWaiting) return;
-            _enemyDelay -= seconds;
-            if (_enemyDelay > 0f) return;
-            _enemyWaiting = false;
+            if (!_moveWaiting) return;
+            _moveDelay -= seconds;
+            if (_moveDelay > 0f) return;
+            _moveWaiting = false;
+            if (_battle.IsPlayerTurn)
+            {
+                Do(_battle.ChooseForPlayer());
+                return;
+            }
+
+            _input.Lock();
             PlayEvents(_battle.PlayEnemy());
         }
+
+        // Nhân vào mọi thời gian của trận, nên x2 là nửa thời gian.
+        public float Speed => _settings.Fast ? UiTuning.Current.Chess.FastSpeed : 1f;
 
         private CharacterDefinition Character(string id) => _characters.TryGet(id, out var character) ? character : null;
 
         // ---- Thao tác ----
 
+        // Lượt địch và lúc hoạt cảnh chạy vẫn chạm, giữ được, nhưng chỉ để xem.
+        private bool CanView => _battle != null && !_paused && !_battle.IsOver;
+
         private void OnTap(int cell)
         {
-            if (WaitingForPlayer) Do(_input.Tap(cell));
+            if (!CanView) return;
+            var move = _input.Tap(cell);
+            if (move != null) Do(move);
+            else RedrawView();
         }
 
         private void OnHold(int cell)
         {
-            if (!WaitingForPlayer) return;
+            if (!CanView) return;
             _input.Hold(cell);
-            Redraw();
+            RedrawView();
+        }
+
+        // Giữ một ô lúc đang ngắm thì thôi ngắm, nên lượt mình phải vẽ cả băng trên cùng.
+        private void RedrawView()
+        {
+            if (_input.Locked) RedrawSelection();
+            else Redraw();
         }
 
         private void OnSkill(int index)
@@ -145,10 +198,46 @@ namespace BunDauPeo.UI
             Redraw();
         }
 
+        private void OnAimStart() => _input.BeginDrag();
+
+        private void OnAimMove(Vector2 position)
+        {
+            if (!WaitingForPlayer) return;
+            _input.Drag(position);
+            Redraw();
+        }
+
+        private void OnAimEnd()
+        {
+            if (_input == null) return;
+            _input.EndDrag();
+            if (WaitingForPlayer) Redraw();
+        }
+
+        private void OnCastle()
+        {
+            if (!WaitingForPlayer) return;
+            _input.StartCastle();
+            Redraw();
+        }
+
         private void OnUse()
         {
             if (WaitingForPlayer) Do(_input.Confirm());
         }
+
+        private void ShowSkillTip(int index, RectTransform near)
+        {
+            var piece = _input.Selected;
+            var character = piece != null ? Character(piece.CharacterId) : null;
+            var skill = character != null ? ChessViewText.SkillAt(character, piece.Promoted, index) : null;
+            if (skill == null) return;
+            var detail = $"{ChessViewText.SkillMeta(skill, index == ChessRules.UltimateIndex)}\n{skill.Description}";
+            _tip.Show(skill.DisplayName, detail, ChessEffectText.Lines(skill), near);
+        }
+
+        private void ShowStatusTip(ChessStatus status, RectTransform near) =>
+            _tip.Show(UiText.Get("chess.status_title"), "", new[] { ChessEffectText.Line(status) }, near);
 
         // Cùng một nút: đang dùng chiêu là Huỷ, đang được đi thêm là Không đi.
         private void OnCancel()
@@ -180,10 +269,22 @@ namespace BunDauPeo.UI
 
         // ---- Nhịp trận ----
 
-        private void PlayEvents(List<ChessEvent> events) => _player.Play(events, _battle.State, Notice, AfterEvents);
+        private void PlayEvents(List<ChessEvent> events)
+        {
+            _animating = true;
+            _player.Play(events, _battle.State, Notice, AfterEvents);
+        }
+
+        // Địch đi, hoặc Auto đi hộ, sau một nhịp để kịp nhìn. Hoạt cảnh đang chạy thì AfterEvents gọi lại.
+        private void WaitForMove()
+        {
+            _moveWaiting = !_animating && !_battle.IsOver && (!_battle.IsPlayerTurn || _settings.Auto);
+            _moveDelay = UiTuning.Current.Chess.EnemyDelay;
+        }
 
         private void AfterEvents()
         {
+            _animating = false;
             _board.Sync(_battle.State, Character);
             _input.Refresh();
             Redraw();
@@ -196,12 +297,8 @@ namespace BunDauPeo.UI
                 return;
             }
 
-            if (!_battle.IsPlayerTurn)
-            {
-                _enemyWaiting = true;
-                _enemyDelay = UiTuning.Current.Chess.EnemyDelay;
-            }
-            else if (IsLate && _battle.State.ExtraMovePieceId == 0) Notice(UiText.Format("chess.turns_left", TurnsLeft));
+            WaitForMove();
+            if (_battle.IsPlayerTurn && IsLate && _battle.State.ExtraMovePieceId == 0) Notice(UiText.Format("chess.turns_left", TurnsLeft));
         }
 
         private int TurnsLeft => _battle.Data.Chess.TurnLimit - _battle.State.TurnsUsed;
@@ -216,24 +313,61 @@ namespace BunDauPeo.UI
 
         private void Redraw()
         {
+            RedrawSelection();
             var palette = UiPalette.Current.Chess;
+            _turnCounter.text = ChessViewText.Turns(_battle.State.TurnsUsed, _battle.Data.Chess.TurnLimit);
+            _turnCounter.color = IsLate ? palette.TurnsLate : palette.TurnsNormal;
+            var auto = _settings.Auto && _battle.IsPlayerTurn;
+            _turnBanner.color = auto ? palette.AutoOn : _battle.IsPlayerTurn ? palette.PlayerBanner : palette.EnemyBanner;
+            _turnBannerText.text = _input.Skill >= 0 ? ChessViewText.AimBanner(_input.AimKind)
+                : UiText.Get(_input.Castling ? "chess.castle" : auto ? "chess.auto_turn" : _battle.IsPlayerTurn ? "chess.your_turn" : "chess.enemy_turn");
+        }
+
+        // Phần đổi theo lựa chọn. Số lượt và băng trên cùng không ở đây: chạm xem giữa hoạt cảnh không được làm chúng nhảy trước.
+        private void RedrawSelection()
+        {
             var selected = _input.Selected;
             var character = selected != null ? Character(selected.CharacterId) : null;
             _board.Show(_input.Marks(), _input.SelectedId);
+            _aim.enabled = !_input.Locked && _input.Skill >= 0 && _input.AimKind == ChessAimKind.Place;
+            _board.ShowGhosts(_input.Castling ? _input.CastleKingCell : -1, PictureIn(_input.CastleKingId), _input.Castling ? _input.CastleRookCell : -1, PictureIn(_input.CastleRookId));
             _card.Show(selected, character, _battle.Stage.RecommendedLevel);
             _skills.Show(selected, character, _input);
-            _turnCounter.text = ChessViewText.Turns(_battle.State.TurnsUsed, _battle.Data.Chess.TurnLimit);
-            _turnCounter.color = IsLate ? palette.TurnsLate : palette.TurnsNormal;
-            _turnBanner.color = _battle.IsPlayerTurn ? palette.PlayerBanner : palette.EnemyBanner;
-            _turnBannerText.text = UiText.Get(_battle.IsPlayerTurn ? "chess.your_turn" : "chess.enemy_turn");
+        }
+
+        private Sprite PictureIn(int pieceId)
+        {
+            var piece = _battle.State.Pieces.Find(p => p.Id == pieceId);
+            var character = piece != null ? Character(piece.CharacterId) : null;
+            return character != null ? ChessUnitCard.PictureOf(character) : null;
         }
 
         // ---- Tốc độ, tạm dừng, kết quả ----
 
         private void OnSpeed()
         {
-            _fast = !_fast;
-            _speedLabel.text = CombatViewText.SpeedLabel(_fast);
+            _settings.Fast = !_settings.Fast;
+            _speedLabel.text = CombatViewText.SpeedLabel(_settings.Fast);
+        }
+
+        // Bấm được cả khi hoạt cảnh đang chạy hoặc lượt địch: nước đang đi chạy nốt, đổi từ nước kế.
+        private void OnAuto()
+        {
+            if (_battle == null || _battle.IsOver) return;
+            _settings.Auto = !_settings.Auto;
+            DrawAuto();
+            _input.ViewOnly = _settings.Auto;
+            // Lượt địch đang chờ nhịp thì để yên, bấm liên tục không làm địch chậm lại.
+            if (_battle.IsPlayerTurn) WaitForMove();
+            if (_battle.IsPlayerTurn && !_animating) Redraw();
+            else RedrawSelection();
+        }
+
+        private void DrawAuto()
+        {
+            var palette = UiPalette.Current.Chess;
+            _autoPicture.color = _settings.Auto ? palette.AutoOn : palette.AutoOff;
+            _autoFrame.SetActive(_settings.Auto);
         }
 
         private void SetPaused(bool paused)
@@ -262,6 +396,13 @@ namespace BunDauPeo.UI
             }
         }
 
+        // Trận chưa xong thì hỏi lại: bỏ trận không hoàn thể lực.
+        private void OnLeave()
+        {
+            if (_battle == null || _battle.IsOver) Leave();
+            else _leaveBox.SetActive(true);
+        }
+
         // Trận thật về đúng chương của màn vừa đánh; trận thử (không vé) về Lobby như lúc mở.
         private void Leave()
         {
@@ -274,6 +415,7 @@ namespace BunDauPeo.UI
         {
             _boxText.text = text;
             _continueButton.gameObject.SetActive(canContinue);
+            _leaveLabel.text = UiText.Get(canContinue ? "combat.surrender" : "combat.back_short");
             _box.SetActive(true);
         }
     }

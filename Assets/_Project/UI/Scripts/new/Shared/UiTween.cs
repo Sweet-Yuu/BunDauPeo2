@@ -62,6 +62,17 @@ namespace BunDauPeo.UI
             return Setup(DOTween.To(() => r.anchoredPosition, p => r.anchoredPosition = p, to, seconds), r, r.gameObject, ease, manual);
         }
 
+        // Phóng đều hai chiều.
+        public static Tween Scale(RectTransform r, float to, float seconds, Ease ease, bool manual = false)
+        {
+            if (seconds <= 0f)
+            {
+                r.localScale = Vector3.one * to;
+                return null;
+            }
+            return Setup(DOTween.To(() => r.localScale.x, s => r.localScale = Vector3.one * s, to, seconds), r, r.gameObject, ease, manual);
+        }
+
         private static Tween Setup(Tween t, object target, GameObject link, Ease ease, bool manual) =>
             t.SetEase(ease).SetTarget(target).SetLink(link).SetUpdate(manual ? UpdateType.Manual : UpdateType.Normal, true);
     }

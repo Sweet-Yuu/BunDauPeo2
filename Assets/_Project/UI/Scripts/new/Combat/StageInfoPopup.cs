@@ -22,6 +22,7 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _cancelButton;
         [SerializeField] private Button _sweepButton;
         [SerializeField] private Text _sweepLabel;
+        [SerializeField, Tooltip("Viền nét đứt và ổ khoá, chỉ hiện khi chưa quét được")] private GameObject[] _sweepLocks;
         [SerializeField] private Button _challengeButton;
 
         private CombatService _service;
@@ -93,7 +94,7 @@ namespace BunDauPeo.UI
         private bool HasAllReferences()
         {
             var ok = _root != null && _title != null && _infoLine != null && _fixed != null && _once != null && _messageText != null
-                     && _cancelButton != null && _sweepButton != null && _sweepLabel != null && _challengeButton != null
+                     && _cancelButton != null && _sweepButton != null && _sweepLabel != null && _sweepLocks != null && _challengeButton != null
                      && _enemies != null && _enemies.Length > 0 && Array.TrueForAll(_enemies, e => e != null);
             if (!ok) Debug.LogError($"{nameof(StageInfoPopup)}: references are not assigned.", this);
             return ok;
@@ -107,13 +108,23 @@ namespace BunDauPeo.UI
 
             _shownSweep = _service.Progress.CanSweep(_stage.Id);
             _sweepButton.interactable = !_busy && _shownSweep == StageCompleteStatus.Success;
-            _sweepLabel.text = $"{UiText.Get("stage.sweep")}\n<size=26>{SweepLine(_shownSweep)}</size>";
+            ShowSweep(_shownSweep, _service.Progress.SweepTickets, _stage.StaminaCost);
         }
 
-        // Nút xám thì dòng dưới ghi lý do.
-        private string SweepLine(StageCompleteStatus status) => status switch
+        // Chưa quét được thì nút xám, viền nét đứt, có ổ khoá và ghi lý do (khung U).
+        public void ShowSweep(StageCompleteStatus status, long tickets, int staminaCost)
         {
-            StageCompleteStatus.Success => UiText.Format("stage.sweep_cost", GiftFormat.Amount(_service.Progress.SweepTickets), _stage.StaminaCost),
+            var locked = status != StageCompleteStatus.Success;
+            var palette = UiPalette.Current.Chess;
+            _sweepButton.image.color = locked ? palette.SweepLocked : palette.SweepReady;
+            foreach (var part in _sweepLocks) part.SetActive(locked);
+            _sweepLabel.color = locked ? palette.SweepLockedText : palette.SweepReadyText;
+            _sweepLabel.text = $"{UiText.Get("stage.sweep")}\n<size=30>{SweepLine(status, tickets, staminaCost)}</size>";
+        }
+
+        private static string SweepLine(StageCompleteStatus status, long tickets, int staminaCost) => status switch
+        {
+            StageCompleteStatus.Success => UiText.Format("stage.sweep_cost", GiftFormat.Amount(tickets), staminaCost),
             StageCompleteStatus.NotEnoughTickets => UiText.Get("stage.sweep_no_ticket"),
             StageCompleteStatus.NotEnoughStamina => CombatViewText.EnterFailedLine(EnterStageStatus.NotEnoughStamina),
             _ => UiText.Get("stage.sweep_locked"),

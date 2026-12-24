@@ -237,25 +237,67 @@ namespace BunDauPeo.UI
         private static GameObject BuildChessTrial(Font font)
         {
             var dim = NewDim("ChessTrial");
-            var root = NewBox(dim, new Vector2(920, 270));
-            AddLabel(root, font, "Đánh thử màn cờ", new Vector2(0, 190), new Vector2(920, 60), 40);
+            var root = NewBox(dim, new Vector2(920, 470));
+            AddLabel(root, font, "Đánh thử màn cờ", new Vector2(0, 390), new Vector2(920, 60), 40);
             Text stage = null, team = null;
-            stage = AddButton(root, font, ChessStageLabel(), new Vector2(40, 110), 400, () =>
+            stage = AddButton(root, font, ChessStageLabel(), new Vector2(40, 310), 400, () =>
             {
                 _chessStage = _chessStage % 10 + 1;
                 stage.text = ChessStageLabel();
             });
             stage.transform.parent.name = "ChessStageButton";
-            team = AddButton(root, font, ChessTeamLabel(), new Vector2(480, 110), 400, () =>
+            team = AddButton(root, font, ChessTeamLabel(), new Vector2(480, 310), 400, () =>
             {
                 _chessQueen = !_chessQueen;
                 team.text = ChessTeamLabel();
             });
             team.transform.parent.name = "ChessTeamButton";
-            AddButton(root, font, "Đánh", new Vector2(40, 30), 400, StartChessTrial).transform.parent.name = "ChessPlayButton";
-            AddButton(root, font, "Đóng", new Vector2(480, 30), 400, () => dim.gameObject.SetActive(false)).transform.parent.name = "ChessCloseButton";
+            AddButton(root, font, "Đánh", new Vector2(40, 230), 400, StartChessTrial).transform.parent.name = "ChessPlayButton";
+            // So AI giữa Editor, điện thoại và web: cùng checksum là cùng nước đi, thời gian là một nước lâu nhất (spec 5.3).
+            var report = AddLabel(root, font, "", new Vector2(0, 10), new Vector2(920, 120), 26);
+            AddButton(root, font, "Kiểm trận cờ", new Vector2(40, 140), 840, () => CheckChess(report)).transform.parent.name = "ChessCheckButton";
+            AddButton(root, font, "Đóng", new Vector2(480, 230), 400, () => dim.gameObject.SetActive(false)).transform.parent.name = "ChessCloseButton";
             dim.gameObject.SetActive(false);
             return dim.gameObject;
+        }
+
+        private static bool _checkingChess;
+
+        private static async void CheckChess(Text report)
+        {
+            if (_checkingChess) return;
+            var data = ServiceLocator.Get<GameData>();
+            var stage = data.Stages.Find(s => s.Id == $"st_1_{_chessStage}");
+            if (stage == null || stage.Enemies.Count == 0)
+            {
+                report.text = $"1-{_chessStage} chưa có quân địch.";
+                return;
+            }
+
+            _checkingChess = true;
+            try
+            {
+                var check = new ChessBattleCheck();
+                // Nghỉ một khung hình sau mỗi nước của người chơi để máy không đứng hình.
+                foreach (var game in check.Run(data, stage, ChessTeam(data, stage, _chessQueen)))
+                {
+                    if (report == null) return;
+                    report.text = $"Đang chạy ván {game}/{ChessBattleCheck.Games}…";
+                    await Awaitable.NextFrameAsync();
+                }
+
+                if (report == null) return;
+                report.text = check.ToString();
+                Debug.Log($"DevOverlay: Kiểm trận cờ 1-{_chessStage}: {check}");
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+            finally
+            {
+                _checkingChess = false;
+            }
         }
 
         private static string ChessStageLabel() => $"Màn cờ: 1-{_chessStage}";

@@ -6,6 +6,7 @@ using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
+using BunDauPeo.UI;
 using UnityEditor;
 using UnityEditor.Localization;
 using UnityEngine;
@@ -118,6 +119,8 @@ namespace BunDauPeo.EditorTools
         {
             ("chess.turns", "{0}/{1}", "{0}/{1}"),
             ("chess.your_turn", "Lượt của bạn", "Your turn"),
+            ("chess.auto", "Auto", "Auto"),
+            ("chess.auto_turn", "Tự động đánh", "Auto battle"),
             ("chess.enemy_turn", "Lượt của địch", "Enemy turn"),
             ("chess.class_king", "Vua", "King"),
             ("chess.class_queen", "Hậu", "Queen"),
@@ -126,20 +129,64 @@ namespace BunDauPeo.EditorTools
             ("chess.class_knight", "Mã", "Knight"),
             ("chess.class_pawn", "Tốt", "Pawn"),
             ("chess.enemy_name", "{0} địch · cấp {1}", "Enemy {0} · Lv {1}"),
+            ("chess.class_none", "thường lệ", "usual"),
             ("chess.class_hp", "Class: {0} · Máu {1}/{2}", "Class: {0} · HP {1}/{2}"),
             ("chess.stats", "Tấn công {0} · Chí mạng {1}%", "Attack {0} · Crit {1}%"),
-            ("chess.no_status", "Không có hiệu ứng", "No effects"),
-            ("chess.status_attack", "Tấn công {0}%, còn {1} lượt", "Attack {0}%, {1} turns left"),
-            ("chess.status_taken", "Nhận {0}% sát thương, còn {1} lượt", "Takes {0}% damage, {1} turns left"),
-            ("chess.status_crit", "+{0}% chí mạng, còn {1} lượt", "+{0}% crit, {1} turns left"),
-            ("chess.status_stun", "Choáng tới đầu lượt sau của bên này", "Stunned until this side's next turn starts"),
-            ("chess.cooldown", "Còn chờ {0} nước", "Ready in {0} moves"),
-            ("chess.no_target", "Chưa có mục tiêu trong tầm", "No target in range"),
+            ("chess.card_stats", "Tấn công {0}\nChí mạng {1}%", "Attack {0}\nCrit {1}%"),
+            ("chess.no_status", "Không có trạng thái", "No status"),
+            ("chess.status_title", "Trạng thái", "Status"),
+            ("chess.no_target", "Chưa có mục tiêu", "No target"),
+            ("chess.stunned_now", "Đang choáng", "Stunned"),
+            ("chess.skill_wait", "Chờ lại {0} nước", "Cooldown {0} moves"),
+            ("chess.skill_wait_ulti", "Ulti · chờ lại {0} nước", "Ultimate · cooldown {0} moves"),
             ("chess.view_only", "Chỉ để xem", "View only"),
             ("chess.use", "Dùng", "Use"),
             ("chess.cancel", "Huỷ", "Cancel"),
+            ("chess.duel_enemy", "{0} địch", "Enemy {0}"),
+            ("chess.crit", "CHÍ MẠNG!", "CRITICAL!"),
+            ("cutscene.title", "Cutscene Ulti", "Ultimate cutscene"),
+            ("cutscene.always", "Luôn hiện", "Always show"),
+            ("cutscene.daily", "1 lần mỗi mèo mỗi ngày", "Once per cat per day"),
+            ("cutscene.never", "Không hiện", "Never show"),
+            ("cutscene.note", "Ngày mới tính theo giờ đặt lại hằng ngày của game", "A new day starts at the game's daily reset"),
             ("chess.skip_extra", "Không đi", "Skip"),
-            ("chess.use_hint", "Chọn ô rồi bấm Dùng.", "Pick a cell, then tap Use."),
+            ("chess.aim_target", "Chọn mục tiêu", "Pick a target"),
+            ("chess.aim_place", "Vuốt để đặt chiêu", "Drag to place"),
+            ("chess.aim_from_self", "Bấm Dùng để tung chiêu", "Tap Use to cast"),
+            ("chess.castle", "Nhập thành", "Castle"),
+            ("chess.castle_hint", "Vua và Xe sang chỗ mờ trên bàn, tính là một nước.", "King and Rook move to the faded spots. Counts as one move."),
+            ("chess.castle_hint_two", "Vua và Xe sang chỗ mờ trên bàn, tính là một nước. Chạm Xe kia để đổi.", "King and Rook move to the faded spots. Counts as one move. Tap the other Rook to switch."),
+            // Hiệu ứng của chiêu (spec Trận cờ 6.1): chip_ là chữ ngắn trên nút; _desc: {0} là số trong dữ liệu, {1} là số đó đổi ra lần.
+            ("chess.chip_cooldown", "−{0} nước", "−{0} moves"),
+            ("chess.chip_move", "Đi {0} ô", "Move {0}"),
+            ("chess.chip_like", "Như {0}", "Like {0}"),
+            ("chess.tip_turns", "{0} · {1} lượt", "{0} · {1} turns"),
+            ("chess.tip_turns_left", "{0} · còn {1} lượt", "{0} · {1} turns left"),
+            ("chess.fx_damage", "Sát thương", "Damage"),
+            ("chess.fx_damage_desc", "Đánh bằng {0}% tấn công, không bị đánh trả.", "Hits for {0}% attack, no counterattack."),
+            ("chess.fx_heal", "Hồi máu", "Heal"),
+            ("chess.fx_heal_desc", "Hồi {0}% máu tối đa.", "Restores {0}% of max HP."),
+            ("chess.fx_attack", "Tăng tấn công", "Attack up"),
+            ("chess.fx_attack_desc", "Tấn công ×{1}.", "Attack ×{1}."),
+            ("chess.fx_guard", "Sát thương nhận", "Damage taken"),
+            ("chess.fx_guard_desc", "Chỉ nhận {0}% sát thương.", "Takes only {0}% damage."),
+            ("chess.fx_curse", "Nguyền", "Curse"),
+            ("chess.fx_curse_desc", "Nhận ×{1} sát thương.", "Takes ×{1} damage."),
+            ("chess.fx_crit", "Tăng chí mạng", "Crit up"),
+            ("chess.fx_crit_desc", "Tỉ lệ chí mạng +{0}%, đòn chí mạng ×{1}.", "Crit chance +{0}%, crits hit ×{1}."),
+            ("chess.fx_stun", "Choáng", "Stun"),
+            ("chess.fx_stun_desc", "Không đi, không dùng chiêu, không đánh trả, tới đầu lượt sau của bên này.", "Cannot move, use skills or strike back until this side's next turn starts."),
+            ("chess.fx_cooldown", "Bớt chờ", "Faster skills"),
+            ("chess.fx_cooldown_desc", "Mọi chiêu của quân đó bớt chờ {0} nước.", "Every skill of that piece waits {0} fewer moves."),
+            ("chess.fx_move", "Di chuyển", "Move"),
+            ("chess.fx_move_desc", "Đi như {0}", "Moves like a {0}"),
+            ("chess.fx_move_limit", "Đi như {0}, tối đa {1} ô", "Moves like a {0}, up to {1} cells"),
+            ("chess.fx_move_jump", "nhảy qua quân khác.", "jumping over pieces."),
+            ("chess.fx_move_no_jump", "không nhảy qua quân khác.", "not over other pieces."),
+            ("chess.fx_double", "Đi 2 lần", "Move twice"),
+            ("chess.fx_double_desc", "Lần đầu đã ăn quân thì không có lần 2.", "No second move if the first one captures."),
+            ("chess.fx_extra", "Đi tiếp", "Go again"),
+            ("chess.fx_extra_desc", "Hạ được địch thì quân này đi thêm 1 lần.", "On a kill, this piece moves once more."),
             ("chess.extra_title", "Đi thêm 1 lần", "Move once more"),
             ("chess.extra_hint", "Chạm ô xanh hoặc viền đỏ để đi tiếp, hoặc bấm Không đi.", "Tap a green cell or a red frame to move again, or tap Skip."),
             ("chess.passed", "Không còn nước đi, qua lượt", "No moves left, turn passed"),
@@ -223,12 +270,43 @@ namespace BunDauPeo.EditorTools
             }
 
             foreach (var (key, vi, en) in UiRows) ProjectSetup.AddTextRow("UI", key, vi, en);
-            Rename("UI", "chess.status_stun", "Choáng, còn {1} lượt", "Stunned, {1} turns left", "Choáng tới đầu lượt sau của bên này", "Stunned until this side's next turn starts");
+            Rename("UI", "chess.no_status", "Không có hiệu ứng", "No effects", "Không có trạng thái", "No status");
+            Rename("UI", "chess.no_target", "Chưa có mục tiêu trong tầm", "No target in range", "Chưa có mục tiêu", "No target");
+            EnsureEffectIcons();
             foreach (var row in CharacterTable) EnsureCharacter(row, animations);
             ExtendStarters();
             foreach (var row in StageTable) EnsureStage(row);
             AssetDatabase.SaveAssets();
         }
+
+        // Icon hiệu ứng (tools/gen_battle_icons.py) vào bảng màu; ô đã có hình là user chọn thì giữ.
+        internal static void EnsureEffectIcons()
+        {
+            var palette = AssetDatabase.LoadAssetAtPath<UiPalette>(ProjectSetup.UiPalettePath);
+            if (palette == null) return;
+            var added = false;
+            foreach (var style in palette.Chess.Effects)
+            {
+                if (style.Icon != null) continue;
+                style.Icon = AssetDatabase.LoadAssetAtPath<Sprite>(IconPath(IconName(style)));
+                added |= style.Icon != null;
+            }
+
+            if (added) EditorUtility.SetDirty(palette);
+        }
+
+        internal static string IconPath(string name) => $"{BattleArtImporter.Folder}/Icon/Ico_{name}_PH_128x128.png";
+
+        private static string IconName(ChessEffectStyle style) => style.Kind switch
+        {
+            ChessEffectKind.AttackPercent => "AttackUp",
+            ChessEffectKind.TakenPercent => style.Harmful ? "Curse" : "GuardUp",
+            ChessEffectKind.CritBonus => "CritUp",
+            ChessEffectKind.ReduceCooldown => "Cooldown",
+            ChessEffectKind.MoveAs => "Move",
+            ChessEffectKind.ExtraMoveOnKill => "ExtraMove",
+            _ => style.Kind.ToString(),
+        };
 
         private static void EnsureCharacter((string Id, ChessClass Class, int Hp, int Attack, int Crit, string Skills, string OldVi, string OldEn, string Vi, string En) row,
             CharacterAnimationSet animations)

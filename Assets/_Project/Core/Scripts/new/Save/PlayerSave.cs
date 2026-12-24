@@ -88,5 +88,10 @@ namespace BunDauPeo.Core
         public AudioPrefs Audio = new();
         // Hộp lần đầu ở Tiêu đề (D-022 bước 2): Reset bật, chọn xong ở Tiêu đề thì tắt. Save cũ thiếu field = false, không bị hỏi lại.
         public bool ShowFirstRunBox = false;
+        // Tuỳ chọn Trận cờ, đi qua BattleSettings. Save cũ thiếu trường thì lấy mặc định ở đây.
+        public bool BattleFast = false;
+        public bool BattleAuto = false;
+        public CutsceneMode CutsceneMode = CutsceneMode.OncePerDay;
+        public List<CutsceneDay> CutsceneDays = new();
     }
 }

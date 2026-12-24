@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BunDauPeo.Rules;
 using UnityEngine;
 
@@ -111,6 +112,9 @@ namespace BunDauPeo.UI
         [Tooltip("Trận cờ: băng Lượt của bạn, Lượt của địch.")]
         public Color PlayerBanner = new(0.184f, 0.435f, 0.816f);
         public Color EnemyBanner = new(0.549f, 0.184f, 0.184f);
+        // Nút Auto và băng "Tự động đánh".
+        public Color AutoOn = new(0.851f, 0.451f, 0.102f);
+        public Color AutoOff = new(0.357f, 0.4f, 0.471f);
         [Tooltip("Trận cờ: số lượt, và khi còn ít lượt.")]
         public Color TurnsNormal = new(1f, 1f, 1f);
         public Color TurnsLate = new(1f, 0.478f, 0.416f);
@@ -120,6 +124,50 @@ namespace BunDauPeo.UI
         public Color SkillWait = new(0.788f, 0.788f, 0.788f);
         [Tooltip("Trận cờ: số sát thương bay lên.")]
         public Color Damage = new(1f, 0.45f, 0.4f);
+        [Tooltip("Trận cờ: viền nút Ulti.")]
+        public Color UltimateFrame = new(0.851f, 0.635f, 0.102f);
+        [Tooltip("Trận cờ: hiệu ứng trên nút chiêu mờ còn bao nhiêu khi chiêu đang chờ.")]
+        [Range(0f, 1f)] public float SkillOffAlpha = 0.6f;
+        [Tooltip("Thông tin màn: nền và chữ nút Quét khi bấm được, khi chưa.")]
+        public Color SweepReady = new(0.851f, 0.451f, 0.102f);
+        public Color SweepReadyText = new(1f, 1f, 1f);
+        public Color SweepLocked = new(0.725f, 0.725f, 0.725f);
+        public Color SweepLockedText = new(0.29f, 0.29f, 0.29f);
+        [Header("Mục Cutscene Ulti trong Menu")]
+        public Color OptionOn = new(0.851f, 0.451f, 0.102f);
+        public Color OptionOnText = new(1f, 1f, 1f);
+        public Color OptionOff = new(1f, 1f, 1f);
+        public Color OptionOffText = new(0.62f, 0.365f, 0.067f);
+
+        [Tooltip("Trận cờ: icon và màu chữ của từng hiệu ứng, dùng cho nút chiêu, trạng thái và bảng khi giữ.")]
+        public List<ChessEffectStyle> Effects = new()
+        {
+            new ChessEffectStyle { Kind = ChessEffectKind.Damage, Text = new Color(0.753f, 0.204f, 0.173f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.Heal, Text = new Color(0.122f, 0.478f, 0.227f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.AttackPercent, Text = new Color(0.722f, 0.333f, 0f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.TakenPercent, Text = new Color(0.114f, 0.384f, 0.71f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.TakenPercent, Harmful = true, Text = new Color(0.478f, 0.208f, 0.71f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.CritBonus, Text = new Color(0.702f, 0.149f, 0.118f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.Stun, Text = new Color(0.541f, 0.396f, 0f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.ReduceCooldown, Text = new Color(0.051f, 0.447f, 0.447f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.MoveAs, Text = new Color(0.208f, 0.341f, 0.498f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.DoubleMove, Text = new Color(0.208f, 0.341f, 0.498f) },
+            new ChessEffectStyle { Kind = ChessEffectKind.ExtraMoveOnKill, Text = new Color(0.208f, 0.341f, 0.498f) },
+        };
+
+        // Hiệu ứng lạ (thêm loại mới mà chưa thêm dòng) vẫn có chữ, chỉ thiếu hình.
+        public ChessEffectStyle Effect(ChessEffectKind kind, int value) =>
+            Effects.Find(e => e.Kind == kind && (kind != ChessEffectKind.TakenPercent || e.Harmful == value > 100)) ?? new ChessEffectStyle { Kind = kind };
+    }
+
+    [Serializable]
+    public sealed class ChessEffectStyle
+    {
+        public ChessEffectKind Kind;
+        [Tooltip("Chỉ để tách Nguyền (nhận hơn 100% sát thương) khỏi Giảm sát thương nhận")]
+        public bool Harmful;
+        public Sprite Icon;
+        public Color Text = Color.black;
     }
 
     [Serializable]

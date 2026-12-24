@@ -95,8 +95,6 @@ namespace BunDauPeo.UI
         public float MoveSeconds = 0.3f;
         [Tooltip("Một đòn đánh, hồi máu hoặc choáng.")]
         public float StrikeSeconds = 0.45f;
-        [Tooltip("Người đánh áp sát tới cách mục tiêu bao nhiêu ô.")]
-        public float StrikeGap = 0.6f;
         [Tooltip("Hiệu ứng dùng chiêu.")]
         public float SkillSeconds = 0.4f;
         [Tooltip("Ngã và mờ dần khi bị hạ.")]
@@ -112,6 +110,20 @@ namespace BunDauPeo.UI
         public float FloatSeconds = 0.8f;
         [Tooltip("Tốc độ của nút x2.")]
         public float FastSpeed = 2f;
+        [Tooltip("Cả cảnh phóng to hai quân khi đánh thường.")]
+        public float DuelSeconds = 1.5f;
+        [Tooltip("Trong cảnh phóng to: lớn dần trong bao lâu.")]
+        public float DuelZoomSeconds = 0.25f;
+        [Tooltip("Trong cảnh phóng to: đòn đầu trúng lúc nào. Phải nhỏ hơn DuelCounterSeconds.")]
+        public float DuelHitSeconds = 0.45f;
+        [Tooltip("Trong cảnh phóng to: đòn đánh trả trúng lúc nào. Phải nhỏ hơn DuelSeconds.")]
+        public float DuelCounterSeconds = 0.95f;
+        [Tooltip("Dải Ulti chéo màn.")]
+        public float UltimateSeconds = 1f;
+        [Tooltip("Chữ trên dải Ulti trượt vào trong bao lâu.")]
+        public float UltimateSlideSeconds = 0.2f;
+        [Tooltip("Ghi tên class dưới chân quân, ở trận và bàn Đội hình. Tắt khi mỗi mèo đã có hình riêng.")]
+        public bool ShowClassText = true;
     }
 
     [Serializable]

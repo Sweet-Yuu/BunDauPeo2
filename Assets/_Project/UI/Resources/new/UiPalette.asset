@@ -18,6 +18,87 @@ MonoBehaviour:
     Heal: {r: 0.55, g: 0.95, b: 0.55, a: 1}
     CurrencyCoin: {r: 0.95, g: 0.8, b: 0.25, a: 1}
     CurrencyOther: {r: 0.35, g: 0.65, b: 0.95, a: 1}
+  _chess:
+    KingText: {r: 0.6, g: 0.38, b: 0, a: 1}
+    QueenText: {r: 0.63, g: 0.14, b: 0.56, a: 1}
+    RookText: {r: 0.12, g: 0.37, b: 0.75, a: 1}
+    BishopText: {r: 0.09, g: 0.48, b: 0.26, a: 1}
+    KnightText: {r: 0.76, g: 0.25, b: 0.05, a: 1}
+    PawnText: {r: 0.35, g: 0.39, b: 0.44, a: 1}
+    PlayerCat: {r: 1, g: 1, b: 1, a: 1}
+    EnemyCat: {r: 1, g: 0.68, b: 0.76, a: 1}
+    PlayerBase: {r: 0.184, g: 0.435, b: 0.816, a: 0.667}
+    EnemyBase: {r: 0.776, g: 0.227, b: 0.227, a: 0.667}
+    SelectedBase: {r: 1, g: 0.882, b: 0.29, a: 1}
+    PlayerHp: {r: 0.263, g: 0.769, b: 0.388, a: 1}
+    EnemyHp: {r: 0.941, g: 0.518, b: 0.235, a: 1}
+    PlayerFrame: {r: 0.788, g: 0.541, b: 0.227, a: 1}
+    EnemyFrame: {r: 0.776, g: 0.227, b: 0.227, a: 1}
+    CardSelected: {r: 1, g: 0.882, b: 0.29, a: 1}
+    CardOwned: {r: 0.957, g: 0.937, b: 0.894, a: 1}
+    CardMissing: {r: 0.42, g: 0.44, b: 0.48, a: 1}
+    CatMissing: {r: 0.12, g: 0.12, b: 0.14, a: 0.8}
+    FilterOn: {r: 0.788, g: 0.541, b: 0.227, a: 1}
+    FilterOff: {r: 0.176, g: 0.227, b: 0.302, a: 1}
+    PlayerBanner: {r: 0.184, g: 0.435, b: 0.816, a: 1}
+    EnemyBanner: {r: 0.549, g: 0.184, b: 0.184, a: 1}
+    TurnsNormal: {r: 1, g: 1, b: 1, a: 1}
+    TurnsLate: {r: 1, g: 0.478, b: 0.416, a: 1}
+    SkillReady: {r: 0.957, g: 0.937, b: 0.894, a: 1}
+    SkillUltimate: {r: 1, g: 0.965, b: 0.847, a: 1}
+    SkillWait: {r: 0.788, g: 0.788, b: 0.788, a: 1}
+    Damage: {r: 1, g: 0.45, b: 0.4, a: 1}
+    UltimateFrame: {r: 0.851, g: 0.635, b: 0.102, a: 1}
+    SkillOffAlpha: 0.6
+    SweepReady: {r: 0.851, g: 0.451, b: 0.102, a: 1}
+    SweepReadyText: {r: 1, g: 1, b: 1, a: 1}
+    SweepLocked: {r: 0.725, g: 0.725, b: 0.725, a: 1}
+    SweepLockedText: {r: 0.29, g: 0.29, b: 0.29, a: 1}
+    Effects:
+    - Kind: 0
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: b66bbc2b2ce699947ac593a7e2f91411, type: 3}
+      Text: {r: 0.753, g: 0.204, b: 0.173, a: 1}
+    - Kind: 1
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: e68d0fb6db6469042b374b4aa45f36b0, type: 3}
+      Text: {r: 0.122, g: 0.478, b: 0.227, a: 1}
+    - Kind: 2
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: 1662617adfc57964e9d7da754ffbc5ab, type: 3}
+      Text: {r: 0.722, g: 0.333, b: 0, a: 1}
+    - Kind: 3
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: 9246fc929bb86d2439506847f10e5695, type: 3}
+      Text: {r: 0.114, g: 0.384, b: 0.71, a: 1}
+    - Kind: 3
+      Harmful: 1
+      Icon: {fileID: 21300000, guid: 1672588ffae329d4097180e2243ab967, type: 3}
+      Text: {r: 0.478, g: 0.208, b: 0.71, a: 1}
+    - Kind: 4
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: da9e8d6b9f4c2ab42928629bb40ebd3b, type: 3}
+      Text: {r: 0.702, g: 0.149, b: 0.118, a: 1}
+    - Kind: 5
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: a1f70193c5f8fdb48a5540d9dc4fe4c8, type: 3}
+      Text: {r: 0.541, g: 0.396, b: 0, a: 1}
+    - Kind: 6
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: 0aa368b8f1eacd841a7596498624b8c0, type: 3}
+      Text: {r: 0.051, g: 0.447, b: 0.447, a: 1}
+    - Kind: 7
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: 4be508a5484f1e04fa0fd0e237c92f69, type: 3}
+      Text: {r: 0.208, g: 0.341, b: 0.498, a: 1}
+    - Kind: 8
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: 089d56f68fcef7441ab24ac8751cdb83, type: 3}
+      Text: {r: 0.208, g: 0.341, b: 0.498, a: 1}
+    - Kind: 9
+      Harmful: 0
+      Icon: {fileID: 21300000, guid: 668d4bf5cfcc80e47ace784e25ddbbff, type: 3}
+      Text: {r: 0.208, g: 0.341, b: 0.498, a: 1}
   _gacha:
     RarityR: {r: 0.62, g: 0.62, b: 0.66, a: 1}
     RaritySR: {r: 0.35, g: 0.62, b: 1, a: 1}
@@ -31,6 +112,16 @@ MonoBehaviour:
   _miniGames:
     WordleDarkText: {r: 0.13, g: 0.13, b: 0.2, a: 1}
     WordleTileLetter: {r: 1, g: 1, b: 1, a: 1}
+  _inventory:
+    TabOn: {r: 0.79, g: 0.54, b: 0.23, a: 1}
+    TabOff: {r: 1, g: 1, b: 1, a: 1}
+    TabLabelOn: {r: 1, g: 1, b: 1, a: 1}
+    CapNormal: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+    CapFull: {r: 0.85, g: 0.2, b: 0.2, a: 1}
+    UnknownIcon: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+    KnownIcon: {r: 1, g: 1, b: 1, a: 1}
+    IngredientTag: {r: 0.4, g: 0.65, b: 0.35, a: 1}
+    KeyTag: {r: 0.35, g: 0.55, b: 0.75, a: 1}
   _dev:
     Dim: {r: 0, g: 0, b: 0, a: 0.7}
     Box: {r: 0.12, g: 0.12, b: 0.16, a: 1}

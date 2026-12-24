@@ -34,8 +34,10 @@ namespace BunDauPeo.Tests
             { "Label", "tên object con trong Transform.Find, không hiển thị" },
             { "connect", "mã trò chơi phụ trong IconicText.Rule" },
             { "wordle", "mã trò chơi phụ trong IconicText.Rule" },
+            { "_desc", "đuôi khoá câu nghĩa trong ChessEffectText.Meaning" },
             { "<color=#></color>", "thẻ màu của Text, không phải chữ hiển thị" },
             { "n<size=26></size>", "thẻ cỡ chữ của dòng dưới trong nút" },
+            { "n<size=30></size>", "thẻ cỡ chữ của dòng lý do trong nút Quét" },
             { "n<size=34></size>", "thẻ cỡ chữ của dòng thưởng trong hộp kết quả" },
         };
 

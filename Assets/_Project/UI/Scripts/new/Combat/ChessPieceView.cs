@@ -1,4 +1,3 @@
-using System.Linq;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
@@ -16,8 +15,11 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _picture;
         [SerializeField] private FramePlayer _frames;
         [SerializeField] private Image _hpFill;
-        [SerializeField] private GameObject _badge;
-        [SerializeField] private Text _badgeText;
+        [SerializeField, Tooltip("Tên class dưới chân; tắt ở UiTuning.Chess.ShowClassText")] private GameObject _label;
+        [SerializeField] private Text _labelText;
+        [SerializeField, Tooltip("Một trạng thái đáng chú ý nhất, còn nữa thì +N")] private GameObject _status;
+        [SerializeField] private Image _statusPicture;
+        [SerializeField] private Text _statusMore;
 
         private CharacterDefinition _character;
         private bool _enemy;
@@ -27,6 +29,8 @@ namespace BunDauPeo.UI
         public int Cell { get; private set; } = -1;
         public int Hp { get; private set; }
         public int MaxHp { get; private set; }
+        public CharacterDefinition Character => _character;
+        public bool Enemy => _enemy;
 
         public void Bind(ChessPiece p, CharacterDefinition c, bool enemy)
         {
@@ -40,12 +44,23 @@ namespace BunDauPeo.UI
             _hpFill.color = enemy ? UiPalette.Current.Chess.EnemyHp : UiPalette.Current.Chess.PlayerHp;
             SetHp(p.Hp, p.MaxHp);
             SetSelected(false);
-            var turns = p.Statuses.Count == 0 ? 0 : p.Statuses.Max(s => s.TurnsLeft);
-            _badge.SetActive(turns > 0);
-            _badgeText.text = turns.ToString();
+            _label.SetActive(UiTuning.Current.Chess.ShowClassText);
+            _labelText.text = ChessViewText.ClassName(p.Class);
+            _labelText.color = UiPalette.Current.Chess.ClassText((ChessClass)p.Class);
+            ShowStatus(p);
             if (!isNew) return;
             FaceRight(StartsFacingRight(enemy));
             Idle();
+        }
+
+        private void ShowStatus(ChessPiece p)
+        {
+            _status.SetActive(p.Statuses.Count > 0);
+            if (p.Statuses.Count == 0) return;
+            var top = ChessEffectText.Top(p.Statuses);
+            _statusPicture.sprite = UiPalette.Current.Chess.Effect((ChessEffectKind)top.Kind, top.Value).Icon;
+            _statusMore.gameObject.SetActive(p.Statuses.Count > 1);
+            _statusMore.text = $"+{p.Statuses.Count - 1}";
         }
 
         public void SetSelected(bool selected) => _base.color = selected ? UiPalette.Current.Chess.SelectedBase

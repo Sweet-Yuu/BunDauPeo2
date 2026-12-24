@@ -598,6 +598,7 @@ namespace BunDauPeo.EditorTools
             // Online đợt 1 (ảnh mô phỏng bản 1): Xoá tài khoản ngay dưới Reset; cả cột dịch lên để Đóng vẫn trên vạch 120 px.
             var language = NewButton("MenuLanguageBtn_PH_700x100", frame, sprite, font, "", ButtonColor, Center, new Vector2(0, 260), new Vector2(700, 100));
             AudioBuilder.BuildMenuSection(frame, sprite, font, new Vector2(0, 101));
+            CutsceneMenuBuilder.Build(frame, sprite, font);
             var reset = BattleSceneBuilder.LabelButton("MenuResetBtn_PH_700x100", frame, sprite, font, "hub.reset", DangerColor, Center, new Vector2(0, -58), new Vector2(700, 100));
             var deleteAccount = BattleSceneBuilder.LabelButton("MenuDeleteAccountBtn_PH_700x100", frame, sprite, font, "menu.delete_account", GreyButton, Center, new Vector2(0, -162), new Vector2(700, 100));
             deleteAccount.GetComponentInChildren<Text>().color = DeleteText;

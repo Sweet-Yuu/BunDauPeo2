@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace BunDauPeo.Rules
 {
     // Lưu dạng số trong StageData.AiLevel: chỉ thêm ở cuối.
-    public enum ChessAiLevel { Easy, Normal }
+    public enum ChessAiLevel { Easy, Normal, Hard }
 
     // AI nhìn trọn một nước của bên mình (spec Trận cờ 5.3): thử từng nước bằng đúng luật, chấm điểm bàn cờ, lấy nước cao nhất.
     // Điểm là số nguyên, đơn vị 1/1000 quân. Đổi số ở đây là đổi kết quả chơi lại: máy và server phải cùng bản.
@@ -21,9 +21,10 @@ namespace BunDauPeo.Rules
         private const int EasyNoise = 2_000;
         private const uint NoiseSalt = 0x9E3779B9;
 
-        // Không đổi s và không dùng tới s.Random, nên không biết trước chí mạng.
+        // Không đổi s và không dùng tới s.Random, nên không biết trước chí mạng. Khó chỉ dành cho nút Auto của người chơi (StageDefinition.Validate chặn ở địch).
         public static ChessMove Choose(GameData data, ChessState s, int level)
         {
+            if (level == (int)ChessAiLevel.Hard) return ChessAiHard.Choose(data, s);
             var moves = ChessRules.LegalMoves(data, s);
             if (moves.Count == 0) throw new InvalidOperationException("no legal move: the battle is over");
             // Trộn cả số lượt: chưa ai đánh thì s.Random đứng yên, điểm ngẫu nhiên lặp lại sẽ làm địch đi qua đi lại mãi.
@@ -46,7 +47,7 @@ namespace BunDauPeo.Rules
             return best;
         }
 
-        private static void Try(GameData data, ChessState s, ChessMove m, ChessState next)
+        internal static void Try(GameData data, ChessState s, ChessMove m, ChessState next)
         {
             next.CopyFrom(s);
             next.NoCrit = true;
@@ -66,7 +67,7 @@ namespace BunDauPeo.Rules
             return best;
         }
 
-        private static long Evaluate(ChessState s, int side)
+        internal static long Evaluate(ChessState s, int side)
         {
             if (s.Result != (int)ChessResult.None)
                 return s.Result == (int)ChessResult.Won == (side == (int)ChessSide.Player) ? WinScore : -WinScore;

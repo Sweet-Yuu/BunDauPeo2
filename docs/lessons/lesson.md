@@ -26,6 +26,21 @@
 
 ## Đang hiệu lực
 
+### L-100 — Lọc PlayMode theo tên class làm chạy cả test `[Explicit]` chạm server thật (2026-12-25)  #process
+- Triệu chứng: chia bộ PlayMode bằng `--filter` có chữ `Online`; `OnlinePlaytest2` (bộ thường luôn bỏ qua) chạy thật, tạo tài khoản thử trên `development` và để sót một cái.
+- Nguyên nhân gốc: test `[Explicit]` vẫn chạy khi bộ lọc khớp tên class của nó.
+- Luật từ nay: chia bộ test thì ghi đủ tên class và bỏ `OnlinePlaytest2` ra; trước khi chạy, so danh sách với các test "Skipped" của lần chạy cả bộ.
+
+### L-099 — Hạ `resizeTextMaxSize` trong builder mà chữ trên màn không nhỏ lại (2026-12-25)  #ui #unity-files
+- Triệu chứng: nút Cutscene đặt cỡ tối đa 26 nhưng chữ Anh vẫn tràn khỏi nút; trong prefab `m_MaxSize` là 36.
+- Nguyên nhân gốc: lúc lưu, Unity kéo `m_MaxSize` lên bằng `m_FontSize`; nút dựng bằng `NewButton` có sẵn cỡ 36.
+- Luật từ nay: bật tự co chữ với cỡ nhỏ hơn mặc định thì đặt `fontSize` và `resizeTextMaxSize` cùng một số.
+
+### L-098 — Chữ Coiny một dòng bị khung tự xếp ép còn nửa chiều cao, dòng dưới đè lên (2026-12-25)  #ui
+- Triệu chứng: bảng giữ chiêu có tiêu đề đè lên mô tả; test chỉ so nội dung chữ nên vẫn xanh, tới lúc xem ảnh mới thấy.
+- Nguyên nhân gốc: với font Coiny, `Text.preferredHeight` của một dòng cỡ 40 chỉ là 21, nên `VerticalLayoutGroup` cấp quá ít chỗ.
+- Luật từ nay: `Text` một dòng nằm trong LayoutGroup thì thêm `LayoutElement.minHeight` ≥ cỡ chữ × 1,2; test layout so chiều cao thật với cỡ chữ, không chỉ so nội dung.
+
 ### L-097 — Thêm field vào `PlayerSave` không đủ để giữ dữ liệu qua lần tắt game khi mất mạng (2026-12-24)  #script #process
 - Triệu chứng: suýt làm "gửi lại trận thắng" chỉ bằng một field mới; mở lại game thì field đó mất vì save server ghi đè bản lưu trên máy.
 - Nguyên nhân gốc: từ khi có online, mở game lấy save **từ server**, bản trên máy chỉ là bản đệm. Cũng vì vậy Reset giữ save cũ trong bộ nhớ là đẩy nó ngược lên server.

@@ -11,6 +11,8 @@ namespace BunDauPeo.UI
     public sealed class ChessEventPlayer : MonoBehaviour
     {
         [SerializeField] private ChessBoardView _board;
+        [SerializeField] private DuelView _duel;
+        [SerializeField] private UltimateStrip _strip;
         [Header("Hiệu ứng chung")]
         [SerializeField] private FrameClip _dust;
         [SerializeField] private FrameClip _hit;
@@ -25,8 +27,18 @@ namespace BunDauPeo.UI
         private Action _onDone;
         private float _wait;
         private float _speed;
+        private Func<string, bool> _takeCutscene;
+        private ChessEvent _ultimate;
 
         public bool Playing { get; private set; }
+
+        // takeCutscene: mèo này có được hiện dải Ulti bây giờ không.
+        public void Init(Func<string, bool> takeCutscene)
+        {
+            _takeCutscene = takeCutscene;
+            _duel.Hide();
+            _strip.Hide();
+        }
 
         // state là trạng thái sau nước đi, chỉ dùng để lấy máu mới của quân vừa phong cấp.
         public void Play(IEnumerable<ChessEvent> events, ChessState state, Action<string> notice, Action onDone)
@@ -46,8 +58,17 @@ namespace BunDauPeo.UI
             if (!Playing) return;
             _speed = speed;
             _wait -= seconds;
+            _duel.Tick(seconds, speed);
             while (Playing && _wait <= 0f)
             {
+                _duel.Hide();
+                if (_strip.IsOpen)
+                {
+                    _strip.Hide();
+                    _wait += UseSkill(_ultimate, _board.Piece(_ultimate.PieceId));
+                    continue;
+                }
+
                 if (_queue.Count > 0)
                 {
                     _wait += Show(_queue.Dequeue());
@@ -68,6 +89,8 @@ namespace BunDauPeo.UI
             {
                 case ChessEventKind.Moved:
                 case ChessEventKind.Bounced:
+                    // Đánh thường diễn ở cảnh phóng to nên trên bàn quân vẫn ở ô cũ, không có gì để lùi.
+                    if (e.Kind == (int)ChessEventKind.Bounced && piece != null && piece.Cell == e.To && piece.Rect.anchoredPosition == _board.Position(e.To)) return 0f;
                     _board.PlayFx(_dust, e.From, _speed);
                     MoveTo(piece, e.From, e.To);
                     return tuning.MoveSeconds;
@@ -80,7 +103,8 @@ namespace BunDauPeo.UI
                     return tuning.NoticeSeconds;
 
                 case ChessEventKind.Struck:
-                    return Strike(e, piece, _board.Piece(e.OtherId));
+                    var target = _board.Piece(e.OtherId);
+                    return e.Skill < 0 && piece != null && target != null ? Duel(e, piece, target) : Strike(e, target);
 
                 case ChessEventKind.Died:
                     if (piece == null) return 0f;
@@ -102,7 +126,10 @@ namespace BunDauPeo.UI
                     return tuning.StrikeSeconds;
 
                 case ChessEventKind.SkillUsed:
-                    return UseSkill(e, piece);
+                    if (e.Skill != ChessRules.UltimateIndex || piece == null || !_takeCutscene(piece.Character.Id)) return UseSkill(e, piece);
+                    _ultimate = e;
+                    _strip.Show(piece.Character, piece.Enemy, piece.SkillAt(e.Skill).DisplayName);
+                    return tuning.UltimateSeconds;
 
                 case ChessEventKind.Promoted:
                     _notice(UiText.Get("chess.promoted"));
@@ -135,30 +162,30 @@ namespace BunDauPeo.UI
             else tween.OnComplete(piece.Idle);
         }
 
-        private float Strike(ChessEvent e, ChessPieceView attacker, ChessPieceView target)
+        // Đòn đánh thường và đòn đánh trả ngay sau nó diễn chung một cảnh phóng to. Bàn cờ bị che nên máu đổi luôn.
+        private float Duel(ChessEvent hit, ChessPieceView attacker, ChessPieceView target)
         {
-            var tuning = UiTuning.Current.Chess;
-            if (target == null) return 0f;
-            // Skill -1 là đòn đánh thường: người đánh áp sát rồi mới ra đòn. Đòn của chiêu thì đứng yên, hiệu ứng chiêu đã bay tới.
-            if (attacker != null && e.Skill < 0)
-            {
-                attacker.Face(attacker.Cell, target.Cell);
-                attacker.transform.SetAsLastSibling();
-                var goal = _board.Position(target.Cell);
-                var gap = attacker.Rect.anchoredPosition - goal;
-                var reach = tuning.StrikeGap * _board.CellSize;
-                if (gap.magnitude > reach)
-                    UiTween.AnchorPos(attacker.Rect, goal + gap.normalized * reach, tuning.StrikeSeconds * 0.5f, Ease.OutSine, manual: true);
-                attacker.Attack(_speed);
-            }
+            ChessEvent? counter = null;
+            if (_queue.Count > 0 && _queue.Peek() is var next && next.Kind == (int)ChessEventKind.Struck && next.Skill < 0 && next.PieceId == hit.OtherId && next.OtherId == hit.PieceId)
+                counter = _queue.Dequeue();
+            _duel.Show(attacker, target, hit, counter);
+            attacker.Face(attacker.Cell, target.Cell);
+            target.SetHp(target.Hp - hit.Value, target.MaxHp);
+            if (counter != null) attacker.SetHp(attacker.Hp - counter.Value.Value, attacker.MaxHp);
+            return UiTuning.Current.Chess.DuelSeconds;
+        }
 
+        // Đòn của chiêu: hiệu ứng chiêu đã bay tới, chỉ còn quân trúng đòn.
+        private float Strike(ChessEvent e, ChessPieceView target)
+        {
+            if (target == null) return 0f;
             var crit = e.Crit;
             target.Hurt(_speed);
             target.SetHp(target.Hp - e.Value, target.MaxHp);
             _board.PlayFx(crit ? _crit : _hit, target.Cell, _speed);
             _board.Float(crit ? $"-{e.Value}!" : $"-{e.Value}", UiPalette.Current.Chess.Damage, target.Cell);
             AudioPlayer.Sound.Play(crit ? SoundCue.HitHeavy : SoundCue.HitLight);
-            return tuning.StrikeSeconds;
+            return UiTuning.Current.Chess.StrikeSeconds;
         }
 
         private float UseSkill(ChessEvent e, ChessPieceView caster)

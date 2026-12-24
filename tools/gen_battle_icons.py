@@ -49,8 +49,18 @@ def lock(p): p.arc(64, 50, 26, 180, 360, GREY, 11); p.poly([(24, 54), (104, 54),
 ICONS = {'Damage': damage, 'Heal': heal, 'AttackUp': attack_up, 'GuardUp': guard_up, 'Curse': curse, 'CritUp': crit_up, 'Stun': stun,
          'Cooldown': cooldown, 'Move': move, 'DoubleMove': double_move, 'ExtraMove': extra_move, 'Castle': castle, 'Auto': auto, 'Lock': lock}
 
+def dashed_frame():
+    # Khung nét đứt màu trắng, viền 16 px: Image kiểu Tiled lặp phần giữa mỗi cạnh. Tô màu bằng Image.
+    from PIL import Image, ImageDraw
+    img = Image.new('RGBA', (64, 64), (255, 255, 255, 0)); d = ImageDraw.Draw(img)
+    for a, b in ((0, 11), (20, 43), (52, 63)):
+        for box in ((a, 0, b, 5), (a, 58, b, 63), (0, a, 5, b), (58, a, 63, b)): d.rectangle(box, fill=(255, 255, 255, 255))
+    return img
+
+
 if __name__ == '__main__':
     dst = sys.argv[1]; os.makedirs(dst, exist_ok=True)
     for name, draw in ICONS.items():
         p = Pen(128); draw(p); p.out().save(f'{dst}/Ico_{name}_PH_128x128.png', optimize=True)
+    dashed_frame().save(f'{dst}/Frame_Dashed_PH_64x64.png', optimize=True)
     print(len(ICONS), 'icon')

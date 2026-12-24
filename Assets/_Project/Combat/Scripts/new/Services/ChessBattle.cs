@@ -42,6 +42,13 @@ namespace BunDauPeo.Combat
             return events;
         }
 
+        // Nút Auto: AI Khó chọn hộ. Nước này vẫn phải đi qua Play để được ghi lại cho server.
+        public ChessMove ChooseForPlayer()
+        {
+            if (!IsPlayerTurn) throw new InvalidOperationException("not the player's turn");
+            return ChessAi.Choose(_data, State, (int)ChessAiLevel.Hard);
+        }
+
         public List<ChessEvent> PlayEnemy()
         {
             if (IsOver || IsPlayerTurn) throw new InvalidOperationException("not the enemy's turn");

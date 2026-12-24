@@ -17,8 +17,10 @@ namespace BunDauPeo.PlayModeTests
     {
         public const string PrepareButton = "PrepareButton_PH_500x130";
         public const string StartButton = "StartButton_PH_460x110";
-        public const string PauseButton = "PauseButton_PH_100x72";
+        public const string PauseButton = "PauseButton_PH_104x72";
         public const string LeaveButton = "LeaveButton_PH_340x110";
+        // Bỏ trận dở thì hỏi lại.
+        public const string LeaveYesButton = "LeaveYesButton_PH_340x110";
 
         // Vua trước, rồi mèo nào còn vừa ô và số suất thì vào.
         public static FormationService SaveTeam()
@@ -61,6 +63,7 @@ namespace BunDauPeo.PlayModeTests
             var tuning = UiTuning.Current.Chess;
             _tuning ??= JsonUtility.ToJson(tuning);
             tuning.EnemyDelay = tuning.MoveSeconds = tuning.StrikeSeconds = tuning.SkillSeconds = tuning.DeathSeconds = tuning.NoticeSeconds = tuning.FloatSeconds = 0f;
+            tuning.DuelSeconds = tuning.DuelZoomSeconds = tuning.DuelHitSeconds = tuning.DuelCounterSeconds = tuning.UltimateSeconds = tuning.UltimateSlideSeconds = 0f;
             var deadline = Time.realtimeSinceStartup + timeout;
             while (!view.Ended)
             {

@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using BunDauPeo.Boot;
+using BunDauPeo.Characters;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Playtest;
@@ -9,6 +10,7 @@ using BunDauPeo.Rules;
 using BunDauPeo.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -21,7 +23,8 @@ namespace BunDauPeo.PlayModeTests
     {
         private const float SceneTimeout = 30f;
         private const float ButtonTimeout = 15f;
-        private const string UseButton = "UseButton_PH_200x100", CancelButton = "CancelButton_PH_200x100", LeaveButton = "LeaveButton_PH_340x110";
+        private const string UseButton = "UseButton_PH_214x100", CancelButton = "CancelButton_PH_214x100", LeaveButton = "LeaveButton_PH_340x110",
+            CastleButton = "CastleButton_PH_450x108";
 
         private string _dir;
         private string _tuning;
@@ -76,6 +79,7 @@ namespace BunDauPeo.PlayModeTests
             // Hoạt cảnh rút về 0 giây: test này kiểm cả ván, nhịp thật do ca bấm dồn kiểm.
             var tuning = UiTuning.Current.Chess;
             tuning.EnemyDelay = tuning.MoveSeconds = tuning.StrikeSeconds = tuning.SkillSeconds = tuning.DeathSeconds = tuning.NoticeSeconds = tuning.FloatSeconds = 0f;
+            tuning.DuelSeconds = tuning.DuelZoomSeconds = tuning.DuelHitSeconds = tuning.DuelCounterSeconds = tuning.UltimateSeconds = tuning.UltimateSlideSeconds = 0f;
 
             var data = ServiceLocator.Get<GameData>();
             ChessBattleView.Open(new ChessBattle(data, opened.Stage, DevOverlay.ChessTeam(data, opened.Stage, false), WinningSeed(data, opened.Stage)));
@@ -118,7 +122,7 @@ namespace BunDauPeo.PlayModeTests
             ChessBattleView.Open(new ChessBattle(data, stage, team, Seed));
             yield return WaitForScene(ChessBattleView.SceneName);
             var view = View();
-            Click("SpeedButton_PH_100x72");
+            Click("SpeedButton_PH_104x72");
 
             var random = new System.Random(7);
             var names = new[] { UseButton, CancelButton };
@@ -208,8 +212,11 @@ namespace BunDauPeo.PlayModeTests
 
             yield return new WaitForSecondsRealtime(0.15f);
             ScreenCapture1080.Capture("t-b-hit.png");
-            yield return null;
-            Click("PauseButton_PH_100x72");
+            yield return Shots("t-d1-duel");
+            // Cảnh phóng to che cả màn 1,5 giây, chưa bấm tạm dừng được.
+            var duel = Object.FindFirstObjectByType<DuelView>(FindObjectsInactive.Include);
+            yield return new WaitUntil(() => !duel.IsOpen);
+            Click("PauseButton_PH_104x72");
             yield return null;
             ScreenCapture1080.Capture("t-b-pause.png");
             yield return null;
@@ -221,8 +228,206 @@ namespace BunDauPeo.PlayModeTests
             yield return new WaitUntil(() => view.WaitingForPlayer || view.Ended);
         }
 
+        // Vua ở D1, Xe ở A1, giữa trống; Mã ở E2. Mỗi mèo chỉ có một nên trận thật chưa bao giờ có hai Xe cùng bên.
+        private static ChessBattle CastleBattle(GameData data)
+        {
+            var stage = data.Stages.Find(s => s.Id == "st_1_4");
+            ChessPlacement Place(string id, int column, int row) => new() { CharacterId = id, Cell = ChessBoard.Cell(column, row), Level = stage.RecommendedLevel };
+            return new ChessBattle(data, stage, new[] { Place("char_long_doi", 3, 0), Place("char_mam_tom", 0, 0), Place("char_cha_com", 4, 1) }, 5);
+        }
+
+        private static ChessPiece Mine(ChessBattleView view, ChessClass c) => view.Battle.State.Pieces.Find(p => p.Side == (int)ChessSide.Player && p.Class == (int)c);
+
+        // Chụp 16:9 và 19,5:9; mỗi lần chụp chờ một khung vì Capture đổi Canvas.
+        private static IEnumerator Shots(string name)
+        {
+            yield return null;
+            ScreenCapture1080.Capture($"{name}.png");
+            yield return null;
+            ScreenCapture1080.Capture($"{name}-long.png", width: 2340, height: 1080);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Menu_CutsceneRow_ShotsAndPick()
+        {
+            yield return BootToLobby();
+            var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            foreach (var language in new[] { Language.En, Language.Vi })
+            {
+                session.SetLanguage(language);
+                SceneManager.LoadScene("Restaurant");
+                yield return null;
+                yield return WaitForScene("Restaurant");
+                yield return new WaitForSecondsRealtime(0.5f);
+                Click("NavTabMenu_PH_320x120");
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shots($"t-d1-menu-{language}".ToLowerInvariant());
+            }
+
+            var row = Object.FindFirstObjectByType<CutsceneOptions>();
+            row.GetComponentsInChildren<Button>().Last().onClick.Invoke();
+            Assert.AreEqual(CutsceneMode.Never, ServiceLocator.Get<BattleSettings>().Cutscene);
+        }
+
+        [UnityTest]
+        public IEnumerator ChessBattle_CastleButton_MovesBoth()
+        {
+            yield return BootToLobby();
+            ChessBattleView.Open(CastleBattle(ServiceLocator.Get<GameData>()));
+            yield return WaitForScene(ChessBattleView.SceneName);
+            var view = View();
+            var king = Mine(view, ChessClass.King);
+            var rook = Mine(view, ChessClass.Rook);
+            Tap(view, king.Cell);
+            yield return Shots("t-d1-castle-button");
+            Tap(view, rook.Cell);
+            Assert.IsEmpty(view.Battle.PlayerMoves, "chạm Xe chỉ là chọn Xe");
+            yield return null;
+            Click(CastleButton);
+            var (kingCell, rookCell) = (view.Input.CastleKingCell, view.Input.CastleRookCell);
+            yield return Shots("t-d1-castle-ghost");
+            Click(UseButton);
+            Assert.AreEqual((int)ChessMoveKind.Castle, view.Battle.PlayerMoves.Single().Kind);
+            Assert.AreEqual((kingCell, rookCell), (king.Cell, rook.Cell));
+            yield return new WaitUntil(() => view.WaitingForPlayer || view.Ended);
+            AssertViewMatches(view);
+        }
+
+        [UnityTest]
+        public IEnumerator ChessBattle_HoldSkill_ShowsTip_ReleaseHides()
+        {
+            yield return BootToLobby();
+            ChessBattleView view = null;
+            EffectTipView tip = null;
+            foreach (var language in new[] { Language.En, Language.Vi })
+            {
+                // Đổi tiếng trước khi mở: trong trận không đổi ngôn ngữ được.
+                GameLanguage.Current = language;
+                ChessBattleView.Open(CastleBattle(ServiceLocator.Get<GameData>()));
+                yield return null;
+                yield return WaitForScene(ChessBattleView.SceneName);
+                view = View();
+                tip = view.GetComponentInChildren<EffectTipView>(true);
+                Tap(view, Mine(view, ChessClass.Knight).Cell);
+                yield return Shots($"t-d1-battle-{language}");
+                var button = GameObject.Find("SkillButton3");
+                yield return Press(button, () => Assert.IsTrue(tip.IsOpen), $"t-d1-tip-{language}");
+                Assert.IsFalse(tip.IsOpen);
+                Assert.AreEqual(-1, view.Input.Skill, "giữ không được vào chiêu");
+            }
+
+            // Khung R: nhiều trạng thái và đang choáng. Sửa thẳng trận: chỉ để xem hình.
+            var knight = Mine(view, ChessClass.Knight);
+            var kinds = new[] { (ChessEffectKind.Stun, 0), (ChessEffectKind.TakenPercent, 150), (ChessEffectKind.AttackPercent, 150), (ChessEffectKind.TakenPercent, 50), (ChessEffectKind.CritBonus, 50) };
+            for (var i = 0; i < 10; i++) knight.Statuses.Add(new ChessStatus { Kind = (int)kinds[i % 5].Item1, Value = kinds[i % 5].Item2, TurnsLeft = 1 + i % 3 });
+            knight.Cooldowns[1] = 3;
+            view.Board.Piece(knight.Id).Bind(knight, ServiceLocator.Get<Roster>().GetOwned().First(c => c.Id == knight.CharacterId), false);
+            Tap(view, knight.Cell);
+            yield return Shots("t-d1-status");
+            var icon = view.GetComponentsInChildren<ChessStatusIcon>().First();
+            yield return Press(icon.gameObject, () => Assert.IsTrue(tip.IsOpen), "t-d1-status-tip");
+            Assert.IsFalse(tip.IsOpen);
+            Tap(view, view.Battle.State.Pieces.First(p => p.Side == (int)ChessSide.Enemy).Cell);
+            yield return Shots("t-d1-enemy");
+        }
+
+        // Giữ tay thật lâu hơn ngưỡng, kiểm và chụp lúc đang giữ, rồi thả (thả xong Button vẫn nhận một lần bấm như trên máy thật).
+        private static IEnumerator Press(GameObject target, System.Action whileHeld, string shot)
+        {
+            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerDownHandler);
+            yield return new WaitForSecondsRealtime(UiTuning.Current.Chess.HoldSeconds + 0.2f);
+            whileHeld();
+            yield return Shots(shot);
+            ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler);
+        }
+
+        [UnityTest]
+        public IEnumerator Skill_DragArea_Confirm_HitsCells()
+        {
+            yield return BootToLobby();
+            var data = ServiceLocator.Get<GameData>();
+            var stage = data.Stages.Find(s => s.Id == "st_1_4");
+            var battle = new ChessBattle(data, stage, DevOverlay.ChessTeam(data, stage, true), 5);
+            var queenPiece = battle.State.Pieces.Find(p => p.Side == (int)ChessSide.Player && p.Class == (int)ChessClass.Queen);
+            queenPiece.Cooldowns[ChessRules.UltimateIndex] = 0;
+            ChessBattleView.Open(battle);
+            yield return WaitForScene(ChessBattleView.SceneName);
+            var view = View();
+            Tap(view, queenPiece.Cell);
+            yield return null;
+            UiDriver.Click(GameObject.Find("SkillButton3").GetComponent<Button>());
+            Assert.AreEqual(ChessAimKind.Place, view.Input.AimKind);
+            var before = view.Input.Target;
+            var goal = battle.LegalMoves().Last(m => m.PieceId == queenPiece.Id && m.Kind == (int)ChessMoveKind.Skill && m.Skill == ChessRules.UltimateIndex && m.To != before).To;
+
+            // Kéo thật qua EventSystem: chạm ở ô đang ngắm, kéo tới ô đích.
+            var from = view.Board.CellAt(before);
+            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, position = OnScreen(from) };
+            var handler = ExecuteEvents.GetEventHandler<IDragHandler>(from.gameObject);
+            Assert.IsNotNull(handler, "đang đặt chiêu thì bàn nhận kéo");
+            ExecuteEvents.Execute(handler, pointer, ExecuteEvents.beginDragHandler);
+            pointer.position = OnScreen(view.Board.CellAt(goal));
+            ExecuteEvents.Execute(handler, pointer, ExecuteEvents.dragHandler);
+            Assert.AreEqual(goal, view.Input.Target);
+            yield return Shots("t-d1-aim");
+            ExecuteEvents.Execute(handler, pointer, ExecuteEvents.endDragHandler);
+
+            var hit = ChessRules.AreaCells(data.Characters.Find(c => c.Id == queenPiece.CharacterId).Ultimate, queenPiece.Cell, goal);
+            var targets = battle.State.Pieces.Where(p => p.Side == (int)ChessSide.Enemy && hit.Contains(p.Cell)).ToDictionary(p => p, p => p.Hp);
+            Assert.IsNotEmpty(targets);
+            Click(UseButton);
+            Assert.IsNull(ExecuteEvents.GetEventHandler<IDragHandler>(from.gameObject), "hết đặt chiêu thì thôi nhận kéo, chạm lệch tay vẫn là bấm");
+            foreach (var pair in targets) Assert.Less(pair.Key.Hp, pair.Value, $"ô {pair.Key.Cell}");
+            yield return new WaitUntil(() => Object.FindAnyObjectByType<UltimateStrip>().IsOpen);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shots("t-d1-ulti");
+            yield return new WaitUntil(() => view.WaitingForPlayer || view.Ended);
+            AssertViewMatches(view);
+        }
+
+        [UnityTest]
+        public IEnumerator ChessBattle_Auto_PlaysToEnd()
+        {
+            yield return BootToLobby();
+            var data = ServiceLocator.Get<GameData>();
+            var stage = data.Stages.Find(s => s.Id == "st_1_1");
+            ServiceLocator.Get<BattleSettings>().Fast = true;
+            ChessBattleView.Open(new ChessBattle(data, stage, DevOverlay.ChessTeam(data, stage, true), 3));
+            yield return WaitForScene(ChessBattleView.SceneName);
+            var view = View();
+            Assert.IsTrue(view.WaitingForPlayer);
+            Click("AutoButton_PH_204x72");
+            Assert.IsFalse(view.WaitingForPlayer);
+            var enemy = view.Battle.State.Pieces.First(p => p.Side == (int)ChessSide.Enemy);
+            Tap(view, enemy.Cell);
+            Assert.AreEqual(enemy.Id, view.Input.SelectedId, "vẫn chạm xem được");
+            yield return Shots("t-d1-auto");
+
+            Time.timeScale = 1f;
+            var deadline = Time.realtimeSinceStartup + 240f;
+            while (!view.Ended)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, $"trận Auto chưa xong, lượt {view.Battle.State.TurnsUsed}");
+                yield return null;
+            }
+
+            Assert.AreEqual((int)ChessResult.Won, view.Battle.State.Result);
+            var battle = view.Battle;
+            Assert.AreEqual(battle.State.Checksum(), ChessReplay.Run(data, stage, battle.Team, battle.Seed, battle.PlayerMoves).Checksum, "server chơi lại ra đúng trận này");
+        }
+
+        private static Vector2 OnScreen(ChessCellView cell)
+        {
+            var canvas = cell.GetComponentInParent<Canvas>().rootCanvas;
+            return RectTransformUtility.WorldToScreenPoint(canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, cell.Rect.position);
+        }
+
+        // Đánh thường: số nằm trong cảnh phóng to. Chiêu: số bay trên bàn.
         private static Text FloatingNumber() => Object.FindObjectsByType<Text>(FindObjectsSortMode.None)
-            .FirstOrDefault(t => t.name.StartsWith("FloatTemplate(Clone)") && t.gameObject.activeInHierarchy);
+            .FirstOrDefault(t => (t.name.StartsWith("FloatTemplate(Clone)") || t.name.StartsWith("DamageText")) && t.gameObject.activeInHierarchy);
 
         private static void AssertViewMatches(ChessBattleView view)
         {
@@ -265,18 +470,20 @@ namespace BunDauPeo.PlayModeTests
             }
 
             var from = view.Battle.State.Pieces.Find(p => p.Id == move.PieceId).Cell;
-            if (view.Input.SelectedId != move.PieceId)
-            {
-                var marks = view.Input.Marks();
-                // Ô của quân này đang là chỗ nhập thành của Vua đang chọn: chạm một ô trống để bỏ chọn trước.
-                if (marks[from] != ChessCellMark.None)
-                    Tap(view, Enumerable.Range(0, ChessBoard.Cells).First(c => marks[c] == ChessCellMark.None && view.Battle.State.Pieces.All(p => p.Cell != c)));
-                Tap(view, from);
-            }
-
-            if (move.Kind != (int)ChessMoveKind.Skill)
+            if (view.Input.SelectedId != move.PieceId) Tap(view, from);
+            if (move.Kind == (int)ChessMoveKind.Move)
             {
                 Tap(view, move.To);
+                yield break;
+            }
+
+            if (move.Kind == (int)ChessMoveKind.Castle)
+            {
+                yield return null;
+                Click(CastleButton);
+                yield return null;
+                Tap(view, move.To);
+                Click(UseButton);
                 yield break;
             }
 

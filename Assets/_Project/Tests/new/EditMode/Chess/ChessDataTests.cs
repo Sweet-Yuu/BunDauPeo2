@@ -155,6 +155,15 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void Stage_Validate_HardAi_Error()
+        {
+            var stage = Stage((ChessClass.King, 3, 5));
+            CollectionAssert.IsEmpty(stage.Validate());
+            TestData.Edit(stage, so => so.FindProperty("_aiLevel").intValue = (int)ChessAiLevel.Hard);
+            Assert.That(stage.Validate(), Has.Some.StartsWith("AiLevel"));
+        }
+
+        [Test]
         public void Stage_Validate_TwoKings_Error() =>
             Assert.That(Stage((ChessClass.King, 3, 5), (ChessClass.King, 2, 5)).Validate(), Has.Some.Contains("King"));
 

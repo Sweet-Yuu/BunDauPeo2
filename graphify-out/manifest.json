@@ -153,9 +153,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/OnlineStartup.cs": {
-    "mtime": 1798126820.558702,
-    "seen": 1798127801.4285555,
-    "ast_hash": "c93b6c85d3398176776acb5abe3411c4",
+    "mtime": 1798131821.2957852,
+    "seen": 1798132757.9489825,
+    "ast_hash": "985dda12ab878d299855f1d418ca5c65",
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/ServerChoice.cs": {
@@ -321,9 +321,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Data/StageDefinition.cs": {
-    "mtime": 1798100595.4806707,
-    "seen": 1798102855.1790876,
-    "ast_hash": "3975a7401799ab8b4396c27a5c3f47d2",
+    "mtime": 1798132161.4306386,
+    "seen": 1798132757.94917,
+    "ast_hash": "c9fbcd48429aae77d59fb26768e3ce1d",
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Data/WaveDefinition.cs": {
@@ -489,9 +489,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Save/PlayerSave.cs": {
-    "mtime": 1798126820.5647955,
-    "seen": 1798127801.428914,
-    "ast_hash": "5c8940e96b35d4da0ab03aec8215736f",
+    "mtime": 1798132161.431682,
+    "seen": 1798132757.9493656,
+    "ast_hash": "b0d7a4b59dbd1898eed799672cb2963e",
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Save/SaveService.cs": {
@@ -621,9 +621,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/ArtQuality/AudioBuilder.cs": {
-    "mtime": 1797924924.931631,
-    "seen": 1797925135.2863977,
-    "ast_hash": "55307199c6b2752265b12893933c6a64",
+    "mtime": 1798131821.3008027,
+    "seen": 1798132757.949502,
+    "ast_hash": "66953f1e0ed1ad9986bdcd6bc7613975",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/ArtQuality/AudioFolderImporter.cs": {
@@ -735,9 +735,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/NavBarBuilder.cs": {
-    "mtime": 1798052032.4980593,
-    "seen": 1798060557.9423435,
-    "ast_hash": "24d8691edb3e30fc2b537ca76b35aa84",
+    "mtime": 1798131821.3008027,
+    "seen": 1798132757.9496448,
+    "ast_hash": "aaff41d71f7716180a3430bc4309a1d6",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/OverlayPrefabBuilder.cs": {
@@ -759,9 +759,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/StageSelectSceneBuilder.cs": {
-    "mtime": 1798119086.473637,
-    "seen": 1798119642.5028813,
-    "ast_hash": "90c95529b8637c9a49617cc152d68cbd",
+    "mtime": 1798130347.518213,
+    "seen": 1798132757.949665,
+    "ast_hash": "1e782f29c5c4f4c982a3ee4db5419c46",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/StorySceneBuilder.cs": {
@@ -1341,9 +1341,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/SmokeLoopTests.cs": {
-    "mtime": 1798127575.0977829,
-    "seen": 1798127801.4300914,
-    "ast_hash": "6cdeb18e84e7d6aa24aa223a81ce813b",
+    "mtime": 1798130389.5571463,
+    "seen": 1798132757.9503205,
+    "ast_hash": "b4e257fa08adeb0449b6904b830b959d",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/TitleFirstRunPlayTests.cs": {
@@ -1857,9 +1857,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/UiTuningTests.cs": {
-    "mtime": 1798113796.7147028,
-    "seen": 1798118002.8357224,
-    "ast_hash": "8d81102b90a71f171e0ee18a48c41033",
+    "mtime": 1798132161.108438,
+    "seen": 1798132757.9508603,
+    "ast_hash": "f44191368ee45c4ee6cc38fe34e03dc5",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Core/WalletTests.cs": {
@@ -2109,9 +2109,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/HardcodedTextTests.cs": {
-    "mtime": 1798113796.7116883,
-    "seen": 1798118002.8359482,
-    "ast_hash": "3ffe4f21106737c9b2b05f3f7a1ec42f",
+    "mtime": 1798133841.5477772,
+    "seen": 1798134149.9736407,
+    "ast_hash": "062c43cfbb73b92df3a75dddcc99d6f8",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Localization/LocalizedNameTests.cs": {
@@ -2775,9 +2775,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/StageInfoPopup.cs": {
-    "mtime": 1798112524.1526282,
-    "seen": 1798118002.8366127,
-    "ast_hash": "ad163858d04bfdee48230580f67b9ec3",
+    "mtime": 1798130547.6981187,
+    "seen": 1798132757.9518387,
+    "ast_hash": "be8bbcd93de6c0dc42d26c5eb8b7e383",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/StageMapView.cs": {
@@ -2937,9 +2937,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/DevOverlay.cs": {
-    "mtime": 1798103861.351186,
-    "seen": 1798105093.0341868,
-    "ast_hash": "0723837f3e9f2b24dbe20138aafe24a0",
+    "mtime": 1798132161.4362423,
+    "seen": 1798132757.951997,
+    "ast_hash": "0c421e5cfa5d5fad17231118ab67a147",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Hub/HubNav.cs": {
@@ -3381,21 +3381,21 @@
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiPalette.cs": {
-    "mtime": 1798112437.3748655,
-    "seen": 1798118002.8371549,
-    "ast_hash": "581555f3c8bacdff1b2ef06538c0b9af",
+    "mtime": 1798132161.433644,
+    "seen": 1798132757.9524212,
+    "ast_hash": "d74dc0dfe1998389c8c8d3cc0bd377a0",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiTuning.cs": {
-    "mtime": 1798101504.2097735,
-    "seen": 1798102855.1811373,
-    "ast_hash": "dbde33300d397f15771498550ea1eeda",
+    "mtime": 1798131821.2967908,
+    "seen": 1798132757.9524257,
+    "ast_hash": "1f301c177a330fdec802071e536d5fad",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/UiTween.cs": {
-    "mtime": 1797448527.8875103,
-    "seen": 1797925135.2885416,
-    "ast_hash": "14f35da1d1e77a458198b357f864bdb6",
+    "mtime": 1798131821.2967908,
+    "seen": 1798132757.9524305,
+    "ast_hash": "d1c62d9fb6eb5519e8a8c1e238706d14",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/WaitDriver.cs": {
@@ -3645,9 +3645,9 @@
     "semantic_hash": ""
   },
   "docs/decisions/decisions.md": {
-    "mtime": 1798126820.5816007,
-    "seen": 1798127801.4325619,
-    "ast_hash": "e9cd82ec5c76696ebbcca9d0f3971424",
+    "mtime": 1798129097.7363975,
+    "seen": 1798132757.9527712,
+    "ast_hash": "4759d809a712192aa7d606252f815c08",
     "semantic_hash": ""
   },
   "docs/design/game-design.md": {
@@ -3663,15 +3663,15 @@
     "semantic_hash": ""
   },
   "docs/design/screen-flow.md": {
-    "mtime": 1798126820.5826004,
-    "seen": 1798127801.4325783,
-    "ast_hash": "b7f7ed7056c584a7f1188db8a4120c66",
+    "mtime": 1798132270.5217607,
+    "seen": 1798132757.952787,
+    "ast_hash": "6e54e561bab95753e4c0be614c323da0",
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
-    "mtime": 1798126820.603483,
-    "seen": 1798127801.4325833,
-    "ast_hash": "b18ef5730f2c7de844796499f8186101",
+    "mtime": 1798132249.650295,
+    "seen": 1798132757.9527924,
+    "ast_hash": "9050d556e374c93526de2991aad53b05",
     "semantic_hash": ""
   },
   "docs/guides/architecture.md": {
@@ -3705,9 +3705,9 @@
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
-    "mtime": 1798126820.6070771,
-    "seen": 1798127801.4326215,
-    "ast_hash": "5680a2980f0b933f2edd0ee096493a34",
+    "mtime": 1798135938.1913545,
+    "seen": 1798136285.3972006,
+    "ast_hash": "85917271c1fc9580d7c1006c6315d0bd",
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
@@ -3765,9 +3765,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1798126820.610687,
-    "seen": 1798127801.4326859,
-    "ast_hash": "5b898cb917c32c4459d41dc743ca4b2e",
+    "mtime": 1798132263.92903,
+    "seen": 1798132757.952893,
+    "ast_hash": "9be59bb416de45f4495004deadf791e6",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -3783,9 +3783,9 @@
     "semantic_hash": ""
   },
   "docs/studio/board.md": {
-    "mtime": 1798125139.4251971,
-    "seen": 1798125671.2674792,
-    "ast_hash": "450c686df553328bca4523588bc483c2",
+    "mtime": 1798129120.8859303,
+    "seen": 1798132757.9529085,
+    "ast_hash": "8ad27d0dcfe4ff5f77d7eed14a2d68ae",
     "semantic_hash": ""
   },
   "docs/studio/brief.md": {
@@ -4419,9 +4419,9 @@
     "semantic_hash": ""
   },
   "docs/vision/vision.md": {
-    "mtime": 1798097231.6462972,
-    "seen": 1798099819.0832727,
-    "ast_hash": "616937ff3661bba5904bc6ec70494bb6",
+    "mtime": 1798128947.1785474,
+    "seen": 1798132757.953583,
+    "ast_hash": "2108ade53be649d0b0a3f1cbf9d09e60",
     "semantic_hash": ""
   },
   "Assets/WebGLTemplates/BunDauPeoWeb/TemplateData/MemoryProfiler.png": {
@@ -5175,15 +5175,15 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798120726.6461883,
-    "seen": 1798125671.267541,
-    "ast_hash": "09a8c916334e9b5cedd5cff80ce18221",
+    "mtime": 1798128984.120704,
+    "seen": 1798132757.9529705,
+    "ast_hash": "9499accca12a0212b2cebdbd7da535fb",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
-    "mtime": 1798097231.6398652,
-    "seen": 1798099819.0832462,
-    "ast_hash": "0a5d8e6331cb742f6e78f8768a4d7f02",
+    "mtime": 1798128946.36411,
+    "seen": 1798132757.9535334,
+    "ast_hash": "7a7be62e436ae98e01302df930077910",
     "semantic_hash": ""
   },
   "ReferenceImages/title-storefront-city-isometric-en.jpg": {
@@ -5391,21 +5391,21 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-24-kattery-chess-battle.md": {
-    "mtime": 1798120619.6113827,
-    "seen": 1798125671.2677646,
-    "ast_hash": "ff7f95d1472f7dc3b29b21f1635bfca8",
+    "mtime": 1798136269.6142812,
+    "seen": 1798136285.397446,
+    "ast_hash": "3ee91f02963dc5ad641238657c5ce09f",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-24-kattery-chess-battle-design.md": {
-    "mtime": 1798126820.613754,
-    "seen": 1798127801.4333088,
-    "ast_hash": "8b8dff45096970115162f8e12ce8475d",
+    "mtime": 1798128947.1675158,
+    "seen": 1798132757.9535394,
+    "ast_hash": "75e5768fa666900b821ea088434b1a0f",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-24-kattery-chess-battle-mockup.html": {
-    "mtime": 1798057876.5995748,
-    "seen": 1798060557.9446785,
-    "ast_hash": "c085737090459432181df824818647a3",
+    "mtime": 1798128947.1775465,
+    "seen": 1798132757.9535446,
+    "ast_hash": "c6475f71a6dad8cd50582d2fc0a49356",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/old/2026-12-24-kattery-chess-battle-mockup-v1.html": {
@@ -6117,9 +6117,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Chess/ChessAi.cs": {
-    "mtime": 1798109467.6472647,
-    "seen": 1798110244.1530418,
-    "ast_hash": "1f33c940cf82216d806492fafc08c9ae",
+    "mtime": 1798132161.429642,
+    "seen": 1798132757.950042,
+    "ast_hash": "2a40eb3a341b73217627c97059c6276e",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Chess/ChessBoard.cs": {
@@ -6201,9 +6201,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessTestData.cs": {
-    "mtime": 1798114273.8482418,
-    "seen": 1798118002.8354895,
-    "ast_hash": "b2fed0d0b7c1253fe4a84b121611244c",
+    "mtime": 1798132672.680527,
+    "seen": 1798132757.9506137,
+    "ast_hash": "0f007e8bb80d4a21a5ef39422b6bf306",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessTurnTests.cs": {
@@ -6213,9 +6213,9 @@
     "semantic_hash": ""
   },
   "ServerModule/BunDauPeoServer.Tests/ChessParityTests.cs": {
-    "mtime": 1798098586.7311604,
-    "seen": 1798099819.0826678,
-    "ast_hash": "2747ef464ddb699f83661bb860c944b6",
+    "mtime": 1798132161.438231,
+    "seen": 1798132757.9525912,
+    "ast_hash": "c91d106cb22e045016df7ff892df2f80",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-24-kattery-restaurant-farm.md": {
@@ -6255,9 +6255,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Combat/Scripts/new/Services/ChessBattle.cs": {
-    "mtime": 1798111625.3711202,
-    "seen": 1798118002.8341537,
-    "ast_hash": "13f9865090b295000c9620bbc06451d5",
+    "mtime": 1798133598.9254708,
+    "seen": 1798134149.9716642,
+    "ast_hash": "c13764d2288b5dec64257b9cd45d52f2",
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Animation/FrameClip.cs": {
@@ -6267,9 +6267,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/ArtQuality/BattleArtImporter.cs": {
-    "mtime": 1798100850.2129326,
-    "seen": 1798102855.1792836,
-    "ast_hash": "d9a7ceee941d85f9cfa96f225f6e95d6",
+    "mtime": 1798130347.51618,
+    "seen": 1798132757.949512,
+    "ast_hash": "7ee7b3ce550d4db40ce453688d60a6ee",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/CharacterDefinitionEditor.cs": {
@@ -6279,93 +6279,93 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/Data/ChessDataSetup.cs": {
-    "mtime": 1798114222.4755056,
-    "seen": 1798118002.8344932,
-    "ast_hash": "ff63da6e8f0ee7b3be4beba1a470cc6e",
+    "mtime": 1798132161.4353242,
+    "seen": 1798132757.9495604,
+    "ast_hash": "2c976ad9bbe1d8eb2a988e800f60e9b7",
     "semantic_hash": ""
   },
   "Assets/_Project/Editor/new/SceneBuilders/ChessBattleBuilder.cs": {
-    "mtime": 1798112587.7867575,
-    "seen": 1798118002.8345299,
-    "ast_hash": "6628bdbd5f74b509253346361cfeb1c1",
+    "mtime": 1798132236.7624986,
+    "seen": 1798132757.9495995,
+    "ast_hash": "fb3df5fb5d79c1b459b23b7658250b33",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/ChessBattlePlayTests.cs": {
-    "mtime": 1798119426.017408,
-    "seen": 1798119642.5032794,
-    "ast_hash": "0d06c396b17e62c82dc02531a2da03e2",
+    "mtime": 1798134678.7815278,
+    "seen": 1798135303.5978992,
+    "ast_hash": "1e4dd9f1cfed30c0b9897320fa141997",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessBattleTests.cs": {
-    "mtime": 1798109412.4271753,
-    "seen": 1798110244.153553,
-    "ast_hash": "8ed8859fc88bd07a697deb52b86f2e59",
+    "mtime": 1798130347.5191896,
+    "seen": 1798132757.9505765,
+    "ast_hash": "b6354c6d1abb40edcbc91f4eb69f5c7a",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessDataTests.cs": {
-    "mtime": 1798100590.0894897,
-    "seen": 1798102855.1799388,
-    "ast_hash": "d87d25962c01d11e5b0bde9f551fb88f",
+    "mtime": 1798132161.4372423,
+    "seen": 1798132757.9505918,
+    "ast_hash": "94d4a09bac926b5551611256a17257a6",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessBattleView.cs": {
-    "mtime": 1798112276.806571,
-    "seen": 1798118002.8365195,
-    "ast_hash": "09b5e3f7f87ce64677847013421c89a6",
+    "mtime": 1798132161.433644,
+    "seen": 1798132757.9517086,
+    "ast_hash": "cd44f25b51f418bf42b7906e5e724316",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessBoardInput.cs": {
-    "mtime": 1798101504.1116784,
-    "seen": 1798102855.1807444,
-    "ast_hash": "b904e2a2cb2e939d1901b97e55504acc",
+    "mtime": 1798132161.4326344,
+    "seen": 1798132757.9517136,
+    "ast_hash": "491ee00de823e5668d140e888716a362",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessBoardView.cs": {
-    "mtime": 1798101504.1126776,
-    "seen": 1798102855.1807475,
-    "ast_hash": "9680d395f8252f72729693b2034d2007",
+    "mtime": 1798130347.3924856,
+    "seen": 1798132757.9517195,
+    "ast_hash": "1151bc4d5a0d2ee66ef512881ba09bdb",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessCellView.cs": {
-    "mtime": 1798101504.1146872,
-    "seen": 1798102855.1807506,
-    "ast_hash": "e68614f16d997d96f978003ce0ab79b3",
+    "mtime": 1798131821.2988086,
+    "seen": 1798132757.9517248,
+    "ast_hash": "766e68a65501bf7b4f27a75d7ffa32b3",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessEventPlayer.cs": {
-    "mtime": 1798101504.1167908,
-    "seen": 1798102855.1807537,
-    "ast_hash": "d95787d9e97979ea1a52226514127ee1",
+    "mtime": 1798131821.2988086,
+    "seen": 1798132757.9517357,
+    "ast_hash": "7c31b87a4659740282e6816beafcdf33",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessPieceView.cs": {
-    "mtime": 1798101504.1362884,
-    "seen": 1798102855.1807566,
-    "ast_hash": "c225e466dd52a95ac3f8b0b4e277ac2f",
+    "mtime": 1798131821.2978032,
+    "seen": 1798132757.9517407,
+    "ast_hash": "2e701a0555c58e05e49c78773ef2b58e",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessSkillButton.cs": {
-    "mtime": 1798109487.1509159,
-    "seen": 1798110244.1546774,
-    "ast_hash": "6cd8194b80a4df3c9732bf1f44f712b4",
+    "mtime": 1798130347.446049,
+    "seen": 1798132757.9517453,
+    "ast_hash": "4d6872519d00ccc2f4bf8c614f14a5e7",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessSkillPanel.cs": {
-    "mtime": 1798101504.139294,
-    "seen": 1798102855.1807637,
-    "ast_hash": "e5b9e82cdf8cbc06bb54323e82a53082",
+    "mtime": 1798130347.4470625,
+    "seen": 1798132757.951751,
+    "ast_hash": "cb93951677d4a0efe32e6a178663016f",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessUnitCard.cs": {
-    "mtime": 1798112437.326676,
-    "seen": 1798118002.8365638,
-    "ast_hash": "4a08d726511c01cbdc83bcf18d372800",
+    "mtime": 1798130347.4490614,
+    "seen": 1798132757.9517605,
+    "ast_hash": "9554408b6bc261650e8eb8215669a0f0",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Combat/ChessViewText.cs": {
-    "mtime": 1798107333.8924844,
-    "seen": 1798107406.7604873,
-    "ast_hash": "3ca0c07c2af24507580394a48609b34b",
+    "mtime": 1798130347.47671,
+    "seen": 1798132757.9517653,
+    "ast_hash": "4ff4dc906580aa10f29981ebfe3a3cec",
     "semantic_hash": ""
   },
   "Assets/_Project/UI/Scripts/new/Shared/FramePlayer.cs": {
@@ -7017,9 +7017,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Gameplay/ChessSteps.cs": {
-    "mtime": 1798113222.5590453,
-    "seen": 1798118002.8351834,
-    "ast_hash": "646e72bf1fddc179d879ed122b5b9ccd",
+    "mtime": 1798133598.92246,
+    "seen": 1798134149.972799,
+    "ast_hash": "b37be3164d69de2d422eb040df300756",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Combat/FormationServiceTests.cs": {
@@ -7338,6 +7338,288 @@
     "mtime": 1798125364.2233415,
     "seen": 1798125671.263993,
     "ast_hash": "582c00e1bde8456acecbaf9922a112f1",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Combat/Scripts/new/Services/ChessBattleCheck.cs": {
+    "mtime": 1798132161.4754045,
+    "seen": 1798132757.9491932,
+    "ast_hash": "a2b1a46951fbbad4dd4d1c3a194988f2",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Core/Scripts/new/Save/BattleSettings.cs": {
+    "mtime": 1798132161.431682,
+    "seen": 1798132757.9493437,
+    "ast_hash": "fb1349e6de829dd565c85575a6d7def0",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Editor/new/SceneBuilders/CutsceneMenuBuilder.cs": {
+    "mtime": 1798134818.7755363,
+    "seen": 1798135303.5969641,
+    "ast_hash": "91c34ec4bd91bb29971280f882a64775",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Chess/ChessAiHard.cs": {
+    "mtime": 1798132641.8929088,
+    "seen": 1798132757.950048,
+    "ast_hash": "526f6d7f77fe5c79bf70dded75ec3f38",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessAiHardTests.cs": {
+    "mtime": 1798133598.9274764,
+    "seen": 1798134149.973079,
+    "ast_hash": "eb9e529a04cce7a92eab6fddfec6309c",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessAimDuelTests.cs": {
+    "mtime": 1798131821.294777,
+    "seen": 1798132757.9505663,
+    "ast_hash": "feb4e769a859d6809118776248c00c97",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessAutoTests.cs": {
+    "mtime": 1798133598.926471,
+    "seen": 1798134149.9730992,
+    "ast_hash": "617b2e600eb617b0c469e16b35208402",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Chess/ChessBattleUiTests.cs": {
+    "mtime": 1798131821.3018024,
+    "seen": 1798132757.950581,
+    "ast_hash": "98c1b1bfaf893d6ec3a858f1e9987773",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessEffectText.cs": {
+    "mtime": 1798133598.9234748,
+    "seen": 1798134149.9742734,
+    "ast_hash": "77666b2048a6f7a7d4d56dcbbeae49e1",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/ChessStatusIcon.cs": {
+    "mtime": 1798130347.448062,
+    "seen": 1798132757.9517555,
+    "ast_hash": "831fbdc1d6053631f883a096b9ad313b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/DuelSideView.cs": {
+    "mtime": 1798131821.2832325,
+    "seen": 1798132757.9517758,
+    "ast_hash": "7774926839784c03bed8f42eae809683",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/DuelView.cs": {
+    "mtime": 1798131821.2857583,
+    "seen": 1798132757.9517806,
+    "ast_hash": "1433f698a28cb546dfe3dddb1acba73f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/EffectTipView.cs": {
+    "mtime": 1798130347.4777255,
+    "seen": 1798132757.9517853,
+    "ast_hash": "975b36d896b284c8703e859c06c2bb57",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/HoldPress.cs": {
+    "mtime": 1798130347.481707,
+    "seen": 1798132757.9518187,
+    "ast_hash": "3a8063a74566b93aed237f4847caf798",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/SkillAimView.cs": {
+    "mtime": 1798131821.2887633,
+    "seen": 1798132757.9518342,
+    "ast_hash": "3b70826917660fab4ceca1160779bcb7",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Combat/UltimateStrip.cs": {
+    "mtime": 1798131821.2867568,
+    "seen": 1798132757.9518757,
+    "ast_hash": "fd6a8c8529c1dc66c7ec18a2c4ded03b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/UI/Scripts/new/Hub/CutsceneOptions.cs": {
+    "mtime": 1798131821.2907631,
+    "seen": 1798132757.951992,
+    "ast_hash": "42559bff9643fa7bebf6ffeb4c12e725",
+    "semantic_hash": ""
+  },
+  "tools/gen_battle_icons.py": {
+    "mtime": 1798130347.51618,
+    "seen": 1798132757.9526732,
+    "ast_hash": "96819b27d1f9cd8c175dd84cc9bcbe88",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Frame_Dashed_PH_64x64.png": {
+    "mtime": 1798130348.2134745,
+    "seen": 1798132757.9542346,
+    "ast_hash": "6b13a9d373bad9d27a1e375ab53631a6",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_AttackUp_PH_128x128.png": {
+    "mtime": 1798130347.4837072,
+    "seen": 1798132757.9542396,
+    "ast_hash": "248812f58dc768e4f87453eb5ad91f8e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Auto_PH_128x128.png": {
+    "mtime": 1798130347.4862235,
+    "seen": 1798132757.9542444,
+    "ast_hash": "cba5dc5720ce98c215fc6765aaf1d3a7",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Castle_PH_128x128.png": {
+    "mtime": 1798130347.4897425,
+    "seen": 1798132757.9542494,
+    "ast_hash": "669f3030276ca4a88139eaf7a136ed70",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Cooldown_PH_128x128.png": {
+    "mtime": 1798130347.4927409,
+    "seen": 1798132757.9542549,
+    "ast_hash": "a597be4d9f1eb64125a2f7bdf82aaf75",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_CritUp_PH_128x128.png": {
+    "mtime": 1798130347.4947407,
+    "seen": 1798132757.9542599,
+    "ast_hash": "5ba39cb55cb4ef3b78bcadfa5e8c5e93",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Curse_PH_128x128.png": {
+    "mtime": 1798130347.4971182,
+    "seen": 1798132757.9542646,
+    "ast_hash": "16969c396c1fe35bb8bcfa9b1c638dbd",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Damage_PH_128x128.png": {
+    "mtime": 1798130347.5001187,
+    "seen": 1798132757.954269,
+    "ast_hash": "6f9870862583f87258489aac91ec265f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_DoubleMove_PH_128x128.png": {
+    "mtime": 1798130347.5021167,
+    "seen": 1798132757.9542732,
+    "ast_hash": "1d36f202d290f49bc06a9ff279efb32a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_ExtraMove_PH_128x128.png": {
+    "mtime": 1798130347.503125,
+    "seen": 1798132757.954278,
+    "ast_hash": "a499add56e72b2a41fceacafb099d5f1",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_GuardUp_PH_128x128.png": {
+    "mtime": 1798130347.50565,
+    "seen": 1798132757.9542825,
+    "ast_hash": "8d9b5d10c3e916128f5b2985f4c5689e",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Heal_PH_128x128.png": {
+    "mtime": 1798130347.5076742,
+    "seen": 1798132757.954287,
+    "ast_hash": "da13dd9bc4b21262b14c9fa4628a23d2",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Lock_PH_128x128.png": {
+    "mtime": 1798130347.509668,
+    "seen": 1798132757.9542918,
+    "ast_hash": "ccff7f8419de11a3d9028f54c280e343",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Move_PH_128x128.png": {
+    "mtime": 1798130347.511667,
+    "seen": 1798132757.9542964,
+    "ast_hash": "134394863bddefcf0fa7810097a5791f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Art/new/Battle/Icon/Ico_Stun_PH_128x128.png": {
+    "mtime": 1798130347.5136647,
+    "seen": 1798132757.9543006,
+    "ast_hash": "4df832bbb5a8b91db97f0b89c49be293",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_AttackUp_PH_128x128.png": {
+    "mtime": 1798128947.1326232,
+    "seen": 1798132757.9557753,
+    "ast_hash": "248812f58dc768e4f87453eb5ad91f8e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Auto_PH_128x128.png": {
+    "mtime": 1798128947.1352909,
+    "seen": 1798132757.95578,
+    "ast_hash": "cba5dc5720ce98c215fc6765aaf1d3a7",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Castle_PH_128x128.png": {
+    "mtime": 1798128947.1366184,
+    "seen": 1798132757.9557848,
+    "ast_hash": "669f3030276ca4a88139eaf7a136ed70",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Cooldown_PH_128x128.png": {
+    "mtime": 1798128947.1384313,
+    "seen": 1798132757.9557898,
+    "ast_hash": "a597be4d9f1eb64125a2f7bdf82aaf75",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_CritUp_PH_128x128.png": {
+    "mtime": 1798128947.149522,
+    "seen": 1798132757.955795,
+    "ast_hash": "5ba39cb55cb4ef3b78bcadfa5e8c5e93",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Curse_PH_128x128.png": {
+    "mtime": 1798128947.1511781,
+    "seen": 1798132757.9557998,
+    "ast_hash": "16969c396c1fe35bb8bcfa9b1c638dbd",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Damage_PH_128x128.png": {
+    "mtime": 1798128947.1531024,
+    "seen": 1798132757.9558043,
+    "ast_hash": "6f9870862583f87258489aac91ec265f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_DoubleMove_PH_128x128.png": {
+    "mtime": 1798128947.1556377,
+    "seen": 1798132757.955809,
+    "ast_hash": "1d36f202d290f49bc06a9ff279efb32a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_ExtraMove_PH_128x128.png": {
+    "mtime": 1798128947.1572497,
+    "seen": 1798132757.9558134,
+    "ast_hash": "a499add56e72b2a41fceacafb099d5f1",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_GuardUp_PH_128x128.png": {
+    "mtime": 1798128947.1591804,
+    "seen": 1798132757.955818,
+    "ast_hash": "8d9b5d10c3e916128f5b2985f4c5689e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Heal_PH_128x128.png": {
+    "mtime": 1798128947.16018,
+    "seen": 1798132757.955823,
+    "ast_hash": "da13dd9bc4b21262b14c9fa4628a23d2",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Lock_PH_128x128.png": {
+    "mtime": 1798128947.1624105,
+    "seen": 1798132757.9558277,
+    "ast_hash": "ccff7f8419de11a3d9028f54c280e343",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Move_PH_128x128.png": {
+    "mtime": 1798128947.1639905,
+    "seen": 1798132757.9558325,
+    "ast_hash": "134394863bddefcf0fa7810097a5791f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-12-24-battle-art-ph/Ico_Stun_PH_128x128.png": {
+    "mtime": 1798128947.1665175,
+    "seen": 1798132757.9558372,
+    "ast_hash": "4df832bbb5a8b91db97f0b89c49be293",
     "semantic_hash": ""
   }
 }

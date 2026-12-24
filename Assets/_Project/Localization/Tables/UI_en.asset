@@ -2565,7 +2565,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2957493403873291
-    m_Localized: No effects
+    m_Localized: No status
     m_Metadata:
       m_Items: []
   - m_Id: 2957493403873292
@@ -2589,7 +2589,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2957493416456194
-    m_Localized: No target in range
+    m_Localized: No target
     m_Metadata:
       m_Items: []
   - m_Id: 2957493416456195
@@ -2865,6 +2865,214 @@ MonoBehaviour:
   - m_Id: 3010763598032896
     m_Localized: The game was updated mid-battle, so there is no reward. Stamina
       was refunded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886793306112
+    m_Localized: usual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466880
+    m_Localized: 'Attack {0}
+
+      Crit {1}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466881
+    m_Localized: Status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466882
+    m_Localized: Stunned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466883
+    m_Localized: Cooldown {0} moves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466884
+    m_Localized: "Ultimate \xB7 cooldown {0} moves"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466885
+    m_Localized: Pick a target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466886
+    m_Localized: Drag to place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466887
+    m_Localized: Tap Use to cast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466888
+    m_Localized: Castle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466889
+    m_Localized: King and Rook move to the faded spots. Counts as one move.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466890
+    m_Localized: King and Rook move to the faded spots. Counts as one move. Tap the
+      other Rook to switch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466891
+    m_Localized: "\u2212{0} moves"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466892
+    m_Localized: Move {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466893
+    m_Localized: Like {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466894
+    m_Localized: "{0} \xB7 {1} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466895
+    m_Localized: "{0} \xB7 {1} turns left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466896
+    m_Localized: Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466897
+    m_Localized: Hits for {0}% attack, no counterattack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466898
+    m_Localized: Heal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466899
+    m_Localized: Restores {0}% of max HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466900
+    m_Localized: Attack up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466901
+    m_Localized: "Attack \xD7{1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466902
+    m_Localized: Damage taken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466903
+    m_Localized: Takes only {0}% damage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466904
+    m_Localized: Curse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466905
+    m_Localized: "Takes \xD7{1} damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466906
+    m_Localized: Crit up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466907
+    m_Localized: "Crit chance +{0}%, crits hit \xD7{1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466908
+    m_Localized: Stun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466909
+    m_Localized: Cannot move, use skills or strike back until this side's next turn
+      starts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466910
+    m_Localized: Faster skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466911
+    m_Localized: Every skill of that piece waits {0} fewer moves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466912
+    m_Localized: Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466913
+    m_Localized: Moves like a {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466914
+    m_Localized: Moves like a {0}, up to {1} cells
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466915
+    m_Localized: jumping over pieces.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466916
+    m_Localized: not over other pieces.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466917
+    m_Localized: Move twice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466918
+    m_Localized: No second move if the first one captures.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466919
+    m_Localized: Go again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3079886969466920
+    m_Localized: On a kill, this piece moves once more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334164832256
+    m_Localized: Enemy {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049984
+    m_Localized: CRITICAL!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049985
+    m_Localized: Ultimate cutscene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049986
+    m_Localized: Always show
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049987
+    m_Localized: Once per cat per day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049988
+    m_Localized: Never show
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3084334299049989
+    m_Localized: A new day starts at the game's daily reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3085997021818880
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3085997143453696
+    m_Localized: Auto battle
     m_Metadata:
       m_Items: []
   references:
