@@ -1,6 +1,7 @@
 # Spec tổng Kattery v2: tái thiết lõi Quán + Trận
 
 > **Trạng thái:** **user duyệt 2026-12-23** ("Duyệt spec"). vision.md và D-024 đã sửa theo mục 9. 🎨 Nội dung game v2 · Spec tổng Kattery.
+> **Sửa 2026-12-24 theo [spec Quán](2026-12-24-kattery-restaurant-farm-design.md):** quán 16×16, sân 48×48, công trình đặt tự do, 2 bản thiết kế, bỏ nâng quầy và thêm bàn. Chỗ nào hai spec khác nhau thì spec Quán đúng.
 > **Loại:** spec khung. Không có kế hoạch code riêng; mỗi phần ở mục 7 có spec chi tiết + kế hoạch riêng, viết ở kênh riêng.
 > **Nguồn:** brainstorm user ↔ 🧭 Nội dung game v2 #1 ngày 2026-12-23 (ghi chú Leader, mục "CHỐT TRẬN" và "CHỐT QUÁN vòng 1"), và 5 câu user trả lời trong kênh này cùng ngày. Ghi "(user chốt)" là lời user; ghi "(đề xuất 🎨)" là phần Designer tự điền, user sửa được.
 
@@ -19,7 +20,7 @@
 - Thêm vật phẩm mới chỉ bằng dữ liệu, không viết code (mục 3).
 - Server kiểm soát và bảo vệ toàn bộ tài nguyên (mục 3.3).
 
-**Không làm (non-goals) trong v2:** AFK; AUTO trong trận; mở rộng quán quá 8×8; mini game khách quen (tạm bỏ); cốt truyện chương (gác lại, mục 6.2).
+**Không làm (non-goals) trong v2:** AFK; AUTO trong trận; mở rộng quán quá 16×16; mini game khách quen (tạm bỏ); cốt truyện chương (gác lại, mục 6.2).
 
 **Thất bại dù chạy được (anti-goals):** quán lại thành thứ tự chạy, người chơi không phải chọn gì; trận dài lê thê (lý do user bỏ màn đấu kiểu Pokemon); tài nguyên sửa được từ máy người chơi.
 
@@ -54,7 +55,7 @@ Vì sao mỗi bên cần bên kia:
 
 Chi tiết từng khâu:
 
-1. **Farm** (user chốt): ô đất cố định quanh quán; mỗi công trình sản xuất 1 loại nguyên liệu theo giờ thật, kể cả khi tắt game. Bấm thu → vào **Inventory** (kho chung, có giới hạn). Không còn chuyển tay giữa các kho (Leader đề xuất, user đồng ý).
+1. **Farm** (user chốt): công trình đặt tự do trên sân, ngoài vành cấm quanh quán; mỗi công trình sản xuất 1 loại nguyên liệu theo giờ thật, kể cả khi tắt game. Bấm thu → vào **Inventory** (kho chung, có giới hạn). Không còn chuyển tay giữa các kho (Leader đề xuất, user đồng ý).
 2. **Bếp chế biến** (user chốt): là công trình trên ô farm, mở khoá đầu tiên. Chọn món, nấu theo giờ, món ra **Quầy order** (giới hạn).
 3. **Thực đơn** (user chốt): mỗi ngày tối đa 3 **món hot** (trend), mỗi món cần ≥2 nguyên liệu; phải nấu món đó mới phục vụ được. Món trend giá cao (Leader đề xuất ×2, số chốt ở spec Quán); hiện như bảng tin mạng xã hội.
 4. **Khách** (Leader đề xuất, user đồng ý): chỉ đến khi người chơi đang ở quán, gọi món có trên quầy, trả Coin. **Khách quen** đưa đơn đặc biệt mở drama; một số đưa **đơn chiến đấu** = 1 ải thiết kế riêng (user chốt).
@@ -62,7 +63,7 @@ Chi tiết từng khâu:
 6. **Coin là chi phí duy nhất để lên cấp nhân vật** (user chốt: "tiền nâng nhân vật"; **bỏ thuốc EXP**, user chốt 2026-12-23). Vượt trần thì thêm nguyên liệu thăng cấp. Số Coin mỗi cấp chốt ở spec Thăng cấp; **Gem** quay gacha và tăng tốc xây/nâng.
 7. **EXP người chơi đến từ Trận** (user chốt). Đề xuất 🎨: giữ luật hiện tại, EXP = thể lực đã trừ khi vào trận (quét cũng tính).
 8. **Cấp người chơi** mở khoá công trình và cho phép nâng cấp công trình, kèm bản thiết kế ải boss (user chốt).
-9. **Công trình tốt hơn → quán phục vụ nhiều khách hơn → nhiều Coin hơn** (user chốt). Đề xuất 🎨 cho spec Quán: nâng farm = ra nhanh/nhiều hơn, nâng bếp = nấu nhanh hơn hoặc nhiều suất hơn, nâng quầy = chứa nhiều món hơn, thêm bàn/khu chờ = nhiều khách cùng lúc.
+9. **Công trình tốt hơn → quán phục vụ nhiều khách hơn → nhiều Coin hơn** (user chốt). Chốt ở spec Quán: nâng farm = ra nhiều hơn, nâng Bếp = nhiều suất mỗi mẻ và quầy chứa nhiều hơn. Quầy và bàn không nâng, không thêm.
 
 ## 3. Tài nguyên v2
 
@@ -127,9 +128,9 @@ Tất cả dưới đây user chốt 2026-12-23 (ghi chú Leader, "CHỐT TRẬN
 
 User chốt 2026-12-23, trừ chỗ ghi đề xuất.
 
-- **Hình:** quán isometric hình thoi, **cố định 8×8**, không mở rộng (mẫu `ReferenceImages/restaurant-layout-target-en.png`). Nằm giữa mảnh đất nền **64×64**; phần đất ngoài quán là farm.
-- **Trong quán:** 3 thứ đặt cố định: quầy order, bàn ghế (mỗi bàn 1 ô), lối vào. Lưới nội thất 8×8 để trang trí (Leader đề xuất giữ).
-- **Công trình** (farm + bếp) trên ô đất cố định. Cấp người chơi mở khoá công trình và cấp. Bấm vào công trình để xem nâng được không: cần đủ cấp người chơi + bản thiết kế đúng cấp. Không còn menu nâng cấp. Xây/nâng tốn thời gian (đề xuất 🎨: kèm Coin); tăng tốc bằng Gem hoặc xem quảng cáo, tối đa 2 lần quảng cáo/ngày.
+- **Hình:** quán isometric hình thoi, **cố định 16×16**, không mở rộng (mẫu `ReferenceImages/restaurant-layout-target-en.png`). Nằm giữa sân **48×48**; phần đất ngoài quán là farm.
+- **Trong quán:** 3 thứ đặt cố định: quầy order, 12 bộ bàn ghế (mỗi bộ 1×2 ô), lối vào; thêm cầu thang 3×3. Lưới nội thất 16×16 để trang trí.
+- **Công trình** (farm + bếp) đặt tự do trên sân, mỗi loại 1 cái. Cấp người chơi mở khoá công trình và cấp. Bấm vào công trình để xem nâng được không: cần đủ cấp người chơi + bản thiết kế đúng cấp. Không còn menu nâng cấp. Xây/nâng tốn thời gian (đề xuất 🎨: kèm Coin); tăng tốc bằng Gem hoặc xem quảng cáo, tối đa 2 lần quảng cáo/ngày.
 - **Nhân vật trong quán:** tối đa 5, không tác động gì, chỉ để ngắm làm việc.
 - **Thời tiết:** ngẫu nhiên nắng/mát/mưa, chỉ hình ảnh. **Ngày đêm** theo giờ Việt Nam.
 - **Khách quen:** đơn đặc biệt mở drama (dùng lại hệ khách quen + `StoryScript` hiện có, đề xuất Leader); đơn chiến đấu. Mini game: bỏ tạm.
@@ -140,6 +141,8 @@ User chốt 2026-12-23, trừ chỗ ghi đề xuất.
 ### 6.1 Menu mặt tiền + chuyển cảnh (user chốt)
 
 Menu game là **mặt tiền lối vào quán** trong phố isometric (`ReferenceImages/title-storefront-city-isometric-en.jpg`). Bấm Start: camera thu nhỏ dần, làm mờ tới mất 2 khung tường phía trước → thấy trong quán.
+
+**User bổ sung 2026-12-24** (duyệt spec Quán): Menu và quán cùng thời tiết và ngày đêm; chuyển cảnh học God of War: camera không cắt, vừa chuyển vừa nạp dữ liệu, không có màn hình nạp. Phần quán đã lo ở [spec Quán mục 3.9](2026-12-24-kattery-restaurant-farm-design.md); spec Menu lo chuyển động camera và hành động che lúc nạp.
 
 ### 6.2 Cốt truyện (user chốt: gác lại)
 
@@ -183,7 +186,7 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 |---|---|---|
 | Vào game | Đăng nhập (giữ), menu mặt tiền, Start → chuyển cảnh vào quán | Cốt truyện mở đầu |
 | Item + Inventory | Danh mục Item, Inventory trên server, màn xem Inventory | Bán/đổi Item |
-| Quán | Thoi 8×8: quầy order, bàn, lối vào; nội thất trang trí (giữ hệ cũ); khách thường; thời tiết + ngày đêm | Khách iconic/sự kiện, mini game |
+| Quán | Thoi 16×16: quầy order, bàn, lối vào; nội thất trang trí (giữ hệ cũ); khách thường; thời tiết + ngày đêm | Khách iconic/sự kiện, mini game |
 | Farm + bếp | Công trình farm, Bếp, thực đơn 3 món hot/ngày, quầy | |
 | Công trình | Xây/nâng theo cấp người chơi + bản thiết kế + thời gian; tăng tốc bằng Gem | Tăng tốc bằng quảng cáo thật (chỉ quảng cáo test nếu có) |
 | Khách quen | Hệ cũ + 1 khách quen mẫu có 1 đơn drama + 1 đơn chiến đấu | Thêm khách quen, cốt truyện chương |
@@ -201,7 +204,7 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 | Nguyên liệu farm | 3 (mỗi công trình farm 1 loại) | Farm |
 | Nguyên liệu hiếm | 2 | Ải thường, ải boss |
 | Món đã nấu | 6 (mỗi ngày chọn 3 làm món hot; mỗi món 2 nguyên liệu, ít nhất 2 món cần nguyên liệu hiếm) | Bếp |
-| Bản thiết kế | 8 = 4 công trình (Bếp + 3 farm) × cấp 2, 3 | Ải boss |
+| Bản thiết kế | 2 = cấp 2, cấp 3, dùng chung cho 4 công trình | Ải boss |
 | Nguyên liệu thăng cấp | 1 (mốc 20 → 30) | Ải boss |
 | Vé quét | 1 | Chốt ở spec Trận |
 | Mảnh nhân vật | 1 mỗi nhân vật trong banner | Gacha trùng |
@@ -237,15 +240,15 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 | Nhiệm vụ, Hộp quà, Hồ sơ, đăng nhập | Server | **GIỮ**; quà Material đổi thành Item; nhiệm vụ AFK/nâng cấp quán thay | |
 | AFK | Trần 12 giờ, popup thu | **BỎ** (farm chạy theo giờ thay) | `old/` |
 | Quán tự chạy (dây chuyền nấu/phục vụ/thu ngân, kiên nhẫn) | Có | **ĐỔI** → farm → bếp → quầy → khách | `old/` phần bị thay |
-| Sàn quán | Thoi 10×10, kế hoạch mở rộng 10×15 / 16×16 | **ĐỔI** → thoi 8×8 cố định, đất 64×64 | |
+| Sàn quán | Thoi 10×10, kế hoạch mở rộng 10×15 / 16×16 | **ĐỔI** → thoi 16×16 cố định, sân 48×48 | |
 | 6 nâng cấp quán | Coin + Material | **BỎ** → nâng từng công trình (cấp + bản thiết kế + thời gian) | `old/` |
 | Chất lượng quán (9 mục / 40-40-20), Chuyên cần | Có | **BỎ** | `old/` |
 | Sự cố "!" | Đã bỏ ở redesign | **BỎ** | |
 | Mưa (chỉ có hại) | Có | **ĐỔI** → nắng/mát/mưa chỉ hình ảnh + ngày đêm giờ VN | |
-| Nội thất lưới 8×8, Kho nội thất | Có | **GIỮ** (trang trí, không còn điểm) | |
+| Nội thất lưới 10×10, Kho nội thất | Có | **GIỮ** (trang trí, không còn điểm) | |
 | Nhân vật trong quán ≤5 | Giúp xử lý sự cố | **ĐỔI**: chỉ để ngắm | |
 | Khách quen, `StoryScript`, Hồ sơ khách | Có, kèm mini game | **GIỮ**, mini game **BỎ** tạm; thêm đơn drama, đơn chiến đấu | Mini game `old/` |
-| Khách iconic / sự kiện | Có | Chốt ở spec Quán | |
+| Khách iconic / sự kiện | Có | **ĐỔI** → 1 mèo khách có 5 nhiệm vụ; khách sự kiện **BỎ** | `old/` |
 | Chiến đấu turn-based theo tốc độ, đội 5, front/mid/back | Có | **BỎ** → trận cờ 6×6 | `old/` |
 | Class 5 loại (đỡ đòn, đấu sĩ, hỗ trợ, xạ thủ, pháp sư, + Sát Thủ) | Có | **ĐỔI** → class cờ | |
 | 3 hành động (thường/skill/ult), năng lượng | Có | **ĐỔI** → 3 Kĩ năng + 1 Ulti, hồi theo nước | |
@@ -269,7 +272,7 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 - **Một câu mô tả:** thay bằng câu ở mục 1.
 - **Trải nghiệm cốt lõi:** thay bằng vòng tròn mục 2: quán sinh Coin → Coin nâng nhân vật → nhân vật đánh Trận → lên cấp người chơi → mở khoá và nâng công trình → quán phục vụ nhiều khách hơn → nhiều Coin hơn (farm → Inventory → bếp → quầy → khách → Coin; Trận cờ cho nguyên liệu hiếm, bản thiết kế, nguyên liệu thăng cấp). Bỏ câu AFK.
 - **Nền tảng:** thêm web; ghi server giữ mọi tài nguyên.
-- **Phong cách:** chủ đề mèo, drama, trend; menu mặt tiền phố isometric; quán thoi isometric 8×8.
+- **Phong cách:** chủ đề mèo, drama, trend; menu mặt tiền phố isometric; quán thoi isometric 16×16.
 - **Trong phạm vi:** thay bằng bảng phạm vi bản đầu ở mục 7.1; cụ thể thay mục "Quán tự chạy…thu nhập AFK" và "Chiến đấu turn-based…Combat 2" bằng Quán + farm và Trận cờ; cấp nhân vật theo trần 20/30/40/50.
 - **Bản demo itch.io:** ghi "xét lại sau v2".
 - **Ngoài phạm vi:** thêm AFK, AUTO, mở rộng quán, mini game (tạm), cốt truyện chương (gác).
