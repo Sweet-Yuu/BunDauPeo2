@@ -20,7 +20,7 @@
 - Thêm vật phẩm mới chỉ bằng dữ liệu, không viết code (mục 3).
 - Server kiểm soát và bảo vệ toàn bộ tài nguyên (mục 3.3).
 
-**Không làm (non-goals) trong v2:** AFK; AUTO trong trận; mở rộng quán quá 16×16; mini game khách quen (tạm bỏ); cốt truyện chương (gác lại, mục 6.2).
+**Không làm (non-goals) trong v2:** AFK; mở rộng quán quá 16×16; mini game khách quen (tạm bỏ); cốt truyện chương (gác lại, mục 6.2).
 
 **Thất bại dù chạy được (anti-goals):** quán lại thành thứ tự chạy, người chơi không phải chọn gì; trận dài lê thê (lý do user bỏ màn đấu kiểu Pokemon); tài nguyên sửa được từ máy người chơi.
 
@@ -78,7 +78,7 @@ Chi tiết từng khâu:
 | Món đã nấu | Item | Bếp | Bán ở quầy → Coin | Nằm trên quầy, giới hạn |
 | Bản thiết kế công trình | Item | Ải boss | Nâng công trình | Tuần tự: bản cấp N chỉ dùng nâng lên cấp N (user chốt) |
 | Nguyên liệu thăng cấp | Item | Ải boss | Thăng cấp nhân vật vượt trần 20/30/40/50… | Mỗi mốc thăng cấp một loại khác (user chốt) |
-| Vé quét | Item | Chốt ở spec Trận (đề xuất 🎨: nhiệm vụ ngày + thưởng màn lần đầu) | Quét ải đã qua | Không có AUTO (user chốt) |
+| Vé quét | Item | Chốt ở spec Trận (đề xuất 🎨: nhiệm vụ ngày + thưởng màn lần đầu) | Quét ải đã qua | Có Auto trong trận từ 2026-12-24 (user đổi), quét vẫn giữ |
 | ~~Thuốc EXP~~ | — | — | — | **Bỏ** (user chốt 2026-12-23); cấp nhân vật chỉ tốn Coin |
 | Mảnh nhân vật | Item (đề xuất 🎨) | Gacha ra nhân vật trùng | Nâng sao | Luật nâng sao giữ |
 | Thể lực | Chỉ số tài khoản | Hồi 1/5 phút (giờ server); nhiệm vụ khung giờ | Vào trận, quét | Giữ như hiện tại (đề xuất 🎨) |
@@ -119,7 +119,7 @@ Tất cả dưới đây user chốt 2026-12-23 (ghi chú Leader, "CHỐT TRẬN
 - **Ăn quân:** camera zoom vào 2 quân, mỗi bên tự đánh 1 đòn (bên ăn trước, bên kia đánh trả nếu còn sống); sát thương tính cả buff/debuff đã dùng. Thủ chết → bên ăn chiếm ô; thủ sống → bên ăn bật về ô cũ; bên ăn chết → ô trống. Máu không hồi trong trận.
 - **Chỉ số:** HP, ATK, Crit (mở rộng sau). Bỏ Thủ, Tốc độ.
 - **Thắng/thua:** thắng khi Vua địch chết hoặc Vua địch không còn quân bảo vệ. Có số nước tối đa; hết mà chưa thắng = thua. Không có sao, không có wave.
-- **Không AUTO**; ải đã qua quét bằng vé.
+- **Có Auto** (user đổi 2026-12-24 sau chơi thử 1, thay "Không AUTO"; chi tiết ở [spec Trận cờ](2026-12-24-kattery-chess-battle-design.md) 6.3); ải đã qua quét bằng vé.
 - **Ải boss** rơi bản thiết kế và nguyên liệu thăng cấp. **Đơn chiến đấu** của khách quen là ải thiết kế riêng.
 - **Còn mở (spec Trận):** mạnh/yếu từng class; số nước tối đa mỗi ải; nguồn vé quét; AI địch; luật bắt Vua (vòng 2 có ý "ai bắt Vua được đánh 2 lần, so le với Vua", vòng 4 chốt mỗi bên 1 đòn: cần user xác nhận Vua có ngoại lệ không); thưởng chi tiết.
 - **Spike web** (🎨 Spike Trận cờ web): user đã chơi thử, nhận xét "ý đồ đang giống như đã bàn" (2026-12-23). 5 đề xuất còn chờ user ghi ở `spike-tran-co.md` (thư mục notes chung của luồng); spec Trận chốt, spec tổng không hỏi lại.
@@ -190,7 +190,7 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 | Farm + bếp | Công trình farm, Bếp, thực đơn 3 món hot/ngày, quầy | |
 | Công trình | Xây/nâng theo cấp người chơi + bản thiết kế + thời gian; tăng tốc bằng Gem | Tăng tốc bằng quảng cáo thật (chỉ quảng cáo test nếu có) |
 | Khách quen | Hệ cũ + 1 khách quen mẫu có 1 đơn drama + 1 đơn chiến đấu | Thêm khách quen, cốt truyện chương |
-| Trận cờ | Bàn 6×6, 6 class cờ, 3 Kĩ năng + 1 Ulti, ăn quân zoom, quét bằng vé | AUTO (không bao giờ), Hard |
+| Trận cờ | Bàn 6×6, 6 class cờ, 3 Kĩ năng + 1 Ulti, ăn quân zoom, quét bằng vé | Hard (Auto thêm lại 2026-12-24, user) |
 | Màn chơi | 1 chương 10 ải, ải 10 là boss | Chương 2 trở đi |
 | Nhân vật | Gacha 1 banner (giữ), nâng sao (giữ), lên cấp bằng Coin, thăng cấp mốc 20 → 30 | Mốc 30 → 40 trở lên |
 | Cấp người chơi | EXP từ Trận, mở khoá công trình; trần 20 | Trần cao hơn |
@@ -254,7 +254,7 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 | 3 hành động (thường/skill/ult), năng lượng | Có | **ĐỔI** → 3 Kĩ năng + 1 Ulti, hồi theo nước | |
 | Chỉ số HP, Tấn công, Thủ, Tốc độ; chỉ số quán | Có | **ĐỔI** → HP, ATK, Crit; bỏ Thủ, Tốc độ, chỉ số quán | |
 | Công thức sát thương | `ATK × hệ số × 100/(100+Thủ)` | **ĐỔI**: bỏ Thủ, thêm Crit (spec Trận) | |
-| AUTO, x2, 60 vòng, wave | Có | **BỎ** AUTO/wave; số nước tối đa thay 60 vòng | `old/` |
+| AUTO, x2, 60 vòng, wave | Có | **BỎ** AUTO cũ và wave (trận cờ có Auto riêng từ 2026-12-24); số nước tối đa thay 60 vòng | `old/` |
 | Combat 2: Aura, Nội Tại, Chọn Lõi, 3 wave = 3 sao, Sát Thủ | Task 1–3 (`ab29e50`) có code; Task 8 server (`96f1ff1`) chưa deploy | **BỎ**, bị trận cờ thay; không deploy `96f1ff1` | `old/` |
 | Màn chơi: chương/chapter, bản đồ, thủ lĩnh | Có | **GIỮ** khung chapter + ải boss; nội dung ải làm lại ở spec Trận | |
 | Cấp người chơi | Trần 20, trên máy | **ĐỔI**: mở khoá công trình; lên server; trần chốt ở spec Quán | |
@@ -275,7 +275,7 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 - **Phong cách:** chủ đề mèo, drama, trend; menu mặt tiền phố isometric; quán thoi isometric 16×16.
 - **Trong phạm vi:** thay bằng bảng phạm vi bản đầu ở mục 7.1; cụ thể thay mục "Quán tự chạy…thu nhập AFK" và "Chiến đấu turn-based…Combat 2" bằng Quán + farm và Trận cờ; cấp nhân vật theo trần 20/30/40/50.
 - **Bản demo itch.io:** ghi "xét lại sau v2".
-- **Ngoài phạm vi:** thêm AFK, AUTO, mở rộng quán, mini game (tạm), cốt truyện chương (gác).
+- **Ngoài phạm vi:** thêm AFK, mở rộng quán, mini game (tạm), cốt truyện chương (gác).
 - **Tiêu chí xong của MVP:** thay 5 bước bằng: (1) quay gacha; (2) thu farm, nấu 1 món hot, bán cho khách lấy Coin; (3) đặt đội lên bàn cờ, thắng 1 ải, nhận nguyên liệu hiếm; (4) xây hoặc nâng 1 công trình; (5) tắt mở lại, farm đã chạy theo giờ, tài nguyên còn nguyên (server).
 
 ### 9.2 `docs/decisions/decisions.md` — mục mới

@@ -2,7 +2,8 @@
 
 > **Trạng thái:** **user duyệt 2026-12-24** ("Trước khi duyệt spec thì tôi xin phép bổ sung ý kiến là tôi muốn bỏ icon trên đầu mấy con mèo, class của chúng sẽ được biết khi xem thông tin. Làm xong thì duyệt spec"). 🎨 Nội dung game v2 · Spec Trận cờ, 2026-12-24.
 > **Dựa trên:** spec tổng [2026-12-23-kattery-v2-core-design](2026-12-23-kattery-v2-core-design.md) mục 4, 7; spec Item [2026-12-23-kattery-item-inventory-design](2026-12-23-kattery-item-inventory-design.md); [D-005, D-022, D-024, D-025](../../decisions/decisions.md).
-> **Ảnh mô phỏng:** [2026-12-24-kattery-chess-battle-mockup.html](2026-12-24-kattery-chess-battle-mockup.html), user duyệt 2026-12-24 ("Duyệt bản 3"); bản 4 bỏ biểu tượng class và thêm khung L, duyệt cùng spec. **Kế hoạch:** [2026-12-24-kattery-chess-battle](../plans/2026-12-24-kattery-chess-battle.md). **Ảnh tạm:** [2026-12-24-battle-art-ph/](2026-12-24-battle-art-ph/).
+> **Ảnh mô phỏng:** [2026-12-24-kattery-chess-battle-mockup.html](2026-12-24-kattery-chess-battle-mockup.html), user duyệt 2026-12-24 ("Duyệt bản 3"); bản 4 bỏ biểu tượng class và thêm khung L, duyệt cùng spec. Bản 5 thêm khung M–V theo góp ý chơi thử 1, user duyệt 2026-12-24 ("Duyệt hết"). **Kế hoạch:** [2026-12-24-kattery-chess-battle](../plans/2026-12-24-kattery-chess-battle.md). **Ảnh tạm:** [2026-12-24-battle-art-ph/](2026-12-24-battle-art-ph/).
+> **Sửa sau chơi thử 1 (2026-12-24):** mục 5.3 AI Khó, 5.4 Auto, 6.1–6.4 màn trận; user duyệt 2026-12-24 ("Duyệt cả ba": spec, kế hoạch, đổi định hướng "Không có AUTO").
 > Ghi "(user)" là user chốt; "(đề xuất 🎨)" là phần Designer điền, user sửa được. "Lượt" = 1 nước của mỗi bên. "Nước" = 1 lần làm việc của một bên.
 
 ## 1. Mục đích
@@ -16,7 +17,7 @@ Thay toàn bộ chiến đấu cũ và Combat 2 bằng trận cờ 6×6: ngườ
 4. Server tự kết luận thắng thua; không tin lời máy.
 5. Hình, hiệu ứng, âm thanh là file thay được, không sinh bằng code lúc chạy.
 
-**Ngoài phạm vi:** AUTO, sao, wave, nội tại; AI mức Khá/Khó; độ khó Hard, chương 2; PvP; cutscene Live2D; đơn chiến đấu của khách quen (spec Quán, nhưng luật ở đây dùng lại được: mục 5.5); lưu trận đang đánh dở; bảng kéo thả quân địch trong Editor (nhập cột/hàng bằng số).
+**Ngoài phạm vi:** sao, wave, nội tại; AI mức Khá, địch dùng AI Khó; độ khó Hard, chương 2; PvP; cutscene Live2D; đơn chiến đấu của khách quen (spec Quán, nhưng luật ở đây dùng lại được: mục 5.5); lưu trận đang đánh dở; bảng kéo thả quân địch trong Editor (nhập cột/hàng bằng số).
 
 **Thất bại dù chạy được:** thêm một nhân vật dùng loại chiêu có sẵn mà phải sửa code; máy báo thắng còn server báo thua khi người chơi không gian lận; AI đứng im chờ hết lượt.
 
@@ -112,7 +113,7 @@ Người chơi đi trước. Mỗi nước chọn 1 quân, làm đúng 1 việc:
 - **Tầm:** "trong N ô" tính cả chéo và bỏ qua quân chắn. Tầm thẳng/chéo bị quân chắn; Che chắn và Càn quét thì không.
 - **Chiêu chọn quân hoặc chọn ô mà không trúng ai thì không dùng được.** Chiêu xuất từ chỗ quân đang đứng (lên bản thân, quanh mình) thì **luôn dùng được**, vẫn tốn lượt và hồi chiêu (user 2026-12-24, sau chơi thử 1: "không nhất thiết phải bắt trường hợp không có mục tiêu, cho dùng thoải mái"). AI không dùng chiêu không trúng ai, trừ khi hết nước khác. Sát thương vùng không trúng quân mình, hồi máu và buff không trúng địch.
 - **Đi thêm** (lần 2 của Lướt đôi, Cú vồ cuối hạ được địch): chính quân đó đi hoặc ăn thêm một lần, không dùng chiêu, được chọn **Không đi**.
-- **Nhập thành (user):** Vua và Xe cùng ở hàng đầu của mình, giữa trống; hai quân tiến lại gần và đổi phía. Vua đi 2 ô về phía Xe (cách nhau đúng 1 ô trống thì đi 1 ô; đứng sát thì đổi chỗ), Xe đứng ngay phía bên kia Vua. Mỗi bên 1 lần mỗi trận. Không cần "chưa từng di chuyển".
+- **Nhập thành (user):** Vua và Xe cùng ở hàng đầu của mình, giữa trống; hai quân tiến lại gần và đổi phía. Vua đi 2 ô về phía Xe (cách nhau đúng 1 ô trống thì đi 1 ô; đứng sát thì đổi chỗ), Xe đứng ngay phía bên kia Vua. Mỗi bên 1 lần mỗi trận. Không cần "chưa từng di chuyển". Người chơi nhập thành bằng nút riêng, không bằng cách chạm ô (mục 6.2).
 - Không có bắt tốt qua đường, không có chiếu.
 - **Hết nước đi** (kể cả vì choáng): tự qua lượt và hiện thông báo. Không có nút bỏ lượt.
 
@@ -172,7 +173,14 @@ Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn côn
 - Thử mọi nước hợp lệ của mình bằng đúng `ChessRules`, chấm điểm bàn cờ sau nước đó, chọn cao nhất. **Dễ** cộng thêm điểm ngẫu nhiên nên đôi lúc chọn nhầm; **Vừa** thì không.
 - Điểm: máu còn lại nhân giá trị class, Tốt càng gần phong cấp càng cao, buff và debuff, và **khoảng cách tới Vua người chơi** để AI luôn tiến lên.
 - Không gian lận: không biết trước chí mạng, không thêm chỉ số ẩn. Mức AI là trường của màn.
-- **Để sau, không code:** Khá (tính thêm nước đáp trả), Khó (nhìn 3 nước).
+- **Khó** (chỉ cho Auto của người chơi, user 2026-12-24): nhìn trước 3 nước thay vì 1, là nước của mình, nước địch đáp lại, rồi nước của mình.
+  - Nước 1 giữ 6 nước điểm cao nhất, nước 2 giữ 4, nước 3 xét hết. Chấm bằng đúng bảng điểm của mức Vừa. Địch được coi là đáp nước tệ nhất cho mình. Bằng điểm thì lấy nước đứng trước trong `LegalMoves`. Thắng sớm hơn được điểm cao hơn.
+  - Lần đi thêm (Lướt đôi, Cú vồ cuối) tính là một nước, vẫn của bên đó.
+  - **Không dùng đồng hồ để dừng**: số nước giữ lại là cố định, nên mọi máy ra cùng nước. Không đổi trận, không dùng `s.Random`, không biết trước chí mạng.
+  - Ngưỡng: ≤ **100 ms** mỗi nước trên điện thoại. Vượt thì giảm số nước giữ lại (6, 4 → 5, 3 → 4, 3) rồi đo lại, không cắt theo thời gian.
+  - Bản nháp trên PC, 60 ván mỗi màn, đội 5 quân đúng cấp đề xuất: trung bình khoảng 920 thế cờ và 5 ms mỗi nước, nhiều nhất 2329 thế cờ. Thắng 98–100% ở 1-1…1-8, 88% ở 1-9, 95% ở 1-10. Mức Vừa thắng 84% ở 1-9, 45% ở 1-10. **Chưa đo trên điện thoại.**
+- **Địch chưa dùng Khó** (user duyệt 2026-12-24). `Validate` báo lỗi nếu màn chọn mức này. Lý do: server phải tính lại mọi nước của địch, Khó xét nhiều thế cờ hơn mức Vừa, ước khoảng 20 lần, nên có thể vượt ngưỡng 0,5 giây ở 5.4; và bot Vừa thua cả 40 ván ở 1-6 khi thử với bản Khó rộng hơn. Muốn dùng ở chương sau thì đo server trước.
+- **Để sau, không code:** Khá (tính thêm nước đáp trả).
 
 ### 5.4 Server
 1. **`EnterStage(stageId, đội hình, dấu dữ liệu trận)`**: kiểm màn mở, sở hữu, luật đội hình, thể lực. Dấu dữ liệu khác server thì từ chối **trước khi trừ thể lực** và báo cập nhật game. Trả vé + seed; server giữ vé, seed, đội hình, cấp và sao lúc vào.
@@ -180,6 +188,7 @@ Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn côn
 3. **`CompleteStage(vé, các nước)`**: server chơi lại, tự kết luận. Thắng thì trao thưởng. Có nước sai hoặc không ra thắng thì không thưởng, ghi log.
 4. Máy hiện CHIẾN THẮNG ngay, ô thưởng quay chờ server. Mất mạng thì gửi lại cùng `RequestId`; thưởng chỉ trao một lần (cơ chế sẵn có). Tắt game trước khi gửi được thì lần mở sau gửi lại (user chốt 2026-12-24), trừ khi đã vào trận khác.
 
+- **Auto không đổi gì ở server** (đã kiểm với code `fd36862`): Auto chỉ chọn nước hộ người chơi rồi đi qua `ChessBattle.Play`, nên nước được ghi vào `PlayerMoves` như khi bấm tay. Server chơi lại các nước đó và chỉ tự tính nước của địch. Không cần tăng `ChessReplay.RulesVersion`, `ServerProtocol.Version`; server không phân biệt trận có Auto.
 - Danh sách nước có trần độ dài, vượt trần thì từ chối.
 - Thua hoặc bỏ trận: không cần server xác nhận; vé cũ bị vé mới thay.
 - Tăng `MinProtocolVersion` khi phát hành để bản cũ phải cập nhật.
@@ -195,8 +204,10 @@ Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn côn
 |---|---|---|
 | L | Thông tin màn (hộp đang có) | Hai danh sách thưởng, nút **Quét**, nút **Xếp đội hình** |
 | A, A2 | **Đội hình**, trang riêng ở scene Lobby, thay trang chọn đội cũ | Mở từ nút Đội hình ở cột nút phải Lobby, hoặc từ thông tin màn. Đội hình lưu trong `PlayerSave`, Reset Save Data xoá. Không hợp lệ thì nút xám, ghi lý do |
-| B, B2 | Trận (scene `Battle`) | Số lượt **đã qua**, bắt đầu 00/50. Bấm địch có viền đỏ là đánh; không viền đỏ là xem; giữ 0,5 giây luôn là xem. Nút x2 nhớ lựa chọn |
-| C | Dùng chiêu | Vuốt vùng cam trong tầm, **Dùng** hoặc **Huỷ**. Khi đi thêm, nút Huỷ thành **Không đi** |
+| B, B2 | Trận (scene `Battle`) | Số lượt **đã qua**, bắt đầu 00/50. Bấm địch có viền đỏ là đánh; không viền đỏ là xem; giữ 0,5 giây luôn là xem. Nút x2 nhớ lựa chọn. Xem thông tin được cả trong lúc địch đi |
+| M–R | Trận sau chơi thử 1 | Thay phần tương ứng của B, B2, C. Chi tiết ở 6.1–6.4 |
+| U | Nút Quét | Bấm được: nền cam, ghi vé đang có và thể lực. Chưa bấm được: nền xám, viền đứt, ổ khoá, lý do (chưa thắng màn, hết vé, thiếu thể lực) |
+| C | Dùng chiêu | Vuốt vùng cam trong tầm (chỉ chiêu chỉ định ô, xem 6.1), **Dùng** hoặc **Huỷ**. Khi đi thêm, nút Huỷ thành **Không đi** |
 | D | Ăn quân | Zoom vào hai quân, tên trên, máu dưới, khoảng 1,5 giây, x2 thì nửa thời gian |
 | E, F | Ulti và Cài đặt | Luôn hiện / 1 lần mỗi mèo mỗi ngày (mặc định, đề xuất 🎨) / Không hiện. Ngày mới theo cùng mốc với nhiệm vụ ngày. Tắt cutscene vẫn có hiệu ứng và tiếng |
 | G | Thắng | Thống kê từng mèo: gây, nhận, hồi, hạ. MVP = gây + hồi cao nhất, bằng nhau thì số quân hạ (đề xuất 🎨) |
@@ -205,12 +216,63 @@ Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn côn
 
 **Tạm dừng** giữ hộp đang có: Tiếp tục, Bỏ trận (hỏi lại, không hoàn thể lực như hiện nay).
 
+**Cỡ chữ:** mọi chữ trong màn trận từ **28** trở lên trên canvas 1920×1080 (bản chơi thử 1 dùng 20, đọc không được trên điện thoại).
+
+### 6.1 Chiêu và hiệu ứng (khung M, N, P, R)
+
+**Nút chiêu** `SkillButton_PH_450x146`: hình chiêu trên nền xanh đậm, tên, rồi tối đa 2 hiệu ứng dạng icon + chữ màu. Không có câu mô tả. Chữ hiệu ứng **lấy từ dữ liệu chiêu**, không viết tay cho từng chiêu:
+
+| Hiệu ứng | Icon `_PH_128x128` | Chữ trên nút | Nghĩa khi giữ |
+|---|---|---|---|
+| Sát thương | `Ico_Damage` | 80% | Đánh bằng 80% tấn công, không bị đánh trả |
+| Hồi máu | `Ico_Heal` | 50% | Hồi 50% máu tối đa |
+| Tăng tấn công | `Ico_AttackUp` | +50% | Tấn công ×1,5 |
+| Giảm sát thương nhận | `Ico_GuardUp` | −50% | Chỉ nhận 50% sát thương |
+| Nguyền | `Ico_Curse` | +50% | Nhận ×1,5 sát thương |
+| Tăng chí mạng | `Ico_CritUp` | +50% | Tỉ lệ chí mạng +50%, đòn chí mạng ×1,5 |
+| Choáng | `Ico_Stun` | Choáng | Không đi, không chiêu, không đánh trả; tới đầu lượt sau của bên này |
+| Giảm nước chờ | `Ico_Cooldown` | −3 nước | Mọi chiêu của quân đó bớt chờ 3 nước |
+| Di chuyển | `Ico_Move` | Đi 3 ô; không giới hạn ô thì "Như Mã" | Cách đi và có nhảy qua quân không |
+| Đi 2 lần | `Ico_DoubleMove` | Đi 2 lần | Lần đầu đã ăn quân thì không có lần 2 |
+| Đi tiếp | `Ico_ExtraMove` | Đi tiếp | Hạ được địch thì quân này đi thêm 1 lần |
+
+- **Giữ 0,5 giây** vào nút chiêu thì hiện bảng: tên, "Ulti" nếu là Ulti, số nước chờ lại, mô tả đầy đủ, nghĩa từng hiệu ứng kèm số lượt. Thả tay là đóng, và lần giữ đó không tính là bấm chiêu. Giữ được cả khi chiêu đang chờ, không dùng được, hoặc là chiêu của địch.
+- **Đang chờ:** số nước còn chờ đè lên hình chiêu, hiệu ứng vẫn thấy. **Không dùng được** thì chỗ hiệu ứng ghi lý do: quân choáng ghi **"Đang choáng"**, còn lại ghi "Chưa có mục tiêu". Vừa choáng vừa chờ thì hiện số chờ như thường.
+- Xem quân địch thì nút chiêu viền đỏ, có dòng "Chỉ để xem".
+
+**Trạng thái** ở ô thông tin: mỗi trạng thái một icon, số ở góc là số lượt còn lại, chứa được 10. Hai trạng thái cùng loại thì hiện hai icon vì hết ở hai lúc khác nhau. Giữ vào icon để xem nghĩa. Không có thì ghi "Không có trạng thái". **Trên bàn**: một icon ở góc quân, ưu tiên choáng, rồi nguyền, rồi buff mới nhất; còn nữa thì ghi "+N". Trên bàn không ghi số lượt, thay cho con số đơn độc hiện nay.
+
+**Ba kiểu dùng chiêu** (user), suy từ `ChessTarget`:
+
+| Kiểu | `ChessTarget` | Cách dùng | Băng trên cùng |
+|---|---|---|---|
+| Chọn mục tiêu | `Ally`, `AllyOther`, `Enemy`, `Move` | Như bản chơi thử 1: chạm quân hoặc ô hợp lệ, bấm Dùng | Chọn mục tiêu |
+| Chỉ định ô | `Cell` | Vuốt vùng cam hoặc chạm ô, bấm Dùng | Vuốt để đặt chiêu |
+| Từ chỗ đang đứng | `Self`, `Around` | Vùng hiện sẵn, nút Dùng sáng ngay, kể cả không trúng ai | Bấm Dùng để tung chiêu |
+
+Bảng chiêu bên phải khi đang dùng ghi thêm "Ulti" và số nước chờ lại. Không còn câu "Chọn ô rồi bấm Dùng" chung cho mọi chiêu.
+
+### 6.2 Nhập thành (khung O, user)
+- Nút **Nhập thành** dưới 4 chiêu, chỉ hiện khi đang chọn Vua hoặc Xe của mình và quân đó nhập thành được. Chạm ô của quân kia chỉ là chọn quân kia; bỏ chấm đi được ở ô đó.
+- Bấm nút thì hiện bóng mờ Vua và Xe ở chỗ sẽ đứng, rồi **Dùng** hoặc **Huỷ**. Vua có hai Xe hợp lệ thì chọn sẵn Xe gần hơn (bằng nhau thì Xe bên trái), chạm Xe kia để đổi.
+- Luật ở 4.2 và nước `Castle` không đổi.
+
+### 6.3 Auto (khung Q, user)
+- Nút **Auto** cạnh x2, có ở mọi màn từ đầu game. AI chọn nước ở mức **Khó**, có dùng Ulti; cutscene theo cài đặt.
+- Bật giữa lượt thì huỷ chiêu đang chọn dở và đi sau `UiTuning.Chess.EnemyDelay`. Bấm được cả khi hoạt cảnh đang chạy hoặc lượt địch, có hiệu lực từ nước kế.
+- Đang bật: nút cam, băng ghi "Tự động đánh" ở lượt mình; chạm hay giữ trên bàn đều **chỉ để xem thông tin**; nút chiêu và Nhập thành không bấm được nhưng giữ xem được.
+- Tắt thì nước đang chạy chạy nốt rồi trả quyền. Tạm dừng thì Auto cũng dừng.
+- **Nhớ cho trận sau** trong `PlayerSave`, cùng chỗ với x2; Reset Save Data xoá, mặc định tắt.
+
+### 6.4 Nhận ra class trên bàn (khung T, user duyệt)
+Ghi tên class bằng chữ màu, nền sáng, dưới chân quân, ở trận và ở bàn Đội hình; màu lấy `UiPalette.Chess.ClassText`. Là chữ, không phải biểu tượng, nên không trái ý bỏ biểu tượng. Dùng tạm: có một công tắc trong Inspector để tắt khi mỗi mèo có hình riêng.
+
 **Hoạt cảnh và âm thanh**
 - Mèo: đứng, đi, đánh, trúng đòn, dùng chiêu, bị hạ, phong cấp. Hiệu ứng: 20 bộ. Tất cả là ảnh khung PNG, tối đa 4 khung, bảng chiêu → hiệu ứng ở khung K.
 - Ảnh vẽ quay sang phải; đi hoặc đánh sang trái thì **lật hình** (user). Địch dùng chung ảnh, tô hồng bằng màu của `Image`.
 - Mỗi chiêu có một tiếng; thêm bước chân, đánh, trúng, chí mạng, ngã, phong cấp, thắng, thua. File tạm `_PH`, đi qua `AudioPlayer` để theo cài đặt âm lượng.
 - Di chuyển và zoom dùng `UiTween`, thời gian trong `UiTuning`, màu trong `UiPalette`, chữ trong Localization `vi` + `en` (D-022).
-- **Không vẽ biểu tượng class lên mèo** ở bất kỳ màn nào (user). Class ghi bằng chữ ở ô thông tin nhân vật và ở bộ lọc Đội hình.
+- **Không vẽ biểu tượng class lên mèo** ở bất kỳ màn nào (user). Class ghi bằng chữ ở ô thông tin nhân vật, ở bộ lọc Đội hình và tạm thời dưới chân quân (6.4).
 - Phong cách nhân vật về sau: `ReferenceImages/character-cat-style.jpg` (user).
 
 ## 7. Mười màn chương 1 (đề xuất 🎨)
@@ -261,7 +323,9 @@ Khi bản mới chạy và user đã chơi thử, dời vào `old/` kèm `.meta`
 | Trơ Vua chỉ kéo dài trận | Hỏi lại user sau chơi thử |
 | Nguyền 2 lượt thực tế chỉ giúp 1 nước đánh của mình | Đúng luật đếm lượt đã chốt; yếu quá thì tăng số lượt trong asset |
 | Bấm nhầm vào địch là đánh ngay | Xem ở chơi thử trên điện thoại thật |
-| Ảnh tạm giống nhau, không có biểu tượng nên khó nhận ra quân | Bấm vào là thấy class; hết khi mỗi mèo có hình riêng. Hỏi user về màu thân tạm ở lần chơi thử đầu |
+| Ảnh tạm giống nhau, không có biểu tượng nên khó nhận ra quân | Tên class dưới chân (6.4), tới khi mỗi mèo có hình riêng |
+| Auto mức Khó qua được gần hết chương 1 khi đủ quân, đúng cấp, nên trận ít quyết định | User đã biết số đo và chọn mở từ đầu. Xem lại ở chơi thử 2; nếu cần thì chỉ mở ở màn đã thắng hoặc nâng cấp địch |
+| AI Khó chậm trên điện thoại | Đo ở kế hoạch Task 10B và 15, giảm số nước giữ lại (5.3) |
 | Màn nhỏ khó bấm | Ô 150 px trên canvas 1080; thử trên điện thoại nhỏ nhất có |
 | Đụng việc 🔨 Item đang làm (`Rules`, `StageDefinition`, server) | Trận chỉ bắt đầu code sau khi luồng Item xong |
 
@@ -269,9 +333,9 @@ Khi bản mới chạy và user đã chơi thử, dời vào `old/` kèm `.meta`
 
 | Loại | Ước | Nội dung |
 |---|---|---|
-| EditMode | ~150 | Cách đi 6 class, từng chiêu trong 24 chiêu, phong cấp, nhập thành, đi thêm, cộng dồn, CD, choáng, hết nước, hết lượt, AI hợp lệ và luôn tiến, replay, validate dữ liệu, đội hình, gợi ý khi thua, MVP, cutscene theo ngày |
-| PlayMode | ~8 | Lobby → đội hình → trận → thắng → thưởng; thua → gợi ý; vuốt chiêu; x2; mất mạng lúc nhận thưởng |
-| dotnet | ~20 | Vào màn, chơi lại, nước sai, gửi trùng, thưởng cộng, quét, so kết quả với Unity |
+| EditMode | ~150, thêm ~35 cho 5.3, 6.1–6.4 | Cách đi 6 class, từng chiêu trong 24 chiêu, phong cấp, nhập thành, đi thêm, cộng dồn, CD, choáng, hết nước, hết lượt, AI hợp lệ và luôn tiến, replay, validate dữ liệu, đội hình, gợi ý khi thua, MVP, cutscene theo ngày |
+| PlayMode | ~8, thêm 3 (nhập thành bằng nút, giữ xem mô tả, Auto đánh hết trận) | Lobby → đội hình → trận → thắng → thưởng; thua → gợi ý; vuốt chiêu; x2; mất mạng lúc nhận thưởng |
+| dotnet | ~20, thêm 1 (AI Khó ra cùng nước với Unity) | Vào màn, chơi lại, nước sai, gửi trùng, thưởng cộng, quét, so kết quả với Unity |
 
 **Dừng cho user chơi thử sớm:** một màn chơi được bằng ảnh tạm, trước khi làm các màn còn lại.
 

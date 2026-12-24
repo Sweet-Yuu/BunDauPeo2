@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (mặc định, native) hoặc superpowers:subagent-driven-development để làm kế hoạch này từng task (🧭 chọn cách, xem [agent-routing.md](../../studio/agent-routing.md)). Checkbox (`- [ ]`) để đánh dấu tiến độ. Kế hoạch không có bước commit: 📋 commit theo báo cáo cuối kênh.
 
-> **Trạng thái:** user duyệt 2026-12-24 ("Duyệt kế hoạch"). 🎨 Spec Trận cờ.
+> **Trạng thái:** user duyệt 2026-12-24 ("Duyệt kế hoạch"). 🎨 Spec Trận cờ. **Thêm sau chơi thử 1:** Task 10A, 10B và phần sửa ở Task 10, 15 (phiên T-d, T-e), user duyệt 2026-12-24 ("Duyệt cả ba").
 
 **Goal:** Thay chiến đấu cũ bằng trận cờ 6×6 chơi trọn chương 1 (10 màn), server chơi lại để tự kết luận thắng thua và trao thưởng.
 
@@ -61,6 +61,8 @@ Dùng đúng khối lệnh trong [kế hoạch Item](2026-12-23-kattery-item-inv
 | 7 Server | sửa `CommandRunner.cs`, `CommandGate.cs`, `RestaurantCoinQueue.cs`, `FurniturePurchase.cs` (chỉ phần `AlreadyDone`), `ServerHandlers.Stage.cs`, `ServerState.cs`, `ServerProtocol.cs`, `ServerModule.cs`, `IGameServer.cs`, `LocalGameServer.cs`, `UgsGameServer.cs`, `CombatService.cs`, `StageProgressService.cs` |
 | 8 Đội hình | `Combat/Scripts/new/Services/FormationService.cs`; `UI/Scripts/new/Combat/{FormationPage,UnitInfoPanel}.cs`; sửa `PlayerSave.cs`, `ServerStateApplier.cs`, builder Lobby |
 | 9 Thông tin màn, quét | sửa `StageInfoPopup.cs`, `StageMapView.cs`, builder; Item mới trong `Items/Data/new/Items/` |
+| 10A Nút chiêu, trạng thái, nhập thành | `UI/Scripts/new/Combat/{ChessEffectText,EffectTipView}.cs`; ảnh `Art/new/Battle/Icon/`; sửa `ChessSkillButton`, `ChessSkillPanel`, `ChessUnitCard`, `ChessPieceView`, `ChessBoardInput`, `ChessBattleView`, `ChessViewText`, `UiPalette.cs`, `UiTuning.cs`, `StageInfoPopup.cs`, `ChessBattleBuilder.cs`, `StageSelectSceneBuilder.cs`, Localization |
+| 10B AI Khó, Auto | sửa `Rules/new/Chess/ChessAi.cs`, `StageDefinition.cs` (hoặc nơi `Validate` màn), `ChessBattle.cs`, `ChessBattleView.cs`, `ChessBoardInput.cs`, `PlayerSave.cs`, `ChessBattleBuilder.cs`, `ChessParityTests.cs` |
 | 10 Chiêu, zoom, Ulti, x2 | `UI/Scripts/new/Combat/{SkillAimView,DuelView,UltimateStrip}.cs`; sửa `AudioSettingsPanel.cs` hoặc trang Cài đặt chứa nó, `ChessEventPlayer.cs` |
 | 11 Âm thanh | file tiếng tạm trong `Audio/new/Sfx/Battle/`; sửa `AudioPlayer.cs`, `SoundBank` |
 | 12 Kết quả | `Combat/Scripts/new/Services/{BattleStats,PowerTips}.cs`; `UI/Scripts/new/Combat/{ChessWinView,ChessLoseView}.cs` |
@@ -75,7 +77,7 @@ Dùng đúng khối lệnh trong [kế hoạch Item](2026-12-23-kattery-item-inv
 | **T-a** Luật | 1, 2, 3 | Opus 5.6 (`claude-opus-5-6`) high; review độc lập xhigh | có (chạy test) | EditMode E0+~70, dotnet D0+~3, 0 đỏ. Review theo Review Focus 4–5 |
 | **T-b** Chơi được một màn | 4, 5, 6 | Opus 5.6 high | có | EditMode E0+~101, PlayMode P0+2. **DỪNG CHƠI THỬ 1:** user chơi màn 1-4 trong Editor từ nút dev, đội mẫu, đủ đi/ăn/24 chiêu bằng ảnh tạm. Hỏi: trận dài không, bấm nhầm không, có nhận ra quân không khi không có biểu tượng |
 | **T-c** Server và đội hình | 7, 8, 9 | Opus 5.6 high; review độc lập xhigh cho Task 7 | có | EditMode E0+~128, dotnet D0+~20, PlayMode P0+4. Review theo Review Focus 1, 3 |
-| **T-d** Hình, tiếng, kết quả | 10, 11, 12 | Sonnet 5.5 high | có | EditMode E0+~149, PlayMode P0+8. **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên **điện thoại thật** và web |
+| **T-d** Góp ý 1, hình, tiếng, kết quả | 10A, 10, 10B, 11, 12 (đúng thứ tự này) | Sonnet 5.5 high; 10B Opus 5.6 high và review độc lập (đụng `Rules` dùng chung với server) | có | So với số đo đầu phiên: EditMode +~56, PlayMode +7, dotnet +1, 0 đỏ. **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên **điện thoại thật** và web |
 | **T-e** Dọn và kiểm cuối | 13, 14, 15 | Opus 5.6 medium | có | Số test cuối, đo server thật và điện thoại, báo cáo cuối kênh |
 
 Song song: không; các task nối tiếp nhau và chung file. Góp ý của user ở hai lần chơi thử về **con số** thì sửa asset ngay trong phiên; góp ý đổi **luật** thì báo 🧭 để 🎨 sửa spec.
@@ -223,13 +225,50 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 - [x] **Test trước:** `StageInfo_ShowsFixedAndOnce`, `StageInfo_OnceClaimed_Dimmed`, `Sweep_ButtonStates` (chưa thắng, hết vé, thiếu thể lực, bấm được), `StageInfo_ShowsEnemies_RecommendedLevel`, `Sweep_ShowsRewardAndRefreshesTickets`.
 - [x] **Cài** theo khung L, nối `SweepStageAsync`. **PlayMode** `Stage_Sweep_GivesReward`. EditMode **E0+~128**, PlayMode **P0+4**, 0 đỏ.
 
+### Task 10A: Nút chiêu, trạng thái, nhập thành, tên class (spec 6, 6.1, 6.2, 6.4; khung M, N, O, P, R, T, U)
+
+Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lại** EditMode, PlayMode, dotnet và ghi vào đây: **Ed = …, Pd = …, Dd = …**. Các số `E0+`, `P0+` ở Task 10–12 viết trước chơi thử 1; từ đây chỉ tính phần tăng: 10A +22/+2, 10 +8/+1, 10B +13/+1 và dotnet +1, 11 +2, 12 +11/+3.
+
+**Interfaces — Produces:**
+- `UiPalette.Chess.Effects`: danh sách `{ ChessEffectKind Kind; bool Harmful; Sprite Icon; Color Text }`, sửa trong Inspector. `Harmful` tách Nguyền (nhận > 100%) khỏi Giảm sát thương nhận.
+- `static class ChessEffectText`: `List<ChessEffectChip> Chips(ChessSkillDefinition skill)` (icon, màu, chữ ngắn theo bảng spec 6.1), `List<ChessEffectLine> Lines(ChessSkillDefinition skill)` và `Line(ChessStatus status)` cho bảng khi giữ.
+- `EffectTipView { void Show(string title, string detail, IReadOnlyList<ChessEffectLine> lines, RectTransform near); void Hide(); }`.
+- `enum ChessAimKind { Target, Place, FromSelf }`; `ChessBoardInput` thêm `AimKind`, `CanCastle`, `StartCastle()`, `Castling`, `CastleKingCell`, `CastleRookCell`; `Confirm()` trả nước `Castle` khi đang nhập thành.
+
+- [ ] **Ảnh:** chép 14 `Ico_*_PH_128x128.png` từ `docs/superpowers/specs/2026-12-24-battle-art-ph/` vào `Assets/_Project/Art/new/Battle/Icon/`, import Sprite như ảnh hiệu ứng; `tools/gen_battle_icons.py` là nguồn vẽ lại. Gán vào `UiPalette` bằng `ProjectSetup`, ô đã có ảnh thì không ghi đè.
+- [ ] **Test trước**, chiêu và trạng thái: `Chips_All25Skills_OneOrTwo_WithIconAndText`, `Chips_Move_LimitOrClassName`, `Chips_Curse_NotGuardIcon`, `EffectStyles_EveryKind_HasIconAndColor`, `EffectTip_ListsEveryEffect_WithTurns`, `SkillButton_Stunned_ShowsStunReason`, `SkillButton_CooldownAndStunned_ShowsNumber`, `SkillButton_NoTarget_ShowsReason`, `HoldSkill_DoesNotStartSkill`, `StatusIcons_OnePerStatus_WithTurnsLeft`, `PieceStatus_StunFirst_ThenPlusCount`, `PieceLabel_ClassText_CanTurnOff`.
+- [ ] **Test trước**, thao tác: `Tap_RookWhileKingSelected_SelectsRook_NoCastle`, `CastleButton_OnlyWhenLegal_KingOrRook`, `Castle_Confirm_ReturnsCastleMove`, `Castle_TwoRooks_NearestFirst_TapSwitches`, `AimKind_FromSkillTarget_BannerText`, `FromSelf_NoHit_UseEnabled`, `View_WhileEnemyTurn_Allowed`, `Leave_AsksConfirm_StaminaNotReturned`, `Sweep_Locked_GreyLockReason`, `BattleTexts_FontAtLeast28`.
+- [ ] **Cài.** Lưu ý:
+  - Nước `Castle` luôn có `PieceId` = Vua, `To` = ô Xe. Đang chọn Xe thì tìm nước có `To` = ô Xe đó. Ô đứng mới: `Clone()` trận, `Apply` nước `Castle` rồi đọc ô; không chép lại công thức.
+  - Giữ 0,5 giây: dùng chung cách và thời gian giữ của `ChessCellView`.
+  - Cột chiêu rộng 450 (x 1444–1894), nút Auto của 10B nằm ở x 1444–1648. Tên và số ở mockup là mẫu.
+  - Thứ sót so với mockup cũ làm luôn: nền sau hình chiêu, băng trên cùng đổi chữ theo kiểu chiêu, "Ulti" và số nước chờ lại ở bảng chiêu, viền đỏ ở nút chiêu của địch, xem thông tin trong lúc địch đi, hỏi lại khi bỏ trận.
+  - Chữ mới vào Localization `vi` + `en`; asset chữ user đã sửa thì giữ.
+- [ ] **PlayMode** `ChessBattle_CastleButton_MovesBoth`, `ChessBattle_HoldSkill_ShowsTip_ReleaseHides`. EditMode **Ed+~22**, PlayMode **Pd+2**, 0 đỏ.
+- [ ] Chụp ảnh 16:9 bằng dữ liệu tiếng Việt và tiếng Anh, so khung M, N, O2, R, T, U. Chữ hiệu ứng không tràn nút với phông Coiny ("Đi tiếp", "Choáng", "Không bỏ cuộc").
+- [ ] `graphify update .`; cập nhật nhãn màn trận trong sơ đồ Archify nếu sơ đồ đã có màn này.
+
 ### Task 10: Vuốt chiêu, zoom ăn quân, Ulti, x2, cài đặt cutscene (spec 6, khung C, D, E, F)
+
+**Sau chơi thử 1:** vuốt chỉ cho chiêu chỉ định ô (`ChessAimKind.Place`); hai kiểu kia đã xong ở 10A. x2 lưu trong `PlayerSave`, Reset xoá.
 
 **Interfaces — Produces:** `enum CutsceneMode { Always, OncePerDay, Never }` trong `PlayerSave` (mặc định `OncePerDay`); `static bool CutsceneRule.ShouldShow(CutsceneMode mode, string characterId, int today, int lastShownDay)`; ngày xem gần nhất lưu trong `PlayerSave` dạng danh sách `{CharacterId, Day}` (`JsonUtility` không lưu được dictionary), Reset xoá.
 
 - [ ] **Test trước:** `Aim_DragSnapsToNearestCellInRange`, `Aim_TapCell_MovesArea`, `Aim_InvalidCell_UseDisabled`, `ExtraMove_CancelButtonReadsSkip`, `Speed2_HalvesDurations_Remembered`, `Cutscene_OncePerDay_PerCharacter`, `Cutscene_NewDay_ShowsAgain` (cùng mốc ngày với `MissionRules.RollDay`), `Cutscene_Never_EffectStillPlays`.
 - [ ] **Cài** `SkillAimView`, `DuelView` (tên trên, máu dưới, 1,5 giây, **không** có chạm bỏ qua), `UltimateStrip` 1 giây, nút x2 (`UiTuning.ChessSpeed`), dòng Cutscene trong Cài đặt. Hiệu ứng từng chiêu lấy `ChessSkillDefinition.Effect`; chiêu vùng phát ở từng ô trúng.
 - [ ] **PlayMode** `Skill_DragArea_Confirm_HitsCells`. EditMode **E0+~136**, PlayMode **P0+5**, 0 đỏ.
+
+### Task 10B: AI Khó và Auto (spec 5.3, 5.4, 6.3; khung Q)
+
+**Interfaces — Produces:** `ChessAiLevel.Hard = 2` (thêm ở cuối); `ChessAi.Choose(data, s, (int)ChessAiLevel.Hard)`; `ChessBattle.ChooseForPlayer()` trả `ChessMove`; `PlayerSave.BattleAuto` (mặc định `false`); `ChessBoardInput.ViewOnly`.
+
+**Cách tính** đúng spec 5.3: 3 nước, giữ 6 / 4 / tất cả, chấm bằng `Evaluate` đang có từ phía bên đang chọn; sắp xếp ổn định (bằng điểm thì theo thứ tự `LegalMoves`), cắt nhánh alpha-beta; bỏ nước `IsWasted` như mức Vừa; không còn nước nào khác thì giữ nước đầu. Dùng lại `ChessState` đệm thay vì tạo mới mỗi thế cờ. Bản nháp tham khảo, **không chép**: `ai-kho-nhap.cs` trong thư mục notes chung của luồng.
+
+- [ ] **Test trước**, AI: `Hard_AlwaysLegal_RandomPositions`, `Hard_KillsKingWhenPossible`, `Hard_AvoidsMoveThatLosesKingNextReply`, `Hard_SameState_SameMove`, `Hard_DoesNotChangeState`, `Hard_ExtraMove_ReturnsLegal`, `HardParity_10Games_ChecksumMatches` (cùng hằng số ở Unity và dotnet), `Stage_Validate_HardAi_Error`. `ParityExpected` của mức Vừa **không đổi**; đổi là làm sai.
+- [ ] **Test trước**, Auto: `Auto_MovesRecorded_ReplaySameChecksum`, `Auto_On_CancelsAim`, `Auto_TapBoard_OnlyViews`, `Auto_Off_FinishesMoveThenPlayerTurn`, `Auto_Saved_ResetClears`.
+- [ ] **Cài** nút `AutoButton_PH_204x72`, băng "Tự động đánh". Nước của Auto đi qua `ChessBattle.Play` để vào `PlayerMoves`. Không tăng `ChessReplay.RulesVersion` hay `ServerProtocol.Version`, không sửa handler server.
+- [ ] **Đo** trong Editor: thời gian trung bình, lâu nhất mỗi nước ở 1-10, ghi vào đây. Làm luôn nút dev "Kiểm trận cờ" (mô tả ở Task 15) để đo được trên điện thoại ngay ở chơi thử 2; Task 15 dùng lại.
+- [ ] **PlayMode** `ChessBattle_Auto_PlaysToEnd`. EditMode **+~13**, PlayMode **+1**, dotnet **Dd+1**, 0 đỏ. Review độc lập phần `ChessAi`.
 
 ### Task 11: Âm thanh tạm (spec 6)
 
@@ -244,7 +283,7 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 - [ ] **Test trước:** `Stats_DealtCapsAtRemainingHp`, `Stats_CounterDamageCounts`, `Mvp_DealtPlusHealed_TieByKills`, `Stats_DeadPieceStillListed`, `Tips_OnlyAffordable`, `Tips_LowestLevelFirst_Max4`, `Tips_NothingAffordable_ShowsNoList`, `Win_RewardWaitsForServer_ThenShows`, `Win_ServerRejected_ShowsMessageNoReward`, `Win_OverflowToMail_LineShown`, `Lose_ReasonKingOrTurns`.
 - [ ] **Cài** `ChessWinView` (MVP bên phải), `ChessLoseView` (nút Đi mở đúng màn và nhân vật; Đổi đội hình; Đánh lại giữ đội hình, trừ thể lực qua `EnterStage`). Mất mạng: dùng hộp mạng đang có, ô thưởng quay tiếp.
 - [ ] **PlayMode** `Win_LostResponse_Retry_RewardShownOnce`, `Lose_TipGoesToCharacter`, `Loop_LobbyToRewardAndBack`. EditMode **E0+~149**, PlayMode **P0+8**, 0 đỏ.
-- [ ] Build APK và web theo quy trình của dự án. **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên điện thoại và web. Ghi thời gian mỗi trận, tỉ lệ thắng, màn nào quá khó. Chỉnh số trong asset theo ý user.
+- [ ] Build APK và web theo quy trình của dự án. **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên điện thoại và web. Ghi thời gian mỗi trận, tỉ lệ thắng, màn nào quá khó. Hỏi thêm: chữ và icon có đọc được trên điện thoại không, Auto có làm trận mất vui không. Chỉnh số trong asset theo ý user.
 
 ### Task 13: Code cũ vào `old/` (spec 9)
 
@@ -264,7 +303,7 @@ Chỉ làm khi user đồng ý bản mới ở chơi thử 2.
 ### Task 15: Kiểm cuối và đo thật
 
 - [ ] Toàn bộ EditMode, PlayMode, dotnet: ghi số cuối, liệt kê r.
-- [ ] **Điện thoại thật:** nút dev "Kiểm trận cờ" chạy 20 ván AI, hiện thời gian AI lâu nhất và checksum gộp. Đạt khi AI ≤ **100 ms** mỗi nước và checksum **trùng** Editor. Làm cả trên web. Vượt thì báo 🧭, không tự đổi AI.
+- [ ] **Điện thoại thật:** nút dev "Kiểm trận cờ" chạy 20 ván AI, hiện thời gian AI lâu nhất (mức Vừa và Khó riêng) và checksum gộp. Đạt khi AI ≤ **100 ms** mỗi nước và checksum **trùng** Editor. Làm cả trên web. Vượt thì báo 🧭, không tự đổi AI; riêng mức Khó được giảm số nước giữ lại theo spec 5.3 rồi đo lại.
 - [ ] **Server thật (cần user cho phép deploy `development`, Bước 0 đã xong):** đo thời gian đáp `CompleteStage` 20 lần với trận dài nhất, so với `CompleteStage` bản cũ đang chạy trên `development` (đo trước khi deploy). Đạt khi chậm hơn không quá **0,5 giây** (trung vị). Vượt thì **dừng và báo user** (điều kiện user đặt). Chưa được phép deploy thì ghi "chưa đo" vào việc treo.
 - [ ] Đo khung hình và bộ nhớ theo `docs/studio/performance.md`: trận ≥ 30 fps trên điện thoại, dung lượng APK tăng bao nhiêu.
 - [ ] Báo cáo cuối kênh (mẫu `docs/studio/brief.md`): số test, số đo, lời user ở hai lần chơi thử, việc treo.
@@ -276,7 +315,8 @@ Chỉ làm khi user đồng ý bản mới ở chơi thử 2.
 | 3.1–3.2 | 1, 2, 4 | | 6 A, A2, L | 8, 9 |
 | 3.3 | 4, 7 | | 6 B, B2, I | 6 |
 | 4 | 1, 2 | | 6 C–F, J, K | 5, 10, 11 |
-| 5.1, 5.3 | 1–3 | | 6 G, H | 12 |
+| 5.1, 5.3 | 1–3, 10B (Khó) | | 6 G, H | 12 |
+| 6.1, 6.2, 6.4, U | 10A | | 6.3 | 10B |
 | 5.2 | 4 | | 7 | 4, 12 |
 | 5.4 | 3, 7, 15 | | 8 | 7, 9 |
 | 5.5 | 4 (màn không biết mình thuộc chương) | | 9, 10 | 13, 14 |
