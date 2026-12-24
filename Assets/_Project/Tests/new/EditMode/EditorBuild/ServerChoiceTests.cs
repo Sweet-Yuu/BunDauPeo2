@@ -33,11 +33,13 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Web_UsesDemoEnvironment_EditorStaysDevelopment()
+        public void Web_ReleaseUsesDemo_DevelopmentUsesDevelopment_EditorStaysDevelopment()
         {
-            foreach (var isDev in new[] { false, true })
-                foreach (var useUgs in new[] { false, true })
-                    Assert.AreEqual(ServerChoice.Demo, WebEnvironmentOf(false, useUgs, isDev), $"web build, dev = {isDev}, useUgs = {useUgs}");
+            foreach (var useUgs in new[] { false, true })
+            {
+                Assert.AreEqual(ServerChoice.Demo, WebEnvironmentOf(false, useUgs, false), $"web release build, useUgs = {useUgs}");
+                Assert.AreEqual(ServerChoice.Development, WebEnvironmentOf(false, useUgs, true), $"web development build, useUgs = {useUgs}");
+            }
 
             Assert.AreEqual(ServerChoice.Development, WebEnvironmentOf(true, true, false), "Editor with WebGL target still uses development (D-013)");
             Assert.IsNull(ServerChoice.Create(true, false, false, true), "Editor in Local mode stays Local even with WebGL target");

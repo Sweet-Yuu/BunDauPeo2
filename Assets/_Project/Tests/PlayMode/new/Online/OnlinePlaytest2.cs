@@ -128,6 +128,14 @@ namespace BunDauPeo.PlayModeTests
             yield return null;
         }
 
+        // Hộp/trang đóng có hoạt cảnh (PopupMotion): bấm Đóng rồi chờ hết nút Đóng, nếu không nút kế tiếp thấy hai nút trùng tên.
+        private static IEnumerator CloseTop()
+        {
+            yield return ClickWhenReady("CloseButton");
+            var deadline = Time.realtimeSinceStartup + 5f;
+            while (UiDriver.FindButtons("CloseButton").Count > 0 && Time.realtimeSinceStartup < deadline) yield return null;
+        }
+
         private static IEnumerator Shot(string name)
         {
             yield return null;
@@ -164,7 +172,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(GameObject.Find("MailDeleteRead_PH_280x80").GetComponent<Button>().interactable, "Xoá đã đọc không xoá thư ghim");
             yield return Shot("7a-mail");
             Log("mục 7 (trước liên kết)", "ĐẠT: thư ghim hiện, mở thì mất chấm đỏ, Xoá đã đọc mờ");
-            yield return ClickWhenReady("CloseButton");
+            yield return CloseTop();
 
             // --- mục 1: Hồ sơ → hộp chọn cách (không có Google ngoài Android) ---
             yield return ClickWhenReady("Avatar_PH_140x140");
@@ -182,14 +190,15 @@ namespace BunDauPeo.PlayModeTests
             Input("CredentialPass_PH_700x80").text = Pass;
             yield return ClickWhenReady("CredentialActionBtn_PH_380x90");
             var deadline = Time.realtimeSinceStartup + 40f;
-            while (!account.IsLinked && Time.realtimeSinceStartup < deadline) yield return null;
+            // IsLinked bật khi đã đọc tên, nhưng Changed (làm Hồ sơ cập nhật) bắn sau khi đọc nốt khoá itch (một lượt Cloud Save): chờ cả hai.
+            while (!(account.IsLinked && accountText.text.Contains(user)) && Time.realtimeSinceStartup < deadline) yield return null;
             yield return null;
             Assert.IsTrue(account.IsLinked, "liên kết thật không xong sau 40s");
             StringAssert.Contains(user, accountText.text);
             Assert.IsFalse(AccountBoxes.IsShown);
             yield return Shot("2-linked");
             Log("mục 2 (liên kết)", $"ĐẠT: Hồ sơ hiện '{accountText.text}'");
-            yield return ClickWhenReady("CloseButton");
+            yield return CloseTop();
 
             // thư ghim biến mất
             yield return ClickWhenReady("HubRoundBtnMail_PH_110x110");
@@ -197,7 +206,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsTrue(GameObject.Find("EmptyText").activeInHierarchy, "hộp thư trống sau khi liên kết");
             yield return Shot("7b-mail-empty");
             Log("mục 7 (sau liên kết)", "ĐẠT: thư ghim mất, hiện 'Chưa có thư'");
-            yield return ClickWhenReady("CloseButton");
+            yield return CloseTop();
 
             // việc tân thủ 'Liên kết tài khoản' nhận +100 Gem từ server
             var wallet = ServiceLocator.Get<Wallet>();
@@ -216,7 +225,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(gemBefore + 100, gemAfter, "+100 Gem do server trao");
             yield return Shot("2-new-link-claimed");
             Log("mục 2 (thưởng)", $"ĐẠT: new_link nhận +100 Gem ({gemBefore} → {gemAfter}) qua server");
-            yield return ClickWhenReady("CloseButton");
+            yield return CloseTop();
 
             // --- mục 3: xoá dữ liệu app rồi đăng nhập lại bằng tài khoản ---
             Assert.IsTrue(ServiceLocator.Get<PlayerProfile>().SetName("Bé Peo"));

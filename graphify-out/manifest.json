@@ -159,9 +159,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Boot/Scripts/new/Startup/ServerChoice.cs": {
-    "mtime": 1796954887.9942324,
-    "seen": 1797925135.2860007,
-    "ast_hash": "1dfbde27faa500c39d68120c7af17a6d",
+    "mtime": 1798147885.1306415,
+    "seen": 1798155355.2332523,
+    "ast_hash": "e7f4cfec2c9d8adeb347cbb766e1a4ce",
     "semantic_hash": ""
   },
   "Assets/_Project/Characters/Scripts/new/Data/CharacterCatalog.cs": {
@@ -1371,9 +1371,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Online/OnlinePlaytest2.cs": {
-    "mtime": 1797430567.847247,
-    "seen": 1797925135.286973,
-    "ast_hash": "d612b2d3292e10086366526fe7efc95e",
+    "mtime": 1798148837.0050683,
+    "seen": 1798155355.2341301,
+    "ast_hash": "7fd4745dc4f9be012a9cb97189fbf672",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Online/OnlineWaitTests.cs": {
@@ -1935,9 +1935,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/ServerChoiceTests.cs": {
-    "mtime": 1796959468.8787556,
-    "seen": 1797925135.2873948,
-    "ast_hash": "8c8315ae631ffe9f6a93aa4a2bcac686",
+    "mtime": 1798147884.0028985,
+    "seen": 1798155355.2345138,
+    "ast_hash": "a05e1961f999aaee99f2ee14025e9b5a",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/EditorBuild/WebGLBuildTests.cs": {
@@ -3669,9 +3669,9 @@
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
-    "mtime": 1798140635.4770875,
-    "seen": 1798143209.3702235,
-    "ast_hash": "a82ea85d4fec1c608c80298bd7dfb2d4",
+    "mtime": 1798151161.6985185,
+    "seen": 1798155355.2357218,
+    "ast_hash": "b550a51ba8b40acae50d9ac8708d261e",
     "semantic_hash": ""
   },
   "docs/guides/architecture.md": {
@@ -3699,15 +3699,15 @@
     "semantic_hash": ""
   },
   "docs/guides/unity-workflow.md": {
-    "mtime": 1798126820.6055398,
-    "seen": 1798127801.4326162,
-    "ast_hash": "c2f399decabb67965afc42a539daa1a5",
+    "mtime": 1798147892.1725965,
+    "seen": 1798155355.235743,
+    "ast_hash": "245141d92e3bc8386c35ba23484ac40f",
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
-    "mtime": 1798140600.3379247,
-    "seen": 1798143209.370262,
-    "ast_hash": "8cfdf72111cff14298c3001dbe718e02",
+    "mtime": 1798152960.8420768,
+    "seen": 1798155355.2357464,
+    "ast_hash": "4affc7db331881a9a8d0285fb86cac9b",
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
@@ -3765,9 +3765,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1798132263.92903,
-    "seen": 1798132757.952893,
-    "ast_hash": "9be59bb416de45f4495004deadf791e6",
+    "mtime": 1798154074.8616536,
+    "seen": 1798155355.2357872,
+    "ast_hash": "7f04a32408d84e29fa3bf07c58578463",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -3783,9 +3783,9 @@
     "semantic_hash": ""
   },
   "docs/studio/board.md": {
-    "mtime": 1798129120.8859303,
-    "seen": 1798132757.9529085,
-    "ast_hash": "8ad27d0dcfe4ff5f77d7eed14a2d68ae",
+    "mtime": 1798147463.882473,
+    "seen": 1798155355.2357974,
+    "ast_hash": "c836017f79b1c65833055964c4d4f6f2",
     "semantic_hash": ""
   },
   "docs/studio/brief.md": {
@@ -3801,9 +3801,9 @@
     "semantic_hash": ""
   },
   "docs/studio/performance.md": {
-    "mtime": 1798095773.8482542,
-    "seen": 1798099819.0828755,
-    "ast_hash": "3ae9dbfbff97b0d7e35b5d74696d9e55",
+    "mtime": 1798155311.0543985,
+    "seen": 1798155355.2358074,
+    "ast_hash": "6854e72cfe7ea912d9b8fc584a1fff67",
     "semantic_hash": ""
   },
   "docs/studio/roles/ceo.md": {
@@ -5175,9 +5175,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798136497.911294,
-    "seen": 1798143209.3704085,
-    "ast_hash": "95b750e1190ebdca5ca3a9b7998db562",
+    "mtime": 1798147579.6524563,
+    "seen": 1798155355.2358384,
+    "ast_hash": "5735f3a684c97a4f2bdde1d42d01c368",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
@@ -5391,9 +5391,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-24-kattery-chess-battle.md": {
-    "mtime": 1798136269.6142812,
-    "seen": 1798136285.397446,
-    "ast_hash": "3ee91f02963dc5ad641238657c5ce09f",
+    "mtime": 1798155311.6472583,
+    "seen": 1798155355.2360022,
+    "ast_hash": "ccbe5552986eb0c80d4c3e99e853b587",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-24-kattery-chess-battle-design.md": {
@@ -7641,9 +7641,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/UI/AudioPlayClipPlayTests.cs": {
-    "mtime": 1798138817.2621238,
-    "seen": 1798143209.3677318,
-    "ast_hash": "44d3ec5c35109ae0d05d2a525e963b06",
+    "mtime": 1798144188.1820085,
+    "seen": 1798155355.234144,
+    "ast_hash": "ed9d27d4b7ccaff5062d5cabe46e5a67",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessAudioTests.cs": {
@@ -7878,6 +7878,12 @@
     "mtime": 1798138699.0161731,
     "seen": 1798143209.373485,
     "ast_hash": "4c94248845df626bd0ca4e0fc8bd4ca2",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/PlayMode/new/Online/OnlineChessPlaytest.cs": {
+    "mtime": 1798149647.8812704,
+    "seen": 1798155355.234126,
+    "ast_hash": "d521673076c4cf3c3172d86992cdd926",
     "semantic_hash": ""
   }
 }

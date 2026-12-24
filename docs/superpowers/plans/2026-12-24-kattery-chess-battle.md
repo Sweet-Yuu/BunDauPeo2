@@ -284,7 +284,8 @@ Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lạ
 - [x] **Cài** `ChessWinView` (MVP bên phải), `ChessLoseView` (nút Đi mở đúng màn và nhân vật; Đổi đội hình; Đánh lại giữ đội hình, trừ thể lực qua `EnterStage`). Mất mạng: dùng hộp mạng đang có, ô thưởng quay tiếp.
 - [x] **PlayMode** `Win_LostResponse_Retry_RewardShownOnce`, `Lose_TipGoesToCharacter`, `Loop_LobbyToRewardAndBack` (file `ChessResultPlayTests`, thêm ca chụp ảnh `Screens_WinLose_ViEn_Shots`). EditMode **E0+~149**, PlayMode **P0+8**, 0 đỏ. **Đo cuối phiên T-d2 (2026-12-25): EditMode 2467 (2459 đạt / 8 bỏ qua), PlayMode 154 (142 đạt / 12 bỏ qua), dotnet 61/61, 0 đỏ** (so Ed 2444 đạt, Pd 137 đạt, D 61).
   - Chưa tick: **Build APK và web** và **DỪNG CHƠI THỬ 2** bên dưới, làm sau khi 👑 deploy `development` (lệnh của 🧭 cho phiên này: không build).
-- [ ] Build APK và web theo quy trình của dự án. **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên điện thoại và web. Ghi thời gian mỗi trận, tỉ lệ thắng, màn nào quá khó. Hỏi thêm: chữ và icon có đọc được trên điện thoại không, Auto có làm trận mất vui không. Chỉnh số trong asset theo ý user.
+- [x] Build APK và web theo quy trình của dự án (2026-12-25, phiên kiểm server + build): APK Development `D:\bdp_BunDauPeo\android\BunDauPeo-pt2.apk` 92,5 MB; web Development `D:\bdp_BunDauPeo\web\pt2-dev` (môi trường `development`); web Release chỉ đo cỡ 34,5 MB nén (`pt2-release`, không phát). Web dev chạy thử cục bộ: vào Lobby, trận 1-1, console không lỗi đỏ.
+- [ ] **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên điện thoại và web. Ghi thời gian mỗi trận, tỉ lệ thắng, màn nào quá khó. Hỏi thêm: chữ và icon có đọc được trên điện thoại không, Auto có làm trận mất vui không. Chỉnh số trong asset theo ý user.
 
 ### Task 13: Code cũ vào `old/` (spec 9)
 
@@ -305,7 +306,7 @@ Chỉ làm khi user đồng ý bản mới ở chơi thử 2.
 
 - [ ] Toàn bộ EditMode, PlayMode, dotnet: ghi số cuối, liệt kê r.
 - [ ] **Điện thoại thật:** nút dev "Kiểm trận cờ" chạy 20 ván AI, hiện thời gian AI lâu nhất (mức Vừa và Khó riêng) và checksum gộp. Đạt khi AI ≤ **100 ms** mỗi nước và checksum **trùng** Editor. Làm cả trên web. Vượt thì báo 🧭, không tự đổi AI; riêng mức Khó được giảm số nước giữ lại theo spec 5.3 rồi đo lại.
-- [ ] **Server thật (cần user cho phép deploy `development`, Bước 0 đã xong):** đo thời gian đáp `CompleteStage` 20 lần với trận dài nhất, so với `CompleteStage` bản cũ đang chạy trên `development` (đo trước khi deploy). Đạt khi chậm hơn không quá **0,5 giây** (trung vị). Vượt thì **dừng và báo user** (điều kiện user đặt). Chưa được phép deploy thì ghi "chưa đo" vào việc treo.
+- [x] **Server thật (user chốt 2026-12-25):** trên `development`, so trung vị thời gian đáp `CompleteStage` với trung vị `EnterStage` qua 20 cặp cùng một tài khoản thử (thay cách so với bản cũ, vì bản cũ đã bị thay trước khi đo). Đạt khi chênh ≤ **0,5 giây**; vượt thì dừng, báo 🧭. **Đo 2026-12-25 (`OnlineChessPlaytest`): ĐẠT.** EnterStage trung vị 311 ms (lớn nhất 335), CompleteStage trung vị 312 ms (lớn nhất 445), chênh 1 ms. 20 trận ở st_1_2…st_1_8, 12–45 nước mỗi trận (AI Khó không thắng st_1_9). Lần nguội đầu bài: Enter 317 ms, Complete 912 ms. Bài thử còn kiểm: game mới không lệch `DataHash`, thắng 1-1 nhận thưởng đúng số trong dữ liệu, mất mạng trước khi gửi và mất trả lời đều chỉ trao thưởng một lần sau khi mở lại, nước đi giả bị từ chối, Reset và Xoá tài khoản chạy.
 - [ ] Đo khung hình và bộ nhớ theo `docs/studio/performance.md`: trận ≥ 30 fps trên điện thoại, dung lượng APK tăng bao nhiêu.
 - [ ] Báo cáo cuối kênh (mẫu `docs/studio/brief.md`): số test, số đo, lời user ở hai lần chơi thử, việc treo.
 

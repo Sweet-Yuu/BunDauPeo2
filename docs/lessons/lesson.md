@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-102 — Test UI chờ model rồi khẳng định view: hai chỗ race ở `OnlinePlaytest2` và bài `[Explicit]` đỏ để sót tài khoản (2026-12-25)  #process #ui
+- Triệu chứng: `Items_1_2_3_7_8` đỏ hai lần trên server thật dù app đúng. (1) Chờ `IsLinked` rồi khẳng định chữ Hồ sơ: `IsLinked` bật trước `Changed` vì còn một lượt đọc khoá itch (Cloud Save), chữ còn "Chưa liên kết". (2) Bấm `CloseButton` ngay sau khi đóng hộp: hộp đóng có hoạt cảnh (`PopupMotion`) nên còn hai nút trùng tên (`Ambiguous`). Hai lần đỏ để sót 2 tài khoản thử vì test này không dọn khi đỏ.
+- Nguyên nhân gốc: test chờ trạng thái model hoặc một khung, còn thứ nó kiểm là view đã cập nhật hoặc đã đóng xong.
+- Luật từ nay: chờ đúng thứ sắp khẳng định (chữ có tên, nút Đóng biến mất, có hạn chót) rồi mới khẳng định; không nới kiểm. Bài `[Explicit]` tạo tài khoản thật phải xoá ở TearDown kể cả khi đỏ như `OnlineChessPlaytest` (`OnlinePlaytest2` chưa làm vậy: còn nợ).
+
 ### L-101 — `FontStyle.Bold` trên Coiny-Regular làm chữ nhỏ nhoè (2026-12-25)  #ui #art-import
 - Triệu chứng: tên chiêu, hiệu ứng, lý do ở nút chiêu và tên mèo trong ảnh `t-d1-battle-Vi.png` nhoè, còn chữ không đậm (banner, Auto) vẫn nét.
 - Nguyên nhân gốc: Coiny chỉ có một độ đậm; `fontStyle = FontStyle.Bold` làm Unity vẽ đậm giả bằng cách chồng chữ lệch một chút, nét nhỏ bị nhoè.

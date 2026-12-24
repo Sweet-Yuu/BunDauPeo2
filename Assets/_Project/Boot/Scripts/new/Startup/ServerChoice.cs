@@ -3,7 +3,8 @@ using BunDauPeo.Online;
 
 namespace BunDauPeo.Boot
 {
-    // Bản build Android dùng UGS production/development, bản web (D-020) dùng UGS `demo`; Editor mặc định Local, bật UGS qua Tools/BunDauPeo/Online Mode (spec 5.12).
+    // Bản build Android dùng UGS production/development; bản web Release (D-020) dùng UGS `demo`, bản web Development dùng `development`
+    // (để thử module mới khi `demo` còn module cũ). Editor mặc định Local, bật UGS qua Tools/BunDauPeo/Online Mode (spec 5.12).
     public static class ServerChoice
     {
         public const string Development = "development";
@@ -14,7 +15,7 @@ namespace BunDauPeo.Boot
         public static IGameServer Create(bool isEditor, bool useUgsInEditor, bool isDevelopmentBuild, bool isWeb = WebDemo.IsWeb)
         {
             if (isEditor) return useUgsInEditor ? new UgsGameServer(Development) : null;
-            if (isWeb) return new UgsGameServer(Demo);
+            if (isWeb && !isDevelopmentBuild) return new UgsGameServer(Demo);
             return new UgsGameServer(isDevelopmentBuild ? Development : Production);
         }
     }
