@@ -15,7 +15,7 @@ Vòng tròn (user chốt 2026-12-23): **quán sinh Coin → Coin nâng nhân v�
 
 Trong quán: công trình farm đặt tự do trên sân sản xuất nguyên liệu theo giờ thật → Inventory → Bếp nấu món hot trong ngày (tối đa 3 món) → Quầy order → khách (chỉ đến khi người chơi đang ở quán) trả Coin. Khách quen đưa đơn drama và đơn chiến đấu. Không còn AFK.
 
-Trong trận: bàn cờ 6×6, mỗi nhân vật mang một class cờ, 3 Kĩ năng + 1 Ulti; ăn quân thì camera zoom vào 2 quân, mỗi bên tự đánh 1 đòn. Không có AUTO; ải đã qua quét bằng vé. Trận cho nguyên liệu hiếm, bản thiết kế công trình và nguyên liệu thăng cấp (ải boss).
+Trong trận: bàn cờ 6×6, mỗi nhân vật mang một class cờ, 3 Kĩ năng + 1 Ulti; ăn quân thì camera zoom vào 2 quân, mỗi bên tự đánh 1 đòn. Có nút Auto, AI đánh hộ (user đổi 2026-12-24, sau chơi thử 1; trước đó là không có AUTO); ải đã qua quét bằng vé. Trận cho nguyên liệu hiếm, bản thiết kế công trình và nguyên liệu thăng cấp (ải boss).
 
 Chỉ Coin và Gem là tiền tệ; mọi vật phẩm khác là Item trong một Inventory. Luật chi tiết ở [spec tổng](../superpowers/specs/2026-12-23-kattery-v2-core-design.md) và các spec chi tiết.
 
@@ -50,7 +50,7 @@ Kế hoạch demo cũ ([D-019](../decisions/decisions.md), [D-020](../decisions/
 
 ## Ngoài phạm vi (chưa làm)
 
-- AFK; AUTO trong trận; mở rộng quán quá 8×8.
+- AFK; mở rộng quán quá 8×8.
 - Mini game khách quen (tạm bỏ); khách iconic/sự kiện (chốt ở spec Quán).
 - Cốt truyện chương: gác lại, user viết cốt truyện mèo mới trong spec riêng; cốt truyện cũ (Péo, Đại Hội Đấu Bếp, Threat City) coi là lỗi thời.
 - Hệ nguyên tố, trang bị.
