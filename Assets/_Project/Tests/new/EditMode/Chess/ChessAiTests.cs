@@ -176,6 +176,46 @@ namespace BunDauPeo.Tests
             }
         }
 
+        // Chiêu quanh mình dùng được cả khi không trúng ai; AI không được phí lượt vào đó.
+        [Test]
+        public void Choose_NeverWastesAroundSkill()
+        {
+            var used = 0;
+            for (uint seed = 1; seed <= 60; seed++)
+            {
+                var s = ChessTestData.Start(_data, seed);
+                while (s.Result == (int)ChessResult.None)
+                {
+                    var m = ChessAi.Choose(_data, s, (int)(seed % 2));
+                    var p = s.Pieces.Find(x => x.Id == m.PieceId);
+                    if (m.Kind == (int)ChessMoveKind.Skill && m.Skill == ChessRules.UltimateIndex && (p.Class == (int)ChessClass.Rook || p.Promoted))
+                    {
+                        var c = _data.Characters.Find(x => x.Id == p.CharacterId);
+                        var cells = ChessRules.AreaCells(p.Promoted ? c.Promotion.Ultimate : c.Ultimate, p.Cell, m.To);
+                        Assert.IsTrue(s.Pieces.Any(q => q.Side != p.Side && cells.Contains(q.Cell)), $"seed {seed}, lượt {s.TurnsUsed}");
+                        used++;
+                    }
+                    ChessRules.Apply(_data, s, m, null);
+                }
+            }
+            Assert.Greater(used, 20, "phải có đủ lần dùng để test có nghĩa");
+        }
+
+        // Vua bị vây bởi quân mình đang choáng, chỉ còn Càn quét: không trúng ai thì vẫn phải dùng, vì không có nút bỏ lượt.
+        [Test]
+        public void Choose_OnlyWastedSkillLeft_UsesIt()
+        {
+            var data = ChessTestData.Data();
+            data.Characters[0].Skills.Clear();
+            data.Characters[0].Ultimate = data.Characters[2].Ultimate;
+            var s = ChessTestData.Board(data, "kp..../pp..../....../....../....../.....K");
+            s.Side = (int)ChessSide.Enemy;
+            foreach (var p in s.Pieces.Where(p => p.Class == (int)ChessClass.Pawn))
+                p.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.Stun, TurnsLeft = 1 });
+            var m = ChessAi.Choose(data, s, (int)ChessAiLevel.Normal);
+            Assert.AreEqual(((int)ChessMoveKind.Skill, Find(s, 'k').Id), (m.Kind, m.PieceId));
+        }
+
         private static int Distance(ChessState s) =>
             Find(s, 'r') == null ? 0 : ChessBoard.Distance(Find(s, 'r').Cell, Find(s, 'K').Cell);
 

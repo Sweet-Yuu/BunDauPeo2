@@ -108,7 +108,7 @@ namespace BunDauPeo.Tests
         }
 
         private const int ParityGames = 200;
-        public const uint ParityExpected = 2362955693;
+        public const uint ParityExpected = 105892817;
         public const string ParityHelp = "Luật, AI hoặc dữ liệu mẫu đã đổi. Nếu cố ý: sửa ChessTestData.ParityExpected, rồi chạy cả EditMode lẫn dotnet test.";
 
         // Hai AI mức Vừa đánh 200 ván, gộp trạng thái cuối mọi ván thành một số.

@@ -183,6 +183,10 @@ Song song: không; các task nối tiếp nhau và chung file. Góp ý của use
 - [x] EditMode **E0+~101**, PlayMode **P0+2**, 0 đỏ. Ảnh chụp 16:9 so khung B (bỏ 4:3 theo quyết định user 2026-12-09).
 - [x] **DỪNG CHƠI THỬ 1** (bảng Chia phiên). Đưa user cách mở nút dev, và hỏi thêm: có muốn tô tạm mỗi mèo một màu thân để dễ nhận ra khi thử không. Ghi nguyên văn trả lời vào báo cáo. Chưa có trả lời thì chưa làm Task 7. Thời gian một trận quá dài thì chỉnh máu Vua hoặc `TurnLimit` trong `ChessConfig` rồi cho user thử lại.
 
+### Trước Task 7: ba luật đổi sau chơi thử 1 (spec 4.2, 4.3)
+
+- [x] **Choáng** giữ qua lượt kế của bên gây choáng, hết ở đầu lượt thứ hai của bên bị choáng. **Nguyền** đủ 2 lượt kế của bên đặt. Cả hai dùng chung một cách đếm: theo lượt của bên đặt (`ChessStatus.FromFoe`). **Chiêu xuất từ chỗ đang đứng** (`ChessTarget.Self`, `Around`) dùng được khi không trúng ai; AI không phí lượt vào đó. Đổi `ParityExpected`, đo lại bằng bot, review độc lập phần luật. EditMode, dotnet, PlayMode trận cờ 0 đỏ.
+
 ### Task 7: Server chơi lại, thưởng, quét (spec 5.4, 8)
 
 **Interfaces — Produces:**

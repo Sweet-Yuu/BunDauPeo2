@@ -132,7 +132,7 @@ namespace BunDauPeo.EditorTools
             ("chess.status_attack", "Tấn công {0}%, còn {1} lượt", "Attack {0}%, {1} turns left"),
             ("chess.status_taken", "Nhận {0}% sát thương, còn {1} lượt", "Takes {0}% damage, {1} turns left"),
             ("chess.status_crit", "+{0}% chí mạng, còn {1} lượt", "+{0}% crit, {1} turns left"),
-            ("chess.status_stun", "Choáng, còn {1} lượt", "Stunned, {1} turns left"),
+            ("chess.status_stun", "Choáng tới đầu lượt sau của bên này", "Stunned until this side's next turn starts"),
             ("chess.cooldown", "Còn chờ {0} nước", "Ready in {0} moves"),
             ("chess.no_target", "Chưa có mục tiêu trong tầm", "No target in range"),
             ("chess.view_only", "Chỉ để xem", "View only"),
@@ -177,6 +177,7 @@ namespace BunDauPeo.EditorTools
             }
 
             foreach (var (key, vi, en) in UiRows) ProjectSetup.AddTextRow("UI", key, vi, en);
+            Rename("UI", "chess.status_stun", "Choáng, còn {1} lượt", "Stunned, {1} turns left", "Choáng tới đầu lượt sau của bên này", "Stunned until this side's next turn starts");
             foreach (var row in CharacterTable) EnsureCharacter(row, animations);
             ExtendStarters();
             foreach (var row in StageTable) EnsureStage(row);

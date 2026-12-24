@@ -4,7 +4,8 @@ using System.Collections.Generic;
 
 namespace BunDauPeo.Rules
 {
-    // Kind là ChessEffectKind. Fresh: đặt trong nước của chính bên giữ quân, nước đó không bị trừ lượt.
+    // Kind là ChessEffectKind. TurnsLeft đếm theo lượt của bên ĐẶT hiệu ứng; FromFoe: bên đặt là đối thủ của quân này.
+    // Fresh: vừa đặt trong nước đang đi, nước đó không bị trừ lượt.
     [Serializable]
     public struct ChessStatus
     {
@@ -12,6 +13,7 @@ namespace BunDauPeo.Rules
         public int Value;
         public int TurnsLeft;
         public bool Fresh;
+        public bool FromFoe;
     }
 
     [Serializable]
@@ -123,6 +125,7 @@ namespace BunDauPeo.Rules
                     h.Add(status.Value);
                     h.Add(status.TurnsLeft);
                     h.Add(status.Fresh ? 1 : 0);
+                    h.Add(status.FromFoe ? 1 : 0);
                 }
             }
             return h.Value;

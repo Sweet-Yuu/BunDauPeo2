@@ -272,16 +272,18 @@ namespace BunDauPeo.Rules
             if (to.Class == (int)ChessClass.King) Finish(s, to.Side == (int)ChessSide.Enemy ? ChessResult.Won : ChessResult.Lost, events);
         }
 
-        // Hết nước của bên đang đi: chiêu giảm 1 CD, hiệu ứng trên quân bên đó bớt 1 lượt (trừ cái vừa đặt trong nước này).
+        // Hết nước của bên đang đi: chiêu giảm 1 CD, hiệu ứng do bên đó đặt bớt 1 lượt (trừ cái vừa đặt trong nước này).
+        // Đếm theo bên ĐẶT (user 2026-12-24): choáng giữ qua lượt kế của bên gây choáng, Nguyền đủ 2 lượt đánh của bên đặt.
         private static void EndMove(GameData data, ChessState s, List<ChessEvent> events)
         {
             foreach (var p in s.Pieces)
             {
-                if (p.Side != s.Side) continue;
-                for (var i = 0; i < p.Cooldowns.Length; i++) p.Cooldowns[i] = Math.Max(0, p.Cooldowns[i] - 1);
+                if (p.Side == s.Side)
+                    for (var i = 0; i < p.Cooldowns.Length; i++) p.Cooldowns[i] = Math.Max(0, p.Cooldowns[i] - 1);
                 for (var i = p.Statuses.Count - 1; i >= 0; i--)
                 {
                     var status = p.Statuses[i];
+                    if ((status.FromFoe ? 1 - p.Side : p.Side) != s.Side) continue;
                     if (!status.Fresh) status.TurnsLeft--;
                     status.Fresh = false;
                     if (status.TurnsLeft > 0) p.Statuses[i] = status;
@@ -335,7 +337,7 @@ namespace BunDauPeo.Rules
             return false;
         }
 
-        private static ChessPiece FindPiece(ChessState s, int id)
+        internal static ChessPiece FindPiece(ChessState s, int id)
         {
             foreach (var p in s.Pieces)
                 if (p.Id == id) return p;

@@ -72,36 +72,80 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("2 1 0", string.Join(" ", left));
         }
 
-        [Test]
-        public void Debuff2Turns_CountsVictimSideMoves()
+        // User 2026-12-24, hỏi Nguyền giúp đánh đau hơn trong mấy lượt: "2 lượt". Đếm lượt của bên đặt.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Curse_TwoFullTurnsOfTheCaster(bool enemyCasts)
         {
-            var s = Board("k...../....../....../..r.../....../B....K");
-            Skill(s, 'B', 1, 2, 2);
-            Assert.AreEqual(2, Find(s, 'r').Statuses.Single().TurnsLeft);
-            Shuffle(s, 'k', 'K');
-            Assert.AreEqual(1, Find(s, 'r').Statuses.Single().TurnsLeft, "nước của người chơi không trừ");
-            Shuffle(s, 'k');
-            Assert.IsEmpty(Find(s, 'r').Statuses);
+            var (bishop, king, attacker, victim, otherKing) = enemyCasts ? ('b', 'k', 'r', 'R', 'K') : ('B', 'K', 'R', 'r', 'k');
+            var s = Board(enemyCasts ? "K...../....../....../..R..r/....../b....k" : "k...../....../....../..r..R/....../B....K");
+            if (enemyCasts) s.Side = (int)ChessSide.Enemy;
+            Skill(s, bishop, 1, 2, 2);
+            var turns = new List<string>();
+            for (var i = 0; i < 3; i++)
+            {
+                Shuffle(s, otherKing);
+                var struck = s.Clone();
+                Move(struck, attacker, 2, 2);
+                turns.Add($"{Find(s, victim).Statuses.Sum(x => x.TurnsLeft)}:{170 - Find(struck, victim).Hp}");
+                Shuffle(s, king);
+            }
+            Assert.AreEqual("2:44 1:44 0:29", string.Join(" ", turns), "lượt còn lại : sát thương ở ba lượt kế của bên đặt");
+        }
+
+        // User 2026-12-24: "lượt đầu bên tiên làm choáng thì đến lượt bên hậu (choáng) - tiên (vẫn choáng) - rồi đến hậu (lượt này mới hết choáng)".
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Stun_HoldsThroughStunnersNextTurn_EndsAtOwnersSecondTurn(bool enemyStuns)
+        {
+            var (rook, king, knight, otherKing) = enemyStuns ? ('r', 'k', 'N', 'K') : ('R', 'K', 'n', 'k');
+            var s = Board(enemyStuns ? "K...../....../....../..N.../.r..../.....k" : "k...../....../....../..n.../.R..../.....K");
+            if (enemyStuns) s.Side = (int)ChessSide.Enemy;
+            Skill(s, rook, 1, 2, 2);
+            Assert.IsFalse(CanAct(s, knight), "lượt đầu của bên bị choáng: không đi, không chiêu");
+            Assert.IsTrue(CanAct(s, otherKing), "quân khác vẫn đi");
+            Shuffle(s, otherKing);
+
+            var struck = s.Clone();
+            Find(struck, rook).Cell = ChessBoard.Cell(2, 1);
+            _events.Clear();
+            Move(struck, rook, 2, 2);
+            Assert.AreEqual((118 - 15 - 29, 170), (Find(struck, knight).Hp, Find(struck, rook).Hp), "lượt kế của bên gây choáng: không đánh trả");
+            Assert.AreEqual("Struck Bounced", Kinds());
+
+            Shuffle(s, king);
+            Assert.IsEmpty(Find(s, knight).Statuses);
+            Assert.IsTrue(CanAct(s, knight), "lượt thứ hai của bên bị choáng: hết choáng ngay đầu lượt");
         }
 
         [Test]
-        public void Stun_NoMoveNoSkillNoCounter_OneTurn()
+        public void Stun_Again_RestartsNotStacked()
         {
             var s = Board("k...../....../....../..n.../.R..../.....K");
             Skill(s, 'R', 1, 2, 2);
-            Assert.IsFalse(ChessRules.LegalMoves(_data, s).Any(m => m.PieceId == Find(s, 'n').Id), "không đi, không chiêu");
-            var struck = s.Clone();
-            struck.Side = (int)ChessSide.Player;
-            Move(struck, 'K', 4, 1);
-            struck.Side = (int)ChessSide.Player;
-            _events.Clear();
-            Find(struck, 'R').Cell = ChessBoard.Cell(2, 1);
-            Move(struck, 'R', 2, 2);
-            Assert.AreEqual((118 - 15 - 29, 170), (Find(struck, 'n').Hp, Find(struck, 'R').Hp), "không đánh trả");
-            Assert.AreEqual("Struck Bounced", Kinds());
+            Shuffle(s, 'k');
+            Find(s, 'R').Cooldowns[1] = 0;
+            Skill(s, 'R', 1, 2, 2);
+            Assert.AreEqual(1, Find(s, 'n').Statuses.Count, "cái cũ hết cùng nước này, chỉ còn cái mới");
+            Assert.IsFalse(CanAct(s, 'n'));
+            Shuffle(s, 'k');
+            Assert.AreEqual(1, Find(s, 'n').Statuses.Count, "vẫn choáng qua lượt kế của bên gây choáng");
+            Shuffle(s, 'K');
+            Assert.IsTrue(CanAct(s, 'n'), "không dài hơn một lần choáng");
+        }
 
-            Shuffle(s, 'k', 'K');
-            Assert.IsTrue(ChessRules.LegalMoves(_data, s).Any(m => m.PieceId == Find(s, 'n').Id), "chỉ một lượt");
+        [Test]
+        public void Stun_ExtraMove_DoesNotEndItEarly()
+        {
+            var s = Board("k....q/....../....../..n.../.R..../Q....K");
+            Skill(s, 'R', 1, 2, 2);
+            Skill(s, 'q', 2, 4, 5);
+            Skip(s, 'q');
+            Assert.AreEqual(1, Find(s, 'n').Statuses.Count, "đồng đội đi hai lần");
+            Skill(s, 'Q', 2, 0, 1);
+            Assert.AreEqual(1, Find(s, 'n').Statuses.Count, "bên gây choáng mới đi lần một");
+            Skip(s, 'Q');
+            Assert.IsTrue(CanAct(s, 'n'));
         }
 
         [Test]
@@ -242,7 +286,10 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("Moved TurnPassed", Kinds());
             Assert.AreEqual((int)ChessSide.Enemy, _events[1].Value);
             Assert.AreEqual(((int)ChessSide.Player, 1), (s.Side, s.TurnsUsed));
-            Assert.IsEmpty(Find(s, 'k').Statuses, "lượt bị qua vẫn trừ choáng");
+            Assert.AreEqual(1, Find(s, 'k').Statuses.Count, "qua lượt rồi vẫn choáng tới đầu lượt sau");
+            Shuffle(s, 'K');
+            Assert.AreEqual(((int)ChessSide.Enemy, 1), (s.Side, s.TurnsUsed), "lượt thứ hai không bị qua nữa");
+            Assert.IsTrue(CanAct(s, 'k'));
         }
 
         [Test]
@@ -313,8 +360,14 @@ namespace BunDauPeo.Tests
                     m.PieceId == Find(s, letter).Id && m.Kind == (int)ChessMoveKind.Move && s.Pieces.All(p => p.Cell != m.To)), _events);
         }
 
+        // Như vừa bị choáng ở nước này.
         private static void Stun(ChessState s, char letter, int turns) =>
-            Find(s, letter).Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.Stun, TurnsLeft = turns });
+            Find(s, letter).Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.Stun, TurnsLeft = turns, Fresh = true, FromFoe = true });
+
+        private bool CanAct(ChessState s, char letter) => ChessRules.LegalMoves(_data, s).Any(m => m.PieceId == Find(s, letter).Id);
+
+        private void Skip(ChessState s, char letter) =>
+            ChessRules.Apply(_data, s, new ChessMove { Kind = (int)ChessMoveKind.SkipExtra, PieceId = Find(s, letter).Id, To = Find(s, letter).Cell }, _events);
 
         // Số đòn chí mạng trong 2000 lần đánh Vua địch từ cùng một chỗ.
         private int Crits(ChessState s, ChessPiece from, ChessPiece king)

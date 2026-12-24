@@ -203,6 +203,9 @@ namespace BunDauPeo.Tests
             piece.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.CritBonus, Value = 50, TurnsLeft = 2 });
             piece.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.TakenPercent, Value = 60, TurnsLeft = 1 });
             Assert.AreEqual("+50% chí mạng, còn 2 lượt\nNhận 60% sát thương, còn 1 lượt", ChessViewText.StatusLine(piece));
+            piece.Statuses.Clear();
+            piece.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.Stun, TurnsLeft = 1 });
+            Assert.AreEqual("Choáng tới đầu lượt sau của bên này", ChessViewText.StatusLine(piece), "không ghi số: choáng kéo qua lượt đối thủ");
         }
 
         // ---- Scene đã dựng ----
@@ -232,6 +235,21 @@ namespace BunDauPeo.Tests
             CollectionAssert.Contains(texts, "3");
             Assert.AreEqual(4, panel.GetComponentsInChildren<ChessSkillButton>().Length);
             Assert.IsFalse(panel.GetComponentsInChildren<ChessSkillButton>()[1].GetComponent<Button>().interactable);
+        });
+
+        [Test]
+        public void SkillPanel_AroundSkill_NeverSaysNoTarget() => WithScene(view =>
+        {
+            // Quân đang choáng: chiêu xám, nhưng chiêu quanh mình không đòi mục tiêu.
+            var input = new ChessBoardInput(BattleOn(RookBoard));
+            input.Tap(RookCell);
+            input.Selected.Statuses.Add(new ChessStatus { Kind = (int)ChessEffectKind.Stun, TurnsLeft = 1 });
+            input.Refresh();
+            var panel = view.GetComponentInChildren<ChessSkillPanel>(true);
+            panel.Show(input.Selected, Real("char_mam_tom"), input);
+            var sweep = panel.GetComponentsInChildren<ChessSkillButton>()[3];
+            CollectionAssert.Contains(Texts(sweep), Real("char_mam_tom").ChessUltimate.Description);
+            Assert.IsFalse(sweep.GetComponent<Button>().interactable);
         });
 
         [Test]

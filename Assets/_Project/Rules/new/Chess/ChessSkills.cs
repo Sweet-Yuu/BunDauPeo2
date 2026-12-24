@@ -19,11 +19,11 @@ namespace BunDauPeo.Rules
             return k == null || string.IsNullOrEmpty(k.Id) ? null : k;
         }
 
-        // Các ô chọn được: trong tầm và chiêu trúng ít nhất một quân.
+        // Các ô chọn được: trong tầm và chiêu trúng ít nhất một quân. Chiêu xuất từ chỗ đang đứng thì luôn dùng được (user 2026-12-24).
         internal static ulong TargetCells(ChessState s, ChessPiece p, ChessSkillData k)
         {
             var cells = Reach(s, p, k);
-            if (k.Target == (int)ChessTarget.Move) return cells;
+            if (k.Target == (int)ChessTarget.Move || FromCaster(k)) return cells;
             var own = ChessRules.SideCells(s, p.Side);
             var foe = ChessRules.SideCells(s, 1 - p.Side);
             switch ((ChessTarget)k.Target)
@@ -32,12 +32,28 @@ namespace BunDauPeo.Rules
                 case ChessTarget.AllyOther: cells &= own & ~ChessBoard.Bit(p.Cell); break;
                 case ChessTarget.Enemy: cells &= foe; break;
             }
+            for (var cell = 0; cells >> cell != 0; cell++)
+                if (ChessBoard.Has(cells, cell) && !Hits(s, p, k, cell)) cells &= ~ChessBoard.Bit(cell);
+            return cells;
+        }
+
+        private static bool FromCaster(ChessSkillData k) => k.Target == (int)ChessTarget.Self || k.Target == (int)ChessTarget.Around;
+
+        private static bool Hits(ChessState s, ChessPiece p, ChessSkillData k, int cell)
+        {
             ulong hittable = 0;
             foreach (var e in k.Effects)
-                if (e.Kind <= (int)ChessEffectKind.ReduceCooldown) hittable |= e.OnAllies ? own : foe;
-            for (var cell = 0; cells >> cell != 0; cell++)
-                if (ChessBoard.Has(cells, cell) && (Area(k, p.Cell, cell) & hittable) == 0) cells &= ~ChessBoard.Bit(cell);
-            return cells;
+                if (e.Kind <= (int)ChessEffectKind.ReduceCooldown) hittable |= ChessRules.SideCells(s, e.OnAllies ? p.Side : 1 - p.Side);
+            return (Area(k, p.Cell, cell) & hittable) != 0;
+        }
+
+        // Nước dùng chiêu mà không trúng ai: hợp lệ nhưng phí lượt.
+        internal static bool IsWasted(GameData data, ChessState s, ChessMove m)
+        {
+            if (m.Kind != (int)ChessMoveKind.Skill) return false;
+            var p = ChessRules.FindPiece(s, m.PieceId);
+            var k = Of(data, p, m.Skill);
+            return FromCaster(k) && !Hits(s, p, k, m.To);
         }
 
         // Mọi ô trong tầm, chưa xét có trúng ai không. Chiêu không cần chọn thì chỉ là ô đang đứng.
@@ -113,7 +129,7 @@ namespace BunDauPeo.Rules
                 case ChessEffectKind.TakenPercent:
                 case ChessEffectKind.CritBonus:
                 case ChessEffectKind.Stun:
-                    to.Statuses.Add(new ChessStatus { Kind = e.Kind, Value = e.Value, TurnsLeft = e.Turns, Fresh = to.Side == s.Side });
+                    to.Statuses.Add(new ChessStatus { Kind = e.Kind, Value = e.Value, TurnsLeft = e.Turns, Fresh = true, FromFoe = to.Side != from.Side });
                     ChessRules.Emit(events, new ChessEvent { Kind = (int)ChessEventKind.StatusAdded, PieceId = to.Id, OtherId = from.Id, From = from.Cell, To = to.Cell, Value = e.Kind, Skill = skill });
                     break;
                 case ChessEffectKind.ReduceCooldown:

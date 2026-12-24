@@ -358,10 +358,18 @@ namespace BunDauPeo.Tests
         public void AreaSkill_NoTarget_NotLegal()
         {
             var s = Board(".....k/....../....../....../Q...../.R...K");
-            Assert.AreEqual("", Targets(s, 'R', 3), "Càn quét không trúng ai");
+            Assert.AreEqual("10", Targets(s, 'R', 3), "Càn quét quanh mình: dùng được dù không trúng ai (user 2026-12-24)");
             Assert.AreEqual("", Targets(s, 'Q', 3), "Bão kiếm: Vua địch ngoài mọi vùng trong tầm");
             Assert.AreEqual("", Targets(s, 'R', 1), "Húc");
             Assert.AreEqual("01", Targets(s, 'Q', 1), "chiêu lên bản thân thì luôn dùng được");
+        }
+
+        [Test]
+        public void AroundSkill_NoTarget_StillCostsTurnAndCooldown()
+        {
+            var s = Board(".....k/....../....../....../Q...../.R...K");
+            Use(s, 'R', 3, 1, 0, 7);
+            Assert.AreEqual("SkillUsed", string.Join(" ", _events.Select(e => (ChessEventKind)e.Kind)));
         }
 
         [Test]

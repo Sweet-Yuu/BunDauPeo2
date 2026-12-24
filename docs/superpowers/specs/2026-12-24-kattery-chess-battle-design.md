@@ -106,11 +106,11 @@ Người chơi mới có sẵn Vua, Xe, Tượng, Mã, Tốt (spec tổng 7.1); 
 
 ### 4.2 Một nước
 Người chơi đi trước. Mỗi nước chọn 1 quân, làm đúng 1 việc: đi, ăn, dùng 1 chiêu, hoặc nhập thành.
-- **Ăn quân:** bên ăn đánh trước 1 đòn, bên kia đánh trả 1 đòn nếu còn sống và không choáng. Thủ chết thì bên ăn chiếm ô; thủ sống thì bên ăn về ô cũ; bên ăn chết thì ô cũ trống. Vua không có ngoại lệ.
+- **Ăn quân:** bên ăn đánh trước 1 đòn, bên kia đánh trả 1 đòn nếu còn sống và không choáng (choáng giữ qua cả lượt kế của bên gây choáng, xem 4.3). Thủ chết thì bên ăn chiếm ô; thủ sống thì bên ăn về ô cũ; bên ăn chết thì ô cũ trống. Vua không có ngoại lệ.
 - **Chiêu gây sát thương:** đánh thẳng, không bị đánh trả, quân dùng đứng yên.
 - **Chiêu di chuyển:** đi được vào ô địch và ăn như ăn thường.
 - **Tầm:** "trong N ô" tính cả chéo và bỏ qua quân chắn. Tầm thẳng/chéo bị quân chắn; Che chắn và Càn quét thì không.
-- **Chiêu không trúng ai thì không dùng được**, trừ chiêu lên bản thân. Sát thương vùng không trúng quân mình, hồi máu và buff không trúng địch.
+- **Chiêu chọn quân hoặc chọn ô mà không trúng ai thì không dùng được.** Chiêu xuất từ chỗ quân đang đứng (lên bản thân, quanh mình) thì **luôn dùng được**, vẫn tốn lượt và hồi chiêu (user 2026-12-24, sau chơi thử 1: "không nhất thiết phải bắt trường hợp không có mục tiêu, cho dùng thoải mái"). AI không dùng chiêu không trúng ai, trừ khi hết nước khác. Sát thương vùng không trúng quân mình, hồi máu và buff không trúng địch.
 - **Đi thêm** (lần 2 của Lướt đôi, Cú vồ cuối hạ được địch): chính quân đó đi hoặc ăn thêm một lần, không dùng chiêu, được chọn **Không đi**.
 - **Nhập thành (user):** Vua và Xe cùng ở hàng đầu của mình, giữa trống; hai quân tiến lại gần và đổi phía. Vua đi 2 ô về phía Xe (cách nhau đúng 1 ô trống thì đi 1 ô; đứng sát thì đổi chỗ), Xe đứng ngay phía bên kia Vua. Mỗi bên 1 lần mỗi trận. Không cần "chưa từng di chuyển".
 - Không có bắt tốt qua đường, không có chiếu.
@@ -118,8 +118,8 @@ Người chơi đi trước. Mỗi nước chọn 1 quân, làm đúng 1 việc:
 
 ### 4.3 Hiệu ứng và hồi chiêu
 - Buff cộng dồn bằng cách nhân (user). Chí mạng cộng thêm thì lấy mức cao nhất, trần 100%.
-- "N lượt" đếm theo nước của **bên giữ quân bị dính**, không tính nước vừa dùng.
-- Choáng: không đi, không chiêu, không đánh trả; luôn đúng 1 lượt.
+- "N lượt" đếm theo lượt của **bên đặt hiệu ứng**, không tính nước vừa dùng. Buff lên quân mình vì thế có hiệu lực ở N lượt kế của mình; hiệu ứng lên địch giúp bên đặt trọn N lượt kế. Nguyền: user 2026-12-24 trả lời "2 lượt" cho câu "Chiêu Nguyền nên giúp bạn đánh đau hơn trong mấy lượt?".
+- **Choáng:** không đi, không chiêu, không đánh trả; quân khác cùng bên vẫn đi. User 2026-12-24: "lượt đầu bên tiên làm choáng thì đến lượt bên hậu(choáng)-tiên(vẫn choáng)- rồi đến hậu(lượt này mới hết choáng)". Nghĩa là giữ trọn lượt đầu của bên bị choáng và lượt kế của đối thủ, hết ở **đầu** lượt thứ hai. Choáng lại khi đang choáng thì tính từ đầu, không cộng dồn. Nước đi thêm không làm hết sớm; lượt bị qua vẫn tính. Ô thông tin ghi "Choáng tới đầu lượt sau của bên này".
 - Đầu trận: Kĩ năng sẵn sàng, Ulti chờ 2.
 - Cuối nước của một bên: mọi chiêu của bên đó giảm 1 CD; chiêu vừa dùng đặt về CD đầy.
 - Máu không tự hồi; hồi không vượt tối đa.

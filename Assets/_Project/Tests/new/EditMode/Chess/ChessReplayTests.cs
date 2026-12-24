@@ -198,7 +198,7 @@ namespace BunDauPeo.Tests
             s.Pieces.Add(new ChessPiece
             {
                 Id = 1, Class = 2, Side = 1, Cell = 4, Hp = 5, MaxHp = 6, Attack = 7, Crit = 8, CharacterId = "x", Promoted = true,
-                Cooldowns = new[] { 1, 2, 3, 4 }, Statuses = { new ChessStatus { Kind = 1, Value = 2, TurnsLeft = 3, Fresh = true } },
+                Cooldowns = new[] { 1, 2, 3, 4 }, Statuses = { new ChessStatus { Kind = 1, Value = 2, TurnsLeft = 3, Fresh = true, FromFoe = true } },
             });
             var copy = s.Clone();
             AssertFields(s, copy);
@@ -233,7 +233,8 @@ namespace BunDauPeo.Tests
                 Assert.That(p.Cell, Is.InRange(0, 35), $"seed {seed}");
                 Assert.That(p.Hp, Is.InRange(1, p.MaxHp), $"seed {seed}");
                 Assert.IsTrue(p.Cooldowns.All(c => c >= 0), $"seed {seed}");
-                Assert.IsTrue(p.Statuses.All(x => x.TurnsLeft > 0 && !x.Fresh || s.ExtraMovePieceId != 0), $"seed {seed}");
+                Assert.IsTrue(p.Statuses.All(x => x.TurnsLeft > 0 && (!x.Fresh || s.ExtraMovePieceId != 0)), $"seed {seed}");
+                Assert.LessOrEqual(p.Statuses.Count(x => x.Kind == (int)ChessEffectKind.Stun), 1, $"seed {seed}: choáng không cộng dồn");
             }
         }
 

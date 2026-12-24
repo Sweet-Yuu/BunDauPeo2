@@ -2581,7 +2581,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2957493416456192
-    m_Localized: Stunned, {1} turns left
+    m_Localized: Stunned until this side's next turn starts
     m_Metadata:
       m_Items: []
   - m_Id: 2957493416456193

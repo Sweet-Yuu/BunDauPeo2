@@ -1,5 +1,6 @@
 using System;
 using BunDauPeo.Characters;
+using BunDauPeo.Rules;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,7 +35,9 @@ namespace BunDauPeo.UI
             _icon.sprite = skill.Icon;
             _wait.text = waiting ? cooldown.ToString() : "";
             _name.text = skill.DisplayName;
-            _line.text = ready || viewOnly || waiting ? ChessViewText.SkillLine(skill, cooldown) : UiText.Get("chess.no_target");
+            // Chiêu xuất từ chỗ đang đứng không cần mục tiêu.
+            var fromCaster = skill.Target is ChessTarget.Self or ChessTarget.Around;
+            _line.text = ready || viewOnly || waiting || fromCaster ? ChessViewText.SkillLine(skill, cooldown) : UiText.Get("chess.no_target");
         }
     }
 }

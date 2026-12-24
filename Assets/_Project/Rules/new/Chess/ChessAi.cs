@@ -34,6 +34,8 @@ namespace BunDauPeo.Rules
             var afterExtra = new ChessState();
             foreach (var m in moves)
             {
+                // Chỉ còn nước phí thì giữ moves[0]: không có quyền bỏ lượt.
+                if (ChessSkills.IsWasted(data, s, m)) continue;
                 Try(data, s, m, next);
                 var score = Score(data, next, s.Side, afterExtra);
                 if (level == (int)ChessAiLevel.Easy) score += ChessRandom.Next(ref noise, EasyNoise);
