@@ -13,7 +13,7 @@ Kattery (*Kat* = cat/kitten + *-tery* của eatery) là game 2D quản lý quán
 
 Vòng tròn (user chốt 2026-12-23): **quán sinh Coin → Coin nâng nhân vật → nhân vật đánh Trận cờ → lên cấp người chơi → mở khoá và nâng công trình → quán phục vụ nhiều khách hơn → nhiều Coin hơn.** Quán và Trận cần nhau: nhân vật chỉ lên cấp bằng Coin của quán; công trình chỉ mở và nâng được nhờ cấp người chơi (EXP từ Trận) và bản thiết kế từ ải boss.
 
-Trong quán: công trình farm trên ô đất cố định sản xuất nguyên liệu theo giờ thật → Inventory → Bếp nấu món hot trong ngày (tối đa 3 món) → Quầy order → khách (chỉ đến khi người chơi đang ở quán) trả Coin. Khách quen đưa đơn drama và đơn chiến đấu. Không còn AFK.
+Trong quán: công trình farm đặt tự do trên sân sản xuất nguyên liệu theo giờ thật → Inventory → Bếp nấu món hot trong ngày (tối đa 3 món) → Quầy order → khách (chỉ đến khi người chơi đang ở quán) trả Coin. Khách quen đưa đơn drama và đơn chiến đấu. Không còn AFK.
 
 Trong trận: bàn cờ 6×6, mỗi nhân vật mang một class cờ, 3 Kĩ năng + 1 Ulti; ăn quân thì camera zoom vào 2 quân, mỗi bên tự đánh 1 đòn. Không có AUTO; ải đã qua quét bằng vé. Trận cho nguyên liệu hiếm, bản thiết kế công trình và nguyên liệu thăng cấp (ải boss).
 
@@ -27,7 +27,7 @@ Chỉ Coin và Gem là tiền tệ; mọi vật phẩm khác là Item trong mộ
 ## Phong cách
 
 - Chủ đề: mèo, drama, trend, quán ăn.
-- Hình ảnh: 2D. Menu game là mặt tiền lối vào quán trong phố isometric (`ReferenceImages/title-storefront-city-isometric-en.jpg`); bấm Start, camera thu nhỏ và làm mờ 2 tường trước để thấy trong quán. Quán isometric hình thoi 8×8 cố định giữa mảnh đất 64×64 (`ReferenceImages/restaurant-layout-target-en.png`). UI hub tham khảo Princess Connect Re:Dive (mục lục ảnh ở [ui-screens.md](../references/ui-screens.md)). Hiện dùng sprite có sẵn của Unity làm placeholder. TODO(user): phong cách art cuối cùng.
+- Hình ảnh: 2D. Menu game là mặt tiền lối vào quán trong phố isometric (`ReferenceImages/title-storefront-city-isometric-en.jpg`); bấm Start, camera thu nhỏ và làm mờ 2 tường trước để thấy trong quán. Quán isometric hình thoi 16×16 cố định giữa sân 48×48 (`ReferenceImages/restaurant-layout-target-en.png`). UI hub tham khảo Princess Connect Re:Dive (mục lục ảnh ở [ui-screens.md](../references/ui-screens.md)). Hiện dùng sprite có sẵn của Unity làm placeholder. TODO(user): phong cách art cuối cùng.
 - Âm thanh / tone: TODO(user)
 
 ## Trong phạm vi (bản đầu Kattery)

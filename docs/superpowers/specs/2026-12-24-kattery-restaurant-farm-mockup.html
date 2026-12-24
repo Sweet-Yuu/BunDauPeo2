@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng Quán + farm — Kattery v2 — 2026-12-24</title>
+<style>
+body{zoom:.8;background:#222;color:#ddd;font:14px "Segoe UI",sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:960px;line-height:1.45}
+.f{position:relative;overflow:hidden;background:#a9cf7f;border:1px solid #000;width:960px;height:540px;font-size:12px;color:#fff}
+.f svg.w{position:absolute;inset:0}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.dim{background:#000a;inset:0}
+.pn{background:#f4efe4;border:2px solid #c98a3a;border-radius:10px;color:#333}
+.top{background:#2d3a4d;border-radius:14px;font-weight:bold;font-size:13px}
+.btn{background:#fff;border:2px solid #c98a3a;border-radius:8px;color:#a8691c;font-weight:bold;font-size:13px}
+.go{background:#d9731a;border-color:#a8500a;color:#fff}.off{background:#bbb;border-color:#999;color:#666}
+.rd{border-radius:50%;background:#fff;border:2px solid #c98a3a;color:#7a4a10;font-weight:bold;font-size:10px;flex-direction:column}
+.nav{background:#3b2a1c;border-right:1px solid #0005;font-weight:bold}.nav.on{background:#d9731a}
+.card{background:#fff;border:1px solid #d8c7a4;border-radius:8px;color:#333}
+.l{justify-content:flex-start;text-align:left}.b{font-weight:bold}.ok{color:#2b8a3e}.no{color:#c92a2a}.mut{color:#7d6f5b}
+.track{background:#d8ccb4;border-radius:6px;overflow:hidden}.track i{position:absolute;left:0;top:0;bottom:0;background:#4caf50}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row .f{width:474px;height:267px}
+text{font-family:"Segoe UI",sans-serif}
+table{border-collapse:collapse;max-width:960px}td,th{border:1px solid #555;padding:4px 8px;text-align:left;vertical-align:top}
+</style></head><body>
+<h1>Kattery v2 — Mô phỏng Quán + farm (bản 5, 2026-12-24)</h1>
+<p class="n">Khung 960×540 = nửa cỡ canvas 1920×1080 (16:9). Hình khối, mèo và emoji chỉ để thấy vị trí, chưa phải hình thật. Bố cục quán, sân, vành cấm lấy đúng bản đã duyệt 2026-12-23. Tên object ở bảng cuối trang.<br><b>Đổi so với bản 2:</b> sửa thứ tự đè hình (A, B) · camera thu nhỏ tối đa chỉ vừa cả quán, công trình thì vuốt tới (C, G, G2, K) · cá có giá theo ngày (D3–D5) · nhiệm vụ ẩn bằng cá huyền thoại (H3) · 5 nhiệm vụ tạm dùng nguyên liệu dễ (H).</p>
+<div id="out"></div>
+<script>
+const CAT=`<symbol id="cat" viewBox="0 0 200 200"><path fill="FILL" stroke="#17171c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="M58 152Q12 150 10 128Q14 106 36 118Q44 130 58 132M62 75Q60 44 72 38Q80 38 92 52Q108 48 124 51Q132 36 142 38Q156 54 162 82Q162 96 150 101Q160 140 158 154Q154 166 142 168Q136 188 126 188Q116 186 112 175L90 175Q84 188 76 187Q66 182 64 170Q54 162 56 146Q58 120 63 101Q50 96 52 84Z"/><circle cx="74" cy="84" r="5.5"/><circle cx="142" cy="79" r="5.5"/><path fill="none" stroke="#17171c" stroke-width="5" stroke-linecap="round" d="M97 84Q106 86 112 80Q118 86 126 84M78 118Q84 138 94 134Q96 126 86 113M136 114Q130 134 138 134Q146 130 145 115"/></symbol>`;
+const cols={w:'#fff',y:'#ffe29a',b:'#bfe0ff',p:'#ffd0dc',g:'#d5ecc2',o:'#ffc48a'};
+const defs='<defs>'+Object.entries(cols).map(([k,c])=>CAT.replace('id="cat"',`id="c${k}"`).replace('FILL',c)).join('')+'</defs>';
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const S='stroke="rgba(0,0,0,.4)" stroke-width=".8" stroke-linejoin="round"';
+// P: ô (x,y) cao z → điểm trên khung; x tăng xuống phải, y tăng xuống trái (như bản bố cục).
+const iso=(ox,oy,W)=>(x,y,z=0)=>[ox+(x-y)*W/2,oy+(x+y)*W/4-z*W/2];
+const quad=(P,x0,y0,x1,y1,f,ex='')=>`<polygon points="${pts([P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)])}" fill="${f}" ${ex}/>`;
+function box(P,x0,y0,x1,y1,h,f,op=1,z=0){
+ const T=[P(x0,y0,z+h),P(x1,y0,z+h),P(x1,y1,z+h),P(x0,y1,z+h)],R=[P(x1,y0,z),P(x1,y1,z),P(x1,y1,z+h),P(x1,y0,z+h)],L=[P(x0,y1,z),P(x1,y1,z),P(x1,y1,z+h),P(x0,y1,z+h)];
+ return `<g opacity="${op}"><polygon points="${pts(L)}" fill="${f}" ${S}/><polygon points="${pts(L)}" opacity=".26"/><polygon points="${pts(R)}" fill="${f}" ${S}/><polygon points="${pts(R)}" opacity=".12"/><polygon points="${pts(T)}" fill="${f}" ${S}/></g>`}
+const cat=(P,x,y,c,W,fl)=>{const[a,b]=P(x+.5,y+.5),s=W*1.5;return `<ellipse cx="${a}" cy="${b}" rx="${W*.42}" ry="${W*.16}" opacity=".22"/><g transform="translate(${a} ${b-s*.9}) scale(${fl?-1:1} 1)"><use href="#c${c}" x="${-s/2}" y="0" width="${s}" height="${s}"/></g>`};
+const tx=(x,y,t,s=11,f='#fff',st='#222')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="bold" text-anchor="middle" fill="${f}" stroke="${st}" stroke-width="2.4" paint-order="stroke">${t}</text>`;
+const bub=(x,y,t,w=34,f='#fff')=>`<rect x="${x-w/2}" y="${y-22}" width="${w}" height="22" rx="9" fill="${f}" stroke="#0007"/><path d="M${x-4} ${y-1}l4 6 4-6z" fill="${f}"/><text x="${x}" y="${y-6}" font-size="12" font-weight="bold" text-anchor="middle" fill="#333">${t}</text>`;
+const grid=(P,x0,y0,x1,y1,c)=>{let s='';for(let i=x0;i<=x1;i++)s+=`M${P(i,y0)}L${P(i,y1)}`;for(let j=y0;j<=y1;j++)s+=`M${P(x0,j)}L${P(x1,j)}`;return `<path d="${s}" stroke="${c}" stroke-width=".6" fill="none"/>`};
+const TABLES=[];for(const x of[5,9,13])for(const y of[2,5,10,13])TABLES.push([x,y]);
+const zsort=it=>{const e=1e-6,bh=(a,b)=>a.r[2]<=b.r[0]+e||a.r[3]<=b.r[1]+e,out=[],rest=[...it].sort((a,b)=>(a.r[0]+a.r[1]+a.r[2]+a.r[3])-(b.r[0]+b.r[1]+b.r[2]+b.r[3]));
+ while(rest.length){let k=rest.findIndex(a=>!rest.some(b=>b!==a&&bh(b,a)&&!bh(a,b)));if(k<0)k=0;out.push(rest.splice(k,1)[0])}return out};
+const stand=(P,x,y,c,W,fl)=>({r:[x,y,x+1,y+1],h:cat(P,x,y,c,W,fl)});
+// ngoi: ghe sau (k=0) nam sau ban, ghe truoc (k=1) nam truoc ban
+const sit=(P,[x,y],k,c,W)=>{const Z=(a,b)=>P(a,b,.4);return {r:k?[x+1.6,y,x+2,y+1]:[x+.1,y,x+.5,y+1],h:cat(Z,x+(k?1.25:-.25),y,c,W,k?0:1)}};
+const prop=(P,x0,y0,x1,y1,h,f,op)=>({r:[x0,y0,x1,y1],h:box(P,x0,y0,x1,y1,h,f,op)});
+function shop(P,W,o={}){const sk=o.skin||['#e2aa6b','#f3e4c8','#e3cfa9','#c98f5280'],fd=o.fade||[]; // P đã dời để (0,0) là góc sau quán
+ let s=quad(P,0,0,16,16,sk[0],S)+grid(P,0,0,16,16,sk[3]);
+ s+=`<polygon points="${pts([P(0,0),P(16,0),P(16,0,3),P(0,0,3)])}" fill="${sk[1]}" ${S}/><polygon points="${pts([P(0,0),P(0,16),P(0,16,3),P(0,0,3)])}" fill="${sk[2]}" ${S}/>`;
+ for(const x of[7,11])s+=`<polygon points="${pts([P(x,0,1),P(x+2,0,1),P(x+2,0,2.3),P(x,0,2.3)])}" fill="${o.sky||'#bfe6f7'}" ${S}/>`;
+ const it=[];const add=(r,h)=>it.push({r,h});
+ add([0,0,3,3],box(P,0,0,3,1,2.4,'#8a5a3a')+box(P,0,1,3,2,1.6,'#8a5a3a')+box(P,0,2,3,3,.8,'#8a5a3a'));
+ if(!o.up){
+  s+=quad(P,14,7,16,9,'#c0392b',S);
+  if(!W.small)add([0,7,1,8],cat(P,0,7,'o',W.t,1));
+  let top='';
+  if(!W.small&&o.dishes!==0){const d=['🧋','🧋','🍲','🍵'];d.forEach((e,i)=>{const[a,b]=P(1.5,6.5+i,1);top+=(`<text x="${a}" y="${b+3}" font-size="15" text-anchor="middle">${e}</text>`)})}
+  add([1,6,2,10],box(P,1,6,2,10,1,'#e04b36')+top);
+  TABLES.forEach(([x,y],i)=>{const q=fd.includes(i)?.38:1;add([x,y,x+.1,y+1],box(P,x,y+.2,x+.45,y+.8,.4,'#f0a95c',q));add([x+.5,y,x+1.5,y+1],box(P,x+.5,y,x+1.5,y+1,.75,'#7b4526',q));add([x+1.5,y,x+1.6,y+1],box(P,x+1.55,y+.2,x+2,y+.8,.4,'#f0a95c',q))});
+ }
+ it.push(...(o.items||[]));
+ return s+zsort(it).map(i=>i.h).join('')}
+const wt=(t,small)=>({t,small});
+const B={bep:['#d96b4a','🍳'],ao:['#5aa9d6','🐟'],sua:['#f2f0e6','🥛'],tra:['#6fae5c','🍃']};
+function bld(P,x,y,k,W,o={}){const[c,e]=B[k],h=k==='bep'?2:k==='sua'?1.7:.5;let s='';
+ if(o.busy)s+=box(P,x,y,x+4,y+4,h,c,.45)+`<path d="M${P(x,y+4,h)}L${P(x+4,y+4)}M${P(x,y+4)}L${P(x+4,y+4,h)}M${P(x+4,y,h)}L${P(x+4,y+4)}M${P(x+4,y)}L${P(x+4,y+4,h)}" stroke="#a06a2c" stroke-width="2.4"/>`;
+ else s+=box(P,x,y,x+4,y+4,.25,'#c9b48a')+box(P,x+.4,y+.4,x+3.6,y+3.6,h,c);
+ const[a,b]=P(x+2,y+2,h);s+=`<text x="${a}" y="${b+W*.35}" font-size="${W*1.3}" text-anchor="middle">${o.busy?'🔨':e}</text>`;
+ if(o.t)s+=bub(a,b-W*.8,o.t,o.w||52,o.f);return s}
+const tree=(P,x,y,W)=>{const[a,b]=P(x+.5,y+.5);return `<rect x="${a-2}" y="${b-W*.7}" width="4" height="${W*.7}" fill="#7a5230"/><circle cx="${a}" cy="${b-W*1.1}" r="${W*.6}" fill="#4f9a45" ${S}/>`};
+const svg=(b,w=960,h=540)=>`<svg class="w" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${defs}${b}</svg>`;
+const a=(x,y,w,h,c,t,st='')=>`<div class="a ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${t}</div>`;
+const hud=(o={})=>a(8,8,40,40,'rd','🐱')+a(52,10,130,38,'top',`Lv ${o.lv||8} · 640/700`)+a(480,8,350,38,'top',`⚡ 74/100 &nbsp;&nbsp; 🪙 ${o.coin||'3.480'} &nbsp;&nbsp; 💎 920`)
+ +a(895,8,55,50,'btn','🔔')+a(895,66,55,55,'rd','🎒<br>Kho')+a(895,127,55,55,'rd','📱<br>Hot')+a(895,188,55,55,'rd','🔨<br>Xây')
+ +(o.floors===0?'':a(8,60,48,34,'btn'+(o.f2?' go':''),'2F')+a(8,98,48,34,'btn'+(o.f2?'':' go'),'1F'))
+ +['Quán','Nhân vật','Cốt truyện','Màn chơi','Gacha','Menu'].map((t,i)=>a(i*160,480,160,60,'nav'+(i?'':' on'),t)).join('');
+let out='';const F=(id,t,n,b)=>out+=`<h2>${id}. ${t}</h2><p class="n">${n}</p><div class="f">${b}</div>`;
+
+// A
+{const T=40,W=wt(T),P=iso(470,118,T);
+ const its=[stand(P,3,6,'b',T,1),stand(P,7,8,'y',T,1),stand(P,11,8,'g',T,1),stand(P,15,7,'p',T,1),sit(P,[5,2],0,'p',T),sit(P,[9,5],0,'w',T),sit(P,[9,10],1,'y',T),sit(P,[5,10],0,'b',T)];
+ const[x1,y1]=P(3.5,6.5),[x2,y2]=P(7.5,8.5);
+ F('A','Màn quán khi có món trên quầy','Khách vào cửa → tới quầy → <b>gọi được món là có Coin ngay</b> → có ghế trống thì ngồi, không có thì cầm món về. Chỗ ngồi chỉ để ngắm. <b>Thứ tự đè:</b> vật ở hàng dưới màn hình đè lên vật ở hàng trên, tính từ góc dưới trái đổ lên; mèo ngồi ghế sau bị bàn che chân, mèo thu ngân đứng sau quầy. Đây cũng là <b>mức thu nhỏ tối đa</b> của camera. Bảng trái là 3 món hot hôm nay và số phần còn trên quầy; bấm vào mở khung E.',
+ svg(quad(iso(470,118,T),-20,-20,40,40,'#a9cf7f')+shop(P,W,{items:its})+tx(x1+4,y1-68,'+60 🪙',15,'#ffe14a')+bub(x2,y2-58,'🍵'))+hud()
+ +a(8,142,150,120,'pn','')+a(14,146,138,20,'b','🔥 Hot hôm nay','color:#c2410c')+[['🍵','Matcha latte','18','×2'],['🧋','Trà sữa mèo','14',''],['🍲','Súp kem cá','9','']].map(([e,n,c,x],i)=>a(14,168+i*30,138,28,'card l',`<span style="width:24px;text-align:center">${e}</span><span style="flex:1;font-size:11px">${n} <b class="no">${x}</b></span><b style="padding-right:6px">${c}</b>`)).join(''))}
+// B
+{const T=40,W=wt(T),P=iso(470,118,T);
+ const its=[stand(P,3,6,'b',T,1),stand(P,7,8,'y',T,1),stand(P,11,1,'g',T),prop(P,11,2,13,4,2.6,'#8c6bb1',.38),stand(P,13,8,'p',T,1),stand(P,8,5,'b',T),prop(P,11,7,13,9,1,'#5b8c5a')];
+ const[x1,y1]=P(3.5,6.5),[x3,y3]=P(13.5,8.5),[x4,y4]=P(12,3);
+ F('B','Quầy hết món; nội thất che và chặn khách','Khách vẫn vào nhưng không gọi được: hiện bong bóng “…”, ngồi chơi hoặc đi ra, không có Coin, không phạt. Biển <b>Hết món</b> trên quầy bấm vào mở Bếp. Tủ tím và <b>bộ bàn giữa</b> đang che mèo nên <b>mờ đi</b>; bàn, quầy, cầu thang cũng theo luật này. Riêng khách đang ngồi đúng bàn của mình và mèo thu ngân sau quầy thì không làm mờ, nếu không bàn nào có khách cũng mờ. Bồn cây chặn lối: khách đi vòng, hết đường thì hiện “?” khoảng 1,5 giây rồi đi xuyên qua.',
+ svg(quad(P,-20,-20,40,40,'#a9cf7f')+shop(P,W,{items:its,dishes:0,fade:[5]})+bub(x1,y1-58,'…')+bub(x3,y3-58,'?',26,'#ffe9a8')+tx(x4,y4+28,'mờ 40%',10)+(()=>{const[q,r]=P(1.5,8,1);return `<rect x="${q-40}" y="${r+4}" width="80" height="24" rx="5" fill="#c92a2a" stroke="#fff"/>`+tx(q,r+21,'HẾT MÓN',12)})())+hud())}
+// B2
+out+=`<h2>B2. Tường và sàn là lớp nền thay được</h2><p class="n">Sàn, hai tường sau, cửa sổ là các lớp riêng, tách khỏi đồ đạc. Đổi nền = đổi một bộ ảnh (“bộ nền”), không đụng bố cục. Bản đầu có 1 bộ; hình phải chỉ để thấy cách đổi.</p><div class="row">`+[['Bộ nền gốc',null],['Ví dụ bộ nền khác',['#c9d8ef','#ffe3ec','#f7c9d8','#9db4d680']]].map(([n,k])=>{const T=20,P=iso(237,58,T);return `<div class="f">${svg(quad(P,-20,-20,40,40,'#a9cf7f')+shop(P,wt(T,1),k?{skin:k}:{}),474,267)}${a(8,8,140,26,'top',n)}</div>`}).join('')+'</div>';
+// C
+const yard=(o={})=>{const T=o.T||40,P=iso(o.ox||640,o.oy||-52,T),Q=(x,y,z)=>P(x+24,y+16,z);
+ let s=quad(P,-90,-90,150,150,'#9cc574')+quad(P,0,0,48,48,'#b3d98a',S);
+ if(o.grid)s+=grid(P,0,0,48,48,'#6b9b4766')+quad(P,21,13,43,35,'#e0393966')+quad(P,40,23,48,25,'#e0393999');
+ else s+=quad(P,40,23,48,25,'#dcc89c');
+ const items=[[24,tree(P,8,22,T)],[60,tree(P,20,43,T)],[72,tree(P,45,28,T)],[44,tree(P,43,4,T)],[31,tree(P,30,3,T)],...(o.b||[]),[58,shop(Q,wt(T,T<30),o.sh||{})]];
+ items.sort((m,n)=>m[0]-n[0]);return [s+items.map(i=>i[1]).join(''),P]};
+{const T=40,P=iso(640,-52,T);const b=[[16,bld(P,9,7,'bep',T,{t:'🍲 12:40',w:62})],[27,bld(P,15,9,'ao',T,{t:'🐟 20',f:'#fff3a6'})],[40,bld(P,13,19,'sua',T,{t:'🥛 7'})],[45,bld(P,11,30,'tra',T,{t:'⏳ 1:52',w:58,busy:1})]];
+ const[s]=yard({b,T,ox:640,oy:-52});
+ F('C','Vuốt sang sân xem công trình','Camera thu nhỏ tối đa chỉ vừa thấy cả quán (như khung A và K), muốn xem công trình thì <b>vuốt màn hình</b>. Sân rộng khoảng 2 màn hình mỗi chiều, camera dừng ở mép sân. Hình này là sau một lần vuốt từ quán. Bong bóng trên công trình: số nguyên liệu đang chờ (nền vàng = <b>đầy</b>), giờ còn lại của mẻ nấu hoặc của việc xây. <b>Chạm bong bóng = thu ngay; chạm công trình = mở khung D hoặc F.</b> Công trình đang xây/nâng có giàn giáo và không ra nguyên liệu.',svg(s)+hud({floors:0}))}
+// D
+const req=(y,t,v,ok)=>a(520,y,330,26,'l',`<span class="${ok?'ok':'no'} b" style="width:22px">${ok?'✔':'✖'}</span><span style="flex:1">${t}</span><b class="${ok?'ok':'no'}">${v}</b>`,'color:#333');
+{const[s]=yard();
+ F('D','Bấm công trình farm','Trái: đang làm gì và nút Thu. Phải: so cấp này với cấp sau, điều kiện nâng, nút Nâng. Thiếu điều kiện nào thì dòng đó đỏ và nút xám. Bấm Nâng khi còn nguyên liệu thì thu trước rồi mới nâng.',
+ svg(s)+hud({floors:0,lv:9})+a(0,0,960,540,'dim','')+a(100,70,760,390,'pn','')+a(100,76,760,34,'b','Ao cá · Cấp 1','font-size:18px;color:#a8500a')
+ +a(130,125,330,150,'card','<span style="font-size:80px">🐟</span>')+a(130,285,330,22,'l','<b>Đang có 13/20 Cá</b>&nbsp;· đầy sau 1 giờ 24 phút','color:#333')+a(130,310,330,16,'track','<i style="width:65%"></i>')+a(130,332,330,34,'l mut','Cá tự ra để nấu món. Câu cá là việc riêng, không trừ số này.','font-size:11px')+a(130,385,106,50,'btn go','Thu 13 Cá','font-size:13px')+a(242,385,110,50,'btn','🎣 Câu 3/5','font-size:13px')+a(358,385,104,50,'btn','💰 Bán cá','font-size:13px')
+ +a(520,120,330,22,'l b','Nâng lên cấp 2','color:#a8500a;font-size:15px')+a(520,146,330,24,'l','Sản lượng: 5/giờ → <b class="ok">&nbsp;7,5/giờ</b>','color:#333')+a(520,170,330,24,'l','Kho công trình: 20 → <b class="ok">&nbsp;30</b>','color:#333')
+ +req(205,'Cấp người chơi 9','9/9',1)+req(233,'Bản thiết kế cấp 2 (ải 1-10)','1/1',1)+req(261,'Coin','3.480/2.000',1)+req(289,'Kho còn chỗ để thu','đủ',1)
+ +a(520,322,330,50,'l mut','Nâng mất 4 giờ, trong lúc đó không ra Cá. Nâng được nhiều công trình cùng lúc.','font-size:11px')+a(570,385,230,50,'btn go','Nâng · 2.000 🪙','font-size:16px')+a(820,56,44,44,'rd','✕','font-size:16px'))
+}
+{const[s]=yard();
+ F('D2','Đang nâng: tăng tốc','Gem = 1 cho mỗi 3 phút còn lại, làm tròn lên; bấm phải xác nhận. Nút xem quảng cáo (tối đa 2 lần/ngày) chừa chỗ, <b>ẩn ở bản đầu</b> vì chưa có SDK quảng cáo.',
+ svg(s)+hud({floors:0,lv:9})+a(0,0,960,540,'dim','')+a(250,120,460,300,'pn','')+a(250,128,460,34,'b','Ao cá · đang nâng lên cấp 2','font-size:17px;color:#a8500a')+a(250,165,460,80,'','<span style="font-size:52px">🔨</span>')+a(300,255,360,20,'track','<i style="width:42%"></i>')+a(250,278,460,28,'b','Còn 2 giờ 18 phút','color:#333;font-size:15px')
+ +a(290,330,180,56,'btn go','Xong ngay<br>46 💎')+a(490,330,180,56,'btn off','▶ Quảng cáo −30 phút<br>(để sau)','border-style:dashed;font-size:11px')+a(690,104,44,44,'rd','✕','font-size:16px'))}
+// D3
+{const fish=(x,y,w,c,k=1)=>`<g transform="translate(${x} ${y}) scale(${k*w/100} ${w/100})"><path d="M-50 0Q-10 -34 30 0Q-10 34 -50 0M24 0L52 -20L46 0L52 20Z" fill="${c}" stroke="#17171c" stroke-width="5" stroke-linejoin="round"/><circle cx="-28" cy="-5" r="4"/></g>`;
+ const pond=`<rect width="960" height="540" fill="#7fb8d8"/><path d="M0 0H960V170Q700 215 480 190T0 200Z" fill="#a9cf7f"/><path d="M0 200Q240 180 480 190T960 170V190Q700 235 480 210T0 220Z" fill="#c9b48a"/>`;
+ F('D3','Câu cá: giữ dây','Mở từ khung Ao cá, 5 lượt miễn phí mỗi ngày. Cá cắn thì <b>giữ tay để vùng xanh đi lên, thả tay thì rơi xuống</b>; giữ con cá nằm trong vùng xanh tới khi thanh vàng bên phải đầy, khoảng 15 giây. Thanh cạn thì cá thoát, mất lượt. Cá hiếm hơn chạy nhanh hơn. Trong lúc câu chỉ thấy bóng cá, câu được mới biết là con gì.',
+ svg(pond+`<use href="#co" x="150" y="60" width="190" height="190"/><path d="M300 150L430 70Q470 200 478 330" fill="none" stroke="#5a3a1c" stroke-width="4"/><ellipse cx="480" cy="345" rx="60" ry="16" fill="#5e9cc0"/>`+fish(480,390,90,'#3d7396')+`<rect x="700" y="90" width="64" height="370" rx="14" fill="#24445a" stroke="#fff" stroke-width="3"/><rect x="706" y="210" width="52" height="110" rx="10" fill="#4fd06a"/>`+fish(732,262,44,'#ffd76a')+`<rect x="784" y="90" width="24" height="370" rx="10" fill="#24445a" stroke="#fff" stroke-width="3"/><rect x="788" y="250" width="16" height="206" rx="7" fill="#ffd23c"/>`)
+ +a(20,16,150,38,'top','🎣 Còn 3/5 lượt')+a(840,16,100,38,'btn','Bỏ lượt')+a(330,480,300,40,'top','GIỮ để kéo lên · THẢ để rơi xuống'));
+ F('D4','Câu được cá','Độ hiếm hiện bằng màu viền, dùng chung cho mọi vật phẩm trong Kho đồ. Tỉ lệ khi câu được: <b>Thường 65%, Hiếm 28%, Huyền thoại 7%</b>. Thêm cá mới chỉ là thêm dữ liệu, không sửa code; bản đầu tạm 5 con (2 thường, 2 hiếm, 1 huyền thoại).',
+ svg(pond)+a(0,0,960,540,'dim','')+a(290,90,380,350,'pn','','border-width:5px;border-color:#3f8cff')+a(290,105,380,30,'b','Câu được!','font-size:20px;color:#a8500a')+`<svg class="w" viewBox="0 0 960 540" width="960" height="540">${fish(478,215,190,'#ff9a5a')}</svg>`+a(290,290,380,30,'b','Cá koi ×1','font-size:18px;color:#333')+a(400,322,160,24,'b','HIẾM','background:#3f8cff;border-radius:12px')+a(320,372,150,48,'btn','Về ao')+a(490,372,150,48,'btn go','Câu tiếp (2)','font-size:14px')
+ +['THƯỜNG|#7d8b99|Cá bạc','HIẾM|#3f8cff|Cá koi','HUYỀN THOẠI|#f0a020|Cá vàng'].map((t,i)=>{const[n,c,f]=t.split('|');return a(255+i*155,462,145,36,'b',f+' · '+n,`background:${c};border-radius:10px;font-size:11px`)}).join(''));
+ const row=([n,c,ra,k,pr,hot,no],i)=>a(190,150+i*56,580,50,'card l',`<svg viewBox="-60 -45 125 90" width="58" height="42">${fish(0,0,90,c)}</svg><span style="width:150px;margin-left:8px"><b>${n}</b><br><b style="font-size:10px;color:${k}">${ra}</b></span><span style="width:60px">Có ${i==4?1:[6,3,2,0][i]}</span><span style="flex:1">${no||(hot?`<s class="mut">${pr}</s> <b class="no">${pr*3} 🪙 · được giá ×3</b>`:pr+' 🪙')}</span>`+(no?'':`<b style="background:${i==3?'#bbb':'#d9731a'};color:#fff;border-radius:8px;padding:7px 14px;margin-right:8px">Bán</b>`),`color:#333;border-left:6px solid ${k};`+(hot?'background:#fff1cf':''));
+ F('D5','Bán cá: mỗi ngày một con được giá','Mở từ khung Ao cá. Cá Thường và Hiếm bán lúc nào cũng được, nhưng <b>mỗi ngày một con khác nhau được giá ×3</b> (đổi lúc 0 giờ, mọi người giống nhau), nên đáng để dành. Cá Huyền thoại không bán, dành cho nhiệm vụ ẩn (H3).',
+ svg(pond)+a(0,0,960,540,'dim','')+a(170,60,620,420,'pn','')+a(170,72,620,34,'b','💰 Bán cá','font-size:18px;color:#a8500a')+a(170,106,620,26,'mut','Cá được giá đổi sau 9 giờ 12 phút','font-size:12px')
+ +[['Cá bạc','#cfd8e0','THƯỜNG','#7d8b99',20,0],['Cá rô','#9fb07a','THƯỜNG','#7d8b99',20,0],['Cá koi','#ff9a5a','HIẾM','#3f8cff',60,1],['Cá nóc','#8fc7e8','HIẾM','#3f8cff',60,0],['Cá vàng','#ffd23c','HUYỀN THOẠI','#d98a00',0,0,'<i>Hình như có vị khách đang tìm con này…</i>']].map(row).join('')+a(768,46,44,44,'rd','✕','font-size:16px'))}
+// E
+{const T=40,P=iso(470,118,T);
+ F('E','Bảng tin “Hot hôm nay”','Giống bài đăng mạng xã hội, mọi người chơi có cùng 3 món, đổi lúc 0 giờ Việt Nam. Món trend giá ×2. Món không bán hết trong ngày thì xử lý ở khung E2. “Nấu” mở Bếp với món đó chọn sẵn.',
+ svg(quad(P,-20,-20,40,40,'#a9cf7f')+shop(P,wt(T)))+a(0,0,960,540,'dim','')+a(110,50,740,430,'pn','')+a(110,58,740,34,'b','📱 KatBook · Hot hôm nay','font-size:18px;color:#a8500a')+a(110,90,740,20,'mut','Đổi món sau 9 giờ 12 phút')
+ +[['🍵','Matcha latte triệu view','TREND ×2','60','🥛 1 + 🌿 Matcha hảo hạng 1','❤ 12,4 N','Có trên quầy: 18'],['🧋','Trà sữa mèo','','30','🥛 1 + 🍃 1','❤ 3,1 N','Có trên quầy: 14'],['🍲','Súp kem cá','','30','🐟 1 + 🥛 1','❤ 2,8 N','Có trên quầy: 9']].map(([e,n,t,p,g,h,c],i)=>{const x=135+i*235;return a(x,120,220,335,'card','')+a(x+10,130,200,130,'',`<span style="font-size:76px">${e}</span>`,'background:#fbeed3;border-radius:6px')+(t?a(x+120,124,96,24,'b',t,'background:#c92a2a;border-radius:12px;font-size:11px'):'')+a(x+10,264,200,24,'b',n,'color:#333;font-size:14px')+a(x+10,288,200,20,'mut',h+' · #meomeo','font-size:11px')+a(x+10,310,200,24,'b','🪙 '+p+' / phần','color:#a8500a;font-size:14px')+a(x+6,334,208,24,'',g,'color:#333;font-size:11px')+a(x+10,360,200,22,'mut',c,'font-size:11px')+a(x+35,392,150,46,'btn go','Nấu','font-size:15px')}).join('')+a(828,36,44,44,'rd','✕','font-size:16px'))}
+// E2
+{const[s]=yard();
+ F('E2','0 giờ: món thừa đổi thành Coin','Đúng 0 giờ, mọi món còn trên quầy và trong Bếp (cả mẻ đang nấu) được dọn, đổi thành <b>70%</b> giá hôm đó rồi gửi vào Hộp quà. Áp dụng cả khi đang mở game, để Bếp trống cho 3 món mới. Vắng nhiều ngày cũng chỉ tính một lần.',
+ svg(s)+hud({floors:0})+a(0,0,960,540,'dim','')+a(200,80,560,360,'pn','')+a(200,90,560,34,'b','📬 Hộp quà','font-size:18px;color:#a8500a')+a(225,135,510,190,'card','')+a(240,142,480,26,'l b','Món thừa hôm qua','color:#333;font-size:15px')+a(240,168,480,20,'l mut','Mèo đầu bếp đã bán rẻ số món còn lại (70% giá)','font-size:11px')
+ +[['🍵','Matcha latte ×6','60 × 6 × 70%','252'],['🧋','Trà sữa mèo ×10','30 × 10 × 70%','210']].map(([e,n,c,v],i)=>a(240,194+i*32,480,28,'l',`<span style="width:30px">${e}</span><span style="width:170px">${n}</span><span style="flex:1" class="mut">${c}</span><b>${v} 🪙</b>`,'color:#333')).join('')+a(240,268,300,40,'l b','Tổng: 462 🪙','color:#a8500a;font-size:17px')+a(590,270,130,42,'btn go','Nhận')+a(738,66,44,44,'rd','✕','font-size:16px'))}
+// F
+{const[s]=yard();
+ F('F','Bếp: 3 chỗ nấu','Mỗi chỗ nấu 1 mẻ của 1 món hot, 30 phút/mẻ, cả 3 chỗ chạy cùng lúc. Chọn món → kéo số phần (mặc định tối đa theo nguyên liệu và cấp Bếp) → Nấu. Xong thì món <b>tự ra quầy</b>; quầy đầy thì mẻ nằm chờ trong Bếp.',
+ svg(s)+hud({floors:0})+a(0,0,960,540,'dim','')+a(70,50,820,430,'pn','')+a(70,58,820,30,'b','Bếp · Cấp 1','font-size:18px;color:#a8500a')
+ +a(690,60,150,30,'btn','Nâng cấp ▸')+[['🍵','Matcha latte ×10','còn 12:40',58],['🍲','Súp kem cá ×10','Chờ quầy trống',100],['','','',0]].map(([e,n,t,w],i)=>{const y=100+i*88;return a(95,y,250,80,'card'+(i==2?'':''),'',i==2?'border:3px dashed #d9731a':'')+(e?a(100,y+5,60,60,'',`<span style="font-size:40px">${e}</span>`)+a(165,y+8,175,22,'l b',n,'color:#333')+a(165,y+30,175,18,'l mut',t)+a(165,y+54,165,12,'track',`<i style="width:${w}%"></i>`):a(95,y,250,80,'b','Chỗ 3: trống','color:#d9731a'))}).join('')
+ +a(95,372,250,84,'l mut','Quầy: 41/40 phần → đầy.<br>Bán bớt thì mẻ chờ tự ra quầy.','font-size:12px')
+ +a(370,100,495,28,'l b','Chọn món cho chỗ 3','color:#333')+[['🍵','Matcha latte','60'],['🧋','Trà sữa mèo','30'],['🍲','Súp kem cá','30']].map(([e,n,p],i)=>a(370+i*165,132,155,110,'card',`<div><span style="font-size:42px">${e}</span><br><b>${n}</b><br>🪙 ${p}</div>`,i==1?'border:3px solid #d9731a':'')).join('')
+ +a(370,255,495,28,'l','Cần mỗi phần: 🥛 1 (có 34) + 🍃 1 (có 22)','color:#333')+a(370,295,40,40,'btn','−','font-size:20px')+a(420,307,330,16,'track','<i style="width:100%"></i>')+a(760,295,40,40,'btn','+','font-size:20px')+a(805,295,60,40,'b','10/10','color:#333;font-size:16px')+a(370,342,495,24,'l mut','Nấu 30 phút · bán được 300 🪙')
+ +a(500,390,240,56,'btn go','Nấu 10 phần','font-size:17px')+a(868,36,44,44,'rd','✕','font-size:16px'))}
+// G
+{const T=40,P=iso(640,-130,T);const bar=(on)=>a(8,8,130,40,'btn','◂ Xong')+a(8,60,48,34,'btn','2F')+a(8,98,48,34,'btn','1F')+a(8,136,48,34,'btn go','Sân')+a(0,405,960,135,'','','background:#3b2a1cee')+['Công trình','Trang trí sân','Nội thất'].map((t,i)=>a(12+i*132,411,126,30,'btn'+(i==on?' go':''),t)).join('');
+ const card=([e,n,t,c],i)=>a(12+i*188,447,180,86,'card'+(c=='off'?' off':''),`<span style="font-size:36px;width:56px">${e}</span><span style="flex:1;text-align:left"><b>${n}</b><br><span style="font-size:11px">${t}</span></span>`,c=='sel'?'border:3px solid #d9731a':c=='buy'?'border:2px dashed #d9731a;color:#a8500a':'');
+ const b=[[16,bld(P,9,7,'bep',T)],[27,bld(P,15,9,'ao',T)],[40,bld(P,13,19,'sua',T)]];const[x,y]=P(12,33);
+ let[s]=yard({b:[...b,[46,`<g opacity=".85">${quad(P,10,31,14,35,'#37d06b',S)}</g>`+bld(P,10,31,'tra',T)]],grid:1,T,ox:640,oy:-130});
+ F('G','Chế độ Xây: công trình','Danh sách chỉ hiện <b>công trình chưa xây</b>. Đặt xong thì thẻ biến mất và <b>không thu lại được</b> (trước khi xây có hỏi xác nhận); vẫn kéo đổi chỗ được, miễn phí. Vùng đỏ = vành cấm quanh quán và lối khách. Kéo công trình tới mép màn thì camera tự trượt theo. Ví dụ: Bếp, Ao cá, Trại sữa đã xây nên chỉ còn Vườn trà.',
+ svg(s)+bar(0)+a(x-50,y-96,36,36,'rd','✔','font-size:16px;background:#c9f7d4')+a(x+14,y-96,36,36,'rd','✕','font-size:16px;background:#ffd3d3')+card(['🍃','Vườn trà','200 🪙 · 5 phút','sel'],0));
+ [s]=yard({b:[...b,[45,bld(P,11,30,'tra',T)]],grid:1,T,ox:640,oy:-130});const[u,v]=P(8.5,22.5);
+ F('G2','Chế độ Xây: đồ trang trí (danh sách = kho)','Tab Trang trí sân và Nội thất chính là kho: đặt 1 món thì số trên thẻ giảm 1, về 0 thì thẻ mất; chọn món đã đặt rồi bấm <b>Thu về</b> thì nó trở lại thẻ. Thẻ cuối “Mua thêm” mở cửa hàng nội thất đang có (sau này là Shop gộp).',
+ svg(s+`<circle cx="${u}" cy="${v-26}" r="50" fill="none" stroke="#ffe14a" stroke-width="3"/>`)+bar(1)+a(u-70,v-114,60,34,'btn','↻ Xoay','font-size:11px')+a(u+4,v-114,66,34,'btn go','Thu về','font-size:11px')
+ +[['🌳','Cây xanh','×3',''],['🌷','Bụi hoa','×5',''],['🏮','Đèn đường','×2',''],['🪑','Ghế đá','×1',''],['➕','Mua thêm','Mở cửa hàng','buy']].map(card).join(''))}
+// H
+{const T=40,P=iso(470,118,T);const[x,y]=P(12.5,8.5);
+ F('H','Mèo khách và nhiệm vụ','Đủ cấp thì 3 phút sau khi mở game, mèo khách tới quán và ngồi lại tới khi tắt game (dấu “!” trên đầu). Bấm vào mèo hoặc dòng trong 🔔 mở khung này. Giao đủ thì trừ nguyên liệu, nhận quà, mở mẩu truyện. Tiến trình nằm trên server, tắt game không mất. <b>Cả 5 nhiệm vụ tạm đòi 10 Sữa</b>, bạn thay sau trong Inspector.',
+ svg(quad(P,-20,-20,40,40,'#a9cf7f')+shop(P,wt(T),{items:[stand(P,12,8,'p',T,1)]})+bub(x,y-58,'!',24,'#ffe14a'))+a(0,0,960,540,'dim','')+a(110,70,740,390,'pn','')
+ +a(130,95,240,340,'',`<svg viewBox="0 0 200 200" width="230" height="230"><use href="#cp"/></svg>`,'background:#fbe3ea;border-radius:8px')+a(130,395,240,34,'b','Mèo khách số 1 (tên bạn đặt)','color:#333')
+ +a(395,90,430,30,'l b','Nhiệm vụ 2/5: (tên nhiệm vụ)','font-size:16px;color:#a8500a')+a(395,122,430,44,'l','“(Lời mèo khách, bạn viết)”','color:#333;font-style:italic')
+ +[['🥛','Sữa (tạm, bạn thay sau)','14/10',1]].map(([e,n,v,k],i)=>a(395,175+i*48,430,42,'card l',`<span style="font-size:20px;width:64px;white-space:nowrap;text-align:center">${e}</span><span style="flex:1">${n}</span><b class="${k?'ok':'no'}" style="padding-right:14px">${v}</b>`)).join('')
+ +a(395,275,430,24,'l b','Quà','color:#333')+[['💎','100'],['🎟️','3'],['📖','Truyện 2']].map(([e,n],i)=>a(395+i*90,300,82,62,'card',`<div><span style="font-size:24px">${e}</span><br>${n}</div>`)).join('')
+ +a(395,385,200,50,'btn','📖 Xem lại truyện')+a(615,385,210,50,'btn go','Giao','font-size:15px')+a(828,56,44,44,'rd','✕','font-size:16px'))
+ F('H2','Kiểu nhiệm vụ “đơn chiến đấu”','Kiểu có sẵn để bạn gán cho nhiệm vụ nào cũng được; bản đầu chưa gán. Cùng khung, thay danh sách giao bằng thông tin ải. “Xếp đội hình” mở đúng màn Đội hình của Trận cờ; thắng thì nhiệm vụ xong.',
+ svg(quad(P,-20,-20,40,40,'#a9cf7f')+shop(P,wt(T)))+a(0,0,960,540,'dim','')+a(110,70,740,390,'pn','')+a(130,95,240,340,'',`<svg viewBox="0 0 200 200" width="230" height="230"><use href="#cp"/></svg>`,'background:#fbe3ea;border-radius:8px')
+ +a(395,90,430,30,'l b','Nhiệm vụ ?/5: Đơn chiến đấu','font-size:16px;color:#a8500a')+a(395,122,430,44,'l','“(Lời mèo khách, bạn viết)”','color:#333;font-style:italic')+a(395,175,430,90,'card','<div>⚔️ <b>Ải riêng của mèo khách</b><br>Cấp đề xuất 8 · 10 ⚡ · tối đa 50 lượt<br>Địch: Vua, Xe, Mã, 2 Tốt</div>')
+ +a(395,275,430,24,'l b','Quà','color:#333')+[['💎','200'],['🎟️','3'],['📖','Truyện 3']].map(([e,n],i)=>a(395+i*90,300,82,62,'card',`<div><span style="font-size:24px">${e}</span><br>${n}</div>`)).join('')+a(615,385,210,50,'btn go','Xếp đội hình','font-size:15px')+a(828,56,44,44,'rd','✕','font-size:16px'));
+ F('H3','Nhiệm vụ ẩn: mở chương truyện ẩn','Không hiện trong danh sách và không báo trước. Xong 5 nhiệm vụ và trong Kho đồ có cá Huyền thoại mà mèo khách này tìm thì mèo hiện dấu “!” vàng; giao cá thì mở <b>một chương truyện ẩn</b>. Mỗi mèo khách một con cá riêng.',
+ svg(quad(P,-20,-20,40,40,'#a9cf7f')+shop(P,wt(T)))+a(0,0,960,540,'dim','')+a(110,70,740,390,'pn','','border:4px solid #f0a020')+a(130,95,240,340,'',`<svg viewBox="0 0 200 200" width="230" height="230"><use href="#cp"/></svg>`,'background:#fff1cf;border-radius:8px')+a(130,395,240,34,'b','Mèo khách số 1 (tên bạn đặt)','color:#333')
+ +a(395,90,430,30,'l b','✨ Nhiệm vụ ẩn','font-size:16px;color:#b87400')+a(395,122,430,44,'l','“(Lời mèo khách, bạn viết)”','color:#333;font-style:italic')+a(395,175,430,42,'card l','<span style="font-size:20px;width:64px;text-align:center">🐠</span><span style="flex:1">Cá vàng (Huyền thoại)</span><b class="ok" style="padding-right:14px">1/1</b>','border-left:6px solid #f0a020')
+ +a(395,275,430,24,'l b','Quà','color:#333')+a(395,300,172,62,'card','<div><span style="font-size:24px">📕</span><br>Chương truyện ẩn</div>','border:2px solid #f0a020')+a(615,385,210,50,'btn go','Giao cá','font-size:15px')+a(828,56,44,44,'rd','✕','font-size:16px'))}
+// I
+F('I','Màn truyện kiểu visual novel','Màn riêng che kín mọi thứ: nền cảnh, mèo lớn, khung thoại dưới. Chạm để sang câu. Nút: Tự chạy, Xem lại câu, Bỏ qua. Bản đầu truyện đóng sẵn trong game; <b>nút Tải xuống và tự xoá sau 3 ngày làm ở spec sau</b>.',
+ a(0,0,960,540,'','','background:linear-gradient(#6b4a7a,#e79a7a 60%,#7a4a3a)')+`<svg class="w" viewBox="0 0 960 540" width="960" height="540"><rect x="90" y="60" width="180" height="150" fill="#ffd9a0" opacity=".5"/><rect x="690" y="60" width="180" height="150" fill="#ffd9a0" opacity=".5"/><use href="#cp" x="70" y="70" width="400" height="400"/><use href="#cw" x="520" y="110" width="360" height="360" opacity=".55"/></svg>`
+ +a(0,390,960,150,'','','background:linear-gradient(#0000,#000c 30%)')+a(60,395,180,32,'b','Tên người nói','font-size:18px;color:#ffe29a')+a(60,430,840,70,'l','(Câu thoại của bạn. Tối đa 2 dòng mỗi câu, chạm để sang câu kế.)','font-size:19px')+a(465,508,30,24,'','▼')
+ +a(690,14,80,36,'top','▶ Tự chạy','font-size:11px')+a(778,14,80,36,'top','↺ Xem lại','font-size:11px')+a(866,14,80,36,'top','Bỏ qua ▸','font-size:11px'));
+// J
+{const T=40,P=iso(470,118,T);
+ F('J','Mở tầng 2','Bấm 2F hoặc cầu thang khi chưa mở. Mở xong là phòng trống 16×16, chỉ có thang và 3 ô chân thang cấm đặt (sọc). Khách không lên tầng 2; mèo của bạn thì có. Tầng 3 (Gem) chưa làm.',
+ svg(quad(P,-20,-20,40,40,'#a9cf7f')+shop(P,wt(T),{up:1})+quad(P,0,3,3,4,'#e0393955','stroke="#e03939" stroke-dasharray="4 3"'))+hud({f2:1})+a(0,0,960,480,'','','background:#0006')+a(290,190,380,170,'pn','')+a(290,200,380,34,'b','Mở tầng 2?','font-size:18px;color:#a8500a')+a(310,236,340,46,'','Phòng trống 16×16 để bạn tự trang trí.','color:#333;font-size:14px')+a(310,295,160,48,'btn','Để sau')+a(490,295,160,48,'btn go','10.000 🪙','font-size:16px'))}
+out+=`<h2>K. Thời tiết, ngày đêm và ánh đèn</h2><p class="n">Chỉ là hình, không ảnh hưởng khách hay sản lượng. Mưa và đêm thì cả cảnh tối đi, mưa rơi lên cả quán. <b>Quán có một đèn lớn chiếu từ trên xuống</b>: vùng sáng ấm trải rộng gần hết sàn, hơi dịu ở mép và hắt nhẹ ra sân, không có điểm chói. Mỗi công trình có một đèn nhỏ cùng kiểu. Đèn “thở” rất nhẹ. Ngày đêm theo giờ Việt Nam, chuyển từ từ như ngoài đời: bình minh 5:00–6:30, hoàng hôn 17:00–19:00. Thời tiết ngẫu nhiên, mỗi đợt mưa 10–20 phút, chuyển dần trong 30 giây. (User bổ sung khi duyệt 2026-12-24.)</p><div class="row">`+[['Nắng, ban ngày','#ffd54a',.09,0,0],['Mát, chiều','#ff8a3a',.24,0,0],['Mưa, ban ngày','#335070',.5,1,.6],['Đêm','#0b1a4a',.66,0,1],['Đêm mưa','#0a1838',.7,1,1],['Đêm, ngoài sân','#0b1a4a',.66,0,1]].map(([n,c,q,rn,g],k)=>{const T=20,yd=k==5,P=yd?iso(320,-26,T):iso(237,58,T),Q=yd?(x,y,z)=>P(x+24,y+16,z):P,o={sky:k>2?'#2a3a7a':'#bfe6f7'};
+ const bs=[[9,7,'bep',16,2],[15,9,'ao',27,.5],[13,19,'sua',40,1.7],[11,30,'tra',45,.5]];
+ const base=yd?yard({T,ox:320,oy:-26,b:bs.map(([x,y,t,d])=>[d,bld(P,x,y,t,T)]),sh:o})[0]:quad(P,-20,-20,40,40,'#a9cf7f')+shop(Q,wt(T,1),o);
+ const hex=(R,x,y,w,h)=>pts([R(x,y,h),R(x+w,y,h),R(x+w,y),R(x+w,y+w),R(x,y+w),R(x,y+w,h)]);
+ const [ox,oy]=yd?[24,16]:[0,0],spots=!g?[]:[[hex(P,ox,oy,16,3),9],...(yd?bs.map(([x,y,t,d,h])=>[hex(P,x,y,4,h),6]):[])];
+ const [u,v]=P(8+ox,8+oy,.8);
+ const lamps=(f,q1,q2)=>spots.map(([h,b])=>`<polygon points="${h}" fill="${f}" opacity="${q1*g}" filter="url(#b${b}${k})"/>`).join('')+(g?`<ellipse cx="${u}" cy="${v}" rx="150" ry="80" fill="${f}" opacity="${q2*g}" filter="url(#b26${k})"/>`:'');
+ let d='';if(rn)for(let i=0;i<90;i++){const x=(i*73)%474,y=(i*131)%267;d+=`M${x} ${y}l-4 12`}
+ return `<div class="f">${svg(`<defs>${[6,9,26].map(b=>`<filter id="b${b}${k}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${b}"/></filter>`).join('')}</defs><mask id="mk${k}"><rect width="474" height="267" fill="#fff"/>${lamps('#000',.56,.3)}</mask>`+base+`<rect width="474" height="267" fill="${c}" opacity="${q}" mask="url(#mk${k})"/><g style="mix-blend-mode:screen">${lamps('#8a4d10',.42,.3)}<animate attributeName="opacity" values="1;.82;1" dur="4s" repeatCount="indefinite"/></g><path d="${d}" stroke="#dcecff" stroke-width="1.3" opacity=".75"/>`,474,267)}${a(8,8,130,26,'top',n)}</div>`}).join('')+'</div>';
+out+=`<h2>L. Tên object chưa có hình (cỡ thật trên canvas 1920×1080)</h2><table><tr><th>Khung</th><th>Object</th></tr>
+<tr><td>A, B</td><td>TrendBoard_PH_300x240, TrendRow_PH_276x56, FloorButton_PH_96x68, SoldOutSign_PH_160x48, FloorSkin_PH_1536x768, WallLeftSkin_PH_768x576, WallRightSkin_PH_768x576, CoinPop_PH_120x40, OrderBubble_PH_68x44, ConfusedBubble_PH_52x44, HotButton_PH_110x110, BuildButton_PH_110x110</td></tr>
+<tr><td>C</td><td>BuildingBubble_PH_120x44, BuildingKitchen_PH_512x512, BuildingFishPond_PH_512x384, BuildingMilkFarm_PH_512x512, BuildingTeaGarden_PH_512x384, Scaffold_PH_512x512</td></tr>
+<tr><td>D, D2</td><td>BuildingPopup_PH_1520x780, BuildingImage_PH_660x300, RequirementRow_PH_660x52, CollectButton_PH_460x100, UpgradeButton_PH_460x100, SpeedUpButton_PH_360x112</td></tr>
+<tr><td>D3–D5</td><td>FishingPanel_PH_1920x1080, FishingTrack_PH_128x740, FishingZone_PH_104x220, FishShadow_PH_180x120, FishingProgress_PH_48x740, FishingResult_PH_760x700, FishSilver_PH_256x256, FishPerch_PH_256x256, FishPuffer_PH_256x256, FishSellPopup_PH_1240x840, FishSellRow_PH_1160x100, FishKoi_PH_256x256, FishGold_PH_256x256</td></tr>
+<tr><td>E</td><td>MenuPopup_PH_1480x860, DishCard_PH_440x670, DishImage_PH_400x260, TrendTag_PH_192x48</td></tr>
+<tr><td>F</td><td>KitchenPopup_PH_1640x860, CookSlot_PH_500x160, DishPick_PH_310x220, CountSlider_PH_660x32, CookButton_PH_480x112</td></tr>
+<tr><td>G, G2</td><td>BuildBar_PH_1920x270, BuildTab_PH_252x60, BuildCard_PH_360x172, PlaceOkButton_PH_72x72, PlaceCancelButton_PH_72x72, PlaceStoreButton_PH_132x68, RingOverlay_PH</td></tr>
+<tr><td>H, H2, H3</td><td>GuestPopup_PH_1480x780, GuestPortrait_PH_480x680, QuestNeedRow_PH_860x84, QuestReward_PH_164x124</td></tr>
+<tr><td>I</td><td>StoryBackground_PH_1920x1080, StoryCat_PH_800x800, StoryBox_PH_1920x300, StoryButton_PH_160x72</td></tr>
+<tr><td>J, K</td><td>FloorUnlockPopup_PH_760x340, SkyTint_PH_1920x1080, RainDrop_PH_8x32, LampGlow_PH_1024x640</td></tr></table>`;
+document.getElementById('out').innerHTML=out;
+</script></body></html>
