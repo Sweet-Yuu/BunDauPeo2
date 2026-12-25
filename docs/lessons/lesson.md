@@ -36,7 +36,7 @@
 - Nguyên nhân gốc: test chờ trạng thái model hoặc một khung, còn thứ nó kiểm là view đã cập nhật hoặc đã đóng xong.
 - Luật từ nay: chờ đúng thứ sắp khẳng định (chữ có tên, nút Đóng biến mất, có hạn chót) rồi mới khẳng định; không nới kiểm. Bài `[Explicit]` tạo tài khoản thật phải xoá ở TearDown kể cả khi đỏ như `OnlineChessPlaytest` (`OnlinePlaytest2` chưa làm vậy: còn nợ).
 
-### L-102 — Đổi ý nghĩa một trường dữ liệu mà không tìm test dùng trường đó làm đòn bẩy (2026-12-25)  #script #process
+### L-104 — Đổi ý nghĩa một trường dữ liệu mà không tìm test dùng trường đó làm đòn bẩy (2026-12-25)  #script #process
 - Triệu chứng: `Level` của quân địch thôi quyết định chỉ số; hai test dotnet đỏ dù luật đúng (`StageCommandTests` đổi `Level` để giả lập "server đổi dữ liệu làm địch mạnh hơn"; `Replay_LongestGame` nhân máu nhân vật ×20 cho địch).
 - Nguyên nhân gốc: test mượn trường cũ làm công tắc cho hiệu ứng nó không còn gây ra.
 - Luật từ nay: đổi nghĩa một trường thì `Grep` mọi chỗ ghi vào nó trong `Tests/` và `ServerModule/*.Tests`, rồi chạy `dotnet test` (Editor không cần đóng) trước khi mở Unity; sửa test sang trường mới, không sửa luật cho test xanh.
