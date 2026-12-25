@@ -106,15 +106,19 @@ Giây ở x1. "Trúng" là lúc đòn chạm; mọi thứ ở dòng "Trúng" x�
 
 | Lúc | Việc |
 |---|---|
-| 0 | Dải trượt vào 0,20; mèo chạy khung Cast; tên chiêu bật từ 1,35 về 1 |
-| cuối dải − 0,30 | Bàn cờ (dưới chân quân) tối tím `#2C165C`, 74%, trong 0,20 |
-| cuối dải − 0,12 | Chữ và mèo trượt ra trái |
-| cuối dải | Một chớp trắng 40%, tắt trong 0,22 |
+| 0 → 36% cutscene | **Lấy đà**: nền tím tối, tia xoay, sao hút vào mèo, máy quay tiến gần |
+| 36 → 66% | **Cận mặt**: nền màu class, vệt tốc độ, mặt mèo gần kín màn; chớp trắng 0,14 lúc cắt cảnh |
+| 66 → 100% | **Tung chiêu**: mèo nhảy vào bên trái, hoạt ảnh của chiêu bên phải, tên chiêu dập từ 1,7 về 1 |
+| cuối cutscene − 0,30 | Bàn cờ (dưới chân quân) tối tím `#2C165C`, 74%, trong 0,20 |
+| cuối cutscene − 0,12 | Trắng dần để cắt về bàn cờ |
+| cuối cutscene | Một chớp trắng 40%, tắt trong 0,22 |
 | + thi triển | Trúng lần lượt, cách nhau 0,10; rung mức Chí mạng ở đòn đầu và mỗi đòn chí mạng |
 | đòn cuối + 0,05 | "Tổng N" vàng, 54 px, ở mép trên bàn, 0,8 giây, chỉ khi trúng từ 2 quân; không bắt chờ |
 | hết việc cuối của Ulti + 0,25 | Bàn sáng lại trong 0,25 |
 
-- Người chơi tắt cutscene thì bỏ dải và chớp, giữ phần còn lại.
+- User yêu cầu 2026-12-25 (sau khi duyệt spec): dải chéo 0,8–1,1 giây thay bằng cutscene toàn màn hình theo đoạn 52,8–61 giây của video tham khảo. User chốt cùng ngày: mỗi con một chất riêng, nên mỗi mèo có prefab cutscene và thư mục ảnh riêng, không dùng chung file; thay bằng prefab tự làm cũng được ([cách thay](../../guides/asset-setup-manual.md)). Độ dài đặt ở `Seconds` của prefab: Cú vồ cuối 1,9; Không bỏ cuộc 2,2; Hiệu lệnh 2,3; Càn quét 2,4; Bão kiếm 2,5; Thánh quang và Cơn thịnh nộ 2,7. Demo: [mockup cutscene](2026-12-25-kattery-ulti-cutscene-mockup.html). Số dải ở mục 2.2 không còn dùng.
+- Tắt "Rung và chớp" thì cutscene không chớp trắng.
+- Người chơi tắt cutscene thì bỏ cutscene và chớp, giữ phần còn lại.
 - Hồi máu nhiều quân (Thánh quang) cũng cách nhau 0,10, số xanh, không rung, không có "Tổng".
 - Chiêu hạ gục trên bàn: khựng 0,14 rồi ngã và mờ như nay. Ulti còn đòn sau thì không chờ con đang ngã.
 

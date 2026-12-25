@@ -15,6 +15,7 @@ namespace BunDauPeo.Characters
         [Tooltip("150: tấn công thành gấp rưỡi")] public int AttackPercent;
         [Tooltip("Hồi bao nhiêu % máu tối đa mới")] public int HealPercent;
         public ChessSkillDefinition Ultimate;
+        [Tooltip("Cutscene Ulti sau khi phong cấp: prefab riêng, có UltimateCutscene ở gốc")] public GameObject Cutscene;
     }
 
     // Nhịp đánh thường của riêng một mèo, giây ở Pace 1 (spec game feel 2.1). Chỉ là trình diễn, không xuất ra GameData.
@@ -59,6 +60,8 @@ namespace BunDauPeo.Characters
         [SerializeField] private ChessSkillDefinition _chessUltimate;
         [SerializeField] private ChessPromotion _chessPromotion;
         [SerializeField] private CharacterAnimationSet _animations;
+        // shortcut: ảnh cutscene nạp cùng nhân vật; khi nhiều con có tranh lớn thì chuyển sang nạp lúc cần (Addressables).
+        [SerializeField, Tooltip("Cutscene Ulti của riêng con này: prefab có UltimateCutscene ở gốc. Để trống là không có cutscene")] private GameObject _ultimateCutscene;
         // 0 = chưa đặt: ChessDataSetup điền theo bảng mẫu.
         [SerializeField, Min(0f), Tooltip("Đánh thường: lấy đà bao lâu (giây). Lớn hơn là con này đánh chậm hơn; không đổi luật chơi")] private float _attackWindUp;
         [SerializeField, Min(0f), Tooltip("Đánh thường: lao tới bao lâu (giây)")] private float _attackLunge;
@@ -88,6 +91,7 @@ namespace BunDauPeo.Characters
         public ChessSkillDefinition ChessUltimate => _chessUltimate;
         public ChessPromotion ChessPromotion => _chessPromotion;
         public CharacterAnimationSet Animations => _animations;
+        public GameObject UltimateCutscene => _ultimateCutscene;
         public AttackPace AttackPace => new(_attackWindUp, _attackLunge);
 
         public List<string> Validate()

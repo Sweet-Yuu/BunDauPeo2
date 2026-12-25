@@ -92,6 +92,16 @@ namespace BunDauPeo.UI
 
         public void SetCell(int cell) => Cell = cell;
 
+        // Cutscene Ulti của riêng con này; không có thì null.
+        public UltimateCutscene Cutscene
+        {
+            get
+            {
+                var prefab = _promoted ? _character.ChessPromotion.Cutscene : _character.UltimateCutscene;
+                return prefab != null ? prefab.GetComponent<UltimateCutscene>() : null;
+            }
+        }
+
         public ChessSkillDefinition SkillAt(int index) => ChessViewText.SkillAt(_character, _promoted, index);
 
         // ---- Quay mặt: hình vẽ nhìn sang phải, quay trái là lật riêng hình (thanh máu và huy hiệu không lật) ----

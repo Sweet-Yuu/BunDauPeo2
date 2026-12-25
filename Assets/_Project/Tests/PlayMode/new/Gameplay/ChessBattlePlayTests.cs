@@ -677,9 +677,13 @@ namespace BunDauPeo.PlayModeTests
             var ultimate = view.Board.Piece(queen.Id).SkillAt(U);
             var storm = new[] { Used(queen, U, foe.Cell), Struck(queen, foes[0], 12, false, U), Struck(queen, foes[1], 21, true, U), Struck(queen, foes[2], 12, false, U) };
             Play(storm);
-            Run(ultimate.StripSeconds * 0.5f);
-            yield return Shots("gf-ulti-strip");
-            Run(ultimate.StripSeconds * 0.5f + ultimate.CastSeconds * 0.6f);
+            Run(view.Board.Piece(queen.Id).Cutscene.Seconds * 0.25f);
+            yield return Shots("gf-ulti-1-charge");
+            Run(view.Board.Piece(queen.Id).Cutscene.Seconds * 0.27f);
+            yield return Shots("gf-ulti-2-face");
+            Run(view.Board.Piece(queen.Id).Cutscene.Seconds * 0.3f);
+            yield return Shots("gf-ulti-3-release");
+            Run(view.Board.Piece(queen.Id).Cutscene.Seconds * 0.18f + ultimate.CastSeconds * 0.6f);
             yield return Shots("gf-ulti-dark");
             Run(ultimate.CastSeconds * 0.4f + 0.45f);
             yield return Shots("gf-ulti-total");
@@ -699,7 +703,7 @@ namespace BunDauPeo.PlayModeTests
             Cost("phóng to", duel.Timeline.End);
             Run(3f);
             Play(storm);
-            Cost("Ulti trúng 3", ultimate.StripSeconds + ultimate.CastSeconds + 1f);
+            Cost("Ulti trúng 3", view.Board.Piece(queen.Id).Cutscene.Seconds + ultimate.CastSeconds + 1f);
             Run(3f);
 
             void Cost(string label, float seconds)

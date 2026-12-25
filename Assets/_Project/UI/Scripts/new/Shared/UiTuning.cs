@@ -110,8 +110,6 @@ namespace BunDauPeo.UI
         public float FloatSeconds = 0.8f;
         [Tooltip("Tốc độ của nút x2.")]
         public float FastSpeed = 2f;
-        [Tooltip("Chữ trên dải Ulti trượt vào trong bao lâu.")]
-        public float UltimateSlideSeconds = 0.2f;
         [Tooltip("Ghi tên class dưới chân quân, ở trận và bàn Đội hình. Tắt khi mỗi mèo đã có hình riêng.")]
         public bool ShowClassText = true;
     }

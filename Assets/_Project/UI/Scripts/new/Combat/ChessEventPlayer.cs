@@ -244,12 +244,13 @@ namespace BunDauPeo.UI
                     _hits = _damage = 0;
                     if (e.Skill != ChessRules.UltimateIndex || piece == null) return UseSkill(e, piece);
                     var skill = piece.SkillAt(e.Skill);
-                    var strip = _takeCutscene(piece.Character.Id) ? skill.StripSeconds : 0f;
-                    _dimAt = _now + Mathf.Max(0f, strip - DimLead);
+                    var scene = piece.Cutscene;
+                    var cutscene = scene != null && _takeCutscene(piece.Character.Id) ? scene.Seconds : 0f;
+                    _dimAt = _now + Mathf.Max(0f, cutscene - DimLead);
                     _tint.gameObject.SetActive(true);
-                    if (strip <= 0f) return UseSkill(e, piece);
-                    _strip.Show(piece.Character, piece.Enemy, skill.DisplayName, strip, _speed);
-                    return strip;
+                    if (cutscene <= 0f) return UseSkill(e, piece);
+                    _strip.Show(scene, piece.Character, piece.Enemy, skill.DisplayName, _shake());
+                    return cutscene;
 
                 case ChessEventKind.Promoted:
                     _notice(UiText.Get("chess.promoted"));

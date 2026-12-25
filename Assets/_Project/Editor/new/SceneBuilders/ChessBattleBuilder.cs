@@ -26,7 +26,7 @@ namespace BunDauPeo.EditorTools
         internal static readonly Color Ink = Hex("#2b2b2b");
         private static readonly Color StatusInk = Hex("#a8500a");
         internal static readonly Color BarBack = Hex("#3a3a3a");
-        private static readonly Color Yellow = Hex("#ffe14a");
+        internal static readonly Color Yellow = Hex("#ffe14a");
         internal static readonly Color Green = Hex("#2fae5f");
         internal static readonly Color Grey = Hex("#7a8596");
         private static readonly Vector2 Center = new(0.5f, 0.5f);
@@ -337,7 +337,7 @@ namespace BunDauPeo.EditorTools
         }
 
         // Tâm xoay và nhún ở chân: 42% chiều cao dưới giữa hình.
-        private static Image Standing(RectTransform home, string name, float w, float h, Sprite sprite)
+        internal static Image Standing(RectTransform home, string name, float w, float h, Sprite sprite)
         {
             var cat = Box(home, name, 0, 0, w, h, sprite, Color.white);
             cat.type = Image.Type.Simple;
@@ -400,49 +400,20 @@ namespace BunDauPeo.EditorTools
             return view;
         }
 
+        // Chỗ chiếu cutscene Ulti; hình nằm ở prefab riêng của từng mèo (UltimateCutsceneBuilder).
         private static UltimateStrip BuildStrip(RectTransform canvas)
         {
             var holder = Layer(canvas, "UltimateStrip");
             var root = Layer(holder, "UltiRoot");
-            AddImage(root, null, Hex("#000000a0"), raycast: true);
-            // Rộng hơn màn để hai đầu nghiêng không lộ mép, kể cả màn 21:9.
-            var strip = NewRect("UltiStrip_PH_1920x320", root);
-            Place(strip, Center, Center, new Vector2(0, 230), new Vector2(2900, 320));
-            strip.localRotation = Quaternion.Euler(0f, 0f, 4f);
-            AddImage(strip, null, Color.white, raycast: false);
-            var fill = NewRect("Fill", strip);
-            Stretch(fill);
-            fill.offsetMin = new Vector2(0f, 10f);
-            fill.offsetMax = new Vector2(0f, -10f);
-            AddImage(fill, null, Hex("#d9a21a"), raycast: false);
-
-            var content = NewRect("Content", root);
-            Place(content, Center, Center, Vector2.zero, new Vector2(1920, 1080));
-            var stand = NewRect("UltiPortraitHome", content);
-            Place(stand, TopLeft, Center, new Vector2(350, -465), new Vector2(1, 1));
-            var portrait = Standing(stand, "UltiPortrait_PH_420x370", 420, 370, FirstFrame("CatIdle_PH"));
-            var frames = portrait.gameObject.AddComponent<FramePlayer>();
-            Assign(frames, "_image", portrait);
-            var name = Outlined(Label(content, "UltiName", 640, 215, 1040, 56, 40, TextAnchor.MiddleCenter, Color.white));
-            var skill = Outlined(Label(content, "UltiSkill", 640, 265, 1040, 130, 92, TextAnchor.MiddleCenter, Color.white));
-            Fit(skill, 48);
-            // Bật quanh giữa chữ.
-            Place(skill.rectTransform, TopLeft, Center, new Vector2(1160, -330), new Vector2(1040, 130));
-
+            // Chặn chạm xuống bàn; hình do prefab vẽ.
+            AddImage(root, null, Color.clear, raycast: true);
             root.gameObject.SetActive(false);
             var view = holder.gameObject.AddComponent<UltimateStrip>();
-            var so = new SerializedObject(view);
-            Set(so, "_root", root.gameObject);
-            Set(so, "_content", content);
-            Set(so, "_portrait", portrait);
-            Set(so, "_frames", frames);
-            Set(so, "_name", name);
-            Set(so, "_skill", skill);
-            so.ApplyModifiedPropertiesWithoutUndo();
+            Assign(view, "_root", root.gameObject);
             return view;
         }
 
-        private static Text Outlined(Text text)
+        internal static Text Outlined(Text text)
         {
             text.gameObject.AddComponent<Outline>().effectColor = Ink;
             return text;

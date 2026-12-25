@@ -71,6 +71,7 @@ Assets/
       Animations/new/Title/   mèo nhảy ở Tiêu đề (Idle, StartDance, EndDance); Animations/old/
       Prefabs/new/{Inventory (ItemCard), Restaurant/{Panels,Build,Pages,TopBar,Popups,MiniGames,Alerts}}/; Prefabs/old/ (có Items/: Item_Coin, Gem, Stamina, Material, ExpPotion)
         (màn Đội hình: Prefabs/new/Restaurant/Pages/FormationPage_PH_1920x1080.prefab + Scripts/new/Combat/Formation*.cs; dựng bằng FormationPrefabBuilder)
+        (cutscene Ulti: Prefabs/new/Cutscenes/, mỗi mèo một prefab, ảnh ở Art/new/Battle/Ulti/<mèo>/; tạo cái còn thiếu bằng UltimateCutsceneBuilder)
         (màn Thắng và Thua của trận cờ: Scripts/new/Combat/Chess{Win,Lose}View.cs + ChessResultText.cs, dựng trong ChessBattleBuilder, nằm trong scene ChessBattle; dữ liệu ở Combat/Scripts/new/Services/{BattleStats,PowerTips}.cs)
         (nhóm Hud của scene Quán ở lại trong scene, không có thư mục)
       Resources/new/{AccountBoxes,InventoryPanel,OnlineOverlay,WaitOverlay,

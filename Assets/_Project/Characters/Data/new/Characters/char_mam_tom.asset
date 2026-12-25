@@ -51,6 +51,8 @@ MonoBehaviour:
     AttackPercent: 0
     HealPercent: 0
     Ultimate: {fileID: 0}
+    Cutscene: {fileID: 0}
   _animations: {fileID: 11400000, guid: bdfe0cf0d4e257a46bdc8debee629d31, type: 2}
+  _ultimateCutscene: {fileID: 4154005446268449595, guid: a0680cda4583f194cba843c2aa841fb1, type: 3}
   _attackWindUp: 0.26
   _attackLunge: 0.09

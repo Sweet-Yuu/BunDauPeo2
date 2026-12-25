@@ -55,22 +55,22 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Skills_CastAndStrip_MatchSpec()
+        public void Skills_Cast_MatchSpec()
         {
             var spec = new[]
             {
-                ("step_back", 0.20f, 0f), ("double_dash", 0.20f, 0f), ("diagonal_glide", 0.20f, 0f), ("straight_glide", 0.20f, 0f),
-                ("knight_dash", 0.20f, 0f), ("side_step", 0.20f, 0f), ("jab", 0.25f, 0f), ("pierce", 0.30f, 0f), ("stomp", 0.30f, 0f),
-                ("ram", 0.40f, 0f), ("stalk", 0.30f, 0f), ("guard", 0.30f, 0f), ("momentum", 0.35f, 0f), ("shelter", 0.40f, 0f),
-                ("rally", 0.45f, 0f), ("mend", 0.45f, 0f), ("fortress", 0.50f, 0f), ("curse", 0.50f, 0f),
-                ("final_pounce", 0.25f, 0.8f), ("never_give_up", 0.45f, 0.9f), ("command", 0.45f, 0.9f), ("blade_storm", 0.50f, 1.0f),
-                ("sweep", 0.60f, 1.0f), ("crowned_wrath", 0.60f, 1.1f), ("smite", 0.70f, 1.1f),
+                ("step_back", 0.20f), ("double_dash", 0.20f), ("diagonal_glide", 0.20f), ("straight_glide", 0.20f),
+                ("knight_dash", 0.20f), ("side_step", 0.20f), ("jab", 0.25f), ("pierce", 0.30f), ("stomp", 0.30f),
+                ("ram", 0.40f), ("stalk", 0.30f), ("guard", 0.30f), ("momentum", 0.35f), ("shelter", 0.40f),
+                ("rally", 0.45f), ("mend", 0.45f), ("fortress", 0.50f), ("curse", 0.50f),
+                ("final_pounce", 0.25f), ("never_give_up", 0.45f), ("command", 0.45f), ("blade_storm", 0.50f),
+                ("sweep", 0.60f), ("crowned_wrath", 0.60f), ("smite", 0.70f),
             };
             Assert.AreEqual(25, spec.Length);
-            foreach (var (id, cast, strip) in spec)
+            foreach (var (id, cast) in spec)
             {
                 var skill = Data<ChessSkillDefinition>("ChessSkills/ChessSkill_" + id);
-                Assert.AreEqual((cast, strip), (skill.CastSeconds, skill.StripSeconds), id);
+                Assert.AreEqual(cast, skill.CastSeconds, id);
             }
         }
 
@@ -292,7 +292,7 @@ namespace BunDauPeo.Tests
             var skill = rig.Piece(by).SkillAt(ChessRules.UltimateIndex);
             const int U = ChessRules.UltimateIndex;
             rig.Play(rig.Use(by, U, foes[0].Cell), rig.Hit(by, foes[0], 2, U), rig.Hit(by, foes[1], 3, U, crit: true), rig.Hit(by, foes[2], 1, U));
-            rig.Run(skill.StripSeconds - 0.05f);
+            rig.Run(rig.Piece(by).Cutscene.Seconds - 0.05f);
             Assert.Greater(rig.Find("BoardTint_PH_900x900").GetComponent<Image>().color.a, 0.7f, "bàn tối trước khi dải tan");
             rig.Run(0.06f);
             Assert.IsTrue(rig.Find("HitFlash_PH_1920x1080").activeSelf);
@@ -300,17 +300,103 @@ namespace BunDauPeo.Tests
             var total = rig.Find("TotalText_PH_400x80");
             Assert.AreEqual((true, "Tổng 6"), (total.activeSelf, total.GetComponent<Text>().text));
             var rest = rig.RunToEnd();
-            // Màn "Càn quét" của spec: 1,0 + 0,60 + 0,10 + 0,10 + 0,45 = 2,25.
-            var spent = skill.StripSeconds + 0.01f + skill.CastSeconds + 0.2f + rest;
-            Assert.AreEqual(skill.StripSeconds + skill.CastSeconds + 0.65f, spent, 0.021f);
+            // Màn "Càn quét" của spec: cutscene 2,4 + 0,60 + 0,10 + 0,10 + 0,45 = 3,65.
+            var spent = rig.Piece(by).Cutscene.Seconds + 0.01f + skill.CastSeconds + 0.2f + rest;
+            Assert.AreEqual(rig.Piece(by).Cutscene.Seconds + skill.CastSeconds + 0.65f, spent, 0.021f);
             rig.Run(1f);
             rig.AssertClean();
             Assert.IsFalse(rig.BoardMoved);
 
             rig.Play(rig.Use(by, U, foes[0].Cell), rig.Hit(by, foes[0], 1, U));
-            rig.Run(skill.StripSeconds + skill.CastSeconds + 0.1f);
+            rig.Run(rig.Piece(by).Cutscene.Seconds + skill.CastSeconds + 0.1f);
             Assert.IsFalse(total.activeSelf, "trúng một quân thì không có Tổng");
         });
+
+        // Ba cảnh theo video tham khảo: lấy đà, cận mặt, tung chiêu; tên chiêu chỉ hiện ở cảnh cuối.
+        [Test]
+        public void Ultimate_Cutscene_ThreeShots() => WithRig(rig =>
+        {
+            var by = rig.Queen;
+            const int U = ChessRules.UltimateIndex;
+            var scene = (ThreeShotCutscene)rig.Piece(by).Cutscene;
+            var seconds = scene.Seconds;
+            rig.Play(rig.Use(by, U, rig.Side(ChessSide.Enemy)[0].Cell));
+            var cat = rig.Find("UltiPortrait_PH_512x512").transform;
+            var band = rig.Find("UltiNameBand_PH_1120x250").GetComponent<CanvasGroup>();
+            var lines = rig.Find("UltiLines");
+            var flash = rig.Find("UltiFlash_PH_1920x1080").GetComponent<Image>();
+            rig.Run(seconds * 0.2f);
+            Assert.AreEqual((0f, false, false), (band.alpha, lines.activeSelf, flash.enabled), "lấy đà");
+            Assert.Less(cat.localScale.x, 2f);
+            rig.Run(seconds * (scene.FaceAt - 0.2f) + 0.02f);
+            Assert.IsTrue(flash.enabled, "chớp lúc cắt cảnh");
+            rig.Run(seconds * 0.15f);
+            Assert.AreEqual((0f, true, false), (band.alpha, lines.activeSelf, flash.enabled), "cận mặt");
+            Assert.Greater(cat.localScale.x, 4f);
+            rig.Run(seconds * 0.3f);
+            Assert.AreEqual((1f, true), (band.alpha, lines.activeSelf), "tung chiêu");
+            Assert.Less(cat.localScale.x, 2.2f);
+            Assert.AreEqual(rig.Piece(by).SkillAt(U).DisplayName.ToUpperInvariant(), rig.Find("UltiSkill").GetComponent<Text>().text);
+            rig.RunToEnd();
+            Assert.IsFalse(rig.Find("UltiRoot").activeSelf);
+        });
+
+        // User 2026-12-25: mỗi con một chất riêng, thay hình của con này không được đụng con khác.
+        [Test]
+        public void Cutscenes_OnePerCat_ShareNoPicture()
+        {
+            var owners = new Dictionary<string, string>();
+            var count = 0;
+            foreach (var path in AssetDatabase.FindAssets("t:CharacterDefinition").Select(AssetDatabase.GUIDToAssetPath))
+            {
+                var character = AssetDatabase.LoadAssetAtPath<CharacterDefinition>(path);
+                foreach (var (skill, prefab) in new[] { (character.ChessUltimate, character.UltimateCutscene), (character.ChessPromotion.Ultimate, character.ChessPromotion.Cutscene) })
+                {
+                    if (skill == null) continue;
+                    Assert.IsNotNull(prefab, $"{character.name} thiếu cutscene cho {skill.name}");
+                    Assert.IsNotNull(prefab.GetComponent<UltimateCutscene>(), prefab.name);
+                    foreach (var text in prefab.GetComponentsInChildren<Text>(true)) Assert.IsNotNull(text.font, $"{prefab.name}/{text.name} thiếu font");
+                    count++;
+                    var prefabPath = AssetDatabase.GetAssetPath(prefab);
+                    foreach (var file in AssetDatabase.GetDependencies(prefabPath).Where(f => f == prefabPath || f.EndsWith(".png")))
+                    {
+                        Assert.IsFalse(owners.TryGetValue(file, out var other), $"{file} dùng chung giữa {other} và {prefab.name}");
+                        owners[file] = prefab.name;
+                    }
+                }
+            }
+
+            Assert.AreEqual(7, count);
+        }
+
+        // Cutscene tự làm bằng Animator: kéo clip theo giờ trận, không tự chạy.
+        [Test]
+        public void AnimatorCutscene_FollowsBattleTime()
+        {
+            var go = new GameObject("Custom", typeof(RectTransform), typeof(Animator));
+            var clip = new AnimationClip();
+            try
+            {
+                clip.SetCurve("", typeof(Transform), "localPosition.x", AnimationCurve.Linear(0f, 0f, 1f, 100f));
+                var controller = new UnityEditor.Animations.AnimatorController();
+                controller.AddLayer("Base");
+                controller.AddMotion(clip);
+                var animator = go.GetComponent<Animator>();
+                animator.runtimeAnimatorController = controller;
+                var scene = go.AddComponent<AnimatorCutscene>();
+                TestData.SetRef(scene, "_animator", animator);
+                foreach (var part in new[] { 0.5f, 0.25f, 0.5f })
+                {
+                    scene.Draw(scene.Seconds * part);
+                    Assert.AreEqual(100f * part, go.transform.localPosition.x, 1f);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+                UnityEngine.Object.DestroyImmediate(clip);
+            }
+        }
 
         [Test]
         public void Ultimate_KillsInMiddle_DoesNotWaitDeath() => WithRig(rig =>

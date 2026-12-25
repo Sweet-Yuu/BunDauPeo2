@@ -286,10 +286,26 @@ Chỉ là phần nhìn: không đổi luật, không phải xuất lại `GameDa
 |---|---|---|
 | Cả trận nhanh hay chậm | `Assets/_Project/UI/Resources/new/UiTuning.asset` → Chess Feel | `Pace` (0,8 là ngắn đi 20%) |
 | Một mèo đánh nhanh hay chậm | `Assets/_Project/Characters/Data/new/Characters/<mèo>.asset` | `Attack Wind Up`, `Attack Lunge` |
-| Một chiêu nhanh hay chậm | `Assets/_Project/Characters/Data/new/ChessSkills/ChessSkill_<chiêu>.asset` | `Cast Seconds`; Ulti thêm `Strip Seconds` |
+| Một chiêu nhanh hay chậm | `Assets/_Project/Characters/Data/new/ChessSkills/ChessSkill_<chiêu>.asset` | `Cast Seconds` |
 | Khựng, rung, bật lùi, cỡ số theo bốn bậc (thường, chí mạng, hạ gục, hạ Vua) | `UiTuning.asset` → Chess Feel | `Normal`, `Crit`, `Kill`, `King` |
 
 Bộ hoạt ảnh mèo thật: khung thứ hai của clip Attack là khung chạm (lao tới và khựng lại), khung thứ ba trở đi là lúc về chỗ.
+
+### Cutscene Ulti: mỗi mèo một bộ riêng
+
+Mỗi mèo có prefab riêng và thư mục ảnh riêng, không dùng chung file nào (có test canh). Thay của con này không đổi con khác.
+
+| Thứ | Ở đâu |
+|---|---|
+| Prefab | `Assets/_Project/UI/Prefabs/new/Cutscenes/Cutscene_<mèo>_PH_1920x1080.prefab` |
+| Ảnh | `Assets/_Project/Art/new/Battle/Ulti/<mèo>/` |
+| Cutscene sau khi Tốt phong Hậu | cùng hai chỗ trên, tên có thêm `_promoted` |
+
+- **Chỉ đổi hình:** kéo ảnh mới vào thư mục của con đó, mở prefab, thả vào ô `Picture` của `Charge` (lấy đà), `Face` (cận mặt), `Release` (tung chiêu), `Effect Frames` (hiệu ứng chiêu), hoặc vào `Image` của lớp tia, vệt, sao. Cách nhanh hơn: chép ảnh đè lên file cũ, giữ nguyên tên.
+- **Đổi độ dài, màu, góc máy:** cũng trong prefab: `Seconds`, `Charge Back`, `Main Back`, `From`/`To`, `Scale From`/`Scale To`, `Face At`, `Release At`.
+- **Tự làm cả hoạt cảnh:** tạo prefab UI mới, gốc gắn `Animator` và component `AnimatorCutscene`, làm chuyển động bằng cửa sổ Animation (một trạng thái), đặt `Seconds`. Rồi mở `Characters/Data/new/Characters/<mèo>.asset`, thả prefab vào ô `Ultimate Cutscene` (sau phong cấp: `Chess Promotion` → `Cutscene`). Animation Event và Particle System trong clip không chạy, vì hình đi theo giờ của trận để tạm dừng và x2 luôn đúng.
+- Lớp chớp trắng tự làm thì thả vào ô `Flash Layer`, để nó tự ẩn khi người chơi tắt Rung và chớp.
+- `ChessDataSetup.Run` chỉ tạo cutscene cho ô đang trống, không ghi đè prefab, ảnh hay ô đã đặt. Để trống ô rồi chạy lại là có lại bản mẫu.
 
 ## 2.3 (c) Sửa chữ truyện
 ### 20 đoạn truyện màn đánh

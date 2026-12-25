@@ -35,7 +35,6 @@ namespace BunDauPeo.Characters
         [SerializeField] private AudioClip _sound;
         // Nhịp trình diễn (spec game feel 2.2), không xuất ra GameData. 0 = chưa đặt: ChessDataSetup điền theo bảng mẫu.
         [SerializeField, Min(0f), Tooltip("Thi triển: từ lúc bắt đầu tới lúc trúng (giây). Lớn hơn là chiêu chậm hơn; không đổi luật chơi")] private float _castSeconds;
-        [SerializeField, Min(0f), Tooltip("Chỉ Ulti: dải chéo màn hiện bao lâu (giây)")] private float _stripSeconds;
 
         public string DisplayName => GameText.Name(this);
         public Sprite Icon => _icon;
@@ -45,7 +44,6 @@ namespace BunDauPeo.Characters
         public FrameClip Effect => _effect;
         public AudioClip Sound => _sound;
         public float CastSeconds => _castSeconds;
-        public float StripSeconds => _stripSeconds;
 
         // Tham số của dòng mô tả: {0} số ô của tầm hoặc của bước đi; {1}, {2} là Value, Turns của hiệu ứng đầu; {3}, {4} của hiệu ứng thứ hai.
         public string Description

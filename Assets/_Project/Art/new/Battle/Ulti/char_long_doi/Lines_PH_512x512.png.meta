@@ -1,0 +1,906 @@
+fileFormatVersion: 2
+guid: 3afcd055170893f448d79819062ea25a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7777628474250690022
+    second: UltiLines_PH_512x512_0
+  - first:
+      213: 1524218799408499258
+    second: UltiLines_PH_512x512_1
+  - first:
+      213: 6956946842647685588
+    second: UltiLines_PH_512x512_2
+  - first:
+      213: 8629355589607244047
+    second: UltiLines_PH_512x512_3
+  - first:
+      213: -7818521724025774694
+    second: UltiLines_PH_512x512_4
+  - first:
+      213: -3002976809749695255
+    second: UltiLines_PH_512x512_5
+  - first:
+      213: -1012863087118950280
+    second: UltiLines_PH_512x512_6
+  - first:
+      213: -1364984853421581153
+    second: UltiLines_PH_512x512_7
+  - first:
+      213: 7829397776130813093
+    second: UltiLines_PH_512x512_8
+  - first:
+      213: 2731242747355634923
+    second: UltiLines_PH_512x512_9
+  - first:
+      213: -37849297331800718
+    second: UltiLines_PH_512x512_10
+  - first:
+      213: 7601423887467138057
+    second: UltiLines_PH_512x512_11
+  - first:
+      213: 5321206654204445893
+    second: UltiLines_PH_512x512_12
+  - first:
+      213: 5969702138615444748
+    second: UltiLines_PH_512x512_13
+  - first:
+      213: 7942150227027185921
+    second: UltiLines_PH_512x512_14
+  - first:
+      213: -9217119132093320104
+    second: UltiLines_PH_512x512_15
+  - first:
+      213: -1347157690757413531
+    second: UltiLines_PH_512x512_16
+  - first:
+      213: -6695427953684921074
+    second: UltiLines_PH_512x512_17
+  - first:
+      213: 1404635383235935449
+    second: UltiLines_PH_512x512_18
+  - first:
+      213: -862258000617077643
+    second: UltiLines_PH_512x512_19
+  - first:
+      213: -1117954450713681545
+    second: UltiLines_PH_512x512_20
+  - first:
+      213: -3224276216432021622
+    second: UltiLines_PH_512x512_21
+  - first:
+      213: 429335289085273696
+    second: UltiLines_PH_512x512_22
+  - first:
+      213: 8545715934016046881
+    second: UltiLines_PH_512x512_23
+  - first:
+      213: -5591284673285116492
+    second: UltiLines_PH_512x512_24
+  - first:
+      213: 2417854043620055464
+    second: UltiLines_PH_512x512_25
+  - first:
+      213: 8835223298671393647
+    second: UltiLines_PH_512x512_26
+  - first:
+      213: 4046023234117934004
+    second: UltiLines_PH_512x512_27
+  - first:
+      213: -5246151189613301056
+    second: UltiLines_PH_512x512_28
+  - first:
+      213: -7186624583822173406
+    second: UltiLines_PH_512x512_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 480
+        width: 512
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6edfca2c3efafeb60800000000000000
+      internalID: 7777628474250690022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 505
+        width: 276
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3a47b22cec172510800000000000000
+      internalID: 1524218799408499258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 489
+        width: 153
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d96a4d3b4a0c8060800000000000000
+      internalID: 6956946842647685588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 434
+        width: 414
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f01421f3031a1c770800000000000000
+      internalID: 8629355589607244047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 425
+        width: 512
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9dd4c29ae70f7390800000000000000
+      internalID: -7818521724025774694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_5
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 404
+        width: 366
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e4322280884356d0800000000000000
+      internalID: -3002976809749695255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 383
+        width: 512
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8706b2e736691f1f0800000000000000
+      internalID: -1012863087118950280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 373
+        width: 512
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9c940002899e0de0800000000000000
+      internalID: -1364984853421581153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 337
+        width: 88
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aca283abcb97ac60800000000000000
+      internalID: 7829397776130813093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 304
+        width: 190
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bec9e77dec257e520800000000000000
+      internalID: 2731242747355634923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_10
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 305
+        width: 409
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2753a8db348897ff0800000000000000
+      internalID: -37849297331800718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_11
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 290
+        width: 167
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90cc5a760cead7960800000000000000
+      internalID: 7601423887467138057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 277
+        width: 79
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c40d405249b8d940800000000000000
+      internalID: 5321206654204445893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_13
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 270
+        width: 501
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c05301b5774a8d250800000000000000
+      internalID: 5969702138615444748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 262
+        width: 75
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1015eba5d8f283e60800000000000000
+      internalID: 7942150227027185921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_15
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 263
+        width: 180
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 854fe17dbf6361080800000000000000
+      internalID: -9217119132093320104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_16
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 224
+        width: 343
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56508f1c73fed4de0800000000000000
+      internalID: -1347157690757413531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_17
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 203
+        width: 256
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e05c36100cf0513a0800000000000000
+      internalID: -6695427953684921074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 187
+        width: 137
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dcf8b060744e7310800000000000000
+      internalID: 1404635383235935449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_19
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 172
+        width: 359
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5740b78bae4a804f0800000000000000
+      internalID: -862258000617077643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 137
+        width: 512
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 771e42aa95a3c70f0800000000000000
+      internalID: -1117954450713681545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_21
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 124
+        width: 361
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8f24d53dd11143d0800000000000000
+      internalID: -3224276216432021622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_22
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 100
+        width: 282
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 066a773bb2e45f500800000000000000
+      internalID: 429335289085273696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 77
+        width: 512
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1270c666d5b789670800000000000000
+      internalID: 8545715934016046881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 71
+        width: 169
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bd21caa634c762b0800000000000000
+      internalID: -5591284673285116492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_25
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 62
+        width: 192
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a917bc3171fd8120800000000000000
+      internalID: 2417854043620055464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 50
+        width: 98
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b309477c40d9a70800000000000000
+      internalID: 8835223298671393647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_27
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 46
+        width: 155
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bb9396d1bc562830800000000000000
+      internalID: 4046023234117934004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_28
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 51
+        width: 347
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c23b11d94de137b0800000000000000
+      internalID: -5246151189613301056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UltiLines_PH_512x512_29
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 16
+        width: 512
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22b9033740bf34c90800000000000000
+      internalID: -7186624583822173406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

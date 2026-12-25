@@ -29,68 +29,68 @@ namespace BunDauPeo.EditorTools
 
         private static string CharacterPath(string id) => $"{Data}/Characters/{id}.asset";
 
-        // Cột Fx: hoạt ảnh tạm theo bảng khung K của mockup. Cast, Strip: giây thi triển và giây của dải Ulti (spec game feel 2.2, đề xuất 🎨).
-        private static readonly (string Id, int Cooldown, ChessTarget Target, ChessRange Range, int Cells, ChessArea Area, ChessSkillEffect[] Effects, string Fx, float Cast, float Strip,
+        // Cột Fx: hoạt ảnh tạm theo bảng khung K của mockup. Cast: giây thi triển (spec game feel 2.2).
+        private static readonly (string Id, int Cooldown, ChessTarget Target, ChessRange Range, int Cells, ChessArea Area, ChessSkillEffect[] Effects, string Fx, float Cast,
             string Vi, string En, string DescVi, string DescEn)[] SkillTable =
         {
-            ("rally", 3, ChessTarget.Ally, ChessRange.Any, 2, ChessArea.Single, new[] { Ally(ChessEffectKind.AttackPercent, 150, 2) }, "BuffAttack", 0.45f, 0f,
+            ("rally", 3, ChessTarget.Ally, ChessRange.Any, 2, ChessArea.Single, new[] { Ally(ChessEffectKind.AttackPercent, 150, 2) }, "BuffAttack", 0.45f,
                 "Hiệu triệu", "Rally", "1 quân mình trong {0} ô: tấn công {1}%, {2} lượt", "1 ally within {0} cells: attack {1}%, {2} turns"),
-            ("fortress", 4, ChessTarget.Around, ChessRange.Any, 0, ChessArea.Square3, new[] { Ally(ChessEffectKind.TakenPercent, 60, 2) }, "Shield", 0.5f, 0f,
+            ("fortress", 4, ChessTarget.Around, ChessRange.Any, 0, ChessArea.Square3, new[] { Ally(ChessEffectKind.TakenPercent, 60, 2) }, "Shield", 0.5f,
                 "Thủ thành", "Fortress", "Quân mình ở 3×3 quanh Vua, kể cả Vua: nhận {1}% sát thương, {2} lượt", "Allies in the 3×3 around the King, King included: take {1}% damage, {2} turns"),
-            ("step_back", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Knight, 0) }, "Dash", 0.2f, 0f,
+            ("step_back", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Knight, 0) }, "Dash", 0.2f,
                 "Lùi bước", "Step Back", "Đi như Mã", "Move like a Knight"),
-            ("command", 6, ChessTarget.AllyOther, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.ReduceCooldown, 3) }, "Command", 0.45f, 0.9f,
+            ("command", 6, ChessTarget.AllyOther, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.ReduceCooldown, 3) }, "Command", 0.45f,
                 "Hiệu lệnh", "Command", "1 quân mình khác, ở bất kỳ đâu: giảm {1} nước chờ của mọi chiêu, kể cả Ulti", "1 other ally anywhere: every skill waits {1} fewer moves, Ultimate included"),
 
-            ("pierce", 3, ChessTarget.Enemy, ChessRange.Line, 3, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 60) }, "Pierce", 0.3f, 0f,
+            ("pierce", 3, ChessTarget.Enemy, ChessRange.Line, 3, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 60) }, "Pierce", 0.3f,
                 "Đâm xuyên", "Pierce", "1 địch thẳng hoặc chéo trong {0} ô: {1}% tấn công", "1 enemy straight or diagonal within {0} cells: {1}% attack"),
-            ("momentum", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.AttackPercent, 150, 2) }, "BuffAttack", 0.35f, 0f,
+            ("momentum", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.AttackPercent, 150, 2) }, "BuffAttack", 0.35f,
                 "Khí thế", "Momentum", "Bản thân: tấn công {1}%, {2} lượt", "Self: attack {1}%, {2} turns"),
-            ("double_dash", 4, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { Foe(ChessEffectKind.DoubleMove, 0) }, "Dash", 0.2f, 0f,
+            ("double_dash", 4, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { Foe(ChessEffectKind.DoubleMove, 0) }, "Dash", 0.2f,
                 "Lướt đôi", "Double Dash", "Đi 2 lần trong nước này; lần đầu đã ăn quân thì không có lần sau", "Move twice this turn; no second move if the first one captures"),
-            ("blade_storm", 7, ChessTarget.Cell, ChessRange.Any, 3, ChessArea.Cross, new[] { Foe(ChessEffectKind.Damage, 90) }, "SwordStorm", 0.5f, 1f,
+            ("blade_storm", 7, ChessTarget.Cell, ChessRange.Any, 3, ChessArea.Cross, new[] { Foe(ChessEffectKind.Damage, 90) }, "SwordStorm", 0.5f,
                 "Bão kiếm", "Blade Storm", "Chọn ô trong {0} ô, vùng chữ thập: {1}% tấn công", "Pick a cell within {0} cells, cross area: {1}% attack"),
 
-            ("shelter", 4, ChessTarget.Ally, ChessRange.SameRowColumn, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.TakenPercent, 50, 2) }, "Shield", 0.4f, 0f,
+            ("shelter", 4, ChessTarget.Ally, ChessRange.SameRowColumn, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.TakenPercent, 50, 2) }, "Shield", 0.4f,
                 "Che chắn", "Shelter", "1 quân mình cùng hàng hoặc cột: nhận {1}% sát thương, {2} lượt", "1 ally in the same row or column: takes {1}% damage, {2} turns"),
-            ("ram", 5, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 50), Foe(ChessEffectKind.Stun, 0, 1) }, "Stomp", 0.4f, 0f,
+            ("ram", 5, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 50), Foe(ChessEffectKind.Stun, 0, 1) }, "Stomp", 0.4f,
                 "Húc", "Ram", "1 địch ở ô kề: {1}% tấn công, choáng {4} lượt", "1 adjacent enemy: {1}% attack, stunned for {4} turn"),
-            ("diagonal_glide", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Bishop, 2) }, "Dash", 0.2f, 0f,
+            ("diagonal_glide", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Bishop, 2) }, "Dash", 0.2f,
                 "Lượn chéo", "Diagonal Glide", "Đi chéo tối đa {0} ô", "Move diagonally up to {0} cells"),
-            ("sweep", 7, ChessTarget.Around, ChessRange.Any, 0, ChessArea.RowColumn, new[] { Foe(ChessEffectKind.Damage, 60) }, "Sweep", 0.6f, 1f,
+            ("sweep", 7, ChessTarget.Around, ChessRange.Any, 0, ChessArea.RowColumn, new[] { Foe(ChessEffectKind.Damage, 60) }, "Sweep", 0.6f,
                 "Càn quét", "Sweep", "Mọi địch cùng hàng và cột, xuyên quân: {1}% tấn công", "Every enemy in the same row and column, through pieces: {1}% attack"),
 
-            ("mend", 4, ChessTarget.Ally, ChessRange.Any, 2, ChessArea.Single, new[] { Ally(ChessEffectKind.Heal, 15) }, "Heal", 0.45f, 0f,
+            ("mend", 4, ChessTarget.Ally, ChessRange.Any, 2, ChessArea.Single, new[] { Ally(ChessEffectKind.Heal, 15) }, "Heal", 0.45f,
                 "Hồi máu", "Mend", "1 quân mình trong {0} ô: hồi {1}% máu tối đa", "1 ally within {0} cells: heals {1}% max HP"),
-            ("curse", 4, ChessTarget.Enemy, ChessRange.Diagonal, 4, ChessArea.Single, new[] { Foe(ChessEffectKind.TakenPercent, 150, 2) }, "Curse", 0.5f, 0f,
+            ("curse", 4, ChessTarget.Enemy, ChessRange.Diagonal, 4, ChessArea.Single, new[] { Foe(ChessEffectKind.TakenPercent, 150, 2) }, "Curse", 0.5f,
                 "Nguyền", "Curse", "1 địch trên đường chéo trong {0} ô: nhận {1}% sát thương, {2} lượt", "1 enemy on a diagonal within {0} cells: takes {1}% damage, {2} turns"),
-            ("straight_glide", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Rook, 2) }, "Dash", 0.2f, 0f,
+            ("straight_glide", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Rook, 2) }, "Dash", 0.2f,
                 "Lướt thẳng", "Straight Glide", "Đi thẳng tối đa {0} ô", "Move straight up to {0} cells"),
-            ("smite", 7, ChessTarget.Cell, ChessRange.Any, 4, ChessArea.Square3, new[] { Ally(ChessEffectKind.Heal, 40) }, "HolyLight", 0.7f, 1.1f,
+            ("smite", 7, ChessTarget.Cell, ChessRange.Any, 4, ChessArea.Square3, new[] { Ally(ChessEffectKind.Heal, 40) }, "HolyLight", 0.7f,
                 "Thánh quang", "Holy Light", "Chọn ô trong {0} ô, vùng 3×3: quân mình hồi {1}% máu", "Pick a cell within {0} cells, 3×3 area: allies heal {1}% HP"),
 
-            ("stomp", 3, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 80) }, "Stomp", 0.3f, 0f,
+            ("stomp", 3, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 80) }, "Stomp", 0.3f,
                 "Đạp", "Stomp", "1 địch ở ô kề: {1}% tấn công", "1 adjacent enemy: {1}% attack"),
-            ("stalk", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.CritBonus, 50, 2) }, "CritUp", 0.3f, 0f,
+            ("stalk", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.CritBonus, 50, 2) }, "CritUp", 0.3f,
                 "Rình mồi", "Stalk", "Bản thân: +{1}% chí mạng, {2} lượt", "Self: +{1}% crit, {2} turns"),
-            ("knight_dash", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Rook, 3, true) }, "Dash", 0.2f, 0f,
+            ("knight_dash", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.Rook, 3, true) }, "Dash", 0.2f,
                 "Phi thẳng", "Straight Leap", "Đi thẳng tối đa {0} ô, nhảy qua quân", "Move straight up to {0} cells, jumping over pieces"),
             ("final_pounce", 7, ChessTarget.Enemy, ChessRange.KnightJump, 0, ChessArea.Single,
-                new[] { Foe(ChessEffectKind.Damage, 150), Foe(ChessEffectKind.ExtraMoveOnKill, 0) }, "Claw", 0.25f, 0.8f,
+                new[] { Foe(ChessEffectKind.Damage, 150), Foe(ChessEffectKind.ExtraMoveOnKill, 0) }, "Claw", 0.25f,
                 "Cú vồ cuối", "Final Pounce", "1 địch ở ô chữ L: {1}% tấn công; hạ được thì đi thêm 1 lần", "1 enemy an L-jump away: {1}% attack; move once more on a kill"),
 
-            ("guard", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.TakenPercent, 50, 2) }, "Shield", 0.3f, 0f,
+            ("guard", 4, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single, new[] { Ally(ChessEffectKind.TakenPercent, 50, 2) }, "Shield", 0.3f,
                 "Lá chắn", "Guard", "Bản thân: nhận {1}% sát thương, {2} lượt", "Self: takes {1}% damage, {2} turns"),
-            ("jab", 3, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 90) }, "Pierce", 0.25f, 0f,
+            ("jab", 3, ChessTarget.Enemy, ChessRange.Any, 1, ChessArea.Single, new[] { Foe(ChessEffectKind.Damage, 90) }, "Pierce", 0.25f,
                 "Thọc", "Jab", "1 địch ở ô kề: {1}% tấn công", "1 adjacent enemy: {1}% attack"),
-            ("side_step", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.King, 1) }, "Dash", 0.2f, 0f,
+            ("side_step", 3, ChessTarget.Move, ChessRange.Any, 0, ChessArea.Single, new[] { MoveAs(ChessClass.King, 1) }, "Dash", 0.2f,
                 "Bước ngang", "Side Step", "Đi như Vua", "Move like a King"),
             ("never_give_up", 6, ChessTarget.Self, ChessRange.Any, 0, ChessArea.Single,
-                new[] { Ally(ChessEffectKind.Heal, 50), Ally(ChessEffectKind.TakenPercent, 40, 2) }, "Heal", 0.45f, 0.9f,
+                new[] { Ally(ChessEffectKind.Heal, 50), Ally(ChessEffectKind.TakenPercent, 40, 2) }, "Heal", 0.45f,
                 "Không bỏ cuộc", "Never Give Up", "Bản thân: hồi {1}% máu, nhận {3}% sát thương, {4} lượt", "Self: heals {1}% HP, takes {3}% damage, {4} turns"),
 
             // Ulti của Tốt đã phong cấp; spec chưa đặt tên nên đây là tên tạm.
-            ("crowned_wrath", 3, ChessTarget.Around, ChessRange.Any, 0, ChessArea.RowColumnDiagonals, new[] { Foe(ChessEffectKind.Damage, 80) }, "QueenBlast", 0.6f, 1.1f,
+            ("crowned_wrath", 3, ChessTarget.Around, ChessRange.Any, 0, ChessArea.RowColumnDiagonals, new[] { Foe(ChessEffectKind.Damage, 80) }, "QueenBlast", 0.6f,
                 "Cơn thịnh nộ", "Crowned Wrath", "Mọi địch trên hàng, cột và hai đường chéo: {1}% tấn công", "Every enemy on the row, column and both diagonals: {1}% attack"),
         };
 
@@ -280,6 +280,7 @@ namespace BunDauPeo.EditorTools
         public static void Run()
         {
             Ensure();
+            UltimateCutsceneBuilder.EnsureAll();
             ProjectSetup.WireBootScene();
         }
 
@@ -297,7 +298,7 @@ namespace BunDauPeo.EditorTools
                     // Biểu tượng tạm: khung thứ ba của hiệu ứng, lúc hình rõ nhất.
                     so.FindProperty("_icon").objectReferenceValue = clip != null && clip.Frames.Count > 2 ? clip.Frames[2] : null;
                 }));
-                FillPace(skill, ("_castSeconds", row.Cast), ("_stripSeconds", row.Strip));
+                FillPace(skill, ("_castSeconds", row.Cast));
                 ProjectSetup.AddTextRow("Names", $"ChessSkill_{row.Id}.name", row.Vi, row.En);
                 ProjectSetup.AddTextRow("Names", $"ChessSkill_{row.Id}.desc", row.DescVi, row.DescEn);
             }

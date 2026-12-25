@@ -20,7 +20,8 @@ namespace BunDauPeo.EditorTools
             importer.alphaIsTransparency = true;
             importer.isReadable = false;
             importer.textureCompression = TextureImporterCompression.Compressed;
-            importer.maxTextureSize = 512;
+            // Tranh cutscene chiếu gần kín màn nên cho lớn hơn.
+            importer.maxTextureSize = assetPath.StartsWith(Folder + "/Ulti/") ? 2048 : 512;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
             settings.spriteMeshType = SpriteMeshType.FullRect;

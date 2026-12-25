@@ -226,7 +226,7 @@ namespace BunDauPeo.Tests
             player.Tick(0.01f, 1f);
             Assert.IsTrue(strip.IsOpen);
             Assert.AreEqual((queen.CharacterId, 5), (asked, Effects()), "dải Ulti trước, hiệu ứng sau");
-            player.Tick(view.Board.Piece(queen.Id).SkillAt(ChessRules.UltimateIndex).StripSeconds, 1f);
+            player.Tick(view.Board.Piece(queen.Id).Cutscene.Seconds, 1f);
             Assert.IsFalse(strip.IsOpen);
             Assert.AreEqual(10, Effects());
         });
