@@ -460,7 +460,7 @@ namespace BunDauPeo.EditorTools
             var linkButton = HalfButton("ProfileLinkBtn_PH_460x80", row, sprite, font, "account.link_btn", 0f, 0.48f);
             var giftButton = HalfButton("ProfileGiftBtn_PH_460x80", row, sprite, font, "profile.gift_btn", 0.52f, 1f);
 
-            var close = BattleSceneBuilder.LabelButton("CloseButton", box, sprite, font, "common.close", GreyButton, BottomCenter, new Vector2(0, 30), new Vector2(300, 100));
+            var close = GachaSceneBuilder.LabelButton("CloseButton", box, sprite, font, "common.close", GreyButton, BottomCenter, new Vector2(0, 30), new Vector2(300, 100));
 
             // Hộp con đổi tên: phủ cả hộp bằng nền mờ chặn bấm, bảng giữa màn. Nằm trong root nên vẽ trên thanh cùng root.
             var renameBox = NewRect("RenameBox", root);
@@ -501,8 +501,8 @@ namespace BunDauPeo.EditorTools
             info.resizeTextForBestFit = true;
             info.resizeTextMinSize = 18;
             info.resizeTextMaxSize = 28;
-            var confirm = BattleSceneBuilder.LabelButton("RenameConfirmBtn", panel, sprite, font, "profile.rename_ok", ButtonColor, Center, new Vector2(-150, -130), new Vector2(260, 90));
-            var cancel = BattleSceneBuilder.LabelButton("RenameCancelBtn", panel, sprite, font, "common.cancel", GreyButton, Center, new Vector2(150, -130), new Vector2(260, 90));
+            var confirm = GachaSceneBuilder.LabelButton("RenameConfirmBtn", panel, sprite, font, "profile.rename_ok", ButtonColor, Center, new Vector2(-150, -130), new Vector2(260, 90));
+            var cancel = GachaSceneBuilder.LabelButton("RenameCancelBtn", panel, sprite, font, "common.cancel", GreyButton, Center, new Vector2(150, -130), new Vector2(260, 90));
             renameBox.gameObject.SetActive(false);
 
             var popup = root.gameObject.AddComponent<ProfilePopup>();
@@ -555,7 +555,7 @@ namespace BunDauPeo.EditorTools
         // Nút chiếm [x0, x1] bề ngang của hàng cha.
         private static Button HalfButton(string name, RectTransform row, Sprite sprite, Font font, string key, float x0, float x1)
         {
-            var button = BattleSceneBuilder.LabelButton(name, row, sprite, font, key, GreyButton, Center, Vector2.zero, new Vector2(100, 80));
+            var button = GachaSceneBuilder.LabelButton(name, row, sprite, font, key, GreyButton, Center, Vector2.zero, new Vector2(100, 80));
             var rect = (RectTransform)button.transform;
             rect.anchorMin = new Vector2(x0, 0);
             rect.anchorMax = new Vector2(x1, 1);
@@ -599,16 +599,16 @@ namespace BunDauPeo.EditorTools
             var language = NewButton("MenuLanguageBtn_PH_700x100", frame, sprite, font, "", ButtonColor, Center, new Vector2(0, 260), new Vector2(700, 100));
             AudioBuilder.BuildMenuSection(frame, sprite, font, new Vector2(0, 101));
             CutsceneMenuBuilder.Build(frame, sprite, font);
-            var reset = BattleSceneBuilder.LabelButton("MenuResetBtn_PH_700x100", frame, sprite, font, "hub.reset", DangerColor, Center, new Vector2(0, -58), new Vector2(700, 100));
-            var deleteAccount = BattleSceneBuilder.LabelButton("MenuDeleteAccountBtn_PH_700x100", frame, sprite, font, "menu.delete_account", GreyButton, Center, new Vector2(0, -162), new Vector2(700, 100));
+            var reset = GachaSceneBuilder.LabelButton("MenuResetBtn_PH_700x100", frame, sprite, font, "hub.reset", DangerColor, Center, new Vector2(0, -58), new Vector2(700, 100));
+            var deleteAccount = GachaSceneBuilder.LabelButton("MenuDeleteAccountBtn_PH_700x100", frame, sprite, font, "menu.delete_account", GreyButton, Center, new Vector2(0, -162), new Vector2(700, 100));
             deleteAccount.GetComponentInChildren<Text>().color = DeleteText;
             // D-021 (web): Đăng xuất itch.io đứng ở chỗ nút DEV (DEV chỉ có ở bản dev; MenuView ẩn DEV khi hiện nút này).
-            var itchLogout = BattleSceneBuilder.LabelButton("MenuItchLogoutBtn_PH_700x100", frame, sprite, font, "menu.itch_logout", GreyButton, Center, new Vector2(0, -266), new Vector2(700, 100));
+            var itchLogout = GachaSceneBuilder.LabelButton("MenuItchLogoutBtn_PH_700x100", frame, sprite, font, "menu.itch_logout", GreyButton, Center, new Vector2(0, -266), new Vector2(700, 100));
             itchLogout.gameObject.SetActive(false);
-            var dev = BattleSceneBuilder.LabelButton("MenuDevBtn_PH_700x100", frame, sprite, font, "hub.dev", GreyButton, Center, new Vector2(0, -266), new Vector2(700, 100));
+            var dev = GachaSceneBuilder.LabelButton("MenuDevBtn_PH_700x100", frame, sprite, font, "hub.dev", GreyButton, Center, new Vector2(0, -266), new Vector2(700, 100));
             var status = NewText("MenuStatus", frame, font, "", 36, TextAnchor.MiddleCenter, Warning);
             Place(status.rectTransform, Center, Center, new Vector2(0, -340), new Vector2(1000, 40));
-            var close = BattleSceneBuilder.LabelButton("MenuCloseBtn_PH_300x90", frame, sprite, font, "common.close", GreyButton, Center, new Vector2(0, -409), new Vector2(300, 90));
+            var close = GachaSceneBuilder.LabelButton("MenuCloseBtn_PH_300x90", frame, sprite, font, "common.close", GreyButton, Center, new Vector2(0, -409), new Vector2(300, 90));
 
             // Hộp xác nhận Reset: nền mờ kín màn che cả thanh (OverBar) và hộp đỏ giữa màn.
             var confirmRoot = NewRect("ResetConfirmRoot", panel);
@@ -621,8 +621,8 @@ namespace BunDauPeo.EditorTools
             var prompt = NewLabel("PromptText", box, font, "hub.reset_confirm", 40, TextAnchor.MiddleCenter, Color.white);
             Place(prompt.rectTransform, TopCenter, TopCenter, new Vector2(0, -40), new Vector2(720, 200));
             FitText(prompt);
-            var yes = BattleSceneBuilder.LabelButton("ResetYesBtn_PH_340x110", box, sprite, font, "hub.reset_yes", DangerColor, BottomCenter, new Vector2(-190, 50), new Vector2(340, 110));
-            var no = BattleSceneBuilder.LabelButton("ResetNoBtn_PH_340x110", box, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 50), new Vector2(340, 110));
+            var yes = GachaSceneBuilder.LabelButton("ResetYesBtn_PH_340x110", box, sprite, font, "hub.reset_yes", DangerColor, BottomCenter, new Vector2(-190, 50), new Vector2(340, 110));
+            var no = GachaSceneBuilder.LabelButton("ResetNoBtn_PH_340x110", box, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 50), new Vector2(340, 110));
             confirmRoot.gameObject.SetActive(false);
 
             // Hộp xác nhận Xoá tài khoản (spec 5.8): như hộp Reset, chữ riêng.
@@ -640,8 +640,8 @@ namespace BunDauPeo.EditorTools
             var deleteItchNote = NewLabel("ItchNote", deleteBox, font, "account.delete_itch_note", 30, TextAnchor.MiddleCenter, Gold);
             Place(deleteItchNote.rectTransform, TopCenter, TopCenter, new Vector2(0, -185), new Vector2(820, 60));
             FitText(deleteItchNote);
-            var deleteYes = BattleSceneBuilder.LabelButton("DeleteYesBtn_PH_340x110", deleteBox, sprite, font, "menu.delete_yes", DangerColor, BottomCenter, new Vector2(-190, 50), new Vector2(340, 110));
-            var deleteNo = BattleSceneBuilder.LabelButton("DeleteNoBtn_PH_340x110", deleteBox, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 50), new Vector2(340, 110));
+            var deleteYes = GachaSceneBuilder.LabelButton("DeleteYesBtn_PH_340x110", deleteBox, sprite, font, "menu.delete_yes", DangerColor, BottomCenter, new Vector2(-190, 50), new Vector2(340, 110));
+            var deleteNo = GachaSceneBuilder.LabelButton("DeleteNoBtn_PH_340x110", deleteBox, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 50), new Vector2(340, 110));
             deleteRoot.gameObject.SetActive(false);
 
             // Hộp xác nhận Đăng xuất itch.io (hộp 900x420 như Xoá tài khoản, nền mờ che cả thanh).
@@ -657,8 +657,8 @@ namespace BunDauPeo.EditorTools
             var logoutBody = NewLabel("PromptText", logoutBox, font, "menu.itch_logout_body", 34, TextAnchor.MiddleCenter, Color.white);
             Place(logoutBody.rectTransform, TopCenter, TopCenter, new Vector2(0, -110), new Vector2(820, 150));
             FitText(logoutBody);
-            var logoutYes = BattleSceneBuilder.LabelButton("ItchLogoutYesBtn_PH_340x110", logoutBox, sprite, font, "menu.itch_logout_yes", DangerColor, BottomCenter, new Vector2(-190, 40), new Vector2(340, 110));
-            var logoutNo = BattleSceneBuilder.LabelButton("ItchLogoutNoBtn_PH_340x110", logoutBox, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 40), new Vector2(340, 110));
+            var logoutYes = GachaSceneBuilder.LabelButton("ItchLogoutYesBtn_PH_340x110", logoutBox, sprite, font, "menu.itch_logout_yes", DangerColor, BottomCenter, new Vector2(-190, 40), new Vector2(340, 110));
+            var logoutNo = GachaSceneBuilder.LabelButton("ItchLogoutNoBtn_PH_340x110", logoutBox, sprite, font, "common.cancel", GreyButton, BottomCenter, new Vector2(190, 40), new Vector2(340, 110));
             logoutRoot.gameObject.SetActive(false);
 
             var so = new SerializedObject(view);

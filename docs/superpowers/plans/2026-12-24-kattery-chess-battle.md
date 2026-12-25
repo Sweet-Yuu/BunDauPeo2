@@ -285,30 +285,30 @@ Thêm sau chơi thử 1. Làm **trước** Task 10. **Đầu phiên T-d đo lạ
 - [x] **PlayMode** `Win_LostResponse_Retry_RewardShownOnce`, `Lose_TipGoesToCharacter`, `Loop_LobbyToRewardAndBack` (file `ChessResultPlayTests`, thêm ca chụp ảnh `Screens_WinLose_ViEn_Shots`). EditMode **E0+~149**, PlayMode **P0+8**, 0 đỏ. **Đo cuối phiên T-d2 (2026-12-25): EditMode 2467 (2459 đạt / 8 bỏ qua), PlayMode 154 (142 đạt / 12 bỏ qua), dotnet 61/61, 0 đỏ** (so Ed 2444 đạt, Pd 137 đạt, D 61).
   - Chưa tick: **Build APK và web** và **DỪNG CHƠI THỬ 2** bên dưới, làm sau khi 👑 deploy `development` (lệnh của 🧭 cho phiên này: không build).
 - [x] Build APK và web theo quy trình của dự án (2026-12-25, phiên kiểm server + build): APK Development `D:\bdp_BunDauPeo\android\BunDauPeo-pt2.apk` 92,5 MB; web Development `D:\bdp_BunDauPeo\web\pt2-dev` (môi trường `development`); web Release chỉ đo cỡ 34,5 MB nén (`pt2-release`, không phát). Web dev chạy thử cục bộ: vào Lobby, trận 1-1, console không lỗi đỏ.
-- [ ] **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên điện thoại và web. Ghi thời gian mỗi trận, tỉ lệ thắng, màn nào quá khó. Hỏi thêm: chữ và icon có đọc được trên điện thoại không, Auto có làm trận mất vui không. Chỉnh số trong asset theo ý user.
+- [x] **DỪNG CHƠI THỬ 2:** user chơi 1-1 → 1-10 trên điện thoại và web. Ghi thời gian mỗi trận, tỉ lệ thắng, màn nào quá khó. Hỏi thêm: chữ và icon có đọc được trên điện thoại không, Auto có làm trận mất vui không. Chỉnh số trong asset theo ý user. **Kết quả:** user đồng ý bản mới: "Còn lại thì ổn hết rồi"; sau đó game feel và cutscene Ulti: "Chốt"; chơi thử 3 trên điện thoại: "Mượt" (2026-12-25). User **không** cung cấp thời gian mỗi trận, tỉ lệ thắng từng màn hay màn nào quá khó, nên không có số để ghi.
 
 ### Task 13: Code cũ vào `old/` (spec 9)
 
 Chỉ làm khi user đồng ý bản mới ở chơi thử 2.
 
-- [ ] Chuyển bằng `AssetDatabase.MoveAsset` qua `unity command eval`, kèm `.meta`, theo danh sách spec 9; asmdef `.Old` + `BDP_OLD` (D-025). Gỡ field cũ của `CharacterDefinition`, `StageDefinition`, `CombatStats`, `CharacterClass` cũ. Màn nâng cấp bỏ dòng Thủ, hiện Máu và Tấn công từ chỉ số cờ.
-- [ ] `Rules/old/` có file thì thêm `Exclude` trong `BunDauPeoServer.csproj`. Bỏ handler cũ nhận `won`, `stars`.
-- [ ] **Test:** `StarUpPreview_HpAttackOnly`; scene và prefab không trỏ vào `/old/`. `graphify callers BattleSession` không còn nơi gọi ngoài `old/`.
-- [ ] EditMode **E0+~150−r**, PlayMode **P0+8−r'**, dotnet không giảm, 0 đỏ.
+- [x] Chuyển bằng `AssetDatabase.MoveAsset` qua `unity command eval`, kèm `.meta`, theo danh sách spec 9; asmdef `.Old` + `BDP_OLD` (D-025). Gỡ field cũ của `CharacterDefinition`, `StageDefinition`, `CombatStats`, `CharacterClass` cũ. Màn nâng cấp bỏ dòng Thủ, hiện Máu và Tấn công từ chỉ số cờ. **Xong 2026-12-26:** 53 file qua `KatteryCleanup.MoveOldBattle` (chạy bằng `unity run`, giữ GUID), dọn asset/prefab/scene qua `KatteryCleanup.CleanOldBattle`. Ảnh màn nâng cấp Vi và En: `D:\bdp_BunDauPeo\shots\te-*.png`.
+- [x] `Rules/old/` có file thì thêm `Exclude` trong `BunDauPeoServer.csproj`. Bỏ handler cũ nhận `won`, `stars`. **Xong:** `Rules/old/` không có `.cs` nên không cần `Exclude`; server vốn không còn handler nhận `won`/`stars`. `StageStar` giữ trong state và save để save cũ mở được.
+- [x] **Test:** `StarUpPreview_HpAttackOnly`; scene và prefab không trỏ vào `/old/`. `graphify callers BattleSession` không còn nơi gọi ngoài `old/`. **Xong:** 0 scene/prefab/asset đang dùng trỏ GUID trong `old/`.
+- [x] EditMode **E0+~150−r**, PlayMode **P0+8−r'**, dotnet không giảm, 0 đỏ. **Xong 2026-12-26:** EditMode 2298 (2291 đạt / 7 bỏ qua), PlayMode 159 (145 đạt / 14 bỏ qua), dotnet 61/61, 0 đỏ. So gốc 2525/160/61: EditMode bớt 233 (của tính năng đã cất), thêm 6; PlayMode bớt 1.
 
 ### Task 14: Tài liệu, Archify, graphify (spec 10)
 
-- [ ] `game-design.md`, `screen-flow.md`, `structure.md`, `asset-setup-manual.md` (thêm nhân vật, chiêu, màn; thay ảnh khung và tiếng). Ghi "(user chốt 2026-12-24)" ở điều user chốt.
-- [ ] Archify `bundaupeo-architecture.html`: luật cờ dùng chung, luồng `EnterStage` → chơi tại máy → `CompleteStage` chơi lại → thưởng. `bundaupeo-folder-map.html`: `Rules/new/Chess/`, `Art/new/Battle/`, phần mới trong `old/`.
-- [ ] `graphify update .`; `graphify def ChessRules`, `graphify callers ChessReplay` ra đúng file.
+- [x] `game-design.md`, `screen-flow.md`, `structure.md`, `asset-setup-manual.md` (thêm nhân vật, chiêu, màn; thay ảnh khung và tiếng). Ghi "(user chốt 2026-12-24)" ở điều user chốt.
+- [x] Archify `bundaupeo-architecture.html`: luật cờ dùng chung, luồng `EnterStage` → chơi tại máy → `CompleteStage` chơi lại → thưởng. `bundaupeo-folder-map.html`: `Rules/new/Chess/`, `Art/new/Battle/`, phần mới trong `old/`.
+- [x] `graphify update .`; `graphify def ChessRules`, `graphify callers ChessReplay` ra đúng file. **Xong:** `def ChessRules`, `def ChessReplay` đúng file; `callers ChessReplay` ra rỗng (graph không thấy nơi gọi), chưa xác nhận được bằng lệnh này.
 
 ### Task 15: Kiểm cuối và đo thật
 
-- [ ] Toàn bộ EditMode, PlayMode, dotnet: ghi số cuối, liệt kê r.
-- [ ] **Điện thoại thật:** nút dev "Kiểm trận cờ" chạy 20 ván AI, hiện thời gian AI lâu nhất (mức Vừa và Khó riêng) và checksum gộp. Đạt khi AI ≤ **100 ms** mỗi nước và checksum **trùng** Editor. Làm cả trên web. Vượt thì báo 🧭, không tự đổi AI; riêng mức Khó được giảm số nước giữ lại theo spec 5.3 rồi đo lại.
+- [x] Toàn bộ EditMode, PlayMode, dotnet: ghi số cuối, liệt kê r. **2026-12-26:** EditMode 2298 (2291 đạt / 7 bỏ qua), PlayMode 159 (145 đạt / 14 bỏ qua), dotnet 61/61, 0 đỏ; danh sách test bớt và lý do ở báo cáo T-e.
+- [ ] **Điện thoại thật:** nút dev "Kiểm trận cờ" chạy 20 ván AI, hiện thời gian AI lâu nhất (mức Vừa và Khó riêng) và checksum gộp. Đạt khi AI ≤ **100 ms** mỗi nước và checksum **trùng** Editor. Làm cả trên web. Vượt thì báo 🧭, không tự đổi AI; riêng mức Khó được giảm số nước giữ lại theo spec 5.3 rồi đo lại. **2026-12-26, màn 1-10, đội có Hậu, 20 ván, checksum 3381298180 (đổi so với dòng đo ở Task 10B vì chỉ số địch đã đổi):** Editor Khó trung bình 14,6 ms, lâu nhất 54,2 ms; Vừa 0,4 / 1,7 ms. Web `pt3-dev` (Development, trình duyệt trong app, vòng khung chạy bằng hẹn giờ vì cửa sổ bị che, đo hai lượt): checksum **trùng**; Vừa lâu nhất 11,9 ms **đạt**; Khó trung bình 142,6 và 141,7 ms, lâu nhất 340,8 và 346,8 ms, **VƯỢT 100 ms**. Khó chỉ chạy khi bật Auto. Chưa đo web Release. **Điện thoại: chưa có số.** Chờ 🧭 quyết: giảm nước giữ lại sẽ đổi `HardParityExpected`.
 - [x] **Server thật (user chốt 2026-12-25):** trên `development`, so trung vị thời gian đáp `CompleteStage` với trung vị `EnterStage` qua 20 cặp cùng một tài khoản thử (thay cách so với bản cũ, vì bản cũ đã bị thay trước khi đo). Đạt khi chênh ≤ **0,5 giây**; vượt thì dừng, báo 🧭. **Đo 2026-12-25 (`OnlineChessPlaytest`): ĐẠT.** EnterStage trung vị 311 ms (lớn nhất 335), CompleteStage trung vị 312 ms (lớn nhất 445), chênh 1 ms. 20 trận ở st_1_2…st_1_8, 12–45 nước mỗi trận (AI Khó không thắng st_1_9). Lần nguội đầu bài: Enter 317 ms, Complete 912 ms. Bài thử còn kiểm: game mới không lệch `DataHash`, thắng 1-1 nhận thưởng đúng số trong dữ liệu, mất mạng trước khi gửi và mất trả lời đều chỉ trao thưởng một lần sau khi mở lại, nước đi giả bị từ chối, Reset và Xoá tài khoản chạy.
-- [ ] Đo khung hình và bộ nhớ theo `docs/studio/performance.md`: trận ≥ 30 fps trên điện thoại, dung lượng APK tăng bao nhiêu.
-- [ ] Báo cáo cuối kênh (mẫu `docs/studio/brief.md`): số test, số đo, lời user ở hai lần chơi thử, việc treo.
+- [ ] Đo khung hình và bộ nhớ theo `docs/studio/performance.md`: trận ≥ 30 fps trên điện thoại, dung lượng APK tăng bao nhiêu. **2026-12-26:** APK 92,5 MB (+42% so 65,0 MB ngày 2026-12-16; pt3 so pt2 +0,03 MB). Điện thoại: user nói "Mượt", chưa có số fps và bộ nhớ.
+- [x] Báo cáo cuối kênh (mẫu `docs/studio/brief.md`): số test, số đo, lời user ở hai lần chơi thử, việc treo.
 
 ## Phủ spec
 

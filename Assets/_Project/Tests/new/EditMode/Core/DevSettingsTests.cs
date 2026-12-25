@@ -210,9 +210,9 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ShouldReloadScene_Battle_ReturnsFalse()
+        public void ShouldReloadScene_ChessBattle_ReturnsFalse()
         {
-            Assert.IsFalse(DevOverlay.ShouldReloadScene("Battle"), "nạp lại Battle làm hỏng trận đang chạy");
+            Assert.IsFalse(DevOverlay.ShouldReloadScene(ChessBattleView.SceneName), "nạp lại trận cờ làm hỏng trận đang chạy");
             foreach (var scene in new[] { "Restaurant" })
                 Assert.IsTrue(DevOverlay.ShouldReloadScene(scene), scene);
         }

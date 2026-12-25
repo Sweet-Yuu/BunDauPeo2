@@ -220,7 +220,7 @@ namespace BunDauPeo.UI
         // _nodesRoot neo giữa, rộng ContentWidth. Hàng nút căn giữa nội dung (màn 4:3 hẹp hơn 1920 vẫn thấy hết); đủ 7 nút thì trùng NodeCenter.
         private static float ContentWidth(int stageCount) => Mathf.Max(1920f, NodeCenter(Mathf.Max(0, stageCount - 1)).x + 240f);
 
-        private static Vector2 Local(int index, int count) => new(240f * index - 120f * (count - 1), BattleLayout.ToAnchored(NodeCenter(index)).y);
+        private static Vector2 Local(int index, int count) => new(240f * index - 120f * (count - 1), 540f - NodeCenter(index).y);
 
         // Một lần, theo chapter nhiều màn nhất: liên kết trước, nút sau, để nút vẽ đè lên đoạn nối. Đổi chapter chỉ bật/tắt và đặt lại vị trí (L-044).
         private void Build()

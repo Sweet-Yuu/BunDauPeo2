@@ -59,67 +59,6 @@ namespace BunDauPeo.PlayModeTests
             if (Directory.Exists(_dir)) Directory.Delete(_dir, true);
         }
 
-        // Review Focus 2: tạm dừng giữa lúc số bay/thanh máu/chớp đang chạy thì mọi thứ đứng yên; bỏ tạm dừng thì chạy tiếp tới hết.
-        [UnityTest]
-        public IEnumerator Battle_Pause_FreezesEffects()
-        {
-            _step = "Boot → Lobby";
-            yield return BootToLobby();
-
-            _step = "vào trận Battle đầu";
-            var combat = ServiceLocator.Get<CombatService>();
-            var battle = PrepareFirstBattle(Object.FindFirstObjectByType<GameBootstrap>().Session, combat);
-            // Scene Trận cũ chỉ còn đường DEV, không qua server.
-            Assert.AreEqual(StartBattleStatus.Success, combat.StartBattle(battle.Id).Status, Where("vào trận"));
-            SceneManager.LoadScene(BattleView.BattleScene);
-            yield return WaitForScene(BattleView.BattleScene);
-            yield return ClickWhenReady("AutoButton");
-
-            _step = "chờ số bay đầu tiên";
-            Text floating = null;
-            var deadline = Time.realtimeSinceStartup + SceneTimeout;
-            while (floating == null)
-            {
-                if (Time.realtimeSinceStartup > deadline) Assert.Fail(Where("không thấy số bay nào"));
-                yield return null;
-                floating = Object.FindObjectsByType<Text>(FindObjectsSortMode.None)
-                    .FirstOrDefault(t => t.name.StartsWith("FloatTemplate(Clone)") && t.gameObject.activeInHierarchy);
-            }
-
-            _step = "tạm dừng";
-            Assert.AreEqual(ClickStatus.Clicked, UiDriver.Click("MenuButton").Status, Where("bấm Menu"));
-            var view = Object.FindFirstObjectByType<BattleView>();
-            Assert.IsTrue(view.IsPaused, Where("popup tạm dừng mở"));
-            yield return null;
-
-            var units = Object.FindObjectsByType<BattleUnitView>(FindObjectsSortMode.None);
-            var position = floating.rectTransform.anchoredPosition;
-            var alpha = floating.color.a;
-            var fills = units.Select(u => Field<Image>(u, "_hpFill").fillAmount).ToArray();
-            var colors = units.Select(u => Field<Image>(u, "_body").color).ToArray();
-            var groups = units.Select(u => u.GetComponent<CanvasGroup>().alpha).ToArray();
-
-            yield return new WaitForSecondsRealtime(0.5f);
-            Assert.AreEqual(position, floating.rectTransform.anchoredPosition, Where("số bay đứng yên khi tạm dừng"));
-            Assert.AreEqual(alpha, floating.color.a, Where("số bay không mờ thêm khi tạm dừng"));
-            Assert.IsTrue(floating.gameObject.activeSelf, Where("số bay còn hiện khi tạm dừng"));
-            for (var i = 0; i < units.Length; i++)
-            {
-                Assert.AreEqual(fills[i], Field<Image>(units[i], "_hpFill").fillAmount, Where($"thanh máu {units[i].name} đứng yên"));
-                Assert.AreEqual(colors[i], Field<Image>(units[i], "_body").color, Where($"màu hình {units[i].name} giữ nguyên"));
-                Assert.AreEqual(groups[i], units[i].GetComponent<CanvasGroup>().alpha, Where($"mờ dần {units[i].name} đứng yên"));
-            }
-
-            _step = "bỏ tạm dừng";
-            yield return ClickWhenReady("ResumeButton");
-            Assert.IsFalse(view.IsPaused, Where("đã tiếp tục"));
-            var life = BattleView.ActionSeconds(combat.FastEnabled) * UiTuning.Current.Battle.FloatLifeFactor;
-            yield return new WaitForSecondsRealtime(life + 0.2f);
-            Assert.IsFalse(floating.gameObject.activeSelf && floating.rectTransform.anchoredPosition == position,
-                Where("số bay chạy tiếp rồi tắt sau khi bỏ tạm dừng"));
-            combat.EndBattle();
-        }
-
         // Review Focus 3: rung chồng rung (lượt mới tới khi đang lệch) bị bỏ, xong về đúng vị trí gốc.
         [UnityTest]
         public IEnumerator Shake_ReturnsToOrigin_IgnoresOverlap()
@@ -319,25 +258,6 @@ namespace BunDauPeo.PlayModeTests
             yield return WaitForScene(TitleView.TitleScene);
             yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
-        }
-
-        // Màn Battle đầu: clear các màn Truyện trước nó ở server, có đội, thể lực đầy (như LevelFlowPlayTests).
-        private StageDefinition PrepareFirstBattle(GameSession session, CombatService combat)
-        {
-            var stages = combat.Config.Stages.Items;
-            var battle = stages.First(st => st.Kind == StageKind.Battle);
-            foreach (var st in stages)
-            {
-                if (st == battle) break;
-                _server.State.ClearedStages.Add(st.Id);
-            }
-
-            session.ApplyServerState(_server.State);
-            var roster = ServiceLocator.Get<BunDauPeo.Characters.Roster>();
-            if (roster.GetBattleTeam().Count == 0) roster.AddToTeam(roster.GetOwned()[0].Id);
-            _server.State.Stamina = new StaminaState { Current = combat.Stamina.Max, AnchorUtcTicks = 0 };
-            session.ApplyServerState(_server.State);
-            return battle;
         }
     }
 }

@@ -56,7 +56,6 @@ namespace BunDauPeo.EditorTools
             BuildPanel(font, uiSprite, knob);
             RemoveMenuButton();
             PatchRestaurantScene();
-            PatchBattleResultLayout();
             PatchMailPagePrefab();
             MoveOldToOldFolder();
             AssetDatabase.SaveAssets();
@@ -392,37 +391,6 @@ namespace BunDauPeo.EditorTools
             {
                 PrefabUtility.UnloadPrefabContents(contents);
             }
-        }
-
-        // Màn kết quả thắng thêm dòng Item (RewardText) và dòng vượt trần (MessageText): dời hàng ô thưởng lên, canh giữa dòng thông báo. Vá tại chỗ, chạy lại được (L-079).
-        private static void PatchBattleResultLayout()
-        {
-            var scene = EditorSceneManager.OpenScene(ProjectSetup.BattleScenePath, OpenSceneMode.Single);
-            var box = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).First(t => t.name == "ResultBox");
-            var changed = false;
-            void Move(string name, Vector2 position, Vector2? size = null)
-            {
-                var rect = (RectTransform)box.Find(name);
-                if (rect.anchoredPosition == position && (size == null || rect.sizeDelta == size)) return;
-                rect.anchoredPosition = position;
-                if (size != null) rect.sizeDelta = size.Value;
-                changed = true;
-            }
-
-            Move("Banner", new Vector2(0, 290));
-            Move("RewardRow", new Vector2(-340, 170));
-            Move("RewardText", new Vector2(0, 22), new Vector2(1280, 44));
-            Move("MessageText", new Vector2(0, -195), new Vector2(1280, 50));
-            var message = box.Find("MessageText").GetComponent<Text>();
-            if (message.alignment != TextAnchor.MiddleCenter)
-            {
-                message.alignment = TextAnchor.MiddleCenter;
-                changed = true;
-            }
-
-            if (!changed) return;
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
         }
 
         // Panel cũ (Coin/Gem/Thể lực) và ba prefab Item_* không dùng nữa (D-025): vào old/ kèm .meta.

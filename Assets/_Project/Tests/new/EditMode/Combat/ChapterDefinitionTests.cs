@@ -8,7 +8,7 @@ namespace BunDauPeo.Tests
 {
     public class ChapterDefinitionTests
     {
-        private static StageDefinition Battle(string id = "b") => CombatTestData.Stage(id, new[] { CombatTestData.Enemy() });
+        private static StageDefinition Battle(string id = "b") => CombatTestData.Stage(id);
 
         private static ChapterDefinition Valid() =>
             CombatTestData.Chapter("c", 0, 1, CombatTestData.Story("s"), Battle("b1"), Battle("b2"));

@@ -219,12 +219,12 @@ namespace BunDauPeo.EditorTools
             var notifyPopup = NavBarBuilder.BuildNotifyPopup(canvas, font, sprite);
             var profilePopup = NavBarBuilder.BuildProfilePopup(canvas, font, sprite, knob);
             NavBarBuilder.WireLobby(hub, resourceBar, lobbyHud.gameObject, new[] { shop }, banner, avatar);
-            // Trang kín màn: bấm ô khác thì HubNav đóng từng trang đang mở qua IHubPage.Close() (Chọn đội trả đội như lúc mở).
+            // Trang kín màn: bấm ô khác thì HubNav đóng từng trang đang mở qua IHubPage.Close().
             NavBarBuilder.Wire(hub, menuView, charactersPanel, stagesPanel, gachaPanel, menuPanel, new Object[]
             {
                 upgradePanel, profilePage, shopPanel, storagePanel, missionsPage, mailPage, qualityPopup, notifyPopup, profilePopup, stageMapPanel.GetComponentInChildren<StageMapView>(true),
                 stageMapPanel.GetComponentInChildren<StageInfoPopup>(true), stageMapPanel.GetComponentInChildren<StoryPlaceholderPopup>(true),
-                stageMapPanel.GetComponentInChildren<TeamSelectPopup>(true), gachaPanel.GetComponentInChildren<GachaHistoryPopup>(true),
+                gachaPanel.GetComponentInChildren<GachaHistoryPopup>(true),
             });
             var stageMap = stageMapPanel.GetComponentInChildren<StageMapView>(true);
             StageSelectSceneBuilder.WireModePanel(stagesPanel, hub, stageMap);

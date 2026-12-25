@@ -49,6 +49,61 @@ namespace BunDauPeo.EditorTools
             Debug.Log("KatteryCleanup: done");
         }
 
+        // Trận cờ thay combat cũ (kế hoạch Trận cờ, Task 13). Chạy MoveOldBattle trước rồi mới sửa code trong new/, sau đó CleanOldBattle.
+        public static void MoveOldBattle()
+        {
+            const string root = "Assets/_Project";
+            MoveToOld($"{root}/Combat/Scripts/new/Battle", $"{root}/Combat/Scripts/old");
+            foreach (var file in new[] { "WaveDefinition", "EnemyDefinition" }) MoveToOld($"{root}/Combat/Scripts/new/Data/{file}.cs", $"{root}/Combat/Scripts/old/Data");
+            foreach (var file in new[] { "SkillDefinition", "PassiveDefinition" }) MoveToOld($"{root}/Characters/Scripts/new/Data/{file}.cs", $"{root}/Characters/Scripts/old/Data");
+            foreach (var file in new[]
+                     {
+                         "BattleActionPanel", "BattleCardView", "BattleLayout", "BattlePausePopup", "BattleResultView", "BattleUnitView", "BattleView",
+                         "TeamCardView", "TeamSelectPopup", "TeamSelectRows",
+                     }) MoveToOld($"{root}/UI/Scripts/new/Combat/{file}.cs", $"{root}/UI/Scripts/old/Combat");
+            MoveToOld($"{root}/Editor/new/SceneBuilders/BattleSceneBuilder.cs", $"{root}/Editor/old/SceneBuilders");
+            foreach (var file in new[]
+                     {
+                         "AuraBattle", "AuraData", "AutoPolicy", "BattleActionPanel", "BattleFloat", "BattleFormation", "BattleLayout", "BattleScene", "BattleSession",
+                         "BattleSkill", "BattleUnit", "CombatSkillRules", "DamageCalculator", "EnemyDefinition", "PassiveBattle", "SampleBattle", "TeamSelectRows",
+                     }) MoveToOld($"{root}/Tests/new/EditMode/Combat/{file}Tests.cs", $"{root}/Tests/old/EditMode/Combat");
+            MoveToOld($"{root}/Tests/new/EditMode/EditorBuild/BalanceSimulationTests.cs", $"{root}/Tests/old/EditMode/EditorBuild");
+            MoveToOld($"{root}/Combat/Data/new/Enemies", $"{root}/Combat/Data/old");
+            MoveToOld($"{root}/Combat/Data/new/Skills", $"{root}/Combat/Data/old");
+            MoveToOld($"{root}/Characters/Data/new/Skills", $"{root}/Characters/Data/old");
+            MoveToOld($"{root}/_Scenes/Battle.unity", $"{root}/_Scenes/old");
+            AssetDatabase.SaveAssets();
+            Debug.Log("KatteryCleanup: old battle moved");
+        }
+
+        // Chạy sau khi code trong new/ đã thôi dùng combat cũ: gỡ popup Chọn đội cũ, dòng Thủ và Tốc độ; ghi lại asset để field đã bỏ rời khỏi file.
+        public static void CleanOldBattle()
+        {
+            EditPrefab($"{PrefabsNew}/Restaurant/Pages/StageMapPanel_PH_1920x1080.prefab", root => Remove(root, "TeamSelectPopup"));
+            EditPrefab($"{PrefabsNew}/Restaurant/Pages/CharactersPanel_PH_1920x1080.prefab", root => Remove(root, "DefenseText") | Remove(root, "SpeedText"));
+
+            var scene = EditorSceneManager.OpenScene(ProjectSetup.RestaurantScenePath, OpenSceneMode.Single);
+            var hub = new SerializedObject(scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<HubNav>(true)).Single());
+            RemoveMissing(hub.FindProperty("_pages"));
+            if (hub.ApplyModifiedPropertiesWithoutUndo())
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+
+            foreach (var asset in All<Characters.CharacterDefinition>().Cast<ScriptableObject>().Concat(All<StageDefinition>()).Concat(All<CombatConfig>())) EditorUtility.SetDirty(asset);
+            ProjectSetup.ApplyBuildSettings();
+            Debug.Log("KatteryCleanup: old battle cleaned");
+        }
+
+        private static bool Remove(GameObject root, string name)
+        {
+            var target = Find(root, name);
+            if (target == null) return false;
+            UnityEngine.Object.DestroyImmediate(target.gameObject);
+            return true;
+        }
+
         private static void CleanTexts()
         {
             ProjectSetup.AddTextRow("UI", "characters.level_reason_max", "Đã đạt cấp tối đa", "Max level reached");

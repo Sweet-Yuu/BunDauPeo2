@@ -21,10 +21,8 @@ namespace BunDauPeo.Tests
         // Loại SO có chữ ở bảng Names, kèm các trường của nó (spec localization 6.5).
         internal static readonly (Type Type, string[] Fields)[] NamedTypes =
         {
-            (typeof(CharacterDefinition), new[] { "name", "passive", "passive_desc" }),
-            (typeof(SkillDefinition), new[] { "name" }),
+            (typeof(CharacterDefinition), new[] { "name" }),
             (typeof(ChessSkillDefinition), new[] { "name", "desc" }),
-            (typeof(EnemyDefinition), new[] { "name" }),
             (typeof(StageDefinition), new[] { "name" }),
             (typeof(ChapterDefinition), new[] { "title", "summary" }),
             (typeof(GachaBannerDefinition), new[] { "name" }),

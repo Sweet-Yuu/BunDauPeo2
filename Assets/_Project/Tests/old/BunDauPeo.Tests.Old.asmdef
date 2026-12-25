@@ -28,7 +28,9 @@
     "UnityEditor.TestRunner",
     "BunDauPeo.Core.Old",
     "BunDauPeo.Restaurant.Old",
-    "BunDauPeo.UI.Old"
+    "BunDauPeo.UI.Old",
+    "BunDauPeo.Characters.Old",
+    "BunDauPeo.Combat.Old"
   ],
   "includePlatforms": [
     "Editor"

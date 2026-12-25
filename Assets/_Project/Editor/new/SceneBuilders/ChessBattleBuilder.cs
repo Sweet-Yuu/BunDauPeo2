@@ -543,7 +543,7 @@ namespace BunDauPeo.EditorTools
             for (var i = 0; i < 4; i++) skills[i] = BuildSkill(root, i);
 
             var castle = Push(root, "CastleButton_PH_450x108", 0, 624, 450, 108, Yellow);
-            BattleSceneBuilder.Localized(castle, "chess.castle");
+            GachaSceneBuilder.Localized(castle, "chess.castle");
             var castleRect = (RectTransform)castle.transform;
             Inside(castleRect, TopBox).transform.SetAsFirstSibling();
             var castleIcon = Box(castleRect, "CastleIcon_PH_76x76", 28, 16, 76, 76, Icon("Castle"), Color.white);
@@ -564,7 +564,7 @@ namespace BunDauPeo.EditorTools
             Fit(text, 28);
             var cancel = Push(detail, "CancelButton_PH_214x100", 0, 328, 214, 100, Grey);
             var use = Push(detail, "UseButton_PH_214x100", 236, 328, 214, 100, Hex("#d9731a"));
-            BattleSceneBuilder.Localized(use, "chess.use");
+            GachaSceneBuilder.Localized(use, "chess.use");
             detail.gameObject.SetActive(false);
 
             var panel = root.gameObject.AddComponent<ChessSkillPanel>();
@@ -745,7 +745,7 @@ namespace BunDauPeo.EditorTools
             AddImage(box, _sprite, TopBox, raycast: false);
             Set(view, "_boxText", Label(box, "EndText", 40, 40, 820, 200, 60, TextAnchor.MiddleCenter, Color.white));
             var resume = Push(box, "ContinueButton_PH_340x110", 80, 270, 340, 110, Green);
-            BattleSceneBuilder.Localized(resume, "common.continue");
+            GachaSceneBuilder.Localized(resume, "common.continue");
             var leave = Push(box, "LeaveButton_PH_340x110", 480, 270, 340, 110, Grey);
             // Chữ đổi theo Bật/Tắt nên do ChessBattleView ghi (L-065).
             var shake = Push(box, "ShakeButton_PH_740x90", 80, 400, 740, 90, Grey);
@@ -767,15 +767,14 @@ namespace BunDauPeo.EditorTools
             var question = Label(askBox, "LeaveText", 40, 40, 820, 200, 44, TextAnchor.MiddleCenter, Color.white);
             question.gameObject.AddComponent<LocalizedText>().SetKey("combat.surrender_confirm");
             var yes = Push(askBox, "LeaveYesButton_PH_340x110", 80, 270, 340, 110, Hex("#b33a3a"));
-            BattleSceneBuilder.Localized(yes, "combat.surrender");
+            GachaSceneBuilder.Localized(yes, "combat.surrender");
             var no = Push(askBox, "LeaveNoButton_PH_340x110", 480, 270, 340, 110, Green);
-            BattleSceneBuilder.Localized(no, "common.continue");
+            GachaSceneBuilder.Localized(no, "common.continue");
             Set(view, "_leaveBox", ask.gameObject);
             Set(view, "_leaveYesButton", yes);
             Set(view, "_leaveNoButton", no);
             ask.gameObject.SetActive(false);
         }
-
 
         // ---- Màn Thắng và màn Thua (spec Trận cờ 6, khung G và H) ----
 
@@ -876,9 +875,9 @@ namespace BunDauPeo.EditorTools
             Set(so, "_mvpLine", mvpLine);
 
             var map = Push(frame, "WinMapButton_PH_420x110", 500, 930, 420, 110, Grey);
-            BattleSceneBuilder.Localized(map, "chess.to_map");
+            GachaSceneBuilder.Localized(map, "chess.to_map");
             var next = Push(frame, "WinNextButton_PH_420x110", 1000, 930, 420, 110, Green);
-            BattleSceneBuilder.Localized(next, "chess.next_stage");
+            GachaSceneBuilder.Localized(next, "chess.next_stage");
             Set(so, "_mapButton", map);
             Set(so, "_nextButton", next);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -913,7 +912,7 @@ namespace BunDauPeo.EditorTools
                 Fit(detail, 28);
                 details.Add(detail);
                 var go = Push(row.rectTransform, "TipGoButton_PH_170x90", 1090, 30, 170, 90, Green);
-                BattleSceneBuilder.Localized(go, "chess.tip_go");
+                GachaSceneBuilder.Localized(go, "chess.tip_go");
                 goes.Add(go);
             }
 
@@ -926,11 +925,11 @@ namespace BunDauPeo.EditorTools
             Set(so, "_noTips", none);
 
             var map = Push(frame, "LoseMapButton_PH_380x110", 400, 910, 380, 110, Grey);
-            BattleSceneBuilder.Localized(map, "chess.to_map");
+            GachaSceneBuilder.Localized(map, "chess.to_map");
             var formation = Push(frame, "LoseFormationButton_PH_380x110", 820, 910, 380, 110, Hex("#3a78c2"));
-            BattleSceneBuilder.Localized(formation, "chess.lose_formation");
+            GachaSceneBuilder.Localized(formation, "chess.lose_formation");
             var retry = Push(frame, "LoseRetryButton_PH_380x110", 1240, 910, 380, 110, Green);
-            BattleSceneBuilder.Localized(retry, "chess.lose_retry");
+            GachaSceneBuilder.Localized(retry, "chess.lose_retry");
             var note = Label(frame, "RetryNote", 460, 1024, 1000, 48, 32, TextAnchor.MiddleCenter, Color.white);
             Fit(note, 28);
             Set(so, "_mapButton", map);

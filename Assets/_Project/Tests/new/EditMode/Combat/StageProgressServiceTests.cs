@@ -21,7 +21,7 @@ namespace BunDauPeo.Tests
         [TearDown]
         public void TearDown() => GameLanguage.Current = Language.Vi;
 
-        private static StageDefinition Battle(string id) => CombatTestData.Stage(id, new[] { CombatTestData.Enemy(hp: 1) });
+        private static StageDefinition Battle(string id) => CombatTestData.Stage(id);
 
         private static CombatRig Rig() =>
             new CombatRig(new[] { CombatTestData.Story("s1"), Battle("b1"), Battle("b2") });

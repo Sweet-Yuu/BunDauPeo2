@@ -38,7 +38,7 @@ namespace BunDauPeo.Tests
 
         private static StageDefinition Stage(params (ChessClass Class, int Column, int Row)[] enemies)
         {
-            var stage = CombatTestData.Stage("st", new[] { CombatTestData.Enemy() });
+            var stage = CombatTestData.Stage("st");
             TestData.Edit(stage, so => ChessDataSetup.WriteStage(so, 4, ChessAiLevel.Normal,
                 enemies.Select(e => (Character(e.Class.ToString(), e.Class), e.Column, e.Row)).ToArray()));
             return stage;

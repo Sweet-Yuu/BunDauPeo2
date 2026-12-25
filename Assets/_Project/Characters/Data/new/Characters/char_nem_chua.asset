@@ -15,27 +15,12 @@ MonoBehaviour:
   _id: char_nem_chua
   _rarity: 0
   _stars: 1
-  _class: 2
   _portrait: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   _battleSprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  _combatStats:
-    HP: 800
-    Attack: 80
-    Defense: 40
-    Speed: 100
   _restaurantStats:
     Cooking: 30
     Serving: 20
     Cashier: 10
-  _basicAttack: {fileID: 11400000, guid: 7ca1717754f4c824189ba7e29d539c97, type: 2}
-  _skill: {fileID: 11400000, guid: d351ccd21f1c1cb4986b0b959fbca780, type: 2}
-  _ultimate: {fileID: 11400000, guid: fd2f7f95126bffa4db80c0deac053fda, type: 2}
-  _auraMax: 100
-  _passive:
-    HpPercent: 0
-    AttackPercent: 10
-    DefensePercent: 0
-    SpeedPercent: 0
   _chessClass: 6
   _chessHp: 70
   _chessAttack: 18

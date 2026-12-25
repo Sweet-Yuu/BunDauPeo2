@@ -13,8 +13,8 @@ namespace BunDauPeo.Tests
 
         private static CharacterListRow Row(int stars, long fragments, int cost, bool max)
         {
-            var now = new CombatStats { HP = 1000, Attack = 110, Defense = 50, Speed = 110 };
-            var next = max ? now : new CombatStats { HP = 1100, Attack = 121, Defense = 55, Speed = 110 };
+            var now = new CombatStats { HP = 1000, Attack = 110 };
+            var next = max ? now : new CombatStats { HP = 1100, Attack = 121 };
             return new CharacterListRow(TestData.Character("a"), stars, fragments, cost, max, !max && fragments >= cost, now, next);
         }
 

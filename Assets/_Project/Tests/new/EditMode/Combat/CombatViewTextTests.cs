@@ -45,65 +45,6 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ClassAndPosition_English_EveryValue()
-        {
-            GameLanguage.Current = Language.En;
-            foreach (CharacterClass cls in System.Enum.GetValues(typeof(CharacterClass)))
-            {
-                if (cls == CharacterClass.Unset) continue;
-                var name = CombatViewText.ClassName(cls);
-                Assert.IsNotEmpty(name, $"class = {cls}");
-                Assert.IsFalse(name.StartsWith("#"), $"class = {cls}: missing key '{name}'");
-                Assert.IsFalse(Accented.IsMatch(name), $"class = {cls}: '{name}'");
-            }
-
-            foreach (BattlePosition position in System.Enum.GetValues(typeof(BattlePosition)))
-            {
-                var name = CombatViewText.PositionName(position);
-                Assert.IsNotEmpty(name, $"position = {position}");
-                Assert.IsFalse(name.StartsWith("#"), $"position = {position}: missing key '{name}'");
-                Assert.IsFalse(Accented.IsMatch(name), $"position = {position}: '{name}'");
-            }
-        }
-
-        [Test]
-        public void UnitHp_CurrentOverMax()
-        {
-            Assert.AreEqual("640/800", CombatViewText.UnitHp(640, 800));
-            Assert.AreEqual("0/800", CombatViewText.UnitHp(0, 800));
-        }
-
-        [Test]
-        public void SkillButton_ShowsRemainingCooldown()
-        {
-            // So với chính nó thì thiếu key vẫn qua; GameText trả "#key" khi thiếu nên kiểm tiền tố, không so với key trần.
-            foreach (var key in new[] { "combat.skill", "combat.skill_cd" })
-                Assert.IsFalse(UiText.Get(key).StartsWith("#"), $"missing key '{key}'");
-            Assert.AreEqual(UiText.Get("combat.skill"), CombatViewText.SkillButton(0));
-            Assert.AreEqual(UiText.Format("combat.skill_cd", 2), CombatViewText.SkillButton(2));
-            Assert.AreEqual(UiText.Format("combat.skill_cd", 3), CombatViewText.SkillButton(3));
-        }
-
-        [Test]
-        public void UltimateFill_RatioOfEffectiveCost()
-        {
-            Assert.AreEqual(0.5f, CombatViewText.UltimateFill(50, 100, 100), 1e-6f);
-            Assert.AreEqual(1f, CombatViewText.UltimateFill(100, 150, 100), 1e-6f, "cost 150 above max 100: a full bar is enough");
-            Assert.AreEqual(0.8f, CombatViewText.UltimateFill(80, 150, 100), 1e-6f, "ratio uses the effective cost 100, not 150");
-            Assert.AreEqual(0f, CombatViewText.UltimateFill(0, 100, 100), 1e-6f);
-            Assert.AreEqual(1f, CombatViewText.UltimateFill(250, 100, 100), 1e-6f, "clamped at 1");
-            Assert.AreEqual(0f, CombatViewText.UltimateFill(-5, 100, 100), 1e-6f, "clamped at 0");
-        }
-
-        [Test]
-        public void UltimateReadyTag_OnlyWhenReady()
-        {
-            Assert.IsFalse(UiText.Get("combat.ultimate_ready").StartsWith("#"), "missing key 'combat.ultimate_ready'");
-            Assert.AreEqual(UiText.Get("combat.ultimate_ready"), CombatViewText.UltimateReadyTag(true));
-            Assert.AreEqual("", CombatViewText.UltimateReadyTag(false));
-        }
-
-        [Test]
         public void CurrencyName_EveryType_HasText_UnknownThrows()
         {
             GameLanguage.Current = Language.En;
@@ -119,49 +60,10 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void TurnLine_NamesActor()
-        {
-            Assert.AreEqual("Lượt của Chả Cốm", CombatViewText.TurnLine("Chả Cốm"));
-            Assert.AreEqual("Lượt của Ruồi Bàn", CombatViewText.TurnLine("Ruồi Bàn"));
-        }
-
-        [Test]
-        public void EndBanner_PerState()
-        {
-            Assert.AreEqual("CLEAR", CombatViewText.EndBanner(BattleState.Won));
-            Assert.AreEqual("Thất bại", CombatViewText.EndBanner(BattleState.Lost));
-            Assert.AreEqual("", CombatViewText.EndBanner(BattleState.PlayerTurn));
-            Assert.AreEqual("", CombatViewText.EndBanner(BattleState.EnemyTurn));
-        }
-
-        [Test]
-        public void ActionSeconds_FastIsHalf()
-        {
-            Assert.AreEqual(0.6f, BattleView.ActionSeconds(false), 1e-6f);
-            Assert.AreEqual(0.3f, BattleView.ActionSeconds(true), 1e-6f);
-            Assert.AreEqual(BattleView.ActionSeconds(false) / 2f, BattleView.ActionSeconds(true), 1e-6f);
-        }
-
-        [Test]
-        public void WaveLabel_OneBased()
-        {
-            Assert.AreEqual("Đợt 1/3", CombatViewText.WaveLabel(1, 3));
-            Assert.AreEqual("Đợt 3/3", CombatViewText.WaveLabel(3, 3));
-            Assert.AreEqual("Đợt 1/1", CombatViewText.WaveLabel(1, 1));
-        }
-
-        [Test]
         public void SpeedLabel_PerFlag()
         {
             Assert.AreEqual("x1", CombatViewText.SpeedLabel(false));
             Assert.AreEqual("x2", CombatViewText.SpeedLabel(true));
-        }
-
-        [Test]
-        public void SurrenderConfirm_SaysStaminaIsNotRefunded()
-        {
-            StringAssert.Contains("không được hoàn", CombatViewText.SurrenderConfirm());
-            Assert.AreEqual("Bỏ cuộc? Trận này tính thua, thể lực không được hoàn.", CombatViewText.SurrenderConfirm());
         }
 
         [Test]
@@ -242,7 +144,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void NodeLabel_BattleAndStory()
         {
-            var battle = CombatTestData.Stage("b", new[] { CombatTestData.Enemy() });
+            var battle = CombatTestData.Stage("b");
             TestData.Label(battle, "1-1");
             Assert.AreEqual("1-1", CombatViewText.NodeLabel(battle));
             var story = CombatTestData.Story("s");
@@ -256,29 +158,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual("Chưa có nội dung cốt truyện", CombatViewText.StoryEmpty());
             Assert.AreEqual("Clear màn trước để mở", CombatViewText.LockedHint());
             Assert.AreEqual("Cấu hình trận lỗi", CombatViewText.InvalidConfigLine());
-        }
-
-        [Test]
-        public void ConfirmSmallTeam_ShowsCount()
-        {
-            Assert.AreEqual("Đội mới có 3 người, vào trận?", CombatViewText.ConfirmSmallTeam(3));
-            Assert.AreEqual("Đội mới có 1 người, vào trận?", CombatViewText.ConfirmSmallTeam(1));
-        }
-
-        [Test]
-        public void ClassName_AndPositionName()
-        {
-            Assert.AreEqual("Đỡ đòn", CombatViewText.ClassName(CharacterClass.Tank));
-            Assert.AreEqual("Đấu sĩ", CombatViewText.ClassName(CharacterClass.Fighter));
-            Assert.AreEqual("Hỗ trợ", CombatViewText.ClassName(CharacterClass.Support));
-            Assert.AreEqual("Xạ thủ", CombatViewText.ClassName(CharacterClass.Marksman));
-            Assert.AreEqual("Pháp sư", CombatViewText.ClassName(CharacterClass.Mage));
-            Assert.AreEqual("Sát thủ", CombatViewText.ClassName(CharacterClass.Assassin));
-            Assert.AreEqual("", CombatViewText.ClassName(CharacterClass.Unset));
-            Assert.AreEqual("Hàng trước", CombatViewText.PositionName(BattlePosition.Front));
-            Assert.AreEqual("Hàng giữa", CombatViewText.PositionName(BattlePosition.Mid));
-            Assert.AreEqual("Hàng sau", CombatViewText.PositionName(BattlePosition.Back));
-            Assert.AreEqual("Đội đã đủ 5 người", CombatViewText.TeamFull());
         }
 
         [Test]
@@ -344,7 +223,6 @@ namespace BunDauPeo.Tests
         public void TrialAndFailLines_Text()
         {
             Assert.AreEqual("Trận thử, không có thưởng", CombatViewText.TrialLine());
-            Assert.AreEqual("Thử vào đủ 5 người, hoặc đánh lại màn trước để lấy Gem", CombatViewText.FailHint());
             Assert.AreEqual("Đã trừ 10 thể lực khi vào, không hoàn", CombatViewText.FailStamina(10));
             StringAssert.Contains("10", CombatViewText.FailStamina(10));
             StringAssert.Contains("không hoàn", CombatViewText.FailStamina(10));

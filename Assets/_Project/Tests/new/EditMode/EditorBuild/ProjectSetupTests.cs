@@ -181,7 +181,7 @@ namespace BunDauPeo.Tests
             // Đọc lại sau Run (L-032): dựng scene bằng NewScene(Single) dỡ mọi asset đã nạp trước đó.
             var scenes = EditorBuildSettings.scenes;
             CollectionAssert.AreEqual(
-                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath, ProjectSetup.ChessBattleScenePath },
+                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.ChessBattleScenePath },
                 scenes.Select(s => s.path).ToArray());
             Assert.IsTrue(scenes.All(s => s.enabled));
             foreach (var path in ProjectSetup.RemovedScenePaths)
@@ -193,7 +193,7 @@ namespace BunDauPeo.Tests
             // Chạy lại không lỗi và không đổi thứ tự.
             Assert.DoesNotThrow(ProjectSetup.Run);
             CollectionAssert.AreEqual(
-                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath, ProjectSetup.ChessBattleScenePath },
+                new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.ChessBattleScenePath },
                 EditorBuildSettings.scenes.Select(s => s.path).ToArray());
         }
 
@@ -402,55 +402,6 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void SampleCharacters_ClassMatchSpecTable()
-        {
-            var catalog = AssetDatabase.LoadAssetAtPath<CharacterCatalog>(ProjectSetup.CatalogPath);
-            // Viết thẳng theo spec Combat 3.2, tra theo Id, không dùng lại bảng của ProjectSetup.
-            var expected = new System.Collections.Generic.Dictionary<string, CharacterClass>
-            {
-                ["char_nem_chua"] = CharacterClass.Fighter, ["char_cha_com"] = CharacterClass.Marksman,
-                ["char_dau_phu"] = CharacterClass.Support, ["char_mam_tom"] = CharacterClass.Mage,
-                ["char_long_doi"] = CharacterClass.Tank, ["char_bun_la"] = CharacterClass.Fighter,
-            };
-            foreach (var pair in expected)
-            {
-                Assert.IsTrue(catalog.TryGet(pair.Key, out var c), pair.Key);
-                Assert.AreEqual(pair.Value, c.Class, pair.Key);
-            }
-
-            foreach (var cls in new[] { CharacterClass.Tank, CharacterClass.Fighter, CharacterClass.Support, CharacterClass.Marksman, CharacterClass.Mage })
-                Assert.Contains(cls, new System.Collections.Generic.List<CharacterClass>(expected.Values), $"no sample character of class {cls}");
-        }
-
-        [Test]
-        public void Run_FillsUnsetClass_AndKeepsUserValues()
-        {
-            const string unsetPath = "Assets/_Project/Characters/Data/new/Characters/char_nem_chua.asset";
-            const string keepPath = "Assets/_Project/Characters/Data/new/Characters/char_bun_la.asset";
-            SetClass(LoadCharacter(unsetPath), CharacterClass.Unset);
-            SetClass(LoadCharacter(keepPath), CharacterClass.Mage);
-            try
-            {
-                ProjectSetup.Run();
-                Assert.AreEqual(CharacterClass.Fighter, LoadCharacter(unsetPath).Class, "unset class is filled from the sample table");
-                Assert.AreEqual(CharacterClass.Mage, LoadCharacter(keepPath).Class, "a user-set class is never overwritten");
-            }
-            finally
-            {
-                SetClass(LoadCharacter(unsetPath), CharacterClass.Fighter);
-                SetClass(LoadCharacter(keepPath), CharacterClass.Fighter);
-                AssetDatabase.SaveAssets();
-            }
-        }
-
-        private static void SetClass(CharacterDefinition c, CharacterClass cls)
-        {
-            var so = new SerializedObject(c);
-            so.FindProperty("_class").enumValueIndex = (int)cls;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        [Test]
         public void Run_AfterSampleIdWasRenamed_DoesNotThrow()
         {
             const string path = "Assets/_Project/Characters/Data/new/Characters/char_nem_chua.asset";
@@ -644,9 +595,6 @@ namespace BunDauPeo.Tests
         private static CombatConfig SampleCombatConfig() =>
             AssetDatabase.LoadAssetAtPath<CombatConfig>(ProjectSetup.CombatConfigPath);
 
-        private static EnemyDefinition SampleEnemy(string file) =>
-            AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"Assets/_Project/Combat/Data/new/Enemies/{file}.asset");
-
         [Test]
         public void SampleCombatConfig_IsValid()
         {
@@ -660,109 +608,62 @@ namespace BunDauPeo.Tests
         [Test]
         public void SampleStages_MatchSpecTable()
         {
-            const string F = "Ruồi Bàn", R = "Chuột Bếp", G = "Gián Kho", C = "Thủ lĩnh Chuột", S = "Gián Thép", K = "Chuột Chúa";
             CurrencyAmount Gem(long n) => new CurrencyAmount(CurrencyType.Gem, n);
             // Viết thẳng theo spec Combat 3.5, theo đúng thứ tự nút.
-            var expected = new (string Id, StageKind Kind, string[][] Waves, int Cost, CurrencyAmount[] First, CurrencyAmount[] Repeat)[]
+            var expected = new (string Id, StageKind Kind, int Cost, CurrencyAmount[] First, CurrencyAmount[] Repeat)[]
             {
-                ("st_1_1", StageKind.Battle, new[] { new[] { F, F } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
-                ("st_1_2", StageKind.Battle, new[] { new[] { F, F }, new[] { F, F, F } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
-                ("st_1_3", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R }, new[] { F, R, R } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
-                ("st_1_4", StageKind.Battle, new[] { new[] { F, F, R }, new[] { R, R } }, 10, new[] { Gem(150) }, new[] { Gem(30) }),
-                ("st_1_5", StageKind.Battle, new[] { new[] { R, R }, new[] { F, R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
-                ("st_1_6", StageKind.Battle, new[] { new[] { F, R }, new[] { R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
-                ("st_1_7", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
-                ("st_1_8", StageKind.Battle, new[] { new[] { G, R }, new[] { R, R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
-                ("st_1_9", StageKind.Battle, new[] { new[] { G, R }, new[] { G, R, R } }, 10, new[] { Gem(200) }, new[] { Gem(40) }),
-                ("st_1_10", StageKind.Battle, new[] { new[] { R, R }, new[] { G, R }, new[] { C } }, 10, new[] { Gem(500) }, new[] { Gem(100) }),
-                ("st_2_1", StageKind.Battle, new[] { new[] { G, S, S }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_2", StageKind.Battle, new[] { new[] { S, S, S, R }, new[] { G, S, S, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_3", StageKind.Battle, new[] { new[] { G, S, S, R }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_4", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_5", StageKind.Battle, new[] { new[] { S, S, G, G }, new[] { S, S, S } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_6", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, G, G, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_7", StageKind.Battle, new[] { new[] { S, S, S, G }, new[] { S, S, S, G, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_8", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_9", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, G, G }, new[] { S, S, S, G } }, 10, new[] { Gem(250) }, new[] { Gem(50) }),
-                ("st_2_10", StageKind.Battle, new[] { new[] { S, S, S }, new[] { S, S, S, S }, new[] { K } }, 10, new[] { Gem(500) }, new[] { Gem(100) }),
+                ("st_1_1", StageKind.Battle, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_2", StageKind.Battle, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_3", StageKind.Battle, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_4", StageKind.Battle, 10, new[] { Gem(150) }, new[] { Gem(30) }),
+                ("st_1_5", StageKind.Battle, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_6", StageKind.Battle, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_7", StageKind.Battle, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_8", StageKind.Battle, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_9", StageKind.Battle, 10, new[] { Gem(200) }, new[] { Gem(40) }),
+                ("st_1_10", StageKind.Battle, 10, new[] { Gem(500) }, new[] { Gem(100) }),
+                ("st_2_1", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_2", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_3", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_4", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_5", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_6", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_7", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_8", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_9", StageKind.Battle, 10, new[] { Gem(250) }, new[] { Gem(50) }),
+                ("st_2_10", StageKind.Battle, 10, new[] { Gem(500) }, new[] { Gem(100) }),
             };
 
             var items = SampleCombatConfig().Stages.Items;
             Assert.AreEqual(expected.Length, items.Count);
             for (var i = 0; i < expected.Length; i++)
             {
-                var (id, kind, waves, cost, first, repeat) = expected[i];
+                var (id, kind, cost, first, repeat) = expected[i];
                 var stage = items[i];
                 Assert.AreEqual(id, stage.Id, $"order {i}");
                 Assert.AreEqual(kind, stage.Kind, id);
                 Assert.AreEqual(cost, stage.StaminaCost, id);
-                Assert.AreEqual(waves.Length, stage.Waves.Count, $"{id} waves");
-                for (var w = 0; w < waves.Length; w++)
-                    CollectionAssert.AreEqual(waves[w], stage.Waves[w].Enemies.Select(e => e.DisplayName).ToArray(), $"{id} wave {w}");
                 CollectionAssert.AreEqual(first.Select(a => (a.Type, a.Amount)).ToArray(), stage.FirstClearReward.Select(a => (a.Type, a.Amount)).ToArray(), $"{id} first");
                 CollectionAssert.AreEqual(repeat.Select(a => (a.Type, a.Amount)).ToArray(), stage.RepeatReward.Select(a => (a.Type, a.Amount)).ToArray(), $"{id} repeat");
             }
         }
 
         [Test]
-        public void SampleEnemies_MatchSpecTable()
-        {
-            // (file, name, hp, attack, defense, speed, boss, skill: Target, Power, Cooldown hoặc null)
-            var expected = new (string File, string Name, int Hp, int Atk, int Def, int Spd, bool Boss, (SkillTarget Target, float Power, int Cooldown)? Skill)[]
-            {
-                ("Enemy_Fly", "Ruồi Bàn", 500, 60, 30, 90, false, null),
-                ("Enemy_Rat", "Chuột Bếp", 900, 85, 45, 100, false, null),
-                ("Enemy_Roach", "Gián Kho", 1300, 110, 60, 85, false, (SkillTarget.SingleEnemy, 1.8f, 3)),
-                ("Enemy_RatKing", "Chuột Chúa", 7000, 135, 70, 105, true, (SkillTarget.AllEnemies, 1.0f, 3)),
-            };
-            var basic = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/_Project/Characters/Data/new/Skills/Skill_BasicStrike.asset");
-            foreach (var row in expected)
-            {
-                var e = SampleEnemy(row.File);
-                Assert.IsNotNull(e, row.File);
-                Assert.AreEqual(row.Name, e.DisplayName, row.File);
-                Assert.AreEqual((row.Hp, row.Atk, row.Def, row.Spd), (e.Stats.HP, e.Stats.Attack, e.Stats.Defense, e.Stats.Speed), row.File);
-                Assert.AreEqual(row.Boss, e.IsBoss, row.File);
-                Assert.AreSame(basic, e.BasicAttack, row.File);
-                if (row.Skill == null)
-                {
-                    Assert.IsNull(e.Skill, row.File);
-                    continue;
-                }
-
-                Assert.IsNotNull(e.Skill, row.File);
-                Assert.AreEqual(SkillKind.Skill, e.Skill.Kind, row.File);
-                Assert.AreEqual(SkillEffect.Damage, e.Skill.Effect, row.File);
-                Assert.AreEqual(row.Skill.Value.Target, e.Skill.Target, row.File);
-                Assert.AreEqual(row.Skill.Value.Power, e.Skill.Power, 0.0001f, row.File);
-                Assert.AreEqual(row.Skill.Value.Cooldown, e.Skill.Cooldown, row.File);
-            }
-        }
-
-        [Test]
         public void Setup_RerunKeepsEditedCombatValues()
         {
-            var original = SampleCombatConfig().MaxRounds;
-            SetMaxRounds(SampleCombatConfig(), 61);
+            var original = SampleCombatConfig().StaminaRegenSeconds;
+            SetInt(SampleCombatConfig(), "_staminaRegenSeconds", 61);
             try
             {
                 ProjectSetup.Run();
-                Assert.AreEqual(61, SampleCombatConfig().MaxRounds);
+                Assert.AreEqual(61, SampleCombatConfig().StaminaRegenSeconds);
             }
             finally
             {
                 var config = SampleCombatConfig();
-                SetMaxRounds(config, original);
-                EditorUtility.SetDirty(config);
+                SetInt(config, "_staminaRegenSeconds", original);
                 AssetDatabase.SaveAssets();
             }
-        }
-
-        private static void SetMaxRounds(CombatConfig config, int value)
-        {
-            var so = new SerializedObject(config);
-            so.FindProperty("_maxRounds").intValue = value;
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Object ReadBootReference(string field)

@@ -206,7 +206,7 @@ namespace BunDauPeo.EditorTools
             var next = NewButton("HistoryNextButton_PH_90x60", historyBox, sprite, font, ">", GreyButton, BottomCenter, new Vector2(200, 140), new Vector2(90, 60));
             var pageText = NewText("PageText", historyBox, font, "", 32, TextAnchor.MiddleCenter, Color.white);
             Place(pageText.rectTransform, BottomCenter, BottomCenter, new Vector2(0, 140), new Vector2(260, 60));
-            var close = BattleSceneBuilder.LabelButton("CloseButton", historyBox, sprite, font, "common.close", GreyButton, BottomCenter, new Vector2(0, 25), new Vector2(300, 100));
+            var close = GachaSceneBuilder.LabelButton("CloseButton", historyBox, sprite, font, "common.close", GreyButton, BottomCenter, new Vector2(0, 25), new Vector2(300, 100));
             var historyPopup = historyRoot.gameObject.AddComponent<GachaHistoryPopup>();
             var historySo = new SerializedObject(historyPopup);
             historySo.FindProperty("_root").objectReferenceValue = historyRoot.gameObject;
@@ -263,7 +263,7 @@ namespace BunDauPeo.EditorTools
 
         // Nút Quay lại của trang: góc trên-trái, nhãn hub.back, giữ tên cũ (CloseButton, CancelButton).
         internal static Button BackButton(string name, RectTransform box, Sprite sprite, Font font) =>
-            BattleSceneBuilder.LabelButton(name, box, sprite, font, "hub.back", GreyButton, TopLeft, new Vector2(30, -25), new Vector2(200, 80));
+            GachaSceneBuilder.LabelButton(name, box, sprite, font, "hub.back", GreyButton, TopLeft, new Vector2(30, -25), new Vector2(200, 80));
 
         internal static void CreateCamera(Scene scene)
         {
@@ -317,6 +317,17 @@ namespace BunDauPeo.EditorTools
             image.raycastTarget = true;
             image.canvasRenderer.cullTransparentMesh = false;
             scroll.scrollSensitivity = ScrollSensitivity;
+        }
+
+        // Nút có nhãn đa ngữ: nhãn con "Label" mang LocalizedText. Nút mà view ghi chữ lúc chạy thì dùng NewButton.
+        internal static Button LabelButton(string name, RectTransform parent, Sprite sprite, Font font, string key, Color color,
+            Vector2 anchor, Vector2 position, Vector2 size) =>
+            Localized(NewButton(name, parent, sprite, font, UiText.Get(key), color, anchor, position, size), key);
+
+        internal static Button Localized(Button button, string key)
+        {
+            button.GetComponentInChildren<Text>().gameObject.AddComponent<LocalizedText>().SetKey(key);
+            return button;
         }
 
         internal static Button NewButton(string name, RectTransform parent, Sprite sprite, Font font, string text, Color color,

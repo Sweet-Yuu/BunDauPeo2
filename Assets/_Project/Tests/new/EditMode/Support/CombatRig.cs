@@ -71,8 +71,7 @@ namespace BunDauPeo.Tests
             StarConfig = ScriptableObject.CreateInstance<StarConfig>();
             PlayerLevel = new PlayerLevelService(Save, LevelConfig, Persist);
             Levels = new CharacterLevelService(Save, Roster, Wallet, catalog, LevelConfig, Server, Gate, Apply);
-            Service = CombatTestData.Service(Config, Roster, Persist, Stamina, Progress, Stars, Server, Gate, Apply,
-                Levels, PlayerLevel, LevelConfig, StarConfig, Data);
+            Service = CombatTestData.Service(Config, Persist, Stamina, Progress, Stars, Server, Gate, Apply, PlayerLevel, Data);
         }
 
         // Dữ liệu cân bằng server đang dùng: test sửa thẳng (thưởng Item, trần kho).

@@ -1,0 +1,13 @@
+{
+  "name": "BunDauPeo.Characters.Old",
+  "rootNamespace": "BunDauPeo.Characters",
+  "references": [
+    "BunDauPeo.Core",
+    "BunDauPeo.Rules",
+    "BunDauPeo.Characters"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "BDP_OLD"
+  ]
+}

@@ -13,19 +13,7 @@ namespace BunDauPeo.Tests
         // Chữ của SO dựng tạm (không có dòng trong bảng Names).
         public static void Label(UnityEngine.Object asset, string text, string field = "name") => GameText.Stubs[(asset, field)] = text;
 
-        public static SkillDefinition Skill(SkillKind kind)
-        {
-            var skill = ScriptableObject.CreateInstance<SkillDefinition>();
-            Label(skill, "");
-            var so = new SerializedObject(skill);
-            so.FindProperty("_kind").enumValueIndex = (int)kind;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            return skill;
-        }
-
-        public static CharacterDefinition Character(string id) => Character(id, Rarity.R);
-
-        public static CharacterDefinition Character(string id, Rarity rarity)
+        public static CharacterDefinition Character(string id, Rarity rarity = Rarity.R, int hp = 1000, int attack = 100)
         {
             var character = ScriptableObject.CreateInstance<CharacterDefinition>();
             Label(character, "");
@@ -33,10 +21,8 @@ namespace BunDauPeo.Tests
             so.FindProperty("_id").stringValue = id;
             so.FindProperty("_rarity").enumValueIndex = (int)rarity;
             so.FindProperty("_stars").intValue = 1;
-            so.FindProperty("_class").enumValueIndex = (int)CharacterClass.Fighter;
-            so.FindProperty("_basicAttack").objectReferenceValue = Skill(SkillKind.Basic);
-            so.FindProperty("_skill").objectReferenceValue = Skill(SkillKind.Skill);
-            so.FindProperty("_ultimate").objectReferenceValue = Skill(SkillKind.Ultimate);
+            so.FindProperty("_chessHp").intValue = hp;
+            so.FindProperty("_chessAttack").intValue = attack;
             so.ApplyModifiedPropertiesWithoutUndo();
             return character;
         }

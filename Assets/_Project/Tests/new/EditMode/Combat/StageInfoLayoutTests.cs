@@ -36,47 +36,5 @@ namespace BunDauPeo.Tests
                     Assert.IsFalse(rects[i].Rect.Overlaps(rects[j].Rect), $"{rects[i].name} {rects[i].Rect} đè {rects[j].name} {rects[j].Rect}");
             });
         }
-
-        [Test]
-        public void RewardRow_Amounts_NoOverlap_ViEn()
-        {
-            var stages = AssetDatabase.LoadAssetAtPath<StageCatalog>(ProjectSetup.StageCatalogPath).Items;
-            var rewards = stages.SelectMany(s => new[] { s.FirstClearReward, s.RepeatReward }).Where(r => r != null && r.Count > 0).ToArray();
-            Assert.IsNotEmpty(rewards, "không có màn nào có thưởng");
-            foreach (var path in new[] { ProjectSetup.BattleScenePath })
-            {
-                var wasOpen = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path).isLoaded;
-                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                try
-                {
-                    var row = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RewardRow>(true)).Single();
-                    var cells = Enumerable.Range(0, RewardRow.MaxCells).Select(i => (RectTransform)row.transform.Find($"Cell{i}")).ToArray();
-                    var amount = cells[0].Find("Amount").GetComponent<Text>();
-                    foreach (var language in new[] { Language.Vi, Language.En })
-                    {
-                        GameLanguage.Current = language;
-                        foreach (var lines in rewards) AssertNoOverlap(path, language, lines, cells, amount);
-                    }
-                }
-                finally
-                {
-                    if (!wasOpen) EditorSceneManager.CloseScene(scene, true);
-                }
-            }
-        }
-
-        private static void AssertNoOverlap(string path, Language language, IReadOnlyList<CurrencyAmount> lines, RectTransform[] cells, Text amount)
-        {
-            var settings = amount.GetGenerationSettings(Vector2.zero);
-            var generator = amount.cachedTextGeneratorForLayout;
-            float Width(int i) => generator.GetPreferredWidth(CombatViewText.CurrencyCell(lines[i]), settings) / amount.pixelsPerUnit;
-            float Center(int i) => cells[i].anchoredPosition.x + cells[i].sizeDelta.x / 2;
-            for (var i = 0; i + 1 < lines.Count && i + 1 < cells.Length; i++)
-            {
-                var right = Center(i) + Width(i) / 2;
-                var left = Center(i + 1) - Width(i + 1) / 2;
-                Assert.Less(right, left, $"{path} {language}: \"{CombatViewText.CurrencyCell(lines[i])}\" đè \"{CombatViewText.CurrencyCell(lines[i + 1])}\"");
-            }
-        }
     }
 }

@@ -8,10 +8,7 @@ namespace BunDauPeo.Tests
 {
     public class StageDefinitionTests
     {
-        private static StageDefinition Battle() => CombatTestData.Stage("st", new[] { CombatTestData.Enemy() });
-
-        private static EnemyDefinition[] Enemies(int count) =>
-            Enumerable.Range(0, count).Select(_ => CombatTestData.Enemy()).ToArray();
+        private static StageDefinition Battle() => CombatTestData.Stage("st");
 
         private static List<string> Edited(StageDefinition stage, System.Action<UnityEditor.SerializedObject> edit)
         {
@@ -31,28 +28,8 @@ namespace BunDauPeo.Tests
         public void Validate_BlankId_Reported()
         {
             foreach (var id in new[] { "", "  " })
-                Assert.That(CombatTestData.Stage(id, Enemies(1)).Validate(), Has.Some.StartsWith("Id"), $"id '{id}'");
+                Assert.That(CombatTestData.Stage(id).Validate(), Has.Some.StartsWith("Id"), $"id '{id}'");
         }
-
-        [Test]
-        public void Validate_BattleWithoutWaves_Reported() =>
-            Assert.That(CombatTestData.Stage("s").Validate(), Has.Some.StartsWith("Waves"));
-
-        [Test]
-        public void Validate_EmptyWave_Reported() =>
-            Assert.That(CombatTestData.Stage("s", Enemies(1), Enemies(0)).Validate(), Has.Some.StartsWith("Waves[1]"));
-
-        [Test]
-        public void Validate_WaveOverFiveEnemies_Reported()
-        {
-            Assert.That(CombatTestData.Stage("s", Enemies(5)).Validate(), Has.None.StartsWith("Waves"));
-            Assert.That(CombatTestData.Stage("s", Enemies(6)).Validate(), Has.Some.StartsWith("Waves[0]"));
-        }
-
-        [Test]
-        public void Validate_NullEnemy_Reported() =>
-            Assert.That(CombatTestData.Stage("s", new[] { CombatTestData.Enemy(), null }).Validate(),
-                Has.Some.StartsWith("Waves[0].Enemies[1]"));
 
         [Test]
         public void Validate_BattleStaminaBelowOne_Reported()
@@ -123,18 +100,8 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void Validate_StoryWithWavesOrReward_Reported()
+        public void Validate_StoryWithReward_Reported()
         {
-            var withWave = CombatTestData.Story("s");
-            TestData.Edit(withWave, so =>
-            {
-                so.FindProperty("_waves").arraySize = 1;
-                var enemies = so.FindProperty("_waves").GetArrayElementAtIndex(0).FindPropertyRelative("_enemies");
-                enemies.arraySize = 1;
-                enemies.GetArrayElementAtIndex(0).objectReferenceValue = CombatTestData.Enemy();
-            });
-            Assert.That(withWave.Validate(), Has.Some.StartsWith("Waves"));
-
             Assert.That(Edited(CombatTestData.Story("s"), so => CombatTestData.SetRewards(so.FindProperty("_firstClearReward"),
                 Amount(CurrencyType.Gem, 5))), Has.Some.StartsWith("FirstClearReward"));
             Assert.That(Edited(CombatTestData.Story("s"), so => CombatTestData.SetRewards(so.FindProperty("_repeatReward"),
@@ -147,10 +114,5 @@ namespace BunDauPeo.Tests
             CollectionAssert.IsEmpty(CombatTestData.Boss(Battle()).Validate());
             Assert.That(CombatTestData.Boss(CombatTestData.Story("s")).Validate(), Has.Some.StartsWith("IsBoss"));
         }
-
-        [Test]
-        public void Validate_BrokenEnemy_Reported() =>
-            Assert.That(CombatTestData.Stage("s", new[] { CombatTestData.Enemy(), CombatTestData.Enemy(hp: 0) }).Validate(),
-                Has.Some.StartsWith("Waves[0].Enemies[1]: Stats.HP"));
     }
 }

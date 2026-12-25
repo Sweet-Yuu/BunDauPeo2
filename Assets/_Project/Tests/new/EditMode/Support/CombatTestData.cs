@@ -17,79 +17,25 @@ namespace BunDauPeo.Tests
             var config = ScriptableObject.CreateInstance<CombatConfig>();
             TestData.Edit(config, so =>
             {
-                so.FindProperty("_stages").objectReferenceValue = Catalog(Stage("st_a", new[] { Enemy() }));
+                so.FindProperty("_stages").objectReferenceValue = Catalog(Stage("st_a"));
                 edit?.Invoke(so);
             });
             return config;
         }
 
-        public static SkillDefinition Skill(SkillKind kind, SkillTarget target = SkillTarget.SingleEnemy,
-            SkillEffect effect = SkillEffect.Damage, float power = 1f, int cooldown = 0, int energy = 0)
+        // Nhân vật có tên bằng id, chỉ số cờ gốc tuỳ test.
+        public static CharacterDefinition Hero(string id, int hp = 1000, int attack = 100)
         {
-            var skill = ScriptableObject.CreateInstance<SkillDefinition>();
-            TestData.Edit(skill, so =>
-            {
-                so.FindProperty("_kind").enumValueIndex = (int)kind;
-                so.FindProperty("_target").enumValueIndex = (int)target;
-                so.FindProperty("_effect").enumValueIndex = (int)effect;
-                so.FindProperty("_power").floatValue = power;
-                so.FindProperty("_cooldown").intValue = cooldown;
-                so.FindProperty("_energyCost").intValue = energy;
-            });
-            return skill;
-        }
-
-        public static EnemyDefinition Enemy(string name = "e", int hp = 100, int attack = 10, int defense = 0, int speed = 50,
-            SkillDefinition skill = null, bool boss = false)
-        {
-            var enemy = ScriptableObject.CreateInstance<EnemyDefinition>();
-            TestData.Label(enemy, name);
-            TestData.Edit(enemy, so =>
-            {
-                var stats = so.FindProperty("_stats");
-                stats.FindPropertyRelative("HP").intValue = hp;
-                stats.FindPropertyRelative("Attack").intValue = attack;
-                stats.FindPropertyRelative("Defense").intValue = defense;
-                stats.FindPropertyRelative("Speed").intValue = speed;
-                so.FindProperty("_basicAttack").objectReferenceValue = Skill(SkillKind.Basic);
-                so.FindProperty("_skill").objectReferenceValue = skill;
-                so.FindProperty("_isBoss").boolValue = boss;
-            });
-            return enemy;
-        }
-
-        // Nhân vật hợp lệ cả Validate() lẫn CombatSkillRules. Skill mặc định: Damage SingleEnemy hệ số 2, hồi chiêu 3;
-        // ultimate mặc định: Damage AllEnemies hệ số 3, năng lượng 100.
-        public static CharacterDefinition Hero(string id, CharacterClass cls = CharacterClass.Fighter, int hp = 1000,
-            int attack = 100, int defense = 0, int speed = 100, SkillDefinition skill = null, SkillDefinition ultimate = null)
-        {
-            var hero = TestData.Character(id);
+            var hero = TestData.Character(id, hp: hp, attack: attack);
             TestData.Label(hero, id);
-            TestData.Edit(hero, so =>
-            {
-                so.FindProperty("_class").enumValueIndex = (int)cls;
-                var stats = so.FindProperty("_combatStats");
-                stats.FindPropertyRelative("HP").intValue = hp;
-                stats.FindPropertyRelative("Attack").intValue = attack;
-                stats.FindPropertyRelative("Defense").intValue = defense;
-                stats.FindPropertyRelative("Speed").intValue = speed;
-                so.FindProperty("_basicAttack").objectReferenceValue = Skill(SkillKind.Basic);
-                so.FindProperty("_skill").objectReferenceValue = skill ?? Skill(SkillKind.Skill, power: 2f, cooldown: 3);
-                so.FindProperty("_ultimate").objectReferenceValue =
-                    ultimate ?? Skill(SkillKind.Ultimate, SkillTarget.AllEnemies, power: 3f, energy: 100);
-            });
             return hero;
         }
 
-        public static BattleSession Battle(IReadOnlyList<CharacterDefinition> team, StageDefinition stage,
-            CombatConfig config = null, System.Random random = null, Func<CharacterDefinition, CombatStats> statsOf = null) =>
-            new BattleSession(team, stage, config ?? Config(), random ?? new ScriptedRandom(), statsOf);
-
         // Mọi test tạo CombatService qua đây, để task thể lực và tiến độ đổi chữ ký ở một chỗ.
-        public static CombatService Service(CombatConfig config = null, Roster roster = null, Func<bool> persist = null,
+        public static CombatService Service(CombatConfig config = null, Func<bool> persist = null,
             StaminaService stamina = null, StageProgressService progress = null, StarService stars = null,
             IGameServer server = null, CommandGate gate = null, Func<ServerState, bool> apply = null,
-            CharacterLevelService levels = null, PlayerLevelService playerLevel = null, LevelConfig levelConfig = null, StarConfig starConfig = null, GameData data = null)
+            PlayerLevelService playerLevel = null, GameData data = null)
         {
             config ??= Config();
             persist ??= () => true;
@@ -100,31 +46,10 @@ namespace BunDauPeo.Tests
             var save = new PlayerSave();
             stamina ??= new StaminaService(save, config, () => DateTime.UtcNow);
             progress ??= new StageProgressService(save, config.Stages, stamina, server, gate, apply);
-            roster ??= new Roster(new PlayerSave(), TestData.Catalog());
-            // Mặc định: catalog rỗng nên không nhân vật nào được cộng sao, chỉ số trận bằng chỉ số SO.
-            stars ??= ServerRig.IdleStars(new PlayerSave(), roster, TestData.Catalog(), ScriptableObject.CreateInstance<StarConfig>());
-            // Mặc định: save riêng, catalog rỗng nên mọi nhân vật là cấp 1 và chỉ số trận bằng chỉ số SO.
-            levelConfig ??= ScriptableObject.CreateInstance<LevelConfig>();
-            starConfig ??= ScriptableObject.CreateInstance<StarConfig>();
-            var levelSave = new PlayerSave();
-            playerLevel ??= new PlayerLevelService(levelSave, levelConfig, () => true);
-            levels ??= ServerRig.IdleLevels(levelSave, roster, new Wallet(levelSave), TestData.Catalog(), levelConfig);
-            return new CombatService(config, roster, stars, levels, playerLevel, levelConfig, starConfig, stamina, progress,
-                new ScriptedRandom(), persist, server, gate, apply, data ?? ChessTestData.Data());
-        }
-
-        // Đánh tới Won bằng đòn thường (quái trong test có 1 HP, nhân vật nhanh hơn).
-        public static void PlayToWin(BattleSession session)
-        {
-            for (var i = 0; i < 200 && (session.State == BattleState.PlayerTurn || session.State == BattleState.EnemyTurn); i++)
-            {
-                if (session.State == BattleState.PlayerTurn)
-                    session.PlayerAct(BattleActionKind.Basic, session.DefaultTarget(BattleActionKind.Basic));
-                else
-                    session.EnemyAct();
-            }
-
-            NUnit.Framework.Assert.AreEqual(BattleState.Won, session.State, "PlayToWin needs weak enemies");
+            // Mặc định: catalog rỗng nên không nhân vật nào được cộng sao.
+            stars ??= ServerRig.IdleStars(new PlayerSave(), new Roster(new PlayerSave(), TestData.Catalog()), TestData.Catalog(), ScriptableObject.CreateInstance<StarConfig>());
+            playerLevel ??= new PlayerLevelService(new PlayerSave(), ScriptableObject.CreateInstance<LevelConfig>(), () => true);
+            return new CombatService(config, stars, playerLevel, stamina, progress, persist, server, gate, apply, data ?? ChessTestData.Data());
         }
 
         // Hai bên đều do máy cầm; đội của test đủ khoẻ để luôn thắng.
@@ -140,7 +65,7 @@ namespace BunDauPeo.Tests
         }
 
         // Màn Battle: thể lực 10, cố định 30 Coin + 30 Gem mỗi lần thắng, một lần thêm 30 Coin + 150 Gem ở lần đầu.
-        public static StageDefinition Stage(string id, params EnemyDefinition[][] waves)
+        public static StageDefinition Stage(string id)
         {
             var stage = ScriptableObject.CreateInstance<StageDefinition>();
             TestData.Label(stage, id);
@@ -149,16 +74,6 @@ namespace BunDauPeo.Tests
                 so.FindProperty("_id").stringValue = id;
                 so.FindProperty("_kind").enumValueIndex = (int)StageKind.Battle;
                 so.FindProperty("_staminaCost").intValue = 10;
-                var array = so.FindProperty("_waves");
-                array.arraySize = waves.Length;
-                for (var i = 0; i < waves.Length; i++)
-                {
-                    var enemies = array.GetArrayElementAtIndex(i).FindPropertyRelative("_enemies");
-                    enemies.arraySize = waves[i].Length;
-                    for (var j = 0; j < waves[i].Length; j++)
-                        enemies.GetArrayElementAtIndex(j).objectReferenceValue = waves[i][j];
-                }
-
                 SetRewards(so.FindProperty("_firstClearReward"),
                     new CurrencyAmount(CurrencyType.Coin, 30), new CurrencyAmount(CurrencyType.Gem, 150));
                 SetRewards(so.FindProperty("_repeatReward"),

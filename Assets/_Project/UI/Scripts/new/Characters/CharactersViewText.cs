@@ -21,7 +21,7 @@ namespace BunDauPeo.UI
             return new string('★', filled) + new string('☆', StarConfig.MaxStars - filled);
         }
 
-        // statKey: hp, attack, defense, speed. Speed không đổi khi nâng sao nên gọi với isMax = true.
+        // statKey: hp, attack.
         public static string StatLine(string statKey, int now, int next, bool isMax)
         {
             var label = UiText.Get("characters.stat_" + statKey);

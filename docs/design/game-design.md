@@ -21,17 +21,16 @@ Mục ghi *khởi điểm* là giá trị tạm để bắt đầu cân bằng, 
 
 ## Nhân vật
 
-- Có được từ gacha. Mỗi nhân vật có chỉ số chiến đấu (HP, tấn công, thủ, tốc độ) và chỉ số quán (nấu, phục vụ, thu ngân; hiện không đổi tiền). **Không còn khái niệm "nhân viên"** (user chốt 2026-12-04, [spec](../superpowers/specs/2026-12-04-staff-removal-alerts-list-gacha-design.md)): nhân vật của người chơi tự đi vào quán để ngắm, người chơi chọn ai vào (tối đa 5, user chốt 2026-12-04). Họ chỉ có một chức năng trong quán: xử lý sự cố/tình huống.
+- Có được từ gacha. Mỗi nhân vật có một class cờ, chỉ số trận cờ (Máu, Tấn công, Chí mạng; bỏ Thủ và Tốc độ, user chốt 2026-12-24) và chỉ số quán (nấu, phục vụ, thu ngân; hiện không đổi tiền). **Không còn khái niệm "nhân viên"** (user chốt 2026-12-04, [spec](../superpowers/specs/2026-12-04-staff-removal-alerts-list-gacha-design.md)): nhân vật của người chơi tự đi vào quán để ngắm, người chơi chọn ai vào (tối đa 5, user chốt 2026-12-04). Họ chỉ có một chức năng trong quán: xử lý sự cố/tình huống.
 - Độ hiếm: R, SR, SSR.
 - Một nhân vật có thể vừa ở đội chiến đấu vừa ở trong quán (user chốt 2026-12-03, thay luật "chỉ ở một nơi"). Đưa vào đội hay vào quán không gỡ họ khỏi bên kia.
 - **Danh sách nhân vật** (user chốt 2026-12-04, [spec](../superpowers/specs/2026-12-04-staff-removal-alerts-list-gacha-design.md)): icon là ảnh nhân vật, viền màu độ hiếm, một dòng chữ ở đáy icon (mặc định tên; user bổ sung 2026-12-04); **chấm đỏ chỉ khi nhân vật đủ mảnh nâng sao** (nâng level không có chấm; user chốt 2026-12-04, đảo chấm level), hiện trên icon và trên tab Nhân vật của thanh nav (không đưa vào Alerts). Lưới **4 icon mỗi hàng**, icon kéo rộng ngang để lấp hàng (user chốt 2026-12-04, [spec đợt 2](../superpowers/specs/2026-12-04-ui-round2-design.md)). Nút Lọc hai tab: tab 1 sắp xếp theo rarity, ngày nhận, tên, level, nâng sao được (kèm lọc rarity và "chỉ nâng sao được"); tab 2 chọn thông tin trên icon (tên, level hoặc sao). Tuỳ chọn lưu trong `PlayerSave`, Reset xoá.
-- Đội chiến đấu tối đa 5 người (user chốt 2026-10-31). **Vào trận cần tối thiểu 1 người; dưới 5 người thì phải qua hộp xác nhận** để tránh bấm nhầm (user chốt 2026-11-01, thuộc spec Combat).
-- **Vị trí:** đội hình có 3 vị trí, 5 ô: **front 2, mid 2, back 1** (user chốt 2026-11-02). Vị trí chỉ ảnh hưởng quái nhắm ai: trọng số *khởi điểm* front 3, mid 2, back 1.
-- **Class:** 5 class là đỡ đòn, đấu sĩ, hỗ trợ, xạ thủ, pháp sư; mỗi nhân vật một class, đặt trong `CharacterDefinition`. **Class quyết định vị trí, hệ thống tự xếp** (user chốt 2026-11-02): đỡ đòn và đấu sĩ đứng front, hỗ trợ và xạ thủ đứng mid, pháp sư đứng back; hàng đầy thì người thừa sang hàng gần nhất. Người chơi chỉ chọn ai vào đội, chưa tự xếp ô (để dành, làm thì phải đổi save). Ngoài vị trí, class không có luật riêng; khác nhau ở chỉ số và skill.
+- **Đội hình trận cờ** (user chốt 2026-12-24, thay luật đội 5 người và 3 hàng vị trí): tối đa 6 chỗ, Hậu chiếm 2 chỗ và tối đa 1, bắt buộc đúng 1 Vua và ít nhất 1 quân khác, không trùng nhân vật. Người chơi tự xếp quân vào 2 hàng của mình và thấy sẵn quân địch. Quán vẫn tối đa 5 người, không đổi.
+- **Class cờ** (user chốt 2026-12-24, thay 5 class cũ): Vua, Hậu, Xe, Tượng, Mã, Tốt; quyết định cách đi. Đặt trong `CharacterDefinition` cùng Máu, Tấn công, Chí mạng cấp 1, 3 Kĩ năng, 1 Ulti và phong cấp. Mỗi class có khoảng chỉ số chuẩn trong `ChessConfig`: nhân vật ngoài khoảng chỉ bị cảnh báo ở Inspector.
 - Game mới được cấp sẵn một ít tiền và vài nhân vật, chỉ một lần.
 - **Nhân vật trùng** (user chốt 2026-10-31): quay ra nhân vật đã có thì nhận **mảnh** của nhân vật đó, không đổi kho nhân vật. Số mảnh theo độ hiếm, *khởi điểm* R/SR/SSR đều **1**, đặt trong banner SO. Mảnh nằm trong save (qua `Roster`) và bị Reset Save Data xoá. Màn Gacha chỉ hiện số mảnh nhận được ở mỗi lượt, chưa có màn kho.
 - **Số sao khởi điểm** (user chốt 2026-10-31): mỗi nhân vật có số sao khởi điểm 1..5 đặt trong `CharacterDefinition`, mẫu R = 1, SR = 2, SSR = 3, chỉnh riêng từng nhân vật.
-- **Nâng sao** (user chốt 2026-11-08, [spec](../superpowers/specs/2026-11-08-star-up-design.md)): tiêu mảnh của chính nhân vật đó, mỗi lần 1 sao, tối đa 5★. Giá theo sao đích, không theo độ hiếm, *khởi điểm* lên 2★/3★/4★/5★ tốn **2/4/6/8** mảnh, đặt trong `StarConfig`. Mỗi sao đã nâng (trên sao khởi điểm) cộng **10%** chỉ số gốc vào HP, Tấn công, Thủ (*khởi điểm*); Tốc độ, chỉ số quán và AFK không đổi. Đã 5★ thì mảnh vẫn được cộng và để dành, chưa có chỗ tiêu. Nâng ở màn Nhân vật. Reset Save Data xoá sao đã nâng cùng mảnh.
+- **Nâng sao** (user chốt 2026-11-08, [spec](../superpowers/specs/2026-11-08-star-up-design.md)): tiêu mảnh của chính nhân vật đó, mỗi lần 1 sao, tối đa 5★. Giá theo sao đích, không theo độ hiếm, *khởi điểm* lên 2★/3★/4★/5★ tốn **2/4/6/8** mảnh, đặt trong `StarConfig`. Mỗi sao đã nâng (trên sao khởi điểm) cộng **10%** chỉ số gốc vào Máu và Tấn công (*khởi điểm*); Chí mạng và chỉ số quán không đổi (user chốt 2026-12-24). Đã 5★ thì mảnh vẫn được cộng và để dành, chưa có chỗ tiêu. Nâng ở màn Nhân vật. Reset Save Data xoá sao đã nâng cùng mảnh.
 - Cấp nhân vật: xem mục [Cấp người chơi và cấp nhân vật](#cấp-người-chơi-và-cấp-nhân-vật). Chưa thiết kế: chỗ tiêu mảnh dư ở 5★; trang bị và nâng skill (sau 31/12, ghi ở [ý tưởng](ideas.md)).
 
 ## Cấp người chơi và cấp nhân vật
@@ -40,7 +39,7 @@ User chốt 2026-11-21 ([spec](../superpowers/specs/2026-11-21-character-level-d
 
 - **Cấp người chơi:** tối đa **20**. EXP người chơi = **thể lực đã trừ khi vào trận thành công** (màn đánh 10; màn cốt truyện không tốn thể lực nên không cho EXP; thua hay bỏ cuộc vẫn tính vì thể lực đã trừ). EXP từ cấp L lên L+1 = `100 + 20 × L`; đủ EXP ở cấp tối đa thì bỏ phần dư. Lên cấp nhận **`200 × cấp mới` Coin** cho từng cấp đạt được (không có Gem, Gem do server giữ). Thanh Lv + EXP hiện ở màn Nhân vật, và popup hiện khi lên cấp.
 - **Cấp nhân vật:** mọi nhân vật bắt đầu Lv1, tối đa **Lv20**, không phụ thuộc cấp người chơi. Mỗi lần bấm nâng 1 cấp, tốn `100 × cấp đích` Coin; server kiểm và trừ. Nút mờ kèm lý do khi thiếu Coin hoặc đã tối đa.
-- **Chỉ số:** HP, Tấn công, Thủ cộng dồn phần trăm với sao: `gốc × (100 + 10 × lầnNângSao + 2 × (cấp − 1)) / 100` (làm tròn nửa lên); Tốc độ và chỉ số quán không đổi. Cấp hiệu lực = `min(cấp đã lưu, cấp người chơi, 20)`, nên chỉ số không bao giờ vượt trần.
+- **Chỉ số** (user chốt 2026-12-24, bỏ Thủ và Tốc độ): Máu và Tấn công cộng dồn phần trăm với sao: `gốc × (100 + 10 × lầnNângSao + 2 × (cấp − 1)) / 100` (làm tròn nửa lên), màn Nhân vật hiện đúng số quân cờ có khi vào trận; Chí mạng và chỉ số quán không đổi. Cấp hiệu lực = `min(cấp đã lưu, cấp người chơi, 20)`, nên chỉ số không bao giờ vượt trần.
 - **Quy tắc chi phí chung:** cấp tốn Coin; sao tốn mảnh (Item nhóm Fragment).
 - **Nơi lưu:** EXP người chơi và cấp nhân vật nằm ở **server** (`ServerState`); `PlayerSave` chỉ giữ bản chép. Reset Save Data xoá hết.
 - **Giao diện:** màn Nhân vật là danh sách thẻ (có nhãn Lv); bấm thẻ mở panel chi tiết có hai tab **Cấp** (xem trước → sau, nút Nâng cấp) và **Sao** (nâng sao như cũ), mũi tên ‹ › chuyển nhân vật, nút Quay lại.
@@ -87,15 +86,17 @@ Save cần lưu: thời điểm hoạt động cuối, thu nhập lý thuyết m
 
 ## Chiến đấu
 
-Chi tiết và số khởi điểm: [spec Combat](../superpowers/specs/2026-11-02-combat-design.md) (user chốt 2026-11-02).
+**Trận cờ 6×6** (user chốt 2026-12-24, thay chiến đấu theo lượt cũ và Combat 2; [D-024](../decisions/decisions.md)). Luật, bảng chiêu và số đầy đủ ở [spec Trận cờ](../superpowers/specs/2026-12-24-kattery-chess-battle-design.md); nhịp đòn và cutscene ở [spec game feel](../superpowers/specs/2026-12-25-kattery-chess-game-feel-design.md). Code chiến đấu cũ nằm trong `old/`, không biên dịch.
 
-- **Lượt:** mỗi vòng, ai còn sống đánh đúng 1 lần theo tốc độ giảm dần; hoà thì phe ta trước, rồi theo ô. Sát thương không ngẫu nhiên, không chí mạng, không né; ngẫu nhiên duy nhất là quái chọn mục tiêu theo trọng số vị trí.
-- Mỗi nhân vật có đúng 3 hành động: đánh thường, skill (hồi chiêu tính theo lượt của chính nhân vật), ultimate (cần năng lượng; năng lượng có từ đánh thường, skill và khi bị đánh, mỗi trận bắt đầu từ 0). **Combat 2 (user duyệt 2026-12-01, [spec](../superpowers/specs/2026-11-30-combat-aura-design.md)) thay năng lượng chung bằng Aura theo hàng đứng (hàng trước nhận khi trúng đòn, hàng giữa khi dùng skill, hàng cuối khi đánh thường: 20, sự kiện khác 5), thêm Nội Tại, Chọn Lõi (6 ô Đồ), Sát Thủ, đúng 3 wave mỗi màn = 3 sao; sau khi 🔨 làm xong mục này sẽ được viết lại theo đó**. Quái có đánh thường và tối đa một skill, không có ultimate.
-- **Công thức:** sát thương = max(1, làm tròn(tấn công × hệ số × 100 / (100 + thủ))); hồi máu = tấn công × hệ số, không vượt máu tối đa, không hồi sinh.
-- Đội đánh nhiều quái theo wave trong từng màn; máu, năng lượng, hồi chiêu giữ qua các wave. Quá số vòng tối đa (*khởi điểm* 60) thì thua. Trận đang đánh không được lưu: thoát giữa trận là bỏ trận, không có thưởng và thể lực đã trừ lúc vào không hoàn ([Thể lực](#thể-lực)).
-- **Công cụ trong trận:** AUTO, tốc độ x1/x2, tạm dừng và bỏ cuộc (tính thua, không hoàn thể lực). Không có nút SET, thống kê sát thương, MVP. **Từ Combat 2 có 3 sao theo màn** (user duyệt 2026-12-01, server giữ sao; xem spec Combat 2 mục 7).
-- **Thưởng:** thắng lần đầu được Gem (*khởi điểm* màn đầu 150, tăng dần), đánh lại được khoảng 1/5; bảng Item của từng màn chốt ở Trận v2. Thắng mới mở màn tiếp theo.
-- **Màn hình** (user chốt 2026-11-01): phe ta đứng bên trái. Nhân vật giữ khoảng cách, **không đứng chồng lên nhau**. Vì đội có 5 người nên bố trí theo kiểu Princess Connect; chọn chiêu theo kiểu Fate/Grand Order. Chỉ lấy giao diện chọn chiêu; luật giữ nguyên, từng nhân vật đánh theo tốc độ. Ảnh: [ui-screens.md](../references/ui-screens.md).
+- **Lượt:** người chơi đi trước. Mỗi nước chọn 1 quân và làm đúng 1 việc: đi, ăn, dùng 1 chiêu, hoặc nhập thành (nút riêng). Hết nước đi thì tự qua lượt.
+- **Ăn quân:** bên ăn đánh trước, bên kia đánh trả nếu còn sống và không choáng. Hạ được thì chiếm ô, không hạ được thì về ô cũ. Máu không tự hồi trong trận.
+- **Chiêu:** mỗi quân 3 Kĩ năng và 1 Ulti, không có nội tại. Hồi chiêu đếm theo số nước của bên mình; đầu trận Kĩ năng sẵn sàng, Ulti chờ 2 nước. Chiêu sát thương đánh thẳng, không bị đánh trả.
+- **Sát thương:** `Tấn công × % chiêu × % tấn công × % nhận × 1,5 nếu chí mạng`, tối thiểu 1, chỉ dùng số nguyên để điện thoại, web và server ra cùng một số.
+- **Thắng/thua:** thắng khi hạ Vua địch; thua khi mất Vua hoặc hết **50 lượt**. Không có sao theo màn, không có đợt quái.
+- **Phe địch:** mỗi màn xếp riêng. Máu, Tấn công, Chí mạng của từng quân địch gõ thẳng ở `StageDefinition`, không theo khoảng class (user chốt 2026-12-25). AI có mức Dễ, Vừa, Khó.
+- **Công cụ trong trận:** Auto và x2 (nhớ cho trận sau), tạm dừng, bỏ cuộc (tính thua, không hoàn thể lực).
+- **Chống gian lận:** thắng thì máy gửi các nước đã đi, server chơi lại cả trận rồi mới trao thưởng. Trận đang đánh không được lưu: thoát giữa trận là bỏ trận.
+- **Thưởng:** mỗi màn có thưởng cố định (mỗi lần thắng) và thưởng một lần (lần thắng đầu). Màn đã qua quét được bằng vé quét.
 
 ## Màn chơi
 
@@ -103,9 +104,9 @@ Chi tiết và số khởi điểm: [spec Combat](../superpowers/specs/2026-11-0
 
 - MVP có **1 chương: 5 màn đánh và 2 màn cốt truyện** (7 màn), chia thành 3 chapter seed (3 + 3 + 1 màn, chapter cuối là trận thủ lĩnh). Màn mở theo thứ tự; màn đã clear luôn mở.
 - **Màn cốt truyện** không thưởng, không tốn thể lực; hiện còn là nút giữ chỗ (bấm Tiếp tục là clear). Hội thoại thật (Chương 1: Péo, Hợp chất X, phe địch toàn tôm, boss Tôm Chúa) đã có spec, user chốt 2026-11-21: chiếu hội thoại rồi clear; thoại trước/sau ở một số trận đánh (1-5) chỉ tự chiếu một lần, thoại trước chiếu sau khi vào trận (thể lực đã trừ); xem lại ở ô Cốt truyện. Spec Cốt truyện: xem nhánh `docs/cot-truyen-spec`.
-- Vào một màn đánh cần: màn đã mở, đủ thể lực, đội có ít nhất 1 người (dưới 5 người thì hỏi xác nhận, xem [Nhân vật](#nhân-vật)). Thể lực bị trừ ngay khi vào, xem [Thể lực](#thể-lực).
+- Vào một màn đánh cần: màn đã mở, đủ thể lực, đội hình hợp lệ (xem [Nhân vật](#nhân-vật)). Thể lực bị trừ ngay khi vào, xem [Thể lực](#thể-lực).
 - **Nhiều chương/chapter** (user chốt 2026-11-26, đã làm Task 1–4 trên `feature/chapters`: [spec](../superpowers/specs/2026-11-26-multi-chapter-design.md)): màn nhóm thành **chapter** (mỗi chapter một tiêu đề, một map, có thể hơn 5 nút), kết bằng một **trận thủ lĩnh**; chapter quãng nghỉ chỉ có màn truyện. Bản đồ là một màn duy nhất, người chơi đổi chapter bằng banner ◀ ▶ "Chương X · Chapter Y" ở góc trái dưới. Chapter sau mở khi màn cuối chapter trước clear (cùng luật mở theo thứ tự, không thưởng riêng khi clear chapter, không field save mới, server không đổi). Bản 31/12 cần tối thiểu 2–3 chapter của Chương 0. Mở khoá nhân vật thân mềm theo chapter: để sau ([ideas](ideas.md)).
-- Chưa làm: độ khó Hard, quét nhanh, tự tiến màn tiếp theo.
+- Chưa làm: độ khó Hard, tự tiến màn tiếp theo.
 
 ## Thể lực
 
@@ -114,7 +115,7 @@ Chi tiết và số khởi điểm: [spec Combat](../superpowers/specs/2026-11-0
 - Tối đa **100**, hồi **1 điểm mỗi 5 phút theo giờ server** (từ Online đợt 1; trước đó theo giờ máy; user chốt 2026-11-13), **kể cả khi tắt game** (từ 0 lên đầy mất 8 giờ 20). Đầy thì không tích thêm. **Ngoại lệ (user chốt 2026-11-21, Online đợt 3):** thưởng Nhiệm vụ (nhận thể lực theo khung giờ) cộng thẳng được **vượt 100, tối đa 999**; đang từ 100 trở lên thì không hồi thêm, trừ khi vào trận kéo xuống dưới 100 thì hồi lại như thường.
 - Mỗi màn đánh tốn **10**, kể cả màn boss; màn cốt truyện tốn 0.
 - **Trừ một lần ngay khi vào trận hợp lệ**, và lưu ngay. Thua, bỏ cuộc, tắt app giữa trận đều **không hoàn**. "Thử lại" sau khi thua là một lần vào mới, trừ lại. Chỉ trừ sau khi mọi kiểm tra (màn, mở khoá, đội, cấu hình) đã qua, nên bị từ chối vào thì không mất thể lực. Nếu không lưu được thì không vào trận và không mất thể lực.
-- Nút DEV "Chiến đấu thử" (panel Cài đặt) vào thẳng, không trừ thể lực và không có thưởng.
+- Nút DEV "Đánh thử màn cờ" (panel Cài đặt) vào thẳng, không trừ thể lực và không có thưởng.
 - Không mua thể lực bằng Gem, không có vật phẩm hồi thể lực. Nguồn thể lực khác hồi tự nhiên: thưởng Nhiệm vụ (khung giờ ngày).
 - Đồng hồ chạy lùi thì không hồi và không mất thể lực. Từ Online đợt 1 tính theo giờ server, chỉnh giờ máy không đổi được thể lực; từ đợt 2 server trừ thể lực khi vào trận.
 - Reset Save Data đưa thể lực về đầy.

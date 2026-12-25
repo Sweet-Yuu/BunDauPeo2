@@ -8,7 +8,7 @@ namespace BunDauPeo.Tests
         // Phẳng: s1, b1 | b2, b3 | b4. Chapter 3 chỉ một màn.
         private static (CombatRig rig, ChapterService chapters) Rig(bool withChapters = true)
         {
-            StageDefinition Battle(string id) => CombatTestData.Stage(id, new[] { CombatTestData.Enemy() });
+            StageDefinition Battle(string id) => CombatTestData.Stage(id);
             var s1 = CombatTestData.Story("s1");
             var b1 = Battle("b1");
             var b2 = Battle("b2");

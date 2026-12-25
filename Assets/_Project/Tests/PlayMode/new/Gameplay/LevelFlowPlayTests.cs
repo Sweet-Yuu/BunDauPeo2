@@ -199,8 +199,23 @@ namespace BunDauPeo.PlayModeTests
             StringAssert.Contains($"2/{levels.MaxLevel}", GameObject.Find("LevelLineText").GetComponent<Text>().text, Where("dòng cấp"));
             Assert.AreNotEqual(hpBefore, GameObject.Find("HpText").GetComponent<Text>().text, Where("panel hiện HP mới"));
             Assert.IsFalse(GameObject.Find("LevelUpBtn_PH_760x110").GetComponent<Button>().interactable, Where("hết Coin"));
-            yield return null;
-            ScreenCapture1080.Capture("level-detail.png"); // ảnh đính kèm báo cáo; đặt cuối vì Capture đổi Canvas
+
+            // Ảnh đính kèm báo cáo, đặt cuối vì Capture đổi Canvas. Đổi tiếng thì nạp lại scene như MenuView.
+            foreach (var language in new[] { Language.Vi, Language.En })
+            {
+                _step = "U4 chụp " + language;
+                GameLanguage.Current = language;
+                SceneManager.LoadScene("Restaurant");
+                // Đếm khung hình, không đếm giây: nạp scene lâu hơn 0,5 giây thì Canvas chưa vẽ lần nào, raycast không trúng gì.
+                for (var i = 0; i < 5; i++) yield return null;
+                yield return ClickWhenReady("NavTabCharacters_PH_320x120");
+                yield return ClickWhenReady("CharacterCard0");
+                yield return new WaitForSecondsRealtime(0.5f);
+                ScreenCapture1080.Capture($"te-upgrade-{GameLanguage.Code(language)}.png");
+                yield return null; // Canvas về Overlay sau khi chụp
+                yield return ClickWhenReady("StarTabBtn_PH_320x90");
+                ScreenCapture1080.Capture($"te-star-{GameLanguage.Code(language)}.png");
+            }
         }
 
         [UnityTest, Timeout(180000)]

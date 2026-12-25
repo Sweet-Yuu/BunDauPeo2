@@ -1,0 +1,15 @@
+{
+  "name": "BunDauPeo.Combat.Old",
+  "rootNamespace": "BunDauPeo.Combat",
+  "references": [
+    "BunDauPeo.Core",
+    "BunDauPeo.Rules",
+    "BunDauPeo.Characters",
+    "BunDauPeo.Combat",
+    "BunDauPeo.Characters.Old"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "BDP_OLD"
+  ]
+}

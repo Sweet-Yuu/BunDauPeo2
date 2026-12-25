@@ -17,8 +17,8 @@ namespace BunDauPeo.Tests
     {
         private static readonly Type[] NamedTypes =
         {
-            typeof(CharacterDefinition), typeof(SkillDefinition), typeof(GachaBannerDefinition), typeof(DishDefinition),
-            typeof(CustomerDefinition), typeof(UpgradeDefinition), typeof(EnemyDefinition), typeof(StageDefinition),
+            typeof(CharacterDefinition), typeof(ChessSkillDefinition), typeof(GachaBannerDefinition), typeof(DishDefinition),
+            typeof(CustomerDefinition), typeof(UpgradeDefinition), typeof(StageDefinition),
         };
 
         [TearDown]

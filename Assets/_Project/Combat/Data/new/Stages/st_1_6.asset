@@ -14,13 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Combat::BunDauPeo.Combat.StageDefinition
   _id: st_1_6
   _kind: 0
-  _waves:
-  - _enemies:
-    - {fileID: 11400000, guid: f209cf2b1f039c14d9e8b2090f37f7a9, type: 2}
-    - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
-  - _enemies:
-    - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
-    - {fileID: 11400000, guid: 53bb3a192fc7dd54a841eba0856bd09f, type: 2}
   _staminaCost: 10
   _repeatReward:
   - Type: 1

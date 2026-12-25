@@ -134,7 +134,7 @@ namespace BunDauPeo.PlayModeTests
             var kingId = ServiceLocator.Get<Roster>().GetOwned().First(c => c.ChessClass == ChessClass.King).Id;
             var click = UiDriver.Click(go);
             Assert.AreEqual(ClickStatus.Clicked, click.Status, click.ToString());
-            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForScene(HubNav.SceneName);
             yield return null;
             var characters = Object.FindFirstObjectByType<CharactersView>();
             Assert.IsNotNull(characters);
@@ -164,7 +164,7 @@ namespace BunDauPeo.PlayModeTests
 
             var click = UiDriver.Click(ChessSteps.WinMapButton);
             Assert.AreEqual(ClickStatus.Clicked, click.Status, click.ToString());
-            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForScene(HubNav.SceneName);
             yield return null;
             Assert.IsNotNull(Object.FindFirstObjectByType<StageMapView>());
         }
@@ -205,8 +205,8 @@ namespace BunDauPeo.PlayModeTests
                 yield return Shots($"t-d2-win-mail-{tag}");
 
                 // Thua có gợi ý: Coin thừa, Gem thừa, mèo cấp 1.
-                SceneManager.LoadScene(BattleView.RestaurantScene);
-                yield return WaitForScene(BattleView.RestaurantScene);
+                SceneManager.LoadScene(HubNav.SceneName);
+                yield return WaitForScene(HubNav.SceneName);
                 _server.State.Coin = 1_000_000;
                 _server.State.CharacterLevels.Clear();
                 session.ApplyServerState(_server.State);
@@ -214,15 +214,15 @@ namespace BunDauPeo.PlayModeTests
                 yield return Shots($"t-d2-lose-tips-{tag}");
 
                 // Thua không gợi ý: cả đội ra trận, không Coin, không Gem.
-                SceneManager.LoadScene(BattleView.RestaurantScene);
-                yield return WaitForScene(BattleView.RestaurantScene);
+                SceneManager.LoadScene(HubNav.SceneName);
+                yield return WaitForScene(HubNav.SceneName);
                 _server.State.Coin = 0;
                 _server.State.Gem = 0;
                 session.ApplyServerState(_server.State);
                 yield return PlayLoss(trialTeam: false);
                 yield return Shots($"t-d2-lose-none-{tag}");
-                SceneManager.LoadScene(BattleView.RestaurantScene);
-                yield return WaitForScene(BattleView.RestaurantScene);
+                SceneManager.LoadScene(HubNav.SceneName);
+                yield return WaitForScene(HubNav.SceneName);
             }
         }
 
@@ -302,7 +302,7 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
             yield return TitleDriver.TapToEnter(ButtonTimeout);
-            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForScene(HubNav.SceneName);
         }
     }
 }

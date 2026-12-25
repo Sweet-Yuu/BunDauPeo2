@@ -7,22 +7,18 @@ using static BunDauPeo.EditorTools.GachaSceneBuilder;
 
 namespace BunDauPeo.EditorTools
 {
-    // Dựng scene StageSelect bằng code theo spec Combat 5.2, cùng khuôn BattleSceneBuilder. Hình đều là Image (nút tròn Knob, đoạn nối là
+    // Dựng scene StageSelect bằng code theo spec Combat 5.2. Hình đều là Image (nút tròn Knob, đoạn nối là
     // hình vuông đặc xoay, ổ khoá và dấu tích ghép từ hình vuông); chữ là Text của uGUI (docs dự án thắng skill ui-ugui).
     internal static class StageSelectSceneBuilder
     {
         private static readonly Color Background = new(0.10f, 0.12f, 0.18f);
         private static readonly Color Gold = new(1f, 0.85f, 0.4f);
         private static readonly Color CardColor = new(0.16f, 0.18f, 0.26f);
-        private static readonly Color CardFrame = new(0.30f, 0.33f, 0.45f);
         private static readonly Color ButtonColor = new(0.30f, 0.50f, 0.90f);
         private static readonly Color Warning = new(1f, 0.65f, 0.45f);
         private static readonly Color LockedColor = new(0.35f, 0.36f, 0.42f);
         private static readonly Color Dark = new(0.10f, 0.10f, 0.14f);
         private static readonly Color EnemyColor = new(0.55f, 0.12f, 0.15f);
-
-        // Hộp xác nhận của Chọn đội (SmallConfirm, StaffConfirm) giữ cỡ cũ; test đọc lại hằng này.
-        internal static readonly Vector2 ConfirmSize = new(900, 380);
 
         private static readonly Vector2 Center = new(0.5f, 0.5f);
         private static readonly Vector2 TopLeft = new(0, 1);
@@ -152,7 +148,6 @@ namespace BunDauPeo.EditorTools
 
             var info = BuildInfoPopup(canvas);
             var story = BuildStoryPopup(canvas, sprite, font);
-            BuildTeamPopup(canvas, sprite, knob, font);
 
             var viewObject = NewRect("StageMapView", canvas);
             var view = viewObject.gameObject.AddComponent<StageMapView>();
@@ -400,7 +395,7 @@ namespace BunDauPeo.EditorTools
             sweepLabel.fontSize = 38;
             sweepLabel.supportRichText = true;
             var prepare = Push(box, "PrepareButton_PH_500x130", 780, 692, 500, 130, Green);
-            BattleSceneBuilder.Localized(prepare, "stage.prepare");
+            GachaSceneBuilder.Localized(prepare, "stage.prepare");
             var cancel = Push(box, "CancelButton", 1390, 20, 90, 80, Grey);
             cancel.GetComponentInChildren<Text>().text = "X";
             root.gameObject.SetActive(false);
@@ -470,7 +465,7 @@ namespace BunDauPeo.EditorTools
             Place(title.rectTransform, Center, Center, new Vector2(0, 150), new Vector2(800, 70));
             var body = Line(box, font, "BodyText", 42, Color.white, 20, 800);
             var message = Line(box, font, "MessageText", 32, Warning, -70, 800);
-            var proceed = BattleSceneBuilder.LabelButton("ContinueButton", box, sprite, font, "common.continue", ButtonColor, Center, new Vector2(0, -200), new Vector2(340, 100));
+            var proceed = GachaSceneBuilder.LabelButton("ContinueButton", box, sprite, font, "common.continue", ButtonColor, Center, new Vector2(0, -200), new Vector2(340, 100));
             var close = BackButton("CloseButton", box, sprite, font);
             root.gameObject.SetActive(false);
 
@@ -486,154 +481,6 @@ namespace BunDauPeo.EditorTools
             return popup;
         }
 
-        // Trang kín màn (T1, spec UI hub 5.5): lưới 16 thẻ chân dung 150×190 (8×2, phân trang); hàng dưới: 5 chip 150×120 chia theo
-        // đội hình tự xếp bên trái, Vào trận bên phải; Huỷ là nút Quay lại trên-trái. Toạ độ từ tâm hộp nội dung (1920×960 trên thanh).
-        // Hai hộp xác nhận nằm trong cùng nền chặn chạm và tắt sẵn (thể lực chưa bị trừ khi hộp mở); chúng giữ cỡ cũ, vẽ trên thanh.
-        private static TeamSelectPopup BuildTeamPopup(RectTransform canvas, Sprite sprite, Sprite knob, Font font)
-        {
-            var holder = NewRect("TeamSelectPopup", canvas);
-            Stretch(holder);
-            var root = NewRect("TeamRoot", holder);
-            Stretch(root);
-            AddImage(root, null, Background, raycast: true);
-            var box = PageBox(root, "TeamBox");
-
-            var title = NewText("Title", box, font, "", 48, TextAnchor.MiddleCenter, Gold);
-            title.fontStyle = FontStyle.Bold;
-            Place(title.rectTransform, Center, Center, new Vector2(0, 395), new Vector2(1200, 60));
-
-            var cards = new TeamCardView[TeamSelectPopup.CardsPerPage];
-            for (var i = 0; i < cards.Length; i++)
-                cards[i] = BuildTeamCard(box, i, sprite, knob, font);
-
-            var prev = NewButton("PrevButton", box, sprite, font, "<", CardFrame, Center, new Vector2(-130, -75), new Vector2(100, 60));
-            var next = NewButton("NextButton", box, sprite, font, ">", CardFrame, Center, new Vector2(130, -75), new Vector2(100, 60));
-            var page = NewText("PageText", box, font, "1/1", 32, TextAnchor.MiddleCenter, Color.white);
-            Place(page.rectTransform, Center, Center, new Vector2(0, -75), new Vector2(120, 50));
-
-            var header = NewText("TeamHeader", box, font, "", 34, TextAnchor.MiddleCenter, Gold);
-            Place(header.rectTransform, Center, Center, new Vector2(-405, -130), new Vector2(790, 46));
-            // Ô 0-1 hàng trước, 2-3 hàng giữa, 4 hàng sau (BattleFormation): nhãn nằm giữa nhóm của nó.
-            var positions = new[] { -645f, -325f, -85f };
-            var widths = new[] { 310f, 310f, 150f };
-            var labels = new Text[3];
-            for (var i = 0; i < labels.Length; i++)
-            {
-                labels[i] = NewText($"PositionLabel{i}", box, font, "", 26, TextAnchor.MiddleCenter, Color.white);
-                Place(labels[i].rectTransform, Center, Center, new Vector2(positions[i], -178), new Vector2(widths[i], 34));
-            }
-
-            var chips = new Image[5];
-            var chipTexts = new Text[5];
-            for (var i = 0; i < chips.Length; i++)
-            {
-                var chip = NewRect($"Chip{i}", box);
-                Place(chip, Center, Center, new Vector2(-725 + i * 160, -255), new Vector2(150, 120));
-                chips[i] = AddImage(chip, sprite, CardFrame, raycast: false);
-                chipTexts[i] = NewText("Text", chip, font, "-", 24, TextAnchor.MiddleCenter, Color.white);
-                Stretch(chipTexts[i].rectTransform, 4);
-                FitText(chipTexts[i], 24);
-            }
-
-            var message = NewText("MessageText", box, font, "", 32, TextAnchor.MiddleCenter, Warning);
-            Place(message.rectTransform, Center, Center, new Vector2(0, -385), new Vector2(1200, 40));
-            var cancel = BackButton("CancelButton", box, sprite, font);
-            var start = BattleSceneBuilder.LabelButton("StartButton", box, sprite, font, "combat.start", ButtonColor, Center, new Vector2(660, -255), new Vector2(300, 100));
-
-            var small = BuildConfirm(root, sprite, font, "SmallConfirm", "combat.start", "common.no", out var smallText, out var smallYes, out var smallNo);
-            root.gameObject.SetActive(false);
-
-            var popup = holder.gameObject.AddComponent<TeamSelectPopup>();
-            var so = new SerializedObject(popup);
-            so.FindProperty("_root").objectReferenceValue = root.gameObject;
-            so.FindProperty("_title").objectReferenceValue = title;
-            SetRefs(so.FindProperty("_cards"), cards);
-            so.FindProperty("_prevButton").objectReferenceValue = prev;
-            so.FindProperty("_nextButton").objectReferenceValue = next;
-            so.FindProperty("_pageText").objectReferenceValue = page;
-            so.FindProperty("_teamHeader").objectReferenceValue = header;
-            SetRefs(so.FindProperty("_positionLabels"), labels);
-            SetRefs(so.FindProperty("_chips"), chips);
-            SetRefs(so.FindProperty("_chipTexts"), chipTexts);
-            so.FindProperty("_messageText").objectReferenceValue = message;
-            so.FindProperty("_cancelButton").objectReferenceValue = cancel;
-            so.FindProperty("_startButton").objectReferenceValue = start;
-            so.FindProperty("_smallConfirmRoot").objectReferenceValue = small.gameObject;
-            so.FindProperty("_smallConfirmText").objectReferenceValue = smallText;
-            so.FindProperty("_smallYesButton").objectReferenceValue = smallYes;
-            so.FindProperty("_smallNoButton").objectReferenceValue = smallNo;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            return popup;
-        }
-
-        // Thẻ chân dung 150×190 ở lưới 8 cột (x -665..665, cách 190) × 2 hàng (y 260, 55): ô màu class 140×140 phía trên chứa
-        // nhãn quán (trên) và dòng độ hiếm kèm sao (dưới); tên dưới ô; dấu tích góc trên phải khi đang trong đội.
-        private static TeamCardView BuildTeamCard(RectTransform box, int index, Sprite sprite, Sprite knob, Font font)
-        {
-            var root = NewRect($"TeamCard{index}", box);
-            Place(root, Center, Center, new Vector2(-665 + index % 8 * 190, 260 - index / 8 * 205), new Vector2(150, 190));
-            var frame = AddImage(root, sprite, CardFrame, raycast: true);
-            var button = root.gameObject.AddComponent<Button>();
-            button.targetGraphic = frame;
-
-            var body = NewRect("Body", root);
-            Stretch(body, 5);
-            AddImage(body, sprite, CardColor, raycast: false);
-            var portraitRect = NewRect("Portrait", root);
-            Place(portraitRect, Center, Center, new Vector2(0, 20), new Vector2(140, 140));
-            var portrait = AddImage(portraitRect, null, Color.white, raycast: false);
-
-            var info = NewText("Info", root, font, "", 22, TextAnchor.MiddleCenter, Color.white);
-            Place(info.rectTransform, Center, Center, new Vector2(0, -30), new Vector2(130, 30));
-            FitText(info, 22);
-            var name = NewText("Name", root, font, "", 26, TextAnchor.MiddleCenter, Color.white);
-            name.fontStyle = FontStyle.Bold;
-            Place(name.rectTransform, Center, Center, new Vector2(0, -72), new Vector2(140, 36));
-            FitText(name, 26);
-            var check = BuildCheckBadge(root, knob, new Vector2(50, 70));
-
-            var view = root.gameObject.AddComponent<TeamCardView>();
-            var so = new SerializedObject(view);
-            so.FindProperty("_button").objectReferenceValue = button;
-            so.FindProperty("_frame").objectReferenceValue = frame;
-            so.FindProperty("_portrait").objectReferenceValue = portrait;
-            so.FindProperty("_name").objectReferenceValue = name;
-            so.FindProperty("_info").objectReferenceValue = info;
-            so.FindProperty("_check").objectReferenceValue = check.gameObject;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            root.gameObject.SetActive(false);
-            return view;
-        }
-
-        // Tên dài không được tràn ô: thu chữ tới 16 rồi mới xuống dòng/cắt.
-        private static void FitText(Text text, int maxSize)
-        {
-            text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 16;
-            text.resizeTextMaxSize = maxSize;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-        }
-
-        // Hộp xác nhận Có/Không nằm trong nền popup, có nền tối riêng chặn chạm; tắt sẵn.
-        private static RectTransform BuildConfirm(RectTransform parent, Sprite sprite, Font font, string name, string yesKey, string noKey,
-            out Text text, out Button yes, out Button no)
-        {
-            var confirm = NewRect(name + "Root", parent);
-            Stretch(confirm);
-            AddImage(confirm, null, new Color(0f, 0f, 0f, 0.5f), raycast: true);
-            NavBarBuilder.OverBar(confirm);
-            var box = NewRect(name + "Box", confirm);
-            Place(box, Center, Center, Vector2.zero, ConfirmSize);
-            AddImage(box, sprite, CardFrame, raycast: false);
-            text = NewText(name + "Text", box, font, "", 42, TextAnchor.MiddleCenter, Color.white);
-            Place(text.rectTransform, Center, Center, new Vector2(0, 70), new Vector2(820, 170));
-            yes = BattleSceneBuilder.LabelButton(name + "YesButton", box, sprite, font, yesKey, ButtonColor, Center, new Vector2(-190, -100), new Vector2(340, 110));
-            no = BattleSceneBuilder.LabelButton(name + "NoButton", box, sprite, font, noKey, new Color(0.45f, 0.47f, 0.55f), Center, new Vector2(190, -100), new Vector2(340, 110));
-            confirm.gameObject.SetActive(false);
-            return confirm;
-        }
-
         private static Text Line(RectTransform parent, Font font, string name, int size, Color color, float y, float width)
         {
             var text = NewText(name, parent, font, "", size, TextAnchor.MiddleCenter, color);
@@ -647,12 +494,6 @@ namespace BunDauPeo.EditorTools
             var text = NewText(name, parent, font, "", size, TextAnchor.MiddleLeft, color);
             Place(text.rectTransform, Center, Center, new Vector2(460, y), new Vector2(640, height));
             return text;
-        }
-
-        private static void SetRefs(SerializedProperty array, Object[] values)
-        {
-            array.arraySize = values.Length;
-            for (var i = 0; i < values.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
     }
 }

@@ -28,8 +28,6 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _levelLineText;
         [SerializeField] private Text _hpText;
         [SerializeField] private Text _attackText;
-        [SerializeField] private Text _defenseText;
-        [SerializeField] private Text _speedText;
         // Tab Cấp.
         [SerializeField] private Text _levelChangeText;
         [SerializeField] private Text _levelPreviewText;
@@ -283,13 +281,10 @@ namespace BunDauPeo.UI
             _levelLineText.text = CharactersViewText.LevelLine(row.Level, cap);
             _hpText.text = CharactersViewText.StatLine("hp", row.Now.HP, row.Now.HP, true);
             _attackText.text = CharactersViewText.StatLine("attack", row.Now.Attack, row.Now.Attack, true);
-            _defenseText.text = CharactersViewText.StatLine("defense", row.Now.Defense, row.Now.Defense, true);
-            _speedText.text = CharactersViewText.StatLine("speed", row.Now.Speed, row.Now.Speed, true);
 
             // Tab Sao: hành vi cũ.
             _starPreviewText.text = string.Join("   ", CharactersViewText.StatLine("hp", row.Now.HP, row.Next.HP, row.IsMax),
-                CharactersViewText.StatLine("attack", row.Now.Attack, row.Next.Attack, row.IsMax),
-                CharactersViewText.StatLine("defense", row.Now.Defense, row.Next.Defense, row.IsMax));
+                CharactersViewText.StatLine("attack", row.Now.Attack, row.Next.Attack, row.IsMax));
             _fragmentsText.text = CharactersViewText.FragmentsLine(row);
             _starUpLabel.text = CharactersViewText.ButtonLabel(row);
             _starUpButton.interactable = row.CanStarUp;
@@ -303,8 +298,7 @@ namespace BunDauPeo.UI
                 ? UiText.Format("characters.level_now", row.Level, row.Level + 1)
                 : UiText.Format("characters.level_max", row.Level);
             _levelPreviewText.text = string.Join("   ", CharactersViewText.StatLine("hp", preview.Before.HP, preview.After.HP, !preview.HasNext),
-                CharactersViewText.StatLine("attack", preview.Before.Attack, preview.After.Attack, !preview.HasNext),
-                CharactersViewText.StatLine("defense", preview.Before.Defense, preview.After.Defense, !preview.HasNext));
+                CharactersViewText.StatLine("attack", preview.Before.Attack, preview.After.Attack, !preview.HasNext));
             _levelCapText.text = UiText.Format("characters.level_cap", cap);
             _coinText.text = UiText.Format("characters.need_coin", coinCost, coinHave);
             _levelUpLabel.text = CharactersViewText.UpgradeButtonLabel(coinCost);

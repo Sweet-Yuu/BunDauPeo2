@@ -15,7 +15,7 @@ namespace BunDauPeo.Tests
         [SetUp]
         public void SetUp()
         {
-            var a = CombatTestData.Hero("a", hp: 1000, attack: 100, defense: 50, speed: 110);
+            var a = CombatTestData.Hero("a", hp: 1000, attack: 100);
             var b = CombatTestData.Hero("b");
             var catalog = TestData.Catalog(a, b);
             _save = new PlayerSave();
@@ -41,7 +41,6 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(rows[0].IsMax);
             Assert.AreEqual(1000, rows[0].Now.HP);
             Assert.AreEqual(1100, rows[0].Next.HP);
-            Assert.AreEqual(110, rows[0].Next.Speed);
         }
 
         [Test]

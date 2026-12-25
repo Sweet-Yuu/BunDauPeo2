@@ -50,7 +50,7 @@ namespace BunDauPeo.EditorTools
             var options = new Object[Keys.Length];
             for (var i = 0; i < Keys.Length; i++)
             {
-                var option = BattleSceneBuilder.LabelButton("CutsceneOption_PH_220x84", section, sprite, font, Keys[i], Color.white, left, new Vector2(310 + 228 * i, 0), new Vector2(220, 84));
+                var option = GachaSceneBuilder.LabelButton("CutsceneOption_PH_220x84", section, sprite, font, Keys[i], Color.white, left, new Vector2(310 + 228 * i, 0), new Vector2(220, 84));
                 var label = option.GetComponentInChildren<Text>();
                 label.resizeTextForBestFit = true;
                 label.resizeTextMinSize = 20;

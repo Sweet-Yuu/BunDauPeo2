@@ -30,10 +30,6 @@ namespace BunDauPeo.Tests
             });
 
         [Test]
-        public void TeamSelectPage_FullScreen_BackTopLeft() =>
-            WithLobby(scene => FullScreenPage(scene, "TeamRoot", "TeamBox/CancelButton", typeof(TeamSelectPopup)));
-
-        [Test]
         public void StoryPage_FullScreen_BackTopLeft() =>
             WithLobby(scene => FullScreenPage(scene, "StoryRoot", "StoryBox/CloseButton", typeof(StoryPlaceholderPopup)));
 

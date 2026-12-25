@@ -25,13 +25,11 @@ namespace BunDauPeo.UI
         private const string ConfirmPrompt = "Xoá TOÀN BỘ dữ liệu đã lưu và đưa game về như mới?\nKhông thể hoàn tác.";
         private const string ResetFailedMessage = "RESET THẤT BẠI: không xoá hay ghi được file save (đang bị khoá?).\nThử lại.";
 
-        // Scene panel DEV còn nạp: nạp lại khi đổi ngôn ngữ, Chiến đấu thử.
-        public static readonly string[] SceneNames = { BattleView.RestaurantScene, BattleView.BattleScene };
+        // Scene panel DEV còn nạp: nạp lại khi đổi ngôn ngữ, đánh thử màn cờ.
+        public static readonly string[] SceneNames = { HubNav.SceneName, ChessBattleView.SceneName };
 
         private static GameObject _root;
         private static Action _openPanel;
-        // Màn mà nút "Chiến đấu thử" dùng; nút "Màn thử" xoay vòng nó.
-        private static string _trialStageId;
         private static int _itemIndex;
         // Trận cờ thử: số màn của chương 1 và đội có Hậu hay Tượng.
         private static int _chessStage = 1;
@@ -43,7 +41,6 @@ namespace BunDauPeo.UI
         {
             _root = null;
             _openPanel = null;
-            _trialStageId = null;
             _itemIndex = 0;
             _chessStage = 1;
             _chessQueen = false;
@@ -54,11 +51,10 @@ namespace BunDauPeo.UI
         {
             if (_root != null) return;
 
-            CombatService combat;
             try
             {
                 ServiceLocator.Get<RestaurantService>();
-                combat = ServiceLocator.Get<CombatService>();
+                ServiceLocator.Get<CombatService>();
             }
             catch (InvalidOperationException)
             {
@@ -77,21 +73,20 @@ namespace BunDauPeo.UI
             // Khớp theo chiều cao như các màn khác, để panel không lấn lên thẻ trận ở màn rộng.
             scaler.matchWidthOrHeight = 1f;
 
-            _trialStageId = NextBattleStageId(combat.Config.Stages, null);
             var font = UiFont.Load();
-            BuildSettings(font, combat);
+            BuildSettings(font);
         }
 
-        // Đường duy nhất mở panel: Menu → DEV của hub và Menu tạm dừng của trận.
+        // Đường duy nhất mở panel: Menu → DEV của hub.
         public static void OpenSettings() => _openPanel?.Invoke();
 
         public static string LanguageButtonLabel(Language current) => current == Language.En ? "Language: English" : "Ngôn ngữ: Tiếng Việt";
 
-        // Battle không nạp lại: scene đang chạy trận, nạp lại làm hỏng trận.
-        public static bool ShouldReloadScene(string activeScene) => activeScene != BattleView.BattleScene;
+        // Trận cờ không nạp lại: scene đang chạy trận, nạp lại làm hỏng trận.
+        public static bool ShouldReloadScene(string activeScene) => activeScene != ChessBattleView.SceneName;
 
         // Trang kín màn của hub đang mở (Chọn đội...) giữ ảnh chụp đội cũ: đóng trước khi lưu hay xoá save, kẻo Huỷ sau đó ghi đội cũ
-        // vào save mới (D-005, L-035). Battle không có hub.
+        // vào save mới (D-005, L-035). Trận cờ không có hub.
         private static void CloseHubPages()
         {
             var hub = UnityEngine.Object.FindFirstObjectByType<HubNav>();
@@ -112,19 +107,15 @@ namespace BunDauPeo.UI
             if (!ServiceLocator.Get<LanguageSwitcher>().Set(next)) return "Chưa lưu được, giữ ngôn ngữ cũ";
 
             var scene = SceneManager.GetActiveScene().name;
-            // shortcut: Battle không vẽ lại khi đổi ngôn ngữ, làm khi hub có nút đổi ngôn ngữ cho người chơi.
+            // shortcut: trận cờ không vẽ lại khi đổi ngôn ngữ, làm khi hub có nút đổi ngôn ngữ cho người chơi.
             if (!ShouldReloadScene(scene)) return "Ngôn ngữ đổi khi rời trận";
 
             SceneManager.LoadScene(scene);
             return "";
         }
 
-        // Mọi nút DEV nằm trong panel Cài đặt, chỉ người thử bấm Menu → DEV mới mở; ngoài panel không có nút nào nên không đè nút game (L-025).
-        // Panel sống qua Về Tiêu đề (máy khác, Xoá tài khoản) còn service thì dựng lại: lấy service lúc bấm, không giữ bản cũ.
-        private static CombatService Combat() => ServiceLocator.Get<CombatService>();
-
         // Chuyển màn do thanh dưới của hub làm. Reset luôn qua hộp xác nhận (D-005).
-        private static void BuildSettings(Font font, CombatService combat)
+        private static void BuildSettings(Font font)
         {
             // Nền mờ chặn bấm xuyên xuống game khi panel mở.
             var dim = NewDim("SettingsPanel");
@@ -141,16 +132,6 @@ namespace BunDauPeo.UI
             AddButton(box, font, "Reset nhiệm vụ", new Vector2(Left, 555), Width, async () => await ServiceLocator.Get<DevCommands>().ResetMissionsAsync());
             AddButton(box, font, $"+Thể lực {StaminaGrant}", new Vector2(Right, 555), Width,
                 async () => await ServiceLocator.Get<DevCommands>().AddStaminaAsync(StaminaGrant));
-            AddButton(box, font, "Chiến đấu thử", new Vector2(Left, 475), Width, () =>
-            {
-                if (StartTrialBattle(Combat())) dim.gameObject.SetActive(false);
-            });
-            Text stageLabel = null;
-            stageLabel = AddButton(box, font, StageLabel(combat), new Vector2(Right, 475), Width, () =>
-            {
-                _trialStageId = NextBattleStageId(Combat().Config.Stages, _trialStageId);
-                stageLabel.text = StageLabel(Combat());
-            });
             AddButton(box, font, "Hồi đầy thể lực", new Vector2(Left, 395), Width, async () => await ServiceLocator.Get<DevCommands>().RefillStaminaAsync());
             AddButton(box, font, $"+{CoinGrant} Coin", new Vector2(Right, 395), Width,
                 async () => await ServiceLocator.Get<DevCommands>().AddCoinAsync(CoinGrant));
@@ -207,7 +188,7 @@ namespace BunDauPeo.UI
                 confirm.gameObject.SetActive(true);
             });
             // Quà thử (đợt 4): chỉ chế độ Local (UGS lấy quà từ Dashboard). Ghi gifts.json cạnh save; mở Hộp thư là thấy.
-            var giftLabel = AddButton(box, font, "Quà thử", new Vector2(Left, 155), Width, () =>
+            var giftLabel = AddButton(box, font, "Quà thử", new Vector2(Left, 475), Width, () =>
             {
                 if (ServiceLocator.Get<IGameServer>() is LocalGameServer local && !string.IsNullOrEmpty(local.GiftsPath))
                     System.IO.File.WriteAllText(local.GiftsPath, SampleGiftJson(ServiceLocator.Get<ServerTime>().UtcNow));
@@ -215,13 +196,11 @@ namespace BunDauPeo.UI
             var giftButton = giftLabel.transform.parent.gameObject;
             giftButton.name = "SampleGiftButton";
             var chess = BuildChessTrial(font);
-            AddButton(box, font, "Đánh thử màn cờ", new Vector2(Right, 155), Width, () =>
+            AddButton(box, font, "Đánh thử màn cờ", new Vector2(Right, 475), Width, () =>
             {
                 dim.gameObject.SetActive(false);
                 chess.SetActive(true);
             });
-            // Hàng nút cuối lấn vào hộp xác nhận: hộp phải nằm trên để đọc được câu hỏi xoá.
-            confirm.SetAsLastSibling();
             dim.gameObject.SetActive(false);
             _openPanel = () =>
             {
@@ -351,46 +330,6 @@ namespace BunDauPeo.UI
             label.color = UiPalette.Current.Dev.Text;
             label.raycastTarget = false;
             return label;
-        }
-
-        // Đội trống thì thêm tối đa một đội đầy từ người đã sở hữu, theo thứ tự sở hữu; trả số người thêm.
-        public static int FillTeamIfEmpty(Roster roster)
-        {
-            if (roster.GetBattleTeam().Count > 0) return 0;
-
-            var added = 0;
-            foreach (var character in roster.GetOwned())
-            {
-                if (added >= Roster.MaxBattleTeamSize) break;
-                if (roster.AddToTeam(character.Id)) added++;
-            }
-
-            return added;
-        }
-
-        // Màn Battle kế sau currentId, vòng lại; null hoặc không thấy (kể cả màn Story) thì màn Battle đầu tiên.
-        public static string NextBattleStageId(StageCatalog catalog, string currentId)
-        {
-            if (catalog == null) return null;
-
-            var ids = catalog.Items.Where(s => s != null && s.Kind == StageKind.Battle).Select(s => s.Id).ToList();
-            if (ids.Count == 0) return null;
-
-            var index = ids.IndexOf(currentId);
-            return ids[(index + 1) % ids.Count];
-        }
-
-        private static string StageLabel(CombatService combat) =>
-            $"Màn thử: {(combat.Config.Stages != null && combat.Config.Stages.TryGet(_trialStageId, out var stage) ? stage.DisplayName : "-")}";
-
-        private static bool StartTrialBattle(CombatService combat)
-        {
-            FillTeamIfEmpty(ServiceLocator.Get<Roster>());
-            var result = combat.StartBattle(_trialStageId);
-            Debug.Log($"DevOverlay: StartBattle({_trialStageId}) = {result.Status}");
-            if (result.Status != StartBattleStatus.Success) return false;
-            SceneManager.LoadScene(BattleView.BattleScene);
-            return true;
         }
 
         private static string NextItemId()

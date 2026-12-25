@@ -15,130 +15,6 @@ namespace BunDauPeo.Tests
 {
     public class CombatServiceTests
     {
-        // GameSessionReset_ThroughResetCompleted_ClearsCurrent: ResetToDefaults đưa GameLanguage.Current về En.
-        [TearDown]
-        public void TearDown() => GameLanguage.Current = Language.Vi;
-
-        private static CharacterDefinition Hero(string id, CharacterClass cls = CharacterClass.Fighter) =>
-            CombatTestData.Hero(id, cls);
-
-        private static Roster RosterWith(params CharacterDefinition[] owned)
-        {
-            var roster = new Roster(new PlayerSave(), TestData.Catalog(owned));
-            foreach (var hero in owned) roster.Add(hero.Id);
-            return roster;
-        }
-
-        private static Roster TeamOf(params CharacterDefinition[] heroes)
-        {
-            var roster = RosterWith(heroes);
-            foreach (var hero in heroes) roster.AddToTeam(hero.Id);
-            return roster;
-        }
-
-        private static string[] TeamIds(Roster roster) => roster.GetBattleTeam().Select(c => c.Id).ToArray();
-
-        private static CombatConfig ConfigWith(params StageDefinition[] stages) =>
-            CombatTestData.Config(so => so.FindProperty("_stages").objectReferenceValue = CombatTestData.Catalog(stages));
-
-        private static StageDefinition Battle(string id) => CombatTestData.Stage(id, new[] { CombatTestData.Enemy() });
-
-        [Test]
-        public void StartBattle_Success_BuildsSessionFromBattleTeam()
-        {
-            var service = CombatTestData.Service(roster: TeamOf(Hero("a"), Hero("m", CharacterClass.Mage)));
-
-            var result = service.StartBattle("st_a");
-
-            Assert.AreEqual(StartBattleStatus.Success, result.Status);
-            Assert.AreSame(result.Session, service.Current);
-            CollectionAssert.AreEqual(new[] { "a", "m" }, result.Session.Allies.Select(u => u.DisplayName).ToArray());
-            Assert.AreEqual("st_a", result.Session.Stage.Id);
-            Assert.AreEqual(1, result.Session.Enemies.Count);
-        }
-
-        [Test]
-        public void StartBattle_UnknownStage()
-        {
-            var service = CombatTestData.Service(roster: TeamOf(Hero("a")));
-
-            foreach (var id in new[] { "nope", "", null })
-            {
-                var result = service.StartBattle(id);
-
-                Assert.AreEqual(StartBattleStatus.UnknownStage, result.Status, $"id = '{id}'");
-                Assert.IsNull(result.Session, $"id = '{id}'");
-            }
-
-            Assert.IsNull(service.Current);
-        }
-
-        [Test]
-        public void StartBattle_StoryStage_NotBattle()
-        {
-            var service = CombatTestData.Service(ConfigWith(CombatTestData.Story("story"), Battle("st_a")), TeamOf(Hero("a")));
-
-            var result = service.StartBattle("story");
-
-            Assert.AreEqual(StartBattleStatus.NotBattle, result.Status);
-            Assert.IsNull(service.Current);
-        }
-
-        [Test]
-        public void StartBattle_EmptyTeam()
-        {
-            var service = CombatTestData.Service(roster: RosterWith(Hero("a")));
-
-            Assert.AreEqual(StartBattleStatus.EmptyTeam, service.StartBattle("st_a").Status);
-            Assert.IsNull(service.Current);
-        }
-
-        [Test]
-        public void StartBattle_CharacterFailsValidate_InvalidCharacter_CurrentUnchanged()
-        {
-            var good = Hero("good");
-            var broken = Hero("broken");
-            TestData.Edit(broken, so => so.FindProperty("_stars").intValue = 9);
-            var roster = RosterWith(good, broken);
-            roster.AddToTeam("good");
-            var service = CombatTestData.Service(roster: roster);
-            var first = service.StartBattle("st_a").Session;
-            Assert.IsNotNull(first);
-
-            roster.AddToTeam("broken");
-            var result = service.StartBattle("st_a");
-
-            Assert.AreEqual(StartBattleStatus.InvalidCharacter, result.Status);
-            Assert.IsNull(result.Session);
-            Assert.AreSame(first, service.Current, "a failed start leaves the running battle alone");
-        }
-
-        [Test]
-        public void StartBattle_SkillBreaksCombatRules_InvalidCharacter()
-        {
-            // TestData.Character qua được Validate() nhưng skill hồi chiêu 0 và ultimate giá 0 vi phạm CombatSkillRules.
-            var service = CombatTestData.Service(roster: TeamOf(TestData.Character("plain")));
-
-            var result = service.StartBattle("st_a");
-
-            Assert.AreEqual(StartBattleStatus.InvalidCharacter, result.Status);
-            Assert.IsNull(service.Current);
-        }
-
-        [Test]
-        public void InvalidConfig_NotRunning_StartBattleInvalidConfig()
-        {
-            var config = CombatTestData.Config(so => so.FindProperty("_maxRounds").intValue = 0);
-            LogAssert.Expect(LogType.Error, new Regex("invalid config"));
-
-            var service = CombatTestData.Service(config, TeamOf(Hero("a")));
-
-            Assert.IsFalse(service.IsRunning);
-            Assert.AreSame(config, service.Config);
-            Assert.AreEqual(StartBattleStatus.InvalidConfig, service.StartBattle("st_a").Status);
-            Assert.IsNull(service.Current);
-        }
-
         [Test]
         public void InvalidConfig_NullStages_ConstructorDoesNotThrow()
         {
@@ -146,81 +22,9 @@ namespace BunDauPeo.Tests
             LogAssert.Expect(LogType.Error, new Regex("invalid config"));
 
             CombatService service = null;
-            Assert.DoesNotThrow(() => service = CombatTestData.Service(config, TeamOf(Hero("a"))));
+            Assert.DoesNotThrow(() => service = CombatTestData.Service(config));
 
             Assert.IsFalse(service.IsRunning);
-            Assert.AreEqual(StartBattleStatus.InvalidConfig, service.StartBattle("st_a").Status);
-        }
-
-        [Test]
-        public void EndBattle_ClearsCurrent()
-        {
-            var service = CombatTestData.Service(roster: TeamOf(Hero("a")));
-            service.StartBattle("st_a");
-
-            service.EndBattle();
-
-            Assert.IsNull(service.Current);
-        }
-
-        [Test]
-        public void ResetRuntime_ClearsCurrentAutoAndFast()
-        {
-            var service = CombatTestData.Service(roster: TeamOf(Hero("a")));
-            service.StartBattle("st_a");
-            service.AutoEnabled = true;
-            service.FastEnabled = true;
-
-            service.ResetRuntime();
-
-            Assert.IsNull(service.Current);
-            Assert.IsFalse(service.AutoEnabled);
-            Assert.IsFalse(service.FastEnabled);
-        }
-
-        [Test]
-        public void GameSessionReset_ThroughResetCompleted_ClearsCurrent()
-        {
-            var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
-            Directory.CreateDirectory(dir);
-            try
-            {
-                var a = Hero("a");
-                var session = new GameSession(new SaveService(Path.Combine(dir, "save.json")), TestData.Catalog(a),
-                    TestData.Config(new[] { new CurrencyAmount(CurrencyType.Coin, 500) }, a));
-                session.Roster.Add("a"); // nhân vật khởi đầu do server cấp, không phải session
-                session.Roster.AddToTeam("a");
-                var service = CombatTestData.Service(roster: session.Roster, persist: session.Persist);
-                session.ResetCompleted += service.ResetRuntime;
-                Assert.AreEqual(StartBattleStatus.Success, service.StartBattle("st_a").Status);
-                service.AutoEnabled = true;
-
-                Assert.IsTrue(session.ResetToDefaults());
-
-                Assert.IsNull(service.Current, "Reset Save Data cancels the running battle (D-005)");
-                Assert.IsFalse(service.AutoEnabled);
-            }
-            finally
-            {
-                Directory.Delete(dir, true);
-            }
-        }
-
-        [Test]
-        public void AutoAndFast_DefaultOff_KeptAcrossBattles()
-        {
-            var service = CombatTestData.Service(roster: TeamOf(Hero("a")));
-            Assert.IsFalse(service.AutoEnabled);
-            Assert.IsFalse(service.FastEnabled);
-            service.StartBattle("st_a");
-            service.AutoEnabled = true;
-            service.FastEnabled = true;
-
-            service.EndBattle();
-            service.StartBattle("st_a");
-
-            Assert.IsTrue(service.AutoEnabled);
-            Assert.IsTrue(service.FastEnabled);
         }
 
         [Test]
@@ -238,48 +42,6 @@ namespace BunDauPeo.Tests
                 Assert.AreEqual(result, service.Persist(), $"persist returns {result}");
                 Assert.AreEqual(1, calls, $"persist returns {result}");
             }
-        }
-
-        [Test]
-        public void DevFillTeam_EmptyTeam_AddsUpToFiveOwned()
-        {
-            var three = RosterWith(Hero("a"), Hero("b"), Hero("c"));
-            three.AddToCast("c");
-            Assert.AreEqual(3, DevOverlay.FillTeamIfEmpty(three));
-            CollectionAssert.AreEqual(new[] { "a", "b", "c" }, TeamIds(three));
-            Assert.AreEqual("c", three.GetCast(int.MaxValue).Single().Id, "c is in the team and still works at the restaurant");
-
-            var seven = RosterWith(Enumerable.Range(1, 7).Select(i => Hero($"h{i}")).ToArray());
-            Assert.AreEqual(5, DevOverlay.FillTeamIfEmpty(seven));
-            CollectionAssert.AreEqual(new[] { "h1", "h2", "h3", "h4", "h5" }, TeamIds(seven), "the first five in ownership order");
-        }
-
-        [Test]
-        public void DevFillTeam_NonEmptyTeam_Unchanged()
-        {
-            var roster = RosterWith(Hero("a"), Hero("b"), Hero("c"));
-            roster.AddToTeam("b");
-
-            Assert.AreEqual(0, DevOverlay.FillTeamIfEmpty(roster));
-
-            CollectionAssert.AreEqual(new[] { "b" }, TeamIds(roster));
-        }
-
-        [Test]
-        public void DevNextBattleStage_SkipsStory_Wraps()
-        {
-            var catalog = CombatTestData.Catalog(Battle("s1"), CombatTestData.Story("story"), Battle("s2"));
-
-            Assert.AreEqual("s1", DevOverlay.NextBattleStageId(catalog, null), "null: first battle stage");
-            Assert.AreEqual("s2", DevOverlay.NextBattleStageId(catalog, "s1"), "the story between them is skipped");
-            Assert.AreEqual("s1", DevOverlay.NextBattleStageId(catalog, "s2"), "wraps around");
-            Assert.AreEqual("s1", DevOverlay.NextBattleStageId(catalog, "story"), "not a battle stage: first battle stage");
-            Assert.AreEqual("s1", DevOverlay.NextBattleStageId(catalog, "missing"), "unknown id: first battle stage");
-
-            var single = CombatTestData.Catalog(Battle("only"));
-            Assert.AreEqual("only", DevOverlay.NextBattleStageId(single, "only"));
-            Assert.IsNull(DevOverlay.NextBattleStageId(CombatTestData.Catalog(CombatTestData.Story("story")), null), "no battle stage at all");
-            Assert.IsNull(DevOverlay.NextBattleStageId(null, null), "invalid config leaves no catalog");
         }
 
         [Test]
@@ -303,14 +65,12 @@ namespace BunDauPeo.Tests
         }
 
         private static CombatRig EnterRig(Action<UnityEditor.SerializedObject> configEdit = null, CharacterDefinition[] team = null) =>
-            new CombatRig(new[] { Battle1Hp("b1"), CombatTestData.Story("story"), Battle1Hp("b2") }, team, configEdit);
-
-        private static StageDefinition Battle1Hp(string id) => CombatTestData.Stage(id, new[] { CombatTestData.Enemy(hp: 1) });
+            new CombatRig(new[] { CombatTestData.Stage("b1"), CombatTestData.Story("story"), CombatTestData.Stage("b2") }, team, configEdit);
 
         [Test]
         public void EnterStage_Success_SpendsStageCost_PersistsOnce_BuildsBattle()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
 
             var result = rig.Service.EnterStageAsync("b1", rig.Team).Sync();
 
@@ -321,13 +81,12 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, rig.PersistCalls);
             Assert.AreEqual(90, rig.Snapshots[0].StaminaCurrent, "stamina was already spent when persist ran");
             Assert.AreEqual("b1", result.Battle.Stage.Id);
-            Assert.IsNull(rig.Service.Current, "the old battle is not touched");
         }
 
         [Test]
         public void EnterStageAsync_Ok_TicketSet_StaminaFromServer()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
 
             var result = rig.Service.EnterStageAsync("b1", rig.Team).Sync();
 
@@ -342,7 +101,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStageAsync_NotEnoughStamina_NoServerCall()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
             rig.SetStamina(9);
 
             var result = rig.Service.EnterStageAsync("b1", rig.Team).Sync();
@@ -355,7 +114,7 @@ namespace BunDauPeo.Tests
         public void EnterStageAsync_ServerRejectsNotOwned_MapsStatus_NoSession()
         {
             // Máy tưởng đã có nhân vật, server không: server là bản chính.
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
             rig.Server.State.OwnedCharacterIds.Clear();
             var before = rig.State();
 
@@ -371,7 +130,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStageAsync_Offline_NoSession_NoChange()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
             var before = rig.State();
             rig.Server.FailNext(OnlineStatus.NetworkError);
 
@@ -387,7 +146,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStage_LostReplyThenRetry_StaminaOnce_SameTicket()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
             var lost = 0;
             rig.Gate.Lost += retry =>
             {
@@ -409,7 +168,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStage_Success_AddsExpEqualToStaminaCost()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
 
             rig.Service.EnterStageAsync("b1", rig.Team).Sync();
 
@@ -421,7 +180,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStage_Rejected_AddsNoExp()
         {
-            var lowStamina = new CombatRig(new[] { Battle1Hp("b1") });
+            var lowStamina = new CombatRig(new[] { CombatTestData.Stage("b1") });
             lowStamina.SetStamina(9);
             Assert.AreEqual(EnterStageStatus.NotEnoughStamina, lowStamina.Service.EnterStageAsync("b1", lowStamina.Team).Sync().Status);
             Assert.AreEqual(0, lowStamina.Save.PlayerExp, "not enough stamina");
@@ -430,7 +189,7 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(EnterStageStatus.Locked, locked.Service.EnterStageAsync("b2", locked.Team).Sync().Status);
             Assert.AreEqual(0, locked.Save.PlayerExp, "locked stage");
 
-            var noTeam = new CombatRig(new[] { Battle1Hp("b1") }, new CharacterDefinition[0]);
+            var noTeam = new CombatRig(new[] { CombatTestData.Stage("b1") }, new CharacterDefinition[0]);
             Assert.AreEqual(EnterStageStatus.EmptyTeam, noTeam.Service.EnterStageAsync("b1", noTeam.Team).Sync().Status);
             Assert.AreEqual(0, noTeam.Save.PlayerExp, "empty team");
         }
@@ -438,7 +197,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStage_Offline_AddsNoExp()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
             rig.Server.FailNext(OnlineStatus.NetworkError);
 
             Assert.AreEqual(EnterStageStatus.Offline, rig.Service.EnterStageAsync("b1", rig.Team).Sync().Status);
@@ -449,40 +208,13 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStage_LostReplyRetrySameRequest_AddsExpOnce()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
             rig.Gate.Lost += retry => retry();
             rig.Server.LoseNextReply();
 
             Assert.AreEqual(EnterStageStatus.Entered, rig.Service.EnterStageAsync("b1", rig.Team).Sync().Status);
 
             Assert.AreEqual(10, rig.Save.PlayerExp, "10 stamina = 10 EXP once, not twice");
-        }
-
-        [Test]
-        public void StartBattle_Dev_AddsNoExp()
-        {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
-
-            Assert.AreEqual(StartBattleStatus.Success, rig.Service.StartBattle("b1").Status);
-
-            Assert.AreEqual(0, rig.Save.PlayerExp);
-        }
-
-        [Test]
-        public void BattleAllyStats_IncludeStarAndLevel()
-        {
-            var rig = EnterRig();
-            rig.StarUp("a", 1);
-            // Người chơi Lv5 (tổng EXP lên tới cấp 5) và nhân vật a đã lưu Lv5.
-            long exp = 0;
-            for (var l = 1; l < 5; l++) exp += rig.LevelConfig.ExpToNext(l);
-            rig.Save.PlayerExp = exp;
-            rig.Save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 5 });
-
-            var ally = rig.Service.StartBattle("b1").Session.Allies[0];
-
-            // Hero mặc định HP 1000, Atk 100: +10% sao +8% cấp = 118%.
-            Assert.AreEqual((1180, 118), (ally.MaxHp, ally.Attack));
         }
 
         [Test]
@@ -494,19 +226,13 @@ namespace BunDauPeo.Tests
             // Trận cờ: Vua của rig 3000 máu, 1000 tấn công, mỗi sao +10%.
             var king = rig.Enter("b1").State.Pieces.Single(p => p.CharacterId == "a");
             Assert.AreEqual((3300, 1100), (king.MaxHp, king.Attack));
-
-            // Dải DEV (StartBattle) là chỗ dựng trận thứ hai, cũng phải dùng chỉ số theo sao.
-            var dev = rig.Service.StartBattle("b1").Session.Allies[0];
-            Assert.AreEqual((1100, 110), (dev.MaxHp, dev.Attack));
         }
 
         [Test]
-        public void EnterStage_EachStageRejection_SpendsNothing_PersistsNothing_KeepsCurrent()
+        public void EnterStage_EachStageRejection_SpendsNothing_PersistsNothing()
         {
-            var bad = Battle1Hp("bad");
-            var rig = new CombatRig(new[] { Battle1Hp("b1"), CombatTestData.Story("story"), bad, Battle1Hp("b2") });
-            var trial = rig.Service.StartBattle("b1").Session;
-            CombatTestData.PlayToWin(trial);
+            var bad = CombatTestData.Stage("bad");
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1"), CombatTestData.Story("story"), bad, CombatTestData.Stage("b2") });
             var before = rig.State();
 
             void Check(string name, string id, EnterStageStatus expected)
@@ -517,7 +243,6 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(result.Saved, name);
                 Assert.AreEqual(before, rig.State(), name);
                 Assert.AreEqual(0, rig.PersistCalls, name);
-                Assert.AreSame(trial, rig.Service.Current, name);
             }
 
             Check("unknown id", "nope", EnterStageStatus.Unknown);
@@ -564,7 +289,7 @@ namespace BunDauPeo.Tests
         public void EnterStage_InvalidConfig_SpendsNothing()
         {
             LogAssert.Expect(LogType.Error, new Regex("invalid config"));
-            var rig = EnterRig(so => so.FindProperty("_maxRounds").intValue = 0);
+            var rig = EnterRig(so => so.FindProperty("_maxStamina").intValue = 0);
             var before = rig.State();
 
             var result = rig.Service.EnterStageAsync("b1", rig.Team).Sync();
@@ -593,7 +318,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStage_Again_ChargesAgain_NewTicket()
         {
-            var rig = new CombatRig(new[] { Battle1Hp("b1") });
+            var rig = new CombatRig(new[] { CombatTestData.Stage("b1") });
             var first = rig.Enter("b1");
             var again = rig.Enter("b1");
 
@@ -605,7 +330,7 @@ namespace BunDauPeo.Tests
         [Test]
         public void EnterStage_SpendsTheStagesOwnCost()
         {
-            var stage = Battle1Hp("big");
+            var stage = CombatTestData.Stage("big");
             TestData.Edit(stage, so => so.FindProperty("_staminaCost").intValue = 25);
             var rig = new CombatRig(new[] { stage });
 
@@ -614,24 +339,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(EnterStageStatus.Entered, result.Status);
             Assert.AreEqual(25, result.StaminaSpent);
             Assert.AreEqual(75, rig.Stamina.Current);
-        }
-
-        [Test]
-        public void StartBattle_Dev_NeverSpendsNorPersists()
-        {
-            var rig = EnterRig();
-
-            var open = rig.Service.StartBattle("b1");
-            Assert.AreEqual(StartBattleStatus.Success, open.Status);
-            Assert.AreEqual(100, rig.Stamina.Current);
-
-            rig.SetStamina(0);
-            var broke = rig.Service.StartBattle("b2");
-            Assert.AreEqual(StartBattleStatus.Success, broke.Status, "a locked stage with no stamina still opens from the DEV strip");
-
-            Assert.AreEqual(0, rig.PersistCalls);
-            Assert.AreEqual(0, rig.Stamina.Current, "untouched at the value the test set");
-            Assert.AreEqual(0, rig.Snapshots.Count);
         }
     }
 }

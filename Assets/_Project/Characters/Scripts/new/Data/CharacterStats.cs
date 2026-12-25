@@ -2,14 +2,11 @@ using System;
 
 namespace BunDauPeo.Characters
 {
-    // Nằm ở Characters để quái của Combat dùng lại.
-    [Serializable]
+    // Máu và Tấn công của một nhân vật ở trận cờ, đã tính cấp và sao (GrowthStats).
     public struct CombatStats
     {
         public int HP;
         public int Attack;
-        public int Defense;
-        public int Speed;
     }
 
     [Serializable]

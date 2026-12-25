@@ -41,7 +41,7 @@ namespace BunDauPeo.Tests
             var hero = CombatTestData.Hero("a");
             var king = CombatTestData.Hero("king");
             TestData.Edit(king, so => so.FindProperty("_chessClass").intValue = (int)ChessClass.King);
-            var stage = CombatTestData.Stage("b1", new[] { CombatTestData.Enemy() });
+            var stage = CombatTestData.Stage("b1");
             TestData.Edit(stage, so => ChessDataSetup.WriteStage(so, 7, ChessAiLevel.Normal, new[] { (king, 0, 5), (hero, 1, 5), (hero, 2, 5) }));
             var rig = new CombatRig(new[] { stage });
             rig.Data.Items.Add(new ItemData { Id = ServerHandlers.SweepTicketId, Group = (int)ItemGroup.SweepTicket });

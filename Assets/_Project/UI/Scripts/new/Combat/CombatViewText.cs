@@ -13,27 +13,7 @@ namespace BunDauPeo.UI
     // Chữ của màn trận: hàm tĩnh thuần để test không cần scene.
     public static class CombatViewText
     {
-        public static string UnitHp(int hp, int maxHp) => $"{hp}/{maxHp}";
-
-        public static string SkillButton(int cooldown) => cooldown > 0 ? UiText.Format("combat.skill_cd", cooldown) : UiText.Get("combat.skill");
-
-        // Giá vượt năng lượng tối đa thì chỉ cần đầy thanh, nên chia cho giá hiệu dụng (cùng luật BattleSession).
-        public static float UltimateFill(int energy, int energyCost, int maxEnergy)
-        {
-            var effective = Mathf.Min(energyCost, maxEnergy);
-            return effective <= 0 ? 0f : Mathf.Clamp01((float)energy / effective);
-        }
-
-        public static string UltimateReadyTag(bool ready) => ready ? UiText.Get("combat.ultimate_ready") : "";
-
-        public static string TurnLine(string name) => UiText.Format("combat.turn", name);
-
-        public static string WaveLabel(int waveIndex, int waveCount) => UiText.Format("combat.wave", waveIndex, waveCount);
-
         public static string SpeedLabel(bool fast) => fast ? "x2" : "x1";
-
-        // Trận DEV chưa trừ thể lực nhưng dùng cùng một câu (chỉ là bản thử).
-        public static string SurrenderConfirm() => UiText.Get("combat.surrender_confirm");
 
         // Giây làm tròn lên: còn 0,2 giây vẫn ghi 0:01 chứ không ghi 0:00 khi thể lực chưa lên.
         public static string StaminaCard(int current, int max, double secondsToNext) =>
@@ -147,33 +127,9 @@ namespace BunDauPeo.UI
             return h > 0 ? $"{h}:{m:00}:{sec:00}" : $"{m}:{sec:00}";
         }
 
-        public static string ConfirmSmallTeam(int count) => UiText.Format("combat.confirm_small_team", count);
-
-        public static string ClassName(CharacterClass cls) => cls switch
-        {
-            CharacterClass.Tank => UiText.Get("combat.class_tank"),
-            CharacterClass.Fighter => UiText.Get("combat.class_fighter"),
-            CharacterClass.Support => UiText.Get("combat.class_support"),
-            CharacterClass.Marksman => UiText.Get("combat.class_marksman"),
-            CharacterClass.Mage => UiText.Get("combat.class_mage"),
-            CharacterClass.Assassin => UiText.Get("combat.class_assassin"),
-            _ => "",
-        };
-
-        public static string PositionName(BattlePosition position) => position switch
-        {
-            BattlePosition.Front => UiText.Get("combat.position_front"),
-            BattlePosition.Mid => UiText.Get("combat.position_mid"),
-            _ => UiText.Get("combat.position_back"),
-        };
-
-        public static string TeamFull() => UiText.Format("combat.team_full", Roster.MaxBattleTeamSize);
-
         public static string StaminaUsed(int cost) => UiText.Format("combat.stamina_used", cost);
 
         public static string TrialLine() => UiText.Get("combat.trial");
-
-        public static string FailHint() => UiText.Get("combat.fail_hint");
 
         public static string FailStamina(int cost) => UiText.Format("combat.fail_stamina", cost);
         public static string ExpGained(int exp) => UiText.Format("level.exp_gained", exp);
@@ -188,12 +144,5 @@ namespace BunDauPeo.UI
                 return $"{staminaLine}   {UiText.Get("level.exp_capped")}";
             return $"{staminaLine}   {ExpGained(cost)}";
         }
-
-        public static string EndBanner(BattleState state) => state switch
-        {
-            BattleState.Won => UiText.Get("combat.end_won"),
-            BattleState.Lost => UiText.Get("combat.end_lost"),
-            _ => "",
-        };
     }
 }

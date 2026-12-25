@@ -15,27 +15,12 @@ MonoBehaviour:
   _id: char_bun_la
   _rarity: 2
   _stars: 3
-  _class: 2
   _portrait: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   _battleSprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  _combatStats:
-    HP: 1400
-    Attack: 130
-    Defense: 80
-    Speed: 120
   _restaurantStats:
     Cooking: 60
     Serving: 50
     Cashier: 50
-  _basicAttack: {fileID: 11400000, guid: 7ca1717754f4c824189ba7e29d539c97, type: 2}
-  _skill: {fileID: 11400000, guid: d351ccd21f1c1cb4986b0b959fbca780, type: 2}
-  _ultimate: {fileID: 11400000, guid: fd2f7f95126bffa4db80c0deac053fda, type: 2}
-  _auraMax: 100
-  _passive:
-    HpPercent: 10
-    AttackPercent: 0
-    DefensePercent: 10
-    SpeedPercent: 0
   _chessClass: 2
   _chessHp: 150
   _chessAttack: 40

@@ -39,7 +39,7 @@ Mức effort: `low`, `medium`, `high`, `xhigh`, `max`.
 | Sửa docs nhỏ, cập nhật roadmap | Haiku 5.5 | low | Đánh dấu task xong |
 | Tạo SO, thêm số liệu, asmdef, cây thư mục | Sonnet 5.5 | low | Thêm nhân vật mới, chỉnh `ProjectSetup` |
 | Viết code theo kế hoạch đã chốt | Sonnet 5.5 | medium | `Roster`, `Wallet`, view của quán |
-| Logic dễ sai, ảnh hưởng tiến độ người chơi | Sonnet 5.5 | high | `SaveService`, AFK, roll gacha, `BattleSession` |
+| Logic dễ sai, ảnh hưởng tiến độ người chơi | Sonnet 5.5 | high | `SaveService`, AFK, roll gacha, `ChessRules` |
 | Thao tác Editor, scene, ProjectSettings | Sonnet 5.5 | medium | `unity command`, Player Settings |
 | Debug lỗi rõ triệu chứng | Sonnet 5.5 | high | Test đỏ, lỗi compile |
 | Debug lỗi khó hoặc đã sửa 2 lần không xong | Opus 5.6 | xhigh | Lỗi chỉ xuất hiện khi Play |

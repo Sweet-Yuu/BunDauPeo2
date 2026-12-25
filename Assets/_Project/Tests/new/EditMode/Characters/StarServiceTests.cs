@@ -25,8 +25,8 @@ namespace BunDauPeo.Tests
         [SetUp]
         public void SetUp()
         {
-            _a = Stats(TestData.Character("a", Rarity.R), 800, 80, 40, 100);
-            _b = Stats(TestData.Character("b", Rarity.SR), 1000, 110, 50, 110);
+            _a = TestData.Character("a", Rarity.R, 800, 80);
+            _b = TestData.Character("b", Rarity.SR, 1000, 110);
             TestData.Edit(_b, so => so.FindProperty("_stars").intValue = 2);
             _c = TestData.Character("c", Rarity.R);
             _catalog = TestData.Catalog(_a, _b, _c);
@@ -39,19 +39,6 @@ namespace BunDauPeo.Tests
             _applyCalls = 0;
             _changed = 0;
             _roster.Changed += () => _changed++;
-        }
-
-        private static CharacterDefinition Stats(CharacterDefinition character, int hp, int attack, int defense, int speed)
-        {
-            TestData.Edit(character, so =>
-            {
-                var stats = so.FindProperty("_combatStats");
-                stats.FindPropertyRelative("HP").intValue = hp;
-                stats.FindPropertyRelative("Attack").intValue = attack;
-                stats.FindPropertyRelative("Defense").intValue = defense;
-                stats.FindPropertyRelative("Speed").intValue = speed;
-            });
-            return character;
         }
 
         // Tạo sau khi test đã sửa config: IsConfigValid chỉ tính một lần ở constructor. Chỉ cho ca đọc: lệnh ghi dùng MakeAsync.
@@ -75,7 +62,6 @@ namespace BunDauPeo.Tests
 
         private void BreakCosts() => typeof(StarConfig)
             .GetField("_costs", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(_config, null);
-
 
         [Test]
         public void GetStars_NoEntry_IsStartingStars()
@@ -311,9 +297,8 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, _roster.GetFragments("a"));
         }
 
-
         [Test]
-        public void GetCombatStats_ScalesHpAttackDefenseNotSpeed()
+        public void GetCombatStats_ScalesHpAndAttack()
         {
             SetStarUps("a", 4);
             SetStarUps("b", 1);
@@ -322,25 +307,24 @@ namespace BunDauPeo.Tests
             var a = service.GetCombatStats(_a);
             Assert.AreEqual(1120, a.HP);
             Assert.AreEqual(112, a.Attack);
-            Assert.AreEqual(56, a.Defense);
-            Assert.AreEqual(100, a.Speed);
 
             var b = service.GetCombatStats(_b);
             Assert.AreEqual(1100, b.HP);
             Assert.AreEqual(121, b.Attack);
-            Assert.AreEqual(55, b.Defense);
-            Assert.AreEqual(110, b.Speed);
         }
 
         [Test]
         public void GetCombatStats_RoundsHalfUp()
         {
-            Stats(_a, 805, 15, 5, 100);
+            TestData.Edit(_a, so =>
+            {
+                so.FindProperty("_chessHp").intValue = 805;
+                so.FindProperty("_chessAttack").intValue = 15;
+            });
             SetStarUps("a", 1);
             var stats = Service().GetCombatStats(_a);
             Assert.AreEqual(886, stats.HP);
             Assert.AreEqual(17, stats.Attack);
-            Assert.AreEqual(6, stats.Defense);
         }
 
         [Test]
@@ -351,8 +335,6 @@ namespace BunDauPeo.Tests
             var stats = Service().GetCombatStats(_a);
             Assert.AreEqual(800, stats.HP);
             Assert.AreEqual(80, stats.Attack);
-            Assert.AreEqual(40, stats.Defense);
-            Assert.AreEqual(100, stats.Speed);
         }
 
         [Test]

@@ -22,7 +22,7 @@ namespace BunDauPeo.Tests
 
         private static StageDefinition Battle(string id, bool story)
         {
-            var stage = CombatTestData.Stage(id, new[] { CombatTestData.Enemy(hp: 1) });
+            var stage = CombatTestData.Stage(id);
             if (story)
             {
                 var so = new SerializedObject(stage);

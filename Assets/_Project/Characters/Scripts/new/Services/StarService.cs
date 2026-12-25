@@ -88,15 +88,7 @@ namespace BunDauPeo.Characters
 
         public CombatStats GetCombatStats(CharacterDefinition character, int starUps)
         {
-            if (character == null) throw new ArgumentNullException(nameof(character));
-            var stats = character.CombatStats;
-            if (!IsConfigValid) return stats;
-
-            var percent = 100L + (long)_config.StatPercentPerStar * Math.Max(starUps, 0);
-            stats.HP = Scale(stats.HP, percent);
-            stats.Attack = Scale(stats.Attack, percent);
-            stats.Defense = Scale(stats.Defense, percent);
-            return stats;
+            return GrowthStats.Get(character, starUps, 1, IsConfigValid ? _config.StatPercentPerStar : 0, 0);
         }
 
         // Máy kiểm trước để không gửi lệnh thừa; server tính lại và là bản chính.
@@ -134,8 +126,5 @@ namespace BunDauPeo.Characters
             new StarUpResult { Status = status, StarsAfter = GetStars(id) };
 
         private int FindEntry(string id) => _save.StarUps.FindIndex(e => e.CharacterId == id);
-
-        // Làm tròn nửa lên bằng số nguyên long để không tràn.
-        private static int Scale(int baseValue, long percent) => (int)((baseValue * percent + 50) / 100);
     }
 }

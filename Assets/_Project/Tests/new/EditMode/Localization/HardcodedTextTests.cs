@@ -29,8 +29,6 @@ namespace BunDauPeo.Tests
         {
             { "hp", "mã chỉ số truyền vào CharactersViewText.StatLine, ghép thành key" },
             { "attack", "mã chỉ số truyền vào StatLine" },
-            { "defense", "mã chỉ số truyền vào StatLine" },
-            { "speed", "mã chỉ số truyền vào StatLine" },
             { "Label", "tên object con trong Transform.Find, không hiển thị" },
             { "connect", "mã trò chơi phụ trong IconicText.Rule" },
             { "wordle", "mã trò chơi phụ trong IconicText.Rule" },
@@ -66,7 +64,7 @@ namespace BunDauPeo.Tests
         public void Scenes_BakedVietnamese_IsLocalizedOrWrittenByView()
         {
             var violations = new List<string>();
-            foreach (var path in new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.BattleScenePath, ProjectSetup.ChessBattleScenePath })
+            foreach (var path in new[] { ProjectSetup.BootScenePath, ProjectSetup.TitleScenePath, ProjectSetup.RestaurantScenePath, ProjectSetup.ChessBattleScenePath })
                 RestaurantSceneTests.WithScene(path, scene => violations.AddRange(RestaurantSceneTests.All<Text>(scene)
                     .Where(text => (Vietnamese.IsMatch(text.text) || EnglishWord.IsMatch(text.text)) && !SymbolText.IsMatch(text.text) && text.GetComponent<LocalizedText>() == null)
                     .Select(text => (text.text, path: AnimationUtility.CalculateTransformPath(text.transform, null)))

@@ -35,10 +35,10 @@ Assets/
       Animations|Art|Prefabs/{new/.gitkeep, old/.gitkeep}
     Characters/              BunDauPeo.Characters
       Scripts/new/{Data,Services}/; Scripts/old/
-      Data/new/{CharacterCatalog,LevelConfig,StarConfig,ChessConfig,Characters/,Skills/,ChessSkills/,Animations/}; Data/old/
+      Data/new/{CharacterCatalog,LevelConfig,StarConfig,ChessConfig,Characters/,ChessSkills/,Animations/}; Data/old/Skills/
     Combat/                  BunDauPeo.Combat
-      Scripts/new/{Data,Battle,Services}/; Scripts/old/
-      Data/new/{CombatConfig,StageCatalog,ChapterCatalog,Enemies,Skills,Stages,Chapters,Stories}/; Data/old/
+      Scripts/new/{Data,Services}/; Scripts/old/{Battle,Data}/
+      Data/new/{CombatConfig,StageCatalog,ChapterCatalog,Stages,Chapters,Stories}/; Data/old/{Enemies,Skills}/
     Core/                    BunDauPeo.Core
       Scripts/new/{Account,Save,Session,Localization,Profile,Audio}/; Scripts/old/
       Data/{new/.gitkeep, old/.gitkeep}; Animations|Art|Prefabs tương tự
@@ -90,7 +90,7 @@ Assets/
         new/{Online,Restaurant,UI,Gameplay}/; old/
       old/
     Localization/            cài đặt Unity Localization, Locale vi/en, String Table UI/Names/Story (D-022)
-    _Scenes/                 Boot.unity, Title.unity, Restaurant.unity, Battle.unity (trận cũ, chỉ còn vào từ nút DEV tới Task 13 của kế hoạch), ChessBattle.unity (Trận cờ, vào từ màn Đội hình)
+    _Scenes/                 Boot.unity, Title.unity, Restaurant.unity, ChessBattle.unity (Trận cờ, vào từ màn Đội hình); old/Battle.unity (trận cũ, không nằm trong bản build)
 ```
 
 Tài liệu chi tiết từng class/service/feature vẫn nằm ở các file trong `docs/` và `graphify-out/` (dùng `graphify query/explain` thay vì đọc lại cả dự án).
@@ -105,6 +105,7 @@ Tài liệu chi tiết từng class/service/feature vẫn nằm ở các file tr
 - So/quán: `Core` giữ ví, save, ServiceLocator, GameLanguage/GameText, PlayerProfile; `Restaurant`, `Characters`, `Combat`, `Gacha`, `Missions` là các assembly tính năng; `Rules` chứa logic/state thuần dùng chung server. UI và Boot được tham chiếu mọi tính năng.
 - `Restaurant/Data/new/Tiles/` là folder giữ chỗ cho tile mới; tile cũ `Tile_BuildGrid` đã chuyển vào `Restaurant/Data/old/Tiles/`. Test kiểm tra scene không phụ thuộc `old/` dùng đường dẫn `/old/`.
 - Kattery v2 (2026-12-23): code bỏ nằm trong `old/` và **không biên dịch** (`BDP_OLD`, [D-025](../decisions/decisions.md)): `Core/Scripts/old/Save/AfkState`, `Restaurant/Scripts/old/Simulation/AfkService`, `UI/Scripts/old/{Restaurant/AfkPopup*, Inventory/InventoryItemKind+InventoryItemView}`, `Editor/old/SceneBuilders/AfkPopupBuilder`, test `Tests/old/EditMode/Restaurant/AfkServiceTests`. Thêm Item mới: [asset-setup-manual](../guides/asset-setup-manual.md).
+- Combat cũ (2026-12-25, user đồng ý bản cờ sau chơi thử 2) cũng ở `old/`, không biên dịch: `Combat/Scripts/old/{Battle,Data}`, `Characters/Scripts/old/Data`, `UI/Scripts/old/Combat`, `Editor/old/SceneBuilders/BattleSceneBuilder`, `Tests/old/EditMode/{Combat,EditorBuild}`, scene và dữ liệu cũ kèm theo. Số cũ của từng nhân vật và màn (Thủ, Tốc độ, đợt quái…) tra trong git trước commit này.
 - Ảnh không dùng đã kiểm tra bằng tham chiếu GUID/tham chiếu trong code và chuyển vào `old/` (hiện có `UI/Art/old/Title 900x300.png`).
 - `Assets/__Vux/` là kho hình của user: chỉ còn hình **chưa dùng** (user chốt 2026-12-24). Hình nào bắt đầu được dùng thì chuyển sang `_Project` kèm `.meta`; nút/icon vào `Art/new/UiKit/`, **không** vào `Art/new/UI/` vì `UiArt` tự gán hình ở đó theo tên.
 - Lưu ý đường dẫn: `Resources.Load` dùng tiền tố `new/` (ví dụ `Resources.Load<GameObject>("new/AccountBoxes")`); asset SO quản lý bởi builder dùng `.../Data/new/...`; `ProjectSetup` tự tạo folder cha khi ghi asset.

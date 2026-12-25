@@ -524,7 +524,7 @@ namespace BunDauPeo.UI
                     break;
             }
 
-            SceneManager.LoadScene(BattleView.RestaurantScene);
+            SceneManager.LoadScene(HubNav.SceneName);
         }
 
         // Về bản đồ và mở thẳng trang Đội hình của màn vừa thua.
@@ -546,7 +546,7 @@ namespace BunDauPeo.UI
 
             HubFocus.Stage(StageOpen.Info);
             HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true, focusStageId: next.Id);
-            SceneManager.LoadScene(BattleView.RestaurantScene);
+            SceneManager.LoadScene(HubNav.SceneName);
         }
 
         // Đánh lại giữ đội hình và trả thể lực qua EnterStage như lần đầu; thất bại thì ở lại màn Thua và báo lý do.
@@ -573,7 +573,7 @@ namespace BunDauPeo.UI
         {
             if (_battle != null && !string.IsNullOrEmpty(_battle.Ticket))
                 HubNav.OpenOnNextLoad(HubTab.Stages, menu: false, stageMap: true, focusStageId: _battle.Stage.Id);
-            SceneManager.LoadScene(BattleView.RestaurantScene);
+            SceneManager.LoadScene(HubNav.SceneName);
         }
 
         private void ShowBox(string text, bool canContinue)

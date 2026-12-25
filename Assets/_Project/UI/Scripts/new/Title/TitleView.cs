@@ -249,7 +249,7 @@ namespace BunDauPeo.UI
             // Panel DEV cần service game, nên chỉ dựng được sau khi có session.
             DevOverlay.Build();
 #endif
-            SceneManager.LoadScene(BattleView.RestaurantScene);
+            SceneManager.LoadScene(HubNav.SceneName);
         }
 
         private void Retry()

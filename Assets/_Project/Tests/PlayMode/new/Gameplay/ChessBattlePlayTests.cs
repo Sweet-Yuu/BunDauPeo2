@@ -107,7 +107,7 @@ namespace BunDauPeo.PlayModeTests
             ScreenCapture1080.Capture("t-b-won.png");
             yield return null;
             Click(ChessSteps.WinMapButton);
-            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForScene(HubNav.SceneName);
         }
 
         // Review Focus 2: chạm liên tục, kể cả lúc hoạt cảnh đang chạy, không được ghi thêm nước hay làm hình lệch trận.
@@ -590,8 +590,8 @@ namespace BunDauPeo.PlayModeTests
                     Assert.IsTrue(settings.Shake, "tắt rồi bật lại");
                     Debug.Log($"[game-feel] màn 1-4 {(fast ? "x2" : "x1")}: {Time.realtimeSinceStartup - started:0} giây, {view.Battle.State.TurnsUsed} lượt, kết quả {(ChessResult)view.Battle.State.Result}");
                     AssertViewMatches(view);
-                    SceneManager.LoadScene(BattleView.RestaurantScene);
-                    yield return WaitForScene(BattleView.RestaurantScene);
+                    SceneManager.LoadScene(HubNav.SceneName);
+                    yield return WaitForScene(HubNav.SceneName);
                 }
             }
             finally
@@ -878,7 +878,7 @@ namespace BunDauPeo.PlayModeTests
             SceneManager.LoadScene("Boot");
             yield return WaitForScene(TitleView.TitleScene);
             yield return TitleDriver.TapToEnter(ButtonTimeout);
-            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForScene(HubNav.SceneName);
         }
     }
 }

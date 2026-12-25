@@ -31,7 +31,6 @@ namespace BunDauPeo.EditorTools
         public const string NewGameConfigPath = "Assets/_Project/Boot/Data/new/NewGameConfig.asset";
         public const string TitleScenePath = "Assets/_Project/_Scenes/Title.unity";
         public const string RestaurantScenePath = "Assets/_Project/_Scenes/Restaurant.unity";
-        public const string BattleScenePath = "Assets/_Project/_Scenes/Battle.unity";
         // Chỉ để vá scene chưa có giá trị; số đang dùng nằm trong Boot.unity, chỉnh ở Inspector.
         private const float DefaultTextLoadTimeoutSeconds = 15f;
         // Ba scene cũ đã thành panel trong Restaurant.unity (UI hub); Run xoá chúng bằng AssetDatabase.DeleteAsset khi còn.
@@ -60,27 +59,18 @@ namespace BunDauPeo.EditorTools
         private const string DevItemsFolder = "Assets/_Project/Items/Data/new/Dev";
 
         private const string CharacterData = "Assets/_Project/Characters/Data/new";
-        private const string SkillsFolder = CharacterData + "/Skills";
         private const string CharactersFolder = CharacterData + "/Characters";
         private const string PortraitSprite = "UI/Skin/UISprite.psd";
         private const string IconSprite = "UI/Skin/Knob.psd";
 
-        private static readonly (string File, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy)[] SkillTable =
+        private static readonly (string Id, Rarity Rarity, int Cook, int Serve, int Cashier)[] CharacterTable =
         {
-            ("BasicStrike", SkillKind.Basic, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.0f, 0, 0),
-            ("PowerStrike", SkillKind.Skill, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.8f, 3, 0),
-            ("Heal", SkillKind.Skill, SkillTarget.SingleAlly, SkillEffect.Heal, 1.2f, 4, 0),
-            ("Finisher", SkillKind.Ultimate, SkillTarget.AllEnemies, SkillEffect.Damage, 2.5f, 0, 100),
-        };
-
-        private static readonly (string Id, Rarity Rarity, CharacterClass Class, int Hp, int Atk, int Def, int Spd, int Cook, int Serve, int Cashier, string Skill)[] CharacterTable =
-        {
-            ("char_nem_chua", Rarity.R, CharacterClass.Fighter, 800, 80, 40, 100, 30, 20, 10, "PowerStrike"),
-            ("char_cha_com", Rarity.R, CharacterClass.Marksman, 900, 70, 50, 95, 20, 30, 10, "PowerStrike"),
-            ("char_dau_phu", Rarity.R, CharacterClass.Support, 1000, 60, 60, 90, 10, 20, 30, "Heal"),
-            ("char_mam_tom", Rarity.SR, CharacterClass.Mage, 1000, 110, 50, 110, 50, 30, 20, "PowerStrike"),
-            ("char_long_doi", Rarity.SR, CharacterClass.Tank, 1200, 90, 70, 100, 30, 50, 20, "Heal"),
-            ("char_bun_la", Rarity.SSR, CharacterClass.Fighter, 1400, 130, 80, 120, 60, 50, 50, "PowerStrike"),
+            ("char_nem_chua", Rarity.R, 30, 20, 10),
+            ("char_cha_com", Rarity.R, 20, 30, 10),
+            ("char_dau_phu", Rarity.R, 10, 20, 30),
+            ("char_mam_tom", Rarity.SR, 50, 30, 20),
+            ("char_long_doi", Rarity.SR, 30, 50, 20),
+            ("char_bun_la", Rarity.SSR, 60, 50, 50),
         };
 
         private const string RestaurantData = "Assets/_Project/Restaurant/Data/new";
@@ -162,52 +152,35 @@ namespace BunDauPeo.EditorTools
 
         private const string CombatData = "Assets/_Project/Combat/Data/new";
 
-        // Số mẫu của spec Combat 3.5. Đánh thường của quái dùng lại Skill_BasicStrike của nhân vật.
-        private static readonly (string File, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy)[] EnemySkillTable =
+        // Thưởng là Gem; đội địch của trận cờ do ChessDataSetup điền.
+        // Demo (D-020, spec demo-stop-points mục 2): 2 chương × 10 màn đánh, màn 10 là thủ lĩnh. Thưởng là SỐ TẠM, chốt bằng mô phỏng cân bằng.
+        private static readonly (string Id, StageKind Kind, int Stamina, long FirstGem, long RepeatGem)[] StageTable =
         {
-            ("Claw", SkillKind.Skill, SkillTarget.SingleEnemy, SkillEffect.Damage, 1.8f, 3, 0),
-            ("Roar", SkillKind.Skill, SkillTarget.AllEnemies, SkillEffect.Damage, 1.0f, 3, 0),
+            Battle("st_1_1", 150),
+            Battle("st_1_2", 150),
+            Battle("st_1_3", 150),
+            Battle("st_1_4", 150),
+            Battle("st_1_5", 200),
+            Battle("st_1_6", 200),
+            Battle("st_1_7", 200),
+            Battle("st_1_8", 200),
+            Battle("st_1_9", 200),
+            Battle("st_1_10", 500),
+            Battle("st_2_1", 250),
+            Battle("st_2_2", 250),
+            Battle("st_2_3", 250),
+            Battle("st_2_4", 250),
+            Battle("st_2_5", 250),
+            Battle("st_2_6", 250),
+            Battle("st_2_7", 250),
+            Battle("st_2_8", 250),
+            Battle("st_2_9", 250),
+            Battle("st_2_10", 500),
         };
 
-        private static readonly (string File, int Hp, int Atk, int Def, int Spd, string Skill, bool Boss)[] EnemyTable =
-        {
-            ("Enemy_Fly", 500, 60, 30, 90, null, false),
-            ("Enemy_Rat", 900, 85, 45, 100, null, false),
-            ("Enemy_Roach", 1300, 110, 60, 85, "Claw", false),
-            ("Enemy_RoachElite", 2200, 150, 85, 95, "Claw", false),
-            ("Enemy_RatChief", 2600, 110, 50, 100, "Claw", true),
-            ("Enemy_RatKing", 7000, 135, 70, 105, "Roar", true),
-        };
-
-        // Đợt là danh sách file quái; thưởng là Gem.
-        // Demo (D-020, spec demo-stop-points mục 2): 2 chương × 10 màn đánh, màn 10 là thủ lĩnh. Số đợt/quái/thưởng là SỐ TẠM, chốt bằng mô phỏng cân bằng.
-        private static readonly (string Id, StageKind Kind, string[][] Waves, int Stamina, long FirstGem, long RepeatGem)[] StageTable =
-        {
-            Battle("st_1_1", 150, "Fly Fly"),
-            Battle("st_1_2", 150, "Fly Fly", "Fly Fly Fly"),
-            Battle("st_1_3", 150, "Fly Rat", "Rat Rat", "Fly Rat Rat"),
-            Battle("st_1_4", 150, "Fly Fly Rat", "Rat Rat"),
-            Battle("st_1_5", 200, "Rat Rat", "Fly Rat Rat"),
-            Battle("st_1_6", 200, "Fly Rat", "Rat Rat"),
-            Battle("st_1_7", 200, "Rat Rat", "Roach Rat"),
-            Battle("st_1_8", 200, "Roach Rat", "Rat Rat Rat"),
-            Battle("st_1_9", 200, "Roach Rat", "Roach Rat Rat"),
-            Battle("st_1_10", 500, "Rat Rat", "Roach Rat", "RatChief"),
-            Battle("st_2_1", 250, "Roach RoachElite RoachElite", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_2", 250, "RoachElite RoachElite RoachElite Rat", "Roach RoachElite RoachElite Roach"),
-            Battle("st_2_3", 250, "Roach RoachElite RoachElite Rat", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_4", 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_5", 250, "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite"),
-            Battle("st_2_6", 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite Roach Roach Roach"),
-            Battle("st_2_7", 250, "RoachElite RoachElite RoachElite Roach", "RoachElite RoachElite RoachElite Roach Roach"),
-            Battle("st_2_8", 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
-            Battle("st_2_9", 250, "RoachElite RoachElite RoachElite", "RoachElite RoachElite Roach Roach", "RoachElite RoachElite RoachElite Roach"),
-            Battle("st_2_10", 500, "RoachElite RoachElite RoachElite", "RoachElite RoachElite RoachElite RoachElite", "RatKing"),
-        };
-
-        // "Fly Rat" = một đợt gồm Enemy_Fly và Enemy_Rat. Đánh lại = thưởng gốc, Gem 1/5 (làm tròn lên 30).
-        private static (string, StageKind, string[][], int, long, long) Battle(string id, long gem, params string[] waves) =>
-            (id, StageKind.Battle, waves.Select(w => w.Split(' ').Select(e => "Enemy_" + e).ToArray()).ToArray(), 10, gem, Math.Max(30, gem / 5));
+        // Đánh lại = thưởng gốc, Gem 1/5 (làm tròn lên 30).
+        private static (string, StageKind, int, long, long) Battle(string id, long gem) =>
+            (id, StageKind.Battle, 10, gem, Math.Max(30, gem / 5));
 
         // Bảng chapter tạm (spec Nhiều chương mục 8): thứ tự dòng và thứ tự màn trong dòng ghép thành StageCatalog phẳng, nên
         // phải khớp thứ tự StageTable (Cốt truyện sửa bảng này, không sửa code). Màn thủ lĩnh: màn đánh cuối của mỗi chương.
@@ -227,14 +200,11 @@ namespace BunDauPeo.EditorTools
         public static void Run()
         {
             EnsureFolderPath(CharacterData);
-            EnsureFolderPath($"{CharacterData}/Skills");
             EnsureFolderPath($"{CharacterData}/Characters");
 
-            var skills = SkillTable.ToDictionary(row => row.File, row => CreateSkill(row, $"{SkillsFolder}/Skill_{row.File}.asset"));
-            var characters = CharacterTable.Select(row => CreateCharacter(row, skills)).ToArray();
+            var characters = CharacterTable.Select(row => CreateCharacter(row)).ToArray();
             // Asset đã có từ trước field _stars không được init lại, nên điền riêng; số user đã chỉnh (khác 0) giữ nguyên.
             FillMissingStars(characters);
-            FillMissingClass(characters);
 
             GetOrCreateAsset<CharacterCatalog>(CatalogPath, asset =>
                 Apply(asset, so => SetObjects(so.FindProperty("_items"), characters)));
@@ -280,7 +250,6 @@ namespace BunDauPeo.EditorTools
             CreateTitleScene();
             CreateRestaurantScene();
             DeleteRemovedScenes();
-            CreateBattleScene();
             CreateChessBattleScene();
             WireBootScene();
             ApplyBuildSettings();
@@ -569,48 +538,15 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        // Combat 2 (Ẩm Chiến) Task 1: chữ tạm hai tiếng + Nội Tại mẫu. Chỉ thêm phần còn thiếu, không ghi đè chữ hay số user đã sửa (L-047, L-069).
+        // Combat 2 (Ẩm Chiến) Task 1: chữ tạm hai tiếng. Chỉ thêm phần còn thiếu, không ghi đè chữ user đã sửa (L-047, L-069).
         public static readonly (string Table, string Key, string Vi, string En)[] Combat2Text =
         {
             ("UI", "combat.class_assassin", "Sát thủ", "Assassin"),
         };
 
-        // Nội Tại mẫu (dữ liệu tạm, user chỉnh sau): file nhân vật → tên, mô tả, % HP/Atk/Def/Spd. Số điền cùng lúc với dòng chữ, chỉ lần đầu.
-        public static readonly (string File, string NameVi, string NameEn, string DescVi, string DescEn, float Hp, float Atk, float Def, float Spd)[] PassiveSamples =
-        {
-            ("char_nem_chua", "Chua Cay", "Sour Kick", "Tấn công +10%", "Attack +10%", 0, 10, 0, 0),
-            ("char_cha_com", "Cốm Thơm", "Fragrant Grain", "Tốc độ +10%", "Speed +10%", 0, 0, 0, 10),
-            ("char_dau_phu", "Mềm Lòng", "Soft Heart", "Máu +10%", "HP +10%", 10, 0, 0, 0),
-            ("char_mam_tom", "Mùi Nồng", "Pungent", "Tấn công +15%", "Attack +15%", 0, 15, 0, 0),
-            ("char_long_doi", "Da Dày", "Thick Skin", "Thủ +15%", "Defense +15%", 0, 0, 15, 0),
-            ("char_bun_la", "Lá Mơ", "Herb Leaf", "Máu +10%, Thủ +10%", "HP +10%, Defense +10%", 10, 0, 10, 0),
-        };
-
         public static void EnsureCombat2Data()
         {
             foreach (var (table, key, vi, en) in Combat2Text) AddTextRow(table, key, vi, en);
-
-            foreach (var sample in PassiveSamples)
-            {
-                var character = AssetDatabase.LoadAssetAtPath<CharacterDefinition>($"{CharactersFolder}/{sample.File}.asset");
-                if (character == null) continue;
-                var names = LocalizationEditorSettings.GetStringTableCollection("Names");
-                // Có dòng chữ rồi nghĩa là đã gieo mẫu: không đụng số user đã sửa.
-                if (names.SharedData.GetEntry($"{sample.File}.passive") != null) continue;
-
-                AddTextRow("Names", $"{sample.File}.passive", sample.NameVi, sample.NameEn);
-                AddTextRow("Names", $"{sample.File}.passive_desc", sample.DescVi, sample.DescEn);
-                Apply(character, so =>
-                {
-                    var passive = so.FindProperty("_passive");
-                    passive.FindPropertyRelative("HpPercent").floatValue = sample.Hp;
-                    passive.FindPropertyRelative("AttackPercent").floatValue = sample.Atk;
-                    passive.FindPropertyRelative("DefensePercent").floatValue = sample.Def;
-                    passive.FindPropertyRelative("SpeedPercent").floatValue = sample.Spd;
-                });
-                EditorUtility.SetDirty(character);
-            }
-
             AssetDatabase.SaveAssets();
         }
 
@@ -636,23 +572,10 @@ namespace BunDauPeo.EditorTools
             EditorUtility.SetDirty(collection.SharedData);
         }
 
-        // Nhãn nút Ultimate trong Battle.unity gắn LocalizedText (spec 4.5 T3). Vá tại chỗ (L-079); chạy lại không đổi gì.
-        public static void PatchBattleUltimateLabel()
-        {
-            EnsureHardcodedTextKeys();
-            var scene = EditorSceneManager.OpenScene(BattleScenePath, OpenSceneMode.Single);
-            var button = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Button>(true)).Single(b => b.name == "UltimateButton");
-            var label = button.GetComponentInChildren<Text>(true);
-            if (label.GetComponent<LocalizedText>() != null) return;
-            label.gameObject.AddComponent<LocalizedText>().SetKey("combat.ultimate");
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-        }
-
-        // Hiện/ẩn 16 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.
+        // Hiện/ẩn 15 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.
         public static readonly string[] PopupMotionRoots =
         {
-            "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "SmallConfirmRoot", "NotifyPopup",
+            "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "NotifyPopup",
             "IconicIntroRoot", "StoryUnlockRoot", "LevelUpPopupRoot", "ProfilePopup", "StaminaCapConfirmRoot", "HistoryPopup",
             "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot",
         };
@@ -691,9 +614,6 @@ namespace BunDauPeo.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
         }
-
-        [MenuItem("Tools/BunDauPeo/Rebuild Battle Scene")]
-        public static void RebuildBattleScene() => BattleSceneBuilder.Create(BattleScenePath);
 
         public static T GetOrCreateAsset<T>(string path, Action<T> init) where T : ScriptableObject
         {
@@ -1100,38 +1020,15 @@ namespace BunDauPeo.EditorTools
         private static void CreateCombatData()
         {
             EnsureFolderPath(CombatData);
-            foreach (var folder in new[] { "Skills", "Enemies", "Stages", "Chapters", "Stories" }) EnsureFolder(CombatData, folder);
+            foreach (var folder in new[] { "Stages", "Chapters", "Stories" }) EnsureFolder(CombatData, folder);
 
             MigrateDemoStages();
-            var basic = AssetDatabase.LoadAssetAtPath<SkillDefinition>($"{SkillsFolder}/Skill_BasicStrike.asset");
-            var enemySkills = EnemySkillTable.ToDictionary(row => row.File,
-                row => CreateSkill(row, $"{CombatData}/Skills/EnemySkill_{row.File}.asset"));
-
-            var enemies = EnemyTable.ToDictionary(row => row.File, row =>
-                GetOrCreateAsset<EnemyDefinition>($"{CombatData}/Enemies/{row.File}.asset", asset => Apply(asset, so =>
-                {
-                    var stats = so.FindProperty("_stats");
-                    stats.FindPropertyRelative("HP").intValue = row.Hp;
-                    stats.FindPropertyRelative("Attack").intValue = row.Atk;
-                    stats.FindPropertyRelative("Defense").intValue = row.Def;
-                    stats.FindPropertyRelative("Speed").intValue = row.Spd;
-                    so.FindProperty("_basicAttack").objectReferenceValue = basic;
-                    so.FindProperty("_skill").objectReferenceValue = row.Skill == null ? null : enemySkills[row.Skill];
-                    so.FindProperty("_isBoss").boolValue = row.Boss;
-                })));
-
             var stages = StageTable.Select(row =>
                 GetOrCreateAsset<StageDefinition>($"{CombatData}/Stages/{row.Id}.asset", asset => Apply(asset, so =>
                 {
                     so.FindProperty("_id").stringValue = row.Id;
                     so.FindProperty("_kind").enumValueIndex = (int)row.Kind;
                     so.FindProperty("_staminaCost").intValue = row.Stamina;
-
-                    var waves = so.FindProperty("_waves");
-                    waves.arraySize = row.Waves.Length;
-                    for (var i = 0; i < row.Waves.Length; i++)
-                        SetObjects(waves.GetArrayElementAtIndex(i).FindPropertyRelative("_enemies"),
-                            row.Waves[i].Select(file => (Object)enemies[file]).ToArray());
 
                     if (row.Kind == StageKind.Story) return;
                     SetGemReward(so.FindProperty("_firstClearReward"), row.FirstGem);
@@ -1333,47 +1230,20 @@ namespace BunDauPeo.EditorTools
             line.FindPropertyRelative("Amount").longValue = amount;
         }
 
-        private static SkillDefinition CreateSkill(
-            (string File, SkillKind Kind, SkillTarget Target, SkillEffect Effect, float Power, int Cooldown, int Energy) row,
-            string path) =>
-            GetOrCreateAsset<SkillDefinition>(path, asset => Apply(asset, so =>
-            {
-                so.FindProperty("_icon").objectReferenceValue = AssetDatabase.GetBuiltinExtraResource<Sprite>(IconSprite);
-                so.FindProperty("_kind").enumValueIndex = (int)row.Kind;
-                so.FindProperty("_target").enumValueIndex = (int)row.Target;
-                so.FindProperty("_effect").enumValueIndex = (int)row.Effect;
-                so.FindProperty("_power").floatValue = row.Power;
-                so.FindProperty("_cooldown").intValue = row.Cooldown;
-                so.FindProperty("_energyCost").intValue = row.Energy;
-                so.FindProperty("_animationTrigger").stringValue = row.File;
-            }));
-
         private static CharacterDefinition CreateCharacter(
-            (string Id, Rarity Rarity, CharacterClass Class, int Hp, int Atk, int Def, int Spd, int Cook, int Serve, int Cashier, string Skill) row,
-            Dictionary<string, SkillDefinition> skills) =>
+            (string Id, Rarity Rarity, int Cook, int Serve, int Cashier) row) =>
             GetOrCreateAsset<CharacterDefinition>($"{CharactersFolder}/{row.Id}.asset", asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
                 so.FindProperty("_rarity").enumValueIndex = (int)row.Rarity;
                 so.FindProperty("_stars").intValue = StarsFor(row.Rarity);
-                so.FindProperty("_class").enumValueIndex = (int)row.Class;
                 so.FindProperty("_portrait").objectReferenceValue = AssetDatabase.GetBuiltinExtraResource<Sprite>(PortraitSprite);
                 so.FindProperty("_battleSprite").objectReferenceValue = AssetDatabase.GetBuiltinExtraResource<Sprite>(IconSprite);
-
-                var combat = so.FindProperty("_combatStats");
-                combat.FindPropertyRelative("HP").intValue = row.Hp;
-                combat.FindPropertyRelative("Attack").intValue = row.Atk;
-                combat.FindPropertyRelative("Defense").intValue = row.Def;
-                combat.FindPropertyRelative("Speed").intValue = row.Spd;
 
                 var restaurant = so.FindProperty("_restaurantStats");
                 restaurant.FindPropertyRelative("Cooking").intValue = row.Cook;
                 restaurant.FindPropertyRelative("Serving").intValue = row.Serve;
                 restaurant.FindPropertyRelative("Cashier").intValue = row.Cashier;
-
-                so.FindProperty("_basicAttack").objectReferenceValue = skills["BasicStrike"];
-                so.FindProperty("_skill").objectReferenceValue = skills[row.Skill];
-                so.FindProperty("_ultimate").objectReferenceValue = skills["Finisher"];
             }));
 
         private static void CreateBootScene()
@@ -1429,24 +1299,18 @@ namespace BunDauPeo.EditorTools
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath) == null) TitleSceneBuilder.Create(TitleScenePath);
         }
 
-        private static void CreateBattleScene()
-        {
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BattleScenePath) == null) BattleSceneBuilder.Create(BattleScenePath);
-        }
-
-        // Trận cờ nằm scene riêng tới khi thay hẳn trận cũ (kế hoạch Trận cờ Task 13).
         private static void CreateChessBattleScene()
         {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ChessBattleScenePath) == null) ChessBattleBuilder.Create(ChessBattleScenePath);
         }
 
-        // Boot luôn đầu tiên (nạp trước mọi scene), rồi Title, Restaurant (Lobby), Battle và ChessBattle.
+        // Boot luôn đầu tiên (nạp trước mọi scene), rồi Title, Restaurant (Lobby), ChessBattle.
         private static void PutScenesInBuildOrder()
         {
-            var ordered = new[] { BootScenePath, TitleScenePath, RestaurantScenePath, BattleScenePath, ChessBattleScenePath };
+            var ordered = new[] { BootScenePath, TitleScenePath, RestaurantScenePath, ChessBattleScenePath };
             // Scene ngoài Assets/_Project/_Scenes/ (SampleScene) bị bỏ khỏi build; file scene giữ nguyên. Ba scene cũ đã xoá thì cũng bỏ.
             var rest = EditorBuildSettings.scenes.Where(s => !ordered.Contains(s.path) && !RemovedScenePaths.Contains(s.path)
-                                                             && s.path.StartsWith("Assets/_Project/_Scenes/"));
+                                                             && s.path.StartsWith("Assets/_Project/_Scenes/") && !s.path.Contains("/old/"));
             EditorBuildSettings.scenes = ordered
                 .Select(path => new EditorBuildSettingsScene(path, true))
                 .Concat(rest)
@@ -1515,21 +1379,6 @@ namespace BunDauPeo.EditorTools
                 var stars = so.FindProperty("_stars");
                 if (stars.intValue != 0) continue;
                 stars.intValue = StarsFor(character.Rarity);
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
-        }
-
-        // Cùng khuôn FillMissingStars: chỉ điền khi còn Unset; Id lạ (đã đổi tên) thì bỏ qua.
-        private static void FillMissingClass(CharacterDefinition[] characters)
-        {
-            foreach (var character in characters)
-            {
-                var so = new SerializedObject(character);
-                var cls = so.FindProperty("_class");
-                if (cls.enumValueIndex != (int)CharacterClass.Unset) continue;
-                var row = CharacterTable.FirstOrDefault(r => r.Id == character.Id);
-                if (row.Id == null) continue;
-                cls.enumValueIndex = (int)row.Class;
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
         }

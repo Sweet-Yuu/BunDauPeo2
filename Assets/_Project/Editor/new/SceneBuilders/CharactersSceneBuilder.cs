@@ -108,8 +108,6 @@ namespace BunDauPeo.EditorTools
             var levelLine = Line("LevelLineText", df, font, 38, TextAnchor.MiddleLeft, Color.white, 40, -750, 300, 50);
             var hp = Line("HpText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 340, -750, 340, 50);
             var attack = Line("AttackText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 40, -800, 300, 50);
-            var defense = Line("DefenseText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 340, -800, 340, 50);
-            var speed = Line("SpeedText", df, font, 34, TextAnchor.MiddleLeft, Color.white, 40, -850, 300, 50);
 
             // Phải: hai tab và nội dung của tab.
             var levelTab = Labeled(GachaSceneBuilder.NewButton("LevelTabBtn_PH_320x90", df, sprite, font, "", ButtonColor, TopLeft, new Vector2(760, -150), new Vector2(320, 90)),
@@ -158,8 +156,6 @@ namespace BunDauPeo.EditorTools
             Set(so, "_levelLineText", levelLine);
             Set(so, "_hpText", hp);
             Set(so, "_attackText", attack);
-            Set(so, "_defenseText", defense);
-            Set(so, "_speedText", speed);
             Set(so, "_levelChangeText", levelChange);
             Set(so, "_levelPreviewText", levelPreview);
             Set(so, "_levelCapText", levelCap);

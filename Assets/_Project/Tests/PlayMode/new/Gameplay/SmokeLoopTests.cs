@@ -172,7 +172,7 @@ namespace BunDauPeo.PlayModeTests
 
             _step = "7 về bản đồ";
             yield return ClickWhenReady(ChessSteps.WinMapButton);
-            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForScene(HubNav.SceneName);
 
             // So từng trường chứ không so cả JSON: quán còn chạy ngầm và đổi DailyPresence, Coin chờ gửi trong bộ nhớ sau lần lưu cuối.
             _step = "8 nạp lại save";
@@ -387,7 +387,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady(ChessSteps.PauseButton);
             yield return ClickWhenReady(ChessSteps.LeaveButton);
             yield return ClickWhenReady(ChessSteps.LeaveYesButton);
-            yield return WaitForScene(BattleView.RestaurantScene);
+            yield return WaitForScene(HubNav.SceneName);
         }
 
         // Mở bản đồ, qua các màn Truyện đứng trước, bấm màn Battle đầu tiên: dừng ở thông tin màn.
@@ -806,7 +806,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsFalse(PopupMotion.IsShown(FindAny(popup)), Where("Reset phải đóng hộp Hồ sơ trước khi chạy"));
             Assert.AreEqual("", profile.Name, Where("tên sau Reset phải về mặc định"));
             Assert.AreEqual("", profile.AvatarId, Where("avatar sau Reset phải về trống"));
-            SceneManager.LoadScene(BattleView.RestaurantScene);
+            SceneManager.LoadScene(HubNav.SceneName);
             yield return WaitForNewHub(oldHub);
             yield return null;
             yield return null;
@@ -1028,7 +1028,6 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsTrue(FindAny("CastPanelRoot").activeSelf, Where("CastButton không mở popup Xếp nhân vật"));
             yield return ClickWhenReady("CastCancelButton");
             Assert.IsFalse(FindAny("CastPanelRoot").activeSelf, Where("Cancel phải đóng popup"));
-
         }
 
         private static readonly string[] ResourceSlotNames = { "Stamina", "Coin", "Gem" };
@@ -1441,7 +1440,6 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(worldCamera.HomePoint.y - limit, worldCamera.Center.y, 0.01f, Where("vuốt lên quá mép thì dừng ở mép dưới"));
             worldCamera.FocusOn(worldCamera.HomePoint);
             yield return null;
-
         }
 
         [UnityTest, Timeout(180000)]
@@ -1835,30 +1833,19 @@ namespace BunDauPeo.PlayModeTests
         }
 
         [UnityTest, Timeout(180000)]
-        public IEnumerator DevOverlay_OpensFromMenu_AndFromBattlePause()
+        public IEnumerator DevOverlay_OpensFromMenu()
         {
             _step = "D1 Boot";
             yield return BootWithDevOverlay();
-            Assert.AreEqual(0, UiDriver.FindButtons("Chiến đấu thử").Count, Where("panel DEV không được mở sẵn"));
+            Assert.AreEqual(0, UiDriver.FindButtons("Đánh thử màn cờ").Count, Where("panel DEV không được mở sẵn"));
 
             _step = "D2 Menu → DEV mở panel, Đóng trả về Menu";
             yield return OpenDevPanel();
-            Assert.AreEqual(1, UiDriver.FindButtons("Chiến đấu thử").Count, Where("Menu → DEV phải mở panel"));
+            Assert.AreEqual(1, UiDriver.FindButtons("Đánh thử màn cờ").Count, Where("Menu → DEV phải mở panel"));
             AssertDevPanelButtonsDoNotOverlap();
             yield return ClickWhenReady("ĐóngButton");
-            Assert.AreEqual(0, UiDriver.FindButtons("Chiến đấu thử").Count, Where("Đóng phải tắt panel DEV"));
+            Assert.AreEqual(0, UiDriver.FindButtons("Đánh thử màn cờ").Count, Where("Đóng phải tắt panel DEV"));
             Assert.AreEqual(1, UiDriver.FindButtons("MenuDevBtn_PH_700x100").Count, Where("Menu vẫn mở sau khi đóng panel DEV"));
-
-            _step = "D3 trận, Menu tạm dừng → Cài đặt";
-            yield return ClickWhenReady("MenuDevBtn_PH_700x100");
-            yield return ClickWhenReady("Chiến đấu thử");
-            yield return WaitForScene(BattleView.BattleScene);
-            yield return WaitForButtonStep("MenuButton");
-            yield return ClickWhenReady("MenuButton");
-            yield return ClickWhenReady("SettingsButton");
-            Assert.AreEqual(1, UiDriver.FindButtons("Chiến đấu thử").Count, Where("Cài đặt trong Menu tạm dừng phải mở panel DEV"));
-            yield return ClickWhenReady("ĐóngButton");
-            yield return ClickWhenReady("ResumeButton");
         }
 
         private static IEnumerable<Text> AllTexts() => Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);

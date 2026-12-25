@@ -166,7 +166,7 @@ namespace BunDauPeo.UI
             }
 
             HubNav.OpenOnNextLoad(_hub.State.Current, menu: true);
-            SceneManager.LoadScene(BattleView.RestaurantScene);
+            SceneManager.LoadScene(HubNav.SceneName);
         }
 
         private void AskReset() => PopupMotion.Open(_resetConfirmRoot);
@@ -190,7 +190,7 @@ namespace BunDauPeo.UI
             _busy = false;
             if (status == OnlineStatus.Ok)
             {
-                SceneManager.LoadScene(BattleView.RestaurantScene);
+                SceneManager.LoadScene(HubNav.SceneName);
                 return;
             }
 

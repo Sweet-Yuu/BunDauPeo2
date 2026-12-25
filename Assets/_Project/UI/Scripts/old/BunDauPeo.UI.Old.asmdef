@@ -12,7 +12,9 @@
     "BunDauPeo.Combat",
     "UnityEngine.UI",
     "Unity.InputSystem",
-    "BunDauPeo.Restaurant.Old"
+    "BunDauPeo.Restaurant.Old",
+    "BunDauPeo.Characters.Old",
+    "BunDauPeo.Combat.Old"
   ],
   "autoReferenced": false,
   "defineConstraints": [

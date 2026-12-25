@@ -81,7 +81,7 @@ namespace BunDauPeo.EditorTools
             {
                 var filter = Push(frame, "ClassFilter_PH_124x68", 964 + i * 132, 130, 124, 68, TopBox);
                 var key = i == 0 ? "formation.filter_all" : $"chess.class_{((Rules.ChessClass)i).ToString().ToLowerInvariant()}";
-                BattleSceneBuilder.Localized(filter, key);
+                GachaSceneBuilder.Localized(filter, key);
                 var label = filter.GetComponentInChildren<Text>();
                 label.fontSize = 28;
                 Fit(label, 16);

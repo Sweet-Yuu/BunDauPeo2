@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-106 — Test chờ 0,5 giây sau `LoadScene` rồi bấm thì raycast không trúng gì (2026-12-26)  #ui #process
+- Triệu chứng: `UiDriver.Click` báo "raycast tại tâm nút không trúng gì" dù nút đã hiện; đổi `yield return null` thành chờ 0,5 giây vẫn đỏ y như cũ.
+- Nguyên nhân gốc: nạp scene lâu hơn 0,5 giây thật nên lệnh chờ hết ngay khung hình đầu, lúc Canvas chưa vẽ lần nào.
+- Luật từ nay: sau `LoadScene` trong test thì đợi đối tượng của scene mới (`WaitForNewHub`) hoặc đếm vài khung hình, không đợi theo giây.
+
 ### L-105 — Đo GC bằng `GC.GetAllocatedBytesForCurrentThread` trong Unity luôn ra 0 (2026-12-25)  #performance
 - Triệu chứng: đo khung có Ulti (có tạo chuỗi số, chữ "Tổng") mà vẫn ra "0 B/khung", nhìn như đạt ngưỡng.
 - Nguyên nhân gốc: hàm này trên Mono của Unity trả 0, không báo lỗi.

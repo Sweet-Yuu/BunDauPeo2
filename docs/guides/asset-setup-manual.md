@@ -164,9 +164,8 @@ Danh sách đầy đủ từng tên: [spec hình thật mục 5](../superpowers/
 | Khách iconic (`Restaurant/Data/Iconic_CoMai/ChuTu/ThayKhoa.asset`) | 3 | `Sprite` | trống |
 | Món ăn (`Restaurant/Data/Dish_*.asset`) | 6 | `Icon` | (🔨 kiểm) |
 | Nâng cấp (`Restaurant/Data/Upgrade_up_*.asset`) | 11 | `Icon` | (🔨 kiểm) |
-| Kỹ năng (`Characters/Data/Skills/Skill_*.asset` 4, `Combat/Data/Skills/EnemySkill_*.asset` 2) | 6 | `Icon` | (🔨 kiểm) |
+| Chiêu trận cờ (`Characters/Data/new/ChessSkills/ChessSkill_*.asset`) | 25 | `Icon`, `Effect` (hoạt ảnh), `Sound` | hình và tiếng tạm `_PH` |
 | Chương (`Combat/Data/Chapters/ch0_1.asset`, `ch0_2.asset`) | 2 | `Map Sprite` | (🔨 kiểm) |
-| Quái (`Combat/Data/Enemies/Enemy_*.asset`, 6 asset gồm `Enemy_RatChief` và `Enemy_RoachElite`) | 6 | **`Sprite`** (ô hình mới, Hình-1) | trống = khối màu như cũ (`Enemy_RatChief`, `Enemy_RoachElite` cũng trống), **Nên có**; hình PNG nền trong, hiện đúng tỉ lệ, nhấp nháy đỏ khi trúng đòn |
 | Popup truyện, chân dung từng dòng (xem mục 1.5) | theo dòng | `Portrait` của từng dòng thoại | trống: popup dùng chân dung `_PH` |
 Gán vào đây là **an toàn** (mục 2.5). Kích thước đề xuất: chân dung thẻ 130–150 px, chi tiết 640×440, trận (hỏi 🔨), icon 96×96.
 
@@ -307,6 +306,21 @@ Mỗi mèo có prefab riêng và thư mục ảnh riêng, không dùng chung fil
 - Lớp chớp trắng tự làm thì thả vào ô `Flash Layer`, để nó tự ẩn khi người chơi tắt Rung và chớp.
 - `ChessDataSetup.Run` chỉ tạo cutscene cho ô đang trống, không ghi đè prefab, ảnh hay ô đã đặt. Để trống ô rồi chạy lại là có lại bản mẫu.
 
+### Thêm nhân vật, chiêu, màn cho Trận cờ
+Cấu trúc này user chốt 2026-12-24: mọi số nằm trong asset, sửa ở Inspector, không đụng code. **Xong bước nào cũng cần 🔨 xuất lại dữ liệu server và nhờ deploy**, nếu không máy và server lệch nhau và không vào được trận.
+
+**Nhân vật** (`Characters/Data/new/Characters/char_<tên>.asset`):
+1. Nhân đôi (Ctrl+D) một nhân vật cùng class, đổi tên file. Đổi `Id` thành đúng tên file, **không đổi Id của nhân vật đã phát hành**.
+2. Điền phần **Trận cờ**: `Chess Class`, `Chess Hp`, `Chess Attack`, `Chess Crit`, đúng 3 `Chess Skills`, 1 `Chess Ultimate`. Số ngoài khoảng class chỉ hiện cảnh báo vàng.
+3. Gán `Portrait`, `Battle Sprite`, `Animations`, và `Ultimate Cutscene` nếu có.
+4. Thêm nhân vật vào `CharacterCatalog.asset`, và vào banner gacha nếu quay ra được. Nhờ 🔨 thêm tên Việt/Anh và mảnh của nhân vật.
+
+**Chiêu** (`Characters/Data/new/ChessSkills/ChessSkill_<tên>.asset`): nhân đôi một chiêu gần giống, đổi `Id`, `Cooldown`, `Target`, tầm, vùng, `Effects`, `Icon`, `Effect`, `Sound`. Kéo vào ô chiêu của nhân vật. Nhờ 🔨 thêm tên và mô tả Việt/Anh.
+
+**Màn** (`Combat/Data/new/Stages/st_<chương>_<số>.asset`): điền `Recommended Level`, `Ai Level`, `Chess Enemies` (đúng 1 Vua, không đặt ở 2 hàng của người chơi; `Hp`, `Attack`, `Crit Percent` là đúng số trong trận), thưởng cố định và thưởng một lần. Màn mới phải có trong `StageCatalog` và trong một chương.
+
+**Thay ảnh khung và tiếng:** hoạt ảnh là các `FrameClip` ở `Characters/Data/new/Animations/`: kéo ảnh mới vào danh sách khung của clip. Tiếng chiêu ở ô `Sound` của chiêu, tiếng chung ở `SoundBank_PH`. Chỉ đổi ảnh và tiếng thì không cần deploy.
+
 ## 2.3 (c) Sửa chữ truyện
 ### 20 đoạn truyện màn đánh
 1. Project ▸ `Assets/_Project/Combat/Data/new/Stories/`. Có 20 file `StageStory_st_1_1.asset` … `StageStory_st_1_10.asset`, `StageStory_st_2_1.asset` … `StageStory_st_2_10.asset` (đúng tên theo mã màn).
@@ -333,12 +347,12 @@ Mỗi lần kiểm khoảng **2–5 phút**; kiểm sau mỗi nhóm nhỏ.
 7. Kiểm bản web (kích thước, âm trong trình duyệt) do 🔨 build và đo; **không** việc của user.
 
 ## 2.5 (e) CẢNH BÁO (đọc kỹ)
-**1. Lệnh dựng lại scene Trận xoá gán tay trong scene Trận.** Scene **Quán không còn lệnh dựng lại** (D-023, menu Rebuild Restaurant Scene đã xoá): gán hình tay trong `Restaurant.unity` và prefab trong `UI/Prefabs/new/Restaurant/` là **an toàn**. Các lệnh còn lại trong menu **Tools ▸ BunDauPeo**: **Rebuild Battle Scene**, **Setup Project** dựng scene từ code (tạo scene mới rồi lưu đè). Lệnh **Rebuild Title Scene** đã bị xoá (D-022 bước 4, 2026-12-17): Tiêu đề có animation user tự làm mà builder không dựng; **Setup Project** chỉ dựng Tiêu đề khi chưa có scene. Mọi thứ **bạn gán tay trong scene** (hình vào `Image`/`SpriteRenderer` của đối tượng trong Hierarchy, vị trí kéo tay, chữ sửa trong scene) **mất**. Ai chạy các lệnh này: 🔨 (khi sửa tính năng) và 👑/🧭 (khi build bản web). Hỏi 🧭 trước khi gán hình trong scene; mặc định **đừng làm** (xem 2.1c).
+**1. Dựng lại scene Trận cờ xoá gán tay trong scene đó.** Scene **Quán không còn lệnh dựng lại** (D-023, menu Rebuild Restaurant Scene đã xoá): gán hình tay trong `Restaurant.unity` và prefab trong `UI/Prefabs/new/Restaurant/` là **an toàn**. `ChessBattle.unity` do 🔨 dựng từ code (`ChessBattleBuilder`) khi đổi bố cục trận; **Setup Project** chỉ dựng scene nào chưa có. Lệnh **Rebuild Title Scene** đã bị xoá (D-022 bước 4, 2026-12-17): Tiêu đề có animation user tự làm mà builder không dựng; **Setup Project** chỉ dựng Tiêu đề khi chưa có scene. Mọi thứ **bạn gán tay trong scene** (hình vào `Image`/`SpriteRenderer` của đối tượng trong Hierarchy, vị trí kéo tay, chữ sửa trong scene) **mất**. Ai chạy các lệnh này: 🔨 (khi sửa tính năng) và 👑/🧭 (khi build bản web). Hỏi 🧭 trước khi gán hình trong scene; mặc định **đừng làm** (xem 2.1c).
 **2. Cái gì AN TOÀN, cái gì KHÔNG:**
 | Nằm ở | Ví dụ | Dựng lại scene có mất không |
 |---|---|---|
-| **Asset** (file `.asset`/`.png`/`.prefab` trong Project) | `SoundBank_PH.asset` (clip), `FxBank_PH.asset` + prefab `Fx*_PH`, file PNG trong `Art/Restaurant/`, `StoryScript` truyện (20 + 12), `char_*.asset` (Portrait, Battle Sprite), `Customer_*`/`Iconic_*` (Sprite), `Dish_*`/`Upgrade_*`/`Skill_*` (Icon), `ch0_*.asset` (Map Sprite) | **An toàn.** Code dùng `GetOrCreateAsset` (không ghi đè asset đã có) và `AudioBuilder` ghi rõ "không bao giờ xoá clip đã gán" (🔨 kiểm lại trước khi làm hàng loạt) |
-| **Scene Trận** (`Battle.unity`; Quán và Tiêu đề không bị dựng lại) | hình gán vào đối tượng UI `_PH`, vị trí/kích thước đối tượng UI, hình gán tay vào mèo trong scene | **MẤT** |
+| **Asset** (file `.asset`/`.png`/`.prefab` trong Project) | `SoundBank_PH.asset` (clip), `FxBank_PH.asset` + prefab `Fx*_PH`, file PNG trong `Art/Restaurant/`, `StoryScript` truyện (20 + 12), `char_*.asset` (Portrait, Battle Sprite), `Customer_*`/`Iconic_*` (Sprite), `Dish_*`/`Upgrade_*`/`ChessSkill_*` (Icon), `ch0_*.asset` (Map Sprite) | **An toàn.** Code dùng `GetOrCreateAsset` (không ghi đè asset đã có) và `AudioBuilder` ghi rõ "không bao giờ xoá clip đã gán" (🔨 kiểm lại trước khi làm hàng loạt) |
+| **Scene Trận cờ** (`ChessBattle.unity`; Quán và Tiêu đề không bị dựng lại) | hình gán vào đối tượng UI `_PH`, vị trí/kích thước đối tượng UI, hình gán tay vào mèo trong scene | **MẤT** |
 | **Scene trỏ tới asset** | scene giữ liên kết tới `SoundBank_PH` và `FxBank_PH` | lệnh dựng **nối lại đúng asset đó** nên clip trong asset vẫn còn |
 **3. Đổi tên file `Xxx_PH_*.png`** thành `Xxx.png` (bỏ `_PH` và kích thước) là **được** từ Hình-1; sai tên gốc (gõ nhầm chữ) thì lệnh dựng không thấy file và rơi về `_PH` (hoặc báo "Missing art" nếu đã xoá `_PH`).
 **4. Không sửa/xoá `.meta`.** Đổi tên, di chuyển, xoá file **trong cửa sổ Project của Unity** (chuột phải ▸ **Rename**/**Delete**, hoặc phím F2/Delete). Xoá trong Explorer để lại `.meta` mồ côi và gãy liên kết.
@@ -347,7 +361,7 @@ Mỗi lần kiểm khoảng **2–5 phút**; kiểm sau mỗi nhóm nhỏ.
 **7. Đừng sửa code, đừng sửa `Library/`, `Logs/`, `UserSettings/`, `Temp/`, `_Scratch/`.** Chỉ mở các asset ở trên.
 **8. Commit và push chỉ do 📋 Thư ký làm** (không tự `git commit`/push, không gọi kênh khác làm). Xong một nhóm việc thì báo 📋 danh sách file đã đổi (xem Project ▸ chuột phải ▸ **Show in Explorer**; hoặc nhờ 📋 chạy `git status`).
 **9. Bản quyền hình/âm:** chỉ dùng thứ do chính bạn làm/mua hoặc gói có giấy phép cho phép dùng thương mại và đăng web; ghi nguồn + giấy phép vào `docs/release/credits.md` (nhờ 🎨/📋). **Không** dùng hình cắt từ game/ảnh người khác, **không** dùng hình AI tạo ra nếu chưa kiểm điều khoản.
-**10. Đã làm (đợt Hình-1):** (a) thư mục `Art/UI` + trình nhập + dựng scene tự nhặt hình UI theo tên; (b) trình nhập tự động cho `Audio/Sfx` và `Audio/Music`; (c) ô hình cho quái (`Enemy_*` ▸ `Sprite`) và 15 nội thất (`Furniture_<id>_r0/_r1.png`); (d) tên thật (`BushBlue.png`) được ưu tiên hơn `BushBlue_PH_*.png`. Sau khi thả hình vào `Art/UI` hoặc `Art/Restaurant`, **nhờ 🔨 dựng lại scene** mới thấy; hình trong asset dữ liệu (2.1b) và âm thanh thì thấy ngay.
+**10. Đã làm (đợt Hình-1):** (a) thư mục `Art/UI` + trình nhập + dựng scene tự nhặt hình UI theo tên; (b) trình nhập tự động cho `Audio/Sfx` và `Audio/Music`; (c) ô hình cho 15 nội thất (`Furniture_<id>_r0/_r1.png`); (d) tên thật (`BushBlue.png`) được ưu tiên hơn `BushBlue_PH_*.png`. Sau khi thả hình vào `Art/UI` hoặc `Art/Restaurant`, **nhờ 🔨 dựng lại scene** mới thấy; hình trong asset dữ liệu (2.1b) và âm thanh thì thấy ngay.
 **11. Chưa đo:** dung lượng/hiệu năng bản web khi có hình UI thật (🔨 đo sau khi user giao hình).
 
 ## 2.6 Làm theo thứ tự này (gợi ý)

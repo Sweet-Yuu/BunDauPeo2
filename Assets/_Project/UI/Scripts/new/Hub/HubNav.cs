@@ -13,6 +13,7 @@ namespace BunDauPeo.UI
     // panel hay Menu mở thì đồng hồ sự cố dừng. Luật chọn ô nằm ở HubNavState.
     public class HubNav : MonoBehaviour
     {
+        public const string SceneName = "Restaurant";
         // Dùng chung cho builder và test: không nút nào của game được lọt vào dải 0–BarHeight px của khung 1920×1080.
         public static float BarHeight => UiTuning.Current.Layout.NavBarHeight;
 

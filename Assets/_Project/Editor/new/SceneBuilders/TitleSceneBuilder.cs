@@ -22,7 +22,7 @@ namespace BunDauPeo.EditorTools
 
         public static void Create(string scenePath)
         {
-            // Giống BattleSceneBuilder: batch mode chỉ có scene Untitled chưa lưu nên phải dùng Single.
+            // Batch mode chỉ có scene Untitled chưa lưu nên phải dùng Single.
             var mode = Application.isBatchMode ? NewSceneMode.Single : NewSceneMode.Additive;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, mode);
 
