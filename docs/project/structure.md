@@ -62,7 +62,7 @@ Assets/
       Data/new/Tiles/ (giữ chỗ) — Data/old/Tiles/Tile_BuildGrid.asset (asset lưới cũ)
       Prefabs/new/ (giữ chỗ) — Prefabs/old/ (prefab quán cũ, trước là `_Old/`)
     Rules/                   BunDauPeo.Rules (C# thuần, dùng chung server)
-      new/{Data,Rules,Commands,Chess}/; old/   (Chess: luật trận cờ 6×6, AI, chơi lại trận)
+      new/{Data,Rules,Commands,Chess,Cafe}/; old/   (Chess: luật trận cờ 6×6, AI, chơi lại trận; Cafe: luật quán + farm, câu cá, mèo khách)
     UI/                      BunDauPeo.UI
       Scripts/new/{Shared,Account,Title,Hub,Tasks,Characters,Combat,Gacha,
                    Restaurant,Guests,Story,Inventory,Text}/

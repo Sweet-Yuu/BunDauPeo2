@@ -25,6 +25,8 @@
     <!-- Trận cờ mẫu dùng chung với test Unity, để hai bên so cùng một hằng số (ChessParityTests). -->
     <ItemGroup>
         <Compile Include="..\..\Assets\_Project\Tests\new\EditMode\Chess\ChessTestData.cs" Link="ChessTestData.cs" />
+        <!-- Số liệu quán theo spec, dùng chung với test Unity (CafeModuleTests). -->
+        <Compile Include="..\..\Assets\_Project\Tests\new\EditMode\Cafe\CafeTestData.cs" Link="CafeTestData.cs" />
     </ItemGroup>
 
     <ItemGroup>

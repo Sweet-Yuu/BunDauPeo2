@@ -18,6 +18,7 @@ namespace BunDauPeo.Rules
     {
         public bool Found;
         public List<ItemCount> Stored = new();
+        public long Coin;
         public bool MailEmptied;
     }
 
@@ -44,6 +45,14 @@ namespace BunDauPeo.Rules
             }
 
             return used;
+        }
+
+        // Còn vào kho được bao nhiêu cái này; Item không tính trần thì coi như không giới hạn.
+        public static long RoomFor(ServerState s, GameData d, string id)
+        {
+            var item = Find(d, id);
+            if (item == null || !ItemGroups.CountsTowardCap((ItemGroup)item.Group)) return MaxCount;
+            return Math.Max(0, d.IngredientCap - IngredientsUsed(s, d));
         }
 
         // Item tính trần vào kho tới trần, phần dư gom vào MỘT thư mới; Item không tính trần vào hết. Dòng Count <= 0 bỏ qua.
@@ -101,7 +110,7 @@ namespace BunDauPeo.Rules
             return true;
         }
 
-        // Nhận thư tới trần; phần chưa vào ở lại thư, thư hết Item thì xoá. Stored rỗng = không vào được gì (thư giữ nguyên).
+        // Nhận Coin và Item tới trần; phần chưa vào ở lại thư, thư hết Item thì xoá. Coin 0 và Stored rỗng = không nhận được gì (thư giữ nguyên).
         public static ClaimResult ClaimMail(ServerState s, GameData d, string mailId)
         {
             var result = new ClaimResult();
@@ -123,7 +132,10 @@ namespace BunDauPeo.Rules
                 if (line.Count - put > 0) left.Add(new ItemCount(line.Id, line.Count - put));
             }
 
-            if (result.Stored.Count == 0) return result;
+            result.Coin = Math.Max(0, mail.Coin);
+            if (result.Stored.Count == 0 && result.Coin == 0) return result;
+            s.Coin += result.Coin;
+            mail.Coin = 0;
             if (left.Count == 0)
             {
                 s.RewardMails.RemoveAt(at);
@@ -138,7 +150,7 @@ namespace BunDauPeo.Rules
         }
 
         // Cộng có cắt ở MaxCount; trả số thực cộng.
-        static long Add(ServerState s, string id, long n)
+        internal static long Add(ServerState s, string id, long n)
         {
             if (n <= 0) return 0;
             var at = s.Items.FindIndex(e => e.Id == id);

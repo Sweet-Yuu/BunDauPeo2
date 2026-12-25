@@ -25,6 +25,8 @@ namespace BunDauPeo.Rules
     {
         public List<ItemCount> Stored = new();
         public int MailsLeft;
+        // Coin của thư món thừa (spec Quán 3.2).
+        public long Coin;
     }
 
     [Serializable]
@@ -78,8 +80,8 @@ namespace BunDauPeo.Rules
         {
             var claim = InventoryRules.ClaimMail(s, data, mailId);
             if (!claim.Found) return HandlerOutcome.Reject(CommandCode.Invalid);
-            if (claim.Stored.Count == 0) return HandlerOutcome.Reject(CommandCode.InventoryFull);
-            return HandlerOutcome.Ok(s, new RewardMailClaimPayload { Stored = claim.Stored, MailsLeft = s.RewardMails.Count });
+            if (claim.Stored.Count == 0 && claim.Coin == 0) return HandlerOutcome.Reject(CommandCode.InventoryFull);
+            return HandlerOutcome.Ok(s, new RewardMailClaimPayload { Stored = claim.Stored, MailsLeft = s.RewardMails.Count, Coin = claim.Coin });
         }
 
         // Cũ trước, mới sau: thư cũ lấy chỗ trống trước; thư sau chỉ còn nhận Item không tính trần khi kho đã đầy.
@@ -88,14 +90,18 @@ namespace BunDauPeo.Rules
             if (s.RewardMails.Count == 0) return HandlerOutcome.Reject(CommandCode.NothingToClaim);
             var payload = new RewardMailClaimPayload();
             foreach (var id in s.RewardMails.ConvertAll(m => m.Id))
-                foreach (var line in InventoryRules.ClaimMail(s, data, id).Stored)
+            {
+                var claim = InventoryRules.ClaimMail(s, data, id);
+                payload.Coin += claim.Coin;
+                foreach (var line in claim.Stored)
                 {
                     var at = payload.Stored.FindIndex(e => e.Id == line.Id);
                     if (at < 0) payload.Stored.Add(line);
                     else payload.Stored[at] = new ItemCount(line.Id, payload.Stored[at].Count + line.Count);
                 }
+            }
 
-            if (payload.Stored.Count == 0) return HandlerOutcome.Reject(CommandCode.InventoryFull);
+            if (payload.Stored.Count == 0 && payload.Coin == 0) return HandlerOutcome.Reject(CommandCode.InventoryFull);
             payload.MailsLeft = s.RewardMails.Count;
             return HandlerOutcome.Ok(s, payload);
         }

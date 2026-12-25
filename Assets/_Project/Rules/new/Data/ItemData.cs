@@ -7,7 +7,10 @@ namespace BunDauPeo.Rules
     public enum ItemGroup
     {
         FarmIngredient = 0, RareIngredient = 1, Dish = 2, Blueprint = 3, AscensionMaterial = 4, SweepTicket = 5, Fragment = 6,
+        Fish = 7,
     }
+
+    public enum ItemRarity { Common = 0, Rare = 1, Legendary = 2 }
 
     [Serializable]
     public struct ItemCount
@@ -22,13 +25,14 @@ namespace BunDauPeo.Rules
         }
     }
 
-    // Phần server cần của một Item: không có tên/icon (chỉ máy dùng). Group = (int)ItemGroup; CharacterId chỉ nhóm Fragment.
+    // Phần server cần của một Item: không có tên/icon (chỉ máy dùng). Group = (int)ItemGroup; CharacterId chỉ nhóm Fragment; Rarity = (int)ItemRarity.
     [Serializable]
     public class ItemData
     {
         public string Id = "";
         public int Group;
         public string CharacterId = "";
+        public int Rarity;
     }
 
     // Luật suy từ nhóm (spec Item 5.1), không phải field dữ liệu.

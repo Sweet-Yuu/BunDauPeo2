@@ -11,6 +11,7 @@ namespace BunDauPeo.Missions
     public enum MissionCounter
     {
         Wins = 0, Pulls = 1, LoginWindow = 2, BattleStagesCleared = 3, GachaEver = 4, StarUpEver = 5, ClientFlag = 6, None = 7,
+        CookEver = 8, BuildingUpgradeEver = 9,
     }
 
     // Số khởi điểm theo spec đợt 3 mục 7; MissionCatalog giữ thứ tự. Chữ hiển thị nằm trong UiText theo Id, không ở đây.

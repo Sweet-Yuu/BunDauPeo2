@@ -11,7 +11,8 @@ namespace BunDauPeo.Rules
         const long OffsetTicks = DayOffsetHours * TimeSpan.TicksPerHour;
 
         public const int CounterWins = 0, CounterPulls = 1, CounterLoginWindow = 2, CounterBattleStagesCleared = 3,
-            CounterGachaEver = 4, CounterStarUpEver = 5, CounterClientFlag = 6, CounterNone = 7;
+            CounterGachaEver = 4, CounterStarUpEver = 5, CounterClientFlag = 6, CounterNone = 7,
+            CounterCookEver = 8, CounterBuildingUpgradeEver = 9;
 
         // Không có việc nào dùng bộ đếm này thì vẫn chặn trên để số không tăng vô hạn.
         const int FallbackCounterCap = 9999;
@@ -87,6 +88,9 @@ namespace BunDauPeo.Rules
                 case CounterGachaEver: return s.GachaHistory.Count > 0 ? 1 : 0;
                 case CounterStarUpEver: return s.StarUps.Exists(e => e.Count > 0) ? 1 : 0;
                 case CounterClientFlag: return clientDone != null && Contains(clientDone, d.Id) ? 1 : 0;
+                case CounterCookEver: return s.Cafe.CookedEver ? 1 : 0;
+                // Tính từ lúc bắt đầu nâng, không đợi xong.
+                case CounterBuildingUpgradeEver: return s.Cafe.Buildings.Exists(b => b.Level > 1 || b.JobTargetLevel > 1) ? 1 : 0;
                 default: return 0;
             }
         }

@@ -14,11 +14,15 @@ namespace BunDauPeo.Rules
         public string SourceArg = "";
         public long CreatedUtcTicks;
         public List<ItemCount> Items = new();
+        // Coin vào ví ngay lần nhận đầu. Dishes chỉ để hiện "Matcha latte ×6" ở thư món thừa của quán (spec Quán 3.2).
+        public long Coin;
+        public List<ItemCount> Dishes = new();
 
         public RewardMail Clone()
         {
             var c = (RewardMail)MemberwiseClone();
             c.Items = new List<ItemCount>(Items);
+            c.Dishes = new List<ItemCount>(Dishes);
             return c;
         }
     }

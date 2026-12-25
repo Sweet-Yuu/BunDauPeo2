@@ -59,6 +59,8 @@ namespace BunDauPeo.Rules
         public int LastResultCode;
         // RequestId đã chạy trước LastRequestId, cũ trước mới sau (CommandRunner.RememberedRequests).
         public List<string> RecentRequestIds = new();
+        // Quán + farm (spec Quán 5.2); state cũ chưa có thì rỗng.
+        public CafeState Cafe = new();
 
         // Sao chép sâu: thêm field List mới mà quên chép thì ServerStateTests.Clone_IsDeep_ForEveryListField đỏ.
         public ServerState Clone()
@@ -85,6 +87,7 @@ namespace BunDauPeo.Rules
             c.FurnitureBought = new List<ItemCount>(FurnitureBought);
             c.PendingBattle = PendingBattle.Clone();
             c.RecentRequestIds = new List<string>(RecentRequestIds);
+            c.Cafe = Cafe.Clone();
             return c;
         }
 

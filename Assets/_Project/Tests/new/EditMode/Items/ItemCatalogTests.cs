@@ -240,7 +240,8 @@ namespace BunDauPeo.Tests
 
             var dev = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemCatalog>(EditorTools.ProjectSetup.DevItemCatalogPath);
             Assert.IsNotNull(dev);
-            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(ItemGroup)).Cast<ItemGroup>().Where(g => g != ItemGroup.Fragment), dev.Items.Select(i => i.Group));
+            // Fish: luật quán đã có, Item cá thêm ở Task 5 của kế hoạch Quán; lúc đó bỏ Fish khỏi chỗ loại trừ này.
+            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(ItemGroup)).Cast<ItemGroup>().Where(g => g != ItemGroup.Fragment && g != ItemGroup.Fish), dev.Items.Select(i => i.Group));
         }
     }
 }

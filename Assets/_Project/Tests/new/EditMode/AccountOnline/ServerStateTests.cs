@@ -42,13 +42,14 @@ namespace BunDauPeo.Tests
             CharacterLevels = new List<CharacterLevelEntry> { new CharacterLevelEntry { CharacterId = "a", Level = 3 } },
             RewardMails = new List<RewardMail>
             {
-                new RewardMail { Id = "m1", SourceKey = "mail.source.stage", SourceArg = "1-1", CreatedUtcTicks = 5, Items = new List<ItemCount> { new ItemCount("item_x", 2) } },
+                new RewardMail { Id = "m1", SourceKey = "mail.source.stage", SourceArg = "1-1", CreatedUtcTicks = 5, Items = new List<ItemCount> { new ItemCount("item_x", 2) }, Coin = 9, Dishes = { new ItemCount("dish_x", 2) } },
             },
             RestaurantCoinAnchorUtcTicks = 6,
             FurnitureBought = new List<ItemCount> { new ItemCount("plant", 2) },
             PendingBattle = { Seed = 4_000_000_000, Team = { new ChessPlacement { CharacterId = "a", Cell = 3, Level = 2, StarUps = 1 } }, DataMark = "m" },
             LastResultCode = 4,
             RecentRequestIds = { "q" },
+            Cafe = CafeTestData.SampleCafe(),
         };
 
         [Test]
@@ -130,6 +131,17 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(ReferenceEquals(orig.RewardMails[0], clone.RewardMails[0]));
             clone.RewardMails[0].Items.Add(new ItemCount("item_y", 1));
             Assert.AreEqual(1, orig.RewardMails[0].Items.Count);
+            clone.RewardMails[0].Dishes.Clear();
+            Assert.AreEqual(1, orig.RewardMails[0].Dishes.Count);
+
+            // Quán: sửa mọi thứ trên bản sao, bản gốc giữ nguyên mẫu.
+            clone.Cafe.Buildings[0].Stored = 99;
+            clone.Cafe.CookSlots[0].Count = 99;
+            clone.Cafe.Counter.Clear();
+            clone.Cafe.Guests[0].QuestsDone = 99;
+            clone.Cafe.Guests.Clear();
+            clone.Cafe.FishUsed = 99;
+            Assert.AreEqual(CafeTestData.SampleCafeJson, JsonUtility.ToJson(orig.Cafe));
         }
 
         [Test]
@@ -171,12 +183,13 @@ namespace BunDauPeo.Tests
                 Items = { new ItemCount("item_frag_a", 3) },
                 PlayerExp = 7,
                 CharacterLevels = { new CharacterLevelEntry { CharacterId = "a", Level = 2 } },
-                RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
+                RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) }, Coin = 462, Dishes = { new ItemCount("dish_a", 6) } } },
                 RestaurantCoinAnchorUtcTicks = 11,
                 FurnitureBought = { new ItemCount("plant", 2) },
                 PendingBattle = { Seed = 4_000_000_000, Team = { new ChessPlacement { CharacterId = "a", Cell = 3, Level = 2, StarUps = 1 } }, DataMark = "m" },
                 LastResultCode = 4,
                 RecentRequestIds = { "q" },
+                Cafe = CafeTestData.SampleCafe(),
             };
             const string expected =
                 "{\"Version\":2,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
@@ -188,9 +201,9 @@ namespace BunDauPeo.Tests
                 + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"],"
                 + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
                 + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
-                + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
+                + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}],\"Coin\":462,\"Dishes\":[{\"Id\":\"dish_a\",\"Count\":6}]}],"
                 + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}],"
-                + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"]}";
+                + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"],\"Cafe\":" + CafeTestData.SampleCafeJson + "}";
             Assert.AreEqual(expected, JsonUtility.ToJson(state));
         }
 
@@ -227,6 +240,48 @@ namespace BunDauPeo.Tests
             var s = JsonUtility.FromJson<ServerState>("{\"Version\":2,\"Revision\":4,\"PendingTicket\":\"t\",\"LastRequestId\":\"r\"}");
             Assert.AreEqual((0u, 0, 0, 0), (s.PendingBattle.Seed, s.PendingBattle.Team.Count, s.LastResultCode, s.RecentRequestIds.Count));
             Assert.AreEqual("r", s.LastRequestId);
+        }
+
+        // State trước Quán: chưa có Cafe, thư chưa có Coin và Dishes.
+        [Test]
+        public void OldState_WithoutCafe_LoadsEmpty()
+        {
+            var s = JsonUtility.FromJson<ServerState>("{\"Version\":2,\"Coin\":8,\"RewardMails\":[{\"Id\":\"m\",\"Items\":[{\"Id\":\"item_a\",\"Count\":2}]}],\"RecentRequestIds\":[\"q\"]}");
+            Assert.AreEqual((8L, 1, 0L, 0), (s.Coin, s.RewardMails[0].Items.Count, s.RewardMails[0].Coin, s.RewardMails[0].Dishes.Count));
+            Assert.AreEqual(JsonUtility.ToJson(new CafeState()), JsonUtility.ToJson(s.Cafe));
+            Assert.AreEqual(JsonUtility.ToJson(s), JsonUtility.ToJson(s.Clone()));
+        }
+
+        // Tài khoản chơi lâu, 30 ngày không nhận thư món thừa. In số ra để ghi sổ đo; trần 64 KB là mức tự đặt.
+        [Test]
+        public void LargestState_30UnclaimedMails_Under64KB()
+        {
+            string Id(int i) => i.ToString("x32");
+            var s = Filled();
+            s.LastResultJson = new string('x', 2_000);
+            for (var i = 0; i < 40; i++)
+            {
+                var id = "character_long_name_" + i;
+                s.OwnedCharacterIds.Add(id);
+                s.StarUps.Add(new StarUpEntry { CharacterId = id, Count = 5 });
+                s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = id, Level = 20 });
+                s.Items.Add(new ItemCount("item_frag_" + id, 999_999));
+                s.Items.Add(new ItemCount("item_other_" + i, 999_999));
+                s.FurnitureBought.Add(new ItemCount("furniture_long_name_" + i, 99));
+                s.ClearedStages.Add("stage_long_name_" + i);
+                s.ClaimedGiftIds.Add("gift_long_name_" + i);
+            }
+
+            for (var i = 0; i < 100; i++) s.GachaHistory.Add(new GachaHistoryEntry { Utc = 638_700_000_000_000_000, BannerId = "banner_standard", Count = 1, CharacterIds = new[] { "character_long_name_" + i } });
+            for (var i = 0; i < CommandRunner.RememberedRequests; i++) s.RecentRequestIds.Add(Id(i));
+            for (var i = 0; i < 4; i++) s.Cafe.Buildings.Add(new BuildingState { Id = "building_long_name_" + i, Level = 3, AnchorUtcTicks = 638_700_000_000_000_000, Stored = 40 });
+            for (var i = 0; i < 6; i++) s.Cafe.Counter.Add(new ItemCount("dish_long_name_" + i, 80));
+            var before = JsonUtility.ToJson(s).Length;
+            for (var i = 0; i < 30; i++)
+                s.RewardMails.Add(new RewardMail { Id = Id(i), SourceKey = CafeRules.MailSourceLeftover, CreatedUtcTicks = 638_700_000_000_000_000, Coin = 9_999, Dishes = new List<ItemCount>(s.Cafe.Counter.GetRange(0, 3)) });
+            var after = JsonUtility.ToJson(s).Length;
+            TestContext.WriteLine($"state {before} B, with 30 leftover mails {after} B, {(after - before) / 30} B per mail");
+            Assert.Less(after, 64 * 1024);
         }
 
         [Test]

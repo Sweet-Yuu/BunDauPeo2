@@ -29,7 +29,7 @@
 
 Dùng đúng khối lệnh trong [kế hoạch Item](2026-12-23-kattery-item-inventory.md) mục "Lệnh dùng chung". Chạy `unity status` thành một lệnh riêng trước lệnh batch (L-020).
 
-**Số gốc:** Task 1 đo và ghi vào đây: EditMode **E0**, PlayMode **P0**, dotnet **D0**. Đỏ có sẵn thì dừng, báo 🧭. r = số test chuyển vào `old/`. Số test cộng thêm trong kế hoạch là ước lượng.
+**Số gốc:** Task 1 đo và ghi vào đây: EditMode **E0 = 2298** (2291 xanh, 7 bỏ qua), PlayMode **P0 = 159** (145 xanh, 14 bỏ qua), dotnet **D0 = 61**, 0 đỏ (đo 2026-12-26 ở `58d77a27`). Đỏ có sẵn thì dừng, báo 🧭. r = số test chuyển vào `old/`. Số test cộng thêm trong kế hoạch là ước lượng.
 
 ## Review Focus
 
@@ -96,28 +96,28 @@ Song song: không; các task nối tiếp và chung file. Góp ý của user v�
 - `static class MenuRules`: `List<string> HotDishes(CafeData d, long day)` (2 thường trước, trend cuối); `string HotFish(CafeData d, long day)`.
 - `CommandCode` thêm ở cuối: `NeedPlayerLevel, Busy, NoTurns`, sau `AlreadyDone` của Trận.
 
-- [ ] **Số gốc** E0, P0, D0, ghi vào mục Lệnh dùng chung.
-- [ ] **`CafeTestData`** (không dùng Unity): `GameData` đủ 4 công trình, 6 món, 5 cá, 1 mèo khách với **đúng số của spec 3**; hàm `State(int playerLevel, long coin)`, `At(int day, int hour, int minute)` theo giờ Việt Nam.
-- [ ] **Test trước (đỏ)** `CafeBuildingTests`:
+- [x] **Số gốc** E0, P0, D0, ghi vào mục Lệnh dùng chung.
+- [x] **`CafeTestData`** (không dùng Unity): `GameData` đủ 4 công trình, 6 món, 5 cá, 1 mèo khách với **đúng số của spec 3**; hàm `State(int playerLevel, long coin)`, `At(int day, int hour, int minute)` theo giờ Việt Nam.
+- [x] **Test trước (đỏ)** `CafeBuildingTests`:
   - `Build_Kitchen_Free_ReadyAfter30s`; `Build_TeaGarden_NeedsLevel2_Costs200`; `Build_Twice_Rejected`.
   - `Farm_Level1_4Hours_20Units_ThenStops`; `Farm_ProducesFromJobEnd_NotFromOpen` (xây 1 phút, mở lại sau 4 giờ 1 phút → 20).
   - `Collect_KeepsRemainderTime` (thu lúc 13 phút với 12 phút/cái → 1 cái, cái sau ra ở phút 24); `Collect_FullInventory_LeavesRestInBuilding`; `Collect_Empty_NothingToClaim`.
   - `Upgrade_NeedsLevelCoinBlueprint` (một test mỗi thiếu sót); `Upgrade_CollectsFirst`; `Upgrade_NoRoom_InventoryFull_NothingSpent`; `Upgrade_WhileUpgrading_NoProduction`; `Upgrade_TwoBuildingsAtOnce`.
   - `SpeedUp_4Hours_80Gem`; `SpeedUp_1SecondLeft_1Gem`; `SpeedUp_PriceRoseAboveConfirmed_Rejected`.
   - `Settle_Twice_SameResult`; `Settle_ClockBackwards_ChangesNothing`.
-- [ ] **Test trước** `MenuRulesTests`: `Hot_TwoCommonsOneTrend_30Days`; `Trend_NeverSameTwoDaysInARow_30Days`; `HotFish_ChangesDaily_NeverLegendary`; `Hot_SameForSameDay`; `Hot_WorksWithOtherCounts` (5 thường, 4 trend; 2 thường, 2 trend).
-- [ ] **Viết** để test xanh. Món thường: bỏ xoay vòng theo `day % số món`; trend: `T == 2 ? day % 2 : (day + day / T) % T` với T là số món trend (đã thử T = 2…6 trong 400 ngày, không trùng hai ngày liền). Con cá được giá: `day % số cá bán được`.
-- [ ] `ServerState.Clone()` chép sâu `Cafe`; mở rộng `Clone_IsDeep_ForEveryListField` để đi vào `Cafe`. Test `OldState_WithoutCafe_LoadsEmpty`.
-- [ ] EditMode **E0+~32**, 0 đỏ.
+- [x] **Test trước** `MenuRulesTests`: `Hot_TwoCommonsOneTrend_30Days`; `Trend_NeverSameTwoDaysInARow_30Days`; `HotFish_ChangesDaily_NeverLegendary`; `Hot_SameForSameDay`; `Hot_WorksWithOtherCounts` (5 thường, 4 trend; 2 thường, 2 trend).
+- [x] **Viết** để test xanh. Món thường: bỏ xoay vòng theo `day % số món`; trend: `T == 2 ? day % 2 : (day + day / T) % T` với T là số món trend (đã thử T = 2…6 trong 400 ngày, không trùng hai ngày liền). Con cá được giá: `day % số cá bán được`.
+- [x] `ServerState.Clone()` chép sâu `Cafe`; mở rộng `Clone_IsDeep_ForEveryListField` để đi vào `Cafe`. Test `OldState_WithoutCafe_LoadsEmpty`.
+- [x] EditMode **E0+~32**, 0 đỏ.
 
 ### Task 2: Bếp, quầy, 0 giờ (spec 3.2, 5.1)
 
 **Interfaces — Produces:** `CookSlot { string DishId; int Count; long EndUtcTicks }` (danh sách luôn đủ `CookSlots` phần tử, trống = `DishId ""`). `CommandCode CafeRules.Cook(ServerState s, GameData d, DateTime nowUtc, int slot, string dishId, int count)`; `long CafeRules.Sell(ServerState s, GameData d, DateTime nowUtc, IReadOnlyList<ItemCount> sold)` trả Coin đã cộng. `RewardMail` thêm `long Coin; List<ItemCount> Dishes`. `Settle` nhận thêm `Func<string> newId` để đặt Id thư: `Settle(ServerState s, GameData d, DateTime nowUtc, Func<string> newId)`; mọi hàm ở Task 1 đổi theo.
 
-- [ ] **Test trước** `CafeKitchenTests`: `Cook_TakesIngredients_10PortionsAt30Min`; `Cook_NotHotToday_Rejected`; `Cook_OverPortionCap_Rejected`; `Cook_SlotBusy_Busy`; `Cook_WhileKitchenUpgrading_Busy`; `UpgradeKitchen_WithBatch_Busy`; `Finished_GoesToCounter`; `CounterFull_RestWaitsInSlot_MovesWhenSold`; `Sell_PaysServerPrice_30And60`; `Sell_MoreThanStock_PaysOnlyStock`; `Sell_WhileKitchenUpgrading_Works`; `Sell_UnknownDish_PaysNothing`.
-- [ ] **Test trước** `CafeMidnightTests`: `Leftover_Counter_70Percent` (6 Matcha latte + 10 Trà sữa → 462 Coin, `Dishes` đủ 2 dòng); `Leftover_IncludesCookingBatch`; `Leftover_AwayThreeDays_OneMail_PriceOfCookDay`; `Leftover_Empty_NoMail`; `Leftover_ClaimMail_AddsCoinOnce`; `Midnight_VietnamTime_Not_Utc` (16:59 và 17:00 UTC); `Midnight_FreesAllSlots`; `Midnight_WhileAwayAndUpgradeDone_BothApplied`.
-- [ ] **Viết.** Thứ tự trong `Settle`: việc xây/nâng → sang ngày → mẻ xong ra quầy. 70% tính trên tổng Coin của thư, làm tròn xuống. `SourceKey` = `mail.source.leftover`. `InventoryRules.ClaimMail` cộng `Coin` và xoá thư khi hết Item.
-- [ ] EditMode **E0+~54**, 0 đỏ.
+- [x] **Test trước** `CafeKitchenTests`: `Cook_TakesIngredients_10PortionsAt30Min`; `Cook_NotHotToday_Rejected`; `Cook_OverPortionCap_Rejected`; `Cook_SlotBusy_Busy`; `Cook_WhileKitchenUpgrading_Busy`; `UpgradeKitchen_WithBatch_Busy`; `Finished_GoesToCounter`; `CounterFull_RestWaitsInSlot_MovesWhenSold`; `Sell_PaysServerPrice_30And60`; `Sell_MoreThanStock_PaysOnlyStock`; `Sell_WhileKitchenUpgrading_Works`; `Sell_UnknownDish_PaysNothing`.
+- [x] **Test trước** `CafeMidnightTests`: `Leftover_Counter_70Percent` (6 Matcha latte + 10 Trà sữa → 462 Coin, `Dishes` đủ 2 dòng); `Leftover_IncludesCookingBatch`; `Leftover_AwayThreeDays_OneMail_PriceOfCookDay`; `Leftover_Empty_NoMail`; `Leftover_ClaimMail_AddsCoinOnce`; `Midnight_VietnamTime_Not_Utc` (16:59 và 17:00 UTC); `Midnight_FreesAllSlots`; `Midnight_WhileAwayAndUpgradeDone_BothApplied`.
+- [x] **Viết.** Thứ tự trong `Settle`: việc xây/nâng → sang ngày → mẻ xong ra quầy. 70% tính trên tổng Coin của thư, làm tròn xuống. `SourceKey` = `mail.source.leftover`. `InventoryRules.ClaimMail` cộng `Coin` và xoá thư khi hết Item.
+- [x] EditMode **E0+~54**, 0 đỏ.
 
 ### Task 3: Câu cá, mèo khách, tầng, bộ đếm nhiệm vụ (spec 3.4, 3.5, 3.6, 3.8)
 
@@ -129,25 +129,25 @@ Song song: không; các task nối tiếp và chung file. Góp ý của user v�
 - `CommandCode CafeRules.UnlockFloor(ServerState s, GameData d, int floor)`.
 - `MissionCounter` thêm `CookEver = 8, BuildingUpgradeEver = 9`.
 
-- [ ] **Test trước** `FishingRulesTests`: `Turns_5PerDay_ResetAtVietnamMidnight`; `Start_NeedsFishPond`; `Start_WhilePondUpgrading_Works`; `Finish_WrongTicket_Rejected`; `Finish_TwiceSameTicket_OneFish`; `Finish_NotCaught_TurnUsed_NoFish`; `Weights_65_28_7_Within2Percent` (20.000 lần, seed cố định); `Sell_Common20_Rare60_HotTimes3`; `Sell_Legendary_Rejected`; `Sell_MoreThanOwned_Rejected`; `Fish_NotCountedInIngredientCap`; `FishTicket_FromYesterday_StillFinishes`.
-- [ ] **Test trước** `GuestRulesTests`: `Deliver_TakesItems_GivesReward_Advances`; `Deliver_BelowLevel5_NeedPlayerLevel`; `Deliver_OldIndex_Rejected`; `Deliver_SkipAhead_Rejected`; `Deliver_RewardOverCap_GoesToMail`; `Battle_NeedsClearedStage`; `QuestStage_OpenOnlyWhenCurrent`; `Hidden_AfterFiveQuests_WithGoldFish_Once`; `Hidden_BeforeFive_Rejected`.
-- [ ] **Test trước:** `UnlockFloor2_10000Coin_Once`; `Mission_CookEver_CountsOnFirstCook`; `Mission_BuildingUpgradeEver_CountsWhenJobStarts`.
-- [ ] **Viết.** Bốc cá: chọn độ hiếm theo `FishWeights`, rồi chia đều trong nhóm; độ hiếm không có con nào thì bỏ khỏi tổng trọng số.
-- [ ] EditMode **E0+~78**, 0 đỏ.
+- [x] **Test trước** `FishingRulesTests`: `Turns_5PerDay_ResetAtVietnamMidnight`; `Start_NeedsFishPond`; `Start_WhilePondUpgrading_Works`; `Finish_WrongTicket_Rejected`; `Finish_TwiceSameTicket_OneFish`; `Finish_NotCaught_TurnUsed_NoFish`; `Weights_65_28_7_Within2Percent` (20.000 lần, seed cố định); `Sell_Common20_Rare60_HotTimes3`; `Sell_Legendary_Rejected`; `Sell_MoreThanOwned_Rejected`; `Fish_NotCountedInIngredientCap`; `FishTicket_FromYesterday_StillFinishes`.
+- [x] **Test trước** `GuestRulesTests`: `Deliver_TakesItems_GivesReward_Advances`; `Deliver_BelowLevel5_NeedPlayerLevel`; `Deliver_OldIndex_Rejected`; `Deliver_SkipAhead_Rejected`; `Deliver_RewardOverCap_GoesToMail`; `Battle_NeedsClearedStage`; `QuestStage_OpenOnlyWhenCurrent`; `Hidden_AfterFiveQuests_WithGoldFish_Once`; `Hidden_BeforeFive_Rejected`.
+- [x] **Test trước:** `UnlockFloor2_10000Coin_Once`; `Mission_CookEver_CountsOnFirstCook`; `Mission_BuildingUpgradeEver_CountsWhenJobStarts`.
+- [x] **Viết.** Bốc cá: chọn độ hiếm theo `FishWeights`, rồi chia đều trong nhóm; độ hiếm không có con nào thì bỏ khỏi tổng trọng số.
+- [x] EditMode **E0+~78**, 0 đỏ.
 
 ### Task 4: Lệnh server (spec 5.3)
 
 **Interfaces — Produces:** hằng trong `ServerProtocol` và hàm cùng tên trong `ServerHandlers`, `IGameServer`, `ServerModule`: `BuildBuilding(id)`, `UpgradeBuilding(id, targetLevel)`, `SpeedUpBuilding(id, confirmedGem)`, `CollectBuilding(id)`, `CookDish(slot, dishId, count)`, `SellDishes(List<ItemCount> sold)`, `FishStart()`, `FishFinish(ticket, caught)`, `SellFish(itemId, count)`, `DeliverQuest(guestId, questIndex)`, `UnlockFloor(floor)`, `DevSkipCafeTime(seconds)`. Payload: `CollectPayload { long Taken }`, `SellDishesPayload { long Coin }`, `FishStartPayload { string Ticket; string ItemId }`, `SellFishPayload { long Coin }`.
 
-- [ ] **Test trước** `CafeCommandTests`, chạy qua `CommandRunner.Run`:
+- [x] **Test trước** `CafeCommandTests`, chạy qua `CommandRunner.Run`:
   - `LateDuplicate_EveryCafeCommand_AlreadyDone`: một test đi qua cả 11 lệnh, gửi A, B, rồi A trễ → `AlreadyDone`, state không đổi so với sau B. Phần chặn chung đã test ở Trận Task 7, không lặp lại từng lệnh.
   - `LateSellDishes_AfterForegroundCommand_PaidOnce`: tổng Coin không vượt giá trị món đã nấu.
   - `SellDishes_Every15Seconds_10Minutes_LateRetryStillRemembered`: bản gửi lại trong khoảng chờ và gửi lại dài nhất của `CommandGate` vẫn còn trong 16 mã, kể cả khi bấm lệnh liên tục. Không đủ thì tăng số mã, ghi lý do.
   - `SpeedUp_AfterJobDone_Rejected`.
   - `Bootstrap_SettlesCafe`; `EnterStage_QuestStage_Locked_UnlessCurrentQuest`; `DevSkip_4Hours_FillsFarm`; `DevSkip_RejectedWhenDevOff`.
-- [ ] **Viết.** `EnterStage` gọi `GuestRules.CanEnterQuestStage` cho ải ngoài chương. `Bootstrap` gọi `Settle` rồi ghi state nếu có đổi. `Version` và `MinProtocolVersion` = số của Trận + 1. Giữ `ReportRestaurantCoin` tới Task 15.
-- [ ] `CafeModuleTests` (dotnet): mỗi nhóm lệnh một test qua module thật, thêm `Json_CafeState_RoundTrip_SameAsUnity`.
-- [ ] EditMode **E0+~93**, dotnet **D0+~8**, 0 đỏ. Review độc lập xhigh. Hết phiên Q-a.
+- [x] **Viết.** `EnterStage` gọi `GuestRules.CanEnterQuestStage` cho ải ngoài chương. `Bootstrap` gọi `Settle` rồi ghi state nếu có đổi. `Version` và `MinProtocolVersion` = số của Trận + 1. Giữ `ReportRestaurantCoin` tới Task 15.
+- [x] `CafeModuleTests` (dotnet): mỗi nhóm lệnh một test qua module thật, thêm `Json_CafeState_RoundTrip_SameAsUnity`.
+- [x] EditMode **E0+~93**, dotnet **D0+~8**, 0 đỏ. Review độc lập xhigh. Hết phiên Q-a. (2026-12-26: EditMode 2399, 2392 xanh + 7 bỏ qua; PlayMode 159 như gốc; dotnet 69; server nhớ 64 mã chứ không phải 16.)
 
 ### Task 5: Dữ liệu trong Inspector (spec 3, 5.4)
 

@@ -197,6 +197,80 @@ public class ServerModule
         Command(ctx, api, protocolVersion, sessionId, requestId,
             (s, c) => ServerHandlers.DevGrantItem(s, GameDataSource.Data, c, itemId, count), ctx.EnvironmentName);
 
+    // ---- Quán + farm (spec Quán 5.3) ----
+
+    [CloudCodeFunction(ServerProtocol.BuildBuilding)]
+    public Task<CommandResponse> BuildBuilding(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string id) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.BuildBuilding(s, GameDataSource.Data, c, id));
+
+    [CloudCodeFunction(ServerProtocol.UpgradeBuilding)]
+    public Task<CommandResponse> UpgradeBuilding(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string id, int targetLevel) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.UpgradeBuilding(s, GameDataSource.Data, c, id, targetLevel));
+
+    [CloudCodeFunction(ServerProtocol.SpeedUpBuilding)]
+    public Task<CommandResponse> SpeedUpBuilding(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string id, long confirmedGem) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.SpeedUpBuilding(s, GameDataSource.Data, c, id, confirmedGem));
+
+    [CloudCodeFunction(ServerProtocol.CollectBuilding)]
+    public Task<CommandResponse> CollectBuilding(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string id) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.CollectBuilding(s, GameDataSource.Data, c, id));
+
+    [CloudCodeFunction(ServerProtocol.CookDish)]
+    public Task<CommandResponse> CookDish(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, int slot, string dishId, int count) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.CookDish(s, GameDataSource.Data, c, slot, dishId, count));
+
+    [CloudCodeFunction(ServerProtocol.SellDishes)]
+    public Task<CommandResponse> SellDishes(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, List<ItemCount> sold) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.SellDishes(s, GameDataSource.Data, c, sold));
+
+    [CloudCodeFunction(ServerProtocol.FishStart)]
+    public Task<CommandResponse> FishStart(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.FishStart(s, GameDataSource.Data, c));
+
+    [CloudCodeFunction(ServerProtocol.FishFinish)]
+    public Task<CommandResponse> FishFinish(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string ticket, bool caught) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.FishFinish(s, GameDataSource.Data, c, ticket, caught));
+
+    [CloudCodeFunction(ServerProtocol.SellFish)]
+    public Task<CommandResponse> SellFish(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string itemId, long count) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.SellFish(s, GameDataSource.Data, c, itemId, count));
+
+    [CloudCodeFunction(ServerProtocol.DeliverQuest)]
+    public Task<CommandResponse> DeliverQuest(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string guestId, int questIndex) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.DeliverQuest(s, GameDataSource.Data, c, guestId, questIndex));
+
+    [CloudCodeFunction(ServerProtocol.UnlockFloor)]
+    public Task<CommandResponse> UnlockFloor(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, int floor) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.UnlockFloor(s, GameDataSource.Data, c, floor));
+
+    [CloudCodeFunction(ServerProtocol.DevSkipCafeTime)]
+    public Task<CommandResponse> DevSkipCafeTime(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, int seconds) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.DevSkipCafeTime(s, GameDataSource.Data, c, seconds), ctx.EnvironmentName);
+
     // Không phải lệnh game (không SessionId/CommandCode, không đụng ServerState); spec 6.4.
     [CloudCodeFunction(ServerProtocol.ItchLogin)]
     public Task<ItchLoginResponse> ItchLogin(IExecutionContext ctx, IGameApiClient api,

@@ -135,5 +135,6 @@ namespace BunDauPeo.Rules
         // Lệnh tạm ReportRestaurantCoin (spec Item 7.6).
         public long RestaurantCoinPerMinuteCap;
         public ChessRulesData Chess = new();
+        public CafeData Cafe = new();
     }
 }

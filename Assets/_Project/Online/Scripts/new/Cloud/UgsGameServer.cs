@@ -194,6 +194,42 @@ namespace BunDauPeo.Online
         public Task<OnlineResult<CommandResponse>> DevGrantItemAsync(string requestId, string itemId, long count) =>
             Command(ServerProtocol.DevGrantItem, requestId, ("itemId", itemId), ("count", count));
 
+        public Task<OnlineResult<CommandResponse>> BuildBuildingAsync(string requestId, string id) =>
+            Command(ServerProtocol.BuildBuilding, requestId, ("id", id));
+
+        public Task<OnlineResult<CommandResponse>> UpgradeBuildingAsync(string requestId, string id, int targetLevel) =>
+            Command(ServerProtocol.UpgradeBuilding, requestId, ("id", id), ("targetLevel", targetLevel));
+
+        public Task<OnlineResult<CommandResponse>> SpeedUpBuildingAsync(string requestId, string id, long confirmedGem) =>
+            Command(ServerProtocol.SpeedUpBuilding, requestId, ("id", id), ("confirmedGem", confirmedGem));
+
+        public Task<OnlineResult<CommandResponse>> CollectBuildingAsync(string requestId, string id) =>
+            Command(ServerProtocol.CollectBuilding, requestId, ("id", id));
+
+        public Task<OnlineResult<CommandResponse>> CookDishAsync(string requestId, int slot, string dishId, int count) =>
+            Command(ServerProtocol.CookDish, requestId, ("slot", slot), ("dishId", dishId), ("count", count));
+
+        public Task<OnlineResult<CommandResponse>> SellDishesAsync(string requestId, IReadOnlyList<ItemCount> sold) =>
+            Command(ServerProtocol.SellDishes, requestId, ("sold", sold));
+
+        public Task<OnlineResult<CommandResponse>> FishStartAsync(string requestId) =>
+            Command(ServerProtocol.FishStart, requestId);
+
+        public Task<OnlineResult<CommandResponse>> FishFinishAsync(string requestId, string ticket, bool caught) =>
+            Command(ServerProtocol.FishFinish, requestId, ("ticket", ticket), ("caught", caught));
+
+        public Task<OnlineResult<CommandResponse>> SellFishAsync(string requestId, string itemId, long count) =>
+            Command(ServerProtocol.SellFish, requestId, ("itemId", itemId), ("count", count));
+
+        public Task<OnlineResult<CommandResponse>> DeliverQuestAsync(string requestId, string guestId, int questIndex) =>
+            Command(ServerProtocol.DeliverQuest, requestId, ("guestId", guestId), ("questIndex", questIndex));
+
+        public Task<OnlineResult<CommandResponse>> UnlockFloorAsync(string requestId, int floor) =>
+            Command(ServerProtocol.UnlockFloor, requestId, ("floor", floor));
+
+        public Task<OnlineResult<CommandResponse>> DevSkipCafeTimeAsync(string requestId, int seconds) =>
+            Command(ServerProtocol.DevSkipCafeTime, requestId, ("seconds", seconds));
+
         private Task<OnlineResult<CommandResponse>> Command(string name, string requestId, params (string key, object value)[] args) =>
             Run(name, async () =>
             {

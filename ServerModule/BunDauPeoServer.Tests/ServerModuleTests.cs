@@ -258,12 +258,13 @@ public class ServerModuleTests
             Items = { new ItemCount("item_frag_a", 3) },
             PlayerExp = 7,
             CharacterLevels = { new BunDauPeo.Core.CharacterLevelEntry { CharacterId = "a", Level = 2 } },
-            RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) } } },
+            RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) }, Coin = 462, Dishes = { new ItemCount("dish_a", 6) } } },
             RestaurantCoinAnchorUtcTicks = 11,
             FurnitureBought = { new ItemCount("plant", 2) },
             PendingBattle = { Seed = 4_000_000_000, Team = { new ChessPlacement { CharacterId = "a", Cell = 3, Level = 2, StarUps = 1 } }, DataMark = "m" },
             LastResultCode = 4,
             RecentRequestIds = { "q" },
+            Cafe = BunDauPeo.Tests.CafeTestData.SampleCafe(),
         };
 
         Assert.That(JsonConvert.SerializeObject(state), Is.EqualTo(ServerStateJsonSample.Expected));
@@ -305,8 +306,8 @@ public class ServerModuleTests
                      ServerProtocol.ListGifts, ServerProtocol.ClaimGift, ServerProtocol.ClaimAllGifts,
                  })
             Assert.That(names, Does.Contain(expected));
-        Assert.That(ServerProtocol.Version, Is.EqualTo(6));
-        Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(6), "a client that reports its own wins is refused");
+        Assert.That(ServerProtocol.Version, Is.EqualTo(7));
+        Assert.That(ServerProtocol.MinProtocolVersion, Is.EqualTo(7), "a client without the cafe commands is refused");
     }
 
     [Test]
@@ -568,7 +569,7 @@ public static class ServerStateJsonSample
         + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"],"
         + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
         + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
-        + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}]}],"
+        + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}],\"Coin\":462,\"Dishes\":[{\"Id\":\"dish_a\",\"Count\":6}]}],"
         + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}],"
-        + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"]}";
+        + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"],\"Cafe\":" + BunDauPeo.Tests.CafeTestData.SampleCafeJson + "}";
 }

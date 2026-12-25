@@ -38,12 +38,26 @@ namespace BunDauPeo.Rules
         public const string ReportRestaurantCoin = "ReportRestaurantCoin";
         public const string DevAddCoin = "DevAddCoin";
         public const string DevGrantItem = "DevGrantItem";
+        // Kattery v2 Quán + farm (spec Quán 5.3).
+        public const string BuildBuilding = "BuildBuilding";
+        public const string UpgradeBuilding = "UpgradeBuilding";
+        public const string SpeedUpBuilding = "SpeedUpBuilding";
+        public const string CollectBuilding = "CollectBuilding";
+        public const string CookDish = "CookDish";
+        public const string SellDishes = "SellDishes";
+        public const string FishStart = "FishStart";
+        public const string FishFinish = "FishFinish";
+        public const string SellFish = "SellFish";
+        public const string DeliverQuest = "DeliverQuest";
+        public const string UnlockFloor = "UnlockFloor";
+        public const string DevSkipCafeTime = "DevSkipCafeTime";
 
         // Máy gửi Version; server từ chối bản dưới MinProtocolVersion (hàng rào bản cũ, spec con 3.3).
         // 5: state v2 (Item + Inventory, spec Item 6.1); không đọc save cũ nên bản 4 trở xuống bị chặn (hộp "Cần cập nhật").
         // 6: trận cờ, server chơi lại (spec Trận cờ 5.4); bản 5 gửi "thắng" nên bị chặn.
-        public const int Version = 6;
-        public const int MinProtocolVersion = 6;
+        // 7: quán + farm trên server (spec Quán 5.3); bản 6 không biết các lệnh này nên bị chặn.
+        public const int Version = 7;
+        public const int MinProtocolVersion = 7;
 
         // Message của ClientTooOldException bắt đầu bằng chuỗi này để máy nhận ra qua lỗi Cloud Code.
         public const string ClientTooOldTag = "ClientTooOld";

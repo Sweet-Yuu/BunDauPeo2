@@ -479,6 +479,18 @@ namespace BunDauPeo.PlayModeTests
             public Task<OnlineResult<CommandResponse>> ReportRestaurantCoinAsync(string requestId, long amount) => _inner.ReportRestaurantCoinAsync(requestId, amount);
             public Task<OnlineResult<CommandResponse>> DevAddCoinAsync(string requestId, long amount) => _inner.DevAddCoinAsync(requestId, amount);
             public Task<OnlineResult<CommandResponse>> DevGrantItemAsync(string requestId, string itemId, long count) => _inner.DevGrantItemAsync(requestId, itemId, count);
+            public Task<OnlineResult<CommandResponse>> BuildBuildingAsync(string requestId, string id) => _inner.BuildBuildingAsync(requestId, id);
+            public Task<OnlineResult<CommandResponse>> UpgradeBuildingAsync(string requestId, string id, int targetLevel) => _inner.UpgradeBuildingAsync(requestId, id, targetLevel);
+            public Task<OnlineResult<CommandResponse>> SpeedUpBuildingAsync(string requestId, string id, long confirmedGem) => _inner.SpeedUpBuildingAsync(requestId, id, confirmedGem);
+            public Task<OnlineResult<CommandResponse>> CollectBuildingAsync(string requestId, string id) => _inner.CollectBuildingAsync(requestId, id);
+            public Task<OnlineResult<CommandResponse>> CookDishAsync(string requestId, int slot, string dishId, int count) => _inner.CookDishAsync(requestId, slot, dishId, count);
+            public Task<OnlineResult<CommandResponse>> SellDishesAsync(string requestId, IReadOnlyList<ItemCount> sold) => _inner.SellDishesAsync(requestId, sold);
+            public Task<OnlineResult<CommandResponse>> FishStartAsync(string requestId) => _inner.FishStartAsync(requestId);
+            public Task<OnlineResult<CommandResponse>> FishFinishAsync(string requestId, string ticket, bool caught) => _inner.FishFinishAsync(requestId, ticket, caught);
+            public Task<OnlineResult<CommandResponse>> SellFishAsync(string requestId, string itemId, long count) => _inner.SellFishAsync(requestId, itemId, count);
+            public Task<OnlineResult<CommandResponse>> DeliverQuestAsync(string requestId, string guestId, int questIndex) => _inner.DeliverQuestAsync(requestId, guestId, questIndex);
+            public Task<OnlineResult<CommandResponse>> UnlockFloorAsync(string requestId, int floor) => _inner.UnlockFloorAsync(requestId, floor);
+            public Task<OnlineResult<CommandResponse>> DevSkipCafeTimeAsync(string requestId, int seconds) => _inner.DevSkipCafeTimeAsync(requestId, seconds);
         }
     }
 }

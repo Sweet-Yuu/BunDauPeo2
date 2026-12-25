@@ -361,6 +361,43 @@ namespace BunDauPeo.Core
             Command(nameof(DevGrantItemAsync), requestId,
                 (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevGrantItem(s, _data, c, itemId, count));
 
+        public Task<OnlineResult<CommandResponse>> BuildBuildingAsync(string requestId, string id) =>
+            Command(nameof(BuildBuildingAsync), requestId, (s, c) => ServerHandlers.BuildBuilding(s, _data, c, id));
+
+        public Task<OnlineResult<CommandResponse>> UpgradeBuildingAsync(string requestId, string id, int targetLevel) =>
+            Command(nameof(UpgradeBuildingAsync), requestId, (s, c) => ServerHandlers.UpgradeBuilding(s, _data, c, id, targetLevel));
+
+        public Task<OnlineResult<CommandResponse>> SpeedUpBuildingAsync(string requestId, string id, long confirmedGem) =>
+            Command(nameof(SpeedUpBuildingAsync), requestId, (s, c) => ServerHandlers.SpeedUpBuilding(s, _data, c, id, confirmedGem));
+
+        public Task<OnlineResult<CommandResponse>> CollectBuildingAsync(string requestId, string id) =>
+            Command(nameof(CollectBuildingAsync), requestId, (s, c) => ServerHandlers.CollectBuilding(s, _data, c, id));
+
+        public Task<OnlineResult<CommandResponse>> CookDishAsync(string requestId, int slot, string dishId, int count) =>
+            Command(nameof(CookDishAsync), requestId, (s, c) => ServerHandlers.CookDish(s, _data, c, slot, dishId, count));
+
+        public Task<OnlineResult<CommandResponse>> SellDishesAsync(string requestId, IReadOnlyList<ItemCount> sold) =>
+            Command(nameof(SellDishesAsync), requestId, (s, c) => ServerHandlers.SellDishes(s, _data, c, sold == null ? null : new List<ItemCount>(sold)));
+
+        public Task<OnlineResult<CommandResponse>> FishStartAsync(string requestId) =>
+            Command(nameof(FishStartAsync), requestId, (s, c) => ServerHandlers.FishStart(s, _data, c));
+
+        public Task<OnlineResult<CommandResponse>> FishFinishAsync(string requestId, string ticket, bool caught) =>
+            Command(nameof(FishFinishAsync), requestId, (s, c) => ServerHandlers.FishFinish(s, _data, c, ticket, caught));
+
+        public Task<OnlineResult<CommandResponse>> SellFishAsync(string requestId, string itemId, long count) =>
+            Command(nameof(SellFishAsync), requestId, (s, c) => ServerHandlers.SellFish(s, _data, c, itemId, count));
+
+        public Task<OnlineResult<CommandResponse>> DeliverQuestAsync(string requestId, string guestId, int questIndex) =>
+            Command(nameof(DeliverQuestAsync), requestId, (s, c) => ServerHandlers.DeliverQuest(s, _data, c, guestId, questIndex));
+
+        public Task<OnlineResult<CommandResponse>> UnlockFloorAsync(string requestId, int floor) =>
+            Command(nameof(UnlockFloorAsync), requestId, (s, c) => ServerHandlers.UnlockFloor(s, _data, c, floor));
+
+        public Task<OnlineResult<CommandResponse>> DevSkipCafeTimeAsync(string requestId, int seconds) =>
+            Command(nameof(DevSkipCafeTimeAsync), requestId,
+                (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevSkipCafeTime(s, _data, c, seconds));
+
         private async Task<OnlineResult<CommandResponse>> Command(string name, string requestId,
             Func<ServerState, ServerContext, HandlerOutcome> handler)
         {

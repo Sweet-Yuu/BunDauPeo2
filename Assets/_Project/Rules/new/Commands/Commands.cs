@@ -15,6 +15,8 @@ namespace BunDauPeo.Rules
         BadFormation, DataMismatch, NotCleared, NotEnoughTickets, BattleRejected, AlreadyDone,
         // Server đổi số liệu hoặc luật giữa trận nên không xác nhận được trận thắng; thể lực đã hoàn.
         BattleOutdated,
+        // Quán + farm (spec Quán 5.3). Busy: công trình đang xây/nâng, hoặc chỗ nấu đang có mẻ.
+        NeedPlayerLevel, Busy, NoTurns,
     }
 
     [Serializable]

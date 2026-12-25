@@ -42,6 +42,7 @@ namespace BunDauPeo.Rules
             foreach (var id in data.NewGame.StarterCharacterIds)
                 if (!state.OwnedCharacterIds.Contains(id)) state.OwnedCharacterIds.Add(id);
             state.ActiveSessionId = ctx.NewId();
+            CafeRules.Settle(state, data, ctx.NowUtc, ctx.NewId);
             state.Revision++;
             return HandlerOutcome.Ok(state);
         }

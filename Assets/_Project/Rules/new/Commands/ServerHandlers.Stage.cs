@@ -160,6 +160,8 @@ namespace BunDauPeo.Rules
             // Như EnterStage: tài khoản cũ có thể đã qua màn mà chương chưa có đội địch.
             if (stage.Enemies.Count == 0) return HandlerOutcome.Reject(CommandCode.Invalid);
             if (!s.ClearedStages.Contains(stageId)) return HandlerOutcome.Reject(CommandCode.NotCleared);
+            // Ải mèo khách đã xong nhiệm vụ thì đóng, kể cả với quét.
+            if (!IsStageOpen(s, data, index)) return HandlerOutcome.Reject(CommandCode.Locked);
             if (InventoryRules.Count(s, SweepTicketId) < 1) return HandlerOutcome.Reject(CommandCode.NotEnoughTickets);
             var stamina = SpendStamina(s, data, ctx, stage.StaminaCost);
             if (stamina == null) return HandlerOutcome.Reject(CommandCode.NotEnoughStamina);
@@ -213,6 +215,8 @@ namespace BunDauPeo.Rules
             state.ActiveSessionId = keepSessionId;
             // Lượt báo Coin quán cũ tới muộn sau Reset không được dùng trần 10 phút của game mới (D-005).
             state.RestaurantCoinAnchorUtcTicks = nowUtc.Ticks;
+            // Quán trống nên không có thư nào cần Id; chỉ đặt ngày và chỗ nấu.
+            CafeRules.Settle(state, data, nowUtc, null);
             if (previous != null) state.RecentRequestIds = CommandRunner.RequestsBefore(previous);
             return state;
         }
@@ -225,11 +229,14 @@ namespace BunDauPeo.Rules
             return -1;
         }
 
+        // Ải của mèo khách nằm ngoài chương: chỉ mở theo nhiệm vụ, và không chắn màn đứng sau nó (spec Quán 5.3).
         // Màn thứ i mở khi i = 0, màn i-1 đã qua, hoặc chính nó đã qua (chèn màn vào giữa không khoá lại người đã đi qua).
         static bool IsStageOpen(ServerState s, GameData data, int index)
         {
-            if (index == 0 || s.ClearedStages.Contains(data.Stages[index].Id)) return true;
-            return s.ClearedStages.Contains(data.Stages[index - 1].Id);
+            if (GuestRules.IsQuestStage(data, data.Stages[index].Id)) return GuestRules.CanEnterQuestStage(s, data, data.Stages[index].Id);
+            var before = index - 1;
+            while (before >= 0 && GuestRules.IsQuestStage(data, data.Stages[before].Id)) before--;
+            return before < 0 || s.ClearedStages.Contains(data.Stages[index].Id) || s.ClearedStages.Contains(data.Stages[before].Id);
         }
     }
 }

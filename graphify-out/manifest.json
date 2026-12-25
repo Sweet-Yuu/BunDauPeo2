@@ -38,21 +38,21 @@
     "ast_empty": true
   },
   "ServerModule/BunDauPeoServer.Tests/BunDauPeoServer.Tests.csproj": {
-    "mtime": 1798098586.672639,
-    "seen": 1798099819.0826643,
-    "ast_hash": "8a2353d7980b4270854cb7f63c9c6705",
+    "mtime": 1798222940.7262094,
+    "seen": 1798224236.2866793,
+    "ast_hash": "4a01784667ce246317686481a12a4add",
     "semantic_hash": ""
   },
   "ServerModule/BunDauPeoServer.Tests/ItchAuthTests.cs": {
-    "mtime": 1798111504.8417332,
-    "seen": 1798118002.8373246,
-    "ast_hash": "d55ecc09689d6f3004418454c5666889",
+    "mtime": 1798222940.554808,
+    "seen": 1798224236.2867012,
+    "ast_hash": "59c2118872a165290914070713dce2d3",
     "semantic_hash": ""
   },
   "ServerModule/BunDauPeoServer.Tests/ServerModuleTests.cs": {
-    "mtime": 1798114273.8491473,
-    "seen": 1798118002.8373294,
-    "ast_hash": "bb6783ba5f43cd7a46e82c83262785ed",
+    "mtime": 1798224039.9047267,
+    "seen": 1798224236.2867067,
+    "ast_hash": "df6d3b7977cfe928b4fab18bff75eb25",
     "semantic_hash": ""
   },
   "ServerModule/BunDauPeoServer.sln": {
@@ -74,9 +74,9 @@
     "semantic_hash": "cadcc98bab27cbca2bdede94b9a83522"
   },
   "ServerModule/BunDauPeoServer/GameData.json": {
-    "mtime": 1798203377.7773867,
-    "seen": 1798209598.0620904,
-    "ast_hash": "750f9083197a69cd8dc7a6ba96ef9c02",
+    "mtime": 1798223040.40965,
+    "seen": 1798224236.2867355,
+    "ast_hash": "2a626a253df8d5cbe76b1692cf232e41",
     "semantic_hash": ""
   },
   "ServerModule/BunDauPeoServer/ItchAuth.cs": {
@@ -92,9 +92,9 @@
     "semantic_hash": "a35fcea878cabf60df58435e376c4147"
   },
   "ServerModule/BunDauPeoServer/ServerModule.cs": {
-    "mtime": 1798111269.622244,
-    "seen": 1798118002.8373704,
-    "ast_hash": "05607f6baab6e9f69749793ac8899147",
+    "mtime": 1798222940.7252088,
+    "seen": 1798224236.286753,
+    "ast_hash": "4294aa2c992b14e7c83739c646505a5e",
     "semantic_hash": ""
   },
   "ServerModule/BunDauPeoServer/StateStore.cs": {
@@ -495,9 +495,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Session/IGameServer.cs": {
-    "mtime": 1798111625.3650265,
-    "seen": 1798118002.8343725,
-    "ast_hash": "e80d4e09217ac39014bf5b64bfb87c3b",
+    "mtime": 1798222940.841252,
+    "seen": 1798224236.283236,
+    "ast_hash": "b9a8d3708c1b3bde4d0b3f405cc8f861",
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Session/IGameStarter.cs": {
@@ -507,9 +507,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Session/LocalGameServer.cs": {
-    "mtime": 1798111625.3655367,
-    "seen": 1798118002.8343885,
-    "ast_hash": "ed258982243abd55dc0e6f84cb58059e",
+    "mtime": 1798222940.8401492,
+    "seen": 1798224236.2832558,
+    "ast_hash": "63f31c87c529f5cd5e0ebb5a58781e07",
     "semantic_hash": ""
   },
   "Assets/_Project/Core/Scripts/new/Session/ServerTime.cs": {
@@ -801,9 +801,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Missions/Scripts/new/Data/MissionDefinition.cs": {
-    "mtime": 1798028029.4566815,
-    "seen": 1798030993.1280327,
-    "ast_hash": "724c3e1391f58f8c727f4741f28d51a9",
+    "mtime": 1798222940.5563233,
+    "seen": 1798224236.2836115,
+    "ast_hash": "903632f921c0adbd1751b31e90690c25",
     "semantic_hash": ""
   },
   "Assets/_Project/Missions/Scripts/new/Services/GiftService.cs": {
@@ -837,9 +837,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Online/Scripts/new/Cloud/UgsGameServer.cs": {
-    "mtime": 1798111625.3670704,
-    "seen": 1798118002.8347366,
-    "ast_hash": "09ab650ca85ce956a79f1479c35c196a",
+    "mtime": 1798222940.838148,
+    "seen": 1798224236.283649,
+    "ast_hash": "23619cb4c044c5caf44b896b9b748315",
     "semantic_hash": ""
   },
   "Assets/_Project/Online/Scripts/new/Web/ItchBrowser.cs": {
@@ -1077,9 +1077,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/Commands.cs": {
-    "mtime": 1798114222.4715188,
-    "seen": 1798118002.8349953,
-    "ast_hash": "da5e5e1b143e614887034bf91abcb8db",
+    "mtime": 1798222940.500666,
+    "seen": 1798224236.2840369,
+    "ast_hash": "a3c20772cee2a9135e2039a3feca42ae",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/ServerHandlers.FreePull.cs": {
@@ -1089,9 +1089,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/ServerHandlers.Gacha.cs": {
-    "mtime": 1798111048.7145066,
-    "seen": 1798118002.8350055,
-    "ast_hash": "21e1ae7782d010e204de6a3931d1cb6d",
+    "mtime": 1798222940.5077064,
+    "seen": 1798224236.284058,
+    "ast_hash": "35a31a172b2398a97f1e63ea7f3cb1b8",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/ServerHandlers.Gifts.cs": {
@@ -1107,15 +1107,15 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/ServerHandlers.Stage.cs": {
-    "mtime": 1798126820.56786,
-    "seen": 1798127801.4298844,
-    "ast_hash": "1e19a40bef1b33452264d7046f0e1003",
+    "mtime": 1798222940.514763,
+    "seen": 1798224236.2840893,
+    "ast_hash": "abb8d2c74e1c2ec17756ab75a36c0c9c",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/ServerProtocol.cs": {
-    "mtime": 1798111048.713495,
-    "seen": 1798118002.835037,
-    "ast_hash": "044b055cbd105892a860fbfa01faa99d",
+    "mtime": 1798224039.9042141,
+    "seen": 1798224236.284095,
+    "ast_hash": "c3566d373878407fc3802b18b29d78ab",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Data/CharacterLevelEntry.cs": {
@@ -1149,9 +1149,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Data/GameData.cs": {
-    "mtime": 1798098129.1783068,
-    "seen": 1798099819.081272,
-    "ast_hash": "a7223ae27a7b8c274da39b670e7fc93f",
+    "mtime": 1798222940.5213,
+    "seen": 1798224236.2841318,
+    "ast_hash": "49ec23d4f838e2f99cbb39b120bd25fc",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Data/GiftData.cs": {
@@ -1185,9 +1185,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Data/ServerState.cs": {
-    "mtime": 1798114222.4715188,
-    "seen": 1798118002.835118,
-    "ast_hash": "d919cee8b09f3dfb1d64d6c95e1b00ce",
+    "mtime": 1798222940.5293703,
+    "seen": 1798224236.2841883,
+    "ast_hash": "b14349e5ce60e70e3e2e990f1ca35ad3",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Data/StageStar.cs": {
@@ -1227,9 +1227,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Rules/MissionRules.cs": {
-    "mtime": 1795278687.523056,
-    "seen": 1797925135.2869189,
-    "ast_hash": "1f9508d845788ec0293ffafea06920be",
+    "mtime": 1798222940.538906,
+    "seen": 1798224236.2842293,
+    "ast_hash": "57301fc7dd62a889dd7da489b4025194",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Rules/StaminaRules.cs": {
@@ -1401,9 +1401,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/ServerProtocolTests.cs": {
-    "mtime": 1798113796.7081714,
-    "seen": 1798118002.835333,
-    "ast_hash": "b6f60e46e85cfaf000fcfb66a3eca5b0",
+    "mtime": 1798224039.9047267,
+    "seen": 1798224236.2844198,
+    "ast_hash": "9774f40b586ab24d4e9e7dc131cfb329",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/ServerStateApplierTests.cs": {
@@ -1413,9 +1413,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/ServerStateTests.cs": {
-    "mtime": 1798114519.5630612,
-    "seen": 1798118002.8353431,
-    "ast_hash": "e16161ced23b2f72b86d18cc83a3a734",
+    "mtime": 1798222940.5583398,
+    "seen": 1798224236.2844298,
+    "ast_hash": "9a7befd3ddd41e6e3dd4c274a883f370",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/AccountOnline/ServerTimeTests.cs": {
@@ -3429,9 +3429,9 @@
     "semantic_hash": ""
   },
   "docs/diagrams/bundaupeo-architecture.html": {
-    "mtime": 1798209387.0397213,
-    "seen": 1798209598.0623267,
-    "ast_hash": "a2218444b0ac1b4865d2071780003bc9",
+    "mtime": 1798223042.8808517,
+    "seen": 1798224236.287074,
+    "ast_hash": "e49f7ea9e5c24b22d39e7a7afd3c8af7",
     "semantic_hash": ""
   },
   "docs/guides/architecture.md": {
@@ -3459,9 +3459,9 @@
     "semantic_hash": ""
   },
   "docs/guides/unity-workflow.md": {
-    "mtime": 1798147892.1725965,
-    "seen": 1798155355.235743,
-    "ast_hash": "245141d92e3bc8386c35ba23484ac40f",
+    "mtime": 1798223008.3469503,
+    "seen": 1798224236.2871125,
+    "ast_hash": "ccfffff12794bdadda5281d9a67a6810",
     "semantic_hash": ""
   },
   "docs/lessons/lesson.md": {
@@ -3471,9 +3471,9 @@
     "semantic_hash": ""
   },
   "docs/project/structure.md": {
-    "mtime": 1798209271.3607967,
-    "seen": 1798209598.0623853,
-    "ast_hash": "679de963f7c28416a24a4ae6d6579ebb",
+    "mtime": 1798223008.3449237,
+    "seen": 1798224236.287124,
+    "ast_hash": "21bd2ef19ddacc595ae47f726a53957b",
     "semantic_hash": ""
   },
   "docs/project/tech-stack.md": {
@@ -3525,9 +3525,9 @@
     "semantic_hash": ""
   },
   "docs/roadmap.md": {
-    "mtime": 1798220716.7779548,
-    "seen": 1798220744.9126022,
-    "ast_hash": "98a8d426549d72d3670df406b7e7f431",
+    "mtime": 1798223305.4054327,
+    "seen": 1798224236.287189,
+    "ast_hash": "41dfcc6ecc97b94715e4ae6f8d704e61",
     "semantic_hash": ""
   },
   "docs/studio/README.md": {
@@ -3543,9 +3543,9 @@
     "semantic_hash": ""
   },
   "docs/studio/board.md": {
-    "mtime": 1798207481.045181,
-    "seen": 1798209598.0624728,
-    "ast_hash": "cb6feec24e8cd5c8371905600f93f5fa",
+    "mtime": 1798221065.238189,
+    "seen": 1798224236.2872064,
+    "ast_hash": "4d62b186177434bc08df166441250db6",
     "semantic_hash": ""
   },
   "docs/studio/brief.md": {
@@ -4935,9 +4935,9 @@
     "semantic_hash": ""
   },
   "docs/studio/streams/game-v2.md": {
-    "mtime": 1798208032.176787,
-    "seen": 1798209598.062543,
-    "ast_hash": "cca2941994297cf026353d1585f221d2",
+    "mtime": 1798220990.2591667,
+    "seen": 1798224236.2872722,
+    "ast_hash": "5aaad576a2e5df14fc1b09f626086a9b",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-23-kattery-v2-core-design.md": {
@@ -4989,9 +4989,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/ServerHandlers.Items.cs": {
-    "mtime": 1798048315.168159,
-    "seen": 1798049577.8474317,
-    "ast_hash": "fc9fb97920b663f9d85b1379145994c1",
+    "mtime": 1798222940.5122383,
+    "seen": 1798224236.284074,
+    "ast_hash": "7c6004c459ef9b135d2b6765d640acc1",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Commands/ServerHandlers.RestaurantLegacy.cs": {
@@ -5001,21 +5001,21 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Data/ItemData.cs": {
-    "mtime": 1798027965.3789,
-    "seen": 1798030993.1282504,
-    "ast_hash": "64b523399ac8020355378bfccff5e76e",
+    "mtime": 1798222940.524322,
+    "seen": 1798224236.2841668,
+    "ast_hash": "8c732fe5719dec1af2482d815b3402cd",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Data/RewardMail.cs": {
-    "mtime": 1798028296.3336997,
-    "seen": 1798030993.1282601,
-    "ast_hash": "64e6420a367473c65c8b210950ed6540",
+    "mtime": 1798222940.5273342,
+    "seen": 1798224236.284183,
+    "ast_hash": "95224d21368cc607c912745f56f0f6f4",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Rules/InventoryRules.cs": {
-    "mtime": 1798048315.1671596,
-    "seen": 1798049577.8475597,
-    "ast_hash": "b36ddf6efb9f356d41de0753aced16f6",
+    "mtime": 1798222940.5363772,
+    "seen": 1798224236.284219,
+    "ast_hash": "68c794b4bc001712318c20796b38abac",
     "semantic_hash": ""
   },
   "Assets/_Project/Rules/new/Rules/PlayerLevelRules.cs": {
@@ -5031,9 +5031,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Items/ItemCatalogTests.cs": {
-    "mtime": 1798029912.2078955,
-    "seen": 1798030993.1288242,
-    "ast_hash": "1d387e076e40486d504c99ddd1e9996f",
+    "mtime": 1798223235.8365302,
+    "seen": 1798224236.285039,
+    "ast_hash": "0b2abf6bb75b1156795cb8e84083950f",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Items/ItemCommandTests.cs": {
@@ -5979,9 +5979,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-12-24-kattery-restaurant-farm.md": {
-    "mtime": 1798097231.6368525,
-    "seen": 1798099819.0830536,
-    "ast_hash": "99fd6bb861866d31595fa6ee1178480d",
+    "mtime": 1798223305.40677,
+    "seen": 1798224236.2875202,
+    "ast_hash": "896dbc3dce43f14658c80c1069aa5fd0",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-12-24-kattery-restaurant-farm-design.md": {
@@ -7641,9 +7641,9 @@
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/PlayMode/new/Online/OnlineChessPlaytest.cs": {
-    "mtime": 1798149647.8812704,
-    "seen": 1798155355.234126,
-    "ast_hash": "d521673076c4cf3c3172d86992cdd926",
+    "mtime": 1798222940.8422506,
+    "seen": 1798224236.2843213,
+    "ast_hash": "e0fb83f105b83dad996a92135cde9812",
     "semantic_hash": ""
   },
   "Assets/_Project/Tests/new/EditMode/Chess/ChessEnemyStatsTests.cs": {
@@ -8166,6 +8166,114 @@
     "mtime": 1798167602.5556679,
     "seen": 1798169183.6830492,
     "ast_hash": "669326f7de559ee17c251e87a719a000",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Cafe/CafeData.cs": {
+    "mtime": 1798222940.4824133,
+    "seen": 1798224236.2838638,
+    "ast_hash": "6a507ada51904881061c5c2620fc7d3d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Cafe/CafeRules.cs": {
+    "mtime": 1798222940.4839272,
+    "seen": 1798224236.283871,
+    "ast_hash": "3f916090287a546d8c07619a48eea969",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Cafe/CafeState.cs": {
+    "mtime": 1798222940.486022,
+    "seen": 1798224236.283877,
+    "ast_hash": "7dc0fedef3e05620fb73c99e2d8e1a2d",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Cafe/FishingRules.cs": {
+    "mtime": 1798222940.4870203,
+    "seen": 1798224236.2838824,
+    "ast_hash": "3e1ca8ffeadc3cfbcbf86a0cfe62f52b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Cafe/GuestRules.cs": {
+    "mtime": 1798224039.9057412,
+    "seen": 1798224236.283888,
+    "ast_hash": "1bdab30b53e6f4919659dfbc81fcfaa7",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Cafe/MenuRules.cs": {
+    "mtime": 1798222940.48902,
+    "seen": 1798224236.2839704,
+    "ast_hash": "21c6dc9b81e903bc0ea482fa2f1bb4c5",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Commands/ServerHandlers.Cafe.cs": {
+    "mtime": 1798222940.502664,
+    "seen": 1798224236.284042,
+    "ast_hash": "a4da70fb320bb7fb26bd9ab3ce066969",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Commands/ServerHandlers.Fishing.cs": {
+    "mtime": 1798222940.505195,
+    "seen": 1798224236.2840474,
+    "ast_hash": "d500293ba2bddf6c02b954f9d1096e18",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Rules/new/Commands/ServerHandlers.Guests.cs": {
+    "mtime": 1798222940.5107222,
+    "seen": 1798224236.2840686,
+    "ast_hash": "1c959d721befa5b794cb2ff86d4b2937",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/CafeBuildingTests.cs": {
+    "mtime": 1798224039.9012117,
+    "seen": 1798224236.2844446,
+    "ast_hash": "85c4dff1f347e303b502fda0a6d92c69",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/CafeCommandTests.cs": {
+    "mtime": 1798224039.902272,
+    "seen": 1798224236.2844503,
+    "ast_hash": "95a996c69ee8ac6d89a330c3add69f8f",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/CafeKitchenTests.cs": {
+    "mtime": 1798222940.5457,
+    "seen": 1798224236.2844548,
+    "ast_hash": "5405c2161bf316f0f2197e8dd9bbe04a",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/CafeMidnightTests.cs": {
+    "mtime": 1798222940.5472124,
+    "seen": 1798224236.2844596,
+    "ast_hash": "37d578116e7e8ee12ab353fcf1abc6ad",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/CafeTestData.cs": {
+    "mtime": 1798222940.5482306,
+    "seen": 1798224236.284464,
+    "ast_hash": "3c7fa5e2ec35ed201e4bfcfa1f55491c",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/FishingRulesTests.cs": {
+    "mtime": 1798222940.5497441,
+    "seen": 1798224236.2844682,
+    "ast_hash": "89ae283dc2d3f0cbba6278b7b252a56b",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/GuestRulesTests.cs": {
+    "mtime": 1798224039.9032152,
+    "seen": 1798224236.2844725,
+    "ast_hash": "2ce86577d46f7ec6d1b302cf35f336f7",
+    "semantic_hash": ""
+  },
+  "Assets/_Project/Tests/new/EditMode/Cafe/MenuRulesTests.cs": {
+    "mtime": 1798222940.5517592,
+    "seen": 1798224236.284477,
+    "ast_hash": "875cb8479e2eb2a89ad6689def9b6db7",
+    "semantic_hash": ""
+  },
+  "ServerModule/BunDauPeoServer.Tests/CafeModuleTests.cs": {
+    "mtime": 1798222940.5532773,
+    "seen": 1798224236.2866874,
+    "ast_hash": "c616343c77a8f1f2515651c36fbcb757",
     "semantic_hash": ""
   }
 }

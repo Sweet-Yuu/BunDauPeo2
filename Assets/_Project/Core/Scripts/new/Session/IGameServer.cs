@@ -64,5 +64,19 @@ namespace BunDauPeo.Core
         Task<OnlineResult<CommandResponse>> ReportRestaurantCoinAsync(string requestId, long amount);
         Task<OnlineResult<CommandResponse>> DevAddCoinAsync(string requestId, long amount);
         Task<OnlineResult<CommandResponse>> DevGrantItemAsync(string requestId, string itemId, long count);
+
+        // Quán + farm (spec Quán 5.3).
+        Task<OnlineResult<CommandResponse>> BuildBuildingAsync(string requestId, string id);
+        Task<OnlineResult<CommandResponse>> UpgradeBuildingAsync(string requestId, string id, int targetLevel);
+        Task<OnlineResult<CommandResponse>> SpeedUpBuildingAsync(string requestId, string id, long confirmedGem);
+        Task<OnlineResult<CommandResponse>> CollectBuildingAsync(string requestId, string id);
+        Task<OnlineResult<CommandResponse>> CookDishAsync(string requestId, int slot, string dishId, int count);
+        Task<OnlineResult<CommandResponse>> SellDishesAsync(string requestId, IReadOnlyList<ItemCount> sold);
+        Task<OnlineResult<CommandResponse>> FishStartAsync(string requestId);
+        Task<OnlineResult<CommandResponse>> FishFinishAsync(string requestId, string ticket, bool caught);
+        Task<OnlineResult<CommandResponse>> SellFishAsync(string requestId, string itemId, long count);
+        Task<OnlineResult<CommandResponse>> DeliverQuestAsync(string requestId, string guestId, int questIndex);
+        Task<OnlineResult<CommandResponse>> UnlockFloorAsync(string requestId, int floor);
+        Task<OnlineResult<CommandResponse>> DevSkipCafeTimeAsync(string requestId, int seconds);
     }
 }
