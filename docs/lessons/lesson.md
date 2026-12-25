@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-105 — Đo GC bằng `GC.GetAllocatedBytesForCurrentThread` trong Unity luôn ra 0 (2026-12-25)  #performance
+- Triệu chứng: đo khung có Ulti (có tạo chuỗi số, chữ "Tổng") mà vẫn ra "0 B/khung", nhìn như đạt ngưỡng.
+- Nguyên nhân gốc: hàm này trên Mono của Unity trả 0, không báo lỗi.
+- Luật từ nay: đo rác bộ nhớ bằng `ProfilerRecorder` "GC Allocated In Frame" trên khung thật (như `GcMeasureTests`), kèm một số nền lúc đứng yên. Đừng ghìm `targetFrameRate` khi đo trong Editor: ghìm 60 thì nền Editor tự lên ~190 KB/khung. Số ra đúng 0 ở chỗ chắc chắn có cấp phát thì nghi cách đo trước.
+
 ### L-103 — `git merge` khi cây chung còn file dở của phiên khác, rồi nối lệnh xoá nhánh bằng `;` (2026-12-25)  #git #process
 - Triệu chứng: gộp nhánh docs lúc cây còn 33 file dở của 🔨: merge bị từ chối, git tự cất rồi trả lại cả cây (2 commit "WIP on user/temp" mồ côi), một dòng nhật ký của 🧭 mất; lệnh xoá nhánh nối đuôi bằng `;` vẫn chạy và xoá nhánh trên origin dù chưa gộp.
 - Nguyên nhân gốc: không kiểm cây sạch trước `git merge`; xoá nhánh không phụ thuộc kết quả gộp.

@@ -48,6 +48,8 @@ namespace BunDauPeo.UI
         [SerializeField] private Button _continueButton;
         [SerializeField] private Button _leaveButton;
         [SerializeField] private Text _leaveLabel;
+        [SerializeField, Tooltip("Bật tắt rung và chớp; chỉ hiện khi tạm dừng")] private Button _shakeButton;
+        [SerializeField] private Text _shakeLabel;
         [Header("Màn Thắng và màn Thua")]
         [SerializeField] private ChessWinView _win;
         [SerializeField] private ChessLoseView _lose;
@@ -68,6 +70,8 @@ namespace BunDauPeo.UI
         private float _moveDelay;
         private float _noticeLeft;
         private bool _paused;
+        // Quân đang chọn ở lần vẽ trước: chỉ nhún lúc vừa được chọn.
+        private int _selectedId;
 
         public ChessBattle Battle => _battle;
         public ChessBoardInput Input => _input;
@@ -103,13 +107,14 @@ namespace BunDauPeo.UI
             _pauseButton.onClick.AddListener(() => SetPaused(true));
             _continueButton.onClick.AddListener(() => SetPaused(false));
             _leaveButton.onClick.AddListener(OnLeave);
+            _shakeButton.onClick.AddListener(OnShake);
             _leaveYesButton.onClick.AddListener(Leave);
             _leaveNoButton.onClick.AddListener(() => _leaveBox.SetActive(false));
             _win.Init(Leave, GoNext);
             _lose.Init(Leave, GoFormation, Retry, GoTip);
             // Mở thẳng scene trong Editor hoặc test: chưa có save thì dùng mặc định, không lưu.
             if (!ServiceLocator.TryGet(out _settings)) _settings = new BattleSettings(new PlayerSave(), () => true, () => DateTime.UtcNow);
-            _player.Init(_settings.TakeCutscene);
+            _player.Init(_settings.TakeCutscene, () => _settings.Shake);
             _aim.Init(OnAimStart, OnAimMove, OnAimEnd);
             _aim.enabled = false;
             _speedLabel.text = CombatViewText.SpeedLabel(_settings.Fast);
@@ -169,8 +174,8 @@ namespace BunDauPeo.UI
             PlayEvents(_battle.PlayEnemy());
         }
 
-        // Nhân vào mọi thời gian của trận, nên x2 là nửa thời gian.
-        public float Speed => _settings.Fast ? UiTuning.Current.Chess.FastSpeed : 1f;
+        // Nhân vào mọi thời gian của trận, nên x2 là nửa thời gian; Pace lớn hơn là cả trận chậm hơn.
+        public float Speed => (_settings.Fast ? UiTuning.Current.Chess.FastSpeed : 1f) / UiTuning.Current.ChessFeel.Pace;
 
         private CharacterDefinition Character(string id) => _characters.TryGet(id, out var character) ? character : null;
 
@@ -347,6 +352,8 @@ namespace BunDauPeo.UI
             var selected = _input.Selected;
             var character = selected != null ? Character(selected.CharacterId) : null;
             _board.Show(_input.Marks(), _input.SelectedId);
+            if (_input.SelectedId != _selectedId && _board.Piece(_input.SelectedId) is var picked && picked != null) picked.Select();
+            _selectedId = _input.SelectedId;
             _aim.enabled = !_input.Locked && _input.Skill >= 0 && _input.AimKind == ChessAimKind.Place;
             _board.ShowGhosts(_input.Castling ? _input.CastleKingCell : -1, PictureIn(_input.CastleKingId), _input.Castling ? _input.CastleRookCell : -1, PictureIn(_input.CastleRookId));
             _card.Show(selected, character, _battle.Stage.RecommendedLevel);
@@ -392,8 +399,26 @@ namespace BunDauPeo.UI
         {
             if (_battle == null || _battle.IsOver) return;
             _paused = paused;
+            FramePlayer.Paused = paused;
             if (paused) ShowBox(UiText.Get("combat.pause_title"), canContinue: true);
             else _box.SetActive(false);
+        }
+
+        // Cờ dùng chung mọi FramePlayer: bỏ trận lúc đang tạm dừng thì màn sau phải cử động lại.
+        private void OnDisable() => FramePlayer.Paused = false;
+
+        private void OnShake()
+        {
+            _settings.Shake = !_settings.Shake;
+            DrawShake();
+        }
+
+        private void DrawShake()
+        {
+            var palette = UiPalette.Current.Chess;
+            _shakeButton.image.color = _settings.Shake ? palette.OptionOn : palette.AutoOff;
+            _shakeLabel.color = palette.OptionOnText;
+            _shakeLabel.text = UiText.Get(_settings.Shake ? "chess.shake_on" : "chess.shake_off");
         }
 
         // Gửi ngay ở nền; màn Thắng không chờ mạng, vùng thưởng chờ tới khi server trả lời. Rời scene trước khi có trả lời thì server vẫn
@@ -555,6 +580,8 @@ namespace BunDauPeo.UI
         {
             _boxText.text = text;
             _continueButton.gameObject.SetActive(canContinue);
+            _shakeButton.gameObject.SetActive(canContinue);
+            DrawShake();
             _leaveLabel.text = UiText.Get(canContinue ? "combat.surrender" : "combat.back_short");
             _box.SetActive(true);
         }

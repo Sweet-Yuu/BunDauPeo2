@@ -91,6 +91,7 @@ namespace BunDauPeo.Core
         // Tuỳ chọn Trận cờ, đi qua BattleSettings. Save cũ thiếu trường thì lấy mặc định ở đây.
         public bool BattleFast = false;
         public bool BattleAuto = false;
+        public bool BattleShake = true;
         public CutsceneMode CutsceneMode = CutsceneMode.OncePerDay;
         public List<CutsceneDay> CutsceneDays = new();
     }

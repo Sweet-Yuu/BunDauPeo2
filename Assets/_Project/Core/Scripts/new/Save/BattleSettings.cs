@@ -26,7 +26,7 @@ namespace BunDauPeo.Core
         };
     }
 
-    // Tuỳ chọn Trận cờ máy giữ trong PlayerSave: x2, Auto và cutscene Ulti. Reset ghi đè PlayerSave tại chỗ nên đọc luôn lấy bản đang sống.
+    // Tuỳ chọn Trận cờ máy giữ trong PlayerSave: x2, Auto, rung và chớp, cutscene Ulti. Reset ghi đè PlayerSave tại chỗ nên đọc luôn lấy bản đang sống.
     public sealed class BattleSettings
     {
         private readonly PlayerSave _save;
@@ -59,6 +59,17 @@ namespace BunDauPeo.Core
             set
             {
                 _save.BattleAuto = value;
+                Commit();
+            }
+        }
+
+        // Rung và chớp (spec game feel 4).
+        public bool Shake
+        {
+            get => _save.BattleShake;
+            set
+            {
+                _save.BattleShake = value;
                 Commit();
             }
         }

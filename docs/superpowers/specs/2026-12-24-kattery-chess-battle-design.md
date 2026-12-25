@@ -210,13 +210,13 @@ Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn côn
 | M–R | Trận sau chơi thử 1 | Thay phần tương ứng của B, B2, C. Chi tiết ở 6.1–6.4 |
 | U | Nút Quét | Bấm được: nền cam, ghi vé đang có và thể lực. Chưa bấm được: nền xám, viền đứt, ổ khoá, lý do (chưa thắng màn, hết vé, thiếu thể lực) |
 | C | Dùng chiêu | Vuốt vùng cam trong tầm (chỉ chiêu chỉ định ô, xem 6.1), **Dùng** hoặc **Huỷ**. Khi đi thêm, nút Huỷ thành **Không đi** |
-| D | Ăn quân | Zoom vào hai quân, tên trên, máu dưới, khoảng 1,5 giây, x2 thì nửa thời gian |
+| D | Ăn quân | Zoom vào hai quân, tên trên, máu dưới; nhịp từng mèo, bốn bậc lực, x2 thì nửa thời gian: [spec game feel](2026-12-25-kattery-chess-game-feel-design.md) mục 2 và 3 |
 | E, F | Ulti và Cài đặt | Luôn hiện / 1 lần mỗi mèo mỗi ngày (mặc định, đề xuất 🎨) / Không hiện. Ngày mới theo cùng mốc với nhiệm vụ ngày. Tắt cutscene vẫn có hiệu ứng và tiếng |
 | G | Thắng | Thống kê từng mèo: gây, nhận, hồi, hạ. MVP = gây + hồi cao nhất, bằng nhau thì số quân hạ (đề xuất 🎨) |
 | H | Thua | Lý do + tối đa 4 gợi ý, chỉ hiện việc làm được ngay: lên cấp, nâng sao, thêm mèo vào chỗ trống, quay gacha. Nút Đi mở đúng màn, đúng nhân vật |
 | I | Thông báo ngắn | Qua lượt, phong cấp, nhập thành, còn 5 lượt cuối |
 
-**Tạm dừng** giữ hộp đang có: Tiếp tục, Bỏ trận (hỏi lại, không hoàn thể lực như hiện nay).
+**Tạm dừng** giữ hộp đang có: Tiếp tục, Bỏ trận (hỏi lại, không hoàn thể lực như hiện nay), và nút Rung và chớp ([spec game feel](2026-12-25-kattery-chess-game-feel-design.md) mục 4).
 
 **Cỡ chữ:** mọi chữ trong màn trận từ **28** trở lên trên canvas 1920×1080 (bản chơi thử 1 dùng 20, đọc không được trên điện thoại).
 

@@ -47,6 +47,7 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator TearDown()
         {
             JsonUtility.FromJsonOverwrite(_tuning, UiTuning.Current.Chess);
+            ChessSteps.RestoreTuning();
             GameBootstrap.SavePathOverride = null;
             GameBootstrap.ServerFactory = null;
             GameLanguage.Current = Language.Vi;
@@ -80,7 +81,7 @@ namespace BunDauPeo.PlayModeTests
             var enter = combat.EnterStageAsync(stage.Id, team);
             yield return new WaitUntil(() => enter.IsCompleted);
             Assert.AreEqual(EnterStageStatus.Entered, enter.Result.Status);
-            ZeroTuning();
+            ChessSteps.FastBattle();
             _server.LoseNextReply();
             ChessBattleView.Open(enter.Result.Battle);
             yield return WaitForScene(ChessBattleView.SceneName);
@@ -152,7 +153,7 @@ namespace BunDauPeo.PlayModeTests
             ChessSteps.LiftTeam();
             var enter = combat.EnterStageAsync(stage.Id, ChessSteps.SaveTeam().Current);
             yield return new WaitUntil(() => enter.IsCompleted);
-            ZeroTuning();
+            ChessSteps.FastBattle();
             ChessBattleView.Open(enter.Result.Battle);
             yield return WaitForScene(ChessBattleView.SceneName);
             yield return ChessSteps.WinOnScreen(BattleTimeout);
@@ -189,7 +190,7 @@ namespace BunDauPeo.PlayModeTests
                 var enter = combat.EnterStageAsync(stage.Id, ChessSteps.SaveTeam().Current);
                 yield return new WaitUntil(() => enter.IsCompleted);
                 Assert.AreEqual(EnterStageStatus.Entered, enter.Result.Status);
-                ZeroTuning();
+                ChessSteps.FastBattle();
                 ChessBattleView.Open(enter.Result.Battle);
                 yield return WaitForScene(ChessBattleView.SceneName);
                 yield return ChessSteps.WinOnScreen(BattleTimeout);
@@ -240,7 +241,7 @@ namespace BunDauPeo.PlayModeTests
                 team.Add(new ChessPlacement { CharacterId = cat.Id, Cell = cell++ });
             }
 
-            ZeroTuning();
+            ChessSteps.FastBattle();
             ChessBattleView.Open(new ChessBattle(data, stage, team, 7u));
             yield return WaitForScene(ChessBattleView.SceneName);
             var view = View();
@@ -270,13 +271,6 @@ namespace BunDauPeo.PlayModeTests
             }
 
             session.ApplyServerState(_server.State);
-        }
-
-        private static void ZeroTuning()
-        {
-            var tuning = UiTuning.Current.Chess;
-            tuning.EnemyDelay = tuning.MoveSeconds = tuning.StrikeSeconds = tuning.SkillSeconds = tuning.DeathSeconds = tuning.NoticeSeconds = tuning.FloatSeconds = 0f;
-            tuning.DuelSeconds = tuning.DuelZoomSeconds = tuning.DuelHitSeconds = tuning.DuelCounterSeconds = tuning.UltimateSeconds = tuning.UltimateSlideSeconds = 0f;
         }
 
         private static ChessBattleView View() => Object.FindFirstObjectByType<ChessBattleView>();

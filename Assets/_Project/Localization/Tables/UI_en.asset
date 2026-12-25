@@ -3191,6 +3191,18 @@ MonoBehaviour:
     m_Localized: Retry
     m_Metadata:
       m_Items: []
+  - m_Id: 3215347201306624
+    m_Localized: Total {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3215347318747136
+    m_Localized: 'Shake & flash: On'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3215347318747137
+    m_Localized: 'Shake & flash: Off'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

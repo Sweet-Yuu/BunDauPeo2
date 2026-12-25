@@ -9,6 +9,7 @@ using BunDauPeo.Playtest;
 using BunDauPeo.Rules;
 using BunDauPeo.UI;
 using NUnit.Framework;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -46,6 +47,7 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator TearDown()
         {
             JsonUtility.FromJsonOverwrite(_tuning, UiTuning.Current.Chess);
+            ChessSteps.RestoreTuning();
             GameBootstrap.SavePathOverride = null;
             GameBootstrap.ServerFactory = null;
             GameLanguage.Current = Language.Vi;
@@ -76,10 +78,8 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual("st_1_1", opened.Stage.Id);
             Assert.AreEqual(5, opened.State.Pieces.Count(p => p.Side == (int)ChessSide.Player));
 
-            // Hoạt cảnh rút về 0 giây: test này kiểm cả ván, nhịp thật do ca bấm dồn kiểm.
-            var tuning = UiTuning.Current.Chess;
-            tuning.EnemyDelay = tuning.MoveSeconds = tuning.StrikeSeconds = tuning.SkillSeconds = tuning.DeathSeconds = tuning.NoticeSeconds = tuning.FloatSeconds = 0f;
-            tuning.DuelSeconds = tuning.DuelZoomSeconds = tuning.DuelHitSeconds = tuning.DuelCounterSeconds = tuning.UltimateSeconds = tuning.UltimateSlideSeconds = 0f;
+            // Hoạt cảnh rút còn một phần trăm: test này kiểm cả ván, nhịp thật do ca bấm dồn kiểm.
+            ChessSteps.FastBattle();
 
             var data = ServiceLocator.Get<GameData>();
             ChessBattleView.Open(new ChessBattle(data, opened.Stage, DevOverlay.ChessTeam(data, opened.Stage, false), WinningSeed(data, opened.Stage)));
@@ -446,6 +446,324 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual((int)ChessResult.Won, view.Battle.State.Result);
             var battle = view.Battle;
             Assert.AreEqual(battle.State.Checksum(), ChessReplay.Run(data, stage, battle.Team, battle.Seed, battle.PlayerMoves).Checksum, "server chơi lại ra đúng trận này");
+        }
+
+        // Trận 1-4 có Hậu, Ulti sẵn sàng: dùng cho các ca game feel.
+        private static IEnumerator OpenQueenBattle(uint seed)
+        {
+            yield return BootToLobby();
+            var data = ServiceLocator.Get<GameData>();
+            var stage = data.Stages.Find(s => s.Id == "st_1_4");
+            var battle = new ChessBattle(data, stage, DevOverlay.ChessTeam(data, stage, true), seed);
+            foreach (var p in battle.State.Pieces) System.Array.Clear(p.Cooldowns, 0, p.Cooldowns.Length);
+            ChessBattleView.Open(battle);
+            yield return WaitForScene(ChessBattleView.SceneName);
+            yield return new WaitUntil(() => View().WaitingForPlayer);
+        }
+
+        private static ChessMove UltimateOf(ChessBattleView view, ChessPiece piece) => view.Battle.LegalMoves()
+            .Last(m => m.PieceId == piece.Id && m.Kind == (int)ChessMoveKind.Skill && m.Skill == ChessRules.UltimateIndex);
+
+        // Mọi thứ đang vẽ của trận: chỗ đứng, hình, màu, máu. Bỏ bóng chữ và hộp tạm dừng.
+        private static string Drawn(ChessBattleView view) => string.Join("\n", view.transform.root.GetComponentsInChildren<Image>()
+            .Where(i => i.GetComponentsInParent<Transform>().All(t => t.name != "EndBox"))
+            .Select(i => $"{i.name} {i.rectTransform.position} {i.rectTransform.lossyScale} {(i.sprite != null ? i.sprite.name : "")} {i.color} {i.fillAmount}"));
+
+        [UnityTest]
+        public IEnumerator Pause_MidSkill_NothingMoves()
+        {
+            yield return OpenQueenBattle(5);
+            var view = View();
+            var queen = Mine(view, ChessClass.Queen);
+            yield return Do(view, UltimateOf(view, queen));
+            var strip = Object.FindAnyObjectByType<UltimateStrip>();
+            yield return new WaitUntil(() => strip.IsOpen);
+            yield return new WaitUntil(() => !strip.IsOpen);
+            yield return new WaitForSecondsRealtime(0.2f);
+            Click("PauseButton_PH_104x72");
+            yield return null;
+            var before = Drawn(view);
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.AreEqual(before, Drawn(view), "tạm dừng giữa lúc thi triển");
+            Click("ContinueButton_PH_340x110");
+            yield return new WaitForSecondsRealtime(0.1f);
+            Assert.AreNotEqual(before, Drawn(view), "tiếp tục thì chạy lại");
+            yield return new WaitUntil(() => view.WaitingForPlayer || view.Ended);
+            AssertViewMatches(view);
+        }
+
+        [UnityTest]
+        public IEnumerator Speed2_Midway_StillMatchesState()
+        {
+            yield return OpenQueenBattle(11);
+            var view = View();
+            var battle = view.Battle;
+            yield return Do(view, UltimateOf(view, Mine(view, ChessClass.Queen)));
+            var strip = Object.FindAnyObjectByType<UltimateStrip>();
+            yield return new WaitUntil(() => strip.IsOpen);
+            yield return new WaitForSecondsRealtime(0.3f);
+            ToggleSpeed(view);
+            yield return new WaitUntil(() => view.WaitingForPlayer || view.Ended);
+            AssertViewMatches(view);
+
+            // Tới khi có cảnh phóng to thì đổi tốc độ ngay giữa cảnh.
+            var duel = Object.FindAnyObjectByType<DuelView>();
+            var toggled = false;
+            var deadline = Time.realtimeSinceStartup + 60f;
+            while (!toggled && !view.Ended)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, "chưa gặp cảnh phóng to");
+                if (duel.IsOpen)
+                {
+                    yield return new WaitForSecondsRealtime(0.15f);
+                    ToggleSpeed(view);
+                    toggled = true;
+                }
+                else if (view.WaitingForPlayer)
+                {
+                    yield return Do(view, ChessAi.Choose(battle.Data, battle.State, (int)ChessAiLevel.Normal));
+                }
+
+                yield return null;
+            }
+
+            Assert.IsTrue(toggled);
+            yield return new WaitUntil(() => view.WaitingForPlayer || view.Ended);
+            AssertViewMatches(view);
+
+            // Ulti được cho sẵn sàng từ đầu nên không dùng ChessReplay: dựng lại trận y như vậy rồi đi lại các nước.
+            var again = new ChessBattle(battle.Data, battle.Stage, battle.Team, battle.Seed);
+            foreach (var p in again.State.Pieces) System.Array.Clear(p.Cooldowns, 0, p.Cooldowns.Length);
+            foreach (var move in battle.PlayerMoves)
+            {
+                while (!again.IsPlayerTurn && !again.IsOver) again.PlayEnemy();
+                again.Play(move);
+            }
+
+            while (!again.IsPlayerTurn && !again.IsOver) again.PlayEnemy();
+            Assert.AreEqual(battle.State.Checksum(), again.State.Checksum(), "đổi tốc độ giữa chừng không đổi kết quả");
+        }
+
+        // Kế hoạch game feel Task 5: trọn màn 1-4 ở x1 rồi x2, nhịp thật, tắt rồi bật Rung và chớp giữa trận, Console sạch. Lâu nên chạy tay.
+        [UnityTest, Explicit, Timeout(600000)]
+        public IEnumerator Stage4_FullPace_BothSpeeds_CleanConsole()
+        {
+            var logs = new System.Collections.Generic.List<string>();
+            void OnLog(string text, string stack, LogType type)
+            {
+                if (type != LogType.Log) logs.Add($"{type}: {text}");
+            }
+
+            yield return BootToLobby();
+            var data = ServiceLocator.Get<GameData>();
+            var stage = data.Stages.Find(s => s.Id == "st_1_4");
+            var settings = ServiceLocator.Get<BattleSettings>();
+            Application.logMessageReceived += OnLog;
+            try
+            {
+                foreach (var fast in new[] { false, true })
+                {
+                    settings.Fast = fast;
+                    settings.Auto = false;
+                    ChessBattleView.Open(new ChessBattle(data, stage, DevOverlay.ChessTeam(data, stage, false), 7));
+                    yield return WaitForScene(ChessBattleView.SceneName);
+                    var view = View();
+                    var started = Time.realtimeSinceStartup;
+                    Click("AutoButton_PH_204x72");
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    var duel = Object.FindAnyObjectByType<DuelView>();
+                    var strip = Object.FindAnyObjectByType<UltimateStrip>();
+                    for (var i = 0; i < 2; i++)
+                    {
+                        // Cảnh phóng to và dải Ulti che nút Tạm dừng.
+                        yield return new WaitUntil(() => view.Ended || !(duel.IsOpen || strip.IsOpen));
+                        Assert.IsFalse(view.Ended, "trận xong trước khi kịp thử nút");
+                        Click("PauseButton_PH_104x72");
+                        yield return null;
+                        Click("ShakeButton_PH_740x90");
+                        yield return null;
+                        Click("ContinueButton_PH_340x110");
+                        yield return new WaitForSecondsRealtime(1f);
+                    }
+
+                    yield return new WaitUntil(() => view.Ended);
+                    Assert.IsTrue(settings.Shake, "tắt rồi bật lại");
+                    Debug.Log($"[game-feel] màn 1-4 {(fast ? "x2" : "x1")}: {Time.realtimeSinceStartup - started:0} giây, {view.Battle.State.TurnsUsed} lượt, kết quả {(ChessResult)view.Battle.State.Result}");
+                    AssertViewMatches(view);
+                    SceneManager.LoadScene(BattleView.RestaurantScene);
+                    yield return WaitForScene(BattleView.RestaurantScene);
+                }
+            }
+            finally
+            {
+                Application.logMessageReceived -= OnLog;
+            }
+
+            CollectionAssert.IsEmpty(logs);
+        }
+
+        // Cảnh phóng to che nút x2, nên đổi như nút làm chứ không bấm qua lớp che.
+        private static void ToggleSpeed(ChessBattleView view) => view.GetComponentsInChildren<Button>().Single(b => b.name == "SpeedButton_PH_104x72").onClick.Invoke();
+
+        // Ảnh từng khung quan trọng của spec game feel: sự kiện tự dựng, thời gian đưa vào bằng tay nên chụp đúng khung chạm.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator GameFeel_Screens_And_Cost()
+        {
+            yield return OpenQueenBattle(5);
+            var view = View();
+            view.enabled = false;
+            var state = view.Battle.State;
+            var player = Object.FindAnyObjectByType<ChessEventPlayer>();
+            var duel = Object.FindAnyObjectByType<DuelView>();
+            var queen = Mine(view, ChessClass.Queen);
+            var foes = state.Pieces.Where(p => p.Side == (int)ChessSide.Enemy).ToList();
+            var foe = foes.First(p => p.Class != (int)ChessClass.King);
+            var king = foes.First(p => p.Class == (int)ChessClass.King);
+            ChessEvent Struck(ChessPiece by, ChessPiece to, int value, bool crit, int skill) =>
+                new() { Kind = (int)ChessEventKind.Struck, PieceId = by.Id, OtherId = to.Id, From = by.Cell, To = to.Cell, Value = value, Crit = crit, Skill = skill };
+            ChessEvent Used(ChessPiece by, int skill, int to) => new() { Kind = (int)ChessEventKind.SkillUsed, PieceId = by.Id, Skill = skill, From = by.Cell, To = to };
+            ChessEvent Died(ChessPiece p) => new() { Kind = (int)ChessEventKind.Died, PieceId = p.Id };
+
+            void Play(params ChessEvent[] events)
+            {
+                foreach (var p in state.Pieces) view.Board.Piece(p.Id).Bind(p, view.Board.Piece(p.Id).Character, p.Side == (int)ChessSide.Enemy);
+                player.Play(events, state, _ => { }, () => { });
+                view.Step(0f);
+            }
+
+            void Run(float seconds)
+            {
+                // Khung ảnh cũng đi theo giờ của test; giữa hai lần chạy thì đứng yên để chụp.
+                FramePlayer.Paused = false;
+                for (var i = 0; i < Mathf.RoundToInt(seconds / 0.01f); i++)
+                {
+                    view.Step(0.01f);
+                    foreach (var frames in Object.FindObjectsByType<FramePlayer>(FindObjectsSortMode.None)) frames.Tick(0.01f);
+                }
+
+                FramePlayer.Paused = true;
+            }
+
+            foreach (var (name, to, value, crit, dies) in new[]
+                     {
+                         ("normal", foe, 9, false, false), ("crit", foe, 14, true, false), ("kill", foe, foe.MaxHp, false, true), ("king", king, king.MaxHp, false, true),
+                     })
+            {
+                if (dies) Play(Struck(queen, to, value, crit, -1), Died(to));
+                else Play(Struck(queen, to, value, crit, -1));
+                // Ngay sau khung chạm một nhịp để số đã bật xong chữ đầu.
+                Run(duel.Timeline.Contact1 + 0.05f);
+                yield return Shots($"gf-{name}-contact");
+                Run(duel.Timeline.Kills(0) ? 0.35f : 0.12f);
+                yield return Shots($"gf-{name}-after");
+                Run(3f);
+                Assert.IsFalse(player.Playing || duel.IsOpen);
+            }
+
+            Play(Struck(queen, foe, 9, false, -1), Struck(foe, queen, 7, false, -1));
+            Run(duel.Timeline.Contact2 + 0.05f);
+            yield return Shots("gf-counter-contact");
+            Run(3f);
+
+            var skill = view.Board.Piece(queen.Id).SkillAt(0);
+            Play(Used(queen, 0, foe.Cell), Struck(queen, foe, 8, false, 0));
+            Run(skill.CastSeconds * 0.7f);
+            yield return Shots("gf-skill-cast");
+            Run(skill.CastSeconds * 0.3f + 0.05f);
+            yield return Shots("gf-skill-hit");
+            Run(3f);
+
+            const int U = ChessRules.UltimateIndex;
+            var ultimate = view.Board.Piece(queen.Id).SkillAt(U);
+            var storm = new[] { Used(queen, U, foe.Cell), Struck(queen, foes[0], 12, false, U), Struck(queen, foes[1], 21, true, U), Struck(queen, foes[2], 12, false, U) };
+            Play(storm);
+            Run(ultimate.StripSeconds * 0.5f);
+            yield return Shots("gf-ulti-strip");
+            Run(ultimate.StripSeconds * 0.5f + ultimate.CastSeconds * 0.6f);
+            yield return Shots("gf-ulti-dark");
+            Run(ultimate.CastSeconds * 0.4f + 0.45f);
+            yield return Shots("gf-ulti-total");
+            Run(3f);
+
+            // Quân ở hàng cuối của bàn: tên chiêu không được bị cắt.
+            var top = foes.OrderByDescending(p => p.Cell).First();
+            Play(Used(top, 0, top.Cell));
+            Run(0.2f);
+            yield return Shots("gf-name-top");
+            Run(3f);
+
+            // Thời gian của riêng code trận mỗi khung 1/60 giây; dòng bắt đầu bằng [game-feel] để đọc trong log.
+            FramePlayer.Paused = false;
+            Cost("đứng yên", 0f);
+            Play(Struck(queen, foe, 14, true, -1), Struck(foe, queen, 7, false, -1));
+            Cost("phóng to", duel.Timeline.End);
+            Run(3f);
+            Play(storm);
+            Cost("Ulti trúng 3", ultimate.StripSeconds + ultimate.CastSeconds + 1f);
+            Run(3f);
+
+            void Cost(string label, float seconds)
+            {
+                var frames = Mathf.Max(60, Mathf.CeilToInt(seconds * 60f));
+                double worst = 0, sum = 0;
+                for (var i = 0; i < frames; i++)
+                {
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    view.Step(1f / 60f);
+                    Canvas.ForceUpdateCanvases();
+                    var ms = watch.Elapsed.TotalMilliseconds;
+                    sum += ms;
+                    worst = System.Math.Max(worst, ms);
+                }
+
+                Debug.Log($"[game-feel] {label}: {sum / frames:0.00} ms/khung, tệ nhất {worst:0.00} ms, {frames} khung");
+                Assert.Less(sum / frames, 16.7, label);
+            }
+
+            // Rác bộ nhớ đo trên khung thật, không ghìm tốc độ (ghìm 60 thì Editor tự thêm ~190 KB/khung, L-105); trừ nền đứng yên rồi quy về khung 1/60 giây.
+            view.enabled = true;
+            FramePlayer.Paused = false;
+            yield return new WaitForSecondsRealtime(1f);
+            using (var gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame"))
+            {
+                long idle = 0;
+                foreach (var (label, events) in new[]
+                         {
+                             ("đứng yên", null), ("phóng to", new[] { Struck(queen, foe, 14, true, -1), Struck(foe, queen, 7, false, -1) }), ("Ulti trúng 3", storm),
+                         })
+                {
+                    if (events != null) Play(events);
+                    yield return null;
+                    long total = 0, worst = 0;
+                    var frames = 0;
+                    var started = Time.realtimeSinceStartup;
+                    while (events != null ? player.Playing : frames < 300)
+                    {
+                        yield return null;
+                        total += gc.LastValue;
+                        worst = System.Math.Max(worst, gc.LastValue);
+                        frames++;
+                    }
+
+                    if (events == null) idle = total / frames;
+                    var at60 = (Time.realtimeSinceStartup - started) * 60f;
+                    Debug.Log($"[game-feel] GC {label}: {total / frames} B/khung, tệ nhất {worst} B, {frames} khung; thêm trên nền {(total - idle * frames) / at60:0} B mỗi 1/60 giây");
+                    yield return new WaitForSecondsRealtime(1f);
+                }
+            }
+
+            foreach (var language in new[] { Language.Vi, Language.En })
+            {
+                GameLanguage.Current = language;
+                yield return null;
+                Click("PauseButton_PH_104x72");
+                yield return Shots($"gf-pause-{language}");
+                Click("ContinueButton_PH_340x110");
+                yield return null;
+            }
+
+            Play();
+            AssertViewMatches(view);
         }
 
         private static Vector2 OnScreen(ChessCellView cell)

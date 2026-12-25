@@ -71,7 +71,11 @@ namespace BunDauPeo.EditorTools
             Set(so, "_tip", BuildTip(frame));
             Set(so, "_aim", BuildAim(board));
             // Che cả hai cột và phần thừa của màn dài, nhưng dưới hộp tạm dừng và kết quả.
-            Set(so, "_player", BuildPlayer(frame, board, BuildDuel(canvas), BuildStrip(canvas)));
+            var flash = BuildFlash(canvas);
+            var duel = BuildDuel(canvas, flash);
+            var strip = BuildStrip(canvas);
+            flash.transform.SetAsLastSibling();
+            Set(so, "_player", BuildPlayer(frame, board, duel, strip));
             BuildBox(canvas, so);
             BuildWin(canvas, so);
             BuildLose(canvas, so);
@@ -111,19 +115,20 @@ namespace BunDauPeo.EditorTools
                 group.interactable = false;
 
                 // Rộng hơn nhãn tên class để còn thấy màu bên và màu đang chọn.
-                var pedestal = Box(rect, "PieceBase_PH_138x36", 6, 94, 138, 36, _knob, Color.white);
-                pedestal.type = Image.Type.Simple;
-                var picture = Box(rect, "CatPicture_PH_130x114", 10, 0, 130, 114, FirstFrame("CatIdle_PH"), Color.white);
-                picture.type = Image.Type.Simple;
-                picture.preserveAspect = true;
-                // Lật quanh giữa hình.
-                Place(picture.rectTransform, TopLeft, Center, new Vector2(75, -57), new Vector2(130, 114));
+                var pedestal = Oval(rect, "PieceBase_PH_138x36", Color.white);
+                var ring = Oval(rect, "CastRing_PH_138x36", Yellow);
+                ring.gameObject.SetActive(false);
+                // Chỗ đứng đặt ở chân; nhảy, nhún, bật lùi chỉ dời hình bên trong.
+                var home = NewRect("CatHome", rect);
+                Place(home, TopLeft, Center, new Vector2(75, -105), new Vector2(1, 1));
+                var picture = Standing(home, "CatPicture_PH_130x114", 130, 114, FirstFrame("CatIdle_PH"));
                 var frames = picture.gameObject.AddComponent<FramePlayer>();
                 Assign(frames, "_image", picture);
 
                 var label = Box(rect, "PieceLabel_PH_98x34", 26, 98, 98, 34, _sprite, Hex("#ffffffd8"));
                 var labelText = Label(label.rectTransform, "LabelText", 0, 0, 98, 34, 28, TextAnchor.MiddleCenter, Ink);
                 var hpFill = Bar(rect, "PieceHp", 20, 133, 110, 14);
+                var hpTrail = Trail(hpFill, "PieceHpTrail");
                 var status = Box(rect, "PieceStatus_PH_48x48", 100, 2, 48, 48, _sprite, Hex("#222222d8"));
                 var statusPicture = Box(status.rectTransform, "StatusPicture_PH_40x40", 4, 4, 40, 40, Icon("Stun"), Color.white);
                 statusPicture.type = Image.Type.Simple;
@@ -137,6 +142,8 @@ namespace BunDauPeo.EditorTools
                 Set(so, "_picture", picture);
                 Set(so, "_frames", frames);
                 Set(so, "_hpFill", hpFill);
+                Set(so, "_hpTrail", hpTrail);
+                Set(so, "_castRing", ring);
                 Set(so, "_label", label.gameObject);
                 Set(so, "_labelText", labelText);
                 Set(so, "_status", status.gameObject);
@@ -149,6 +156,14 @@ namespace BunDauPeo.EditorTools
             {
                 Object.DestroyImmediate(root);
             }
+        }
+
+        private static Image Oval(RectTransform piece, string name, Color color)
+        {
+            var oval = Box(piece, name, 0, 0, 138, 36, _knob, color);
+            oval.type = Image.Type.Simple;
+            Place(oval.rectTransform, TopLeft, Center, new Vector2(75, -112), new Vector2(138, 36));
+            return oval;
         }
 
         private static Sprite FirstFrame(string clip)
@@ -234,7 +249,7 @@ namespace BunDauPeo.EditorTools
             var number = NewText("FloatTemplate", fxLayer, _font, "0", 44, TextAnchor.MiddleCenter, Color.white);
             Place(number.rectTransform, TopLeft, Center, Vector2.zero, new Vector2(200, 60));
             // Bàn màu sáng nên số bay cần viền tối mới đọc được.
-            number.gameObject.AddComponent<Outline>().effectColor = Ink;
+            var popping = Popping(number);
             number.gameObject.SetActive(false);
 
             var view = root.gameObject.AddComponent<ChessBoardView>();
@@ -243,7 +258,7 @@ namespace BunDauPeo.EditorTools
             Set(so, "_piecePrefab", piece);
             Set(so, "_pieceLayer", pieceLayer);
             Set(so, "_fxTemplate", fx);
-            Set(so, "_floatTemplate", number);
+            Set(so, "_floatTemplate", popping);
             ProjectSetup.SetObjects(so.FindProperty("_ghosts"), ghosts);
             ProjectSetup.SetObjects(so.FindProperty("_ghostLabels"), ghostLabels);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -269,7 +284,7 @@ namespace BunDauPeo.EditorTools
 
         // ---- Cảnh phóng to và dải Ulti (khung D, E) ----
 
-        private static DuelView BuildDuel(RectTransform canvas)
+        private static DuelView BuildDuel(RectTransform canvas, Image flash)
         {
             const int Columns = 9, Rows = 5;
             const float Tile = 390f;
@@ -289,8 +304,11 @@ namespace BunDauPeo.EditorTools
 
             var dim = Box(zoom, "DuelDim_PH_1920x1080", 0, 0, 1920, 1080, null, Hex("#00000077"));
             Place(dim.rectTransform, Center, Center, Vector2.zero, new Vector2(Columns * Tile, Rows * Tile));
-            var player = BuildDuelSide(zoom, "PlayerSide", 0, 320, 370, 50, flip: false);
-            var enemy = BuildDuelSide(zoom, "EnemySide", 0, 1060, 1110, 1570, flip: true);
+            // Hai mèo chung một lớp để con đang đánh đè lên con kia; tên, máu, số luôn ở trên mèo.
+            var cats = NewRect("DuelCats", zoom);
+            At(cats, 0, 0, 1920, 1080);
+            var player = BuildDuelSide(zoom, cats, "PlayerSide", 320, 370, 20, flip: false);
+            var enemy = BuildDuelSide(zoom, cats, "EnemySide", 1060, 1110, 1540, flip: true);
 
             root.gameObject.SetActive(false);
             var view = holder.gameObject.AddComponent<DuelView>();
@@ -301,47 +319,83 @@ namespace BunDauPeo.EditorTools
             Set(so, "_enemy", enemy);
             Set(so, "_hit", AssetDatabase.LoadAssetAtPath<FrameClip>(ChessDataSetup.FxClipPath("Hit")));
             Set(so, "_crit", AssetDatabase.LoadAssetAtPath<FrameClip>(ChessDataSetup.FxClipPath("Crit")));
+            Set(so, "_smoke", AssetDatabase.LoadAssetAtPath<FrameClip>(ChessDataSetup.FxClipPath("Smoke")));
+            Set(so, "_kingBlast", AssetDatabase.LoadAssetAtPath<FrameClip>(ChessDataSetup.FxClipPath("QueenBlast")));
+            Set(so, "_flash", flash);
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }
 
-        private static DuelSideView BuildDuelSide(RectTransform zoom, string name, float x, float catX, float textX, float damageX, bool flip)
+        // Lớp trắng phủ cả màn, trên cảnh phóng to và dải Ulti, dưới hộp tạm dừng.
+        private static Image BuildFlash(RectTransform canvas)
         {
-            var root = NewRect(name, zoom);
-            At(root, x, 0, 1920, 1080);
-            var cat = Box(root, "DuelCat_PH_540x474", catX, 300, 540, 474, FirstFrame("CatIdle_PH"), Color.white);
+            var rect = NewRect("HitFlash_PH_1920x1080", canvas);
+            Stretch(rect);
+            var image = AddImage(rect, null, Color.white, raycast: false);
+            rect.gameObject.SetActive(false);
+            return image;
+        }
+
+        // Tâm xoay và nhún ở chân: 42% chiều cao dưới giữa hình.
+        private static Image Standing(RectTransform home, string name, float w, float h, Sprite sprite)
+        {
+            var cat = Box(home, name, 0, 0, w, h, sprite, Color.white);
             cat.type = Image.Type.Simple;
             cat.preserveAspect = true;
-            Place(cat.rectTransform, TopLeft, Center, new Vector2(catX + 270, -537), new Vector2(540, 474));
+            Place(cat.rectTransform, Center, new Vector2(0.5f, 0.08f), Vector2.zero, new Vector2(w, h));
+            return cat;
+        }
+
+        private static FramePlayer DuelFx(RectTransform root, string name, float x, float y, float size, string clip)
+        {
+            var rect = NewRect(name, root);
+            Place(rect, TopLeft, Center, new Vector2(x, -y), new Vector2(size, size));
+            var image = AddImage(rect, FirstFrame(clip), Color.white, raycast: false);
+            image.type = Image.Type.Simple;
+            var fx = rect.gameObject.AddComponent<FramePlayer>();
+            Assign(fx, "_image", image);
+            rect.gameObject.SetActive(false);
+            return fx;
+        }
+
+        private static DuelSideView BuildDuelSide(RectTransform zoom, RectTransform cats, string name, float catX, float textX, float damageX, bool flip)
+        {
+            var root = NewRect(name, zoom);
+            At(root, 0, 0, 1920, 1080);
+            // Chỗ đứng đặt ở chân; tư thế chỉ dời hình bên trong.
+            var home = NewRect(name + "Cat", cats);
+            Place(home, TopLeft, Center, new Vector2(catX + 270, -736), new Vector2(1, 1));
+            var cat = Standing(home, "DuelCat_PH_540x474", 540, 474, FirstFrame("CatIdle_PH"));
             if (flip) cat.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
-            var frames = cat.gameObject.AddComponent<FramePlayer>();
-            Assign(frames, "_image", cat);
             var title = Outlined(Label(root, "DuelName_PH_440x60", textX, 216, 440, 60, 40, TextAnchor.MiddleCenter, Color.white));
             Fit(title, 28);
             var hp = Bar(root, "DuelHpBar_PH_440x30", textX, 800, 440, 30);
+            var trail = Trail(hp, "DuelHpBarTrail");
             var hpText = Outlined(Label(root, "DuelHpText", textX, 838, 440, 50, 34, TextAnchor.MiddleCenter, Color.white));
 
-            var fxRect = NewRect("Fx_Hit_PH_256x256", root);
-            Place(fxRect, TopLeft, Center, new Vector2(catX + 270, -500), new Vector2(256, 256));
-            var fxImage = AddImage(fxRect, FirstFrame("FxHit_PH"), Color.white, raycast: false);
-            fxImage.type = Image.Type.Simple;
-            var fx = fxRect.gameObject.AddComponent<FramePlayer>();
-            Assign(fx, "_image", fxImage);
-            var damage = Outlined(Label(root, "DamageText_PH_300x90", damageX, 330, 300, 90, 76, TextAnchor.MiddleCenter, Yellow));
-            var crit = NewLabel("CritText", root, _font, "chess.crit", 36, TextAnchor.MiddleCenter, Hex("#ff8a3c"));
-            At(crit.rectTransform, damageX, 420, 300, 50);
+            // Hiệu ứng lệch 60 px về phía người đánh; khói ở chỗ rơi, phía sau lưng con bị hạ.
+            var front = flip ? -1f : 1f;
+            var blast = DuelFx(root, "Fx_Blast_PH_860x860", catX + 270 + 60 * front, 500, 860, "FxQueenBlast_PH");
+            var smoke = DuelFx(root, "Fx_Smoke_PH_340x340", catX + 270 - 160 * front, 690, 340, "FxSmoke_PH");
+            var fx = DuelFx(root, "Fx_Hit_PH_256x256", catX + 270 + 60 * front, 500, 256, "FxHit_PH");
+            var damage = Popping(Label(root, "DamageText_PH_360x130", damageX, 310, 360, 130, 76, TextAnchor.MiddleCenter, Yellow));
+            var crit = NewLabel("CritText", root, _font, "chess.crit", 42, TextAnchor.MiddleCenter, Hex("#ff8a3c"));
+            Place(crit.rectTransform, TopLeft, Center, new Vector2(damageX + 180, -290), new Vector2(360, 60));
             Outlined(crit);
 
             var view = root.gameObject.AddComponent<DuelSideView>();
             var so = new SerializedObject(view);
             Set(so, "_cat", cat);
-            Set(so, "_frames", frames);
+            Set(so, "_catHome", home);
             Set(so, "_name", title);
             Set(so, "_hpFill", hp);
+            Set(so, "_hpTrail", trail);
             Set(so, "_hpText", hpText);
             Set(so, "_fx", fx);
+            Set(so, "_blast", blast);
+            Set(so, "_smoke", smoke);
             Set(so, "_damage", damage);
-            Set(so, "_crit", crit.gameObject);
+            Set(so, "_crit", crit.rectTransform);
             so.ApplyModifiedPropertiesWithoutUndo();
             return view;
         }
@@ -364,12 +418,16 @@ namespace BunDauPeo.EditorTools
 
             var content = NewRect("Content", root);
             Place(content, Center, Center, Vector2.zero, new Vector2(1920, 1080));
-            var portrait = Box(content, "UltiPortrait_PH_420x370", 140, 125, 420, 370, FirstFrame("CatIdle_PH"), Color.white);
-            portrait.type = Image.Type.Simple;
-            portrait.preserveAspect = true;
+            var stand = NewRect("UltiPortraitHome", content);
+            Place(stand, TopLeft, Center, new Vector2(350, -465), new Vector2(1, 1));
+            var portrait = Standing(stand, "UltiPortrait_PH_420x370", 420, 370, FirstFrame("CatIdle_PH"));
+            var frames = portrait.gameObject.AddComponent<FramePlayer>();
+            Assign(frames, "_image", portrait);
             var name = Outlined(Label(content, "UltiName", 640, 215, 1040, 56, 40, TextAnchor.MiddleCenter, Color.white));
             var skill = Outlined(Label(content, "UltiSkill", 640, 265, 1040, 130, 92, TextAnchor.MiddleCenter, Color.white));
             Fit(skill, 48);
+            // Bật quanh giữa chữ.
+            Place(skill.rectTransform, TopLeft, Center, new Vector2(1160, -330), new Vector2(1040, 130));
 
             root.gameObject.SetActive(false);
             var view = holder.gameObject.AddComponent<UltimateStrip>();
@@ -377,6 +435,7 @@ namespace BunDauPeo.EditorTools
             Set(so, "_root", root.gameObject);
             Set(so, "_content", content);
             Set(so, "_portrait", portrait);
+            Set(so, "_frames", frames);
             Set(so, "_name", name);
             Set(so, "_skill", skill);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -389,13 +448,51 @@ namespace BunDauPeo.EditorTools
             return text;
         }
 
+        // Số bật từng chữ: HitNumber phải đứng trước Outline để viền phóng theo chữ.
+        private static HitNumber Popping(Text text)
+        {
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            var number = text.gameObject.AddComponent<HitNumber>();
+            Outlined(text);
+            return number;
+        }
+
         private static ChessEventPlayer BuildPlayer(RectTransform frame, ChessBoardView board, DuelView duel, UltimateStrip strip)
         {
+            // Chỉ bàn ở trận mới có lớp tối; bàn Đội hình dùng chung BuildBoard thì không.
+            var boardRoot = (RectTransform)board.transform;
+            var tint = Box(boardRoot, "BoardTint_PH_900x900", 0, 0, 6 * Cell, 6 * Cell, null, Color.white);
+            tint.transform.SetSiblingIndex(boardRoot.Find("Cells").GetSiblingIndex() + 1);
+            tint.gameObject.SetActive(false);
+
+            // Trùng khung bàn cờ để dùng chung toạ độ ô, nhưng nằm trên thanh trên cùng nên quân hàng cuối không bị che tên chiêu.
+            var names = NewRect("SkillNameLayer", frame);
+            At(names, 510, 130, 6 * Cell, 6 * Cell);
+            var bubble = Box(names, "SkillName_PH_300x56", 0, 0, 300, 56, _sprite, Ink);
+            Place(bubble.rectTransform, TopLeft, Center, Vector2.zero, new Vector2(300, 56));
+            var bubbleFill = NewRect("Fill", bubble.rectTransform);
+            Stretch(bubbleFill, 4);
+            AddImage(bubbleFill, _sprite, Color.white, raycast: false);
+            var bubbleText = Label(bubble.rectTransform, "SkillNameText", 6, 0, 288, 56, 30, TextAnchor.MiddleCenter, Ink);
+            Fit(bubbleText, 28);
+            var bubbleGroup = bubble.gameObject.AddComponent<CanvasGroup>();
+            bubbleGroup.blocksRaycasts = bubbleGroup.interactable = false;
+            bubble.gameObject.SetActive(false);
+
+            var total = Label(frame, "TotalText_PH_400x80", 760, 76, 400, 80, 54, TextAnchor.MiddleCenter, Yellow);
+            var totalNumber = Popping(total);
+            total.gameObject.SetActive(false);
+
             var player = NewRect("EventPlayer", frame).gameObject.AddComponent<ChessEventPlayer>();
             var so = new SerializedObject(player);
             Set(so, "_board", board);
             Set(so, "_duel", duel);
             Set(so, "_strip", strip);
+            Set(so, "_tint", tint);
+            Set(so, "_skillName", bubbleGroup);
+            Set(so, "_skillNameText", bubbleText);
+            Set(so, "_total", totalNumber);
             foreach (var name in new[] { "Dust", "Hit", "Crit", "Smoke", "Stun", "Promote" })
                 Set(so, "_" + name.ToLowerInvariant(), AssetDatabase.LoadAssetAtPath<FrameClip>(ChessDataSetup.FxClipPath(name)));
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -672,13 +769,17 @@ namespace BunDauPeo.EditorTools
             var root = NewRect("EndBox", canvas);
             Stretch(root);
             AddImage(root, null, new Color(0f, 0f, 0f, 0.65f), raycast: true);
-            var box = NewRect("EndBox_PH_900x420", root);
-            Place(box, Center, Center, Vector2.zero, new Vector2(900, 420));
+            var box = NewRect("EndBox_PH_900x530", root);
+            Place(box, Center, Center, Vector2.zero, new Vector2(900, 530));
             AddImage(box, _sprite, TopBox, raycast: false);
             Set(view, "_boxText", Label(box, "EndText", 40, 40, 820, 200, 60, TextAnchor.MiddleCenter, Color.white));
             var resume = Push(box, "ContinueButton_PH_340x110", 80, 270, 340, 110, Green);
             BattleSceneBuilder.Localized(resume, "common.continue");
             var leave = Push(box, "LeaveButton_PH_340x110", 480, 270, 340, 110, Grey);
+            // Chữ đổi theo Bật/Tắt nên do ChessBattleView ghi (L-065).
+            var shake = Push(box, "ShakeButton_PH_740x90", 80, 400, 740, 90, Grey);
+            Set(view, "_shakeButton", shake);
+            Set(view, "_shakeLabel", shake.GetComponentInChildren<Text>());
             Set(view, "_box", root.gameObject);
             Set(view, "_continueButton", resume);
             Set(view, "_leaveButton", leave);
@@ -963,6 +1064,15 @@ namespace BunDauPeo.EditorTools
             fill.fillMethod = Image.FillMethod.Horizontal;
             fill.fillOrigin = 0;
             return fill;
+        }
+
+        // Vệt nhạt của phần máu vừa mất: cùng chỗ, cùng hình với thanh máu, nằm ngay dưới nó.
+        private static Image Trail(Image fill, string name)
+        {
+            var trail = Object.Instantiate(fill, fill.transform.parent);
+            trail.name = name;
+            trail.transform.SetAsFirstSibling();
+            return trail;
         }
 
         private static void Set(SerializedObject so, string field, Object value) => so.FindProperty(field).objectReferenceValue = value;

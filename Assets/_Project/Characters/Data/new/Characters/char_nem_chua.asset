@@ -52,3 +52,5 @@ MonoBehaviour:
     HealPercent: 50
     Ultimate: {fileID: 11400000, guid: ab3f1bb34d8ee3341bc2f228308011e1, type: 2}
   _animations: {fileID: 11400000, guid: bdfe0cf0d4e257a46bdc8debee629d31, type: 2}
+  _attackWindUp: 0.16
+  _attackLunge: 0.06

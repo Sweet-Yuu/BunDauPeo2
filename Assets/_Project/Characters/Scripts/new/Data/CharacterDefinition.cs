@@ -17,6 +17,18 @@ namespace BunDauPeo.Characters
         public ChessSkillDefinition Ultimate;
     }
 
+    // Nhịp đánh thường của riêng một mèo, giây ở Pace 1 (spec game feel 2.1). Chỉ là trình diễn, không xuất ra GameData.
+    public readonly struct AttackPace
+    {
+        public readonly float WindUp, Lunge;
+
+        public AttackPace(float windUp, float lunge)
+        {
+            WindUp = windUp;
+            Lunge = lunge;
+        }
+    }
+
     [CreateAssetMenu(menuName = "BunDauPeo/Characters/Character")]
     public class CharacterDefinition : GameDefinition
     {
@@ -47,6 +59,9 @@ namespace BunDauPeo.Characters
         [SerializeField] private ChessSkillDefinition _chessUltimate;
         [SerializeField] private ChessPromotion _chessPromotion;
         [SerializeField] private CharacterAnimationSet _animations;
+        // 0 = chưa đặt: ChessDataSetup điền theo bảng mẫu.
+        [SerializeField, Min(0f), Tooltip("Đánh thường: lấy đà bao lâu (giây). Lớn hơn là con này đánh chậm hơn; không đổi luật chơi")] private float _attackWindUp;
+        [SerializeField, Min(0f), Tooltip("Đánh thường: lao tới bao lâu (giây)")] private float _attackLunge;
 
         public string DisplayName => GameText.Name(this);
         public Rarity Rarity => _rarity;
@@ -73,6 +88,7 @@ namespace BunDauPeo.Characters
         public ChessSkillDefinition ChessUltimate => _chessUltimate;
         public ChessPromotion ChessPromotion => _chessPromotion;
         public CharacterAnimationSet Animations => _animations;
+        public AttackPace AttackPace => new(_attackWindUp, _attackLunge);
 
         public List<string> Validate()
         {

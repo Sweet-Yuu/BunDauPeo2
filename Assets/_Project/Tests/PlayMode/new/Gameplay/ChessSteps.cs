@@ -60,14 +60,11 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual((int)ChessResult.Won, battle.State.Result, "thua trận cần thắng");
         }
 
-        // Đánh hết trận bằng cách bấm trên màn. Hoạt cảnh rút về 0 giây; test gọi RestoreTuning ở TearDown.
+        // Đánh hết trận bằng cách bấm trên màn. Hoạt cảnh rút còn một phần trăm; test gọi RestoreTuning ở TearDown.
         public static IEnumerator WinOnScreen(float timeout)
         {
             var view = Object.FindFirstObjectByType<ChessBattleView>();
-            var tuning = UiTuning.Current.Chess;
-            _tuning ??= JsonUtility.ToJson(tuning);
-            tuning.EnemyDelay = tuning.MoveSeconds = tuning.StrikeSeconds = tuning.SkillSeconds = tuning.DeathSeconds = tuning.NoticeSeconds = tuning.FloatSeconds = 0f;
-            tuning.DuelSeconds = tuning.DuelZoomSeconds = tuning.DuelHitSeconds = tuning.DuelCounterSeconds = tuning.UltimateSeconds = tuning.UltimateSlideSeconds = 0f;
+            FastBattle();
             var deadline = Time.realtimeSinceStartup + timeout;
             while (!view.Ended)
             {
@@ -79,13 +76,21 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual((int)ChessResult.Won, view.Battle.State.Result, "thua trận cần thắng");
         }
 
-        private static string _tuning;
+        private static float? _pace;
+
+        // Cả trận nhanh gấp 100 lần; trả lại bằng RestoreTuning.
+        public static void FastBattle()
+        {
+            var feel = UiTuning.Current.ChessFeel;
+            _pace ??= feel.Pace;
+            feel.Pace = 0.01f;
+        }
 
         public static void RestoreTuning()
         {
-            if (_tuning == null) return;
-            JsonUtility.FromJsonOverwrite(_tuning, UiTuning.Current.Chess);
-            _tuning = null;
+            if (_pace == null) return;
+            UiTuning.Current.ChessFeel.Pace = _pace.Value;
+            _pace = null;
         }
     }
 }

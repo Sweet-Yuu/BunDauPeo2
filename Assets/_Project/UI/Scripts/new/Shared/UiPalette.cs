@@ -124,6 +124,13 @@ namespace BunDauPeo.UI
         public Color SkillWait = new(0.788f, 0.788f, 0.788f);
         [Tooltip("Trận cờ: số sát thương bay lên.")]
         public Color Damage = new(1f, 0.45f, 0.4f);
+        [Tooltip("Trận cờ: số đòn thường trong cảnh phóng to và chữ Tổng; số của đòn chí mạng trở lên.")]
+        public Color LightNumber = new(1f, 0.882f, 0.29f);
+        public Color HeavyNumber = new(1f, 0.541f, 0.235f);
+        [Tooltip("Trận cờ: vệt máu vừa mất; màu nhuộm mèo lúc trúng đòn; lớp tối bàn cờ khi ra Ulti.")]
+        public Color HpTrail = new(1f, 0.953f, 0.69f);
+        public Color HurtTint = new(1f, 0.416f, 0.353f);
+        public Color UltiDim = new(0.173f, 0.086f, 0.361f, 0.74f);
         [Tooltip("Trận cờ: viền nút Ulti.")]
         public Color UltimateFrame = new(0.851f, 0.635f, 0.102f);
         [Tooltip("Trận cờ: hiệu ứng trên nút chiêu mờ còn bao nhiêu khi chiêu đang chờ.")]

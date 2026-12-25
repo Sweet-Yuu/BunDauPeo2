@@ -8,6 +8,9 @@ namespace BunDauPeo.UI
     // Phát FrameClip lên một Image. Chạy theo giờ thật nên không phụ thuộc Time.timeScale.
     public sealed class FramePlayer : MonoBehaviour
     {
+        // Trận cờ tạm dừng thì mọi mèo đứng khung; ai bật thì phải tắt khi rời màn.
+        public static bool Paused;
+
         [SerializeField] private Image _image;
 
         private FrameClip _clip;
@@ -17,8 +20,12 @@ namespace BunDauPeo.UI
 
         public bool Playing => _clip != null;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => Paused = false;
+
         // Clip trống hoặc có ô ảnh trống không làm hỏng trận: báo xong ngay, hình giữ nguyên.
-        public void Play(FrameClip clip, float speed, Action onDone = null)
+        // startAt: bắt đầu từ giây thứ mấy của clip, để nhiều quân không cùng nhịp.
+        public void Play(FrameClip clip, float speed, Action onDone = null, float startAt = 0f)
         {
             _clip = null;
             if (clip == null || clip.Frames.Count == 0)
@@ -29,9 +36,9 @@ namespace BunDauPeo.UI
 
             _clip = clip;
             _speed = speed;
-            _time = 0f;
+            _time = startAt;
             _onDone = onDone;
-            Show(0);
+            Show(FrameAt(_time, clip.FramesPerSecond, clip.Frames.Count, clip.Loop));
         }
 
         public void Stop()
@@ -44,7 +51,7 @@ namespace BunDauPeo.UI
 
         public void Tick(float seconds)
         {
-            if (_clip == null) return;
+            if (_clip == null || Paused) return;
             _time += seconds * _speed;
             Show(FrameAt(_time, _clip.FramesPerSecond, _clip.Frames.Count, _clip.Loop));
             if (_clip.Loop || _time * _clip.FramesPerSecond < _clip.Frames.Count) return;

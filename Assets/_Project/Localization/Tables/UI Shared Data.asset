@@ -3147,6 +3147,18 @@ MonoBehaviour:
     m_Key: chess.lose_retry
     m_Metadata:
       m_Items: []
+  - m_Id: 3215347201306624
+    m_Key: chess.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3215347318747136
+    m_Key: chess.shake_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3215347318747137
+    m_Key: chess.shake_off
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

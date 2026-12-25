@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -71,6 +72,19 @@ namespace BunDauPeo.UI
                 return null;
             }
             return Setup(DOTween.To(() => r.localScale.x, s => r.localScale = Vector3.one * s, to, seconds), r, r.gameObject, ease, manual);
+        }
+
+        // Tư thế ghép nhiều thứ (dời, nhún, màu) theo một số k từ 0 tới 1. Đặt tư thế đầu ngay, không đợi khung kế.
+        public static Tween Value(Component target, float seconds, Ease ease, Action<float> pose, bool manual = false)
+        {
+            if (seconds <= 0f)
+            {
+                pose(1f);
+                return null;
+            }
+            pose(0f);
+            var k = 0f;
+            return Setup(DOTween.To(() => k, x => pose(k = x), 1f, seconds), target, target.gameObject, ease, manual);
         }
 
         private static Tween Setup(Tween t, object target, GameObject link, Ease ease, bool manual) =>

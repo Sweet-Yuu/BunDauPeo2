@@ -17,12 +17,14 @@ namespace BunDauPeo.UI
         [SerializeField] private ChessPieceView _piecePrefab;
         [SerializeField] private RectTransform _pieceLayer;
         [SerializeField] private FramePlayer _fxTemplate;
-        [SerializeField] private Text _floatTemplate;
+        [SerializeField] private HitNumber _floatTemplate;
         [SerializeField, Tooltip("Bóng mờ Vua rồi Xe ở chỗ sẽ đứng khi nhập thành")] private Image[] _ghosts;
         [SerializeField] private Text[] _ghostLabels;
 
         private readonly Dictionary<int, ChessPieceView> _pieces = new();
         private readonly Stack<FramePlayer> _idleFx = new();
+        private readonly Stack<HitNumber> _idleNumbers = new();
+        private Vector2? _home;
 
         public IReadOnlyDictionary<int, ChessPieceView> Pieces => _pieces;
 
@@ -34,6 +36,14 @@ namespace BunDauPeo.UI
         public ChessCellView CellAt(int cell) => _cells[cell];
 
         public Vector2 Position(int cell) => _cells[cell].Rect.anchoredPosition;
+
+        // Lệch cả bàn sang ngang so với chỗ gốc; 0 là đúng chỗ.
+        public void Shake(float x)
+        {
+            var rect = (RectTransform)transform;
+            _home ??= rect.anchoredPosition;
+            rect.anchoredPosition = _home.Value + new Vector2(x, 0f);
+        }
 
         public float CellSize => _cells[0].Rect.sizeDelta.x;
 
@@ -87,35 +97,44 @@ namespace BunDauPeo.UI
             _ghostLabels[index].text = ChessViewText.ClassName((int)chessClass);
         }
 
-        public void PlayFx(FrameClip clip, int cell, float speed)
+        public void PlayFx(FrameClip clip, int cell, float speed, float scale = 1f, float startAt = 0f)
         {
             if (clip == null) return;
             var fx = _idleFx.Count > 0 ? _idleFx.Pop() : Instantiate(_fxTemplate, _fxTemplate.transform.parent);
             ((RectTransform)fx.transform).anchoredPosition = Position(cell);
+            fx.transform.localScale = Vector3.one * scale;
             fx.gameObject.SetActive(true);
             fx.transform.SetAsLastSibling();
             fx.Play(clip, speed, () =>
             {
                 fx.gameObject.SetActive(false);
                 _idleFx.Push(fx);
-            });
+            }, startAt);
         }
 
-        // Số sát thương hoặc hồi máu bay lên từ ô.
-        public void Float(string text, Color color, int cell)
+        private const int NumberSize = 44, HeavyNumberSize = 58;
+
+        // Số sát thương hoặc hồi máu bật từng chữ rồi bay lên từ ô. heavy: số chí mạng, to hơn và trắng một nhịp.
+        public void Float(string text, Color color, int cell, bool heavy)
         {
             var tuning = UiTuning.Current.Chess;
-            var label = Instantiate(_floatTemplate, _floatTemplate.transform.parent);
-            label.gameObject.SetActive(true);
-            label.transform.SetAsLastSibling();
-            label.text = text;
-            label.color = color;
+            var number = _idleNumbers.Count > 0 ? _idleNumbers.Pop() : Instantiate(_floatTemplate, _floatTemplate.transform.parent);
+            number.transform.SetAsLastSibling();
+            number.Show(text, color, heavy ? HeavyNumberSize : NumberSize, whiteFirst: heavy);
+            var label = number.GetComponent<Text>();
             var rect = label.rectTransform;
+            DOTween.Kill(rect);
             rect.anchoredPosition = Position(cell);
             UiTween.AnchorPos(rect, rect.anchoredPosition + Vector2.up * tuning.FloatRise, tuning.FloatSeconds, Ease.OutQuad, manual: true);
             var fade = UiTween.Alpha(label, 0f, tuning.FloatSeconds, Ease.InQuad, manual: true);
-            if (fade == null) Destroy(label.gameObject);
-            else fade.OnComplete(() => Destroy(label.gameObject));
+            if (fade == null) Recycle(number);
+            else fade.OnComplete(() => Recycle(number));
+        }
+
+        private void Recycle(HitNumber number)
+        {
+            number.gameObject.SetActive(false);
+            _idleNumbers.Push(number);
         }
     }
 }

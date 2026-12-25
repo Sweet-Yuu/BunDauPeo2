@@ -279,6 +279,18 @@ Mỗi hiệu ứng là prefab `Assets/_Project/Art/new/Fx/Fx<Tên>_PH.prefab` (n
 - **Thay cả prefab bằng cái khác:** làm prefab mới có component **Ui Fx Burst** (nhân đôi một prefab cũ bằng **Ctrl+D**, đổi tên **không còn `_PH`**) ▸ mở `FxBank_PH` ▸ kéo prefab mới vào ô **Prefab** của dòng đúng (`fx_<Tên>_PH`).
 - Dòng/ô **Prefab** trống = không có hiệu ứng, không lỗi.
 
+### Nhịp đòn đánh trong Trận cờ
+Chỉ là phần nhìn: không đổi luật, không phải xuất lại `GameData`, không phải deploy. Setup chạy lại không đè số đã sửa (ô để 0 thì setup điền lại số mẫu).
+
+| Muốn chỉnh | Mở | Ô |
+|---|---|---|
+| Cả trận nhanh hay chậm | `Assets/_Project/UI/Resources/new/UiTuning.asset` → Chess Feel | `Pace` (0,8 là ngắn đi 20%) |
+| Một mèo đánh nhanh hay chậm | `Assets/_Project/Characters/Data/new/Characters/<mèo>.asset` | `Attack Wind Up`, `Attack Lunge` |
+| Một chiêu nhanh hay chậm | `Assets/_Project/Characters/Data/new/ChessSkills/ChessSkill_<chiêu>.asset` | `Cast Seconds`; Ulti thêm `Strip Seconds` |
+| Khựng, rung, bật lùi, cỡ số theo bốn bậc (thường, chí mạng, hạ gục, hạ Vua) | `UiTuning.asset` → Chess Feel | `Normal`, `Crit`, `Kill`, `King` |
+
+Bộ hoạt ảnh mèo thật: khung thứ hai của clip Attack là khung chạm (lao tới và khựng lại), khung thứ ba trở đi là lúc về chỗ.
+
 ## 2.3 (c) Sửa chữ truyện
 ### 20 đoạn truyện màn đánh
 1. Project ▸ `Assets/_Project/Combat/Data/new/Stories/`. Có 20 file `StageStory_st_1_1.asset` … `StageStory_st_1_10.asset`, `StageStory_st_2_1.asset` … `StageStory_st_2_10.asset` (đúng tên theo mã màn).

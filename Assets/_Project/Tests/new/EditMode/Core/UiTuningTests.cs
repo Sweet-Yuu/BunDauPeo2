@@ -38,15 +38,12 @@ namespace BunDauPeo.Tests
             Near(0.4f, c.EnemyDelay, "Chess.EnemyDelay");
             Near(0.3f, c.MoveSeconds, "Chess.MoveSeconds");
             Near(0.45f, c.StrikeSeconds, "Chess.StrikeSeconds");
-            Near(0.4f, c.SkillSeconds, "Chess.SkillSeconds");
             Near(0.5f, c.DeathSeconds, "Chess.DeathSeconds");
             Near(1f, c.NoticeSeconds, "Chess.NoticeSeconds");
             Near(0.5f, c.HoldSeconds, "Chess.HoldSeconds");
             Near(70f, c.FloatRise, "Chess.FloatRise");
             Near(0.8f, c.FloatSeconds, "Chess.FloatSeconds");
             Near(2f, c.FastSpeed, "Chess.FastSpeed");
-            Near(1.5f, c.DuelSeconds, "Chess.DuelSeconds");
-            Near(1f, c.UltimateSeconds, "Chess.UltimateSeconds");
 
             var s = t.Shake;
             Preset(s.Default, 10f, 0.2f, "Shake.Default");
@@ -191,6 +188,7 @@ namespace BunDauPeo.Tests
             { "WalkPose.cs", "dáng đi/thở chạy liên tục theo mô phỏng quán; số đã vào UiTuning.Restaurant" },
             { "RestaurantView.cs", "dời người theo mô phỏng quán mỗi khung, không phải hiệu ứng bật một lần" },
             { "UiFxBurst.cs", "mô phỏng hạt, số nằm trong prefab Fx*_PH" },
+            { "DuelTimeline.cs", "dòng thời gian thuần C# của cảnh phóng to: đưa giây vào, trả tư thế ra, số ở UiTuning.ChessFeel" },
             { "AudioPlayer.cs", "tăng/giảm âm khi đổi nhạc là âm thanh, không phải UI" },
         };
 
@@ -268,6 +266,11 @@ namespace BunDauPeo.Tests
             { "Chess.FilterOn", new[] { 0.788f, 0.541f, 0.227f, 1f } },
             { "Chess.FilterOff", new[] { 0.176f, 0.227f, 0.302f, 1f } },
             { "Chess.Damage", new[] { 1f, 0.45f, 0.4f, 1f } },
+            { "Chess.LightNumber", new[] { 1f, 0.882f, 0.29f, 1f } },
+            { "Chess.HeavyNumber", new[] { 1f, 0.541f, 0.235f, 1f } },
+            { "Chess.HpTrail", new[] { 1f, 0.953f, 0.69f, 1f } },
+            { "Chess.HurtTint", new[] { 1f, 0.416f, 0.353f, 1f } },
+            { "Chess.UltiDim", new[] { 0.173f, 0.086f, 0.361f, 0.74f } },
             { "Dev.Accent", new[] { 0.3921569f, 0.5843138f, 0.9294118f, 1f } }, // từ Common.Accent, user chỉnh trong f04d3f9 (2026-12-18)
             { "Dev.Box", new[] { 0.12f, 0.12f, 0.16f, 1f } },
             { "Dev.Confirm", new[] { 0.35f, 0.1f, 0.1f, 1f } },

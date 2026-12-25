@@ -29,3 +29,5 @@ MonoBehaviour:
     IgnoreBlockers: 0
   _effect: {fileID: 11400000, guid: 088808ca094329d43825653f5830e39b, type: 2}
   _sound: {fileID: 8300000, guid: f0c0dfc1116c4854699715e6fdca22e2, type: 3}
+  _castSeconds: 0.5
+  _stripSeconds: 1

@@ -13,6 +13,7 @@ namespace BunDauPeo.UI
 
         [SerializeField] private BattleTuning _battle = new();
         [SerializeField] private ChessTuning _chess = new();
+        [SerializeField] private ChessFeelTuning _chessFeel = new();
         [SerializeField] private ShakeTuning _shake = new();
         [SerializeField] private GachaTuning _gacha = new();
         [SerializeField] private RestaurantTuning _restaurant = new();
@@ -24,6 +25,7 @@ namespace BunDauPeo.UI
 
         public BattleTuning Battle => _battle;
         public ChessTuning Chess => _chess;
+        public ChessFeelTuning ChessFeel => _chessFeel;
         public ShakeTuning Shake => _shake;
         public GachaTuning Gacha => _gacha;
         public RestaurantTuning Restaurant => _restaurant;
@@ -95,8 +97,6 @@ namespace BunDauPeo.UI
         public float MoveSeconds = 0.3f;
         [Tooltip("Một đòn đánh, hồi máu hoặc choáng.")]
         public float StrikeSeconds = 0.45f;
-        [Tooltip("Hiệu ứng dùng chiêu.")]
-        public float SkillSeconds = 0.4f;
         [Tooltip("Ngã và mờ dần khi bị hạ.")]
         public float DeathSeconds = 0.5f;
         [Tooltip("Thông báo ngắn: qua lượt, phong cấp, nhập thành, sắp hết lượt.")]
@@ -110,20 +110,117 @@ namespace BunDauPeo.UI
         public float FloatSeconds = 0.8f;
         [Tooltip("Tốc độ của nút x2.")]
         public float FastSpeed = 2f;
-        [Tooltip("Cả cảnh phóng to hai quân khi đánh thường.")]
-        public float DuelSeconds = 1.5f;
-        [Tooltip("Trong cảnh phóng to: lớn dần trong bao lâu.")]
-        public float DuelZoomSeconds = 0.25f;
-        [Tooltip("Trong cảnh phóng to: đòn đầu trúng lúc nào. Phải nhỏ hơn DuelCounterSeconds.")]
-        public float DuelHitSeconds = 0.45f;
-        [Tooltip("Trong cảnh phóng to: đòn đánh trả trúng lúc nào. Phải nhỏ hơn DuelSeconds.")]
-        public float DuelCounterSeconds = 0.95f;
-        [Tooltip("Dải Ulti chéo màn.")]
-        public float UltimateSeconds = 1f;
         [Tooltip("Chữ trên dải Ulti trượt vào trong bao lâu.")]
         public float UltimateSlideSeconds = 0.2f;
         [Tooltip("Ghi tên class dưới chân quân, ở trận và bàn Đội hình. Tắt khi mỗi mèo đã có hình riêng.")]
         public bool ShowClassText = true;
+    }
+
+    // Một bậc lực của đòn đánh (spec game feel 3.1).
+    [Serializable]
+    public sealed class HitStyle
+    {
+        [Tooltip("Khựng lại lúc chạm bao lâu (giây).")]
+        public float Stop;
+        [Tooltip("Rung ngang bao nhiêu px.")]
+        public float ShakePx;
+        [Tooltip("Rung trong bao lâu (giây).")]
+        public float ShakeSeconds;
+        [Tooltip("Con trúng đòn bật lùi (hoặc bay) bao nhiêu px.")]
+        public float KnockPx;
+        [Tooltip("Hiệu ứng trúng đòn phóng to bao nhiêu lần.")]
+        public float FxScale;
+        [Tooltip("Cỡ chữ của số sát thương trong cảnh phóng to.")]
+        public int NumberSize;
+
+        public HitStyle(float stop, float shakePx, float shakeSeconds, float knockPx, float fxScale, int numberSize)
+        {
+            Stop = stop;
+            ShakePx = shakePx;
+            ShakeSeconds = shakeSeconds;
+            KnockPx = knockPx;
+            FxScale = fxScale;
+            NumberSize = numberSize;
+        }
+    }
+
+    // Lực của đòn trong Trận cờ (spec 2026-12-25 game feel). Giây ở Pace 1, tốc độ x1. Nhịp riêng từng mèo ở CharacterDefinition, từng chiêu ở ChessSkillDefinition.
+    [Serializable]
+    public sealed class ChessFeelTuning
+    {
+        [Tooltip("Nhân vào MỌI thời gian của trận, kể cả lúc địch nghĩ. 0,8 là ngắn đi 20%, 1,2 là dài thêm 20%.")]
+        [Min(0.01f)]
+        public float Pace = 1f;
+        [Header("Bốn bậc lực")]
+        [Tooltip("Đòn thường.")]
+        public HitStyle Normal = new(0.07f, 5f, 0.15f, 44f, 1.5f, 76);
+        [Tooltip("Chí mạng.")]
+        public HitStyle Crit = new(0.11f, 14f, 0.22f, 78f, 1.83f, 100);
+        [Tooltip("Hạ gục.")]
+        public HitStyle Kill = new(0.14f, 20f, 0.28f, 170f, 2.16f, 100);
+        [Tooltip("Hạ Vua.")]
+        public HitStyle King = new(0.20f, 28f, 0.40f, 150f, 2.49f, 104);
+        [Header("Cảnh phóng to")]
+        [Tooltip("Lớn dần từ bàn cờ trong bao lâu (giây).")]
+        public float ZoomSeconds = 0.22f;
+        [Tooltip("Người đánh bắt đầu lấy đà lúc nào (giây).")]
+        public float WindUpAt = 0.14f;
+        [Tooltip("Lấy đà lùi bao nhiêu px.")]
+        public float WindUpPx = 46f;
+        [Tooltip("Lao tới bao nhiêu px.")]
+        public float ReachPx = 390f;
+        [Tooltip("Độ nhún (tỉ lệ), dùng cả trên bàn cờ.")]
+        public float Squash = 0.10f;
+        [Tooltip("Đòn đầu hết khựng bao lâu thì bên kia lấy đà đánh trả (giây).")]
+        public float CounterGap = 0.13f;
+        [Tooltip("Lấy đà của đòn đánh trả = lấy đà của mèo đó × số này.")]
+        public float CounterWindUp = 0.7f;
+        [Tooltip("Đòn cuối hết khựng thì giữ cảnh bao lâu (giây).")]
+        public float HoldSeconds = 0.5f;
+        [Tooltip("Như trên, khi hạ gục.")]
+        public float KillSeconds = 0.55f;
+        [Tooltip("Như trên, khi hạ Vua.")]
+        public float KingSeconds = 0.85f;
+        [Tooltip("Bị hạ thì bay trong bao lâu (giây).")]
+        public float FlySeconds = 0.30f;
+        [Tooltip("Vua bị hạ thì bay trong bao lâu (giây).")]
+        public float KingFlySeconds = 0.46f;
+        [Tooltip("Bị hạ thì bay cao bao nhiêu px.")]
+        public float FlyHeight = 90f;
+        [Tooltip("Vua bị hạ thì bay cao bao nhiêu px.")]
+        public float KingFlyHeight = 150f;
+        [Tooltip("Hạ Vua: máy quay đẩy gần bao nhiêu lần.")]
+        public float CameraPush = 1.08f;
+        [Header("Số và máu")]
+        [Tooltip("Mỗi chữ số bật từ bao nhiêu lần về 1.")]
+        public float NumberPop = 1.7f;
+        [Tooltip("Hai chữ số bật cách nhau (giây).")]
+        public float DigitGap = 0.03f;
+        [Tooltip("Một chữ số bật trong bao lâu (giây).")]
+        public float DigitSeconds = 0.13f;
+        [Tooltip("Số của đòn nặng trắng bao lâu rồi mới ra màu (giây).")]
+        public float NumberWhite = 0.08f;
+        [Tooltip("Vệt máu vừa mất rút trong bao lâu (giây).")]
+        public float TrailSeconds = 0.24f;
+        [Header("Trên bàn cờ")]
+        [Tooltip("Đi quân nhấc cao bao nhiêu px.")]
+        public float HopPx = 26f;
+        [Tooltip("Đáp xuống nhún trong bao lâu (giây).")]
+        public float LandSeconds = 0.13f;
+        [Tooltip("Đứng yên: số khung hình mỗi giây.")]
+        [Min(0.1f)]
+        public float IdleFps = 2.5f;
+        [Tooltip("Chọn quân: nhún rồi nảy trong bao lâu (giây).")]
+        public float SelectSeconds = 0.28f;
+        [Header("Chiêu và Ulti")]
+        [Tooltip("Một chiêu trúng nhiều quân: các đòn cách nhau (giây).")]
+        public float MultiHitGap = 0.10f;
+        [Tooltip("Chữ \"Tổng\" hiện bao lâu (giây).")]
+        public float TotalSeconds = 0.8f;
+        [Tooltip("Độ đậm của chớp khi hạ Vua (0–1).")]
+        public float KingFlash = 0.45f;
+        [Tooltip("Độ đậm của chớp khi Ulti nổ (0–1).")]
+        public float UltiFlash = 0.40f;
     }
 
     [Serializable]

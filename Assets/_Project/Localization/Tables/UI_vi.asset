@@ -3252,6 +3252,18 @@ MonoBehaviour:
     m_Localized: "\u0110\xE1nh l\u1EA1i"
     m_Metadata:
       m_Items: []
+  - m_Id: 3215347201306624
+    m_Localized: "T\u1ED5ng {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3215347318747136
+    m_Localized: "Rung v\xE0 ch\u1EDBp: B\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3215347318747137
+    m_Localized: "Rung v\xE0 ch\u1EDBp: T\u1EAFt"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
