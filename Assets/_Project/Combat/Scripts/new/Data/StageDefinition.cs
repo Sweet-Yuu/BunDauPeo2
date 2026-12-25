@@ -49,6 +49,8 @@ namespace BunDauPeo.Combat
         [Header("Khác")]
         // Cờ trên màn đánh, không phải loại màn mới; chỉ để Bản đồ vẽ nút thủ lĩnh (server không biết).
         [SerializeField] private bool _isBoss;
+        [Tooltip("Ải riêng của mèo khách: không thuộc chương, không chắn màn sau. Luôn khoá cho tới khi một nhiệm vụ của mèo khách dùng nó.")]
+        [SerializeField] private bool _offChapter;
         // Đoạn cốt truyện mở khi thắng màn lần đầu (demo, dữ liệu tạm); trống = màn không có truyện.
         [SerializeField] private StoryScript _story;
 
@@ -60,6 +62,7 @@ namespace BunDauPeo.Combat
         public IReadOnlyList<ItemCount> FirstClearItems => _firstClearItems;
         public IReadOnlyList<ItemCount> RepeatItems => _repeatItems;
         public bool IsBoss => _isBoss;
+        public bool OffChapter => _offChapter;
         public StoryScript Story => _story;
         public int RecommendedLevel => _recommendedLevel;
         public ChessAiLevel AiLevel => _aiLevel;
@@ -83,6 +86,7 @@ namespace BunDauPeo.Combat
                 if (_repeatReward.Length != 0) errors.Add("RepeatReward: a Story has no reward");
                 if (_firstClearItems.Length != 0 || _repeatItems.Length != 0) errors.Add("Items: a Story has no reward");
                 if (_isBoss) errors.Add("IsBoss: only a Battle can be a boss stage");
+                if (_offChapter) errors.Add("OffChapter: only a Battle can be off-chapter");
             }
 
             CheckRewardLines(errors, "FirstClearReward", _firstClearReward);

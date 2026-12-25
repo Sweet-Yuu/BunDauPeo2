@@ -49,7 +49,8 @@ namespace BunDauPeo.Rules
         public const int RulesVersion = 2;
 
         // Dấu của phiên bản luật và riêng số liệu ảnh hưởng tới trận; máy và server khác dấu thì chơi lại sẽ lệch. Thêm trường trận mới thì thêm vào đây.
-        public static string DataMark(GameData data, int rulesVersion = RulesVersion)
+        // Ải ngoài chương không nằm trong dấu chung, để thêm hay sửa ải của mèo khách không chặn máy cũ ở mọi màn; vào ải nào thì truyền chính ải đó.
+        public static string DataMark(GameData data, StageData stage = null, int rulesVersion = RulesVersion)
         {
             var h = ChessHash.Start;
             h.Add(rulesVersion);
@@ -66,18 +67,22 @@ namespace BunDauPeo.Rules
                 Add(ref h, c.Promotion.Class, c.Promotion.HpPercent, c.Promotion.AttackPercent, c.Promotion.HealPercent);
                 Add(ref h, c.Promotion.Ultimate);
             }
-            h.Add(data.Stages.Count);
-            foreach (var stage in data.Stages)
-            {
-                h.Add(stage.Id);
-                Add(ref h, stage.AiLevel, stage.Enemies.Count);
-                foreach (var e in stage.Enemies)
-                {
-                    h.Add(e.CharacterId);
-                    Add(ref h, e.Level, e.Column, e.Row, e.Hp, e.Attack, e.CritPercent);
-                }
-            }
+            var chapterStages = data.Stages.FindAll(s => !s.OffChapter);
+            h.Add(chapterStages.Count);
+            foreach (var s in chapterStages) Add(ref h, s);
+            if (stage is { OffChapter: true }) Add(ref h, stage);
             return h.Value.ToString("x8");
+        }
+
+        private static void Add(ref ChessHash h, StageData stage)
+        {
+            h.Add(stage.Id);
+            Add(ref h, stage.AiLevel, stage.Enemies.Count);
+            foreach (var e in stage.Enemies)
+            {
+                h.Add(e.CharacterId);
+                Add(ref h, e.Level, e.Column, e.Row, e.Hp, e.Attack, e.CritPercent);
+            }
         }
 
         private static void Add(ref ChessHash h, ChessSkillData skill)

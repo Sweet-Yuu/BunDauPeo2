@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BunDauPeo.Combat
 {
@@ -32,7 +33,7 @@ namespace BunDauPeo.Combat
         public IReadOnlyList<StageDefinition> Stages(int index)
         {
             if (index < 0 || index >= Count) return Array.Empty<StageDefinition>();
-            return HasChapters ? Catalog.Items[index].Stages : _config.Stages.Items;
+            return HasChapters ? Catalog.Items[index].Stages : _config.Stages.Items.Where(s => s == null || !s.OffChapter).ToList();
         }
 
         public ChapterStatus GetStatus(int index)

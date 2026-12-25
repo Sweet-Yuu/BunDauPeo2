@@ -51,6 +51,7 @@ namespace BunDauPeo.Rules
         public const string DeliverQuest = "DeliverQuest";
         public const string UnlockFloor = "UnlockFloor";
         public const string DevSkipCafeTime = "DevSkipCafeTime";
+        public const string DevAddPlayerLevels = "DevAddPlayerLevels";
 
         // Máy gửi Version; server từ chối bản dưới MinProtocolVersion (hàng rào bản cũ, spec con 3.3).
         // 5: state v2 (Item + Inventory, spec Item 6.1); không đọc save cũ nên bản 4 trở xuống bị chặn (hộp "Cần cập nhật").

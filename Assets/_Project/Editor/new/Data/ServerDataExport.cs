@@ -23,7 +23,9 @@ namespace BunDauPeo.EditorTools
         public static string FullOutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", OutputPath));
 
         // Nạp đúng các asset mà ProjectSetup.WireBootScene gán vào GameBootstrap (cùng đường dẫn, không mở scene nên không làm bẩn scene đang mở).
-        public static GameData BuildFromProject(out List<string> errors)
+        public static GameData BuildFromProject(out List<string> errors) => BuildFromProject(Load<CafeConfig>(CafeDataSetup.ConfigPath), out errors);
+
+        internal static GameData BuildFromProject(CafeConfig cafe, out List<string> errors)
         {
             var characters = Load<CharacterCatalog>(ProjectSetup.CatalogPath);
             var banners = Load<GachaBannerCatalog>(ProjectSetup.BannerCatalogPath);
@@ -35,8 +37,8 @@ namespace BunDauPeo.EditorTools
             var leveling = Load<LevelConfig>(ProjectSetup.LevelConfigPath);
             var restaurant = Load<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
             var chess = Load<ChessConfig>(ProjectSetup.ChessConfigPath);
-            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, HasUiText, chess);
-            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, chess);
+            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, HasUiText, chess, cafe);
+            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, chess, cafe);
         }
 
         // Chữ Item nằm ở bảng UI; thiếu dòng hoặc để trống ở vi hay en đều là lỗi (spec Item 5.2).

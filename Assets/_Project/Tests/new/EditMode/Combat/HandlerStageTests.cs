@@ -168,7 +168,7 @@ namespace BunDauPeo.Tests
         {
             var s = State();
             var snap = Snap(s);
-            foreach (var mark in new[] { null, "", ChessReplay.DataMark(Data(), ChessReplay.RulesVersion + 1) })
+            foreach (var mark in new[] { null, "", ChessReplay.DataMark(Data(), rulesVersion: ChessReplay.RulesVersion + 1) })
                 AssertRejected(ServerHandlers.EnterStage(s, Data(), Ctx(), "s1", Team(), mark), CommandCode.DataMismatch, s, snap, $"mark '{mark}'");
         }
 

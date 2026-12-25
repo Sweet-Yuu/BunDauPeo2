@@ -23,4 +23,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e0cb7b8a527e97147821e97c24c84a3a, type: 2}
   - {fileID: 11400000, guid: 5df9d81a416aafb489416630126065a8, type: 2}
   - {fileID: 11400000, guid: 688747080a4f1574f9dc0daebb9ad327, type: 2}
-  _ingredientCap: 50
+  - {fileID: 11400000, guid: 571fbcbe613c83148b64334aafdabc77, type: 2}
+  - {fileID: 11400000, guid: 74f6a53b5be63df4a98e80af9dacde05, type: 2}
+  - {fileID: 11400000, guid: 33395a291e322664fa552204d9125a64, type: 2}
+  - {fileID: 11400000, guid: 60e891ea62836a5498467706594e2ed2, type: 2}
+  - {fileID: 11400000, guid: 5ebe06535c7c8834a8840d718fda122f, type: 2}
+  - {fileID: 11400000, guid: 2064478f99dbda541aeaa061e40d03ae, type: 2}
+  - {fileID: 11400000, guid: 36402e6f4a5852b409d5dc40d5d60533, type: 2}
+  - {fileID: 11400000, guid: 691f3360df451734cbfd38abaf65a809, type: 2}
+  - {fileID: 11400000, guid: b3bb1b2ed19ca5748abd73f2ed5a5d7e, type: 2}
+  - {fileID: 11400000, guid: 881bbab34ef7cf948bbbe641ef3c2246, type: 2}
+  _ingredientCap: 300

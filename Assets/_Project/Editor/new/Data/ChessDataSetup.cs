@@ -421,7 +421,7 @@ namespace BunDauPeo.EditorTools
         private static ChessSkillDefinition LoadSkill(string id) => AssetDatabase.LoadAssetAtPath<ChessSkillDefinition>(SkillPath(id));
 
         // Chỉ thay khi chữ vẫn là mặc định cũ; chữ user đã sửa thì giữ.
-        private static void Rename(string tableName, string key, string oldVi, string oldEn, string vi, string en)
+        internal static void Rename(string tableName, string key, string oldVi, string oldEn, string vi, string en)
         {
             var collection = LocalizationEditorSettings.GetStringTableCollection(tableName);
             foreach (var (code, from, to) in new[] { ("vi", oldVi, vi), ("en", oldEn, en) })

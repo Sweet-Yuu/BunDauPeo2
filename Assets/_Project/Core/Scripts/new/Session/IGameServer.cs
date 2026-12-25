@@ -78,5 +78,6 @@ namespace BunDauPeo.Core
         Task<OnlineResult<CommandResponse>> DeliverQuestAsync(string requestId, string guestId, int questIndex);
         Task<OnlineResult<CommandResponse>> UnlockFloorAsync(string requestId, int floor);
         Task<OnlineResult<CommandResponse>> DevSkipCafeTimeAsync(string requestId, int seconds);
+        Task<OnlineResult<CommandResponse>> DevAddPlayerLevelsAsync(string requestId, int levels);
     }
 }

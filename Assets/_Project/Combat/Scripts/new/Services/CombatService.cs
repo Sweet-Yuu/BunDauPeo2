@@ -86,7 +86,7 @@ namespace BunDauPeo.Combat
 
             if (!await Progress.SendUnsentAsync()) return new EnterStageResult(EnterStageStatus.Offline);
 
-            var mark = ChessReplay.DataMark(_data);
+            var mark = ChessReplay.DataMark(_data, stage);
             var result = await _gate.RunAsync(id => _server.EnterStageAsync(id, stageId, team, mark));
             // Lỗi mạng cuối cùng, phiên hỏng hoặc số liệu khác server (hộp đã hiện): không đổi gì.
             if (!result.Ok) return new EnterStageResult(EnterStageStatus.Offline);

@@ -153,12 +153,12 @@ Song song: không; các task nối tiếp và chung file. Góp ý của user v�
 
 **Interfaces — Produces:** các ScriptableObject ở bảng "Task nào chạm gì". `BuildingDefinition` thêm `Vector2Int DefaultCell`, sprite từng cấp, sprite đang xây. `GuestDefinition` thêm chân dung, `StoryScript[5] Stories`, `StoryScript HiddenStory`. `FishingConfig`: cỡ vùng xanh, lực kéo, trọng lực, tốc độ đầy/cạn, tốc độ cá theo độ hiếm. `CafeConfig`: các số chung + `SellFlushSeconds 15`, `GuestArrivalSeconds 180`, `CustomerIntervalSeconds 3`, `MaxCustomers 12`, `ConfusedSeconds 1.5`, `FadeAlpha 0.4`, `MaxYardDecor 100`. `ItemDefinition` thêm `Rarity`. `CafeSkin`: sprite sàn, 2 tường, cửa sổ.
 
-- [ ] Item mới qua `ProjectSetup`: `item_fish`, `item_milk`, `item_tea`, `item_blueprint_2`, `item_blueprint_3`, `item_catch_silver`, `item_catch_perch`, `item_catch_koi`, `item_catch_puffer`, `item_catch_gold`. Hai nguyên liệu hiếm do Trận tạo: giữ Id, đổi chữ hiển thị thành Matcha hảo hạng và Trứng cá muối, `Rarity` = Rare. Ải 1-10 thêm 1 `item_blueprint_2` + 1 `item_blueprint_3` vào thưởng cố định.
-- [ ] Asset theo đúng bảng spec 3.1–3.5: 4 công trình, 6 món (`dish_milk_tea`, `dish_fish_soup`, `dish_tea_fish`, `dish_matcha_latte`, `dish_caviar_sushi`, `dish_matcha_cream`), 1 mèo khách `guest_01` với 5 nhiệm vụ 10 Sữa và nhiệm vụ ẩn 1 Cá vàng, 6 `StoryScript` chữ chờ user. Chạm `ProjectSetup` nhớ L-069: asset đã có thì không bị ghi đè.
-- [ ] `IngredientCap` 300; `StartingItems` 10 Cá, 10 Sữa, 10 Trà; xoá `ItemCatalog_Dev_PH` và `Items/Data/new/Dev/`.
-- [ ] Trang trí sân: 4 `FurnitureDefinition` (`yard_flower` 200, `yard_bench` 300, `yard_tree` 400, `yard_lamp` 600), field mới `_place` (Trong nhà / Ngoài sân).
-- [ ] **Test:** `GameDataBuilder_Cafe_MatchesSpecNumbers`; một test cho mỗi lỗi: Id trùng, món thiếu nguyên liệu, công trình thiếu cấp, ít hơn 2 món thường, không có trend, nhiệm vụ chiến đấu trỏ ải không có, mèo khách không đủ 5 nhiệm vụ; `AllCafeTexts_HaveViAndEn`; `ExportedJson_UpToDate`.
-- [ ] EditMode **E0+~105**, 0 đỏ.
+- [x] Item mới qua `ProjectSetup`: `item_fish`, `item_milk`, `item_tea`, `item_blueprint_2`, `item_blueprint_3`, `item_catch_silver`, `item_catch_perch`, `item_catch_koi`, `item_catch_puffer`, `item_catch_gold`. Hai nguyên liệu hiếm do Trận tạo: giữ Id, đổi chữ hiển thị thành Matcha hảo hạng và Trứng cá muối, `Rarity` = Rare. Ải 1-10 thêm 1 `item_blueprint_2` + 1 `item_blueprint_3` vào thưởng cố định.
+- [x] Asset theo đúng bảng spec 3.1–3.5: 4 công trình, 6 món (`dish_milk_tea`, `dish_fish_soup`, `dish_tea_fish`, `dish_matcha_latte`, `dish_caviar_sushi`, `dish_matcha_cream`), 1 mèo khách `guest_01` với 5 nhiệm vụ 10 Sữa và nhiệm vụ ẩn 1 Cá vàng, 6 `StoryScript` chữ chờ user. Chạm `ProjectSetup` nhớ L-069: asset đã có thì không bị ghi đè.
+- [x] `IngredientCap` 300; `StartingItems` 10 Cá, 10 Sữa, 10 Trà; xoá `ItemCatalog_Dev_PH` và `Items/Data/new/Dev/`.
+- [x] Trang trí sân: 4 `FurnitureDefinition` (`yard_flower` 200, `yard_bench` 300, `yard_tree` 400, `yard_lamp` 600), field mới `_place` (Trong nhà / Ngoài sân).
+- [x] **Test:** `GameDataBuilder_Cafe_MatchesSpecNumbers`; một test cho mỗi lỗi: Id trùng, món thiếu nguyên liệu, công trình thiếu cấp, ít hơn 2 món thường, không có trend, nhiệm vụ chiến đấu trỏ ải không có, mèo khách không đủ 5 nhiệm vụ; `AllCafeTexts_HaveViAndEn`; `ExportedJson_UpToDate`.
+- [x] EditMode **E0+~105**, 0 đỏ.
 
 ### Task 6: Phần máy thuần (spec 3.3, 3.6, 5.2, 5.4)
 
@@ -170,25 +170,25 @@ Song song: không; các task nối tiếp và chung file. Góp ý của user v�
 - `sealed class CafeService`: thuộc tính `CafeState State` (đã `Settle` tới hiện tại), `IReadOnlyList<string> HotDishes`, `long CounterOf(string dishId)`; mỗi lệnh một hàm `Task<CommandCode>`; `event Action Changed`; `void Tick()` gọi mỗi giây.
 - `sealed class DishSaleQueue`: `bool TrySell(string dishId)`; `long PendingCoin`; `Task FlushAsync()`.
 
-- [ ] **Test trước** `CafeLayoutTests`: đồ cố định, chân thang ở **cả hai tầng**, ô cửa, vành 3 ô và lối khách đều cấm; `Building_4x4_InsideYard`; `Decor_CannotOverlapBuilding`; `YardDecor_Limit100`; `Storage_CountsPlacedInAllAreas`; `MissingSpot_UsesDefaultCell`; `DefaultSpot_Occupied_FindsNearest`; `OldFurniture10x10_AllBackInStorage`.
-- [ ] **Test trước** `GuestPathTests`: đường thẳng, đi vòng, bít kín trả `false`, đích là ô bị chặn, không cấp phát khi gọi lại với cùng `List`.
-- [ ] **Test trước** `CustomerFlowTests`: `BuysOnce_ThenSitsOrLeaves`; `NoSeat_LeavesAfterBuying`; `EmptyCounter_NoCoin_StillEnters`; `MaxCustomers12`; `Blocked_ConfusedThenWalksThrough`; `FurniturePlacedOnPath_Repaths`; `TwoCustomers_LastDish_OnlyOneBuys`.
-- [ ] **Test trước** `DishSaleQueueTests`: `Flush_Every15Seconds_OnlyWhenSold`; `Flush_BeforeOtherCommands`; `Fail_KeepsPending_SameRequest`; `AlreadyDone_DropsPending_FollowsServer`; `ServerPaysLess_DisplayFollowsServer`; `Quit_FlushesOnPause`.
-- [ ] **Test trước** `CafeServiceTests`: `Midnight_WhileOpen_MenuCounterTurnsChange`; `AlreadyDone_ReloadsState_NoError`; `Clock_UsesServerTime`.
-- [ ] **Viết.** `DishSaleQueue` theo cách giữ chỗ lệnh nền của `RestaurantCoinQueue` trong `CommandGate`. Đăng ký `CafeService` ở `OnlineStartup`. `GameSession.ResetToDefaultsAsync` xoá `Home`.
-- [ ] EditMode **E0+~140**, 0 đỏ.
+- [x] **Test trước** `CafeLayoutTests`: đồ cố định, chân thang ở **cả hai tầng**, ô cửa, vành 3 ô và lối khách đều cấm; `Building_4x4_InsideYard`; `Decor_CannotOverlapBuilding`; `YardDecor_Limit100`; `Storage_CountsPlacedInAllAreas`; `MissingSpot_UsesDefaultCell`; `DefaultSpot_Occupied_FindsNearest`; `OldFurniture10x10_AllBackInStorage`.
+- [x] **Test trước** `GuestPathTests`: đường thẳng, đi vòng, bít kín trả `false`, đích là ô bị chặn, không cấp phát khi gọi lại với cùng `List`.
+- [x] **Test trước** `CustomerFlowTests`: `BuysOnce_ThenSitsOrLeaves`; `NoSeat_LeavesAfterBuying`; `EmptyCounter_NoCoin_StillEnters`; `MaxCustomers12`; `Blocked_ConfusedThenWalksThrough`; `FurniturePlacedOnPath_Repaths`; `TwoCustomers_LastDish_OnlyOneBuys`.
+- [x] **Test trước** `DishSaleQueueTests`: `Flush_Every15Seconds_OnlyWhenSold`; `Flush_BeforeOtherCommands`; `Fail_KeepsPending_SameRequest`; `AlreadyDone_DropsPending_FollowsServer`; `ServerPaysLess_DisplayFollowsServer`; `Quit_FlushesOnPause`.
+- [x] **Test trước** `CafeServiceTests`: `Midnight_WhileOpen_MenuCounterTurnsChange`; `AlreadyDone_ReloadsState_NoError`; `Clock_UsesServerTime`.
+- [x] **Viết.** `DishSaleQueue` theo cách giữ chỗ lệnh nền của `RestaurantCoinQueue` trong `CommandGate`. Đăng ký `CafeService` ở `OnlineStartup`. `GameSession.ResetToDefaultsAsync` xoá `Home`.
+- [x] EditMode **E0+~140**, 0 đỏ.
 
 ### Task 7: Màn quán chơi được một vòng (spec 3.6, 5.4, 7; khung A, C, D, D2, E, F)
 
 **Interfaces — Produces:** `CafeBuilder.Build()` dựng gốc `CafeWorld` và `CafeHud` trong `Restaurant.unity`, chạy lại được mà không nhân đôi (L-079). `CafeCamera`: `float MaxSize` (vừa cả quán), `Vector2 ClampToYard(Vector2 center, float size, float aspect)`. `CafeSorting.OrderOf(Vector2 footWorld)`: hàm **duy nhất** tính thứ tự đè cho mèo và đồ.
 
-- [ ] **Test trước:** `Camera_MaxSize_ShowsWholeFloor` ở 16:9; `Camera_ClampsAtYardEdge`; `Sorting_LowerRowInFront`; `Sorting_SameRow_LeftInFront`; `Popup_MissingRequirement_ButtonOff_WithReason`; `Popup_CountdownText`; `Kitchen_MaxPortions_ByIngredientsAndLevel`.
-- [ ] **Dựng:** sàn, tường, thang, quầy, 12 bộ bàn, cửa, thảm, lối khách đúng ô của bản bố cục; nền sân 1 sprite lặp; 4 công trình ở ô mặc định (Task 8 mới kéo được), nút xây tạm trên bảng dev; khách và mèo thu ngân dùng hình đang có.
-- [ ] **Dựng UI:** bong bóng thu (chạm = thu), popup farm, popup tăng tốc có hộp xác nhận, popup Bếp, bảng Hot và popup Hot. Nút quảng cáo không dựng.
-- [ ] `DevOverlay`: công tắc "Quán mới" (mặc định tắt), nút tua 10 phút / 1 giờ / 4 giờ / tới 0 giờ, nút tặng cấp, Coin, bản thiết kế.
-- [ ] PlayMode `Cafe_BuildCollectCookSell_CoinGoesUp` (tua giờ qua lệnh dev).
-- [ ] Chụp `Capture1080()` khung A, C, D, F, so với mockup, đưa user xem.
-- [ ] EditMode **E0+~153**, PlayMode **P0+1**, 0 đỏ.
+- [x] **Test trước:** `Camera_MaxSize_ShowsWholeFloor` ở 16:9; `Camera_ClampsAtYardEdge`; `Sorting_LowerRowInFront`; `Sorting_SameRow_LeftInFront`; `Popup_MissingRequirement_ButtonOff_WithReason`; `Popup_CountdownText`; `Kitchen_MaxPortions_ByIngredientsAndLevel`.
+- [x] **Dựng:** sàn, tường, thang, quầy, 12 bộ bàn, cửa, thảm, lối khách đúng ô của bản bố cục; nền sân 1 sprite lặp; 4 công trình ở ô mặc định (Task 8 mới kéo được), nút xây tạm trên bảng dev; khách và mèo thu ngân dùng hình đang có.
+- [x] **Dựng UI:** bong bóng thu (chạm = thu), popup farm, popup tăng tốc có hộp xác nhận, popup Bếp, bảng Hot và popup Hot. Nút quảng cáo không dựng.
+- [x] `DevOverlay`: công tắc "Quán mới" (mặc định tắt), nút tua 10 phút / 1 giờ / 4 giờ / tới 0 giờ, nút tặng cấp, Coin, bản thiết kế.
+- [x] PlayMode `Cafe_BuildCollectCookSell_CoinGoesUp` (tua giờ qua lệnh dev).
+- [x] Chụp `Capture1080()` khung A, C, D, F, so với mockup, đưa user xem.
+- [x] EditMode **E0+~153**, PlayMode **P0+1**, 0 đỏ.
 - [ ] **DỪNG CHƠI THỬ 1** (bảng Chia phiên). Ghi nguyên lời user vào báo cáo. Hết phiên Q-b.
 
 ### Task 8: Chế độ Xây, trang trí, tầng 2 (spec 3.6; khung G, G2, J)
@@ -284,6 +284,7 @@ Chỉ làm khi user đồng ý bản mới ở chơi thử 2.
 
 - [ ] Toàn bộ EditMode, PlayMode, dotnet: ghi số cuối, liệt kê r.
 - [ ] **Điện thoại thật và web:** sân 100 món, 12 khách, đêm mưa. Đạt theo `docs/studio/performance.md` và không chậm hơn quán cũ (đo quán cũ trước Task 15). Vượt thì **dừng và báo user**.
+- [ ] **Cỡ state:** đo lại khi người chơi để nhiều thư món thừa không nhận (🧭 chốt ở Q-b: không gộp thư).
 - [ ] **Treo máy 30 phút** trên điện thoại qua lúc hoàng hôn: trời đổi dần, bộ nhớ không tăng liên tục.
 - [ ] **Server thật (cần user cho phép deploy `development`):** đo thời gian đáp của `CollectBuilding`, `CookDish`, `SellDishes` 20 lần, và số lượt gọi trong 10 phút mở quán. Chưa được phép deploy thì ghi là việc treo.
 - [ ] Báo cáo cuối kênh (mẫu `docs/studio/brief.md`): số test, số đo, lời user ở hai lần chơi thử, việc treo.

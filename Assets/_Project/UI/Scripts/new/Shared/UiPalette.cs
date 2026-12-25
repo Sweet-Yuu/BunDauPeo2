@@ -20,6 +20,7 @@ namespace BunDauPeo.UI
         [SerializeField] private HubPalette _hub = new();
         [SerializeField] private MiniGamesPalette _miniGames = new();
         [SerializeField] private InventoryPalette _inventory = new();
+        [SerializeField] private CafePalette _cafe = new();
         [SerializeField] private DevPalette _dev = new();
 
         public BattlePalette Battle => _battle;
@@ -29,6 +30,7 @@ namespace BunDauPeo.UI
         public HubPalette Hub => _hub;
         public MiniGamesPalette MiniGames => _miniGames;
         public InventoryPalette Inventory => _inventory;
+        public CafePalette Cafe => _cafe;
         public DevPalette Dev => _dev;
 
         private static UiPalette _current;
@@ -223,6 +225,22 @@ namespace BunDauPeo.UI
         public Color KnownIcon = Color.white;
         public Color IngredientTag = new(0.40f, 0.65f, 0.35f, 1f);
         public Color KeyTag = new(0.35f, 0.55f, 0.75f, 1f);
+    }
+
+    [Serializable]
+    public sealed class CafePalette
+    {
+        [Tooltip("Bong bóng trên công trình: bình thường và khi kho đầy.")]
+        public Color Bubble = new(1f, 1f, 1f, 0.94f);
+        public Color BubbleFull = new(1f, 0.84f, 0.24f, 1f);
+        [Tooltip("Điều kiện nâng: đủ và thiếu.")]
+        public Color NeedMet = new(0.16f, 0.52f, 0.2f, 1f);
+        public Color NeedMissing = new(0.79f, 0.16f, 0.16f, 1f);
+        [Tooltip("Ô đang chọn trong Bếp: viền chỗ nấu và món.")]
+        public Color Selected = new(0.85f, 0.45f, 0.1f, 1f);
+        public Color Unselected = new(0.85f, 0.8f, 0.72f, 1f);
+        [Tooltip("Số \"+Coin\" và \"+nguyên liệu\" bay lên.")]
+        public Color Gain = new(1f, 0.88f, 0.29f, 1f);
     }
 
     [Serializable]

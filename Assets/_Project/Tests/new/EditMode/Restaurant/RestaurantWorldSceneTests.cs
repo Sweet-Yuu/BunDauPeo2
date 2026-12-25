@@ -138,7 +138,7 @@ namespace BunDauPeo.Tests
         public void RestaurantScene_HasGappedBackWall_LeftWalls_KitchenWalls_AndSideDoor() =>
             WithScene(scene =>
             {
-                var all = RestaurantSceneTests.All<Transform>(scene);
+                var all = RestaurantSceneTests.All<Transform>(scene).Where(t => t.root.name != "CafeWorld").ToList(); // quán mới có cửa và thảm riêng
                 var names = all.Select(t => t.name).ToArray();
                 foreach (var name in new[] { "WallBackLeft", "WallBackSeg5", "WallBackCap10", "WallLeftSeg9", "WallLeftCap10", "WallLeftTop", "WallLeftLintel", "WallKitchenLeft", "Gate", "SideDoor", "KitchenDoor", "WallKitchenRight0", "WallKitchenRight1", "WallKitchenRight4", "WallKitchenRight5", "WallKitchenBottom" })
                     CollectionAssert.Contains(names, name);
@@ -421,7 +421,7 @@ namespace BunDauPeo.Tests
         public void Scene_WorldSpritesAreTheCrispRestaurantArt() =>
             WithScene(scene =>
             {
-                var sprites = RestaurantSceneTests.All<SpriteRenderer>(scene).Select(r => r.sprite).ToList();
+                var sprites = RestaurantSceneTests.All<SpriteRenderer>(scene).Where(r => r.transform.root.name != "CafeWorld").Select(r => r.sprite).ToList();
                 Assert.IsNotEmpty(sprites);
                 foreach (var sprite in sprites)
                 {

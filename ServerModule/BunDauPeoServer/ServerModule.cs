@@ -271,6 +271,12 @@ public class ServerModule
         Command(ctx, api, protocolVersion, sessionId, requestId,
             (s, c) => ServerHandlers.DevSkipCafeTime(s, GameDataSource.Data, c, seconds), ctx.EnvironmentName);
 
+    [CloudCodeFunction(ServerProtocol.DevAddPlayerLevels)]
+    public Task<CommandResponse> DevAddPlayerLevels(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, int levels) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.DevAddPlayerLevels(s, GameDataSource.Data, levels), ctx.EnvironmentName);
+
     // Không phải lệnh game (không SessionId/CommandCode, không đụng ServerState); spec 6.4.
     [CloudCodeFunction(ServerProtocol.ItchLogin)]
     public Task<ItchLoginResponse> ItchLogin(IExecutionContext ctx, IGameApiClient api,

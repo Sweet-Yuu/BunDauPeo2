@@ -21,12 +21,18 @@ namespace BunDauPeo.Core
         // Coin quán kiếm được mà server chưa nhận; âm khi khoản chi ở quán lớn hơn khoản thu chưa gửi. Không lưu.
         public long PendingCoin { get; private set; }
 
+        // Coin của món đã bán ở quán mới mà server chưa trả (DishSaleQueue đặt). Tách khỏi PendingCoin: RestaurantCoinQueue báo số kia lên server, gộp chung là trả hai lần.
+        public long PendingSales { get; private set; }
+
         // Số người chơi thấy: Coin = bản chép của server + Coin quán chưa gửi, không dưới 0.
         public long Get(CurrencyType type)
         {
             var balance = Balance(type);
-            return type == CurrencyType.Coin && PendingCoin != 0 ? Math.Max(0, balance + PendingCoin) : balance;
+            return type == CurrencyType.Coin ? Math.Max(0, balance + PendingCoin + PendingSales) : balance;
         }
+
+        // Không tự báo: người gọi còn áp state rồi mới NotifyChanged, để số hiện không nhảy hai lần.
+        public void SetPendingSales(long amount) => PendingSales = amount;
 
         // Coin và Gem do server giữ (spec Item 8.1): chỉ đổi khi áp ServerState (ServerStateApplier). Hai hàm này luôn ném để lộ chỗ gọi sai.
         public void Add(CurrencyType type, long amount) => throw HeldByServer(type);

@@ -8,6 +8,9 @@ namespace BunDauPeo.Restaurant
     // Giá trị số được ghim vì SO lưu enum dưới dạng số; chỉ thêm ở cuối. Table/Kitchen/Cashier là món chức năng.
     public enum FurnitureKind { Table = 0, Kitchen = 1, Cashier = 2, Decor = 3 }
 
+    // Chỗ đặt ở quán mới (spec Quán 3.6). Quán cũ chỉ bán và đặt món Indoor.
+    public enum FurniturePlace { Indoor = 0, Yard = 1 }
+
     // Một ô neo mặc định: Rotation 0 hoặc 1 (×90°).
     [Serializable]
     public struct FurnitureSlot
@@ -29,6 +32,8 @@ namespace BunDauPeo.Restaurant
     public class FurnitureDefinition : GameDefinition
     {
         [SerializeField] private FurnitureKind _kind = FurnitureKind.Decor;
+        [Tooltip("Indoor: chỉ đặt trong nhà. Yard: chỉ đặt ngoài sân của quán mới.")]
+        [SerializeField] private FurniturePlace _place;
         // Dấu chân (cột × hàng) khi xoay 0°.
         [SerializeField] private int _width = 1;
         [SerializeField] private int _height = 1;
@@ -54,6 +59,7 @@ namespace BunDauPeo.Restaurant
 
         public string DisplayName => GameText.Name(this);
         public FurnitureKind Kind => _kind;
+        public FurniturePlace Place => _place;
         public bool IsFunctional => _kind != FurnitureKind.Decor;
         public int Width => _width;
         public int Height => _height;

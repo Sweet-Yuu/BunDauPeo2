@@ -230,6 +230,9 @@ namespace BunDauPeo.Online
         public Task<OnlineResult<CommandResponse>> DevSkipCafeTimeAsync(string requestId, int seconds) =>
             Command(ServerProtocol.DevSkipCafeTime, requestId, ("seconds", seconds));
 
+        public Task<OnlineResult<CommandResponse>> DevAddPlayerLevelsAsync(string requestId, int levels) =>
+            Command(ServerProtocol.DevAddPlayerLevels, requestId, ("levels", levels));
+
         private Task<OnlineResult<CommandResponse>> Command(string name, string requestId, params (string key, object value)[] args) =>
             Run(name, async () =>
             {

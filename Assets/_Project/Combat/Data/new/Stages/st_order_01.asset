@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1908d4588eedcc94a8b43b0d150bfa34, type: 3}
+  m_Name: st_order_01
+  m_EditorClassIdentifier: BunDauPeo.Combat::BunDauPeo.Combat.StageDefinition
+  _id: st_order_01
+  _kind: 0
+  _staminaCost: 10
+  _repeatReward:
+  - Type: 1
+    Amount: 40
+  _repeatItems: []
+  _firstClearReward:
+  - Type: 1
+    Amount: 200
+  _firstClearItems:
+  - Id: item_sweep_ticket
+    Count: 1
+  _recommendedLevel: 4
+  _aiLevel: 0
+  _chessEnemies:
+  - Character: {fileID: 11400000, guid: 3c4fc4b71d7c4b34685f3a163f6a8327, type: 2}
+    Level: 4
+    Column: 3
+    Row: 5
+    Hp: 150
+    Attack: 22
+    CritPercent: 0
+  - Character: {fileID: 11400000, guid: 45f72ea9db89ca147bcffff5a7eecaab, type: 2}
+    Level: 4
+    Column: 0
+    Row: 5
+    Hp: 85
+    Attack: 42
+    CritPercent: 8
+  - Character: {fileID: 11400000, guid: c665a94f80d02c04a816d3d2bf9f1e0e, type: 2}
+    Level: 4
+    Column: 1
+    Row: 5
+    Hp: 60
+    Attack: 48
+    CritPercent: 25
+  - Character: {fileID: 11400000, guid: 2dd86ebcfe5bb154c9eb0a455b597ff8, type: 2}
+    Level: 4
+    Column: 2
+    Row: 4
+    Hp: 40
+    Attack: 26
+    CritPercent: 10
+  _isBoss: 0
+  _offChapter: 1
+  _story: {fileID: 0}

@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59fe2994e197e4342b9828f48facf997, type: 3}
+  m_Name: guest_01
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.GuestDefinition
+  _id: guest_01
+  _playerLevel: 5
+  _quests:
+  - Kind: 0
+    Needs:
+    - Id: item_milk
+      Count: 10
+    StageId: 
+    RewardGem: 100
+    RewardItems:
+    - Id: item_sweep_ticket
+      Count: 3
+  - Kind: 0
+    Needs:
+    - Id: item_milk
+      Count: 10
+    StageId: 
+    RewardGem: 100
+    RewardItems:
+    - Id: item_sweep_ticket
+      Count: 3
+  - Kind: 0
+    Needs:
+    - Id: item_milk
+      Count: 10
+    StageId: 
+    RewardGem: 100
+    RewardItems:
+    - Id: item_sweep_ticket
+      Count: 3
+  - Kind: 0
+    Needs:
+    - Id: item_milk
+      Count: 10
+    StageId: 
+    RewardGem: 100
+    RewardItems:
+    - Id: item_sweep_ticket
+      Count: 3
+  - Kind: 0
+    Needs:
+    - Id: item_milk
+      Count: 10
+    StageId: 
+    RewardGem: 100
+    RewardItems:
+    - Id: item_sweep_ticket
+      Count: 3
+  _hidden:
+    Kind: 0
+    Needs:
+    - Id: item_catch_gold
+      Count: 1
+    StageId: 
+    RewardGem: 100
+    RewardItems:
+    - Id: item_sweep_ticket
+      Count: 3
+  _portrait: {fileID: 21300000, guid: de30e4f206d041b44b0855bcd01a2721, type: 3}
+  _stories:
+  - {fileID: 11400000, guid: 39b44a7095e7fa249b6a1d40c01ae65e, type: 2}
+  - {fileID: 11400000, guid: de37da43e31878744b023ba226e4591e, type: 2}
+  - {fileID: 11400000, guid: 1aca39b208e595a46aefa43e34a01e3b, type: 2}
+  - {fileID: 11400000, guid: 03166aaa246854d46ba6394c1c1da5ab, type: 2}
+  - {fileID: 11400000, guid: 85544bf72e627ec4d92ce52d38dae94d, type: 2}
+  _hiddenStory: {fileID: 11400000, guid: 7d375481c5c06ab4fb883e8977cfcf7a, type: 2}

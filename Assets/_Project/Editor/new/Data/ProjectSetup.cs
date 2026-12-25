@@ -20,6 +20,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 using ItemGroup = BunDauPeo.Rules.ItemGroup;
+using ItemRarity = BunDauPeo.Rules.ItemRarity;
 
 namespace BunDauPeo.EditorTools
 {
@@ -53,10 +54,7 @@ namespace BunDauPeo.EditorTools
         public const string ChessConfigPath = "Assets/_Project/Characters/Data/new/ChessConfig.asset";
         public const string LevelConfigPath = "Assets/_Project/Characters/Data/new/LevelConfig.asset";
         public const string ItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog.asset";
-        // Catalog thử chỉ cho Editor/dev (spec Item 5.4), không gán vào Boot, không xuất ra server.
-        public const string DevItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog_Dev_PH.asset";
-        private const string ItemsFolder = "Assets/_Project/Items/Data/new/Items";
-        private const string DevItemsFolder = "Assets/_Project/Items/Data/new/Dev";
+        internal const string ItemsFolder = "Assets/_Project/Items/Data/new/Items";
 
         private const string CharacterData = "Assets/_Project/Characters/Data/new";
         private const string CharactersFolder = CharacterData + "/Characters";
@@ -244,6 +242,7 @@ namespace BunDauPeo.EditorTools
             CreateRestaurantData();
             CreateCombatData();
             ChessDataSetup.Ensure();
+            CafeDataSetup.Ensure();
             CreateMissionData();
 
             CreateBootScene();
@@ -271,22 +270,11 @@ namespace BunDauPeo.EditorTools
             WireBootScene();
         }
 
-        // shortcut: catalog thử có 1 Item mỗi nhóm (trừ Fragment) để xem màn Kho đồ trước khi Quán/Trận có nội dung; xoá khi spec Quán thêm Item thật.
-        private static readonly (string Id, ItemGroup Group, string Vi, string En)[] DevItemTable =
-        {
-            ("item_dev_farm", ItemGroup.FarmIngredient, "Rau thử", "Test Greens"),
-            ("item_dev_rare", ItemGroup.RareIngredient, "Nấm hiếm thử", "Test Rare Mushroom"),
-            ("item_dev_dish", ItemGroup.Dish, "Món thử", "Test Dish"),
-            ("item_dev_blueprint", ItemGroup.Blueprint, "Bản thiết kế thử", "Test Blueprint"),
-            ("item_dev_ascension", ItemGroup.AscensionMaterial, "Đá thăng cấp thử", "Test Ascension Stone"),
-            ("item_dev_ticket", ItemGroup.SweepTicket, "Vé quét thử", "Test Sweep Ticket"),
-        };
-
         // Item của trận cờ (spec Trận cờ 8). Tên và hình là tạm, user đổi ở asset và bảng chữ.
         private static readonly (string Id, ItemGroup Group, string Icon, string Vi, string En, string DescVi, string DescEn, string SourceVi, string SourceEn)[] BattleItemTable =
         {
-            ("item_rare_01", ItemGroup.RareIngredient, "RareMushroom", "Nấm rừng quý", "Wild Mushroom", "Nguyên liệu hiếm cho món ngon.", "A rare ingredient for fine dishes.", "Nhận từ: Bản đồ", "From: stages"),
-            ("item_rare_02", ItemGroup.RareIngredient, "RareHoney", "Mật ong núi", "Mountain Honey", "Nguyên liệu hiếm cho món ngon.", "A rare ingredient for fine dishes.", "Nhận từ: Bản đồ", "From: stages"),
+            ("item_rare_01", ItemGroup.RareIngredient, "RareMatcha", "Matcha hảo hạng", "Premium Matcha", "Nguyên liệu hiếm cho món ngon.", "A rare ingredient for fine dishes.", "Nhận từ: Bản đồ", "From: stages"),
+            ("item_rare_02", ItemGroup.RareIngredient, "RareCaviar", "Trứng cá muối", "Caviar", "Nguyên liệu hiếm cho món ngon.", "A rare ingredient for fine dishes.", "Nhận từ: Bản đồ", "From: stages"),
             ("item_ascension_01", ItemGroup.AscensionMaterial, "AscensionStone", "Đá thăng cấp", "Ascension Stone", "Dùng để thăng cấp nhân vật.", "Used to ascend characters.", "Nhận từ: thắng màn 1-10", "From: winning stage 1-10"),
             ("item_sweep_ticket", ItemGroup.SweepTicket, "SweepTicket", "Vé quét", "Sweep Ticket", "Nhận thưởng cố định của một màn đã thắng mà không cần đánh.", "Claims the every-win reward of a stage you have won, without a battle.", "Nhận từ: thắng màn lần đầu", "From: first wins"),
         };
@@ -297,7 +285,6 @@ namespace BunDauPeo.EditorTools
         public static void CreateItemData()
         {
             EnsureFolderPath(ItemsFolder);
-            EnsureFolderPath(DevItemsFolder);
             var icon = AssetDatabase.GetBuiltinExtraResource<Sprite>(IconSprite);
             var names = LocalizationEditorSettings.GetStringTableCollection("Names");
             string NameOf(string file, string code) =>
@@ -328,23 +315,12 @@ namespace BunDauPeo.EditorTools
             }
 
             AddMissingObjects(GetOrCreateAsset<ItemCatalog>(ItemCatalogPath, null), "_items", fragments);
-
-            var devItems = new List<Object>();
-            foreach (var row in DevItemTable)
-            {
-                devItems.Add(CreateItem($"{DevItemsFolder}/{row.Id}.asset", row.Id, row.Group, "", icon));
-                AddTextRow("UI", $"item.{row.Id}.name", row.Vi, row.En);
-                AddTextRow("UI", $"item.{row.Id}.desc", "Item thử cho Editor.", "Test item for the Editor.");
-                AddTextRow("UI", $"item.{row.Id}.source", "Nhận từ: nút DEV", "From: DEV button");
-            }
-
-            AddMissingObjects(GetOrCreateAsset<ItemCatalog>(DevItemCatalogPath, null), "_items", devItems);
             AssetDatabase.SaveAssets();
         }
 
-        private static Sprite LoadItemIcon(string name)
+        internal static Sprite LoadItemIcon(string name, int size = 128)
         {
-            var path = $"{ItemIconFolder}/{name}_PH_128x128.png";
+            var path = $"{ItemIconFolder}/{name}_PH_{size}x{size}.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single)
             {
@@ -376,7 +352,7 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void AddItemLine(SerializedProperty lines, string id)
+        internal static void AddItemLine(SerializedProperty lines, string id)
         {
             for (var i = 0; i < lines.arraySize; i++)
                 if (lines.GetArrayElementAtIndex(i).FindPropertyRelative("Id").stringValue == id) return;
@@ -387,7 +363,7 @@ namespace BunDauPeo.EditorTools
         }
 
         // Chỉ nối thêm phần tử còn thiếu ở cuối: Item user/spec sau thêm vào danh mục không bị xoá khi chạy lại.
-        private static void AddMissingObjects(Object asset, string field, List<Object> wanted)
+        internal static void AddMissingObjects(Object asset, string field, List<Object> wanted)
         {
             var so = new SerializedObject(asset);
             var array = so.FindProperty(field);
@@ -407,11 +383,12 @@ namespace BunDauPeo.EditorTools
             EditorUtility.SetDirty(asset);
         }
 
-        private static ItemDefinition CreateItem(string path, string id, ItemGroup group, string characterId, Sprite icon) =>
+        internal static ItemDefinition CreateItem(string path, string id, ItemGroup group, string characterId, Sprite icon, ItemRarity rarity = ItemRarity.Common) =>
             GetOrCreateAsset<ItemDefinition>(path, asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = id;
                 so.FindProperty("_group").enumValueIndex = (int)group;
+                so.FindProperty("_rarity").enumValueIndex = (int)rarity;
                 so.FindProperty("_nameKey").stringValue = $"item.{id}.name";
                 so.FindProperty("_descKey").stringValue = $"item.{id}.desc";
                 so.FindProperty("_sourceKey").stringValue = $"item.{id}.source";
@@ -572,12 +549,13 @@ namespace BunDauPeo.EditorTools
             EditorUtility.SetDirty(collection.SharedData);
         }
 
-        // Hiện/ẩn 15 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.
+        // Hiện/ẩn 18 hộp ở Quán (spec bước 3+4 mục 5.2). Vá tại chỗ Restaurant.unity (L-079): chỉ thêm component còn thiếu và đặt _box. Chạy lại được.
         public static readonly string[] PopupMotionRoots =
         {
             "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "NotifyPopup",
             "IconicIntroRoot", "StoryUnlockRoot", "LevelUpPopupRoot", "ProfilePopup", "StaminaCapConfirmRoot", "HistoryPopup",
             "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot",
+            "BuildingPopupRoot", "KitchenPopupRoot", "TrendPopupRoot",
         };
 
         public static void EnsurePopupMotion()
@@ -707,6 +685,13 @@ namespace BunDauPeo.EditorTools
                     if (chess.objectReferenceValue == null)
                     {
                         chess.objectReferenceValue = AssetDatabase.LoadAssetAtPath<ChessConfig>(ChessConfigPath);
+                        changed = true;
+                    }
+
+                    var cafe = so.FindProperty("_cafeConfig");
+                    if (cafe.objectReferenceValue == null)
+                    {
+                        cafe.objectReferenceValue = AssetDatabase.LoadAssetAtPath<CafeConfig>(CafeDataSetup.ConfigPath);
                         changed = true;
                     }
 
@@ -895,7 +880,7 @@ namespace BunDauPeo.EditorTools
             }
         }
 
-        private static StoryScript NewStory(string path) =>
+        internal static StoryScript NewStory(string path) =>
             GetOrCreateAsset<StoryScript>(path, asset => Apply(asset, so => so.FindProperty("_lines").arraySize = 1));
 
         private static void SetStrings(SerializedProperty array, string[] values)
@@ -1072,8 +1057,10 @@ namespace BunDauPeo.EditorTools
             EnsureObjects(chapterCatalog, "_items", chapters);
 
             // StageCatalog ghép từ chapter (một nơi duy nhất quyết thứ tự); asset đã có chỉ gán lại _items.
-            var flat = chapterCatalog.Items.SelectMany(c => c.Stages).Select(s => (Object)s).ToArray();
+            // Ải ngoài chương (mèo khách) không nằm trong chapter nào: giữ lại, xếp sau cùng.
             var catalog = GetOrCreateAsset<StageCatalog>(StageCatalogPath, asset => { });
+            var flat = chapterCatalog.Items.SelectMany(c => c.Stages)
+                .Concat(catalog.Items.Where(s => s != null && s.OffChapter)).Select(s => (Object)s).ToArray();
             Apply(catalog, so => SetObjects(so.FindProperty("_items"), flat));
             EditorUtility.SetDirty(catalog);
 
@@ -1204,7 +1191,7 @@ namespace BunDauPeo.EditorTools
             EditorUtility.SetDirty(asset);
         }
 
-        private static void MigrateInt(Object asset, string field, int oldValue, int newValue)
+        internal static void MigrateInt(Object asset, string field, int oldValue, int newValue)
         {
             if (asset == null) return;
 

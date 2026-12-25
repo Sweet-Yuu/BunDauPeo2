@@ -334,7 +334,7 @@ namespace BunDauPeo.Tests
             var data = ServerDataExport.BuildFromProject(out _);
             var fragments = data.Items.Where(i => i.Group == (int)ItemGroup.Fragment).Select(i => i.CharacterId).ToArray();
             CollectionAssert.AreEquivalent(data.Banners.SelectMany(b => b.CharacterIds).Distinct(), fragments);
-            Assert.AreEqual(50, data.IngredientCap);
+            Assert.AreEqual(300, data.IngredientCap);
             Assert.AreEqual(20, data.Leveling.CharacterLevelCap);
             Assert.AreEqual(500, data.NewGame.StartingCoin);
         }

@@ -203,11 +203,11 @@ Thêm một field `Cafe` vào `ServerState`, state cũ thiếu field thì nhận
 
 Thêm lệnh dev `DevSkipCafeTime(giây)`: lùi mọi mốc giờ của quán, để thử mà không phải chờ 4 giờ.
 
-**Đơn chiến đấu:** `EnterStage` chỉ cho vào ải ngoài chương khi ải đó đúng là nhiệm vụ hiện tại của một mèo khách. Thắng thì `ClearedStages` ghi như mọi ải, rồi người chơi nhận quà bằng `DeliverQuest`; `CompleteStage` không phải sửa.
+**Đơn chiến đấu:** `EnterStage` chỉ cho vào ải ngoài chương khi ải đó đúng là nhiệm vụ hiện tại của một mèo khách. Thắng thì `ClearedStages` ghi như mọi ải, rồi người chơi nhận quà bằng `DeliverQuest`; `CompleteStage` không phải sửa. Ải ngoài chương mang cờ `OffChapter` trong dữ liệu ải (ô "ngoài chương" của asset), không vào chương và không chắn màn sau; chưa gán cho nhiệm vụ nào thì luôn khoá. Quét ải mèo khách cũng khoá khi ải không còn là nhiệm vụ hiện tại.
 
 **`SellDishes` thay `ReportRestaurantCoin`.** Máy cộng Coin hiển thị ngay khi khách gọi món, gom lại và gửi mỗi 15 giây, trước mọi lệnh khác của quán, khi rời quán và khi game bị đưa xuống nền. Server trả Coin theo số phần có thật và giá server tự tính. Mất mạng thì gửi lại; tắt ngang trước khi gửi thì món vẫn còn trên quầy, không mất gì. Vài giây quanh 0 giờ có thể nhận 70% thay vì đủ giá; chấp nhận.
 
-**Lệnh đến trễ không chạy hai lần** nhờ chỗ chung ở `CommandRunner.Run`, làm ở phiên Trận T-c (user đồng ý ở kênh 👑: "Thêm vào T-c"): server nhớ 16 `RequestId` gần nhất, lệnh cũ đến trễ trả `AlreadyDone`, máy coi là đã xong và nạp lại state. Che mọi lệnh ghi, gồm cả `BuyFurniture` và gacha, nên lệnh của quán không cần tham số chặn riêng.
+**Lệnh đến trễ không chạy hai lần** nhờ chỗ chung ở `CommandRunner.Run`, làm ở phiên Trận T-c (user đồng ý ở kênh 👑: "Thêm vào T-c"): server nhớ 64 `RequestId` gần nhất, lệnh cũ đến trễ trả `AlreadyDone`, máy coi là đã xong và nạp lại state. Che mọi lệnh ghi, gồm cả `BuyFurniture` và gacha, nên lệnh của quán không cần tham số chặn riêng.
 
 `SellDishes` cũng chiếm chỗ trong 16 mã: lúc chỉ ngắm quán thì 16 mã ≈ 4 phút (15 giây một lần); lúc bấm liên tục thì ngắn hơn, vì trước mỗi lệnh có thể thêm một lần bán. Đổi nhịp gửi thì phải kiểm lại số mã nhớ.
 

@@ -2290,76 +2290,76 @@ MonoBehaviour:
     m_Localized: 'From: duplicate summons'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670612086784
-    m_Localized: Test Greens
+  - m_Id: 3501278483410961
+    m_Localized: Kitchen is busy
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670612086785
-    m_Localized: Test item for the Editor.
+  - m_Id: 3501278483410960
+    m_Localized: No kitchen yet
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670612086786
-    m_Localized: 'From: DEV button'
+  - m_Id: 3501278483410959
+    m_Localized: Cook
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670985379840
-    m_Localized: Test Rare Mushroom
+  - m_Id: 3501278483410958
+    m_Localized: 'On the counter: {0}'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670985379841
-    m_Localized: Test item for the Editor.
+  - m_Id: 3501278483410957
+    m_Localized: '{0} Coins / serving'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670985379842
-    m_Localized: 'From: DEV button'
+  - m_Id: 3501278483410956
+    m_Localized: New dishes in {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671375450112
-    m_Localized: Test Dish
+  - m_Id: 3501278483410955
+    m_Localized: "TREND \xD72"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671375450113
-    m_Localized: Test item for the Editor.
+  - m_Id: 3501278483410954
+    m_Localized: "\xD72"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671375450114
-    m_Localized: 'From: DEV button'
+  - m_Id: 3501278483410953
+    m_Localized: "KatBook \xB7 Hot today"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671769714688
-    m_Localized: Test Blueprint
+  - m_Id: 3501278483410952
+    m_Localized: Hot
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671769714689
-    m_Localized: Test item for the Editor.
+  - m_Id: 3501278483410951
+    m_Localized: Hot today
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671769714690
-    m_Localized: 'From: DEV button'
+  - m_Id: 3501278483410950
+    m_Localized: '{0} left'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672226893824
-    m_Localized: Test Ascension Stone
+  - m_Id: 3501278483410949
+    m_Localized: '{0} Coins'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672226893825
-    m_Localized: Test item for the Editor.
+  - m_Id: 3501278483410948
+    m_Localized: '{0} h {1} min'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672226893826
-    m_Localized: 'From: DEV button'
+  - m_Id: 3501278483410947
+    m_Localized: '{0} h'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672654712832
-    m_Localized: Test Sweep Ticket
+  - m_Id: 3501278483410946
+    m_Localized: '{0} min'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672654712833
-    m_Localized: Test item for the Editor.
+  - m_Id: 3501278483410945
+    m_Localized: '{0} sec'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672654712834
-    m_Localized: 'From: DEV button'
+  - m_Id: 3501278483410944
+    m_Localized: '{0}h {1:00}m'
     m_Metadata:
       m_Items: []
   - m_Id: 2709831576416256
@@ -2649,7 +2649,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3007712006991872
-    m_Localized: Wild Mushroom
+    m_Localized: Premium Matcha
     m_Metadata:
       m_Items: []
   - m_Id: 3007712111849472
@@ -2661,7 +2661,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3007713118482432
-    m_Localized: Mountain Honey
+    m_Localized: Caviar
     m_Metadata:
       m_Items: []
   - m_Id: 3007713118482433
@@ -3201,6 +3201,308 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3215347318747137
     m_Localized: 'Shake & flash: Off'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253044957184
+    m_Localized: Fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253242089472
+    m_Localized: An ingredient for the Kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253242089473
+    m_Localized: 'From: Fish Pond'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302464
+    m_Localized: Milk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302465
+    m_Localized: An ingredient for the Kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302466
+    m_Localized: 'From: Milk Farm'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873408
+    m_Localized: Tea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873409
+    m_Localized: An ingredient for the Kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873410
+    m_Localized: 'From: Tea Garden'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558272
+    m_Localized: Level 2 Blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558273
+    m_Localized: Used to upgrade a building to level 2.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558274
+    m_Localized: 'From: winning stage 1-10'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077312
+    m_Localized: Level 3 Blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077313
+    m_Localized: Used to upgrade a building to level 3.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077314
+    m_Localized: 'From: winning stage 1-10'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819136
+    m_Localized: Silver Fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819137
+    m_Localized: A common fish. Sells for Coin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819138
+    m_Localized: 'From: fishing at the Fish Pond'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498944
+    m_Localized: Perch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498945
+    m_Localized: A common fish. Sells for Coin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498946
+    m_Localized: 'From: fishing at the Fish Pond'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818624
+    m_Localized: Koi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818625
+    m_Localized: A rare fish. Sells for more Coin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818626
+    m_Localized: 'From: fishing at the Fish Pond'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180096
+    m_Localized: Pufferfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180097
+    m_Localized: A rare fish. Sells for more Coin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180098
+    m_Localized: 'From: fishing at the Fish Pond'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248512
+    m_Localized: Golden Fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248513
+    m_Localized: A legendary fish. Not for sale, but the regulars love it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248514
+    m_Localized: 'From: fishing at the Fish Pond'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410962
+    m_Localized: "{0} \xB7 Level {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410963
+    m_Localized: "{0} \xB7 under construction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410964
+    m_Localized: "{0} \xB7 upgrading to level {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410965
+    m_Localized: "Finish now \xB7 {0} Gems"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410966
+    m_Localized: Spend {0} Gems to finish now?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410967
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410968
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410969
+    m_Localized: "{0}/{1} {2} ready \xB7 full in {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410970
+    m_Localized: 'Full: {0}/{1} {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410971
+    m_Localized: Collect {0} {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410972
+    m_Localized: Nothing to collect yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410973
+    m_Localized: "{0} servings per batch \xB7 counter {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410974
+    m_Localized: Max level reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410975
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410976
+    m_Localized: Upgrade to level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410977
+    m_Localized: "Upgrade \xB7 {0} Coins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410978
+    m_Localized: "Output: {0}/h \u2192 {1}/h"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410979
+    m_Localized: "Storage: {0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410980
+    m_Localized: "Batch: {0} \u2192 {1} servings"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410981
+    m_Localized: "Counter: {0} \u2192 {1} servings"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410982
+    m_Localized: Player level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410983
+    m_Localized: Coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410984
+    m_Localized: Room to collect everything
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410985
+    m_Localized: No batch in the kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410986
+    m_Localized: ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410987
+    m_Localized: '{0} short'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410988
+    m_Localized: cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410989
+    m_Localized: Takes {0} and makes no {1} meanwhile. You can upgrade several buildings
+      at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410990
+    m_Localized: Takes {0} and cannot cook meanwhile. You can upgrade several buildings
+      at once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410991
+    m_Localized: 'Slot {0}: empty'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410992
+    m_Localized: "{0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410993
+    m_Localized: Waiting for room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410994
+    m_Localized: Slot is cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410995
+    m_Localized: 'Counter: {0}/{1} servings'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410996
+    m_Localized: 'Counter: {0}/{1}, full. Sell some and waiting batches move in.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410997
+    m_Localized: Pick a dish for slot {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410998
+    m_Localized: Slot {0} is cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410999
+    m_Localized: 'Per serving: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411000
+    m_Localized: '{0} {1} (have {2})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411001
+    m_Localized: "Cooks in {0} \xB7 sells for {1} Coins"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411002
+    m_Localized: Cook {0} servings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411003
+    m_Localized: Not enough ingredients
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411004
+    m_Localized: Not enough Gems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411005
+    m_Localized: Ingredient storage is full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411006
+    m_Localized: That did not work, try again
     m_Metadata:
       m_Items: []
   references:

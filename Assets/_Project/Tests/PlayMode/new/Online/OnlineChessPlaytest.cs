@@ -491,6 +491,7 @@ namespace BunDauPeo.PlayModeTests
             public Task<OnlineResult<CommandResponse>> DeliverQuestAsync(string requestId, string guestId, int questIndex) => _inner.DeliverQuestAsync(requestId, guestId, questIndex);
             public Task<OnlineResult<CommandResponse>> UnlockFloorAsync(string requestId, int floor) => _inner.UnlockFloorAsync(requestId, floor);
             public Task<OnlineResult<CommandResponse>> DevSkipCafeTimeAsync(string requestId, int seconds) => _inner.DevSkipCafeTimeAsync(requestId, seconds);
+            public Task<OnlineResult<CommandResponse>> DevAddPlayerLevelsAsync(string requestId, int levels) => _inner.DevAddPlayerLevelsAsync(requestId, levels);
         }
     }
 }

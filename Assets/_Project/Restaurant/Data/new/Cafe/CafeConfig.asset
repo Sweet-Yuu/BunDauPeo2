@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58f5aa224b1941c4d8245bfd66e9e0a1, type: 3}
+  m_Name: CafeConfig
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.CafeConfig
+  _buildings:
+  - {fileID: 11400000, guid: 9c59665a5710924408ff01ada9798b4b, type: 2}
+  - {fileID: 11400000, guid: 6e9333b44bbfd304e989784f74b289f2, type: 2}
+  - {fileID: 11400000, guid: 1ffe03dbcef128e46b2aac063dd6bdb2, type: 2}
+  - {fileID: 11400000, guid: ece533f04c2ace04dbca31643392a6a2, type: 2}
+  _dishes:
+  - {fileID: 11400000, guid: 89cbc0cae71cd9d40a79cd96070e534f, type: 2}
+  - {fileID: 11400000, guid: bfa27d4dfc167e14c84bd0065140071d, type: 2}
+  - {fileID: 11400000, guid: 13cea6b03cdcf844b9f47e5b446bc36e, type: 2}
+  - {fileID: 11400000, guid: d0f3609970e31ea42af440b27c0aa42e, type: 2}
+  - {fileID: 11400000, guid: f6299ae024342914fb445ac5efd880c4, type: 2}
+  - {fileID: 11400000, guid: ac7d2c15d893ff8429d8528efea1a772, type: 2}
+  _guests:
+  - {fileID: 11400000, guid: 51b827c65df37784da311ac7f4bce4a9, type: 2}
+  _fishing: {fileID: 11400000, guid: 1769cb0c019dff342a1e9b2de0399b4a, type: 2}
+  _skin: {fileID: 11400000, guid: 8744526f1b77bac4c8c145dba2531d7c, type: 2}
+  _secondsPerGem: 180
+  _leftoverPercent: 70
+  _cookSlots: 3
+  _cookSeconds: 1800
+  _hotCommons: 2
+  _hotTrends: 1
+  _floorCoinCosts: 1027000000000000
+  _sellFlushSeconds: 15
+  _guestArrivalSeconds: 180
+  _customerIntervalSeconds: 3
+  _maxCustomers: 12
+  _confusedSeconds: 1.5
+  _walkCellsPerSecond: 3
+  _orderSeconds: 1.5
+  _sitSeconds: {x: 8, y: 16}
+  _fadeAlpha: 0.4
+  _maxYardDecor: 100

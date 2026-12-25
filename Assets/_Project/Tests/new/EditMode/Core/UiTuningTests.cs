@@ -271,6 +271,13 @@ namespace BunDauPeo.Tests
             { "Chess.HpTrail", new[] { 1f, 0.953f, 0.69f, 1f } },
             { "Chess.HurtTint", new[] { 1f, 0.416f, 0.353f, 1f } },
             { "Chess.UltiDim", new[] { 0.173f, 0.086f, 0.361f, 0.74f } },
+            { "Cafe.Bubble", new[] { 1f, 1f, 1f, 0.94f } },
+            { "Cafe.BubbleFull", new[] { 1f, 0.84f, 0.24f, 1f } },
+            { "Cafe.NeedMet", new[] { 0.16f, 0.52f, 0.2f, 1f } },
+            { "Cafe.NeedMissing", new[] { 0.79f, 0.16f, 0.16f, 1f } },
+            { "Cafe.Selected", new[] { 0.85f, 0.45f, 0.1f, 1f } },
+            { "Cafe.Unselected", new[] { 0.85f, 0.8f, 0.72f, 1f } },
+            { "Cafe.Gain", new[] { 1f, 0.88f, 0.29f, 1f } },
             { "Dev.Accent", new[] { 0.3921569f, 0.5843138f, 0.9294118f, 1f } }, // từ Common.Accent, user chỉnh trong f04d3f9 (2026-12-18)
             { "Dev.Box", new[] { 0.12f, 0.12f, 0.16f, 1f } },
             { "Dev.Confirm", new[] { 0.35f, 0.1f, 0.1f, 1f } },

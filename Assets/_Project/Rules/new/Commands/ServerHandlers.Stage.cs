@@ -54,8 +54,8 @@ namespace BunDauPeo.Rules
         // Dấu số liệu lệch thì từ chối trước khi trừ thể lực: chơi lại chắc chắn ra kết quả khác.
         public static HandlerOutcome EnterStage(ServerState s, GameData data, ServerContext ctx, string stageId, List<ChessPlacement> team, string dataMark)
         {
-            if (dataMark != ChessReplay.DataMark(data)) return HandlerOutcome.Reject(CommandCode.DataMismatch);
             var index = StageIndex(data, stageId);
+            if (dataMark != ChessReplay.DataMark(data, index < 0 ? null : data.Stages[index])) return HandlerOutcome.Reject(CommandCode.DataMismatch);
             if (index < 0) return HandlerOutcome.Reject(CommandCode.Invalid);
             var stage = data.Stages[index];
             if (stage.Kind != StageKindBattle) return HandlerOutcome.Reject(CommandCode.WrongKind);
@@ -114,7 +114,7 @@ namespace BunDauPeo.Rules
             if (battle.Seed == 0 || !ReplayWins(data, stage, battle, moves))
             {
                 // Server lên bản mới giữa trận thì không phải lỗi người chơi: hoàn thể lực. Dấu lệch mà vẫn ra thắng thì trao thưởng như thường.
-                var outdated = battle.Seed != 0 && battle.DataMark != ChessReplay.DataMark(data);
+                var outdated = battle.Seed != 0 && battle.DataMark != ChessReplay.DataMark(data, stage);
                 if (outdated)
                     StaminaRules.Add(s.Stamina, stage.StaminaCost, ctx.NowUtc.Ticks, data.Stamina.Max, RegenTicks(data), int.MaxValue);
                 ClearPending(s);
@@ -229,13 +229,13 @@ namespace BunDauPeo.Rules
             return -1;
         }
 
-        // Ải của mèo khách nằm ngoài chương: chỉ mở theo nhiệm vụ, và không chắn màn đứng sau nó (spec Quán 5.3).
+        // Ải ngoài chương chỉ mở theo nhiệm vụ của mèo khách, và không chắn màn đứng sau nó (spec Quán 5.3).
         // Màn thứ i mở khi i = 0, màn i-1 đã qua, hoặc chính nó đã qua (chèn màn vào giữa không khoá lại người đã đi qua).
         static bool IsStageOpen(ServerState s, GameData data, int index)
         {
-            if (GuestRules.IsQuestStage(data, data.Stages[index].Id)) return GuestRules.CanEnterQuestStage(s, data, data.Stages[index].Id);
+            if (data.Stages[index].OffChapter) return GuestRules.CanEnterQuestStage(s, data, data.Stages[index].Id);
             var before = index - 1;
-            while (before >= 0 && GuestRules.IsQuestStage(data, data.Stages[before].Id)) before--;
+            while (before >= 0 && data.Stages[before].OffChapter) before--;
             return before < 0 || s.ClearedStages.Contains(data.Stages[index].Id) || s.ClearedStages.Contains(data.Stages[before].Id);
         }
     }

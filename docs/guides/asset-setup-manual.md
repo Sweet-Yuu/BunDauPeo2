@@ -138,7 +138,8 @@ Mọi nút, khung, thanh, ô thanh dưới, ô tài nguyên... đang là `Image`
 2. Thêm 3 khoá Localization (`vi` + `en`): tên, mô tả, nguồn "Nhận từ".
 3. Chạy `Tools/BunDauPeo/Export Server Data` (validate chặn lỗi, ghi `GameData.json`); test `CommittedJson_*` phải xanh.
 4. Deploy module server (user/👑 làm, không phải 🔨). Bản game cũ chưa có Item mới vẫn chạy: máy gặp Id lạ thì hiện tên Id + icon xám ở tab Khác, không lỗi.
-Catalog thử `ItemCatalog_Dev_PH` (Items/Data/new/Dev/) chỉ dùng trong Editor/dev, không xuất lên server.
+
+**Sửa số liệu quán mới (Kattery v2):** mở `Assets/_Project/Restaurant/Data/new/Cafe/CafeConfig.asset` và các asset cạnh nó (công trình, món, mèo khách), sửa số trong Inspector, rồi chạy `Tools/BunDauPeo/Export Server Data`. Chạy lại `CafeDataSetup.Run` không ghi đè số đã sửa.
 Nhóm đáng làm trước (ưu tiên đề xuất; cỡ px = cỡ thiết kế 1920×1080, PNG nền trong, 9-slice cho khung/nút co giãn):
 | Nhóm | Đối tượng chính (tên → px) | Ưu tiên |
 |---|---|---|

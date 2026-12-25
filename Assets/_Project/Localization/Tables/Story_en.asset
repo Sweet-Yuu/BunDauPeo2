@@ -427,6 +427,78 @@ MonoBehaviour:
       have my usual seat.
     m_Metadata:
       m_Items: []
+  - m_Id: 3501281134211072
+    m_Localized: Story 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501281192931328
+    m_Localized: Guest 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501281192931329
+    m_Localized: '(Placeholder: story text to be written.)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282052763648
+    m_Localized: Story 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282052763649
+    m_Localized: Guest 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282052763650
+    m_Localized: '(Placeholder: story text to be written.)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282421862400
+    m_Localized: Story 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282421862401
+    m_Localized: Guest 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282421862402
+    m_Localized: '(Placeholder: story text to be written.)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282811932672
+    m_Localized: Story 4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282811932673
+    m_Localized: Guest 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282811932674
+    m_Localized: '(Placeholder: story text to be written.)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283197808640
+    m_Localized: Story 5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283197808641
+    m_Localized: Guest 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283197808642
+    m_Localized: '(Placeholder: story text to be written.)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283579490304
+    m_Localized: Hidden story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283579490305
+    m_Localized: Guest 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283579490306
+    m_Localized: '(Placeholder: story text to be written.)'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

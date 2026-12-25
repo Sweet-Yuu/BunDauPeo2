@@ -53,6 +53,8 @@ namespace BunDauPeo.Rules
     {
         public string Id = "";
         public int Kind;
+        // Ải của mèo khách (spec Quán 3.5): không thuộc chương, không chắn màn sau, chỉ mở khi là nhiệm vụ đang làm.
+        public bool OffChapter;
         public int StaminaCost;
         public RewardData FirstClear = new();
         public RewardData Repeat = new();

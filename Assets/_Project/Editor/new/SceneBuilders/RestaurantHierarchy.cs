@@ -15,11 +15,12 @@ namespace BunDauPeo.EditorTools
 
         public static readonly (string Group, string[] Children)[] Groups =
         {
-            ("Hud", new[] { "WorldDrag", "FloatLayer", "RestaurantView", "WeatherTint_PH", "LobbyHud", "WeatherView", "RestaurantHud", "BuildRow_PH_660x110" }),
+            ("Hud", new[] { "WorldDrag", "CafeDrag", "CafeView", "FloatLayer", "RestaurantView", "WeatherTint_PH", "LobbyHud", "WeatherView", "RestaurantHud", "BuildRow_PH_660x110" }),
             ("Panels", new[]
             {
                 "CastPanelRoot", "CastPanel", "UpgradePanelRoot", "UpgradeTestPanel", "StoryPlayerRoot", "StoryPlayerPopup", "GuestProfileRoot", "GuestProfilePage",
                 "MissionsPageRoot", "MissionsPage", "MailPageRoot", "MailPage", "QualityPopupRoot", "QualityPopup",
+                "BuildingPopupRoot", "BuildingPopup", "KitchenPopupRoot", "KitchenPopup", "TrendPopupRoot", "TrendPopup",
             }),
             ("Build", new[]
             {
@@ -39,6 +40,7 @@ namespace BunDauPeo.EditorTools
         {
             ["CastPanel"] = "CastPanelRoot", ["UpgradeTestPanel"] = "UpgradePanelRoot", ["StoryPlayerPopup"] = "StoryPlayerRoot",
             ["GuestProfilePage"] = "GuestProfileRoot", ["MissionsPage"] = "MissionsPageRoot", ["MailPage"] = "MailPageRoot", ["QualityPopup"] = "QualityPopupRoot",
+            ["BuildingPopup"] = "BuildingPopupRoot", ["KitchenPopup"] = "KitchenPopupRoot", ["TrendPopup"] = "TrendPopupRoot",
             ["FurnitureShopPanel"] = "FurnitureShopRoot", ["FurnitureStoragePanel"] = "FurnitureStorageRoot",
             ["ResourceBarView"] = "ResourceBar_PH_700x76", ["HubNav"] = "NavBar_PH_1920x120",
             ["LevelUpPopup"] = "LevelUpPopupRoot",
@@ -46,10 +48,10 @@ namespace BunDauPeo.EditorTools
             ["IconicIntroPopup"] = "IconicIntroRoot", ["EventPopup"] = "EventPopupRoot", ["StoryUnlockPresenter"] = "StoryUnlockRoot",
         };
 
-        // Spec 4.3: 24 màn thành prefab, gốc trùng tên file, ở UI/Prefabs/new/Restaurant/<Nhóm>/. Còn lại ở scene.
+        // Spec 4.3: 28 màn thành prefab, gốc trùng tên file, ở UI/Prefabs/new/Restaurant/<Nhóm>/. Còn lại ở scene.
         public static readonly (string Group, string[] Names)[] Prefabs =
         {
-            ("Panels", new[] { "CastPanel", "UpgradeTestPanel", "StoryPlayerPopup", "GuestProfilePage", "MissionsPage", "MailPage", "QualityPopup" }),
+            ("Panels", new[] { "CastPanel", "UpgradeTestPanel", "StoryPlayerPopup", "GuestProfilePage", "MissionsPage", "MailPage", "QualityPopup", "BuildingPopup", "KitchenPopup", "TrendPopup" }),
             ("Build", new[] { "FurnitureShopPanel", "FurnitureStoragePanel" }),
             ("Pages", new[] { "CharactersPanel_PH_1920x1080", "ModeSelectPanel_PH_1920x1080", "StageMapPanel_PH_1920x1080", "GachaPanel_PH_1920x1080", "StoryPanel", "FormationPage_PH_1920x1080" }),
             ("TopBar", new[] { "MenuPanel_PH_1920x1080" }),

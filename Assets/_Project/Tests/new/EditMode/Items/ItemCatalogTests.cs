@@ -230,7 +230,7 @@ namespace BunDauPeo.Tests
         {
             var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemCatalog>(EditorTools.ProjectSetup.ItemCatalogPath);
             Assert.IsNotNull(catalog, "run ProjectSetup.SetupItems");
-            Assert.AreEqual(50, catalog.IngredientCap);
+            Assert.AreEqual(300, catalog.IngredientCap);
             foreach (var item in catalog.Items)
             {
                 Assert.IsNotNull(item.Icon, item.Id);
@@ -238,10 +238,8 @@ namespace BunDauPeo.Tests
                     Assert.IsTrue(EditorTools.ServerDataExport.HasUiText(key), key);
             }
 
-            var dev = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemCatalog>(EditorTools.ProjectSetup.DevItemCatalogPath);
-            Assert.IsNotNull(dev);
-            // Fish: luật quán đã có, Item cá thêm ở Task 5 của kế hoạch Quán; lúc đó bỏ Fish khỏi chỗ loại trừ này.
-            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(ItemGroup)).Cast<ItemGroup>().Where(g => g != ItemGroup.Fragment && g != ItemGroup.Fish), dev.Items.Select(i => i.Group));
+            // Món không phải Item (nằm ở CafeState.Counter); mọi nhóm khác đều có Item thật.
+            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(ItemGroup)).Cast<ItemGroup>().Where(g => g != ItemGroup.Dish), catalog.Items.Select(i => i.Group).Distinct());
         }
     }
 }

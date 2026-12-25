@@ -143,10 +143,14 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsNotNull(view);
             Assert.IsTrue(view.IsShown);
             var cards = view.Cards.Where(c => c.gameObject.activeSelf).ToList();
-            Assert.AreEqual(fragments.Count, cards.Count);
-            Assert.AreEqual(UiText.Get(fragments[0].NameKey), cards[0].Name.text);
-            Assert.AreEqual("×1", cards[0].Count.text);
-            Assert.AreEqual(fragments[0].Id, view.SelectedId, "the first card is selected by default");
+            // Người mới có sẵn nguyên liệu khởi đầu, đứng trước mảnh.
+            var inventory = ServiceLocator.Get<Inventory>();
+            var expected = lookup.All.Where(i => inventory.Count(i.Id) > 0).OrderBy(i => i.Group).ToList();
+            Assert.Greater(expected.Count, fragments.Count, "starting ingredients too");
+            Assert.AreEqual(expected.Count, cards.Count);
+            Assert.AreEqual(UiText.Get(expected[0].NameKey), cards[0].Name.text);
+            Assert.AreEqual("×" + inventory.Count(expected[0].Id), cards[0].Count.text);
+            Assert.AreEqual(expected[0].Id, view.SelectedId, "the first card is selected by default");
             Assert.IsTrue(view.InfoVisible);
 
             var other = view.Tabs[(int)InventoryTab.Other];
@@ -172,14 +176,17 @@ namespace BunDauPeo.PlayModeTests
         [UnityTest, Timeout(180000)]
         public IEnumerator Inventory_Full_DotRed_OverflowMailStaysUntilRoom()
         {
-            // Item thử (item_dev_*) chỉ có ở server Local thật của Editor (GameBootstrap nạp ItemCatalog_Dev_PH): bỏ ServerFactory, ép Local.
+            // Dữ liệu Item thật nằm ở server Local của Editor: bỏ ServerFactory, ép Local.
             GameBootstrap.ServerFactory = null;
             GameBootstrap.UseUgsInEditor = false;
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var farm = ServiceLocator.Get<ItemLookup>().All.First(i => ItemGroups.CountsTowardCap(i.Group));
             var cap = session.Inventory.IngredientCap;
-            yield return Run(ServiceLocator.Get<DevCommands>().GrantItemAsync(farm.Id, cap + 10));
+            // Người mới đã có sẵn nguyên liệu khởi đầu trong Kho.
+            var room = cap - session.Inventory.IngredientsUsed;
+            var before = session.Inventory.Count(farm.Id);
+            yield return Run(ServiceLocator.Get<DevCommands>().GrantItemAsync(farm.Id, room + 10));
 
             Assert.IsTrue(session.Inventory.IsFull);
             Assert.AreEqual(1, session.Inventory.Mails.Count, "the 10 that did not fit went to the Gift box");
@@ -205,7 +212,7 @@ namespace BunDauPeo.PlayModeTests
             yield return WaitUntil(() => GameObject.Find("MailToast_PH_760x80") != null, "toast");
             Assert.AreEqual(UiText.Get("mail.reward_full"), GameObject.Find("MailToast_PH_760x80").GetComponentInChildren<Text>().text);
             Assert.AreEqual(1, session.Inventory.Mails.Count, "still full: the mail stays");
-            Assert.AreEqual(cap, session.Inventory.Count(farm.Id));
+            Assert.AreEqual(before + room, session.Inventory.Count(farm.Id));
             ScreenCapture1080.Capture("i-c-mail-full-claim.png");
         }
 
@@ -221,10 +228,11 @@ namespace BunDauPeo.PlayModeTests
             var stages = combat.Config.Stages.Items;
             var battleIndex = stages.Select((st, i) => (st, i)).First(x => x.st.Kind == StageKind.Battle).i;
             var farm = ServiceLocator.Get<ItemLookup>().All.First(i => ItemGroups.CountsTowardCap(i.Group));
-            var cap = session.Inventory.IngredientCap;
+            var before = session.Inventory.Count(farm.Id);
+            var room = session.Inventory.IngredientCap - session.Inventory.IngredientsUsed;
             var data = (GameData)typeof(LocalGameServer).GetField("_data", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .GetValue(ServiceLocator.Get<IGameServer>());
-            data.Stages.Single(st => st.Id == stages[battleIndex].Id).FirstClear.Items.Add(new ItemCount(farm.Id, cap + 7));
+            data.Stages.Single(st => st.Id == stages[battleIndex].Id).FirstClear.Items.Add(new ItemCount(farm.Id, room + 7));
 
             yield return ClickWhenReady("NavTabStages_PH_320x120");
             yield return ClickWhenReady("ModeMain_PH_820x560");
@@ -241,13 +249,13 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady(ChessSteps.StartButton);
             yield return WaitForScene(ChessBattleView.SceneName);
             yield return ChessSteps.WinOnScreen(60f);
-            yield return WaitUntil(() => session.Inventory.Count(farm.Id) > 0, "thưởng về Kho");
+            yield return WaitUntil(() => session.Inventory.Count(farm.Id) > before, "thưởng về Kho");
             yield return null;
 
-            Assert.AreEqual(cap, session.Inventory.Count(farm.Id), "stored up to the cap");
+            Assert.AreEqual(before + room, session.Inventory.Count(farm.Id), "stored up to the cap");
             Assert.AreEqual(7, session.Inventory.Mails.Sum(m => m.Items.Sum(i => i.Count)), "the rest went to the Gift box");
             var texts = Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Select(t => t.text).ToList();
-            Assert.IsTrue(texts.Any(t => t.Contains(UiText.Get(farm.NameKey)) && t.Contains(cap.ToString())), "Item line");
+            Assert.IsTrue(texts.Any(t => t.Contains(UiText.Get(farm.NameKey)) && t.Contains("×" + (room + 7))), "Item line: the whole reward, the part that did not fit has its own line");
             Assert.IsTrue(texts.Any(t => t.Contains(UiText.Format("combat.items_overflow", "7"))), "overflow line");
             ScreenCapture1080.Capture("i-c-battle-result-items.png");
         }

@@ -150,12 +150,14 @@ namespace BunDauPeo.Boot
         // Server xong mà xoá/ghi bản đệm lỗi: bộ nhớ và server vẫn cùng là game mới, chỉ trả lỗi để người chơi biết.
         // Gem, nhân vật, thể lực… của game mới là của server (state mới trả về), không phải của máy.
         // coins: hàng chờ Coin quán, ngừng trước khi server xoá và chỉ chạy lại khi biết chắc dữ liệu là cũ hay mới.
-        public async System.Threading.Tasks.Task<OnlineStatus> ResetToDefaultsAsync(IGameServer server, CloudSync sync, RestaurantCoinQueue coins = null)
+        public async System.Threading.Tasks.Task<OnlineStatus> ResetToDefaultsAsync(IGameServer server, CloudSync sync, RestaurantCoinQueue coins = null,
+            DishSaleQueue sales = null)
         {
             if (server == null) throw new ArgumentNullException(nameof(server));
             if (sync == null) throw new ArgumentNullException(nameof(sync));
             await sync.StopAsync();
             if (coins != null) await coins.SuspendAsync();
+            if (sales != null) await sales.SuspendAsync();
             var result = await server.ResetPlayerAsync();
             if (!result.Ok)
             {
@@ -167,10 +169,12 @@ namespace BunDauPeo.Boot
                 {
                     sync.Resume();
                     coins?.Resume();
+                    sales?.Resume();
                 }
                 else
                 {
                     coins?.Clear();
+                    sales?.Clear();
                 }
 
                 // Lần trước mất trả lời mà lần này server lỗi: vẫn chưa biết đã xoá chưa, nên vẫn phải Thử lại.
@@ -179,6 +183,7 @@ namespace BunDauPeo.Boot
 
             _resetUnconfirmed = false;
             coins?.Clear();
+            sales?.Clear();
             // Server đã xoá thì bộ nhớ cũng phải về game mới, kể cả khi bản đệm xoá lỗi: giữ save cũ là đẩy nó ngược lên server.
             // Bản đệm cũ còn sót thì lần mở sau bị save server ghi đè (OnlineStartup).
             var deleted = _saveService.DeleteAll();
@@ -186,6 +191,7 @@ namespace BunDauPeo.Boot
             var saved = result.Value != null ? ApplyServerState(result.Value) : Persist();
             sync.Resume();
             coins?.Resume();
+            sales?.Resume();
             sync.MarkDirty();
             await sync.FlushAsync();
             // Còn dữ liệu cũ trên máy thì báo người chơi, không coi như xong.

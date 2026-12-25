@@ -2255,78 +2255,6 @@ MonoBehaviour:
     m_Key: item.item_frag_bun_la.source
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670612086784
-    m_Key: item.item_dev_farm.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657670612086785
-    m_Key: item.item_dev_farm.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657670612086786
-    m_Key: item.item_dev_farm.source
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657670985379840
-    m_Key: item.item_dev_rare.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657670985379841
-    m_Key: item.item_dev_rare.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657670985379842
-    m_Key: item.item_dev_rare.source
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657671375450112
-    m_Key: item.item_dev_dish.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657671375450113
-    m_Key: item.item_dev_dish.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657671375450114
-    m_Key: item.item_dev_dish.source
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657671769714688
-    m_Key: item.item_dev_blueprint.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657671769714689
-    m_Key: item.item_dev_blueprint.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657671769714690
-    m_Key: item.item_dev_blueprint.source
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657672226893824
-    m_Key: item.item_dev_ascension.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657672226893825
-    m_Key: item.item_dev_ascension.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657672226893826
-    m_Key: item.item_dev_ascension.source
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657672654712832
-    m_Key: item.item_dev_ticket.name
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657672654712833
-    m_Key: item.item_dev_ticket.desc
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2657672654712834
-    m_Key: item.item_dev_ticket.source
-    m_Metadata:
-      m_Items: []
   - m_Id: 2709831576416256
     m_Key: characters.level_reason_max
     m_Metadata:
@@ -3157,6 +3085,378 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3215347318747137
     m_Key: chess.shake_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253044957184
+    m_Key: item.item_fish.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253242089472
+    m_Key: item.item_fish.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253242089473
+    m_Key: item.item_fish.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302464
+    m_Key: item.item_milk.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302465
+    m_Key: item.item_milk.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302466
+    m_Key: item.item_milk.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873408
+    m_Key: item.item_tea.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873409
+    m_Key: item.item_tea.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873410
+    m_Key: item.item_tea.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558272
+    m_Key: item.item_blueprint_2.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558273
+    m_Key: item.item_blueprint_2.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558274
+    m_Key: item.item_blueprint_2.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077312
+    m_Key: item.item_blueprint_3.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077313
+    m_Key: item.item_blueprint_3.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077314
+    m_Key: item.item_blueprint_3.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819136
+    m_Key: item.item_catch_silver.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819137
+    m_Key: item.item_catch_silver.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819138
+    m_Key: item.item_catch_silver.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498944
+    m_Key: item.item_catch_perch.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498945
+    m_Key: item.item_catch_perch.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498946
+    m_Key: item.item_catch_perch.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818624
+    m_Key: item.item_catch_koi.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818625
+    m_Key: item.item_catch_koi.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818626
+    m_Key: item.item_catch_koi.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180096
+    m_Key: item.item_catch_puffer.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180097
+    m_Key: item.item_catch_puffer.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180098
+    m_Key: item.item_catch_puffer.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248512
+    m_Key: item.item_catch_gold.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248513
+    m_Key: item.item_catch_gold.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248514
+    m_Key: item.item_catch_gold.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410944
+    m_Key: cafe.clock_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410945
+    m_Key: cafe.time_s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410946
+    m_Key: cafe.time_m
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410947
+    m_Key: cafe.time_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410948
+    m_Key: cafe.time_hm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410949
+    m_Key: cafe.coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410950
+    m_Key: cafe.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410951
+    m_Key: cafe.hot_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410952
+    m_Key: cafe.hot_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410953
+    m_Key: cafe.hot_page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410954
+    m_Key: cafe.trend_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410955
+    m_Key: cafe.trend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410956
+    m_Key: cafe.trend_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410957
+    m_Key: cafe.price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410958
+    m_Key: cafe.on_counter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410959
+    m_Key: cafe.cook_go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410960
+    m_Key: cafe.no_kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410961
+    m_Key: cafe.kitchen_busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410962
+    m_Key: cafe.popup_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410963
+    m_Key: cafe.building_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410964
+    m_Key: cafe.upgrading_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410965
+    m_Key: cafe.speed_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410966
+    m_Key: cafe.speed_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410967
+    m_Key: cafe.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410968
+    m_Key: cafe.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410969
+    m_Key: cafe.stock_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410970
+    m_Key: cafe.stock_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410971
+    m_Key: cafe.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410972
+    m_Key: cafe.collect_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410973
+    m_Key: cafe.kitchen_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410974
+    m_Key: cafe.max_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410975
+    m_Key: cafe.upgrade_go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410976
+    m_Key: cafe.upgrade_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410977
+    m_Key: cafe.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410978
+    m_Key: cafe.rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410979
+    m_Key: cafe.capacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410980
+    m_Key: cafe.portions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410981
+    m_Key: cafe.counter_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410982
+    m_Key: cafe.need_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410983
+    m_Key: cafe.need_coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410984
+    m_Key: cafe.need_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410985
+    m_Key: cafe.need_idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410986
+    m_Key: cafe.enough
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410987
+    m_Key: cafe.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410988
+    m_Key: cafe.cooking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410989
+    m_Key: cafe.upgrade_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410990
+    m_Key: cafe.upgrade_note_kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410991
+    m_Key: cafe.slot_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410992
+    m_Key: cafe.slot_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410993
+    m_Key: cafe.slot_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410994
+    m_Key: cafe.slot_busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410995
+    m_Key: cafe.counter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410996
+    m_Key: cafe.counter_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410997
+    m_Key: cafe.pick_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410998
+    m_Key: cafe.pick_busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410999
+    m_Key: cafe.needs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411000
+    m_Key: cafe.needs_item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411001
+    m_Key: cafe.cook_sum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411002
+    m_Key: cafe.cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411003
+    m_Key: cafe.cook_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411004
+    m_Key: cafe.error_gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411005
+    m_Key: cafe.error_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411006
+    m_Key: cafe.error_other
     m_Metadata:
       m_Items: []
   m_Metadata:

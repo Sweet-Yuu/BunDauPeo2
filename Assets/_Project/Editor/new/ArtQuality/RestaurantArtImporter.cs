@@ -9,14 +9,18 @@ namespace BunDauPeo.EditorTools
     {
         public const string Folder = "Assets/_Project/Art/new/Restaurant";
         public const float PixelsPerUnit = 192f;
+        // Quán mới (tools/gen_cafe_art.py): 96 px = 1 ô = 1 đơn vị.
+        public const string CafeFolder = "Assets/_Project/Art/new/Cafe";
+        public const float CafePixelsPerUnit = 96f;
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith(Folder + "/")) return;
+            var cafe = assetPath.StartsWith(CafeFolder + "/");
+            if (!cafe && !assetPath.StartsWith(Folder + "/")) return;
             var importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = PixelsPerUnit;
+            importer.spritePixelsPerUnit = cafe ? CafePixelsPerUnit : PixelsPerUnit;
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Bilinear;
             importer.wrapMode = TextureWrapMode.Clamp;

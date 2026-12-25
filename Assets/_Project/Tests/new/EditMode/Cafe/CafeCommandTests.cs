@@ -242,14 +242,14 @@ namespace BunDauPeo.Tests
 
         private void AddStages()
         {
-            StageData Stage(string id) => new StageData { Id = id, Enemies = { new ChessEnemyData() } };
-            _data.Stages.AddRange(new[] { Stage("s1"), Stage(QuestStage), Stage("s2") });
+            StageData Stage(string id, bool off = false) => new StageData { Id = id, OffChapter = off, Enemies = { new ChessEnemyData() } };
+            _data.Stages.AddRange(new[] { Stage("s1"), Stage(QuestStage, true), Stage("s2") });
             _data.Cafe.Guests[0].Quests[1] = BattleQuest(QuestStage);
         }
 
         // Không cần đội thật: qua được bước kiểm mở màn thì lỗi kế tiếp là EmptyTeam.
         private CommandCode Enter(string stageId) =>
-            (CommandCode)Send((s, c) => ServerHandlers.EnterStage(s, _data, c, stageId, null, ChessReplay.DataMark(_data))).Code;
+            (CommandCode)Send((s, c) => ServerHandlers.EnterStage(s, _data, c, stageId, null, ChessReplay.DataMark(_data, _data.Stages.Find(x => x.Id == stageId)))).Code;
 
         [Test]
         public void EnterStage_QuestStage_Locked_UnlessCurrentQuest()
@@ -283,12 +283,41 @@ namespace BunDauPeo.Tests
         public void EnterStage_TwoQuestStagesInARow_BothSkipped()
         {
             AddStages();
-            _data.Stages.Insert(2, new StageData { Id = "order_2", Enemies = { new ChessEnemyData() } });
+            _data.Stages.Insert(2, new StageData { Id = "order_2", OffChapter = true, Enemies = { new ChessEnemyData() } });
             _data.Cafe.Guests[0].Hidden = BattleQuest("order_2");
             _s.ClearedStages.Add("order_2");
             Assert.AreEqual(CommandCode.Locked, Enter("s2"));
             _s.ClearedStages.Add("s1");
             Assert.AreEqual(CommandCode.EmptyTeam, Enter("s2"));
+        }
+
+        // Ải làm sẵn chưa nhiệm vụ nào dùng (spec Quán 3.5): luôn khoá, và không chắn màn nào.
+        [Test]
+        public void EnterStage_OffChapterStage_NotAssigned_AlwaysLocked()
+        {
+            AddStages();
+            _data.Cafe.Guests[0].Quests[1] = DeliverQuest(Milk, 10);
+            _s.ClearedStages.Add("s1");
+            Assert.AreEqual(CommandCode.Locked, Enter(QuestStage));
+            Assert.AreEqual(CommandCode.EmptyTeam, Enter("s2"));
+            _s.ClearedStages.Add(QuestStage);
+            Assert.AreEqual(CommandCode.Locked, Enter(QuestStage));
+            Assert.AreEqual((int)CommandCode.Locked, Send((s, c) => ServerHandlers.SweepStage(s, _data, c, QuestStage)).Code);
+        }
+
+        // Số địch của ải ngoài chương khác server thì chỉ ải đó bị chặn.
+        [Test]
+        public void EnterStage_OffChapterStage_OldEnemyNumbers_DataMismatch()
+        {
+            AddStages();
+            SendOk((s, c) => ServerHandlers.DeliverQuest(s, _data, c, Guest, 0));
+            var stage = _data.Stages.Find(x => x.Id == QuestStage);
+            var old = ChessReplay.DataMark(_data, stage);
+            stage.Enemies[0] = new ChessEnemyData { Hp = 5 };
+            CommandCode With(string id, string mark) => (CommandCode)Send((s, c) => ServerHandlers.EnterStage(s, _data, c, id, null, mark)).Code;
+            Assert.AreEqual(CommandCode.DataMismatch, With(QuestStage, old));
+            Assert.AreEqual(CommandCode.DataMismatch, With(QuestStage, ChessReplay.DataMark(_data)), "the common mark does not cover this stage");
+            Assert.AreEqual(CommandCode.EmptyTeam, With("s1", ChessReplay.DataMark(_data)));
         }
 
         // ---- Dev ----
@@ -323,11 +352,27 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void DevAddPlayerLevels_StopsAtMax_PaysLevelCoin()
+        {
+            _s.PlayerExp = 0;
+            const int before = 1;
+            var coin = _s.Coin;
+            SendOk((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, 2));
+            Assert.AreEqual(before + 2, PlayerLevelRules.LevelOf(_s.PlayerExp, _data.Leveling));
+            Assert.AreEqual(coin + _data.Leveling.LevelUpRewardCoinPerLevel * (2 * before + 3), _s.Coin);
+            SendOk((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, _data.Leveling.MaxPlayerLevel));
+            Assert.AreEqual(_data.Leveling.MaxPlayerLevel, PlayerLevelRules.LevelOf(_s.PlayerExp, _data.Leveling));
+            foreach (var levels in new[] { 0, -1, _data.Leveling.MaxPlayerLevel + 1 })
+                Assert.AreEqual((int)CommandCode.Invalid, Send((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, levels)).Code, "levels " + levels);
+        }
+
+        [Test]
         public void DevSkip_RejectedWhenDevOff()
         {
             var server = Local();
             server.RejectDev = true;
             Assert.AreEqual(CommandCode.DevOnly, Code(server.DevSkipCafeTimeAsync("r", 3600)));
+            Assert.AreEqual(CommandCode.DevOnly, Code(server.DevAddPlayerLevelsAsync("r2", 1)));
         }
 
         // Server trong bộ nhớ nối đúng từng lệnh: mỗi lệnh trả mã (hoặc đổi state) mà chỉ luật của nó cho ra.

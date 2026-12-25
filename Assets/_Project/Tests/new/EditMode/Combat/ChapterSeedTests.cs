@@ -46,7 +46,9 @@ namespace BunDauPeo.Tests
         public void Seed_UnionEqualsExistingStageOrder()
         {
             var config = Config();
-            CollectionAssert.AreEqual(FlatOrder, config.Stages.Items.Select(s => s.Id).ToArray());
+            // Ải của mèo khách không thuộc chương nào, nằm sau cùng (spec Quán 3.5).
+            CollectionAssert.AreEqual(FlatOrder.Append("st_order_01"), config.Stages.Items.Select(s => s.Id).ToArray());
+            Assert.IsTrue(config.Stages.Items[^1].OffChapter);
             CollectionAssert.AreEqual(FlatOrder, config.Chapters.Items.SelectMany(c => c.Stages).Select(s => s.Id).ToArray());
             CollectionAssert.AreEqual(new[] { 10, 10 }, config.Chapters.Items.Select(c => c.Stages.Count).ToArray());
         }
@@ -70,7 +72,7 @@ namespace BunDauPeo.Tests
         {
             var fields = typeof(StageData).GetFields().Select(f => f.Name).ToArray();
             CollectionAssert.DoesNotContain(fields, "IsBoss");
-            Assert.That(fields, Has.None.Contain("Chapter"));
+            Assert.That(fields.Where(f => f != nameof(StageData.OffChapter)), Has.None.Contain("Chapter"));
 
             var data = ServerDataExport.BuildFromProject(out var errors);
             CollectionAssert.IsEmpty(errors);
@@ -88,7 +90,7 @@ namespace BunDauPeo.Tests
                 $"st_1_7|{battle}|10|0,200,1|0,40,0",
                 $"st_1_8|{battle}|10|0,200,1|0,40,0",
                 $"st_1_9|{battle}|10|0,200,1|0,40,0",
-                $"st_1_10|{battle}|10|0,500,1|0,100,1",
+                $"st_1_10|{battle}|10|0,500,1|0,100,3",
                 $"st_2_1|{battle}|10|0,250,0|0,50,0",
                 $"st_2_2|{battle}|10|0,250,0|0,50,0",
                 $"st_2_3|{battle}|10|0,250,0|0,50,0",
@@ -99,6 +101,7 @@ namespace BunDauPeo.Tests
                 $"st_2_8|{battle}|10|0,250,0|0,50,0",
                 $"st_2_9|{battle}|10|0,250,0|0,50,0",
                 $"st_2_10|{battle}|10|0,500,0|0,100,0",
+                $"st_order_01|{battle}|10|0,200,1|0,40,0",
             };
             var actual = data.Stages.Select(st =>
                 $"{st.Id}|{st.Kind}|{st.StaminaCost}|{st.FirstClear.Coin},{st.FirstClear.Gem},{st.FirstClear.Items.Count}|{st.Repeat.Coin},{st.Repeat.Gem},{st.Repeat.Items.Count}").ToArray();
@@ -209,7 +212,7 @@ namespace BunDauPeo.Tests
             ProjectSetup.Run();
             var config = Config();
             CollectionAssert.IsEmpty(config.Validate());
-            CollectionAssert.AreEqual(FlatOrder, config.Stages.Items.Select(s => s.Id).ToArray());
+            CollectionAssert.AreEqual(FlatOrder.Append("st_order_01"), config.Stages.Items.Select(s => s.Id).ToArray());
             Assert.AreEqual(2, config.Chapters.Items.Count);
         }
 

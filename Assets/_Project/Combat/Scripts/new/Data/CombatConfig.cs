@@ -65,12 +65,16 @@ namespace BunDauPeo.Combat
             CheckChapters(errors);
         }
 
-        // Hợp các chapter theo thứ tự phải đúng bằng StageCatalog (cùng phần tử, cùng thứ tự, mỗi màn đúng một chapter).
+        // Hợp các chapter theo thứ tự phải đúng bằng StageCatalog trừ ải ngoài chương (cùng phần tử, cùng thứ tự, mỗi màn đúng một chapter).
         private void CheckChapters(List<string> errors)
         {
             if (_chapters == null || _chapters.Items.Count == 0) return;
 
             foreach (var error in _chapters.Validate()) errors.Add($"Chapters: {error}");
+
+            var stages = new List<StageDefinition>();
+            foreach (var stage in _stages.Items)
+                if (stage == null || !stage.OffChapter) stages.Add(stage);
 
             var parts = new HashSet<(int, int)>();
             var flat = 0;
@@ -87,12 +91,12 @@ namespace BunDauPeo.Combat
                 foreach (var stage in chapter.Stages)
                 {
                     if (stage == null) continue;
-                    if (flat >= _stages.Items.Count || _stages.Items[flat] != stage) mismatch = true;
+                    if (flat >= stages.Count || stages[flat] != stage) mismatch = true;
                     flat++;
                 }
             }
 
-            if (mismatch || flat != _stages.Items.Count)
+            if (mismatch || flat != stages.Count)
                 errors.Add("Chapters: stages of all chapters in order must equal Stages exactly");
         }
 

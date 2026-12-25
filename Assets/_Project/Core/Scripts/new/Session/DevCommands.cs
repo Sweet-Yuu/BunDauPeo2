@@ -33,6 +33,10 @@ namespace BunDauPeo.Core
 
         public Task<bool> GrantItemAsync(string itemId, long count) => RunAsync("DevGrantItem", id => _server.DevGrantItemAsync(id, itemId, count));
 
+        public Task<bool> SkipCafeTimeAsync(int seconds) => RunAsync("DevSkipCafeTime", id => _server.DevSkipCafeTimeAsync(id, seconds));
+
+        public Task<bool> AddPlayerLevelsAsync(int levels) => RunAsync("DevAddPlayerLevels", id => _server.DevAddPlayerLevelsAsync(id, levels));
+
         private async Task<bool> RunAsync(string name, Func<string, Task<OnlineResult<CommandResponse>>> call)
         {
             var result = await _gate.RunAsync(call);

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6503079bd0bd51744969c6377e9ad594, type: 3}
+  m_Name: FishingConfig
+  m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FishingConfig
+  _turnsPerDay: 5
+  _hotMultiplier: 3
+  _weights: 410000001c00000007000000
+  _fish:
+  - ItemId: item_catch_silver
+    SellCoin: 20
+  - ItemId: item_catch_perch
+    SellCoin: 20
+  - ItemId: item_catch_koi
+    SellCoin: 60
+  - ItemId: item_catch_puffer
+    SellCoin: 60
+  - ItemId: item_catch_gold
+    SellCoin: 0
+  _zoneSize: 0.3
+  _pull: 2.4
+  _gravity: 1.8
+  _fillPerSecond: 0.06
+  _drainPerSecond: 0.09
+  _fishSpeed:
+  - 0.35
+  - 0.5
+  - 0.7

@@ -276,7 +276,7 @@ namespace BunDauPeo.EditorTools
         private static string SizedName(string name, Sprite sprite) => $"{name}_PH_{Mathf.RoundToInt(sprite.rect.width)}x{Mathf.RoundToInt(sprite.rect.height)}";
 
         // Ảnh theo kích thước thật (pivot giữa), đặt sao cho tâm ảnh ở `center`.
-        private static SpriteRenderer PlaceArt(Transform parent, string name, Sprite sprite, Vector2 center, int order, float scale = 1f)
+        internal static SpriteRenderer PlaceArt(Transform parent, string name, Sprite sprite, Vector2 center, int order, float scale = 1f)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -550,7 +550,7 @@ namespace BunDauPeo.EditorTools
 
         // Người (spec 5.6): gốc ở chân; Shadow cố định, Figure (hình mèo `Cat_*_PH`) nhún, co giãn và quay mặt khi đi. `size` = bề rộng danh định (đơn vị thế giới); ảnh mèo cao ~0,78.
         // Hình mèo thật của từng người do RestaurantView gán lúc chạy từ `_cats`; hình trong template chỉ là mặc định.
-        private static Transform BuildPerson(string name, Transform parent, float size)
+        internal static Transform BuildPerson(string name, Transform parent, float size)
         {
             var k = size / 0.5f;
             var root = new GameObject(name, typeof(SortingGroup)).transform;

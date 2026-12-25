@@ -65,9 +65,6 @@ namespace BunDauPeo.Rules
             return false;
         }
 
-        public static bool IsQuestStage(GameData d, string stageId) =>
-            d.Cafe.Guests.Exists(g => IsBattle(g.Hidden, stageId) || g.Quests.Exists(q => IsBattle(q, stageId)));
-
         static bool IsBattle(QuestData q, string stageId) =>
             !string.IsNullOrEmpty(stageId) && q.Kind == (int)QuestKind.Battle && q.StageId == stageId;
 

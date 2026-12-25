@@ -76,6 +76,9 @@ namespace BunDauPeo.Combat
 
         public event Action Changed;
 
+        // Ải ngoài chương nào đang là nhiệm vụ của mèo khách (phần quán đặt vào); chưa đặt thì mọi ải ngoài chương đều khoá.
+        public Func<string, bool> QuestStageOpen { get; set; }
+
         // ---- Cốt truyện màn (demo, D-020): mở khi màn nằm trong ClearedStages; "đã xem" = PlayerSave.StageStorySeen ----
         public bool HasStory(string id) => TryGetStage(id, out var stage) && stage.Story != null && stage.Story.Count > 0;
 
@@ -126,9 +129,13 @@ namespace BunDauPeo.Combat
         {
             var index = IndexOf(id);
             if (index < 0) return StageStatus.Unknown;
+            var offChapter = _catalog.Items[index].OffChapter;
+            if (offChapter && QuestStageOpen?.Invoke(id) != true) return StageStatus.Locked;
             if (_save.ClearedStages.Contains(id)) return StageStatus.Cleared;
-            if (index == 0) return StageStatus.Available;
-            var previous = _catalog.Items[index - 1];
+            if (offChapter) return StageStatus.Available;
+            var before = Neighbour(index, -1);
+            if (before < 0) return StageStatus.Available;
+            var previous = _catalog.Items[before];
             return previous != null && _save.ClearedStages.Contains(previous.Id) ? StageStatus.Available : StageStatus.Locked;
         }
 
@@ -324,11 +331,21 @@ namespace BunDauPeo.Combat
 
         public StageDefinition Find(string id) => TryGetStage(id, out var stage) ? stage : null;
 
-        // Màn đứng ngay sau màn này trong danh mục (có thể là Truyện hoặc sang chương khác); null nếu là màn cuối.
+        // Màn đứng ngay sau màn này trong danh mục (có thể là Truyện hoặc sang chương khác); null nếu là màn cuối hoặc ải ngoài chương.
         public StageDefinition NextStage(string id)
         {
             var index = IndexOf(id);
-            return index >= 0 && index + 1 < _catalog.Items.Count ? _catalog.Items[index + 1] : null;
+            if (index < 0 || _catalog.Items[index].OffChapter) return null;
+            var next = Neighbour(index, 1);
+            return next < 0 ? null : _catalog.Items[next];
+        }
+
+        // Vị trí màn liền kề, bỏ qua ải ngoài chương; -1 nếu hết danh mục.
+        private int Neighbour(int index, int step)
+        {
+            for (var i = index + step; i >= 0 && i < _catalog.Items.Count; i += step)
+                if (_catalog.Items[i] == null || !_catalog.Items[i].OffChapter) return i;
+            return -1;
         }
 
         private int IndexOf(string id)

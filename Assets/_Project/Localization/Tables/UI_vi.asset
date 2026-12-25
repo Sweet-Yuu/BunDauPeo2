@@ -2332,76 +2332,76 @@ MonoBehaviour:
     m_Localized: "Nh\u1EADn t\u1EEB: quay tr\xF9ng nh\xE2n v\u1EADt"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670612086784
-    m_Localized: "Rau th\u1EED"
+  - m_Id: 3501278483410961
+    m_Localized: "B\u1EBFp \u0111ang s\u1EEDa"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670612086785
-    m_Localized: "Item th\u1EED cho Editor."
+  - m_Id: 3501278483410960
+    m_Localized: "Ch\u01B0a c\xF3 B\u1EBFp"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670612086786
-    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+  - m_Id: 3501278483410959
+    m_Localized: "N\u1EA5u"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670985379840
-    m_Localized: "N\u1EA5m hi\u1EBFm th\u1EED"
+  - m_Id: 3501278483410958
+    m_Localized: "C\xF3 tr\xEAn qu\u1EA7y: {0}"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670985379841
-    m_Localized: "Item th\u1EED cho Editor."
+  - m_Id: 3501278483410957
+    m_Localized: "{0} Coin / ph\u1EA7n"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657670985379842
-    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+  - m_Id: 3501278483410956
+    m_Localized: "\u0110\u1ED5i m\xF3n sau {0}"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671375450112
-    m_Localized: "M\xF3n th\u1EED"
+  - m_Id: 3501278483410955
+    m_Localized: "TREND \xD72"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671375450113
-    m_Localized: "Item th\u1EED cho Editor."
+  - m_Id: 3501278483410954
+    m_Localized: "\xD72"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671375450114
-    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+  - m_Id: 3501278483410953
+    m_Localized: "KatBook \xB7 Hot h\xF4m nay"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671769714688
-    m_Localized: "B\u1EA3n thi\u1EBFt k\u1EBF th\u1EED"
+  - m_Id: 3501278483410952
+    m_Localized: Hot
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671769714689
-    m_Localized: "Item th\u1EED cho Editor."
+  - m_Id: 3501278483410951
+    m_Localized: "Hot h\xF4m nay"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657671769714690
-    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+  - m_Id: 3501278483410950
+    m_Localized: "C\xF2n {0}"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672226893824
-    m_Localized: "\u0110\xE1 th\u0103ng c\u1EA5p th\u1EED"
+  - m_Id: 3501278483410949
+    m_Localized: '{0} Coin'
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672226893825
-    m_Localized: "Item th\u1EED cho Editor."
+  - m_Id: 3501278483410948
+    m_Localized: "{0} gi\u1EDD {1} ph\xFAt"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672226893826
-    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+  - m_Id: 3501278483410947
+    m_Localized: "{0} gi\u1EDD"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672654712832
-    m_Localized: "V\xE9 qu\xE9t th\u1EED"
+  - m_Id: 3501278483410946
+    m_Localized: "{0} ph\xFAt"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672654712833
-    m_Localized: "Item th\u1EED cho Editor."
+  - m_Id: 3501278483410945
+    m_Localized: "{0} gi\xE2y"
     m_Metadata:
       m_Items: []
-  - m_Id: 2657672654712834
-    m_Localized: "Nh\u1EADn t\u1EEB: n\xFAt DEV"
+  - m_Id: 3501278483410944
+    m_Localized: '{0}g {1:00}p'
     m_Metadata:
       m_Items: []
   - m_Id: 2709831576416256
@@ -2695,7 +2695,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3007712006991872
-    m_Localized: "N\u1EA5m r\u1EEBng qu\xFD"
+    m_Localized: "Matcha h\u1EA3o h\u1EA1ng"
     m_Metadata:
       m_Items: []
   - m_Id: 3007712111849472
@@ -2707,7 +2707,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3007713118482432
-    m_Localized: "M\u1EADt ong n\xFAi"
+    m_Localized: "Tr\u1EE9ng c\xE1 mu\u1ED1i"
     m_Metadata:
       m_Items: []
   - m_Id: 3007713118482433
@@ -3262,6 +3262,311 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3215347318747137
     m_Localized: "Rung v\xE0 ch\u1EDBp: T\u1EAFt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253044957184
+    m_Localized: "C\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253242089472
+    m_Localized: "Nguy\xEAn li\u1EC7u n\u1EA5u m\xF3n \u1EDF B\u1EBFp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501253242089473
+    m_Localized: "Nh\u1EADn t\u1EEB: Ao c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302464
+    m_Localized: "S\u1EEFa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302465
+    m_Localized: "Nguy\xEAn li\u1EC7u n\u1EA5u m\xF3n \u1EDF B\u1EBFp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501260154302466
+    m_Localized: "Nh\u1EADn t\u1EEB: Tr\u1EA1i s\u1EEFa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873408
+    m_Localized: "Tr\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873409
+    m_Localized: "Nguy\xEAn li\u1EC7u n\u1EA5u m\xF3n \u1EDF B\u1EBFp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501261353873410
+    m_Localized: "Nh\u1EADn t\u1EEB: V\u01B0\u1EDDn tr\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558272
+    m_Localized: "B\u1EA3n thi\u1EBFt k\u1EBF c\u1EA5p 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558273
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng c\xF4ng tr\xECnh l\xEAn c\u1EA5p 2."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501262469558274
+    m_Localized: "Nh\u1EADn t\u1EEB: th\u1EAFng m\xE0n 1-10"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077312
+    m_Localized: "B\u1EA3n thi\u1EBFt k\u1EBF c\u1EA5p 3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077313
+    m_Localized: "D\xF9ng \u0111\u1EC3 n\xE2ng c\xF4ng tr\xECnh l\xEAn c\u1EA5p 3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501263560077314
+    m_Localized: "Nh\u1EADn t\u1EEB: th\u1EAFng m\xE0n 1-10"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819136
+    m_Localized: "C\xE1 b\u1EA1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819137
+    m_Localized: "C\xE1 th\u01B0\u1EDDng, b\xE1n \u0111\u01B0\u1EE3c Coin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501264633819138
+    m_Localized: "Nh\u1EADn t\u1EEB: C\xE2u c\xE1 \u1EDF Ao c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498944
+    m_Localized: "C\xE1 r\xF4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498945
+    m_Localized: "C\xE1 th\u01B0\u1EDDng, b\xE1n \u0111\u01B0\u1EE3c Coin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501265900498946
+    m_Localized: "Nh\u1EADn t\u1EEB: C\xE2u c\xE1 \u1EDF Ao c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818624
+    m_Localized: "C\xE1 koi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818625
+    m_Localized: "C\xE1 hi\u1EBFm, b\xE1n \u0111\u01B0\u1EE3c nhi\u1EC1u Coin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501267137818626
+    m_Localized: "Nh\u1EADn t\u1EEB: C\xE2u c\xE1 \u1EDF Ao c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180096
+    m_Localized: "C\xE1 n\xF3c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180097
+    m_Localized: "C\xE1 hi\u1EBFm, b\xE1n \u0111\u01B0\u1EE3c nhi\u1EC1u Coin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501268786180098
+    m_Localized: "Nh\u1EADn t\u1EEB: C\xE2u c\xE1 \u1EDF Ao c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248512
+    m_Localized: "C\xE1 v\xE0ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248513
+    m_Localized: "C\xE1 huy\u1EC1n tho\u1EA1i, kh\xF4ng b\xE1n. M\xE8o kh\xE1ch quen
+      r\u1EA5t th\xEDch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501270061248514
+    m_Localized: "Nh\u1EADn t\u1EEB: C\xE2u c\xE1 \u1EDF Ao c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410962
+    m_Localized: "{0} \xB7 C\u1EA5p {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410963
+    m_Localized: "{0} \xB7 \u0111ang x\xE2y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410964
+    m_Localized: "{0} \xB7 \u0111ang n\xE2ng l\xEAn c\u1EA5p {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410965
+    m_Localized: "Xong ngay \xB7 {0} Gem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410966
+    m_Localized: "D\xF9ng {0} Gem \u0111\u1EC3 xong ngay?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410967
+    m_Localized: "\u0110\u1ED3ng \xFD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410968
+    m_Localized: "Kh\xF4ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410969
+    m_Localized: "\u0110ang c\xF3 {0}/{1} {2} \xB7 \u0111\u1EA7y sau {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410970
+    m_Localized: "Kho \u0111\u1EA7y: {0}/{1} {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410971
+    m_Localized: Thu {0} {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410972
+    m_Localized: "Ch\u01B0a c\xF3 g\xEC \u0111\u1EC3 thu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410973
+    m_Localized: "M\u1ED7i m\u1EBB {0} ph\u1EA7n \xB7 qu\u1EA7y {1}/{2} ph\u1EA7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410974
+    m_Localized: "\u0110\xE3 \u0111\u1EA1t c\u1EA5p cao nh\u1EA5t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410975
+    m_Localized: "N\xE2ng c\u1EA5p"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410976
+    m_Localized: "N\xE2ng l\xEAn c\u1EA5p {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410977
+    m_Localized: "N\xE2ng \xB7 {0} Coin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410978
+    m_Localized: "S\u1EA3n l\u01B0\u1EE3ng: {0}/gi\u1EDD \u2192 {1}/gi\u1EDD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410979
+    m_Localized: "Kho c\xF4ng tr\xECnh: {0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410980
+    m_Localized: "M\u1ED7i m\u1EBB: {0} \u2192 {1} ph\u1EA7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410981
+    m_Localized: "S\u1EE9c ch\u1EE9a qu\u1EA7y: {0} \u2192 {1} ph\u1EA7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410982
+    m_Localized: "C\u1EA5p ng\u01B0\u1EDDi ch\u01A1i {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410983
+    m_Localized: Coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410984
+    m_Localized: "Kho c\xF2n ch\u1ED7 \u0111\u1EC3 thu \u0111\u1EE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410985
+    m_Localized: "B\u1EBFp kh\xF4ng c\xF3 m\u1EBB n\xE0o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410986
+    m_Localized: "\u0111\u1EE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410987
+    m_Localized: "thi\u1EBFu {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410988
+    m_Localized: "\u0111ang n\u1EA5u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410989
+    m_Localized: "N\xE2ng m\u1EA5t {0}, trong l\xFAc \u0111\xF3 kh\xF4ng ra {1}.
+      N\xE2ng \u0111\u01B0\u1EE3c nhi\u1EC1u c\xF4ng tr\xECnh c\xF9ng l\xFAc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410990
+    m_Localized: "N\xE2ng m\u1EA5t {0}, trong l\xFAc \u0111\xF3 kh\xF4ng n\u1EA5u
+      \u0111\u01B0\u1EE3c. N\xE2ng \u0111\u01B0\u1EE3c nhi\u1EC1u c\xF4ng tr\xECnh
+      c\xF9ng l\xFAc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410991
+    m_Localized: "Ch\u1ED7 {0}: tr\u1ED1ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410992
+    m_Localized: "{0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410993
+    m_Localized: "Ch\u1EDD qu\u1EA7y tr\u1ED1ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410994
+    m_Localized: "Ch\u1ED7 n\xE0y \u0111ang n\u1EA5u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410995
+    m_Localized: "Qu\u1EA7y: {0}/{1} ph\u1EA7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410996
+    m_Localized: "Qu\u1EA7y: {0}/{1} ph\u1EA7n, \u0111\u1EA7y. B\xE1n b\u1EDBt th\xEC
+      m\u1EBB ch\u1EDD t\u1EF1 ra qu\u1EA7y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410997
+    m_Localized: "Ch\u1ECDn m\xF3n cho ch\u1ED7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410998
+    m_Localized: "Ch\u1ED7 {0} \u0111ang n\u1EA5u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483410999
+    m_Localized: "C\u1EA7n m\u1ED7i ph\u1EA7n: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411000
+    m_Localized: "{0} {1} (c\xF3 {2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411001
+    m_Localized: "N\u1EA5u {0} \xB7 b\xE1n \u0111\u01B0\u1EE3c {1} Coin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411002
+    m_Localized: "N\u1EA5u {0} ph\u1EA7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411003
+    m_Localized: "Thi\u1EBFu nguy\xEAn li\u1EC7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411004
+    m_Localized: "Kh\xF4ng \u0111\u1EE7 Gem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411005
+    m_Localized: "Kho nguy\xEAn li\u1EC7u \u0111\u1EA7y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278483411006
+    m_Localized: "Ch\u01B0a l\xE0m \u0111\u01B0\u1EE3c, th\u1EED l\u1EA1i nh\xE9"
     m_Metadata:
       m_Items: []
   references:

@@ -398,6 +398,10 @@ namespace BunDauPeo.Core
             Command(nameof(DevSkipCafeTimeAsync), requestId,
                 (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevSkipCafeTime(s, _data, c, seconds));
 
+        public Task<OnlineResult<CommandResponse>> DevAddPlayerLevelsAsync(string requestId, int levels) =>
+            Command(nameof(DevAddPlayerLevelsAsync), requestId,
+                (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevAddPlayerLevels(s, _data, levels));
+
         private async Task<OnlineResult<CommandResponse>> Command(string name, string requestId,
             Func<ServerState, ServerContext, HandlerOutcome> handler)
         {

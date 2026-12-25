@@ -607,6 +607,142 @@ MonoBehaviour:
     m_Key: ChessSkill_crowned_wrath.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 3501274633039872
+    m_Key: yard_flower.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501275606118400
+    m_Key: yard_bench.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501276008771584
+    m_Key: yard_tree.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501276394647552
+    m_Key: yard_lamp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501276847632384
+    m_Key: st_order_01.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501277275451392
+    m_Key: building_kitchen.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501277728436224
+    m_Key: building_fish_pond.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278131089408
+    m_Key: building_milk_farm.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278550519808
+    m_Key: building_tea_garden.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278953172992
+    m_Key: dish_milk_tea.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501278953172993
+    m_Key: dish_milk_tea.post
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501279351631872
+    m_Key: dish_fish_soup.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501279351631873
+    m_Key: dish_fish_soup.post
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501279758479360
+    m_Key: dish_tea_fish.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501279758479361
+    m_Key: dish_tea_fish.post
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501280165326848
+    m_Key: dish_matcha_latte.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501280169521152
+    m_Key: dish_matcha_latte.post
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501280576368640
+    m_Key: dish_caviar_sushi.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501280576368641
+    m_Key: dish_caviar_sushi.post
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501280983216128
+    m_Key: dish_matcha_cream.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501280983216129
+    m_Key: dish_matcha_cream.post
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501281385869312
+    m_Key: guest_01.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501281385869313
+    m_Key: guest_01.quest_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501281385869314
+    m_Key: guest_01.line_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282304421888
+    m_Key: guest_01.quest_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282304421889
+    m_Key: guest_01.line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282673520640
+    m_Key: guest_01.quest_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282673520641
+    m_Key: guest_01.line_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283063590912
+    m_Key: guest_01.quest_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283063590913
+    m_Key: guest_01.line_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283449466880
+    m_Key: guest_01.quest_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283449466881
+    m_Key: guest_01.line_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283831148544
+    m_Key: guest_01.quest_hidden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283831148545
+    m_Key: guest_01.line_hidden
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

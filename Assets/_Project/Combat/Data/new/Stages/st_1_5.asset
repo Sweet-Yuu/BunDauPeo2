@@ -57,4 +57,5 @@ MonoBehaviour:
     Attack: 26
     CritPercent: 10
   _isBoss: 0
+  _offChapter: 0
   _story: {fileID: 11400000, guid: dfd57eb9acc28cc4fa8465cd6dce730d, type: 2}

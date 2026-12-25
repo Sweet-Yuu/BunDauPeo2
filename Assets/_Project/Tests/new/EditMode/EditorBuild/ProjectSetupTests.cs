@@ -602,7 +602,7 @@ namespace BunDauPeo.Tests
             Assert.IsNotNull(config);
             CollectionAssert.IsEmpty(config.Validate());
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<StageCatalog>(ProjectSetup.StageCatalogPath), config.Stages);
-            Assert.AreEqual(20, config.Stages.Items.Count);
+            Assert.AreEqual(21, config.Stages.Items.Count, "20 chapter stages and the guest stage");
         }
 
         [Test]
@@ -634,7 +634,7 @@ namespace BunDauPeo.Tests
                 ("st_2_10", StageKind.Battle, 10, new[] { Gem(500) }, new[] { Gem(100) }),
             };
 
-            var items = SampleCombatConfig().Stages.Items;
+            var items = SampleCombatConfig().Stages.Items.Where(s => !s.OffChapter).ToList();
             Assert.AreEqual(expected.Length, items.Count);
             for (var i = 0; i < expected.Length; i++)
             {

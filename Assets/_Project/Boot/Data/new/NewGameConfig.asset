@@ -23,4 +23,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e43fd4f2422248445a4e850fa2c56dae, type: 2}
   - {fileID: 11400000, guid: 3c4fc4b71d7c4b34685f3a163f6a8327, type: 2}
   - {fileID: 11400000, guid: 45f72ea9db89ca147bcffff5a7eecaab, type: 2}
-  _startingItems: []
+  _startingItems:
+  - Id: item_fish
+    Count: 10
+  - Id: item_milk
+    Count: 10
+  - Id: item_tea
+    Count: 10

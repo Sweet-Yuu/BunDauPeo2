@@ -24,11 +24,10 @@ namespace BunDauPeo.Boot
         [SerializeField] private MissionCatalog _missionCatalog;
         [SerializeField] private ItemCatalog _itemCatalog;
         [SerializeField] private ChessConfig _chessConfig;
+        [SerializeField] private CafeConfig _cafeConfig;
         [SerializeField] private string _startScene;
         // Quá hạn này mà bảng chữ chưa nạp xong (mạng web lỗi) thì vẫn vào Tiêu đề.
         [SerializeField] private float _textLoadTimeoutSeconds;
-
-        public const string DevItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog_Dev_PH.asset";
 
         // Chỉ bản khởi động thành công mới là "active"; nạp lại scene Boot sẽ sinh bản thứ hai và hai session cùng ghi đè save của nhau.
         private static GameBootstrap _active;
@@ -122,6 +121,12 @@ namespace BunDauPeo.Boot
                 return;
             }
 
+            if (_cafeConfig == null)
+            {
+                Debug.LogError($"{nameof(GameBootstrap)}: field {nameof(_cafeConfig)} is not assigned.", this);
+                return;
+            }
+
             if (_active != null && _active != this)
             {
                 Destroy(gameObject);
@@ -135,20 +140,14 @@ namespace BunDauPeo.Boot
 
             // Dữ liệu cân bằng dựng một lần từ các SO: server Local dùng để chạy luật, máy so mã băm với server thật.
             var gameData = GameDataBuilder.Build(_catalog, _bannerCatalog, _starConfig, _combatConfig, _newGameConfig, _missionCatalog,
-                _itemCatalog, _levelConfig, _restaurantConfig, _chessConfig);
+                _itemCatalog, _levelConfig, _restaurantConfig, _chessConfig, _cafeConfig);
 
-            ItemCatalog devItems = null;
             var server = ServerFactory != null
                 ? ServerFactory()
                 : ServerChoice.Create(Application.isEditor, UseUgsInEditor, Debug.isDebugBuild);
             if (server == null)
             {
                 // Editor chế độ Local: bản đệm làm dữ liệu "server" để tiến độ còn qua các lần Play.
-#if UNITY_EDITOR
-                // Nút DEV "+Item" cấp Item thử (DevGrantItem); chỉ vào dữ liệu của server Local trong Editor, không vào bản xuất cho server thật.
-                devItems = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemCatalog>(DevItemCatalogPath);
-                if (devItems != null) gameData.Items.AddRange(GameDataBuilder.ItemsOf(devItems));
-#endif
                 var local = new LocalGameServer(gameData);
                 if (cached != null) local.Seed(JsonUtility.ToJson(cached));
                 server = local;
@@ -163,10 +162,10 @@ namespace BunDauPeo.Boot
             if (account == null && server is Online.UgsGameServer ugs) account = new Online.UgsAccountService(ugs.Environment, allowUserPass: !WebDemo.IsWeb,
                 itch: WebDemo.IsWeb ? new ItchAuthorizer(new Online.ItchBrowser()) : null);
             _startup = new OnlineStartup(server, new ServerTime(), SavePath, _catalog, _newGameConfig, _bannerCatalog,
-                _restaurantConfig, _combatConfig, _starConfig, gameData, gameObject, account, _levelConfig);
+                _restaurantConfig, _combatConfig, _starConfig, gameData, gameObject, account, _levelConfig, _cafeConfig);
             // Cache có thể null (game mới): khi đó chỉ giữ trong bộ nhớ tới lúc session dựng (Bind lưu hộ).
             _startup.Sound = new SoundSettings(cached, () => cached == null || new SaveService(SavePath).Save(cached));
-            _startup.Items = new ItemLookup(_itemCatalog, devItems);
+            _startup.Items = new ItemLookup(_itemCatalog);
             _startup.RegisterBase();
 
             _active = this;
@@ -209,6 +208,7 @@ namespace BunDauPeo.Boot
         {
             _startup?.Sync?.Tick(Time.unscaledDeltaTime);
             _startup?.Coins?.Tick(Time.unscaledDeltaTime);
+            _startup?.Sales?.Tick(Time.unscaledDeltaTime);
         }
 
         // Heartbeat TRƯỚC Persist, gọi tường minh vì Unity không đảm bảo thứ tự giữa các MonoBehaviour (spec 10).
@@ -226,6 +226,7 @@ namespace BunDauPeo.Boot
             _startup?.Restaurant?.OnAppPause();
             _startup?.Session?.Persist();
             _ = _startup?.Coins?.FlushAsync();
+            _ = _startup?.Sales?.FlushAsync();
             _ = _startup?.Sync?.FlushAsync();
         }
     }

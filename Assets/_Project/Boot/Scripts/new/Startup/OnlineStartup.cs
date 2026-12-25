@@ -26,6 +26,7 @@ namespace BunDauPeo.Boot
         private readonly CombatConfig _combatConfig;
         private readonly StarConfig _starConfig;
         private readonly LevelConfig _levelConfig;
+        private readonly CafeConfig _cafeConfig;
         private readonly GameData _data;
         private readonly CommandGate _gate = new(CommandGate.RealtimeDelay);
         private readonly GameObject _host;
@@ -44,10 +45,11 @@ namespace BunDauPeo.Boot
         public OnlineStartup(IGameServer server, ServerTime time, string savePath, CharacterCatalog catalog,
             NewGameConfig newGame, GachaBannerCatalog banners, RestaurantConfig restaurantConfig,
             CombatConfig combatConfig, StarConfig starConfig, GameData data, GameObject host, IAccountService account = null,
-            LevelConfig levelConfig = null)
+            LevelConfig levelConfig = null, CafeConfig cafeConfig = null)
         {
             // Test dựng thẳng không có asset thì dùng số khởi điểm trong code.
             _levelConfig = levelConfig != null ? levelConfig : ScriptableObject.CreateInstance<LevelConfig>();
+            _cafeConfig = cafeConfig != null ? cafeConfig : ScriptableObject.CreateInstance<CafeConfig>();
             _account = account ?? new LocalAccountService();
             _server = server ?? throw new ArgumentNullException(nameof(server));
             _time = time ?? throw new ArgumentNullException(nameof(time));
@@ -73,6 +75,7 @@ namespace BunDauPeo.Boot
         public RestaurantService Restaurant { get; private set; }
         public CloudSync Sync { get; private set; }
         public RestaurantCoinQueue Coins { get; private set; }
+        public DishSaleQueue Sales { get; private set; }
         public CommandGate Gate => _gate;
         public bool IsStarted => Session != null;
 
@@ -148,11 +151,13 @@ namespace BunDauPeo.Boot
             Sync?.Stop();
             // Scene quán huỷ sau khi về Tiêu đề vẫn báo Left: không gửi Coin chờ của phiên cũ qua cổng dùng chung.
             _ = Coins?.SuspendAsync();
+            _ = Sales?.SuspendAsync();
             _runner = null;
             Session = null;
             Restaurant = null;
             Sync = null;
             Coins = null;
+            Sales = null;
             Sound?.Unbind();
             ServiceLocator.Clear();
             RegisterBase();
@@ -285,16 +290,20 @@ namespace BunDauPeo.Boot
             if (sync != null) await sync.StopAsync();
             // Gửi nốt Coin quán cho người chơi cũ rồi ngừng, để số chờ không cộng vào tài khoản mới.
             var coins = Coins;
+            var sales = Sales;
             if (coins != null)
             {
                 await coins.FlushAsync();
                 await coins.SuspendAsync();
+                await sales.FlushAsync();
+                await sales.SuspendAsync();
             }
 
             var result = await signIn();
             if (!result.Ok)
             {
                 coins?.Resume();
+                sales?.Resume();
                 if (sync != null)
                 {
                     sync.Resume();
@@ -311,10 +320,11 @@ namespace BunDauPeo.Boot
         }
 
         // Xoá tài khoản (spec 5.8): server xoá dữ liệu và tài khoản trước; lỗi thì không xoá gì trên máy và đẩy lại save.
-        private async Task<OnlineStatus> DeleteAccountAsync(CloudSync sync, RestaurantCoinQueue coins)
+        private async Task<OnlineStatus> DeleteAccountAsync(CloudSync sync, RestaurantCoinQueue coins, DishSaleQueue sales)
         {
             await sync.StopAsync();
             await coins.SuspendAsync();
+            await sales.SuspendAsync();
             var status = await _server.DeleteAccountAsync();
             if (status != OnlineStatus.Ok)
             {
@@ -322,6 +332,7 @@ namespace BunDauPeo.Boot
                 sync.Resume();
                 sync.MarkDirty();
                 coins.Resume();
+                sales.Resume();
                 return status;
             }
 
@@ -380,7 +391,19 @@ namespace BunDauPeo.Boot
             var playerLevel = new PlayerLevelService(session.Save, _levelConfig, session.Persist);
             session.StateApplied += playerLevel.NotifyStateApplied;
             var coins = new RestaurantCoinQueue(_server, _gate, session.Wallet, session.ApplyServerState);
-            var purchase = new FurniturePurchase(_server, _gate, session.ApplyServerState, coins.Stage);
+            var cafe = new CafeService(session.Save, _data, session.Wallet, _server, _gate, session.ApplyServerState,
+                () => _time.UtcNow, _cafeConfig.SellFlushSeconds);
+            session.StateApplied += cafe.Rebuild;
+            ServiceLocator.Register(cafe);
+            ServiceLocator.Register(_cafeConfig);
+            // Coin đang hiện mà server chưa có phải tới server trước lệnh tiêu Coin. Cổng chỉ có một chỗ nên khi cả hai cùng chờ thì Coin quán cũ đi trước.
+            void StageEarnings()
+            {
+                coins.Stage();
+                cafe.Sales.Stage();
+            }
+
+            var purchase = new FurniturePurchase(_server, _gate, session.ApplyServerState, StageEarnings);
             var restaurant = new RestaurantService(_restaurantConfig, session.Save, session.Wallet, session.Roster,
                 new System.Random(), new ServerClock(_time), _levelConfig, session.Persist, playerLevel,
                 payFurniture: purchase.PayAsync);
@@ -395,7 +418,7 @@ namespace BunDauPeo.Boot
             ServiceLocator.Register(stars);
 
             var characterLevels = new CharacterLevelService(session.Save, session.Roster, session.Wallet, _catalog, _levelConfig,
-                _server, _gate, session.ApplyServerState, coins.Stage);
+                _server, _gate, session.ApplyServerState, StageEarnings);
             ServiceLocator.Register(_starConfig);
             ServiceLocator.Register(_levelConfig);
             ServiceLocator.Register(playerLevel);
@@ -403,7 +426,7 @@ namespace BunDauPeo.Boot
 
             var stamina = new StaminaService(session.Save, _combatConfig, () => _time.UtcNow);
             var progress = new StageProgressService(session.Save, _combatConfig.Stages, stamina,
-                _server, _gate, session.ApplyServerState, session.Persist);
+                _server, _gate, session.ApplyServerState, session.Persist) { QuestStageOpen = cafe.QuestStageOpen };
             var combat = new CombatService(_combatConfig, stars, playerLevel, stamina, progress, session.Persist, _server, _gate, session.ApplyServerState, _data);
             ServiceLocator.Register(combat);
             session.ResetCompleted += combat.ResetRuntime;
@@ -424,13 +447,14 @@ namespace BunDauPeo.Boot
 
             // Hộp Mất kết nối: Thử lại đẩy ngay qua đây.
             ServiceLocator.Register(sync);
-            ServiceLocator.Register(new GameResetter(() => session.ResetToDefaultsAsync(_server, sync, coins)));
-            ServiceLocator.Register(new AccountDeleter(() => DeleteAccountAsync(sync, coins)));
+            ServiceLocator.Register(new GameResetter(() => session.ResetToDefaultsAsync(_server, sync, coins, cafe.Sales)));
+            ServiceLocator.Register(new AccountDeleter(() => DeleteAccountAsync(sync, coins, cafe.Sales)));
 
             Session = session;
             Restaurant = restaurant;
             Sync = sync;
             Coins = coins;
+            Sales = cafe.Sales;
         }
     }
 }

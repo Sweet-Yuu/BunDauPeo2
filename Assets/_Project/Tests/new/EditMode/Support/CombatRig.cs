@@ -116,6 +116,7 @@ namespace BunDauPeo.Tests
                     {
                         Id = s.Id,
                         Kind = (int)s.Kind,
+                        OffChapter = s.OffChapter,
                         StaminaCost = s.StaminaCost,
                         FirstClear = Reward(s.FirstClearReward),
                         Repeat = Reward(s.RepeatReward),

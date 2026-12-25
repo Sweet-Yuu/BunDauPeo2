@@ -50,14 +50,15 @@ Assets/
       Prefabs/new/Cutscenes/ + Prefabs/old/
     Items/                   BunDauPeo.Items (Kattery v2: Item + Inventory)
       Scripts/new/Data/{ItemDefinition,ItemCatalog,ItemLookup}; Scripts/old/ (trống)
-      Data/new/{ItemCatalog, Items/item_frag_*, Dev/ItemCatalog_Dev_PH}; Data/old/
+      Data/new/{ItemCatalog, Items/item_*}; Data/old/
     Missions/                BunDauPeo.Missions
       Scripts/new/{Data,Services}/; Scripts/old/
       Data/new/{MissionCatalog,Missions/}; Data/old/
     Online/                  BunDauPeo.Online
       Scripts/new/{Cloud,Web}/; Scripts/old/
     Restaurant/              BunDauPeo.Restaurant
-      Scripts/new/{Data,Furniture,Guests,Simulation,Services}/; Scripts/old/
+      Scripts/new/{Data,Furniture,Guests,Simulation,Services,Cafe}/; Scripts/old/   (Cafe: quán mới Kattery v2, chạy cạnh quán cũ tới Task 15)
+      Data/new/Cafe/ (CafeConfig, công trình, món, mèo khách, câu cá, bộ nền; dựng bằng CafeDataSetup)
       Data/new/{RestaurantConfig,dish/customer/upgrade/quality/story/furniture...}/
       Data/new/Tiles/ (giữ chỗ) — Data/old/Tiles/Tile_BuildGrid.asset (asset lưới cũ)
       Prefabs/new/ (giữ chỗ) — Prefabs/old/ (prefab quán cũ, trước là `_Old/`)

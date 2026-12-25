@@ -87,6 +87,20 @@ namespace BunDauPeo.Rules
             return HandlerOutcome.Ok(s);
         }
 
+        // Lên cấp như thật, có Coin thưởng: để thử điều kiện cấp của công trình và mèo khách.
+        public static HandlerOutcome DevAddPlayerLevels(ServerState s, GameData data, int levels)
+        {
+            if (levels < 1 || levels > data.Leveling.MaxPlayerLevel) return HandlerOutcome.Reject(CommandCode.Invalid);
+            for (var i = 0; i < levels; i++)
+            {
+                var level = PlayerLevelRules.LevelOf(s.PlayerExp, data.Leveling);
+                if (level >= data.Leveling.MaxPlayerLevel) break;
+                PlayerLevelRules.AddExp(s, data, data.Leveling.ExpBase + data.Leveling.ExpPerLevel * level, out _);
+            }
+
+            return HandlerOutcome.Ok(s);
+        }
+
         static HandlerOutcome Done(ServerState s, CommandCode code, object payload = null) =>
             code == CommandCode.Ok ? HandlerOutcome.Ok(s, payload) : HandlerOutcome.Reject(code);
     }

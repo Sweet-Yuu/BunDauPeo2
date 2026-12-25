@@ -161,7 +161,7 @@ namespace BunDauPeo.Rules
             return updated - current;
         }
 
-        internal static void Merge(List<ItemCount> list, string id, long n)
+        public static void Merge(List<ItemCount> list, string id, long n)
         {
             if (n <= 0) return;
             var at = list.FindIndex(e => e.Id == id);

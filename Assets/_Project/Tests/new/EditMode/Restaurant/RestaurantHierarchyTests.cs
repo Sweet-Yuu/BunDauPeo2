@@ -51,7 +51,7 @@ namespace BunDauPeo.Tests
         public void Pairs_ViewIsFullStretchParentOfItsRoot() =>
             WithRestaurant((scene, canvas) =>
             {
-                Assert.AreEqual(18, RestaurantHierarchy.HolderToRoot.Count);
+                Assert.AreEqual(21, RestaurantHierarchy.HolderToRoot.Count);
                 foreach (var (holderName, rootName) in RestaurantHierarchy.HolderToRoot)
                 {
                     var group = RestaurantHierarchy.Groups.Single(g => g.Children.Contains(holderName));
@@ -92,13 +92,13 @@ namespace BunDauPeo.Tests
             }
         }
 
-        // Spec 4.3: mỗi màn là gốc một prefab instance ở UI/Prefabs/new/Restaurant/<Nhóm>/<Tên>.prefab; ngoài 25 màn không gì dưới Canvas là prefab,
+        // Spec 4.3: mỗi màn là gốc một prefab instance ở UI/Prefabs/new/Restaurant/<Nhóm>/<Tên>.prefab; ngoài 28 màn không gì dưới Canvas là prefab,
         // trừ 2 cảnh triệu hồi có sẵn, và khi Gacha đã là prefab thì chúng lồng trong nó.
         [Test]
         public void Screens_ArePrefabInstancesInTheirFolder() =>
             WithRestaurant((scene, canvas) =>
             {
-                Assert.AreEqual(25, RestaurantHierarchy.Prefabs.Sum(p => p.Names.Length), "spec 4.3 lists 25 screens; Kattery v2 dropped AfkPopup and added FormationPage");
+                Assert.AreEqual(28, RestaurantHierarchy.Prefabs.Sum(p => p.Names.Length), "spec 4.3 lists 25 screens; Kattery v2 dropped AfkPopup, added FormationPage and the 3 cafe popups");
                 var done = RestaurantHierarchy.Prefabs.Where(p => PrefabGroupsDone.Contains(p.Group)).ToList();
                 foreach (var (group, names) in done)
                     foreach (var name in names)
@@ -112,7 +112,7 @@ namespace BunDauPeo.Tests
                 var allowed = done.SelectMany(p => p.Names).Concat(Summons).Concat(RestaurantHierarchy.FxSpots.Select(d => d.Fx)).ToHashSet();
                 var stray = canvas.GetComponentsInChildren<Transform>(true)
                     .Where(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject) && !allowed.Contains(t.name)).Select(t => t.name);
-                CollectionAssert.IsEmpty(stray, "only the 25 screens are prefab instances");
+                CollectionAssert.IsEmpty(stray, "only the 28 screens are prefab instances");
 
                 if (!PrefabGroupsDone.Contains("Pages")) return;
                 foreach (var summon in canvas.GetComponentsInChildren<Transform>(true).Where(t => Summons.Contains(t.name)))

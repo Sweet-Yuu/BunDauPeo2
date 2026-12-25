@@ -82,6 +82,9 @@ namespace BunDauPeo.Core
         public WeatherState Weather = new();
         // Nội thất đã mua và vị trí (spec Nội thất 7.2); do máy giữ. Save cũ thiếu field = bố cục mặc định, kho trống.
         public FurnitureState Furniture = new();
+        // Quán mới (spec Quán 5.2): Cafe là bản chép ServerState.Cafe; Home (vị trí đồ, công trình) do máy giữ. Save cũ thiếu field = quán trống.
+        public CafeState Cafe = new();
+        public HomeState Home = new();
         // Sắp xếp/lọc/thông tin hiện trên icon ở danh sách nhân vật (spec 2026-12-04 Việc 3); do máy giữ. Save cũ thiếu field = mặc định.
         public CharacterListPrefs CharacterListPrefs = new();
         // Âm thanh (spec 2026-12-10-audio-fx 2): bật tiếng, Nhạc 0,6, Hiệu ứng 0,8. Save cũ thiếu field = mặc định; Reset ghi đè new PlayerSave().

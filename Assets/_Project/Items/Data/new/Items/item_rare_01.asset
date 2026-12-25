@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Items::BunDauPeo.Items.ItemDefinition
   _id: item_rare_01
   _group: 1
+  _rarity: 1
   _nameKey: item.item_rare_01.name
   _descKey: item.item_rare_01.desc
   _sourceKey: item.item_rare_01.source
-  _icon: {fileID: 21300000, guid: 17763f593b137a84cb630f9103a3e5f5, type: 3}
+  _icon: {fileID: 21300000, guid: ccfe4330531f73749a6c788222cc282b, type: 3}
   _characterId: 

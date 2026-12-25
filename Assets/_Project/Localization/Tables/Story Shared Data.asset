@@ -399,6 +399,78 @@ MonoBehaviour:
     m_Key: Story_tu_4.0.text
     m_Metadata:
       m_Items: []
+  - m_Id: 3501281134211072
+    m_Key: Story_guest_01_1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501281192931328
+    m_Key: Story_guest_01_1.0.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501281192931329
+    m_Key: Story_guest_01_1.0.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282052763648
+    m_Key: Story_guest_01_2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282052763649
+    m_Key: Story_guest_01_2.0.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282052763650
+    m_Key: Story_guest_01_2.0.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282421862400
+    m_Key: Story_guest_01_3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282421862401
+    m_Key: Story_guest_01_3.0.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282421862402
+    m_Key: Story_guest_01_3.0.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282811932672
+    m_Key: Story_guest_01_4.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282811932673
+    m_Key: Story_guest_01_4.0.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501282811932674
+    m_Key: Story_guest_01_4.0.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283197808640
+    m_Key: Story_guest_01_5.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283197808641
+    m_Key: Story_guest_01_5.0.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283197808642
+    m_Key: Story_guest_01_5.0.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283579490304
+    m_Key: Story_guest_01_hidden.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283579490305
+    m_Key: Story_guest_01_hidden.0.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3501283579490306
+    m_Key: Story_guest_01_hidden.0.text
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

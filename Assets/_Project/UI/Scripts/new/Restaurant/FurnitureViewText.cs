@@ -5,12 +5,12 @@ namespace BunDauPeo.UI
     // Chữ động của Cửa hàng, Kho, chế độ đặt (khu `furniture` của UiText).
     public static class FurnitureViewText
     {
-        // Món trang trí (có bán) theo thứ tự catalog.
+        // Món trang trí (có bán) theo thứ tự catalog. Đồ ngoài sân chỉ quán mới dùng.
         public static System.Collections.Generic.List<FurnitureDefinition> DecorItems(FurnitureCatalog catalog)
         {
             var result = new System.Collections.Generic.List<FurnitureDefinition>();
             foreach (var item in catalog.Items)
-                if (item != null && !item.IsFunctional) result.Add(item);
+                if (item != null && !item.IsFunctional && item.Place == FurniturePlace.Indoor) result.Add(item);
             return result;
         }
 

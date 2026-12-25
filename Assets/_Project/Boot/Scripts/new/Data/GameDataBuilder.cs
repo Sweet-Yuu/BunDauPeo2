@@ -19,7 +19,7 @@ namespace BunDauPeo.Boot
         // items/leveling/restaurant null (test cũ) thì phần tương ứng của GameData để mặc định.
         public static GameData Build(CharacterCatalog characters, GachaBannerCatalog banners, StarConfig stars,
             CombatConfig combat, NewGameConfig newGame, MissionCatalog missions = null,
-            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, ChessConfig chess = null)
+            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, ChessConfig chess = null, CafeConfig cafe = null)
         {
             var data = new GameData { MaxStars = StarConfig.MaxStars, MaxTeamSize = Roster.MaxBattleTeamSize };
 
@@ -75,6 +75,7 @@ namespace BunDauPeo.Boot
                 {
                     Id = s.Id,
                     Kind = (int)s.Kind,
+                    OffChapter = s.OffChapter,
                     StaminaCost = s.StaminaCost,
                     FirstClear = Reward(s.FirstClearReward, s.FirstClearItems),
                     Repeat = Reward(s.RepeatReward, s.RepeatItems),
@@ -140,6 +141,8 @@ namespace BunDauPeo.Boot
                         if (f != null && f.CoinCost > 0) data.FurniturePrices.Add(new FurniturePriceData { Id = f.Id, CoinCost = f.CoinCost });
             }
 
+            if (cafe != null) data.Cafe = cafe.ToData();
+
             return data;
         }
 
@@ -149,7 +152,8 @@ namespace BunDauPeo.Boot
         // items null: bỏ các luật của danh mục (test cũ); Item thưởng vẫn phải có trong danh mục.
         public static List<string> Validate(CharacterCatalog characters, GachaBannerCatalog banners, StarConfig stars,
             CombatConfig combat, NewGameConfig newGame, MissionCatalog missions = null,
-            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, Func<string, bool> hasText = null, ChessConfig chess = null)
+            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, Func<string, bool> hasText = null, ChessConfig chess = null,
+            CafeConfig cafe = null)
         {
             var errors = new List<string>();
             if (chess != null) ValidateChess(errors, characters, combat, chess);
@@ -196,6 +200,7 @@ namespace BunDauPeo.Boot
                     if (!System.Enum.IsDefined(typeof(CurrencyType), line.Type))
                         errors.Add($"NewGame: StartingCurrency has unknown type {(int)line.Type}");
             CheckItems(errors, "NewGame: StartingItems", newGame.StartingItems, known, false);
+            if (cafe != null) ValidateCafe(errors, cafe, combat, known);
 
             return errors;
         }
@@ -211,6 +216,109 @@ namespace BunDauPeo.Boot
                 foreach (var e in s.Validate()) errors.Add($"Stage {s.Id}: {e}");
                 foreach (var e in s.Enemies)
                     if (e.Character != null && !characters.TryGet(e.Character.Id, out _)) errors.Add($"Stage {s.Id}: enemy {e.Character.Id} is not in the CharacterCatalog");
+            }
+        }
+
+        // Quán mới (spec Quán 5.4).
+        private static void ValidateCafe(List<string> errors, CafeConfig cafe, CombatConfig combat, Dictionary<string, ItemDefinition> known)
+        {
+            CheckIds(errors, "Building", cafe.Buildings);
+            CheckIds(errors, "Dish", cafe.Dishes);
+            CheckIds(errors, "Guest", cafe.Guests);
+            var d = cafe.ToData();
+
+            var kitchens = 0;
+            foreach (var b in d.Buildings)
+            {
+                var kitchen = b.Kind == (int)BuildingKind.Kitchen;
+                if (kitchen) kitchens++;
+                else if (!known.TryGetValue(b.ItemId, out var item) || item.Group != ItemGroup.FarmIngredient)
+                    errors.Add($"Building {b.Id}: item '{b.ItemId}' is not a FarmIngredient in the ItemCatalog");
+                if (b.Levels.Count < BuildingDefinition.LevelCount) errors.Add($"Building {b.Id}: needs {BuildingDefinition.LevelCount} levels, found {b.Levels.Count}");
+                for (var i = 0; i < b.Levels.Count; i++)
+                {
+                    var level = b.Levels[i];
+                    var label = $"Building {b.Id}: level {i + 1}";
+                    if (kitchen ? level.Portions < 1 || level.CounterCap < 1 : level.SecondsPerUnit < 1 || level.Capacity < 1)
+                        errors.Add($"{label} has no output");
+                    if (level.PlayerLevel < 1 || level.Coin < 0 || level.Seconds < 0) errors.Add($"{label} has a bad player level, Coin or time");
+                    if (level.BlueprintCount > 0 && (!known.TryGetValue(level.BlueprintId, out var blueprint) || blueprint.Group != ItemGroup.Blueprint))
+                        errors.Add($"{label}: '{level.BlueprintId}' is not a Blueprint in the ItemCatalog");
+                }
+            }
+
+            if (kitchens != 1) errors.Add($"Cafe: needs exactly one Kitchen, found {kitchens}");
+
+            foreach (var dish in d.Dishes)
+            {
+                if (dish.Ingredients.Count == 0) errors.Add($"Dish {dish.Id}: has no ingredients");
+                CheckItems(errors, $"Dish {dish.Id}: Ingredients", dish.Ingredients, known, true);
+                if (dish.Price < 1) errors.Add($"Dish {dish.Id}: Price must be >= 1");
+            }
+
+            var trends = d.Dishes.FindAll(x => x.Trend).Count;
+            if (d.HotCommons < 0 || d.Dishes.Count - trends < Math.Max(2, d.HotCommons)) errors.Add($"Cafe: needs at least {Math.Max(2, d.HotCommons)} common dishes, found {d.Dishes.Count - trends}");
+            if (d.HotTrends < 0 || trends < Math.Max(1, d.HotTrends)) errors.Add($"Cafe: needs at least {Math.Max(1, d.HotTrends)} trend dishes, found {trends}");
+
+            foreach (var guest in cafe.Guests)
+            {
+                if (guest == null) continue;
+                if (guest.Quests.Count != GuestDefinition.QuestCount) errors.Add($"Guest {guest.Id}: needs {GuestDefinition.QuestCount} quests, found {guest.Quests.Count}");
+                for (var i = 0; i < guest.Quests.Count; i++) CheckQuest(errors, $"Guest {guest.Id}: quest {i + 1}", guest.Quests[i], combat, known);
+                CheckQuest(errors, $"Guest {guest.Id}: hidden quest", guest.Hidden, combat, known);
+                var stories = 0;
+                foreach (var story in guest.Stories) if (story != null) stories++;
+                if (stories != GuestDefinition.QuestCount || guest.HiddenStory == null) errors.Add($"Guest {guest.Id}: needs {GuestDefinition.QuestCount} stories and a hidden story");
+            }
+
+            if (d.SecondsPerGem < 1 || d.LeftoverPercent < 0 || d.LeftoverPercent > 100 || d.CookSlots < 1 || d.CookSeconds < 0 || d.FloorCoinCosts.Exists(c => c < 0))
+                errors.Add("Cafe: a shared number is out of range (SecondsPerGem, LeftoverPercent, CookSlots, CookSeconds or FloorCoinCosts)");
+            ValidateFishing(errors, d, known);
+        }
+
+        private static void ValidateFishing(List<string> errors, CafeData d, Dictionary<string, ItemDefinition> known)
+        {
+            if (d.Fish.Count == 0) { errors.Add("Fishing: missing config or no fish"); return; }
+            var rarities = new HashSet<int>();
+            foreach (var fish in d.Fish)
+            {
+                if (fish.SellCoin < 0) errors.Add($"Fishing: '{fish.ItemId}' has a negative SellCoin");
+                if (!known.TryGetValue(fish.ItemId, out var item) || item.Group != ItemGroup.Fish) errors.Add($"Fishing: '{fish.ItemId}' is not a Fish in the ItemCatalog");
+                else rarities.Add((int)item.Rarity);
+            }
+
+            // Trọng số bốc xếp theo ItemRarity; độ hiếm có trọng số mà không có cá thì server không bốc được.
+            if (d.FishWeights.Length != Enum.GetValues(typeof(ItemRarity)).Length) errors.Add("Fishing: Weights needs one number for each ItemRarity");
+            for (var i = 0; i < d.FishWeights.Length; i++)
+                if (d.FishWeights[i] < 0 || (d.FishWeights[i] > 0 && !rarities.Contains(i))) errors.Add($"Fishing: weight {i} is negative or has no fish of rarity {(ItemRarity)i}");
+            if (d.FishTurnsPerDay < 1 || d.HotFishMultiplier < 1) errors.Add("Fishing: turns and hot multiplier must be >= 1");
+        }
+
+        private static void CheckQuest(List<string> errors, string label, QuestData quest, CombatConfig combat, Dictionary<string, ItemDefinition> known)
+        {
+            if (quest.Kind == (int)QuestKind.Battle)
+            {
+                if (!combat.Stages.TryGet(quest.StageId, out var stage) || !stage.OffChapter || stage.Enemies.Count == 0)
+                    errors.Add($"{label}: stage '{quest.StageId}' must be an off-chapter stage with enemies");
+            }
+            else
+            {
+                if (quest.Needs.Count == 0) errors.Add($"{label}: needs no item");
+                CheckItems(errors, $"{label}: Needs", quest.Needs, known, true);
+            }
+
+            if (quest.RewardGem < 0) errors.Add($"{label}: RewardGem is negative");
+            CheckItems(errors, $"{label}: RewardItems", quest.RewardItems, known, true);
+        }
+
+        private static void CheckIds<T>(List<string> errors, string label, IReadOnlyList<T> items) where T : GameDefinition
+        {
+            var seen = new HashSet<string>();
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i] == null) errors.Add($"{label}[{i}]: missing reference");
+                else if (string.IsNullOrWhiteSpace(items[i].Id)) errors.Add($"{label}[{i}]: Id must not be blank");
+                else if (!seen.Add(items[i].Id)) errors.Add($"{label} {items[i].Id}: duplicate id");
             }
         }
 
@@ -269,7 +377,7 @@ namespace BunDauPeo.Boot
         public static IEnumerable<ItemData> ItemsOf(ItemCatalog items)
         {
             foreach (var item in items.Items)
-                if (item != null) yield return new ItemData { Id = item.Id, Group = (int)item.Group, CharacterId = item.CharacterId ?? "" };
+                if (item != null) yield return new ItemData { Id = item.Id, Group = (int)item.Group, Rarity = (int)item.Rarity, CharacterId = item.CharacterId ?? "" };
         }
 
         public static string ToJson(GameData data) => JsonUtility.ToJson(data);

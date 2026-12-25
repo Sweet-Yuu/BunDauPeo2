@@ -201,15 +201,96 @@ namespace BunDauPeo.UI
                 dim.gameObject.SetActive(false);
                 chess.SetActive(true);
             });
+            var (cafe, openCafe) = BuildCafe(font);
+            // Chỗ cạnh nút Đóng: hai cột nút bên dưới đã kín.
+            AddButton(box, font, "Quán mới", new Vector2(40, 825), 220, () =>
+            {
+                dim.gameObject.SetActive(false);
+                openCafe();
+            }).transform.parent.name = "CafeDevButton";
             dim.gameObject.SetActive(false);
             _openPanel = () =>
             {
+                cafe.SetActive(false);
                 giftButton.SetActive(ServiceLocator.Get<IGameServer>() is LocalGameServer);
                 languageLabel.text = LanguageButtonLabel(GameLanguage.Current);
                 confirm.gameObject.SetActive(false);
                 chess.SetActive(false);
                 dim.gameObject.SetActive(true);
             };
+        }
+
+        // Bảng thử quán mới (Task 7): bật tắt màn mới, xây tạm (chế độ Xây ở Task 8), tua giờ, tặng cấp, Coin, bản thiết kế.
+        private static (GameObject Panel, Action Open) BuildCafe(Font font)
+        {
+            var dim = NewDim("CafeDev");
+            var root = NewBox(dim, new Vector2(1000, 700));
+            AddLabel(root, font, "Quán mới (DEV)", new Vector2(0, 620), new Vector2(1000, 60), 40);
+            Text toggle = null;
+            toggle = AddButton(root, font, CafeToggleLabel(), new Vector2(40, 540), 700, () =>
+            {
+                CafeView.SetNewCafe(!CafeView.NewCafe);
+                toggle.text = CafeToggleLabel();
+            });
+            toggle.transform.parent.name = "CafeToggleButton";
+            AddButton(root, font, "Đóng", new Vector2(760, 540), 200, () => dim.gameObject.SetActive(false)).transform.parent.name = "CafeCloseButton";
+
+            var skips = new (string Label, Func<int> Seconds)[]
+            {
+                ("+10 phút", () => 600), ("+1 giờ", () => 3600), ("+4 giờ", () => 4 * 3600), ("Tới 0 giờ", SecondsToMidnight), ("+24 giờ", () => 24 * 3600),
+            };
+            for (var i = 0; i < skips.Length; i++)
+            {
+                var skip = skips[i];
+                var button = AddButton(root, font, skip.Label, new Vector2(40 + i * 186, 440), 176, async () => await SkipCafeTime(skip.Seconds()));
+                button.fontSize = 26;
+                button.transform.parent.name = $"CafeSkipButton{i}";
+            }
+
+            var status = AddLabel(root, font, "", new Vector2(0, 10), new Vector2(1000, 50), 26);
+            var buildings = ServiceLocator.Get<CafeConfig>().Buildings;
+            var buildLabels = new Text[buildings.Count];
+            for (var i = 0; i < buildings.Count; i++)
+            {
+                var building = buildings[i];
+                var button = buildLabels[i] = AddButton(root, font, "", new Vector2(40 + i % 2 * 470, 340 - i / 2 * 80), 450, async () =>
+                {
+                    var code = await ServiceLocator.Get<CafeService>().BuildBuilding(building.Id);
+                    if (status != null) status.text = $"Xây {building.DisplayName}: {code?.ToString() ?? "mất mạng"}";
+                });
+                button.transform.parent.name = "CafeBuildButton_" + building.Id;
+            }
+
+            var dev = new (string Label, Func<DevCommands, System.Threading.Tasks.Task<bool>> Run)[]
+            {
+                ("+1 cấp", d => d.AddPlayerLevelsAsync(1)), ("+5000 Coin", d => d.AddCoinAsync(5000)),
+                ("+Bản thiết kế 2", d => d.GrantItemAsync("item_blueprint_2", 1)), ("+Bản thiết kế 3", d => d.GrantItemAsync("item_blueprint_3", 1)),
+            };
+            for (var i = 0; i < dev.Length; i++)
+            {
+                var run = dev[i].Run;
+                AddButton(root, font, dev[i].Label, new Vector2(40 + i % 2 * 470, 160 - i / 2 * 80), 450, async () => await run(ServiceLocator.Get<DevCommands>()))
+                    .transform.parent.name = $"CafeGrantButton{i}";
+            }
+
+            dim.gameObject.SetActive(false);
+            return (dim.gameObject, () =>
+            {
+                toggle.text = CafeToggleLabel();
+                for (var i = 0; i < buildLabels.Length; i++) buildLabels[i].text = "Xây " + buildings[i].DisplayName;
+                dim.gameObject.SetActive(true);
+            });
+        }
+
+        private static string CafeToggleLabel() => CafeView.NewCafe ? "Quán mới: ĐANG BẬT (bấm để tắt)" : "Quán mới: đang tắt (bấm để bật)";
+
+        private static int SecondsToMidnight() => (int)MissionRules.UntilNextDay(ServiceLocator.Get<ServerTime>().UtcNow).TotalSeconds + 1;
+
+        // Món đã bán đi trước cú tua, để server tính nó vào ngày cũ.
+        private static System.Threading.Tasks.Task<bool> SkipCafeTime(int seconds)
+        {
+            ServiceLocator.Get<CafeService>().Sales.Stage();
+            return ServiceLocator.Get<DevCommands>().SkipCafeTimeAsync(seconds);
         }
 
         // Bảng riêng chọn màn cờ và đội mẫu, mở thì panel Cài đặt đóng. Không qua máy chủ, không trừ thể lực, không thưởng.

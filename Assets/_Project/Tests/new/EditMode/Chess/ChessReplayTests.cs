@@ -92,8 +92,8 @@ namespace BunDauPeo.Tests
         [Test]
         public void DataMark_ChangesWithRulesVersion()
         {
-            Assert.AreEqual(ChessReplay.DataMark(_data), ChessReplay.DataMark(_data, ChessReplay.RulesVersion));
-            Assert.AreNotEqual(ChessReplay.DataMark(_data), ChessReplay.DataMark(_data, ChessReplay.RulesVersion + 1));
+            Assert.AreEqual(ChessReplay.DataMark(_data), ChessReplay.DataMark(_data, rulesVersion: ChessReplay.RulesVersion));
+            Assert.AreNotEqual(ChessReplay.DataMark(_data), ChessReplay.DataMark(_data, rulesVersion: ChessReplay.RulesVersion + 1));
         }
 
         // Quên một trường trong DataMark thì máy và server khác số liệu mà không ai biết: thử đổi từng trường một.
@@ -111,9 +111,29 @@ namespace BunDauPeo.Tests
             }
             EachLeaf(_data.Chess, "Chess", notBattle, () => { }, Check);
             foreach (var c in _data.Characters) EachLeaf(c, c.Id, notBattle, () => { }, Check);
-            EachLeaf(_data.Stages[0], "Stage", notBattle.Append("Kind").ToArray(), () => { }, Check);
+            EachLeaf(_data.Stages[0], "Stage", notBattle.Append("Kind").Append("OffChapter").ToArray(), () => { }, Check);
             Assert.Greater(tried, 300);
             Assert.AreEqual(before, ChessReplay.DataMark(_data), "đã trả mọi giá trị về cũ");
+        }
+
+        // Thêm hay sửa ải của mèo khách không được làm máy cũ hết vào được các màn đang có (🧭 2026-12-26).
+        [Test]
+        public void DataMark_OffChapterStage_CountsOnlyForItself()
+        {
+            _data.Stages.Add(new StageData { Id = "s", Enemies = { ChessTestData.Enemy(ChessClass.King, 0, 5) } });
+            var before = ChessReplay.DataMark(_data);
+            var order = new StageData { Id = "order", OffChapter = true, Enemies = { ChessTestData.Enemy(ChessClass.King, 0, 5) } };
+            _data.Stages.Add(order);
+            Assert.AreEqual(before, ChessReplay.DataMark(_data));
+            Assert.AreEqual(before, ChessReplay.DataMark(_data, _data.Stages[0]), "a chapter stage uses the common mark");
+
+            var own = ChessReplay.DataMark(_data, order);
+            Assert.AreNotEqual(before, own);
+            EachLeaf(order, "Order", new[] { "Kind", "OffChapter", "StaminaCost", "RecommendedLevel", "FirstClear", "Repeat" }, () => { }, path =>
+            {
+                Assert.AreEqual(before, ChessReplay.DataMark(_data), path);
+                Assert.AreNotEqual(own, ChessReplay.DataMark(_data, order), path);
+            });
         }
 
         // Đổi từng giá trị trong cây dữ liệu rồi trả lại. commit ghi struct đã đổi về danh sách chứa nó.

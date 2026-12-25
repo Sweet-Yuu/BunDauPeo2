@@ -25,6 +25,64 @@ namespace BunDauPeo.Tests
             return (rig, new ChapterService(rig.Config, rig.Progress));
         }
 
+        // Phẳng: b1, ải ngoài chương, b2.
+        private static CombatRig OffChapterRig(bool withChapters)
+        {
+            var b1 = CombatTestData.Stage("b1");
+            var order = CombatTestData.Stage("order");
+            TestData.Edit(order, so => so.FindProperty("_offChapter").boolValue = true);
+            var b2 = CombatTestData.Stage("b2");
+            return new CombatRig(new[] { b1, order, b2 }, configEdit: so =>
+            {
+                if (withChapters) so.FindProperty("_chapters").objectReferenceValue = CombatTestData.Chapters(CombatTestData.Chapter("c1", 0, 1, b1, b2));
+            });
+        }
+
+        [Test]
+        public void OffChapterStage_NotInAnyChapter_NotInTheWay()
+        {
+            foreach (var withChapters in new[] { true, false })
+            {
+                var rig = OffChapterRig(withChapters);
+                CollectionAssert.IsEmpty(rig.Config.Validate(), $"chapters {withChapters}");
+                var chapters = new ChapterService(rig.Config, rig.Progress);
+                CollectionAssert.AreEqual(new[] { "b1", "b2" }, System.Linq.Enumerable.Select(chapters.Stages(0), s => s.Id));
+                Assert.AreEqual(-1, chapters.IndexOfStage("order"));
+                Assert.AreEqual(StageStatus.Locked, rig.Progress.GetStatus("b2"));
+                Assert.AreEqual("b2", rig.Progress.NextStage("b1").Id);
+                Assert.IsNull(rig.Progress.NextStage("b2"));
+                Assert.IsNull(rig.Progress.NextStage("order"));
+                rig.Clear("order");
+                Assert.AreEqual(StageStatus.Locked, rig.Progress.GetStatus("b2"), "the off-chapter stage opens nothing");
+                rig.Clear("b1");
+                Assert.AreEqual(StageStatus.Available, rig.Progress.GetStatus("b2"));
+            }
+        }
+
+        [Test]
+        public void OffChapterStage_OpenOnlyWhenTheQuestSaysSo()
+        {
+            var rig = OffChapterRig(true);
+            rig.Clear("b1");
+            Assert.AreEqual(StageStatus.Locked, rig.Progress.GetStatus("order"), "not assigned to a quest");
+            rig.Progress.QuestStageOpen = id => id == "order";
+            Assert.AreEqual(StageStatus.Available, rig.Progress.GetStatus("order"));
+            rig.Clear("order");
+            Assert.AreEqual(StageStatus.Cleared, rig.Progress.GetStatus("order"));
+            rig.Progress.QuestStageOpen = _ => false;
+            Assert.AreEqual(StageStatus.Locked, rig.Progress.GetStatus("order"), "the quest is over");
+        }
+
+        // Màn trong chương mà gắn cờ, hoặc ải ngoài chương mà xếp vào chương: hai nơi hiểu khác nhau.
+        [Test]
+        public void OffChapterStage_ListedInChapter_IsAnError()
+        {
+            var order = CombatTestData.Stage("order");
+            TestData.Edit(order, so => so.FindProperty("_offChapter").boolValue = true);
+            var config = CombatTestData.ConfigWith(new[] { CombatTestData.Chapter("c1", 0, 1, CombatTestData.Stage("b1"), order) });
+            StringAssert.Contains("Chapters: stages of all chapters", string.Join("\n", config.Validate()));
+        }
+
         // Save thử nghiệm cũ có id màn đã bỏ/đổi nghĩa (st_1_story1, st_1_5…): đọc được, không làm lỗi tiến trình (D-020).
         [Test]
         public void Status_SaveWithRetiredStageIds_DoesNotThrow()
