@@ -185,6 +185,40 @@ namespace BunDauPeo.Tests
                 Assert.That(Stage((ChessClass.King, 3, 5), (ChessClass.Rook, column, row)).Validate(), Has.Some.StartsWith("Enemies[1]"), $"{column},{row}");
         }
 
+        private static void SetEnemy(StageDefinition stage, int index, int hp, int attack, int crit) =>
+            TestData.Edit(stage, so =>
+            {
+                var e = so.FindProperty("_chessEnemies").GetArrayElementAtIndex(index);
+                e.FindPropertyRelative("Hp").intValue = hp;
+                e.FindPropertyRelative("Attack").intValue = attack;
+                e.FindPropertyRelative("CritPercent").intValue = crit;
+            });
+
+        // Số địch do user gõ tùy ý (spec 3.1, user chốt 2026-12-25): chỉ chặn số vô nghĩa, không cảnh báo khoảng class.
+        [TestCase(1, 0, 0)]
+        [TestCase(5000, 3, 100)]
+        [TestCase(ChessEnemyLimits.MaxStat, ChessEnemyLimits.MaxStat, 50)]
+        public void Stage_Validate_EnemyNumbers_AnySensibleNumberPasses(int hp, int attack, int crit)
+        {
+            var stage = Stage((ChessClass.King, 3, 5), (ChessClass.Pawn, 0, 2));
+            SetEnemy(stage, 1, hp, attack, crit);
+            CollectionAssert.IsEmpty(stage.Validate());
+        }
+
+        [TestCase(0, 10, 0, "Hp")]
+        [TestCase(-5, 10, 0, "Hp")]
+        [TestCase(ChessEnemyLimits.MaxStat + 1, 10, 0, "Hp")]
+        [TestCase(50, -1, 0, "Attack")]
+        [TestCase(50, ChessEnemyLimits.MaxStat + 1, 0, "Attack")]
+        [TestCase(50, 10, -1, "CritPercent")]
+        [TestCase(50, 10, 101, "CritPercent")]
+        public void Stage_Validate_EnemyNumbers_NonsenseRejected(int hp, int attack, int crit, string field)
+        {
+            var stage = Stage((ChessClass.King, 3, 5), (ChessClass.Pawn, 0, 2));
+            SetEnemy(stage, 1, hp, attack, crit);
+            Assert.That(stage.Validate(), Has.Some.StartsWith("Enemies[1]").And.Contains(field));
+        }
+
         private static GameData Build(out GameDataBuilderTests.Rig rig)
         {
             rig = GameDataBuilderTests.MakeRig();
@@ -207,6 +241,7 @@ namespace BunDauPeo.Tests
             var s = data.Stages[0];
             Assert.AreEqual((4, (int)ChessAiLevel.Normal, 1), (s.RecommendedLevel, s.AiLevel, s.Enemies.Count));
             Assert.AreEqual(("k", 4, 3, 5), (s.Enemies[0].CharacterId, s.Enemies[0].Level, s.Enemies[0].Column, s.Enemies[0].Row));
+            Assert.AreEqual((300, 15, 0), (s.Enemies[0].Hp, s.Enemies[0].Attack, s.Enemies[0].CritPercent), "số gốc của nhân vật dùng khi dựng màn mẫu");
 
             var json = GameDataBuilder.ToJson(data);
             foreach (var word in new[] { "instanceID", "Icon", "Sound", "Clip", "Animation" }) StringAssert.DoesNotContain(word, json);
@@ -335,6 +370,33 @@ namespace BunDauPeo.Tests
                 Set(skillPath, "_cooldown", before.Item1);
                 Set(characterPath, "_chessHp", before.Item2);
                 Set(stagePath, "_recommendedLevel", before.Item3);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        // Số địch: chỉ điền một lần cho quân chưa có số (Máu 0); số user đã gõ không bao giờ bị đè.
+        [Test]
+        public void Setup_RunAgain_FillsOnlyEnemiesWithoutNumbers()
+        {
+            const string stagePath = "Assets/_Project/Combat/Data/new/Stages/st_1_2.asset";
+            const string hp0 = "_chessEnemies.Array.data[0].Hp", hp1 = "_chessEnemies.Array.data[1].Hp";
+            var before = (Int(stagePath, hp0), Int(stagePath, hp1));
+            try
+            {
+                Assert.Greater(before.Item1, 0, "màn mẫu đã có số khởi đầu");
+                Set(stagePath, hp0, 4321);
+                Set(stagePath, hp1, 0);
+                ChessDataSetup.Ensure();
+                Assert.AreEqual(4321, Int(stagePath, hp0), "số user gõ giữ nguyên");
+                Assert.Greater(Int(stagePath, hp1), 0, "quân chưa có số được điền số khởi đầu");
+                Set(stagePath, hp1, 777);
+                ChessDataSetup.Ensure();
+                Assert.AreEqual(777, Int(stagePath, hp1), "chạy lần hai không đè");
+            }
+            finally
+            {
+                Set(stagePath, hp0, before.Item1);
+                Set(stagePath, hp1, before.Item2);
                 AssetDatabase.SaveAssets();
             }
         }

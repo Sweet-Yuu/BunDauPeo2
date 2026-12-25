@@ -355,7 +355,7 @@ namespace BunDauPeo.Tests
             EnterWith(s, Data(), Ctx(), "s1", Team());
             var moves = WinningMoves(s, Data());
             var data = Data();
-            data.Stages[0].Enemies[0].Level = 5000;
+            data.Stages[0].Enemies[0].Hp = 50000;
 
             var r = ServerHandlers.CompleteStage(s, data, Ctx(), s.PendingTicket, moves);
 
@@ -391,7 +391,7 @@ namespace BunDauPeo.Tests
             EnterWith(s, Data(), Ctx(), "s1", Team());
             var moves = WinningMoves(s, Data());
             var data = Data();
-            data.Stages[1].Enemies[0].Level = 5000;
+            data.Stages[1].Enemies[0].Hp = 50000;
             s.CharacterLevels.RemoveAll(e => e.CharacterId == "queen");
             s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "queen", Level = 9 });
 

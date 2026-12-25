@@ -432,10 +432,32 @@ namespace BunDauPeo.EditorTools
             EditorUtility.SetDirty(config);
         }
 
+        // Số khởi đầu của quân địch (spec 7, SỐ TẠM, user sửa ở Inspector: Stage → Chess Enemies → Hp, Attack, Crit Percent). Chỉ để điền một lần.
+        // Bot đo: Vua địch mất 3,5 đòn (1-1) tới 8 đòn (1-10) của đội khởi đầu đúng cấp, một đòn ≈ 26 × (1 + 2% mỗi cấp); Tốt 1,2 → 1,9 đòn;
+        // quân khác theo tỉ lệ máu gốc so với Vua; Tấn công = số gốc × (1 → 2 dần theo màn); Chí mạng = số gốc.
+        internal static (int Hp, int Attack, int Crit) StartingStats(int stageNo, int level, CharacterDefinition c)
+        {
+            var t = (stageNo - 1) / 9.0;
+            var blow = 26 * (1 + 0.02 * (level - 1));
+            int Round5(double v) => (int)(Math.Round(v / 5) * 5);
+            var kingHp = Round5((3.5 + 4.5 * t) * blow);
+            var hp = c.ChessClass == ChessClass.King ? kingHp
+                : c.ChessClass == ChessClass.Pawn ? Round5((1.2 + 0.7 * t) * blow)
+                : Round5(kingHp * c.ChessHp / 300.0);
+            return (Math.Max(hp, 5), (int)Math.Round(c.ChessAttack * (1 + t)), c.ChessCrit);
+        }
+
+        private static int StageNo(string id) => int.Parse(id.Substring(id.LastIndexOf('_') + 1));
+
         private static void EnsureStage((string Id, string Enemies, ChessAiLevel Ai, int Level) row)
         {
             var stage = AssetDatabase.LoadAssetAtPath<StageDefinition>($"{StagesFolder}/{row.Id}.asset");
-            if (stage == null || stage.Enemies.Count > 0) return;
+            if (stage == null) return;
+            if (stage.Enemies.Count > 0)
+            {
+                FillEnemyStats(stage, row);
+                return;
+            }
             var pawns = 0;
             var enemies = row.Enemies.Select(letter =>
             {
@@ -452,7 +474,27 @@ namespace BunDauPeo.EditorTools
                 var id = CharacterTable.Single(c => c.Class == chessClass).Id;
                 return (AssetDatabase.LoadAssetAtPath<CharacterDefinition>(CharacterPath(id)), column, line);
             }).ToArray();
-            ProjectSetup.Apply(stage, so => WriteStage(so, row.Level, row.Ai, enemies));
+            ProjectSetup.Apply(stage, so => WriteStage(so, row.Level, row.Ai, enemies, c => StartingStats(StageNo(row.Id), row.Level, c)));
+            EditorUtility.SetDirty(stage);
+        }
+
+        // Màn đã có quân địch từ trước khi có Hp: chỉ điền quân chưa có số (Hp = 0, Validate không cho Hp < 1). Số đã gõ không bao giờ bị đè.
+        private static void FillEnemyStats(StageDefinition stage, (string Id, string Enemies, ChessAiLevel Ai, int Level) row)
+        {
+            ProjectSetup.Apply(stage, so =>
+            {
+                var list = so.FindProperty("_chessEnemies");
+                for (var i = 0; i < list.arraySize; i++)
+                {
+                    var e = list.GetArrayElementAtIndex(i);
+                    var character = e.FindPropertyRelative("Character").objectReferenceValue as CharacterDefinition;
+                    if (character == null || e.FindPropertyRelative("Hp").intValue > 0) continue;
+                    var (hp, attack, crit) = StartingStats(StageNo(row.Id), row.Level, character);
+                    e.FindPropertyRelative("Hp").intValue = hp;
+                    e.FindPropertyRelative("Attack").intValue = attack;
+                    e.FindPropertyRelative("CritPercent").intValue = crit;
+                }
+            });
             EditorUtility.SetDirty(stage);
         }
 
@@ -518,7 +560,12 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_chessCrit").intValue = crit;
         }
 
-        internal static void WriteStage(SerializedObject so, int level, ChessAiLevel ai, (CharacterDefinition Character, int Column, int Row)[] enemies)
+        // Không đưa số thì địch lấy số gốc của nhân vật (test dùng).
+        internal static void WriteStage(SerializedObject so, int level, ChessAiLevel ai, (CharacterDefinition Character, int Column, int Row)[] enemies) =>
+            WriteStage(so, level, ai, enemies, c => (Math.Max(c.ChessHp, 1), c.ChessAttack, c.ChessCrit));
+
+        internal static void WriteStage(SerializedObject so, int level, ChessAiLevel ai, (CharacterDefinition Character, int Column, int Row)[] enemies,
+            Func<CharacterDefinition, (int Hp, int Attack, int Crit)> stats)
         {
             so.FindProperty("_recommendedLevel").intValue = level;
             so.FindProperty("_aiLevel").intValue = (int)ai;
@@ -531,6 +578,10 @@ namespace BunDauPeo.EditorTools
                 e.FindPropertyRelative("Level").intValue = level;
                 e.FindPropertyRelative("Column").intValue = enemies[i].Column;
                 e.FindPropertyRelative("Row").intValue = enemies[i].Row;
+                var (hp, attack, crit) = stats(enemies[i].Character);
+                e.FindPropertyRelative("Hp").intValue = hp;
+                e.FindPropertyRelative("Attack").intValue = attack;
+                e.FindPropertyRelative("CritPercent").intValue = crit;
             }
         }
 

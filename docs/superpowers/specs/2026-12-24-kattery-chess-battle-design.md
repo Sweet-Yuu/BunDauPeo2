@@ -45,6 +45,7 @@ Class **không** có chỉ số cố định, chỉ là khoảng chuẩn cho t�
 | Tốt | 60–80 | 15–20 | 5–15% | 1 | tiến 1 ô khi trống; ăn chéo trước 1 ô |
 
 - Số của nhân vật nằm ngoài khoảng thì Inspector **cảnh báo**, không chặn.
+- **Khoảng chỉ chỉ áp cho nhân vật của người chơi** (user chốt 2026-12-25: "tôi muốn kẻ địch máu hay dmg tùy ý, chỉ có bên nhân vật của tôi là có khoảng thôi"). Mỗi quân địch ở từng màn có **Máu, Tấn công, Chí mạng riêng** gõ thẳng ở `StageDefinition` → Chess Enemies. Số gõ vào là **đúng số trong trận**: không nhân cấp, không nhân sao, không theo khoảng class, không cảnh báo khoảng. `Character` của quân địch chỉ quyết định class, hình, chiêu, phong cấp; `Level` chỉ là chữ hiển thị ("cấp N"). `Validate` chỉ chặn số vô nghĩa: Máu 1–1.000.000, Tấn công 0–1.000.000, Chí mạng 0–100 (trần để phép nhân % của luật còn vừa số nguyên). Số khởi đầu do `ChessDataSetup` điền **một lần** cho quân chưa có số; chạy lại không đè số đã gõ.
 - Chí mạng ×1,5 cho mọi nhân vật. Không còn Thủ và Tốc độ.
 - **Lên cấp và nâng sao:** +2% mỗi cấp, +10% mỗi sao (như hiện nay), chỉ tính vào **Máu và Tấn công**. Chí mạng không tăng. Nâng sao trước đây tăng Máu, Tấn công, Thủ; nay bỏ dòng Thủ ở màn nâng cấp, giá mảnh giữ nguyên.
 
@@ -103,7 +104,7 @@ Người chơi mới có sẵn Vua, Xe, Tượng, Mã, Tốt (spec tổng 7.1); 
 ### 4.1 Đội hình
 - Bàn 6×6, cột 0–5, hàng 0–5; hàng 0 là hàng đầu của người chơi. Người chơi đặt ở hàng 0–1 và thấy sẵn quân địch.
 - Tối đa 6 chỗ, Hậu chiếm 2 và tối đa 1. Bắt buộc đúng 1 Vua và ít nhất 1 quân khác. Không trùng nhân vật.
-- Địch: đúng 1 Vua, đặt mọi ô trừ 2 hàng của người chơi, không giới hạn 6 chỗ hay 1 Hậu.
+- Địch: đúng 1 Vua, đặt mọi ô trừ 2 hàng của người chơi, không giới hạn 6 chỗ hay 1 Hậu. Chỉ số từng quân gõ ở màn, không theo khoảng class (mục 3.1).
 
 ### 4.2 Một nước
 Người chơi đi trước. Mỗi nước chọn 1 quân, làm đúng 1 việc: đi, ăn, dùng 1 chiêu, hoặc nhập thành.
@@ -162,7 +163,7 @@ Không dùng `float`, `System.Random`, `Dictionary` duyệt theo thứ tự, gi�
 | `ChessConfig` (Characters) | Khoảng chỉ số, chỗ, số tối đa của 6 class; số lượt 50; chí mạng 150%; Ulti chờ đầu trận 2; 6 chỗ |
 | `CharacterDefinition` (thêm trường) | Class cờ, Máu, Tấn công, Chí mạng, 3 Kĩ năng, Ulti, phong cấp (class, % máu, % tấn công, % hồi, Ulti mới), bộ hoạt cảnh |
 | `ChessSkillDefinition` (Characters) | Icon, CD, **mục tiêu** (quân mình / địch / bản thân / ô / không cần chọn), **tầm** (hình + số ô + bị chắn không), **vùng**, **danh sách hiệu ứng**, hoạt cảnh hiệu ứng, âm thanh |
-| `StageDefinition` (thêm trường) | Cấp đề xuất, mức AI, danh sách địch (nhân vật, cấp, cột, hàng), hai danh sách thưởng |
+| `StageDefinition` (thêm trường) | Cấp đề xuất, mức AI, danh sách địch (nhân vật, cấp chỉ để hiển thị, cột, hàng, **Máu, Tấn công, Chí mạng**), hai danh sách thưởng |
 | `FrameClip` (Core) | Danh sách ảnh khung, khung/giây, lặp. Đổi ảnh = kéo ảnh khác vào |
 
 Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn công, đổi % nhận, cộng chí mạng, choáng, giảm CD, di chuyển (kiểu đi, giới hạn ô, xuyên quân), đi hai lần, đi thêm khi hạ. Mỗi hiệu ứng ghi áp lên quân mình hay địch. Chiêu mới ghép từ các loại này thì chỉ tạo asset; loại hoàn toàn mới mới cần code.
@@ -192,6 +193,7 @@ Hiệu ứng là enum + số: sát thương %, hồi % máu, đổi % tấn côn
 - Danh sách nước có trần độ dài, vượt trần thì từ chối.
 - Thua hoặc bỏ trận: không cần server xác nhận; vé cũ bị vé mới thay.
 - Tăng `MinProtocolVersion` khi phát hành để bản cũ phải cập nhật.
+- **`RulesVersion` = 2** (user 2026-12-25): quân địch lấy Máu, Tấn công, Chí mạng từ màn (`ChessEnemyData.Hp/Attack/CritPercent`, cũng nằm trong `DataMark`), không còn tính theo cấp. `ServerProtocol.Version` giữ nguyên vì hình dạng lệnh không đổi; máy và server khác dữ liệu thì `DataMark` lệch và báo cập nhật. `ChessRules.Setup` từ chối quân địch có Hp < 1 (dữ liệu cũ chưa xuất lại).
 - **Điều kiện của user:** không làm game chậm. Đo trên server thật bằng trận dài nhất (50 lượt, đông quân). Ngưỡng đề xuất 🎨: `CompleteStage` chậm hơn hiện nay không quá **0,5 giây**; vượt thì dừng và báo user.
 - Giới hạn chấp nhận: người sửa game biết seed nên tính trước được chí mạng, nhưng vẫn phải thắng bằng nước hợp lệ.
 
@@ -277,7 +279,7 @@ Ghi tên class bằng chữ màu, nền sáng, dưới chân quân, ở trận v
 
 ## 7. Mười màn chương 1 (đề xuất 🎨)
 
-Quân địch ở đúng cấp đề xuất, chưa nâng sao. Cột cuối: đội khởi đầu (Vua, Xe, Tượng, Mã, Tốt) cùng cấp do bot cầm, 60–100 ván mỗi màn. Số này **chỉ để so các màn với nhau**, không phải tỉ lệ thắng của người thật.
+**Số của quân địch gõ riêng từng quân ở màn** (user chốt 2026-12-25, xem 3.1); cột "Cấp đề xuất" chỉ là cấp của đội người chơi và chữ "cấp N" hiện trên quân địch. Số khởi đầu dưới đây là **số tạm** do `ChessDataSetup` điền một lần, user sửa ở Inspector (`st_1_N` → Chess Enemies → Hp, Attack, Crit Percent). Cột cuối: đội khởi đầu (Vua, Xe, Tượng, Mã, Tốt) cùng cấp do bot cầm, 60–100 ván mỗi màn. Số này **chỉ để so các màn với nhau**, không phải tỉ lệ thắng của người thật.
 
 | Màn | Địch | AI | Cấp đề xuất | Bot thắng |
 |---|---|---|---|---|
@@ -293,6 +295,23 @@ Quân địch ở đúng cấp đề xuất, chưa nâng sao. Cột cuối: đ�
 | 1-10 boss | Vua, Hậu, Xe, 2 Tốt | Vừa | 10 | 50% |
 
 Địch có Tượng hồi máu kéo trận tới hết lượt nên khó hơn số quân của nó; vì vậy Tượng chỉ ra ở 1-9. Ô đứng và số cuối chốt sau khi user chơi thử.
+
+Cột "Bot thắng" ở trên đo khi địch còn tính theo cấp (trận kéo 22–38 lượt, user 2026-12-25: "đánh màn lại lâu"). Số khởi đầu mới (Máu / Tấn công; 800 ván mỗi màn, đội khởi đầu đúng cấp do bot cầm, hạt giống như nhau):
+
+| Màn | Vua | Hậu | Xe | Tượng | Mã | Tốt | Lượt TB trước → sau | Bot thắng trước → sau | Hết 50 lượt trước → sau |
+|---|---|---|---|---|---|---|---|---|---|
+| 1-1 | 90 / 15 | | | | | 30 / 18 | 23,3 → 9,1 | 100 → 100% | 0 → 0% |
+| 1-2 | 105 / 17 | | | | | 35 / 20 | 27,2 → 11,6 | 100 → 100% | 0 → 0% |
+| 1-3 | 120 / 18 | | | | 45 / 40 | 35 / 22 | 27,6 → 12,7 | 99,9 → 100% | 0,1 → 0% |
+| 1-4 | 135 / 20 | | 75 / 39 | | | 40 / 24 | 31,4 → 11,0 | 98,0 → 100% | 1,8 → 0% |
+| 1-5 | 150 / 22 | | 85 / 42 | | 60 / 48 | 40 / 26 | 33,2 → 17,6 | 99,0 → 100% | 0,8 → 0% |
+| 1-6 | 170 / 23 | 85 / 62 | | | | 45 / 28 | 33,5 → 19,1 | 97,3 → 96,5% | 1,0 → 0,5% |
+| 1-7 | 185 / 25 | | 105 / 48 | | 75 / 55 | 50 / 30 | 35,6 → 23,2 | 90,9 → 93,8% | 6,9 → 2,4% |
+| 1-8 | 205 / 27 | 100 / 71 | 115 / 52 | | | 50 / 32 | 34,9 → 24,0 | 96,4 → 78,5% | 2,0 → 2,9% |
+| 1-9 | 220 / 28 | | | 75 / 47 | | 55 / 34 | 38,1 → 23,8 | 83,8 → 95,6% | 15,5 → 2,9% |
+| 1-10 | 245 / 30 | 120 / 80 | 140 / 58 | | | 60 / 36 | 22,1 → 27,7 | 44,6 → 66,5% | 5,4 → 0% |
+
+Cách ra số: Vua mất 3,5 đòn (1-1) tới 8 đòn (1-10) của đội khởi đầu đúng cấp, một đòn ≈ 26 × (1 + 2% mỗi cấp); Tốt 1,2 → 1,9 đòn; quân khác theo tỉ lệ máu gốc so với Vua; Tấn công = số gốc × (1 → 2 dần theo màn); Chí mạng = số gốc (Vua 0, Xe 8, Mã 25, Tốt 10, Hậu 20, Tượng 12). 1-10 dài hơn trước vì trước đây đội thua sớm. 1-8 khó hơn 1-9 vì Hậu địch đánh mạnh (71) mà Tượng ở 1-9 yếu. Bot chưa phải người thật.
 
 ## 8. Thưởng và quét
 

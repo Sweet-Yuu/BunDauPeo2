@@ -13,8 +13,13 @@ namespace BunDauPeo.Rules
         public static ChessState Setup(GameData data, IReadOnlyList<ChessEnemyData> enemies, IReadOnlyList<ChessPlacement> team)
         {
             var s = new ChessState();
-            foreach (var t in team) AddPiece(data, s, ChessSide.Player, t.CharacterId, t.Level, t.StarUps, t.Cell);
-            foreach (var e in enemies) AddPiece(data, s, ChessSide.Enemy, e.CharacterId, e.Level, 0, ChessBoard.Cell(e.Column, e.Row));
+            foreach (var t in team) AddPlayerPiece(data, s, t);
+            foreach (var e in enemies)
+            {
+                // Số của địch gõ thẳng ở màn (spec 3.1, user 2026-12-25): dữ liệu cũ chưa có Hp thì từ chối, không đánh với quân 0 máu.
+                if (e.Hp < 1) throw new ArgumentException($"enemy {e.CharacterId} has no Hp");
+                AddPiece(data, s, ChessSide.Enemy, e.CharacterId, e.Hp, e.Attack, e.CritPercent, ChessBoard.Cell(e.Column, e.Row));
+            }
             return s;
         }
 
@@ -27,15 +32,21 @@ namespace BunDauPeo.Rules
             return s;
         }
 
-        private static void AddPiece(GameData data, ChessState s, ChessSide side, string characterId, int level, int starUps, int cell)
+        // Người chơi: số gốc của nhân vật tăng theo cấp và sao (spec 3.1).
+        private static void AddPlayerPiece(GameData data, ChessState s, ChessPlacement t)
+        {
+            var c = FindCharacter(data, t.CharacterId) ?? throw new ArgumentException($"unknown character: {t.CharacterId}");
+            var percent = 100 + data.Chess.PercentPerLevel * (Math.Max(t.Level, 1) - 1) + data.Chess.PercentPerStar * Math.Max(t.StarUps, 0);
+            AddPiece(data, s, ChessSide.Player, t.CharacterId, Percent(c.Hp, percent), Percent(c.Attack, percent), c.CritPercent, t.Cell);
+        }
+
+        private static void AddPiece(GameData data, ChessState s, ChessSide side, string characterId, int hp, int attack, int crit, int cell)
         {
             var c = FindCharacter(data, characterId) ?? throw new ArgumentException($"unknown character: {characterId}");
-            var percent = 100 + data.Chess.PercentPerLevel * (Math.Max(level, 1) - 1) + data.Chess.PercentPerStar * Math.Max(starUps, 0);
-            var hp = Percent(c.Hp, percent);
             s.Pieces.Add(new ChessPiece
             {
-                Id = s.Pieces.Count + 1, Class = c.ChessClass, Side = (int)side, Cell = cell, Hp = hp, MaxHp = hp, Attack = Percent(c.Attack, percent),
-                Crit = c.CritPercent, CharacterId = c.Id, Cooldowns = new[] { 0, 0, 0, data.Chess.UltimateStartCooldown },
+                Id = s.Pieces.Count + 1, Class = c.ChessClass, Side = (int)side, Cell = cell, Hp = hp, MaxHp = hp, Attack = attack,
+                Crit = crit, CharacterId = c.Id, Cooldowns = new[] { 0, 0, 0, data.Chess.UltimateStartCooldown },
             });
         }
 

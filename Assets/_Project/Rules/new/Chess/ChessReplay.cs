@@ -45,7 +45,8 @@ namespace BunDauPeo.Rules
 
         // Phiên bản code luật trận. Đổi ChessRules, ChessSkills, ChessBoard, ChessRandom hoặc ChessAi mà kết quả trận có thể khác thì TĂNG số này
         // (ParityExpected đổi là dấu hiệu chắc chắn): DataMark không tự thấy code đổi, máy cũ sẽ đánh theo luật khác server.
-        public const int RulesVersion = 1;
+        // 2: số của quân địch gõ thẳng ở màn (Hp, Attack, CritPercent), không còn tính theo cấp (user 2026-12-25).
+        public const int RulesVersion = 2;
 
         // Dấu của phiên bản luật và riêng số liệu ảnh hưởng tới trận; máy và server khác dấu thì chơi lại sẽ lệch. Thêm trường trận mới thì thêm vào đây.
         public static string DataMark(GameData data, int rulesVersion = RulesVersion)
@@ -73,7 +74,7 @@ namespace BunDauPeo.Rules
                 foreach (var e in stage.Enemies)
                 {
                     h.Add(e.CharacterId);
-                    Add(ref h, e.Level, e.Column, e.Row);
+                    Add(ref h, e.Level, e.Column, e.Row, e.Hp, e.Attack, e.CritPercent);
                 }
             }
             return h.Value.ToString("x8");

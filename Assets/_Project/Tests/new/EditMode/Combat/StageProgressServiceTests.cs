@@ -550,7 +550,7 @@ namespace BunDauPeo.Tests
             rig.Clear("s1");
             var won = rig.Win("b1");
             var paid = rig.Save.Stamina.Current;
-            rig.Data.Stages.Single(s => s.Id == "b1").Enemies[0].Level = 5000;
+            rig.Data.Stages.Single(s => s.Id == "b1").Enemies[0].Hp = 50000;
 
             var result = rig.Progress.CompleteAsync(won).Sync();
 

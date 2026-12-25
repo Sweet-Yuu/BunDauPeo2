@@ -158,6 +158,35 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(view.Battle.State.Checksum(), replay.Checksum, "chạy lại các nước đã ghi phải ra đúng trận");
         }
 
+        // Số quân địch trong trận đúng bằng số gõ ở asset màn (spec 3.1, user 2026-12-25); màn do nút dev nhớ từ test trước nên không ghim màn. Ảnh ô thông tin của Vua địch để user xem.
+        [UnityTest]
+        public IEnumerator ChessBattle_EnemyNumbersAreTheTypedOnes()
+        {
+            yield return BootToLobby();
+            DevOverlay.OpenSettings();
+            yield return null;
+            Click("Đánh thử màn cờ");
+            yield return null;
+            Click("ChessTeamButton");
+            GameLanguage.Current = Language.Vi;
+            Click("ChessPlayButton");
+            yield return WaitForScene(ChessBattleView.SceneName);
+            var view = View();
+            yield return new WaitUntil(() => view.WaitingForPlayer);
+
+            foreach (var e in view.Battle.Stage.Enemies)
+            {
+                var piece = view.Battle.State.Pieces.Find(p => p.Side == (int)ChessSide.Enemy && p.Cell == ChessBoard.Cell(e.Column, e.Row));
+                Assert.AreEqual((e.Hp, e.Hp, e.Attack, e.CritPercent), (piece.Hp, piece.MaxHp, piece.Attack, piece.Crit), e.CharacterId);
+            }
+
+            var king = view.Battle.State.Pieces.Find(p => p.Side == (int)ChessSide.Enemy && p.Class == (int)ChessClass.King);
+            Tap(view, king.Cell);
+            yield return null;
+            ScreenCapture1080.Capture($"chi-so-dich-{view.Battle.Stage.Id}.png");
+            yield return null;
+        }
+
         // Ảnh so với mockup khung B, B2 và hộp nút dev; mỗi ảnh kèm điều phải thấy trên màn.
         [UnityTest]
         public IEnumerator ChessBattle_Screens_SelectSkillEnemy()

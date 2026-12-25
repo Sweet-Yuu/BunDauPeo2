@@ -40,17 +40,29 @@ MonoBehaviour:
     Level: 4
     Column: 3
     Row: 5
+    Hp: 150
+    Attack: 22
+    CritPercent: 0
   - Character: {fileID: 11400000, guid: 45f72ea9db89ca147bcffff5a7eecaab, type: 2}
     Level: 4
     Column: 0
     Row: 5
+    Hp: 85
+    Attack: 42
+    CritPercent: 8
   - Character: {fileID: 11400000, guid: c665a94f80d02c04a816d3d2bf9f1e0e, type: 2}
     Level: 4
     Column: 1
     Row: 5
+    Hp: 60
+    Attack: 48
+    CritPercent: 25
   - Character: {fileID: 11400000, guid: 2dd86ebcfe5bb154c9eb0a455b597ff8, type: 2}
     Level: 4
     Column: 2
     Row: 4
+    Hp: 40
+    Attack: 26
+    CritPercent: 10
   _isBoss: 0
   _story: {fileID: 11400000, guid: dfd57eb9acc28cc4fa8465cd6dce730d, type: 2}

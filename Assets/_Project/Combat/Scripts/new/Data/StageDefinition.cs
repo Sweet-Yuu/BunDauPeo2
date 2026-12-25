@@ -11,13 +11,21 @@ namespace BunDauPeo.Combat
     public enum StageKind { Battle = 0, Story = 1 }
 
     // Một quân địch trên bàn cờ. Cột 0–5 từ trái sang, hàng 0 là hàng đầu của người chơi, hàng 5 là hàng cuối phía địch.
+    // Máu, Tấn công, Chí mạng gõ thẳng ở đây và là số trong trận (spec Trận cờ 3.1, user chốt 2026-12-25); Character chỉ quyết định class, hình, chiêu.
     [Serializable]
     public struct ChessEnemy
     {
         public CharacterDefinition Character;
+        [Tooltip("Chỉ là chữ hiển thị (\"cấp N\"), không ảnh hưởng chỉ số. Chỉ số gõ ở Hp, Attack, Crit Percent.")]
         public int Level;
         public int Column;
         public int Row;
+        [Tooltip("Máu trong trận, đúng số gõ vào (1 tới 1.000.000). Không nhân cấp, không theo khoảng class.")]
+        public int Hp;
+        [Tooltip("Tấn công trong trận, đúng số gõ vào (0 tới 1.000.000).")]
+        public int Attack;
+        [Tooltip("Chí mạng %, đúng số gõ vào (0 tới 100).")]
+        public int CritPercent;
     }
 
     // Màn Story không có đợt, không tốn thể lực, không thưởng; tên là chữ giữ chỗ cho cốt truyện.
@@ -104,6 +112,10 @@ namespace BunDauPeo.Combat
                 if (e.Character == null) errors.Add($"{prefix}: missing character");
                 else if (e.Character.ChessClass == ChessClass.King) kings++;
                 if (e.Level < 1) errors.Add($"{prefix}: Level must be >= 1, found {e.Level}");
+                // Chỉ chặn số vô nghĩa; không có khoảng theo class cho địch (user 2026-12-25).
+                if (e.Hp < 1 || e.Hp > ChessEnemyLimits.MaxStat) errors.Add($"{prefix}: Hp must be 1..{ChessEnemyLimits.MaxStat}, found {e.Hp}");
+                if (e.Attack < 0 || e.Attack > ChessEnemyLimits.MaxStat) errors.Add($"{prefix}: Attack must be 0..{ChessEnemyLimits.MaxStat}, found {e.Attack}");
+                if (e.CritPercent < 0 || e.CritPercent > 100) errors.Add($"{prefix}: CritPercent must be 0..100, found {e.CritPercent}");
                 if (e.Column < 0 || e.Column >= ChessBoard.Size || e.Row < 2 || e.Row >= ChessBoard.Size)
                     errors.Add($"{prefix}: cell ({e.Column}, {e.Row}) must be column 0..5, row 2..5");
                 if (!used.Add((e.Column, e.Row))) errors.Add($"{prefix}: cell ({e.Column}, {e.Row}) is taken");

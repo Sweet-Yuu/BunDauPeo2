@@ -38,6 +38,7 @@ public class ChessParityTests
             ChessClass.King, ChessClass.Queen, ChessClass.Rook, ChessClass.Rook, ChessClass.Bishop, ChessClass.Bishop, ChessClass.Knight, ChessClass.Knight,
         };
         for (var i = 0; i < enemies.Length; i++) stage.Enemies.Add(ChessTestData.Enemy(enemies[i], i % 6, 5 - i / 6));
+        foreach (var e in stage.Enemies) e.Hp *= 20;   // số địch gõ ở màn, không theo máu nhân vật
         var team = new[]
         {
             ChessTestData.Place(ChessClass.King, 3, 0), ChessTestData.Place(ChessClass.Queen, 2, 0), ChessTestData.Place(ChessClass.Rook, 0, 0),

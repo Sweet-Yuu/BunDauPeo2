@@ -76,8 +76,18 @@ namespace BunDauPeo.Rules
     public class ChessEnemyData
     {
         public string CharacterId = "";
-        public int Level;
+        public int Level;   // Chỉ là nhãn hiển thị, không ảnh hưởng chỉ số
         public int Column;
         public int Row;
+        // Số trong trận đúng bằng số ở đây (spec 3.1, user chốt 2026-12-25): không nhân cấp, sao hay khoảng class.
+        public int Hp;
+        public int Attack;
+        public int CritPercent;
+    }
+
+    // Trần số của địch: Hp và Attack lớn nhất mà phép nhân % của luật (phong cấp ×150%, sát thương ×1000 × các %) còn vừa số nguyên.
+    public static class ChessEnemyLimits
+    {
+        public const int MaxStat = 1_000_000;
     }
 }

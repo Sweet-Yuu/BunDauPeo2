@@ -82,7 +82,7 @@ namespace BunDauPeo.Boot
                     AiLevel = (int)s.AiLevel,
                 };
                 foreach (var e in s.Enemies)
-                    stage.Enemies.Add(new ChessEnemyData { CharacterId = e.Character != null ? e.Character.Id : "", Level = e.Level, Column = e.Column, Row = e.Row });
+                    stage.Enemies.Add(new ChessEnemyData { CharacterId = e.Character != null ? e.Character.Id : "", Level = e.Level, Column = e.Column, Row = e.Row, Hp = e.Hp, Attack = e.Attack, CritPercent = e.CritPercent });
                 data.Stages.Add(stage);
             }
 

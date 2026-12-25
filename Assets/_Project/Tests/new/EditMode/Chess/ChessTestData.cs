@@ -69,8 +69,19 @@ namespace BunDauPeo.Tests
         public static ChessPlacement Place(ChessClass c, int column, int row, int level = 1, int starUps = 0) =>
             new ChessPlacement { CharacterId = Id(c), Cell = ChessBoard.Cell(column, row), Level = level, StarUps = starUps };
 
-        public static ChessEnemyData Enemy(ChessClass c, int column, int row, int level = 1) =>
-            new ChessEnemyData { CharacterId = Id(c), Column = column, Row = row, Level = level };
+        // Số của địch gõ thẳng ở màn (spec 3.1). Mặc định: số gốc của nhân vật thêm 2% mỗi cấp, để các trận mẫu giữ nguyên số liệu.
+        public static ChessEnemyData Enemy(ChessClass c, int column, int row, int level = 1)
+        {
+            var percent = 100 + 2 * (level - 1);
+            var character = Base.Characters.Find(x => x.Id == Id(c));
+            int Grow(int value) => (int)(((long)value * percent + 50) / 100);
+            return EnemyWith(c, column, row, level, Grow(character.Hp), Grow(character.Attack), character.CritPercent);
+        }
+
+        public static ChessEnemyData EnemyWith(ChessClass c, int column, int row, int level, int hp, int attack, int crit) =>
+            new ChessEnemyData { CharacterId = Id(c), Column = column, Row = row, Level = level, Hp = hp, Attack = attack, CritPercent = crit };
+
+        private static readonly GameData Base = Data();
 
         // 6 hàng cách nhau bằng '/', hàng 5 (phía địch) viết trước như nhìn trên màn. Hoa = mình, thường = địch.
         // Mọi chiêu sẵn sàng và không chí mạng, để test nào cần thì tự đổi. Id tăng theo ô, bắt đầu từ 1.

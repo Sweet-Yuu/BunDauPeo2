@@ -26,10 +26,20 @@
 
 ## Đang hiệu lực
 
+### L-103 — `git merge` khi cây chung còn file dở của phiên khác, rồi nối lệnh xoá nhánh bằng `;` (2026-12-25)  #git #process
+- Triệu chứng: gộp nhánh docs lúc cây còn 33 file dở của 🔨: merge bị từ chối, git tự cất rồi trả lại cả cây (2 commit "WIP on user/temp" mồ côi), một dòng nhật ký của 🧭 mất; lệnh xoá nhánh nối đuôi bằng `;` vẫn chạy và xoá nhánh trên origin dù chưa gộp.
+- Nguyên nhân gốc: không kiểm cây sạch trước `git merge`; xoá nhánh không phụ thuộc kết quả gộp.
+- Luật từ nay: cây chưa sạch thì không chạy `git merge`, chờ commit xong. Gộp, kiểm `git merge-base --is-ancestor <hash> origin/user/temp`, rồi mới xoá nhánh, mỗi bước một lệnh riêng, không nối bằng `;`; xoá nhánh trên máy bằng `-d`, không `-D`.
+
 ### L-102 — Test UI chờ model rồi khẳng định view: hai chỗ race ở `OnlinePlaytest2` và bài `[Explicit]` đỏ để sót tài khoản (2026-12-25)  #process #ui
 - Triệu chứng: `Items_1_2_3_7_8` đỏ hai lần trên server thật dù app đúng. (1) Chờ `IsLinked` rồi khẳng định chữ Hồ sơ: `IsLinked` bật trước `Changed` vì còn một lượt đọc khoá itch (Cloud Save), chữ còn "Chưa liên kết". (2) Bấm `CloseButton` ngay sau khi đóng hộp: hộp đóng có hoạt cảnh (`PopupMotion`) nên còn hai nút trùng tên (`Ambiguous`). Hai lần đỏ để sót 2 tài khoản thử vì test này không dọn khi đỏ.
 - Nguyên nhân gốc: test chờ trạng thái model hoặc một khung, còn thứ nó kiểm là view đã cập nhật hoặc đã đóng xong.
 - Luật từ nay: chờ đúng thứ sắp khẳng định (chữ có tên, nút Đóng biến mất, có hạn chót) rồi mới khẳng định; không nới kiểm. Bài `[Explicit]` tạo tài khoản thật phải xoá ở TearDown kể cả khi đỏ như `OnlineChessPlaytest` (`OnlinePlaytest2` chưa làm vậy: còn nợ).
+
+### L-102 — Đổi ý nghĩa một trường dữ liệu mà không tìm test dùng trường đó làm đòn bẩy (2026-12-25)  #script #process
+- Triệu chứng: `Level` của quân địch thôi quyết định chỉ số; hai test dotnet đỏ dù luật đúng (`StageCommandTests` đổi `Level` để giả lập "server đổi dữ liệu làm địch mạnh hơn"; `Replay_LongestGame` nhân máu nhân vật ×20 cho địch).
+- Nguyên nhân gốc: test mượn trường cũ làm công tắc cho hiệu ứng nó không còn gây ra.
+- Luật từ nay: đổi nghĩa một trường thì `Grep` mọi chỗ ghi vào nó trong `Tests/` và `ServerModule/*.Tests`, rồi chạy `dotnet test` (Editor không cần đóng) trước khi mở Unity; sửa test sang trường mới, không sửa luật cho test xanh.
 
 ### L-101 — `FontStyle.Bold` trên Coiny-Regular làm chữ nhỏ nhoè (2026-12-25)  #ui #art-import
 - Triệu chứng: tên chiêu, hiệu ứng, lý do ở nút chiêu và tên mèo trong ảnh `t-d1-battle-Vi.png` nhoè, còn chữ không đậm (banner, Auto) vẫn nét.

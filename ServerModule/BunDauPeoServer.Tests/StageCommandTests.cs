@@ -102,7 +102,7 @@ public class StageCommandTests
         var moves = Play(data, await Enter(store, data));
         Assert.That(store.State!.Stamina.Current, Is.EqualTo(90), "setup: paid");
         var deployed = Data();
-        deployed.Stages[0].Enemies[0].Level = 5000;
+        deployed.Stages[0].Enemies[0].Hp = 50000;
 
         var r = await Send(store, "r1", (s, c) => ServerHandlers.CompleteStage(s, deployed, c, s.PendingTicket, moves));
 
