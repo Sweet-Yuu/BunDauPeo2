@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Missions::BunDauPeo.Missions.MissionDefinition
   _id: new_afk
   _tab: 1
-  _counter: 6
+  _counter: 8
   _target: 1
-  _locked: 1
+  _locked: 0
   _rewardGem: 50
   _rewardStamina: 0
   _windowStartHour: 0

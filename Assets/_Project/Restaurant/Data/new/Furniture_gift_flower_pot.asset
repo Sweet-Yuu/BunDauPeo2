@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: gift_flower_pot
   _kind: 3
+  _place: 0
   _width: 1
   _height: 1
   _decorPoints: 8
@@ -24,6 +25,7 @@ MonoBehaviour:
   _coinCost: 0
   _maxOwned: 1
   _storyGift: 1
+  _picture: {fileID: 21300000, guid: d0003af3e114d4d4a9eb5aff2d33a4f6, type: 3}
   _tint: {r: 0.95, g: 0.55, b: 0.65, a: 1}
   _blockHeight: 0.3
   _spots: []

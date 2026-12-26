@@ -42,6 +42,14 @@ namespace BunDauPeo.UI
         [SerializeField] private Text _upgradeNote;
         [SerializeField] private Button _upgradeButton;
         [SerializeField] private Text _upgradeLabel;
+        [Header("Ao cá: câu và bán (ở cả khung D và D2, ao đang nâng vẫn câu được)")]
+        [SerializeField] private GameObject _pondNote;
+        [SerializeField] private Button[] _fishButtons;
+        [SerializeField] private Text[] _fishLabels;
+        [SerializeField] private Button[] _sellButtons;
+        [SerializeField] private GameObject _fishNewDot;
+        [SerializeField] private FishingScreen _fishing;
+        [SerializeField] private FishSellPopup _fishSell;
         [Header("Khung D2")]
         [SerializeField] private GameObject _busyPanel;
         [SerializeField] private Text _busyTitle;
@@ -82,6 +90,8 @@ namespace BunDauPeo.UI
             _speedUpButton.onClick.AddListener(AskSpeedUp);
             _confirmYes.onClick.AddListener(SpeedUp);
             _confirmNo.onClick.AddListener(HideConfirm);
+            foreach (var button in _fishButtons) button.onClick.AddListener(Fish);
+            foreach (var button in _sellButtons) button.onClick.AddListener(_fishSell.Open);
             _cafe.Changed += Refresh;
         }
 
@@ -94,6 +104,8 @@ namespace BunDauPeo.UI
             _speedUpButton.onClick.RemoveListener(AskSpeedUp);
             _confirmYes.onClick.RemoveListener(SpeedUp);
             _confirmNo.onClick.RemoveListener(HideConfirm);
+            foreach (var button in _fishButtons) button.onClick.RemoveListener(Fish);
+            foreach (var button in _sellButtons) button.onClick.RemoveListener(_fishSell.Open);
             _cafe.Changed -= Refresh;
             _cafe = null;
         }
@@ -125,6 +137,7 @@ namespace BunDauPeo.UI
             var busy = state.JobTargetLevel > 0;
             _busyPanel.SetActive(busy);
             _idlePanel.SetActive(!busy);
+            RefreshPond(state);
             if (busy)
             {
                 RefreshBusy(definition, state);
@@ -133,6 +146,31 @@ namespace BunDauPeo.UI
 
             _confirmPanel.SetActive(false);
             RefreshIdle(definition, state);
+        }
+
+        private void RefreshPond(BuildingState state)
+        {
+            var pond = _id == CafeRules.FishPondId && state.Level > 0;
+            var locked = pond ? FeatureGate.LockedHint(FeatureRules.Fishing) : "";
+            var canFish = locked == "" && (_cafe.FishTurnsLeft > 0 || !_cafe.State.FishedEver) && !_sending;
+            _pondNote.SetActive(pond);
+            for (var i = 0; i < _fishButtons.Length; i++)
+            {
+                _fishButtons[i].gameObject.SetActive(pond);
+                _sellButtons[i].gameObject.SetActive(pond);
+                if (!pond) continue;
+                _fishLabels[i].text = locked != "" ? locked : UiText.Format("cafe.fish_go", _cafe.FishTurnsLeft, _cafe.Data.FishTurnsPerDay);
+                _fishButtons[i].interactable = canFish;
+                _sellButtons[i].interactable = locked == "";
+            }
+
+            _fishNewDot.SetActive(pond && ServiceLocator.TryGet(out FeatureGate gate) && gate.IsNew(FeatureRules.Fishing));
+        }
+
+        private void Fish()
+        {
+            if (ServiceLocator.TryGet(out FeatureGate gate)) gate.MarkSeen(FeatureRules.Fishing);
+            Send(_fishing.CastAsync);
         }
 
         private void RefreshBusy(BuildingDefinition definition, BuildingState state)

@@ -197,41 +197,41 @@ Song song: không; các task nối tiếp và chung file. Góp ý của user v�
 
 **Interfaces — Consumes:** `CafeLayout`, `CafeService.BuildBuilding`, `UnlockFloor`. **Produces:** `BuildMode` (C# thuần): `void Pick(string id)`, `void Select(int placedIndex)`, `bool Drag(Vector2Int cell)`, `bool Confirm()`, `void Cancel()`, `void Rotate()`, `void Store()`; `event Action Changed`.
 
-- [ ] **Test trước** `BuildModeTests`: `BuildingList_OnlyUnbuilt`; `Building_NoRotateNoStore`; `Decor_Place_CardMinusOne_ZeroHidesCard`; `Decor_Store_CardPlusOne`; `Cancel_RestoresOldCell`; `Confirm_InvalidCell_Rejected`; `Building_ConfirmAsksFirst`; `BuildFails_OnServer_SpotRemoved`; `MoveBuilding_SavedLocally_NoCommand`; `Drag_NearEdge_CameraPans`.
-- [ ] **Dựng** thanh Xây 3 tab, lưới ô (1 sprite lặp), vùng cấm màu đỏ, nút ✔ ✕ ↻ Thu về, thẻ "Mua thêm" mở cửa hàng nội thất đang có (thêm mục Ngoài sân).
-- [ ] **Tầng 2:** nút 1F/2F, hộp mở khoá 10.000 Coin, sàn 16×16 trống có thang; khách không lên. Test `Floor2_Locked_ShowsUnlockBox`.
-- [ ] Gỡ nút xây tạm ở bảng dev. PlayMode `BuildMode_PlaceDecor_SurvivesReload`.
-- [ ] EditMode **E0+~166**, PlayMode **P0+2**, 0 đỏ.
+- [x] **Test trước** `BuildModeTests`: `BuildingList_OnlyUnbuilt`; `Building_NoRotateNoStore`; `Decor_Place_CardMinusOne_ZeroHidesCard`; `Decor_Store_CardPlusOne`; `Cancel_RestoresOldCell`; `Confirm_InvalidCell_Rejected`; `Building_ConfirmAsksFirst`; `BuildFails_OnServer_SpotRemoved`; `MoveBuilding_SavedLocally_NoCommand`; `Drag_NearEdge_CameraPans`.
+- [x] **Dựng** thanh Xây 3 tab, lưới ô (1 sprite lặp), vùng cấm màu đỏ, nút ✔ ✕ ↻ Thu về, thẻ "Mua thêm" mở cửa hàng nội thất đang có (thêm mục Ngoài sân).
+- [x] **Tầng 2:** nút 1F/2F, hộp mở khoá 10.000 Coin, sàn 16×16 trống có thang; khách không lên. Test `Floor2_Locked_ShowsUnlockBox`.
+- [x] Gỡ nút xây tạm ở bảng dev. PlayMode `BuildMode_PlaceDecor_SurvivesReload`.
+- [x] EditMode **E0+~166**, PlayMode **P0+2**, 0 đỏ.
 
 ### Task 9: Đè hình, làm mờ, chặn lối (spec 3.3, 5.4; khung A, B)
 
-- [ ] **Test trước:** `Counter_SplitInto4`; `TableSet_BackChair_Table_FrontChair_Order` (mèo ghế sau nằm giữa ghế và bàn); `Fade_CoveringPiece_To40Percent`; `Fade_OwnTableAndCashierCounter_Ignored`; `Fade_FixedFurniture_Too`; `Fade_ReturnsWhenCatLeaves`.
-- [ ] **Viết** `CoverFade`: 10 lần mỗi giây, chỉ xét đồ có thứ tự đè cao hơn mèo và khung hình chồng nhau; đổi độ mờ mượt 0,2 giây. `CustomerView`: bong bóng món, "…", "?", biển Hết món bấm mở Bếp.
-- [ ] Mở rộng `PerfRestaurantTests` cho quán mới: 12 khách + 100 món sân, `Update` cấp phát 0 byte mỗi khung.
-- [ ] Chụp khung B, so với mockup. EditMode **E0+~173**, 0 đỏ.
+- [x] **Test trước:** `Counter_SplitInto4`; `TableSet_BackChair_Table_FrontChair_Order` (mèo ghế sau nằm giữa ghế và bàn); `Fade_CoveringPiece_To40Percent`; `Fade_OwnTableAndCashierCounter_Ignored`; `Fade_FixedFurniture_Too`; `Fade_ReturnsWhenCatLeaves`.
+- [x] **Viết** `CoverFade`: 10 lần mỗi giây, chỉ xét đồ có thứ tự đè cao hơn mèo và khung hình chồng nhau; đổi độ mờ mượt 0,2 giây. `CustomerView`: bong bóng món, "…", "?", biển Hết món bấm mở Bếp.
+- [x] Mở rộng phép đo cho quán mới (nằm ở `CafePlayTests.Cafe_TwelveCustomers_Perf_AndShots`, `BDP_PERF=1`): 12 khách + 100 món sân, `Update` cấp phát 0 byte mỗi khung.
+- [x] Chụp khung B, so với mockup. EditMode **E0+~173**, 0 đỏ.
 
 ### Task 10: Câu cá và bán cá (spec 3.4; khung D3, D4, D5)
 
 **Interfaces — Produces:** `sealed class FishingGame(FishingConfig config, ItemRarity rarity, System.Random random)`: `void Step(float dt, bool holding)`; `float ZonePosition, FishPosition, Progress` (0–1); `FishingResult Result { Playing, Caught, Lost }`.
 
-- [ ] **Test trước** `FishingGameTests`: `Hold_ZoneRises_Release_Falls`; `FishInZone_FillsIn15Seconds`; `FishOutside_DrainsToLost`; `RarerFish_MovesFaster`; `SameSeed_SameFish_AnyFrameRate` (30 và 60 bước mỗi giây lệch dưới 1%).
-- [ ] **Dựng** màn câu, màn kết quả, popup bán cá. Màn câu chỉ hiện bóng cá. Thoát hoặc mất nét giữa chừng = `FishFinish(ticket, false)`. Mất mạng lúc báo kết quả thì gửi lại cùng `RequestId`.
-- [ ] Viền độ hiếm cho ô Kho đồ dùng chung (`UiPalette`: Thường xám, Hiếm xanh, Huyền thoại vàng). Test `ItemSlot_BorderByRarity`, `SellPopup_LegendaryShowsHint_NoButton`, `SellPopup_HotFishFirstPriceTimes3`.
-- [ ] EditMode **E0+~183**, 0 đỏ.
+- [x] **Test trước** `FishingGameTests`: `Hold_ZoneRises_Release_Falls`; `FishInZone_FillsIn15Seconds`; `FishOutside_DrainsToLost`; `RarerFish_MovesFaster`; `SameSeed_SameFish_AnyFrameRate` (30 và 60 bước mỗi giây lệch dưới 1%).
+- [x] **Dựng** màn câu, màn kết quả, popup bán cá. Màn câu chỉ hiện bóng cá. Thoát hoặc mất nét giữa chừng = `FishFinish(ticket, false)`. Mất mạng lúc báo kết quả thì gửi lại cùng `RequestId`.
+- [x] Viền độ hiếm cho ô Kho đồ dùng chung (`UiPalette`: Thường xám, Hiếm xanh, Huyền thoại vàng). Test `ItemSlot_BorderByRarity`, `SellPopup_LegendaryShowsHint_NoButton`, `SellPopup_HotFishFirstPriceTimes3`.
+- [x] EditMode **E0+~183**, 0 đỏ.
 
 ### Task 11: Mèo khách và truyện (spec 3.5; khung H, H2, H3, I)
 
-- [ ] **Test trước:** `Arrives_180sAfterOpen_WhenLevel5`; `StaysAfterSwitchingTabs`; `LevelUpTo5_WhileOpen_ArrivesAfter180sFromOpen`; `Popup_ShowsNeedsAndHave`; `HiddenMark_OnlyWhenReady`; `Story_PlaysAfterDeliver_CanReplay`; `Story_CloseAppMidway_StillUnlocked`.
-- [ ] **Dựng** mèo khách trong quán, dấu "!", dòng trong 🔔, popup nhiệm vụ (cả kiểu giao đồ lẫn đơn chiến đấu, nút "Xếp đội hình" mở màn Đội hình của Trận), nhiệm vụ ẩn viền vàng.
-- [ ] `StoryPlayerPopup` sang toàn màn hình: nền cảnh, mèo lớn, khung thoại, Tự chạy, Xem lại câu, Bỏ qua. Cốt truyện cũ đang dùng popup này vẫn chạy.
-- [ ] `Battle` quest: test với dữ liệu test, vì bản đầu chưa gán.
-- [ ] PlayMode `Guest_DeliverQuest_PlaysStory`. EditMode **E0+~194**, PlayMode **P0+3**, 0 đỏ.
+- [x] **Test trước:** `Arrives_180sAfterOpen_WhenLevel5`; `StaysAfterSwitchingTabs`; `LevelUpTo5_WhileOpen_ArrivesAfter180sFromOpen`; `Popup_ShowsNeedsAndHave`; `HiddenMark_OnlyWhenReady`; `Story_PlaysAfterDeliver_CanReplay`; `Story_CloseAppMidway_StillUnlocked`.
+- [x] **Dựng** mèo khách trong quán, dấu "!", dòng trong 🔔, popup nhiệm vụ (cả kiểu giao đồ lẫn đơn chiến đấu, nút "Xếp đội hình" mở màn Đội hình của Trận), nhiệm vụ ẩn viền vàng.
+- [x] `StoryPlayerPopup` sang toàn màn hình: nền cảnh, mèo lớn, khung thoại, Tự chạy, Xem lại câu, Bỏ qua. Cốt truyện cũ đang dùng popup này vẫn chạy.
+- [x] `Battle` quest: test với dữ liệu test, vì bản đầu chưa gán.
+- [x] PlayMode `Guest_DeliverQuest_PlaysStory`. EditMode **E0+~194**, PlayMode **P0+3**, 0 đỏ.
 
 ### Task 12: Thư món thừa, nhiệm vụ, chấm đỏ (spec 3.8, 7; khung E2)
 
-- [ ] **Test trước:** `Mail_Leftover_ShowsDishLinesAndCoin`; `Dot_Build_WhenBuildOrUpgradePossible`; `Dot_Hot_OnNewDay_ClearsAfterOpen`; `Missions_FirstCook_FirstUpgrade_Unlocked`; `Mail_WhileOpenAtMidnight_BadgeAppears`.
-- [ ] **Dựng** thư món thừa trong `MailPage`; asset `new_afk` → "Nấu mẻ đầu tiên" (`CookEver`), `new_upgrade` → "Nâng công trình đầu tiên" (`BuildingUpgradeEver`), giữ Id và 50 Gem.
-- [ ] EditMode **E0+~203**, 0 đỏ. Review độc lập xhigh theo Review Focus 4. Hết phiên Q-c.
+- [x] **Test trước:** `Mail_Leftover_ShowsDishLinesAndCoin`; `Dot_Build_WhenBuildOrUpgradePossible`; `Dot_Hot_OnNewDay_ClearsAfterOpen`; `Missions_FirstCook_FirstUpgrade_Unlocked`; `Mail_WhileOpenAtMidnight_BadgeAppears`.
+- [x] **Dựng** thư món thừa trong `MailPage`; asset `new_afk` → "Nấu mẻ đầu tiên" (`CookEver`), `new_upgrade` → "Nâng công trình đầu tiên" (`BuildingUpgradeEver`), giữ Id và 50 Gem.
+- [x] EditMode **E0+~203**, 0 đỏ. Review độc lập xhigh theo Review Focus 4. Hết phiên Q-c.
 
 ### Task 13: Trời, đèn, mưa (spec 3.7, 5.4; khung K)
 

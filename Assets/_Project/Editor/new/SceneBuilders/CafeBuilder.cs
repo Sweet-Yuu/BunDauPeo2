@@ -14,14 +14,12 @@ using static BunDauPeo.EditorTools.GachaSceneBuilder;
 namespace BunDauPeo.EditorTools
 {
     // Dựng màn quán mới vào Restaurant.unity, cạnh màn cũ (kế hoạch Quán Task 7): CafeWorld (sàn, tường, đồ cố định, công trình, mèo), lớp kéo CafeDrag,
-    // CafeHud trong LobbyHud, CafeView và 3 popup ở Panels. Mọi thứ của quán mới tắt sẵn; bật bằng công tắc DEV.
+    // CafeHud trong LobbyHud, CafeBuildLayer (chế độ Xây, nút tầng), CafeView và 6 popup ở Panels. Mọi thứ của quán mới tắt sẵn; bật bằng công tắc DEV.
     // Chạy lại được: dựng lại các object đó, ghi đè chỉnh tay trong chúng, không đụng phần khác. Chạy CafeDataSetup.Run trước.
     // Gọi: unity run . -- -executeMethod BunDauPeo.EditorTools.CafeBuilder.Build
-    public static class CafeBuilder
+    public static partial class CafeBuilder
     {
         private const string WorldName = "CafeWorld", DragName = "CafeDrag", HudName = "CafeHud", ViewName = "CafeView";
-        // Ảnh vẽ chừa 2 px dưới góc trước của dấu chân (tools/gen_cafe_art.py).
-        private const float FootMargin = 2f / RestaurantArtImporter.CafePixelsPerUnit;
         // Sân 1024 px phủ cả 48 ô.
         private const float YardScale = 4.5f;
         private const float ActorSize = 0.5f;
@@ -65,30 +63,65 @@ namespace BunDauPeo.EditorTools
             _sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             _knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
 
+            EditStoryPlayer();
+            GateBuilder.EditPrefab(InventoryPrefabBuilder.CardPath, AddRarityBorder);
             var canvas = RestaurantHierarchy.CanvasOf(scene);
             var hud = (RectTransform)canvas.Find("Hud");
             var lobby = (RectTransform)hud.Find("LobbyHud");
             var panels = (RectTransform)canvas.Find("Panels");
             var old = scene.GetRootGameObjects().FirstOrDefault(g => g.name == WorldName);
             if (old != null) Remove(old);
-            foreach (var part in new[] { hud.Find(DragName), hud.Find(ViewName), lobby.Find(HudName) })
+            foreach (var part in new[] { hud.Find(DragName), hud.Find(ViewName), hud.Find(BuildLayerName), lobby.Find(HudName) })
                 if (part != null) Remove(part.gameObject);
 
+            var parts = new Parts
+            {
+                Fishing = PlacePopup<FishingScreen>(panels, BuildFishingScreen()), FishSell = PlacePopup<FishSellPopup>(panels, BuildFishSellPopup()),
+                Guest = PlacePopup<GuestQuestPopup>(panels, BuildGuestPopup()),
+            };
             var building = PlacePopup<BuildingPopup>(panels, BuildBuildingPopup());
             var kitchen = PlacePopup<KitchenPopup>(panels, BuildKitchenPopup());
             var trend = PlacePopup<TrendPopup>(panels, BuildTrendPopup());
 
-            var world = BuildWorld(config, out var bodies, out var customers, out var cashier);
+            // Chạm Ao cá mở popup công trình, Câu và Bán mở đè lên nó.
+            parts.Guest.transform.SetAsLastSibling();
+            parts.FishSell.transform.SetAsLastSibling();
+            parts.Fishing.transform.SetAsLastSibling();
+            var hub = canvas.GetComponentInChildren<HubNav>(true);
+            Set(building, ("_fishing", parts.Fishing), ("_fishSell", parts.FishSell));
+            Set(parts.Guest, ("_story", canvas.GetComponentInChildren<StoryPlayerPopup>(true)), ("_stageMap", canvas.GetComponentInChildren<StageMapView>(true)), ("_hub", hub));
+
+            var world = BuildWorld(config, out var bodies, parts);
             var camera = BuildDrag(hud, scene);
-            var cafeHud = BuildHud(lobby, config, bodies, out var board, out var hot, out var gains);
-            BuildView(hud, scene, world, cafeHud, camera, bodies, customers, cashier, board, hot, gains, building, kitchen, trend);
-            WireHub(canvas.GetComponentInChildren<HubNav>(true), building, kitchen, trend);
+            var cafeHud = BuildHud(lobby, config, bodies, out var board, out var hot, out var gains, parts);
+            parts.BuildLayer = BuildBuildLayer(hud, canvas, camera, out parts.Floors, out parts.BuildBar);
+            var view = BuildView(hud, scene, world, cafeHud, camera, bodies, board, hot, gains, building, kitchen, trend, parts);
+            Set(canvas.GetComponentInChildren<NotifyView>(true), ("_cafe", view));
+            WireHub(hub, building, kitchen, trend, parts.Fishing, parts.FishSell, parts.Guest);
             GateBuilder.Attach(canvas);
             UiArt.Apply(cafeHud.GetComponentsInChildren<Image>(true));
+            UiArt.Apply(parts.BuildLayer.GetComponentsInChildren<Image>(true));
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
+        }
+
+        // Các phần Task 8-11 mà CafeView nối vào.
+        private sealed class Parts
+        {
+            public FishingScreen Fishing;
+            public FishSellPopup FishSell;
+            public GuestQuestPopup Guest;
+            public CafeCrowd Crowd;
+            public DecorLayer Decor;
+            public BuildOverlay Overlay;
+            public GameObject SecondFloor, Lane, Mat, YardArea, Fixtures, Buildings, Bubbles;
+            public RectTransform BuildLayer;
+            public FloorSwitch Floors;
+            public BuildBar BuildBar;
+            public Button BuildButton, SoldOut;
+            public CafeDots Dots;
         }
 
         private static void Remove(GameObject go) => UnityEngine.Object.DestroyImmediate(go);
@@ -98,29 +131,22 @@ namespace BunDauPeo.EditorTools
         private static Sprite Art(string prefix) => ArtLookup.Load(RestaurantArtImporter.CafeFolder, prefix) ??
             throw new InvalidOperationException($"Missing {prefix} in {RestaurantArtImporter.CafeFolder}: run python tools/gen_cafe_art.py.");
 
-        private static GameObject BuildWorld(CafeConfig config, out BuildingView[] buildings, out SortingGroup[] customers, out SortingGroup cashier)
+        private static GameObject BuildWorld(CafeConfig config, out BuildingView[] buildings, Parts parts)
         {
             var world = new GameObject(WorldName);
             var ground = Group(world.transform, "Ground");
             var fixtures = Group(world.transform, "Fixtures");
-            BuildGround(ground, config.Skin);
+            BuildGround(ground, config.Skin, parts);
             BuildFixtures(fixtures);
+            parts.Fixtures = fixtures.gameObject;
 
             var yard = Group(world.transform, "Buildings");
             buildings = config.Buildings.Select(b => BuildBuilding(yard, b)).ToArray();
-            var actors = Group(world.transform, "Actors");
-            customers = new SortingGroup[config.MaxCustomers];
-            for (var i = 0; i < customers.Length; i++)
-            {
-                customers[i] = RestaurantSceneBuilder.BuildPerson($"Customer{i}", actors, ActorSize).GetComponent<SortingGroup>();
-                customers[i].gameObject.SetActive(false);
-            }
-
-            var cashierRoot = RestaurantSceneBuilder.BuildPerson("Cashier", actors, ActorSize);
-            var foot = CafeLayout.FloorToWorld(CafeLayout.CashierCell);
-            cashierRoot.position = foot;
-            cashier = cashierRoot.GetComponent<SortingGroup>();
-            cashier.sortingOrder = CafeSorting.OrderOf(foot);
+            parts.Buildings = yard.gameObject;
+            parts.SecondFloor = BuildSecondFloor(world.transform);
+            parts.Decor = BuildDecor(world.transform);
+            parts.Overlay = BuildGrid(world.transform, config.Skin);
+            parts.Crowd = BuildCrowd(world.transform, config, fixtures);
             world.SetActive(false);
             return world;
         }
@@ -135,7 +161,7 @@ namespace BunDauPeo.EditorTools
         private static SpriteRenderer Put(Transform parent, string name, Sprite sprite, Vector2 center, int order, float scale = 1f) =>
             RestaurantSceneBuilder.PlaceArt(parent, name, sprite, center, order, scale);
 
-        private static void BuildGround(Transform parent, CafeSkin skin)
+        private static void BuildGround(Transform parent, CafeSkin skin, Parts parts)
         {
             const int size = CafeLayout.YardSize;
             var order = CafeSorting.Ground;
@@ -144,9 +170,9 @@ namespace BunDauPeo.EditorTools
             var grass = Put(parent, "GrassGround", Art("GrassGround"), yardCenter, order);
             grass.drawMode = SpriteDrawMode.Tiled;
             grass.size = new Vector2(size + 1, size * 0.5f);
-            Put(parent, "YardArea", Art("YardArea"), yardCenter, order + 1, YardScale);
+            parts.YardArea = Put(parent, "YardArea", Art("YardArea"), yardCenter, order + 1, YardScale).gameObject;
             var lane = CafeLayout.GuestLane;
-            Put(parent, "GuestLane", Art("GuestLane"), CenterOf(lane), order + 2);
+            parts.Lane = Put(parent, "GuestLane", Art("GuestLane"), CenterOf(lane), order + 2).gameObject;
 
             var o = CafeLayout.FloorOrigin;
             const int floor = CafeLayout.FloorSize;
@@ -159,44 +185,33 @@ namespace BunDauPeo.EditorTools
                 Put(parent, "Window" + x, skin.Window, top + new Vector2(x * 0.5f + 0.5f, 55f / RestaurantArtImporter.CafePixelsPerUnit - x * 0.25f), order + 5);
             var door = CafeLayout.Door;
             var mat = Art("DoorMat");
-            Put(parent, "DoorMat", mat, SpriteCenter(new RectInt(o.x + door.x, o.y + door.y, door.width, door.height), mat), order + 5);
+            parts.Mat = Put(parent, "DoorMat", mat, CafeSorting.SpriteCenter(new RectInt(o.x + door.x, o.y + door.y, door.width, door.height), mat), order + 5).gameObject;
         }
 
-        private static Vector2 CenterOf(RectInt cells) => CafeLayout.ToWorld(cells.x + cells.width * 0.5f, cells.y + cells.height * 0.5f);
+        private static Vector2 CenterOf(RectInt cells) => CafeSorting.CenterOf(cells);
 
-        // Tâm ảnh theo quy ước vẽ: giữa ảnh = giữa dấu chân, đáy ảnh = góc trước của dấu chân.
-        private static Vector2 SpriteCenter(RectInt cells, Sprite sprite)
+        private static void Piece(Transform parent, string name, string art, RectInt cells, Vector2 foot)
         {
-            var front = CafeLayout.ToWorld(cells.xMax, cells.yMax);
-            return new Vector2(CenterOf(cells).x, front.y - FootMargin + sprite.bounds.extents.y);
+            var sprite = Art(art);
+            Put(parent, name, sprite, CafeSorting.SpriteCenter(cells, sprite), CafeSorting.OrderOf(CafeLayout.ToWorld(foot.x, foot.y)));
         }
 
         private static void BuildFixtures(Transform parent)
         {
             var o = CafeLayout.FloorOrigin;
-            void Piece(string name, string art, RectInt cells, Vector2 foot)
-            {
-                var sprite = Art(art);
-                Put(parent, name, sprite, SpriteCenter(cells, sprite), CafeSorting.OrderOf(CafeLayout.ToWorld(foot.x, foot.y)));
-            }
-
-            var stairs = CafeLayout.Stairs;
-            for (var i = 0; i < stairs.height; i++)
-                Piece($"Stairs{i + 1}", $"Stairs{i + 1}", new RectInt(o.x + stairs.x, o.y + stairs.y + i, stairs.width, 1),
-                    new Vector2(o.x + stairs.x + stairs.width * 0.5f, o.y + stairs.y + i + 0.5f));
-
+            BuildStairs(parent, "Stairs");
             var counter = CafeLayout.Counter;
             for (var i = 0; i < counter.height; i++)
-                Piece($"Counter{i}", "Counter", new RectInt(o.x + counter.x, o.y + counter.y + i, 1, 1), new Vector2(o.x + counter.x + 0.5f, o.y + counter.y + i + 0.5f));
+                Piece(parent, $"Counter{i}", "Counter", new RectInt(o.x + counter.x, o.y + counter.y + i, 1, 1), new Vector2(o.x + counter.x + 0.5f, o.y + counter.y + i + 0.5f));
 
             for (var i = 0; i < CafeLayout.Tables.Count; i++)
             {
                 var cell = o + CafeLayout.Tables[i];
                 var cells = new RectInt(cell.x, cell.y, CafeLayout.SeatsPerTable, 1);
                 // Khách ngồi ở cột +0,5 và +1,5: ghế sau < khách sau < bàn < ghế trước < khách trước.
-                Piece($"Table{i}Back", "ChairBack", cells, new Vector2(cell.x + 0.45f, cell.y + 0.5f));
-                Piece($"Table{i}", "Table", cells, new Vector2(cell.x + 1f, cell.y + 0.5f));
-                Piece($"Table{i}Front", "ChairFront", cells, new Vector2(cell.x + 1.4f, cell.y + 0.5f));
+                Piece(parent, $"Table{i}Back", "ChairBack", cells, new Vector2(cell.x + 0.45f, cell.y + 0.5f));
+                Piece(parent, $"Table{i}", "Table", cells, new Vector2(cell.x + 1f, cell.y + 0.5f));
+                Piece(parent, $"Table{i}Front", "ChairFront", cells, new Vector2(cell.x + 1.4f, cell.y + 0.5f));
             }
         }
 
@@ -215,7 +230,7 @@ namespace BunDauPeo.EditorTools
         }
 
         // Gốc của công trình là góc trước của dấu chân.
-        private static Vector2 Raised(Sprite sprite) => new(0f, sprite.bounds.extents.y - FootMargin);
+        private static Vector2 Raised(Sprite sprite) => new(0f, sprite.bounds.extents.y - CafeSorting.FootMargin);
 
         // ---------- HUD ----------
 
@@ -231,19 +246,31 @@ namespace BunDauPeo.EditorTools
             return camera;
         }
 
-        private static RectTransform BuildHud(RectTransform lobby, CafeConfig config, BuildingView[] buildings, out TrendBoard board, out Button hot, out Text[] gains)
+        private static RectTransform BuildHud(RectTransform lobby, CafeConfig config, BuildingView[] buildings, out TrendBoard board, out Button hot, out Text[] gains, Parts parts)
         {
             var root = NewRect(HudName, lobby);
             Stretch(root);
             // Dưới mọi nút của HUD: bong bóng trôi theo sân không che nút.
             root.SetAsFirstSibling();
 
+            var bubbles = NewRect("CafeBubbles", root);
+            Stretch(bubbles);
+            parts.Bubbles = bubbles.gameObject;
             for (var i = 0; i < buildings.Length; i++)
             {
-                var holder = NewRect("Bubble_" + config.Buildings[i].Id, root);
+                var holder = NewRect("Bubble_" + config.Buildings[i].Id, bubbles);
                 Stretch(holder);
                 BuildBubble(holder, buildings[i]);
             }
+
+            // Biển đỏ trên quầy khi hết món; vùng bấm cao hơn hình như bong bóng.
+            var (soldOut, soldOutLabel) = Action(bubbles, "SoldOutSign_PH_160x48", Red, 0, 0, 160, 48);
+            Localized(soldOut, "cafe.sold_out");
+            Fit(soldOutLabel, 12);
+            Place((RectTransform)soldOut.transform, Center, BottomCenter, Vector2.zero, new Vector2(160, 48));
+            soldOut.GetComponent<Image>().raycastPadding = new Vector4(-10f, -22f, -10f, -22f);
+            soldOut.gameObject.SetActive(false);
+            parts.SoldOut = soldOut;
 
             gains = new Text[GainTexts];
             for (var i = 0; i < gains.Length; i++)
@@ -259,6 +286,10 @@ namespace BunDauPeo.EditorTools
             hot = RestaurantSceneBuilder.BuildColumnButton(root, "HotButton_PH_110x110", "HotIcon_PH_44x44", "cafe.hot_button", 0, _font, _sprite, _knob);
             var formation = (RectTransform)lobby.Find("FormationButton_PH_110x110");
             ((RectTransform)hot.transform).anchoredPosition = formation.anchoredPosition - new Vector2(0f, ColumnStep);
+            parts.BuildButton = RestaurantSceneBuilder.BuildColumnButton(root, "BuildButton_PH_110x110", "BuildIcon_PH_44x44", "cafe.build_button", 0, _font, _sprite, _knob);
+            ((RectTransform)parts.BuildButton.transform).anchoredPosition = formation.anchoredPosition - new Vector2(0f, ColumnStep * 2f);
+            parts.Dots = root.gameObject.AddComponent<CafeDots>();
+            Set(parts.Dots, ("_build", Dot(parts.BuildButton, "BuildReadyDot")), ("_hot", Dot(hot, "HotNewDot")));
             root.gameObject.SetActive(false);
             return root;
         }
@@ -312,8 +343,8 @@ namespace BunDauPeo.EditorTools
             return board;
         }
 
-        private static void BuildView(RectTransform hud, Scene scene, GameObject world, RectTransform cafeHud, CafeCamera camera, BuildingView[] buildings,
-            SortingGroup[] customers, SortingGroup cashier, TrendBoard board, Button hot, Text[] gains, BuildingPopup building, KitchenPopup kitchen, TrendPopup trend)
+        private static CafeView BuildView(RectTransform hud, Scene scene, GameObject world, RectTransform cafeHud, CafeCamera camera, BuildingView[] buildings,
+            TrendBoard board, Button hot, Text[] gains, BuildingPopup building, KitchenPopup kitchen, TrendPopup trend, Parts parts)
         {
             var rect = NewRect(ViewName, hud);
             rect.SetSiblingIndex(hud.Find(DragName).GetSiblingIndex() + 1);
@@ -321,16 +352,20 @@ namespace BunDauPeo.EditorTools
             var oldParts = new List<UnityEngine.Object> { scene.GetRootGameObjects().Single(g => g.name == "World") };
             oldParts.AddRange(OldScreen.Select(name => all.Single(t => t.name == name).gameObject));
             var view = rect.gameObject.AddComponent<CafeView>();
-            Set(view, ("_world", world), ("_hud", cafeHud.gameObject), ("_camera", camera), ("_cashier", cashier), ("_hotButton", hot), ("_board", board),
-                ("_buildingPopup", building), ("_kitchenPopup", kitchen), ("_trendPopup", trend));
+            Set(view, ("_world", world), ("_hud", cafeHud.gameObject), ("_camera", camera), ("_hotButton", hot), ("_board", board),
+                ("_buildingPopup", building), ("_kitchenPopup", kitchen), ("_trendPopup", trend), ("_buildLayer", parts.BuildLayer.gameObject), ("_crowd", parts.Crowd),
+                ("_decor", parts.Decor), ("_overlay", parts.Overlay), ("_soldOut", parts.SoldOut), ("_buildButton", parts.BuildButton), ("_dots", parts.Dots), ("_floors", parts.Floors),
+                ("_build", parts.BuildBar), ("_fishing", parts.Fishing), ("_fishSell", parts.FishSell), ("_guestPopup", parts.Guest));
             ProjectSetup.Apply(view, so =>
             {
                 ProjectSetup.SetObjects(so.FindProperty("_oldScreen"), oldParts.ToArray());
                 ProjectSetup.SetObjects(so.FindProperty("_buildings"), buildings);
-                ProjectSetup.SetObjects(so.FindProperty("_customers"), customers);
                 ProjectSetup.SetObjects(so.FindProperty("_gainTexts"), gains);
-                ProjectSetup.SetObjects(so.FindProperty("_cats"), new[] { "Cat_Mush", "Cat_Bunny", "Cat_Cow", "Cat_Siamese" }.Select(RestaurantSceneBuilder.Art).ToArray());
+                ProjectSetup.SetObjects(so.FindProperty("_firstFloorOnly"),
+                    new[] { parts.Lane, parts.Mat, parts.YardArea, parts.Fixtures, parts.Buildings, parts.Crowd.gameObject, parts.Bubbles });
+                ProjectSetup.SetObjects(so.FindProperty("_secondFloorOnly"), new[] { parts.SecondFloor });
             });
+            return view;
         }
 
         private static void WireHub(HubNav hub, params MonoBehaviour[] popups) =>
@@ -406,7 +441,12 @@ namespace BunDauPeo.EditorTools
             picture.preserveAspect = true;
             var stock = Line(idle, "StockLine", 30, TextAnchor.MiddleCenter, Ink, 44, 428, 660, 70);
             var stockBar = Bar(idle, "StockBar", Green, 44, 502, 660, 30);
-            var (collect, collectLabel) = Action(idle, "CollectButton_PH_460x100", Orange, 144, 545, 460, 100);
+            var row = ButtonRow(idle, 44, 545, 660, 100);
+            var (collect, collectLabel) = Action(row, "CollectButton_PH_460x100", Orange, 0, 0, 460, 100);
+            Width(collect, 212, 460);
+            var (fish, fishLabel, sell) = BuildPondButtons(row);
+            var newDot = Dot(fish, "FishNewDot");
+            var pondNote = Label(idle, "PondNote", "cafe.pond_note", 22, TextAnchor.MiddleCenter, Soft, 44, 652, 660, 56);
 
             var upgradeTitle = Line(idle, "UpgradeTitle", 40, TextAnchor.MiddleLeft, Orange, 780, 112, 660, 56);
             var group = NewRect("UpgradeGroup", idle);
@@ -416,12 +456,12 @@ namespace BunDauPeo.EditorTools
             var needs = new (GameObject Root, Image Mark, Text Label, Text Value)[4];
             for (var i = 0; i < needs.Length; i++)
             {
-                var row = Box(group, "RequirementRow_PH_660x52", Card, 780, 252 + i * 54, 660, 52, false);
-                var mark = Box(row, "Mark", Green, 14, 14, 24, 24, false).GetComponent<Image>();
+                var need = Box(group, "RequirementRow_PH_660x52", Card, 780, 252 + i * 54, 660, 52, false);
+                var mark = Box(need, "Mark", Green, 14, 14, 24, 24, false).GetComponent<Image>();
                 mark.sprite = _knob;
                 mark.type = Image.Type.Simple;
-                needs[i] = (row.gameObject, mark, Line(row, "Label", 26, TextAnchor.MiddleLeft, Ink, 52, 0, 370, 52),
-                    Line(row, "Value", 26, TextAnchor.MiddleRight, Ink, 424, 0, 220, 52));
+                needs[i] = (need.gameObject, mark, Line(need, "Label", 26, TextAnchor.MiddleLeft, Ink, 52, 0, 370, 52),
+                    Line(need, "Value", 26, TextAnchor.MiddleRight, Ink, 424, 0, 220, 52));
             }
 
             var note = Line(group, "UpgradeNote", 22, TextAnchor.MiddleLeft, Soft, 780, 472, 660, 66);
@@ -435,6 +475,7 @@ namespace BunDauPeo.EditorTools
             var busyLeft = Line(busy, "BusyLeft", 36, TextAnchor.MiddleCenter, Ink, 60, 250, 800, 60);
             var (speedUp, speedUpLabel) = Action(busy, "SpeedUpButton_PH_360x112", Orange, 280, 370, 360, 112);
             speedUpLabel.fontSize = speedUpLabel.resizeTextMaxSize = 28;
+            var (busyFish, busyFishLabel, busySell) = BuildPondButtons(ButtonRow(busy, 160, 490, 600, 90));
             var confirm = Box(busy, "ConfirmPanel_PH_800x360", Card, 60, 150, 800, 360, true);
             var confirmText = Line(confirm, "ConfirmText", 36, TextAnchor.MiddleCenter, Ink, 40, 40, 720, 120);
             var yes = Localized(Action(confirm, "ConfirmYes_PH_300x100", Orange, 80, 210, 300, 100).Button, "cafe.yes");
@@ -447,19 +488,19 @@ namespace BunDauPeo.EditorTools
                 ("_stockBar", stockBar), ("_collectButton", collect), ("_collectLabel", collectLabel), ("_upgradeTitle", upgradeTitle), ("_upgradeGroup", group.gameObject),
                 ("_firstGain", firstGain), ("_secondGain", secondGain), ("_upgradeNote", note), ("_upgradeButton", upgrade), ("_upgradeLabel", upgradeLabel),
                 ("_busyPanel", busy.gameObject), ("_busyTitle", busyTitle), ("_busyBar", busyBar), ("_busyLeft", busyLeft), ("_speedUpButton", speedUp),
-                ("_speedUpLabel", speedUpLabel), ("_confirmPanel", confirm.gameObject), ("_confirmText", confirmText), ("_confirmYes", yes), ("_confirmNo", no));
+                ("_speedUpLabel", speedUpLabel), ("_confirmPanel", confirm.gameObject), ("_confirmText", confirmText), ("_confirmYes", yes), ("_confirmNo", no),
+                ("_pondNote", pondNote.gameObject), ("_fishNewDot", newDot));
             ProjectSetup.Apply(view, so =>
             {
                 ProjectSetup.SetObjects(so.FindProperty("_closeButtons"), new UnityEngine.Object[] { dim, closeIdle, closeBusy });
+                ProjectSetup.SetObjects(so.FindProperty("_fishButtons"), new[] { fish, busyFish });
+                ProjectSetup.SetObjects(so.FindProperty("_fishLabels"), new[] { fishLabel, busyFishLabel });
+                ProjectSetup.SetObjects(so.FindProperty("_sellButtons"), new[] { sell, busySell });
                 var rows = so.FindProperty("_needs");
                 rows.arraySize = needs.Length;
                 for (var i = 0; i < needs.Length; i++)
                 {
-                    var row = rows.GetArrayElementAtIndex(i);
-                    row.FindPropertyRelative("Root").objectReferenceValue = needs[i].Root;
-                    row.FindPropertyRelative("Mark").objectReferenceValue = needs[i].Mark;
-                    row.FindPropertyRelative("Label").objectReferenceValue = needs[i].Label;
-                    row.FindPropertyRelative("Value").objectReferenceValue = needs[i].Value;
+                    Fill(rows.GetArrayElementAtIndex(i), ("Root", needs[i].Root), ("Mark", needs[i].Mark), ("Label", needs[i].Label), ("Value", needs[i].Value));
                 }
             });
             return view.gameObject;

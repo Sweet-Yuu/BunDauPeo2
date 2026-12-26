@@ -18,18 +18,45 @@ namespace BunDauPeo.UI
         public const float MinSize = 3f;
         private const float WheelZoomPerTick = 1.127f;
         private const float CameraZ = -10f;
+        // Kéo món tới dải này ở mép màn (phần của khung nhìn) thì camera trôi theo.
+        private const float EdgeMargin = 0.08f;
+        // Ở sát mép, mỗi giây trôi được bao nhiêu nửa-chiều-cao màn hình.
+        private const float EdgePanSpeed = 1.2f;
         // Góc trên của sàn nằm trên tâm màn bấy nhiêu.
         private const float FloorTopAboveCenter = 3.8f;
 
         [SerializeField] private Camera _camera;
 
+        // Chế độ Xây nhận cú kéo trước camera khi ngón tay đặt trúng món đang cầm.
+        public interface IGrab
+        {
+            bool Grab(Vector2 world);
+            void Move(Vector2 world);
+        }
+
         private float _lastPinch;
         private int _touches;
+        private bool _grabbed;
+        private Vector2 _pointer;
+        private float _bottomInset;
 
         // Chạm (không kéo) vào sân hoặc quán, toạ độ thế giới.
         public event Action<Vector2> Tapped;
 
         public Camera Camera => _camera;
+        public IGrab Grabber { get; set; }
+
+        // Phần dưới màn bị thanh danh sách che: camera được đi thấp hơn mép sân đúng chừng ấy.
+        public float BottomInset
+        {
+            get => _bottomInset;
+            set
+            {
+                _bottomInset = value;
+                MoveTo(_camera.transform.position);
+            }
+        }
+
         // Thu nhỏ tối đa: vừa cả quán.
         public float MaxSize => MaxSizeFor(_camera.aspect);
         public static float MaxSizeFor(float aspect) => Mathf.Max(FitHeightSize, FitWidth * 0.5f / Mathf.Max(aspect, 0.01f));
@@ -55,11 +82,18 @@ namespace BunDauPeo.UI
             }
         }
 
-        public static Vector2 ClampToYard(Vector2 center, float size, float aspect)
+        public static Vector2 ClampToYard(Vector2 center, float size, float aspect, float bottomInset = 0f)
         {
             var yard = YardBounds;
-            return new Vector2(ClampAxis(center.x, yard.xMin, yard.xMax, size * aspect), ClampAxis(center.y, yard.yMin, yard.yMax, size));
+            return new Vector2(ClampAxis(center.x, yard.xMin, yard.xMax, size * aspect),
+                ClampAxis(center.y, yard.yMin - size * 2f * bottomInset, yard.yMax, size));
         }
+
+        // Hướng trôi khi ngón tay (toạ độ 0–1 của khung nhìn) đang ở sát mép: 0 ở giữa, 1 ở đúng mép.
+        public static Vector2 EdgePan(Vector2 viewport, float bottomInset = 0f) =>
+            new(Edge(1f - viewport.x) - Edge(viewport.x), Edge(1f - viewport.y) - Edge(viewport.y - bottomInset));
+
+        private static float Edge(float distance) => Mathf.Clamp01(1f - distance / EdgeMargin);
 
         private static float ClampAxis(float value, float min, float max, float half) =>
             max - min <= half * 2f ? (min + max) * 0.5f : Mathf.Clamp(value, min + half, max - half);
@@ -74,6 +108,7 @@ namespace BunDauPeo.UI
         {
             _touches = 0;
             _lastPinch = 0f;
+            _grabbed = false;
         }
 
         public void FocusOn(Vector2 world) => MoveTo(world);
@@ -86,7 +121,7 @@ namespace BunDauPeo.UI
 
         private void MoveTo(Vector2 center)
         {
-            var clamped = ClampToYard(center, _camera.orthographicSize, _camera.aspect);
+            var clamped = ClampToYard(center, _camera.orthographicSize, _camera.aspect, _bottomInset);
             _camera.transform.position = new Vector3(clamped.x, clamped.y, CameraZ);
         }
 
@@ -94,6 +129,13 @@ namespace BunDauPeo.UI
         {
             // Hai ngón đang zoom thì không kéo.
             if (_lastPinch > 0f) return;
+            if (_grabbed)
+            {
+                _pointer = eventData.position;
+                Grabber?.Move(_camera.ScreenToWorldPoint(_pointer));
+                return;
+            }
+
             var perPixel = 2f * _camera.orthographicSize / Mathf.Max(1, _camera.pixelHeight);
             MoveTo((Vector2)_camera.transform.position - eventData.delta * perPixel);
         }
@@ -115,11 +157,15 @@ namespace BunDauPeo.UI
         public void OnPointerDown(PointerEventData eventData)
         {
             if (IsTouch(eventData)) _touches++;
+            _pointer = eventData.position;
+            // Ngón thứ hai là chụm để zoom: thả món ra.
+            _grabbed = _touches < 2 && Grabber != null && Grabber.Grab(_camera.ScreenToWorldPoint(_pointer));
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
             if (IsTouch(eventData) && _touches > 0) _touches--;
+            _grabbed = false;
         }
 
         private static bool IsTouch(PointerEventData e) => e is ExtendedPointerEventData { pointerType: UIPointerType.Touch };
@@ -128,6 +174,7 @@ namespace BunDauPeo.UI
         {
             // Đổi tỉ lệ màn thì cỡ tối đa đổi theo.
             if (_camera.orthographicSize > MaxSize) ZoomBy(1f);
+            if (_grabbed && Grabber != null) PanAtEdge();
 
             var touch = Touchscreen.current;
             if (_touches >= 2 && touch != null && touch.touches[0].isInProgress && touch.touches[1].isInProgress)
@@ -137,6 +184,14 @@ namespace BunDauPeo.UI
                 _lastPinch = span;
             }
             else _lastPinch = 0f;
+        }
+
+        private void PanAtEdge()
+        {
+            var direction = EdgePan(_camera.ScreenToViewportPoint(_pointer), _bottomInset);
+            if (direction == Vector2.zero) return;
+            MoveTo((Vector2)_camera.transform.position + direction * (_camera.orthographicSize * EdgePanSpeed * Time.unscaledDeltaTime));
+            Grabber.Move(_camera.ScreenToWorldPoint(_pointer));
         }
 
         // Module có thể bỏ một ngón mà không gọi OnPointerUp. Ở LateUpdate vì OnPointerUp được gửi trong Update của EventSystem.

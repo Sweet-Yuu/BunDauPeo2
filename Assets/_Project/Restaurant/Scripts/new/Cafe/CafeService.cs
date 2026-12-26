@@ -19,13 +19,17 @@ namespace BunDauPeo.Restaurant
         private readonly Func<DateTime> _utcNow;
         private readonly List<string> _onCounter = new();
         private readonly float _daySyncSeconds;
+        private readonly Func<bool> _persist;
         private ServerState _view;
         private IReadOnlyList<string> _hotDishes = Array.Empty<string>();
         private long _hotDay = -1;
         private DateTime _nextDaySync;
+        private long _firstCookEnd = -1;
+        // Dùng lại cho các câu hỏi luật cần cả Coin và Kho đồ.
+        private readonly ServerState _asked = new();
 
         public CafeService(PlayerSave save, GameData data, Wallet wallet, IGameServer server, CommandGate gate,
-            Func<ServerState, bool> apply, Func<DateTime> utcNow, float sellFlushSeconds)
+            Func<ServerState, bool> apply, Func<DateTime> utcNow, float sellFlushSeconds, Func<bool> persist = null)
         {
             _save = save ?? throw new ArgumentNullException(nameof(save));
             _data = data ?? throw new ArgumentNullException(nameof(data));
@@ -35,6 +39,7 @@ namespace BunDauPeo.Restaurant
             _apply = apply ?? throw new ArgumentNullException(nameof(apply));
             _utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
             _daySyncSeconds = sellFlushSeconds;
+            _persist = persist;
             Sales = new DishSaleQueue(server, gate, wallet, apply, TakeOne, Rebuild, sellFlushSeconds);
             Rebuild();
         }
@@ -43,8 +48,15 @@ namespace BunDauPeo.Restaurant
         public CafeState State => _view.Cafe;
         public CafeData Data => _data.Cafe;
         public HomeState Home => _save.Home;
+        // Món trang trí đã mua mà chưa đặt ở khu nào của quán mới.
+        public int InStorage(string defId) => CafeLayout.InStorage(_save.Furniture, _save.Home, defId);
+        // Bố cục chỉ máy giữ: ghi xuống đĩa sau khi sửa Home. false = chưa ghi được.
+        public bool SaveHome() => _persist == null || _persist();
         public DateTime UtcNow => _utcNow();
         public IReadOnlyList<string> HotDishes => _hotDishes;
+        // Con cá được giá hôm nay.
+        public string HotFish => MenuRules.HotFish(_data.Cafe, _view.Cafe.DishDay);
+        public int FishTurnsLeft => Math.Max(0, _data.Cafe.FishTurnsPerDay - _view.Cafe.FishUsed);
         // Món đang có trên quầy, cho khách chọn.
         public IReadOnlyList<string> OnCounter => _onCounter;
 
@@ -70,6 +82,25 @@ namespace BunDauPeo.Restaurant
         }
 
         public bool QuestStageOpen(string stageId) => GuestRules.CanEnterQuestStage(_view, _data, stageId);
+
+        public bool CanBuildOrUpgrade() => CafeRules.CanStartAny(Asked(), _data, UtcNow);
+
+        // Đủ điều kiện nhiệm vụ ẩn của mèo khách này.
+        public bool HiddenReady(string guestId)
+        {
+            var guest = _data.Cafe.Guests.Find(g => g.Id == guestId);
+            return guest != null && GuestRules.HiddenReady(Asked(), guest);
+        }
+
+        private ServerState Asked()
+        {
+            _asked.PlayerExp = _save.PlayerExp;
+            _asked.Coin = _wallet.Get(CurrencyType.Coin);
+            _asked.Items = _save.Items;
+            _asked.ClearedStages = _save.ClearedStages;
+            _asked.Cafe = _view.Cafe;
+            return _asked;
+        }
 
         // Màn quán gọi mỗi giây.
         public void Tick()
@@ -105,7 +136,21 @@ namespace BunDauPeo.Restaurant
         public Task<CommandCode?> UpgradeBuilding(string id, int targetLevel) => RunAsync(r => _server.UpgradeBuildingAsync(r, id, targetLevel));
         public Task<CommandCode?> SpeedUpBuilding(string id, long confirmedGem) => RunAsync(r => _server.SpeedUpBuildingAsync(r, id, confirmedGem));
         public Task<CommandCode?> CollectBuilding(string id) => RunAsync(r => _server.CollectBuildingAsync(r, id));
-        public Task<CommandCode?> CookDish(int slot, string dishId, int count) => RunAsync(r => _server.CookDishAsync(r, slot, dishId, count));
+        public async Task<CommandCode?> CookDish(int slot, string dishId, int count)
+        {
+            var first = !State.CookedEver;
+            var code = await RunAsync(r => _server.CookDishAsync(r, slot, dishId, count));
+            if (first && State.CookedEver) _firstCookEnd = State.CookSlots[slot].EndUtcTicks;
+            return code;
+        }
+
+        // Mẻ này nấu trong bao lâu, cho thanh tiến độ. shortcut: mẻ đầu tiên trong đời (10 giây) chỉ nhớ tới khi tắt game; mở lại giữa mẻ đó thì thanh tính theo mẻ thường.
+        public int CookSecondsOf(CookSlot slot) => slot.EndUtcTicks == _firstCookEnd ? Data.FirstCookSeconds : Data.CookSeconds;
+        // Xong thì State.FishTicket và FishItemId là lượt câu vừa quăng.
+        public Task<CommandCode?> FishStart() => RunAsync(r => _server.FishStartAsync(r));
+        public Task<CommandCode?> FishFinish(string ticket, bool caught) => RunAsync(r => _server.FishFinishAsync(r, ticket, caught));
+        public Task<CommandCode?> SellFish(string itemId, long count) => RunAsync(r => _server.SellFishAsync(r, itemId, count));
+        public Task<CommandCode?> DeliverQuest(string guestId, int questIndex) => RunAsync(r => _server.DeliverQuestAsync(r, guestId, questIndex));
         public Task<CommandCode?> UnlockFloor(int floor) => RunAsync(r => _server.UnlockFloorAsync(r, floor));
 
         private async Task<CommandCode?> RunAsync(Func<string, Task<OnlineResult<CommandResponse>>> call)

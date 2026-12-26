@@ -29,5 +29,7 @@ namespace BunDauPeo.Core
     {
         public List<HomePlacement> Placed = new();
         public List<BuildingSpot> Buildings = new();
+        // Ngày (MissionRules.DayIndex) xem bảng Hot gần nhất, để chấm đỏ nút Hot mỗi ngày một lần.
+        public long HotSeenDay;
     }
 }

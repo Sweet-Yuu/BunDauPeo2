@@ -26,6 +26,16 @@
 
 ## Đang hiệu lực
 
+### L-109 — Vòng `while` tìm lại đường có thể không bao giờ tiến (2026-12-26)  #script #test
+- Triệu chứng: review độc lập thấy khách còn ở ngoài mà ô cửa bị chặn (save hỏng, món đồ to ra sau khi đã đặt) thì `CustomerFlow.Walk` gọi `Go` rồi `continue` mãi, game treo mỗi lần vào quán.
+- Nguyên nhân gốc: nhánh "tìm lại" trả về đúng đường cũ, không ai kiểm là lượt lặp có tiến lên.
+- Luật từ nay: vòng lặp mỗi khung có nhánh `continue` phải chắc chắn đổi trạng thái hoặc thoát; test cả dữ liệu mà giao diện không cho tạo ra (ô cửa, ô cố định bị chặn).
+
+### L-108 — Thêm màu, hiệu ứng hay chữ vào UI mà chỉ chạy test của màn mình (2026-12-26)  #ui #test
+- Triệu chứng: test quán xanh hết nhưng lượt EditMode đủ có 8 đỏ: `Color.white` viết cứng, `Mathf.MoveTowards`, ô `UiPalette` chưa khai trong test, `Text` có `LocalizedText` lại nằm trong field của view.
+- Nguyên nhân gốc: các luật UI chung nằm ở `UiTuningTests`, `LobbySceneTests`, `PopupMotionTests`, `RestaurantHierarchyTests`, không nằm trong nhóm test của tính năng.
+- Luật từ nay: sửa script UI hay builder thì lượt test lọc phải kèm bốn lớp đó. Chỉ bật/tắt một chữ cố định thì field là `GameObject`, không phải `Text`.
+
 ### L-107 — Lấy một mảng Transform rồi xoá con giữa chừng làm builder hỏng (2026-12-26)  #scene-prefab #script
 - Triệu chứng: `GateBuilder.Build` ném `MissingReferenceException` ngay lần chạy đầu; review độc lập thấy lỗi trước khi mình đọc log.
 - Nguyên nhân gốc: `GetComponentsInChildren` chụp một lần, `DestroyImmediate(padlock)` ở vòng đầu, vòng sau đọc `.name` của vật đã xoá.

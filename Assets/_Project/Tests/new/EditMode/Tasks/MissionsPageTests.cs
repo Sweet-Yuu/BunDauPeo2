@@ -57,9 +57,10 @@ namespace BunDauPeo.Tests
             foreach (var id in new[] { "daily_pull_1", "new_first_pull" })
                 Assert.AreEqual(HubGoto.Gacha, MissionGoto.Destination(id), id);
             Assert.AreEqual(HubGoto.Characters, MissionGoto.Destination("new_star_up"));
-            Assert.AreEqual(HubGoto.None, MissionGoto.Destination("new_afk"), "AFK đã bỏ, việc bị khoá: không có Đi tới");
             Assert.AreEqual(HubGoto.None, MissionGoto.Destination("new_staff"), "việc đã bỏ: không có Đi tới");
-            Assert.AreEqual(HubGoto.Upgrade, MissionGoto.Destination("new_upgrade"));
+            // Nấu mẻ đầu và nâng công trình đầu: cùng ở màn quán.
+            foreach (var id in new[] { "new_afk", "new_upgrade" })
+                Assert.AreEqual(HubGoto.Restaurant, MissionGoto.Destination(id), id);
             Assert.AreEqual(HubGoto.Profile, MissionGoto.Destination("new_name"));
             Assert.AreEqual(HubGoto.Profile, MissionGoto.Destination("new_link"));
             // Thể lực theo khung giờ và việc khoá không có Đi tới.

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using BunDauPeo.Core;
+using BunDauPeo.Restaurant;
 using BunDauPeo.Rules;
 
 namespace BunDauPeo.UI
@@ -77,12 +78,31 @@ namespace BunDauPeo.UI
             return (int)Math.Max(0, max);
         }
 
+        // "Matcha latte ×6 · 60 × 6 × 70% = 252"
+        public static List<string> LeftoverLines(IReadOnlyList<ItemCount> dishes, CafeConfig config)
+        {
+            var lines = new List<string>();
+            foreach (var line in dishes)
+            {
+                var dish = config.Dish(line.Id);
+                var price = dish != null ? dish.Price : 0;
+                lines.Add(UiText.Format("cafe.leftover_line", dish != null ? dish.DisplayName : line.Id, line.Count, Number(price), config.LeftoverPercent,
+                    Number(price * line.Count * config.LeftoverPercent / 100)));
+            }
+
+            return lines;
+        }
+
         // Lệnh bị từ chối mà nút vẫn bấm được (giờ hai bên lệch, kho vừa đầy…).
         public static string ErrorLine(CommandCode code) => UiText.Get(code switch
         {
             CommandCode.NotEnoughGem => "cafe.error_gem",
             CommandCode.InventoryFull => "cafe.error_full",
             CommandCode.NothingToClaim => "cafe.collect_none",
+            CommandCode.NotEnoughCoin => "cafe.error_coin",
+            CommandCode.NotEnoughItems => "cafe.error_items",
+            CommandCode.NeedPlayerLevel => "cafe.error_level",
+            CommandCode.NoTurns => "cafe.error_turns",
             _ => "cafe.error_other",
         });
     }

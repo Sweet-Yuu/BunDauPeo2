@@ -22,9 +22,9 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private float _zoneSize = 0.3f;
         [SerializeField] private float _pull = 2.4f;
         [SerializeField] private float _gravity = 1.8f;
-        [Tooltip("Thanh vàng đầy lên mỗi giây khi cá ở trong vùng xanh. Bắt đầu ở một nửa.")]
-        [SerializeField] private float _fillPerSecond = 0.06f;
-        [SerializeField] private float _drainPerSecond = 0.09f;
+        [Tooltip("Thanh vàng đầy lên mỗi giây khi cá ở trong vùng xanh. Bắt đầu ở một nửa, nên 0,034 là khoảng 15 giây.")]
+        [SerializeField] private float _fillPerSecond = 0.034f;
+        [SerializeField] private float _drainPerSecond = 0.051f;
         [Tooltip("Tốc độ cá theo độ hiếm: Thường, Hiếm, Huyền thoại.")]
         [SerializeField] private float[] _fishSpeed = { 0.35f, 0.5f, 0.7f };
 

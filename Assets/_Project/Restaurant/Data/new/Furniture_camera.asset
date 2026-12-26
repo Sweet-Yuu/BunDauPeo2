@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: camera
   _kind: 3
+  _place: 0
   _width: 1
   _height: 1
   _decorPoints: 0
@@ -24,6 +25,7 @@ MonoBehaviour:
   _coinCost: 900
   _maxOwned: 1
   _storyGift: 0
+  _picture: {fileID: 21300000, guid: 1bf7d7d305ff65c4c9789f57a8376e90, type: 3}
   _tint: {r: 0.45, g: 0.45, b: 0.5, a: 1}
   _blockHeight: 0.3
   _spots: []

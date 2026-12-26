@@ -204,14 +204,11 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void ClientDone_FromSave_UpgradeLink()
+        public void ClientDone_FromSave_Link_OldUpgradesDoNotCount()
         {
             var save = new PlayerSave();
-            save.Upgrades.Add(new UpgradeLevel { UpgradeId = "u", Level = 0 });
-            CollectionAssert.IsEmpty(MissionService.ClientDoneFromSave(save), "level 0 is not bought");
-
             save.Upgrades.Add(new UpgradeLevel { UpgradeId = "v", Level = 1 });
-            CollectionAssert.AreEquivalent(new[] { "new_upgrade" }, MissionService.ClientDoneFromSave(save));
+            CollectionAssert.IsEmpty(MissionService.ClientDoneFromSave(save), "the server counts building upgrades now");
             CollectionAssert.Contains(MissionService.ClientDoneFromSave(save, linked: true), "new_link");
         }
 

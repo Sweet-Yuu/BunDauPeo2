@@ -322,7 +322,7 @@ namespace BunDauPeo.Tests
                 foreach (var button in RestaurantSceneTests.All<Button>(scene))
                 {
                     if (button.transform.IsChildOf(bar)) continue;
-                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "BuildRow_PH_660x110")) continue; // thanh dưới ẩn lúc xây dựng, hàng này thế chỗ
+                    if (button.GetComponentsInParent<Transform>(true).Any(t => t.name is "BuildRow_PH_660x110" or "BuildList_PH_1920x270")) continue; // thanh dưới ẩn lúc xây dựng, hai hàng này thế chỗ
                     if (button.GetComponentsInParent<Canvas>(true).Any(c => c.overrideSorting)) continue;
                     if (button.GetComponentsInParent<Transform>(true).Any(t => t.name == "RevealRoot" || t.name == "TotalRoot")) continue;
                     // Mail, Nhiệm vụ, Đội hình phủ cả thanh dưới (IHubFullScreen) nên nút của chúng nằm trong dải 0–120.

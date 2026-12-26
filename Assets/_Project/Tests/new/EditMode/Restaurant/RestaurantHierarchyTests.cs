@@ -51,7 +51,7 @@ namespace BunDauPeo.Tests
         public void Pairs_ViewIsFullStretchParentOfItsRoot() =>
             WithRestaurant((scene, canvas) =>
             {
-                Assert.AreEqual(21, RestaurantHierarchy.HolderToRoot.Count);
+                Assert.AreEqual(24, RestaurantHierarchy.HolderToRoot.Count);
                 foreach (var (holderName, rootName) in RestaurantHierarchy.HolderToRoot)
                 {
                     var group = RestaurantHierarchy.Groups.Single(g => g.Children.Contains(holderName));
@@ -92,13 +92,13 @@ namespace BunDauPeo.Tests
             }
         }
 
-        // Spec 4.3: mỗi màn là gốc một prefab instance ở UI/Prefabs/new/Restaurant/<Nhóm>/<Tên>.prefab; ngoài 28 màn không gì dưới Canvas là prefab,
+        // Spec 4.3: mỗi màn là gốc một prefab instance ở UI/Prefabs/new/Restaurant/<Nhóm>/<Tên>.prefab; ngoài 31 màn không gì dưới Canvas là prefab,
         // trừ 2 cảnh triệu hồi có sẵn, và khi Gacha đã là prefab thì chúng lồng trong nó.
         [Test]
         public void Screens_ArePrefabInstancesInTheirFolder() =>
             WithRestaurant((scene, canvas) =>
             {
-                Assert.AreEqual(28, RestaurantHierarchy.Prefabs.Sum(p => p.Names.Length), "spec 4.3 lists 25 screens; Kattery v2 dropped AfkPopup, added FormationPage and the 3 cafe popups");
+                Assert.AreEqual(31, RestaurantHierarchy.Prefabs.Sum(p => p.Names.Length), "spec 4.3 lists 25 screens; Kattery v2 dropped AfkPopup, added FormationPage and the 6 cafe popups");
                 var done = RestaurantHierarchy.Prefabs.Where(p => PrefabGroupsDone.Contains(p.Group)).ToList();
                 foreach (var (group, names) in done)
                     foreach (var name in names)

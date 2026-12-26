@@ -3599,6 +3599,262 @@ MonoBehaviour:
     m_Key: item.item_ascension_03.source
     m_Metadata:
       m_Items: []
+  - m_Id: 3788537199816704
+    m_Key: cafe.error_coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537396948992
+    m_Key: cafe.error_items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537396948993
+    m_Key: cafe.error_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537401143296
+    m_Key: cafe.error_turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537405337600
+    m_Key: cafe.build_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537422114816
+    m_Key: cafe.build_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537422114817
+    m_Key: cafe.tab_buildings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537422114818
+    m_Key: cafe.tab_yard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537426309120
+    m_Key: cafe.tab_indoor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537426309121
+    m_Key: cafe.buy_more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537438892032
+    m_Key: cafe.build_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537443086336
+    m_Key: cafe.build_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537443086337
+    m_Key: cafe.build_ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537447280640
+    m_Key: cafe.build_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537447280641
+    m_Key: cafe.rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537447280642
+    m_Key: cafe.store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537451474944
+    m_Key: cafe.floor_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537455669248
+    m_Key: cafe.floor_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537455669249
+    m_Key: cafe.floor_yard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537468252160
+    m_Key: cafe.floor_ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537480835072
+    m_Key: cafe.floor_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537489223680
+    m_Key: cafe.floor_later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537489223681
+    m_Key: cafe.sold_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537497612288
+    m_Key: cafe.pond_note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583808
+    m_Key: cafe.fish_go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583809
+    m_Key: cafe.fish_sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583810
+    m_Key: cafe.fish_sell_go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583811
+    m_Key: cafe.fish_turns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583812
+    m_Key: cafe.fish_give_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583813
+    m_Key: cafe.fish_hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583814
+    m_Key: cafe.fish_caught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583815
+    m_Key: cafe.fish_lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583816
+    m_Key: cafe.fish_lost_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537522778112
+    m_Key: cafe.fish_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537535361024
+    m_Key: cafe.fish_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537543749632
+    m_Key: cafe.fish_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537552138240
+    m_Key: cafe.fish_have
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537560526848
+    m_Key: cafe.fish_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537560526849
+    m_Key: cafe.fish_hot_price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537564721152
+    m_Key: inventory.rarity_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537564721153
+    m_Key: inventory.rarity_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537564721154
+    m_Key: inventory.rarity_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915456
+    m_Key: cafe.quest_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915457
+    m_Key: cafe.quest_hidden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915458
+    m_Key: cafe.quest_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915459
+    m_Key: cafe.quest_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537577304064
+    m_Key: cafe.quest_reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537581498368
+    m_Key: cafe.quest_gem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537585692672
+    m_Key: cafe.quest_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537585692673
+    m_Key: cafe.quest_hidden_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537585692674
+    m_Key: cafe.quest_enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537594081280
+    m_Key: cafe.quest_replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664192
+    m_Key: cafe.quest_give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664193
+    m_Key: cafe.quest_give_fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664194
+    m_Key: cafe.quest_claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664195
+    m_Key: cafe.quest_formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664196
+    m_Key: cafe.guest_waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052800
+    m_Key: cafe.story_auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052801
+    m_Key: cafe.story_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052802
+    m_Key: cafe.leftover_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052803
+    m_Key: mail.leftover_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052804
+    m_Key: mail.leftover_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537623441408
+    m_Key: mail.source_leftover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537623441409
+    m_Key: mail.source_guest
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

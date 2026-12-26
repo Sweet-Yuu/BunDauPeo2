@@ -23,6 +23,9 @@ namespace BunDauPeo.Missions
         public bool Claimed;
         // Thư thưởng vượt trần kho (spec Item 6.3): Item còn giữ và nguồn (SourceKey + SourceArg); thư hết Item thì server xoá.
         public List<ItemCount> Items = new();
+        // Thư món thừa của quán: Coin đính kèm và các món đã bán rẻ.
+        public long Coin;
+        public List<ItemCount> Dishes = new();
         public string SourceKey = "";
         public string SourceArg = "";
     }

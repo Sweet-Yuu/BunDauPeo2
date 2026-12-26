@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: broom
   _kind: 3
+  _place: 0
   _width: 1
   _height: 1
   _decorPoints: 0
@@ -24,6 +25,7 @@ MonoBehaviour:
   _coinCost: 200
   _maxOwned: 1
   _storyGift: 0
+  _picture: {fileID: 21300000, guid: dc7eb8553f8d6104d8405c243c69b1d0, type: 3}
   _tint: {r: 0.55, g: 0.75, b: 0.85, a: 1}
   _blockHeight: 0.3
   _spots: []

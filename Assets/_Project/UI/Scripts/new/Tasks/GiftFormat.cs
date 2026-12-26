@@ -87,6 +87,7 @@ namespace BunDauPeo.UI
         {
             { "mail.source.stage", "mail.source_stage" }, { "mail.source.mission", "mail.source_mission" }, { "mail.source.gift", "mail.source_gift" },
             { "mail.source.gacha", "mail.source_gacha" }, { "mail.source.dev", "mail.source_dev" }, { "mail.source.build", "mail.source_build" },
+            { "mail.source.leftover", "mail.source_leftover" }, { "mail.source.guest", "mail.source_guest" },
         };
 
         // Nguồn thư thưởng: khoá của server + tham số (stage "st_1_3" → "Ải 1-3"). Khoá lạ (server mới hơn) hiện nguyên khoá.

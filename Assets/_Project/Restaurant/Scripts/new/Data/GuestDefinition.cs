@@ -22,6 +22,10 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private StoryScript _hiddenStory;
 
         public string DisplayName => GameText.Name(this);
+        // index = số nhiệm vụ thường: nhiệm vụ ẩn.
+        public string QuestTitle(int index) => GameText.Name(this, "quest_" + QuestKey(index));
+        public string QuestLine(int index) => GameText.Name(this, "line_" + QuestKey(index));
+        private string QuestKey(int index) => index < _quests.Length ? (index + 1).ToString() : "hidden";
         public int PlayerLevel => _playerLevel;
         public IReadOnlyList<QuestData> Quests => _quests;
         public QuestData Hidden => _hidden;

@@ -227,6 +227,17 @@ namespace BunDauPeo.UI
         public Color KnownIcon = Color.white;
         public Color IngredientTag = new(0.40f, 0.65f, 0.35f, 1f);
         public Color KeyTag = new(0.35f, 0.55f, 0.75f, 1f);
+        [Tooltip("Độ hiếm, dùng chung cho mọi ô vật phẩm: Thường, Hiếm, Huyền thoại.")]
+        public Color RarityCommon = new(0.49f, 0.55f, 0.6f, 1f);
+        public Color RarityRare = new(0.25f, 0.55f, 1f, 1f);
+        public Color RarityLegendary = new(0.94f, 0.63f, 0.13f, 1f);
+
+        public Color RarityOf(BunDauPeo.Rules.ItemRarity rarity) => rarity switch
+        {
+            BunDauPeo.Rules.ItemRarity.Legendary => RarityLegendary,
+            BunDauPeo.Rules.ItemRarity.Rare => RarityRare,
+            _ => RarityCommon,
+        };
     }
 
     [Serializable]
@@ -243,6 +254,18 @@ namespace BunDauPeo.UI
         public Color Unselected = new(0.85f, 0.8f, 0.72f, 1f);
         [Tooltip("Số \"+Coin\" và \"+nguyên liệu\" bay lên.")]
         public Color Gain = new(1f, 0.88f, 0.29f, 1f);
+        [Tooltip("Chế độ Xây: dấu chân của món đang cầm khi đặt được và không đặt được.")]
+        public Color PlaceValid = new(0.22f, 0.82f, 0.42f, 0.6f);
+        public Color PlaceInvalid = new(0.88f, 0.22f, 0.22f, 0.65f);
+        [Tooltip("Dòng cá được giá, và nền chân dung của nhiệm vụ ẩn.")]
+        public Color HotRow = new(1f, 0.945f, 0.81f, 1f);
+        public Color PlainRow = new(1f, 1f, 1f, 1f);
+        [Tooltip("Popup mèo khách: viền và nền chân dung thường, viền và dấu ! của nhiệm vụ ẩn.")]
+        public Color QuestFrame = new(0.996f, 0.969f, 0.914f, 1f);
+        public Color QuestPortrait = new(0.984f, 0.89f, 0.918f, 1f);
+        public Color HiddenQuest = new(0.94f, 0.63f, 0.125f, 1f);
+        [Tooltip("Nút trên màn truyện.")]
+        public Color StoryButton = new(0.2f, 0.16f, 0.14f, 0.8f);
     }
 
     [Serializable]

@@ -204,7 +204,7 @@ namespace BunDauPeo.UI
             row.Name.text = UiText.Format("cafe.slot_name", dish != null ? dish.DisplayName : slot.DishId, slot.Count);
             var left = (slot.EndUtcTicks - _cafe.UtcNow.Ticks) / (double)TimeSpan.TicksPerSecond;
             row.Status.text = left > 0 ? UiText.Format("cafe.left", CafeViewText.Clock(left)) : UiText.Get("cafe.slot_wait");
-            row.Bar.fillAmount = Mathf.Clamp01(1f - (float)(left / Mathf.Max(1, _cafe.Data.CookSeconds)));
+            row.Bar.fillAmount = Mathf.Clamp01(1f - (float)(left / Mathf.Max(1, _cafe.CookSecondsOf(slot))));
         }
 
         private void RefreshPick(int index)

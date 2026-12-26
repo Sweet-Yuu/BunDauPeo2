@@ -188,7 +188,7 @@ namespace BunDauPeo.UI
                 _detailTitle.text = TitleOf(selected);
                 _detailSender.text = UiText.Get("mail.sender");
                 _detailDate.text = Today();
-                _detailBody.text = UiText.Get(selected.BodyKey);
+                _detailBody.text = BodyOf(selected);
                 _attachBox.SetActive(selected.HasAttachments);
                 ShowChips(selected);
                 var isGift = selected.Action == MailAction.ClaimGift;
@@ -234,6 +234,21 @@ namespace BunDauPeo.UI
             return item.Claimed ? UiText.Get("mail.gift_claimed") : UiText.Format("mail.gift_row_expiry", GiftFormat.Short(item.ExpiresUtcTicks));
         }
 
+        // Thư món thừa của quán: thêm từng món đã bán rẻ.
+        private static string BodyOf(MailItem item)
+        {
+            var text = UiText.Get(item.BodyKey);
+            if (item.Dishes.Count == 0 || !ServiceLocator.TryGet(out CafeConfig cafe)) return text;
+            return text + "\n" + string.Join("\n", CafeViewText.LeftoverLines(item.Dishes, cafe));
+        }
+
+        private static List<string> RewardLines(long coin, IEnumerable<ItemCount> items)
+        {
+            var lines = GiftFormat.Lines(0, coin);
+            lines.AddRange(GiftFormat.ItemLines(items));
+            return lines;
+        }
+
         private static void SetAlpha(Graphic graphic, float alpha)
         {
             var color = graphic.color;
@@ -247,7 +262,7 @@ namespace BunDauPeo.UI
         private void ShowChips(MailItem item)
         {
             var lines = item.Action == MailAction.ClaimGift ? GiftFormat.Lines(item.Rewards)
-                : item.Action == MailAction.ClaimReward ? GiftFormat.ItemLines(item.Items) : new List<string>();
+                : item.Action == MailAction.ClaimReward ? RewardLines(item.Coin, item.Items) : new List<string>();
             while (_chips.Count < lines.Count)
             {
                 var chip = Instantiate(_chipTemplate, _attachChips);
@@ -308,7 +323,7 @@ namespace BunDauPeo.UI
             switch (result.Status)
             {
                 case RewardClaimStatus.Ok:
-                    ShowToast(UiText.Format("mail.reward_got", string.Join(", ", GiftFormat.ItemLines(result.Stored)))
+                    ShowToast(UiText.Format("mail.reward_got", string.Join(", ", RewardLines(result.Coin, result.Stored)))
                               + (result.MailsLeft > 0 ? "\n" + UiText.Format("mail.reward_left", RewardItemsLeft()) : ""));
                     break;
                 case RewardClaimStatus.InventoryFull: ShowToast(UiText.Get("mail.reward_full")); break;

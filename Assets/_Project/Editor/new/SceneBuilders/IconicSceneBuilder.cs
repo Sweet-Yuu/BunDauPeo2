@@ -623,6 +623,7 @@ namespace BunDauPeo.EditorTools
             so.FindProperty("_speakerText").objectReferenceValue = speaker;
             so.FindProperty("_bodyText").objectReferenceValue = body;
             so.ApplyModifiedPropertiesWithoutUndo();
+            CafeBuilder.StageStory(root, popup, font, sprite);
             return popup;
         }
 

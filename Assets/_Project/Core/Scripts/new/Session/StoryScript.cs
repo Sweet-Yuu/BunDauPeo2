@@ -45,5 +45,8 @@ namespace BunDauPeo.Core
         }
 
         public void Skip() => Index = _script.Count;
+
+        // Xem lại câu trước.
+        public void Back() => Index = Math.Max(0, Index - 1);
     }
 }

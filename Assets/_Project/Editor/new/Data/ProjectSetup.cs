@@ -48,7 +48,7 @@ namespace BunDauPeo.EditorTools
         public const string StageCatalogPath = "Assets/_Project/Combat/Data/new/StageCatalog.asset";
         public const string ChapterCatalogPath = "Assets/_Project/Combat/Data/new/ChapterCatalog.asset";
         public const string MissionCatalogPath = "Assets/_Project/Missions/Data/new/MissionCatalog.asset";
-        private const string MissionsFolder = "Assets/_Project/Missions/Data/new/Missions";
+        internal const string MissionsFolder = "Assets/_Project/Missions/Data/new/Missions";
         public const string StarConfigPath = "Assets/_Project/Characters/Data/new/StarConfig.asset";
         public const string ChessBattleScenePath = "Assets/_Project/_Scenes/ChessBattle.unity";
         public const string ChessConfigPath = "Assets/_Project/Characters/Data/new/ChessConfig.asset";
@@ -1104,8 +1104,8 @@ namespace BunDauPeo.EditorTools
             ("new_first_win", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 1, false, 100, 0, 0, 0),
             ("new_first_pull", MissionTab.Newbie, MissionCounter.GachaEver, 1, false, 50, 0, 0, 0),
             // Hai việc khoá từ Kattery v2 (spec Item 8.3): AFK đã bỏ, 6 nâng cấp quán không bán nữa; spec Quán thay.
-            ("new_upgrade", MissionTab.Newbie, MissionCounter.ClientFlag, 1, true, 50, 0, 0, 0),
-            ("new_afk", MissionTab.Newbie, MissionCounter.ClientFlag, 1, true, 50, 0, 0, 0),
+            ("new_upgrade", MissionTab.Newbie, MissionCounter.BuildingUpgradeEver, 1, false, 50, 0, 0, 0),
+            ("new_afk", MissionTab.Newbie, MissionCounter.CookEver, 1, false, 50, 0, 0, 0),
             ("new_star_up", MissionTab.Newbie, MissionCounter.StarUpEver, 1, false, 100, 0, 0, 0),
             ("new_win_10", MissionTab.Newbie, MissionCounter.BattleStagesCleared, 10, false, 200, 0, 0, 0),
         };

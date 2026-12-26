@@ -2,7 +2,7 @@ using BunDauPeo.Core;
 
 namespace BunDauPeo.UI
 {
-    public enum HubGoto { None, Stages, Gacha, Characters, Upgrade, Profile }
+    public enum HubGoto { None, Stages, Gacha, Characters, Restaurant, Profile }
 
     // Bảng "Đi tới" của spec đợt 3 8.1.
     public static class MissionGoto
@@ -17,7 +17,8 @@ namespace BunDauPeo.UI
                 case "daily_pull_1":
                 case "new_first_pull": return HubGoto.Gacha;
                 case "new_star_up": return HubGoto.Characters;
-                case "new_upgrade": return HubGoto.Upgrade;
+                case "new_afk":
+                case "new_upgrade": return HubGoto.Restaurant;
                 case "new_name":
                 case "new_link": return HubGoto.Profile;
                 default: return HubGoto.None;

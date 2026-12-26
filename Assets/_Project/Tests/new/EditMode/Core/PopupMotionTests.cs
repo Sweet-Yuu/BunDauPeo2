@@ -15,13 +15,13 @@ namespace BunDauPeo.Tests
             "ResetConfirmRoot", "DeleteAccountRoot", "ItchLogoutRoot", "EventPopupRoot", "NotifyPopup",
             "IconicIntroRoot", "StoryUnlockRoot", "LevelUpPopupRoot", "ProfilePopup", "StaminaCapConfirmRoot", "HistoryPopup",
             "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot",
-            "BuildingPopupRoot", "KitchenPopupRoot", "TrendPopupRoot",
+            "BuildingPopupRoot", "KitchenPopupRoot", "TrendPopupRoot", "GuestQuestPopupRoot", "FishSellPopupRoot", "FishingScreenRoot", "FloorSwitchRoot",
         };
 
-        private static readonly string[] FullScreen = { "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot" };
+        private static readonly string[] FullScreen = { "StoryPlayerRoot", "MemoryGameRoot", "WordleGameRoot", "ConnectGameRoot", "FishingScreenRoot" };
 
         [Test]
-        public void RestaurantScene_18Roots_HavePopupMotion()
+        public void RestaurantScene_22Roots_HavePopupMotion()
         {
             RestaurantSceneTests.WithScene(ProjectSetup.RestaurantScenePath, scene =>
             {
@@ -39,7 +39,7 @@ namespace BunDauPeo.Tests
                     else Assert.AreEqual(root, box != null ? box.parent : null, $"{name}: _box phải là con của gốc");
                 }
 
-                Assert.AreEqual(Roots.Length, RestaurantSceneTests.All<PopupMotion>(scene).Length, "chỉ 18 gốc có PopupMotion");
+                Assert.AreEqual(Roots.Length, RestaurantSceneTests.All<PopupMotion>(scene).Length, "chỉ 22 gốc có PopupMotion");
             });
         }
     }

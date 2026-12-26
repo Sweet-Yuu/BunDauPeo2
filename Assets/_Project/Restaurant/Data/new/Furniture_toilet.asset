@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: toilet
   _kind: 3
+  _place: 0
   _width: 2
   _height: 1
   _decorPoints: 0
@@ -24,6 +25,7 @@ MonoBehaviour:
   _coinCost: 2000
   _maxOwned: 1
   _storyGift: 0
+  _picture: {fileID: 21300000, guid: 83d4a093cbf669d43901cfb49cfaf37b, type: 3}
   _tint: {r: 0.85, g: 0.85, b: 0.9, a: 1}
   _blockHeight: 0.3
   _spots: []

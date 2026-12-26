@@ -173,8 +173,8 @@ namespace BunDauPeo.Restaurant
             while (c.Step < c.Path.Count)
             {
                 var next = c.Path[c.Step];
-                // Đồ vừa được đặt lên đường đi: tìm lại từ ô đang đứng.
-                if (!c.Ghost && next != c.Goal && next.x < CafeLayout.FloorSize && blocked[next.y * CafeLayout.FloorSize + next.x])
+                // Đồ vừa được đặt lên đường đi: tìm lại từ ô đang đứng. Còn ở ngoài thì chỉ có đường thẳng, tìm lại sẽ lặp mãi khi ô cửa bị chặn.
+                if (!c.Ghost && next != c.Goal && c.At.x < CafeLayout.FloorSize && next.x < CafeLayout.FloorSize && blocked[next.y * CafeLayout.FloorSize + next.x])
                 {
                     Go(c, c.State, c.Goal, blocked);
                     if (c.State == CafeCustomerState.Confused) return false;

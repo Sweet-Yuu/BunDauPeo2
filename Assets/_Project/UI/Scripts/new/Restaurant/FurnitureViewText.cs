@@ -6,18 +6,18 @@ namespace BunDauPeo.UI
     public static class FurnitureViewText
     {
         // Món trang trí (có bán) theo thứ tự catalog. Đồ ngoài sân chỉ quán mới dùng.
-        public static System.Collections.Generic.List<FurnitureDefinition> DecorItems(FurnitureCatalog catalog)
+        public static System.Collections.Generic.List<FurnitureDefinition> DecorItems(FurnitureCatalog catalog, FurniturePlace place = FurniturePlace.Indoor)
         {
             var result = new System.Collections.Generic.List<FurnitureDefinition>();
             foreach (var item in catalog.Items)
-                if (item != null && !item.IsFunctional && item.Place == FurniturePlace.Indoor) result.Add(item);
+                if (item != null && !item.IsFunctional && item.Place == place) result.Add(item);
             return result;
         }
 
         // Cửa hàng: món trang trí có bán (không gồm quà cốt truyện).
-        public static System.Collections.Generic.List<FurnitureDefinition> ShopItems(FurnitureCatalog catalog)
+        public static System.Collections.Generic.List<FurnitureDefinition> ShopItems(FurnitureCatalog catalog, FurniturePlace place = FurniturePlace.Indoor)
         {
-            var result = DecorItems(catalog);
+            var result = DecorItems(catalog, place);
             result.RemoveAll(item => item.StoryGift);
             return result;
         }

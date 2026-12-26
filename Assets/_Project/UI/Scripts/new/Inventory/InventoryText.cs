@@ -11,6 +11,8 @@ namespace BunDauPeo.UI
         public static string NameOf(ItemDefinition definition, string id) =>
             definition != null && !string.IsNullOrEmpty(definition.NameKey) ? UiText.Get(definition.NameKey) : id;
 
+        public static string RarityOf(BunDauPeo.Rules.ItemRarity rarity) => UiText.Get("inventory.rarity_" + (int)rarity);
+
         public static string CountOf(long count) => "×" + GiftFormat.Amount(count);
 
         // "Cá khô ×6": một dòng Item ở thư, màn kết quả, thông báo nhận.

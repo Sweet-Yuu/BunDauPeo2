@@ -28,6 +28,8 @@ namespace BunDauPeo.EditorTools
             (FormationPrefabBuilder.EntryName, FeatureRules.Formation), ("BuildButton", FeatureRules.Build), ("HotButton_PH_110x110", FeatureRules.Hot),
             ("TrendBoard_PH_300x240", FeatureRules.Hot), ("HubRoundBtnMissions_PH_110x110", FeatureRules.Missions), ("HubRoundBtnShop_PH_110x110", FeatureRules.Shop),
             (HardTile, FeatureRules.Hard),
+            ("BuildButton_PH_110x110", FeatureRules.Build), ("BuildTabYard_PH_252x60", FeatureRules.Decor), ("BuildTabIndoor_PH_252x60", FeatureRules.Decor),
+            ("FloorButton2_PH_96x64", FeatureRules.Floor2),
         };
 
         public static void Build()
@@ -42,7 +44,7 @@ namespace BunDauPeo.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void EditPrefab(string path, Action<GameObject> edit)
+        internal static void EditPrefab(string path, Action<GameObject> edit)
         {
             var contents = PrefabUtility.LoadPrefabContents(path);
             try

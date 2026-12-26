@@ -396,7 +396,7 @@ namespace BunDauPeo.Boot
             ServiceLocator.Register(features);
             var coins = new RestaurantCoinQueue(_server, _gate, session.Wallet, session.ApplyServerState);
             var cafe = new CafeService(session.Save, _data, session.Wallet, _server, _gate, session.ApplyServerState,
-                () => _time.UtcNow, _cafeConfig.SellFlushSeconds);
+                () => _time.UtcNow, _cafeConfig.SellFlushSeconds, session.Persist);
             session.StateApplied += cafe.Rebuild;
             ServiceLocator.Register(cafe);
             ServiceLocator.Register(_cafeConfig);
@@ -426,6 +426,7 @@ namespace BunDauPeo.Boot
             ServiceLocator.Register(_starConfig);
             ServiceLocator.Register(_levelConfig);
             ServiceLocator.Register(playerLevel);
+            ServiceLocator.Register(new GuestVisits(cafe, _cafeConfig, () => playerLevel.Level, () => Time.realtimeSinceStartupAsDouble));
             ServiceLocator.Register(characterLevels);
 
             var stamina = new StaminaService(session.Save, _combatConfig, () => _time.UtcNow);

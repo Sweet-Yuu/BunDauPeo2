@@ -24,6 +24,9 @@ namespace BunDauPeo.UI
         // Dòng "Cốt truyện mới" mở trang Khách quen của màn Cốt truyện; tuỳ chọn.
         [SerializeField] private StoryHubView _storyHub;
 
+        // Mèo khách của quán mới; tuỳ chọn.
+        [SerializeField] private CafeView _cafe;
+
         private MissionService _missions;
         private GiftService _gifts;
         // Không bắt buộc: Alerts vẫn chạy khi mở không qua Boot hay quán không có khách quen.
@@ -99,8 +102,11 @@ namespace BunDauPeo.UI
             // Chưa mở Nhiệm vụ thì không nhắc: dòng nhắc dẫn thẳng vào trang đang khoá.
             var missionsOpen = FeatureGate.LockedHint(FeatureRules.Missions) == "";
             return new NotifySnapshot(missionsOpen && _missions.ClaimableCount(MissionService.TabDaily) > 0,
-                missionsOpen && _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, _restaurant?.Iconic?.HasWaiting ?? false, IconicText.StoryNewAlert(_restaurant));
+                missionsOpen && _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, !CafeView.NewCafe && (_restaurant?.Iconic?.HasWaiting ?? false),
+                IconicText.StoryNewAlert(_restaurant), WaitingGuest()?.DisplayName);
         }
+
+        private GuestDefinition WaitingGuest() => _cafe != null ? _cafe.WaitingGuest : null;
 
         private void OpenBox()
         {
@@ -128,8 +134,10 @@ namespace BunDauPeo.UI
                 case NotifyKind.GiftReward:
                     _mailPage.Open(true);
                     break;
-                // Chỉ đưa về màn quán: huy hiệu và bong bóng "Giúp" nằm ở đó.
+                // Quán mới: mở luôn nhiệm vụ của mèo khách. Quán cũ: chỉ đưa về màn quán, huy hiệu và bong bóng "Giúp" nằm ở đó.
                 case NotifyKind.IconicWaiting:
+                    if (WaitingGuest() is { } guest) _cafe.OpenGuest(guest);
+                    break;
                 case NotifyKind.StoryNew:
                     break;
             }

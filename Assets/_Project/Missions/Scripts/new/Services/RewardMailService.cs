@@ -15,6 +15,8 @@ namespace BunDauPeo.Missions
         // Item đã vào kho lần này và số thư còn lại (phần chưa vừa kho ở lại thư).
         public List<ItemCount> Stored;
         public int MailsLeft;
+        // Coin của thư món thừa.
+        public long Coin;
     }
 
     // Nhận thư thưởng vượt trần kho qua lệnh server (spec Item 6.3, 7.4). Máy chỉ gửi mailId; thư và Item do server giữ.
@@ -69,7 +71,7 @@ namespace BunDauPeo.Missions
             if (payload == null || response.State == null) return Fail(RewardClaimStatus.Offline);
             _apply(response.State);
             Changed.SafeInvoke();
-            return new RewardClaimResult { Status = RewardClaimStatus.Ok, Stored = payload.Stored, MailsLeft = payload.MailsLeft };
+            return new RewardClaimResult { Status = RewardClaimStatus.Ok, Stored = payload.Stored, Coin = payload.Coin, MailsLeft = payload.MailsLeft };
         }
 
         private static RewardClaimResult Fail(RewardClaimStatus status) => new() { Status = status, Stored = new List<ItemCount>() };
@@ -86,11 +88,15 @@ namespace BunDauPeo.Missions
         public IEnumerable<MailItem> Items()
         {
             foreach (var mail in _save.RewardMails)
+            {
+                var leftover = mail.SourceKey == CafeRules.MailSourceLeftover;
                 yield return new MailItem
                 {
-                    Id = Prefix + mail.Id, TitleKey = "mail.overflow_title", BodyKey = "mail.overflow_body", HasAttachments = true,
-                    Action = MailAction.ClaimReward, Items = mail.Items, SourceKey = mail.SourceKey, SourceArg = mail.SourceArg,
+                    Id = Prefix + mail.Id, TitleKey = leftover ? "mail.leftover_title" : "mail.overflow_title",
+                    BodyKey = leftover ? "mail.leftover_body" : "mail.overflow_body", HasAttachments = true,
+                    Action = MailAction.ClaimReward, Items = mail.Items, SourceKey = mail.SourceKey, SourceArg = mail.SourceArg, Coin = mail.Coin, Dishes = mail.Dishes,
                 };
+            }
         }
     }
 }

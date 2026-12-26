@@ -62,7 +62,6 @@ namespace BunDauPeo.Missions
         {
             var done = new List<string>(5);
             if (!string.IsNullOrEmpty(save.PlayerName)) done.Add("new_name");
-            if (save.Upgrades.Exists(u => u.Level > 0)) done.Add("new_upgrade");
             if (linked) done.Add("new_link");
             return done;
         }
@@ -167,6 +166,7 @@ namespace BunDauPeo.Missions
             ClearedStages = _save.ClearedStages,
             GachaHistory = _save.GachaHistory,
             StarUps = _save.StarUps,
+            Cafe = _save.Cafe ?? new CafeState(),
         };
 
         private int TabOf(string id) => _data.Missions.Find(d => d.Id == id).Tab;

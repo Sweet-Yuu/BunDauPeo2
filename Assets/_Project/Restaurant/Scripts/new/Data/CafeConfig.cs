@@ -54,6 +54,7 @@ namespace BunDauPeo.Restaurant
         public IReadOnlyList<GuestDefinition> Guests => _guests;
         public FishingConfig Fishing => _fishing;
         public CafeSkin Skin => _skin;
+        public int LeftoverPercent => _leftoverPercent;
         public float SellFlushSeconds => _sellFlushSeconds;
         public float GuestArrivalSeconds => _guestArrivalSeconds;
         public float CustomerIntervalSeconds => _customerIntervalSeconds;

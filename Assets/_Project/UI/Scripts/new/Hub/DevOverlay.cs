@@ -170,6 +170,8 @@ namespace BunDauPeo.UI
                 {
                     Debug.Log("DevOverlay: Reset Save Data = True");
                     dim.gameObject.SetActive(false);
+                    // Quán đang vẽ đồ của save vừa xoá: nạp lại như nút Reset ở Menu.
+                    if (SceneManager.GetActiveScene().name == HubNav.SceneName) SceneManager.LoadScene(HubNav.SceneName);
                     return;
                 }
 
@@ -220,7 +222,7 @@ namespace BunDauPeo.UI
             };
         }
 
-        // Bảng thử quán mới (Task 7): bật tắt màn mới, xây tạm (chế độ Xây ở Task 8), tua giờ, tặng cấp, Coin, bản thiết kế.
+        // Bảng thử quán mới (Task 7): bật tắt màn mới, tua giờ, tặng cấp, Coin, bản thiết kế.
         private static (GameObject Panel, Action Open) BuildCafe(Font font)
         {
             var dim = NewDim("CafeDev");
@@ -247,20 +249,6 @@ namespace BunDauPeo.UI
                 button.transform.parent.name = $"CafeSkipButton{i}";
             }
 
-            var status = AddLabel(root, font, "", new Vector2(0, 10), new Vector2(1000, 50), 26);
-            var buildings = ServiceLocator.Get<CafeConfig>().Buildings;
-            var buildLabels = new Text[buildings.Count];
-            for (var i = 0; i < buildings.Count; i++)
-            {
-                var building = buildings[i];
-                var button = buildLabels[i] = AddButton(root, font, "", new Vector2(40 + i % 2 * 470, 340 - i / 2 * 80), 450, async () =>
-                {
-                    var code = await ServiceLocator.Get<CafeService>().BuildBuilding(building.Id);
-                    if (status != null) status.text = $"Xây {building.DisplayName}: {code?.ToString() ?? "mất mạng"}";
-                });
-                button.transform.parent.name = "CafeBuildButton_" + building.Id;
-            }
-
             var dev = new (string Label, Func<DevCommands, System.Threading.Tasks.Task<bool>> Run)[]
             {
                 ("+1 cấp", d => d.AddPlayerLevelsAsync(1)), ("+5000 Coin", d => d.AddCoinAsync(5000)),
@@ -277,7 +265,6 @@ namespace BunDauPeo.UI
             return (dim.gameObject, () =>
             {
                 toggle.text = CafeToggleLabel();
-                for (var i = 0; i < buildLabels.Length; i++) buildLabels[i].text = "Xây " + buildings[i].DisplayName;
                 dim.gameObject.SetActive(true);
             });
         }

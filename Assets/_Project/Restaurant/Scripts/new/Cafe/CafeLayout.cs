@@ -42,6 +42,13 @@ namespace BunDauPeo.Restaurant
         // Góc trên của ô sân (col, row) trong thế giới: một ô rộng 1 đơn vị, cao nửa đơn vị. Tâm ô thì cộng 0,5 vào cả hai.
         public static Vector2 ToWorld(float col, float row) => new((col - row) * 0.5f, -(col + row) * 0.25f);
 
+        // Ngược của ToWorld, còn số lẻ; và ô chứa điểm đó.
+        public static Vector2 ToCells(Vector2 world) => new(world.x - world.y * 2f, -world.x - world.y * 2f);
+        public static Vector2Int ToCell(Vector2 world) => Vector2Int.FloorToInt(ToCells(world));
+
+        // Góc trên của khu trên sân: hai tầng vẽ chồng đúng một chỗ.
+        public static Vector2Int OriginOf(CafeArea area) => area == CafeArea.Yard ? Vector2Int.zero : FloorOrigin;
+
         // Tâm ô (cell.x, cell.y) của sàn quán; nhận số lẻ cho mèo đang đi.
         public static Vector2 FloorToWorld(Vector2 cell) => ToWorld(FloorOrigin.x + cell.x + 0.5f, FloorOrigin.y + cell.y + 0.5f);
 
@@ -73,8 +80,8 @@ namespace BunDauPeo.Restaurant
 
         public static RectInt CellsOf(BuildingSpot spot) => new(spot.Col, spot.Row, BuildingDefinition.Size, BuildingDefinition.Size);
 
-        // ignoreIndex: món đang kéo trong home.Placed, -1 khi đặt mới. Món mà danh mục không còn thì bỏ qua.
-        public static bool CanPlace(HomeState home, CafeArea area, RectInt cells, int ignoreIndex, FurnitureCatalog catalog)
+        // ignoreIndex: món đang kéo trong home.Placed, -1 khi đặt mới; ignoreBuilding: công trình đang kéo. Món mà danh mục không còn thì bỏ qua.
+        public static bool CanPlace(HomeState home, CafeArea area, RectInt cells, int ignoreIndex, FurnitureCatalog catalog, string ignoreBuilding = null)
         {
             var size = SizeOf(area);
             if (cells.width < 1 || cells.height < 1 || cells.xMin < 0 || cells.yMin < 0 || cells.xMax > size || cells.yMax > size) return false;
@@ -87,7 +94,7 @@ namespace BunDauPeo.Restaurant
                     return false;
             if (area != CafeArea.Yard) return true;
             foreach (var spot in home.Buildings)
-                if (CellsOf(spot).Overlaps(cells)) return false;
+                if (spot.BuildingId != ignoreBuilding && CellsOf(spot).Overlaps(cells)) return false;
             return true;
         }
 
@@ -122,13 +129,19 @@ namespace BunDauPeo.Restaurant
             foreach (var spot in home.Buildings)
                 if (spot.BuildingId == def.Id) return new Vector2Int(spot.Col, spot.Row);
 
-            var best = def.DefaultCell;
+            return Nearest(home, CafeArea.Yard, new Vector2Int(BuildingDefinition.Size, BuildingDefinition.Size), def.DefaultCell, catalog);
+        }
+
+        // Chỗ trống gần `from` nhất đặt vừa `size`; hết chỗ thì trả lại chính `from`.
+        public static Vector2Int Nearest(HomeState home, CafeArea area, Vector2Int size, Vector2Int from, FurnitureCatalog catalog)
+        {
+            var best = from;
             var bestDistance = int.MaxValue;
-            for (var y = 0; y <= YardSize - BuildingDefinition.Size; y++)
-                for (var x = 0; x <= YardSize - BuildingDefinition.Size; x++)
+            for (var y = 0; y <= SizeOf(area) - size.y; y++)
+                for (var x = 0; x <= SizeOf(area) - size.x; x++)
                 {
-                    var distance = (new Vector2Int(x, y) - def.DefaultCell).sqrMagnitude;
-                    if (distance >= bestDistance || !CanPlace(home, CafeArea.Yard, new RectInt(x, y, BuildingDefinition.Size, BuildingDefinition.Size), -1, catalog)) continue;
+                    var distance = (new Vector2Int(x, y) - from).sqrMagnitude;
+                    if (distance >= bestDistance || !CanPlace(home, area, new RectInt(x, y, size.x, size.y), -1, catalog)) continue;
                     best = new Vector2Int(x, y);
                     bestDistance = distance;
                 }

@@ -154,6 +154,7 @@ namespace BunDauPeo.EditorTools
                 Set(so, "_selected", selected.gameObject);
                 so.ApplyModifiedPropertiesWithoutUndo();
 
+                CafeBuilder.AddRarityBorder(root);
                 UiArt.Apply(root.GetComponentsInChildren<Image>(true));
                 PrefabUtility.SaveAsPrefabAsset(root, CardPath);
             }

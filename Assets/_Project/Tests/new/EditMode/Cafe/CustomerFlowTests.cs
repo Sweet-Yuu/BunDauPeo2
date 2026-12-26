@@ -149,6 +149,17 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(1, _bought.Count, "đi xuyên qua và vẫn mua được");
         }
 
+        // Save hỏng hoặc món đồ to ra sau khi đã đặt: khách vẫn đi qua cửa, không lặp vô hạn.
+        [Test, Timeout(20000)]
+        public void DoorBlocked_StillEntersAndBuys()
+        {
+            OnlyOneCustomer();
+            Stock("tea", 10);
+            for (var y = 0; y < 16; y++) _blocked[y * 16 + 15] = true;
+            RunUntil(c => c.State == CafeCustomerState.Ordering);
+            Assert.AreEqual(1, _bought.Count);
+        }
+
         [Test]
         public void FurniturePlacedOnPath_Repaths()
         {

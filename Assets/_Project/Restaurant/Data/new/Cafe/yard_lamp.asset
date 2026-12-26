@@ -25,6 +25,7 @@ MonoBehaviour:
   _coinCost: 600
   _maxOwned: 100
   _storyGift: 0
+  _picture: {fileID: 21300000, guid: 5a28b2e0ce79ec94fa6a42eff3f25d2b, type: 3}
   _tint: {r: 0.95, g: 0.8, b: 0.4, a: 1}
   _blockHeight: 0.3
   _spots: []

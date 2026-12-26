@@ -386,5 +386,124 @@ def dishes():
     g.save("GuestPortrait")
 
 
+# ---------- chế độ Xây, bong bóng, câu cá, truyện (Task 8-11) ----------
+def build_mode():
+    g = Pic(96, 48, 48, 0)
+    g.flat(0, 0, 1, 1, None, ink=(255, 255, 255, 120), width=1.2)
+    g.save("GridCell")
+    c = Pic(96, 48, 48, 0)
+    c.flat(.04, .04, .96, .96, (255, 255, 255, 255), ink=None)
+    c.save("CellTint")
+    r = Pic(96, 48, 48, 0)
+    r.flat(.03, .03, .97, .97, None, ink=(255, 214, 60, 255), width=3)
+    r.save("SelectRing")
+    # Vùng cấm quanh quán: 22×22 ô, khoét sàn 16×16 ở giữa; nửa cỡ thật, CafeBuilder phóng 2 lần.
+    k = Pic(1056, 528)
+    k.poly([(528, 0), (1056, 264), (528, 528), (0, 264)], (224, 56, 48, 110), None)
+    k.d.polygon([(528 * SS, 72 * SS), (912 * SS, 264 * SS), (528 * SS, 456 * SS), (144 * SS, 264 * SS)], fill=(0, 0, 0, 0))
+    k.save("KeepOutRing")
+    # Ba ô chân cầu thang ở tầng 2: sọc đỏ, không đặt đồ được.
+    y = Pic(64, 64); y.line([(14, 34), (27, 48), (51, 17)], (46, 125, 50, 255), 9); y.save("CheckIcon")
+    n = Pic(64, 64); n.line([(16, 16), (48, 48)], (198, 40, 40, 255), 9); n.line([(48, 16), (16, 48)], (198, 40, 40, 255), 9); n.save("CrossIcon")
+    s = footprint(192, 98, 3, 1)
+    for i in range(12):
+        s.flat(i / 4, 0, i / 4 + .125, 1, (224, 56, 48, 150), ink=None)
+    s.flat(0, 0, 3, 1, None, ink=(224, 56, 48, 220), width=2)
+    s.save("StairsFoot")
+
+
+def bubbles():
+    def bubble(name, w, h, c):
+        b = Pic(w, h)
+        b.poly([(w / 2 - 9, h - 16), (w / 2 + 9, h - 16), (w / 2, h - 2)], c, INK, 3)
+        b.rrect(2, 2, w - 2, h - 13, 14, c, INK, 3)
+        b.poly([(w / 2 - 7, h - 18), (w / 2 + 7, h - 18), (w / 2, h - 7)], c, None)
+        return b, name
+    white, yellow = (255, 255, 255, 255), (255, 233, 168, 255)
+    b, n = bubble("BubbleDish", 88, 72, white); b.save(n)
+    b, n = bubble("BubbleNoDish", 72, 64, white)
+    for x in (20, 36, 52): b.oval(x, 26, 5, 5, INK, None)
+    b.save(n)
+    b, n = bubble("BubbleLost", 72, 64, yellow)
+    b.line([(27, 20), (29, 13), (36, 10), (44, 13), (45, 21), (37, 27), (36, 33)], INK, 6); b.oval(36, 42, 4, 4, INK, None)
+    b.save(n)
+    b, n = bubble("BubbleMark", 72, 64, (255, 225, 74, 255))
+    b.rrect(32, 9, 40, 32, 4, INK, None); b.oval(36, 41, 4.5, 4.5, INK, None)
+    b.save(n)
+
+
+def fishing():
+    p = Pic(960, 540)
+    for i in range(54):
+        p.d.rectangle([0, i * 10 * SS, 960 * SS, (i * 10 + 10) * SS], fill=(176 - i // 2, 224 - i, 236 - i // 2, 255) if i < 20 else (92 - i // 2, 168 - i, 196 - i // 2, 255))
+    p.d.rectangle([0, 190 * SS, 960 * SS, 206 * SS], fill=(130, 178, 96, 255))
+    for x, y in ((120, 260), (420, 330), (610, 250), (250, 430), (700, 460)):
+        p.oval(x, y, 60, 8, (112, 170, 194, 255), None)  # màu đục: vẽ màu trong suốt sẽ khoét thủng nền
+    p.oval(560, 440, 46, 16, (92, 160, 84, 255), (60, 116, 60, 255), 2)
+    p.oval(90, 380, 38, 13, (92, 160, 84, 255), (60, 116, 60, 255), 2)
+    p.save("PondBackground")
+    c = Pic(640, 560)
+    fur = (255, 226, 190)
+    c.oval(180, 420, 110, 120, fur + (255,), width=6)
+    c.poly([(90, 214), (100, 110), (170, 168)], fur + (255,), width=6)
+    c.poly([(190, 168), (260, 110), (270, 214)], fur + (255,), width=6)
+    c.oval(180, 250, 116, 96, fur + (255,), width=6)
+    c.oval(150, 246, 9, 12, (30, 26, 30, 255), None); c.oval(222, 246, 9, 12, (30, 26, 30, 255), None)
+    c.line([(172, 276), (186, 284), (200, 276)], INK, 5)
+    c.line([(250, 420), (560, 90)], (138, 90, 58, 255), 9)
+    c.line([(560, 90), (600, 470)], (255, 255, 255, 200), 2)
+    c.oval(600, 482, 14, 14, (226, 60, 50, 255), width=4)
+    c.save("FishingCat")
+    f = Pic(128, 72)
+    f.oval(56, 36, 44, 24, (18, 40, 56, 235), None); f.poly([(90, 36), (124, 12), (124, 60)], (18, 40, 56, 235), None)
+    f.save("FishShadow")
+
+
+def story():
+    s = Pic(960, 540)
+    for i in range(54):
+        s.d.rectangle([0, i * 10 * SS, 960 * SS, (i * 10 + 10) * SS], fill=(255 - i, 226 - i, 200 + i // 2, 255))
+    s.d.rectangle([0, 400 * SS, 960 * SS, 540 * SS], fill=(206, 152, 100, 255))
+    for x in (120, 420, 720):
+        s.rrect(x, 90, x + 150, 250, 10, SKY, INK, 4); s.line([(x + 75, 90), (x + 75, 250)], INK, 3)
+    s.save("StoryBackground")
+
+
+# (id, số ô ngang, cao, màu, kiểu)
+DECOR = [
+    ("yard_flower", 1, .5, (120, 176, 92), "flower"), ("yard_bench", 1, .4, (178, 178, 184), "seat"), ("yard_tree", 1, 1.0, (112, 170, 88), "tree"),
+    ("yard_lamp", 1, 1.7, (240, 204, 102), "pole"), ("plant", 1, .4, (190, 110, 70), "tree"), ("gift_flower_pot", 1, .4, (208, 128, 88), "flower"),
+    ("alarm_bell", 1, .9, (212, 72, 64), "box"), ("broom", 1, 1.1, (206, 170, 90), "pole"), ("camera", 1, 1.2, (96, 104, 116), "pole"),
+    ("gift_helmet", 1, .5, (240, 190, 70), "box"), ("gift_word_board", 1, 1.0, (92, 140, 110), "board"), ("robot_vacuum", 1, .2, (210, 214, 220), "box"),
+    ("towel_tray", 1, .6, (240, 236, 226), "box"), ("tv_speaker", 1, 1.1, (70, 74, 84), "board"), ("umbrella_stand", 1, .8, (110, 130, 180), "pole"),
+    ("water_cooler", 1, 1.2, (150, 206, 232), "box"), ("cold_bar", 2, .9, (150, 200, 220), "box"), ("karaoke", 2, 1.1, (150, 96, 180), "board"),
+    ("shelf", 2, 1.3, (176, 122, 76), "shelf"), ("toilet", 2, 1.4, (236, 238, 242), "box"), ("waiting_chairs", 2, .45, (232, 150, 90), "seat"),
+]
+
+
+def decor():
+    for name, w, z, c, kind in DECOR:
+        d = footprint(96 + (w - 1) * 48, int((w + 1) * 24 + (z + {"tree": 1.1, "flower": 1.1, "seat": .4}.get(kind, .1)) * 48) + 4, w, 1)
+        if kind == "pole":
+            d.box(.32, .32, .68, .68, 0, .12, shade(c, .7)[:3]); d.box(.45, .45, .55, .55, .12, z - .3, shade(c, .6)[:3]); d.box(.3, .3, .7, .7, z - .3, z, c)
+        elif kind == "tree":
+            d.box(.36, .36, .64, .64, 0, z * .6, (150, 100, 62) if name == "yard_tree" else c)
+            x, y = d.p(.5, .5, z * .6 + .5); d.oval(x, y, 30, 30, (112, 170, 88, 255), width=2); d.oval(x - 9, y - 8, 9, 8, (150, 202, 120, 255), None)
+        elif kind == "flower":
+            d.box(.22, .22, .78, .78, 0, z, c)
+            for i, (dx, dy) in enumerate(((-15, 0), (0, -14), (15, 0), (0, 4))):
+                x, y = d.p(.5, .5, z + .25); d.oval(x + dx, y + dy, 9, 9, ((245, 160, 196, 255), (255, 214, 90, 255))[i % 2], width=1.5)
+        elif kind == "seat":
+            d.box(.1, .12, w - .1, .3, 0, z + .35, c); d.box(.1, .3, w - .1, .88, 0, z, c)
+        elif kind == "board":
+            d.box(.12, .3, w - .12, .7, 0, z, c); d.left(.26, w - .26, .7, z * .3, z * .86, (226, 240, 236, 255))
+        elif kind == "shelf":
+            d.box(.08, .25, w - .08, .8, 0, z, c)
+            for i in range(3): d.left(.2, w - .2, .8, .12 + i * .4, .4 + i * .4, (240, 222, 190, 255))
+        else:
+            d.box(.14, .14, w - .14, .86, 0, z, c)
+        d.save("Decor_" + name)
+
+
 if __name__ == "__main__":
-    ground(); skin(); furniture(); buildings(); items(); dishes()
+    ground(); skin(); furniture(); buildings(); items(); dishes(); build_mode(); bubbles(); fishing(); story(); decor()

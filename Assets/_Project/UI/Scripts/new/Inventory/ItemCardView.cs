@@ -18,12 +18,15 @@ namespace BunDauPeo.UI
         [SerializeField] private Image _tagBack;
         [SerializeField] private Text _tag;
         [SerializeField] private GameObject _selected;
+        [Tooltip("Viền thẻ, tô theo độ hiếm.")]
+        [SerializeField] private Image _border;
 
         public Button Button => _button;
         public Image Icon => _icon;
         public Text Name => _name;
         public Text Count => _count;
         public Text Tag => _tag;
+        public Image Border => _border;
         public InventoryEntry Entry { get; private set; }
 
         public void Bind(InventoryEntry entry, Action<ItemCardView> onClick)
@@ -37,6 +40,7 @@ namespace BunDauPeo.UI
             var ingredient = entry.Known && ItemGroups.CountsTowardCap(entry.Definition.Group);
             _tag.text = UiText.Get(ingredient ? "inventory.tag_ingredient" : "inventory.tag_key");
             _tagBack.color = ingredient ? Palette.IngredientTag : Palette.KeyTag;
+            _border.color = Palette.RarityOf(entry.Known ? entry.Definition.Rarity : ItemRarity.Common);
             Paint(_icon, entry);
             SetSelected(false);
         }

@@ -187,6 +187,7 @@ namespace BunDauPeo.Tests
         {
             { "WalkPose.cs", "dáng đi/thở chạy liên tục theo mô phỏng quán; số đã vào UiTuning.Restaurant" },
             { "RestaurantView.cs", "dời người theo mô phỏng quán mỗi khung, không phải hiệu ứng bật một lần" },
+            { "CoverFade.cs", "đổi độ mờ của cả trăm món đồ theo vị trí mèo mỗi khung, không được cấp phát (spec Quán 5.4)" },
             { "UiFxBurst.cs", "mô phỏng hạt, số nằm trong prefab Fx*_PH" },
             { "DuelTimeline.cs", "dòng thời gian thuần C# của cảnh phóng to: đưa giây vào, trả tư thế ra, số ở UiTuning.ChessFeel" },
             { "AudioPlayer.cs", "tăng/giảm âm khi đổi nhạc là âm thanh, không phải UI" },
@@ -278,6 +279,14 @@ namespace BunDauPeo.Tests
             { "Cafe.Selected", new[] { 0.85f, 0.45f, 0.1f, 1f } },
             { "Cafe.Unselected", new[] { 0.85f, 0.8f, 0.72f, 1f } },
             { "Cafe.Gain", new[] { 1f, 0.88f, 0.29f, 1f } },
+            { "Cafe.PlaceValid", new[] { 0.22f, 0.82f, 0.42f, 0.6f } },
+            { "Cafe.PlaceInvalid", new[] { 0.88f, 0.22f, 0.22f, 0.65f } },
+            { "Cafe.HotRow", new[] { 1f, 0.945f, 0.81f, 1f } },
+            { "Cafe.PlainRow", new[] { 1f, 1f, 1f, 1f } },
+            { "Cafe.QuestFrame", new[] { 0.996f, 0.969f, 0.914f, 1f } },
+            { "Cafe.QuestPortrait", new[] { 0.984f, 0.89f, 0.918f, 1f } },
+            { "Cafe.HiddenQuest", new[] { 0.94f, 0.63f, 0.125f, 1f } },
+            { "Cafe.StoryButton", new[] { 0.2f, 0.16f, 0.14f, 0.8f } },
             { "Dev.Accent", new[] { 0.3921569f, 0.5843138f, 0.9294118f, 1f } }, // từ Common.Accent, user chỉnh trong f04d3f9 (2026-12-18)
             { "Dev.Box", new[] { 0.12f, 0.12f, 0.16f, 1f } },
             { "Dev.Confirm", new[] { 0.35f, 0.1f, 0.1f, 1f } },
@@ -298,6 +307,9 @@ namespace BunDauPeo.Tests
             { "Inventory.UnknownIcon", new[] { 0.55f, 0.55f, 0.55f, 1f } },
             { "Inventory.KnownIcon", new[] { 1f, 1f, 1f, 1f } },
             { "Inventory.IngredientTag", new[] { 0.40f, 0.65f, 0.35f, 1f } },
+            { "Inventory.RarityCommon", new[] { 0.49f, 0.55f, 0.6f, 1f } },
+            { "Inventory.RarityRare", new[] { 0.25f, 0.55f, 1f, 1f } },
+            { "Inventory.RarityLegendary", new[] { 0.94f, 0.63f, 0.13f, 1f } },
             { "Inventory.KeyTag", new[] { 0.35f, 0.55f, 0.75f, 1f } },
             { "Hub.MissionGotoText", new[] { 0.2f, 0.22f, 0.3f, 1f } },
             { "MiniGames.WordleDarkText", new[] { 0.13f, 0.13f, 0.2f, 1f } },
@@ -339,6 +351,8 @@ namespace BunDauPeo.Tests
             { "_icons[i].color = Color.white;", "RewardPanel: hình Item giữ màu gốc" },
             { "var tint = open ? Color.white : ", "GateButton: nút đã mở nhân trắng, hình giữ màu gốc" },
             { "cAxis * size.x, rAxis * size.y, Color.white, FillOrder);", "PlaceController: ô đặt trung tính, hình tự có màu" },
+            { "UiPalette.Current.Cafe.HiddenQuest : Color.white;", "CustomerView: bong bóng thường giữ màu gốc của hình" },
+            { "piece.color = Color.white;", "DecorLayer: trả món đồ về màu gốc của hình" },
         };
 
         private static readonly Regex ColorLiteral = new(

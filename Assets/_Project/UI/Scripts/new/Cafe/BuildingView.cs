@@ -22,6 +22,9 @@ namespace BunDauPeo.UI
         public Button Bubble => _bubble;
         public Vector3 BubblePoint => new(transform.position.x, _body.bounds.max.y, 0f);
         public int Order => _body.sortingOrder;
+        public Bounds Bounds => _body.bounds;
+        // Công trình chưa xây đang cầm trong chế độ Xây: hiện hình cấp 1, không bong bóng.
+        public bool Preview { get; set; }
 
         public bool Hit(Vector2 world)
         {
@@ -42,9 +45,13 @@ namespace BunDauPeo.UI
         public void Refresh(CafeService cafe, ItemLookup items)
         {
             var state = cafe.Building(Id);
-            if (gameObject.activeSelf != (state != null)) gameObject.SetActive(state != null);
+            var shown = state != null || Preview;
+            if (gameObject.activeSelf != shown) gameObject.SetActive(shown);
             if (state == null)
             {
+                _body.sprite = _definition.ImageOf(1);
+                _body.enabled = true;
+                _scaffold.enabled = false;
                 ShowBubble(false);
                 return;
             }

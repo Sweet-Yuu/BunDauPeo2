@@ -126,6 +126,19 @@ namespace BunDauPeo.Rules
         // Thu phần đang có trước; kho không đủ chỗ cho cả phần đó thì không nâng (spec 3.1).
         public static CommandCode Upgrade(ServerState s, GameData d, DateTime nowUtc, string id, int targetLevel)
         {
+            var code = CheckUpgrade(s, d, nowUtc, id, targetLevel);
+            if (code != CommandCode.Ok) return code;
+
+            var data = Data(d, id);
+            var b = State(s, id);
+            InventoryRules.Add(s, data.ItemId, Ready(b, data, nowUtc));
+            b.Stored = 0;
+            StartJob(s, b, LevelData(data, targetLevel), targetLevel, nowUtc);
+            return CommandCode.Ok;
+        }
+
+        static CommandCode CheckUpgrade(ServerState s, GameData d, DateTime nowUtc, string id, int targetLevel)
+        {
             var data = Data(d, id);
             var b = State(s, id);
             if (data == null || b == null) return CommandCode.Invalid;
@@ -136,13 +149,21 @@ namespace BunDauPeo.Rules
             if (data.Kind == (int)BuildingKind.Kitchen && s.Cafe.CookSlots.Exists(k => k.DishId != "")) return CommandCode.Busy;
             var code = CheckCost(s, d, level);
             if (code != CommandCode.Ok) return code;
+            return Ready(b, data, nowUtc) > InventoryRules.RoomFor(s, d, data.ItemId) ? CommandCode.InventoryFull : CommandCode.Ok;
+        }
 
-            var ready = Ready(b, data, nowUtc);
-            if (ready > InventoryRules.RoomFor(s, d, data.ItemId)) return CommandCode.InventoryFull;
-            InventoryRules.Add(s, data.ItemId, ready);
-            b.Stored = 0;
-            StartJob(s, b, level, targetLevel, nowUtc);
-            return CommandCode.Ok;
+        // Có công trình nào xây hoặc nâng được ngay không; chỉ hỏi, không đổi gì (chấm đỏ nút Xây).
+        public static bool CanStartAny(ServerState s, GameData d, DateTime nowUtc)
+        {
+            foreach (var data in d.Cafe.Buildings)
+            {
+                var b = State(s, data.Id);
+                var code = b != null ? CheckUpgrade(s, d, nowUtc, data.Id, b.Level + 1)
+                    : data.Levels.Count > 0 ? CheckCost(s, d, data.Levels[0]) : CommandCode.Invalid;
+                if (code == CommandCode.Ok) return true;
+            }
+
+            return false;
         }
 
         // Trả đúng giá thật; giá thật cao hơn giá người chơi đã xác nhận thì từ chối.

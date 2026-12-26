@@ -152,8 +152,6 @@ namespace BunDauPeo.EditorTools
                     }
                 });
 
-            foreach (var mission in All<MissionDefinition>().Where(m => m.Id is "new_afk" or "new_upgrade")) ProjectSetup.SetBool(mission, "_locked", true);
-
             // Ghi lại để field đã bỏ khỏi class không còn nằm trong file.
             foreach (var asset in All<RestaurantConfig>().Cast<ScriptableObject>().Concat(All<Characters.LevelConfig>()).Concat(All<UiPalette>())) EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();

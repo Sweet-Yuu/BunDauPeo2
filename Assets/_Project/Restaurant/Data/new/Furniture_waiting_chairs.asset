@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.FurnitureDefinition
   _id: waiting_chairs
   _kind: 3
+  _place: 0
   _width: 2
   _height: 1
   _decorPoints: 0
@@ -24,6 +25,7 @@ MonoBehaviour:
   _coinCost: 500
   _maxOwned: 1
   _storyGift: 0
+  _picture: {fileID: 21300000, guid: d19d653021d47fc4897c08db921f7b0e, type: 3}
   _tint: {r: 0.75, g: 0.55, b: 0.35, a: 1}
   _blockHeight: 0.3
   _spots: []

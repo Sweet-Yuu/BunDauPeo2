@@ -193,7 +193,8 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(config.Buildings[0].Levels[0].Portions, cafe.State.CookSlots[0].Count, "a full batch by default");
             Popup<KitchenPopup>().Close();
 
-            yield return Ok(dev.SkipCafeTimeAsync(3600));
+            // Mẻ đầu 10 giây. Tua 1 giờ thì chạy test sau 23 giờ sẽ qua nửa đêm, món thành thư món thừa.
+            yield return Ok(dev.SkipCafeTimeAsync(60));
             cafe.Tick();
             yield return WaitUntil(() => cafe.CounterOf(dish.Id) > 0, "món ra quầy");
             Object.FindFirstObjectByType<CafeCamera>().FocusOn(CafeCamera.Home);
@@ -209,7 +210,160 @@ namespace BunDauPeo.PlayModeTests
             Assert.IsNull(GameObject.Find("CafeWorld"));
         }
 
-        // Đo ms/khung, GC/khung với 12 khách và chụp khung A, C, D, D2, E, F ở 16:9 và 20:9. Bật bằng BDP_PERF=1 (ghi PerfFile, ảnh qb-*.png).
+        private static PlayerSave Save => Object.FindFirstObjectByType<GameBootstrap>().Session.Save;
+
+        private static Button CardOf(string id) =>
+            Object.FindObjectsByType<BuildCardView>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).FirstOrDefault(c => c.Id == id)?.Button;
+
+        // Đặt một chậu cây bằng nút thật, rồi nạp lại màn: cây còn đúng chỗ, trong file save cũng có.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator BuildMode_PlaceDecor_SurvivesReload()
+        {
+            yield return BootWithBuildings();
+            var cafe = ServiceLocator.Get<CafeService>();
+            Save.Furniture.Owned.Add(new FurnitureOwned { DefId = "plant", Count = 1 });
+
+            yield return Click("BuildButton_PH_110x110");
+            yield return Click("BuildTabIndoor_PH_252x60");
+            yield return Click(() => CardOf("plant"), "thẻ chậu cây");
+            yield return Click("BuildOk_PH_72x72");
+            var placed = cafe.Home.Placed.Single();
+            Assert.AreEqual(("plant", (int)CafeArea.Floor1), (placed.DefId, placed.Area));
+            Assert.IsNull(CardOf("plant"), "món cuối đã đặt thì thẻ mất");
+            var blocked = (bool[])typeof(CafeView).GetField("_blocked", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Object.FindFirstObjectByType<CafeView>());
+            Assert.IsTrue(blocked[placed.Row * CafeLayout.FloorSize + placed.Col], "khách tìm đường vòng qua món vừa đặt");
+            yield return Click("BuildDone_PH_260x80");
+            Assert.IsNull(GameObject.Find("BuildBarRoot"));
+
+            var old = Object.FindFirstObjectByType<CafeView>();
+            SceneManager.LoadScene("Restaurant");
+            yield return WaitUntil(() => Object.FindFirstObjectByType<CafeView>() is { } view && view != old, "màn quán nạp lại", SceneTimeout);
+            var again = ServiceLocator.Get<CafeService>().Home.Placed.Single();
+            Assert.AreEqual((placed.DefId, placed.Col, placed.Row, placed.Rotation), (again.DefId, again.Col, again.Row, again.Rotation));
+            Assert.AreEqual(1, new SaveService(Path.Combine(_dir, "save.json")).Load().Home.Placed.Count, "trong file save");
+            var piece = GameObject.Find("CafeWorld/Decor").GetComponentsInChildren<SpriteRenderer>().Single();
+            Assert.AreEqual(CafeSorting.OrderOf(CafeLayout.FloorToWorld(new Vector2Int(placed.Col, placed.Row))), piece.sortingOrder, "vẽ đúng ô");
+        }
+
+        // Mèo khách đầu tiên tới ngay, giao đồ thì truyện chạy, xem xong còn nút xem lại.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Guest_DeliverQuest_PlaysStory()
+        {
+            yield return BootWithBuildings();
+            var guest = ServiceLocator.Get<CafeConfig>().Guests[0];
+            var visits = ServiceLocator.Get<GuestVisits>();
+            Assert.IsTrue(visits.HasMark(guest));
+            foreach (var need in guest.Quests[0].Needs) yield return Ok(ServiceLocator.Get<DevCommands>().GrantItemAsync(need.Id, need.Count));
+
+            var popup = Popup<GuestQuestPopup>();
+            popup.Open(guest);
+            yield return Click("QuestMain_PH_420x100");
+            var story = Popup<StoryPlayerPopup>();
+            yield return WaitUntil(() => story.IsOpen, "truyện mở sau khi giao");
+            Assert.AreEqual(1, visits.Progress(guest).QuestsDone);
+            yield return Click("StorySkipButton");
+            yield return WaitUntil(() => !story.IsOpen, "bỏ qua truyện");
+            Assert.IsTrue(popup.IsOpen, "về lại nhiệm vụ kế");
+            yield return Click("ReplayStory_PH_400x100");
+            yield return WaitUntil(() => story.IsOpen, "xem lại truyện");
+        }
+
+        // Ảnh Task 8-12 ở 16:9 và 20:9. Bật bằng BDP_PERF=1 (ảnh qc-*.png).
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Cafe_BuildFishGuestMail_Shots()
+        {
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BDP_PERF"))) Assert.Ignore("đặt BDP_PERF=1 để chụp ảnh Task 8-12");
+            yield return BootWithBuildings();
+            var cafe = ServiceLocator.Get<CafeService>();
+            var config = ServiceLocator.Get<CafeConfig>();
+            var dev = ServiceLocator.Get<DevCommands>();
+            var guest = config.Guests[0];
+            var camera = Object.FindFirstObjectByType<CafeCamera>();
+            foreach (var fish in config.Fishing.Fish) yield return Ok(dev.GrantItemAsync(fish.ItemId, 2));
+            foreach (var need in guest.Quests[0].Needs) yield return Ok(dev.GrantItemAsync(need.Id, need.Count));
+            foreach (var id in new[] { "plant", "shelf", "yard_tree", "yard_lamp" }) Save.Furniture.Owned.Add(new FurnitureOwned { DefId = id, Count = 3 });
+            // Kệ và cây đứng trước mèo khách để thấy đồ mờ đi.
+            cafe.Home.Placed.Add(new HomePlacement { DefId = "shelf", Area = (int)CafeArea.Floor1, Col = 12, Row = 9 });
+            cafe.Home.Placed.Add(new HomePlacement { DefId = "yard_tree", Area = (int)CafeArea.Yard, Col = 18, Row = 30 });
+            CafeView.SetNewCafe(false);
+            CafeView.SetNewCafe(true);
+            yield return Ok(cafe.UnlockFloor(2));
+
+            foreach (var (suffix, width) in new[] { ("16x9", 1920), ("20x9", 2400) })
+            {
+                IEnumerator Take(string name)
+                {
+                    yield return new WaitForSecondsRealtime(0.7f);
+                    ScreenCapture1080.Capture($"qc-{name}-{suffix}.png", null, width, 1080);
+                }
+
+                camera.Camera.aspect = width / 1080f;
+                camera.ZoomBy(0.01f);
+                camera.FocusOn(CafeCamera.Home);
+                yield return Take("b-lam-mo");
+
+                var bar = Popup<BuildBar>();
+                bar.Open();
+                yield return Take("g-xay-cong-trinh");
+                bar.Mode.ShowTab(BuildTab.Yard);
+                bar.Mode.Pick("yard_lamp");
+                yield return Take("g-xay-san");
+                bar.Mode.ShowTab(BuildTab.Indoor);
+                bar.Mode.Pick("plant");
+                yield return Take("g2-xay-noi-that");
+                bar.Mode.ShowArea(CafeArea.Floor2);
+                yield return Take("j-tang-2");
+                bar.Close();
+                Popup<FloorSwitch>().Pick(CafeArea.Floor1);
+
+                var building = Popup<BuildingPopup>();
+                building.Open(CafeRules.FishPondId);
+                yield return Take("d-ao-ca");
+                building.Close();
+                var fishing = Popup<FishingScreen>();
+                yield return Ok(fishing.CastAsync());
+                yield return Take("d3-cau-ca");
+                // Thắng ngay: không phụ thuộc tay người chơi.
+                typeof(FishingGame).GetProperty("Result").SetValue(fishing.Game, FishingResult.Caught);
+                yield return Take("d4-cau-duoc");
+                fishing.Close();
+                yield return new WaitForSecondsRealtime(0.6f);
+                var sell = Popup<FishSellPopup>();
+                sell.Open();
+                yield return Take("d5-ban-ca");
+                sell.Close();
+
+                var quest = Popup<GuestQuestPopup>();
+                quest.Open(guest);
+                yield return Take("h-meo-khach");
+                quest.Close();
+                var story = Popup<StoryPlayerPopup>();
+                story.Play(guest.Stories[0], null, guest.Portrait);
+                yield return Take("i-truyen");
+                yield return Click("StorySkipButton");
+                yield return new WaitForSecondsRealtime(0.6f);
+            }
+
+            // Thư món thừa: đặt sẵn ở server rồi lấy state về.
+            _server.State.RewardMails.Add(new RewardMail
+            {
+                Id = "qc", SourceKey = "mail.source.leftover", Coin = 462, CreatedUtcTicks = DateTime.UtcNow.Ticks,
+                Dishes = { new ItemCount("dish_matcha_latte", 6), new ItemCount("dish_milk_tea", 10) },
+            });
+            Object.FindFirstObjectByType<GameBootstrap>().Session.ApplyServerState(_server.State.Clone());
+            foreach (var (suffix, width) in new[] { ("16x9", 1920), ("20x9", 2400) })
+            {
+                Popup<MailPage>().Open();
+                Popup<MailPage>().GetComponentsInChildren<Text>().First(t => t.name == "Sender" && t.text.Contains("Món thừa"))
+                    .GetComponentInParent<Button>().onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.7f);
+                ScreenCapture1080.Capture($"qc-e2-thu-mon-thua-{suffix}.png", null, width, 1080);
+                Popup<MailPage>().Close();
+                yield return new WaitForSecondsRealtime(0.6f);
+            }
+        }
+
+        // Đo ms/khung, GC/khung với 12 khách, 100 món trang trí và chụp khung A, C, D, D2, E, F ở 16:9 và 20:9. Bật bằng BDP_PERF=1 (ghi PerfFile, ảnh qb-*.png).
         [UnityTest, Timeout(300000)]
         public IEnumerator Cafe_TwelveCustomers_Perf_AndShots()
         {
@@ -231,6 +385,12 @@ namespace BunDauPeo.PlayModeTests
 
             // Khách vào dồn dập để quán đủ 12 người; bản chép nên không đụng asset.
             var view = Object.FindFirstObjectByType<CafeView>();
+            // 100 món ngoài sân, chép thẳng vào bố cục.
+            for (var i = 0; i < 100; i++)
+                cafe.Home.Placed.Add(new HomePlacement { DefId = "yard_flower", Area = (int)CafeArea.Yard, Col = i % 20, Row = 36 + i / 20 });
+            CafeView.SetNewCafe(false);
+            CafeView.SetNewCafe(true);
+            Assert.AreEqual(100, GameObject.Find("CafeWorld/Decor").GetComponentsInChildren<SpriteRenderer>().Length);
             var busy = Object.Instantiate(config);
             typeof(CafeConfig).GetField("_customerIntervalSeconds", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(busy, 0.5f);
             var flow = new CustomerFlow(busy, new System.Random(7));
@@ -259,6 +419,29 @@ namespace BunDauPeo.PlayModeTests
                 var line = $"Cafe {fewest}-{config.MaxCustomers} khách: {(Time.realtimeSinceStartup - start) * 1000f / frames:F2} ms/khung, GC {total / (double)frames:F0} B/khung (cao nhất {worst} B), batches {batch / frames}";
                 File.AppendAllText(PerfFile, line + "\n");
                 Debug.Log(line);
+            }
+
+            // Riêng vòng khung của CafeView, tách khỏi nền Editor. Mỗi giây có một lần Refresh nên đo theo từng khung.
+            foreach (var name in new[] { "Update", "LateUpdate" })
+            {
+                var frame = (Action)Delegate.CreateDelegate(typeof(Action), view, typeof(CafeView).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic));
+                for (var i = 0; i < 20; i++) frame();
+                long all = 0;
+                var dirty = 0;
+                for (var i = 0; i < 300; i++)
+                {
+                    var before = GC.GetAllocatedBytesForCurrentThread();
+                    frame();
+                    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+                    if (bytes > 0) dirty++;
+                    all += bytes;
+                }
+
+                var line = $"CafeView.{name}, 100 món: {300 - dirty}/300 khung 0 B, tổng {all} B";
+                File.AppendAllText(PerfFile, line + "\n");
+                Debug.Log(line);
+                // Chỉ khung có nhịp mỗi giây hoặc có khách mua mới được cấp phát.
+                Assert.Less(dirty, 30, name);
             }
 
             var camera = Object.FindFirstObjectByType<CafeCamera>();
@@ -300,6 +483,11 @@ namespace BunDauPeo.PlayModeTests
 
             yield return Ok(dev.GrantItemAsync(config.Building(farm).Levels[1].BlueprintId is { Length: > 0 } id ? id : "item_blueprint_2", 5));
             yield return Ok(cafe.CollectBuilding(farm));
+            yield return Ok(dev.AddPlayerLevelsAsync(Math.Max(1, config.Building(farm).Levels[1].PlayerLevel - 13)));
+            var levelUp = Object.FindFirstObjectByType<LevelUpPopupView>();
+            yield return WaitUntil(() => levelUp.IsOpen, "hộp lên cấp");
+            levelUp.Close();
+            yield return new WaitForSecondsRealtime(0.6f);
             yield return Ok(cafe.UpgradeBuilding(farm, 2));
             Popup<BuildingPopup>().Open(farm);
             yield return new WaitForSecondsRealtime(0.6f);

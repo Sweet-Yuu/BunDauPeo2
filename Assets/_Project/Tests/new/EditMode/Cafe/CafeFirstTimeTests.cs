@@ -39,6 +39,26 @@ namespace BunDauPeo.Tests
             }
         }
 
+        // Thanh tiến độ của mẻ đầu chạy theo 10 giây, không theo 30 phút.
+        [Test]
+        public void FirstCook_ProgressBar_Uses10Seconds()
+        {
+            var rig = new CafeRig(DayWithHot(Data(), MilkTea));
+            rig.Data.Cafe.FirstCookSeconds = 10;
+            rig.Seed(s =>
+            {
+                AddBuilding(s, Kitchen, 1, rig.Now);
+                s.Cafe.DishDay = s.Cafe.FishDay = MissionRules.DayIndex(rig.Now);
+                Give(s, Milk, 10);
+                Give(s, Tea, 10);
+            });
+            Assert.AreEqual(CommandCode.Ok, rig.Cafe.CookDish(0, MilkTea, 1).Sync());
+            rig.Now = rig.Now.AddSeconds(1);
+            Assert.AreEqual(CommandCode.Ok, rig.Cafe.CookDish(1, MilkTea, 1).Sync());
+            Assert.AreEqual(10, rig.Cafe.CookSecondsOf(rig.Cafe.State.CookSlots[0]));
+            Assert.AreEqual(1800, rig.Cafe.CookSecondsOf(rig.Cafe.State.CookSlots[1]));
+        }
+
         [Test]
         public void FirstBuild_Farm_Gives10_UpgradeGivesNone()
         {

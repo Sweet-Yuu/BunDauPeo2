@@ -211,14 +211,18 @@ namespace BunDauPeo.Tests
 
         // AFK và mua nâng cấp quán đã bỏ: hai nhiệm vụ này không ai hoàn thành được nên phải khoá.
         [Test]
-        public void Missions_NewAfkAndFirstUpgrade_Locked()
+        public void Missions_FirstCook_FirstUpgrade_Unlocked()
         {
             var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<MissionCatalog>(ProjectSetup.MissionCatalogPath);
             var r = MakeRig();
             var missions = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, catalog).Missions;
 
-            Assert.IsTrue(missions.Find(m => m.Id == "new_afk").Locked, "new_afk");
-            Assert.IsTrue(missions.Find(m => m.Id == "new_upgrade").Locked, "new_upgrade");
+            foreach (var (id, counter) in new[] { ("new_afk", MissionRules.CounterCookEver), ("new_upgrade", MissionRules.CounterBuildingUpgradeEver) })
+            {
+                var mission = missions.Find(m => m.Id == id);
+                Assert.IsFalse(mission.Locked, id);
+                Assert.AreEqual(counter, mission.Counter, id);
+            }
         }
 
         [Test]

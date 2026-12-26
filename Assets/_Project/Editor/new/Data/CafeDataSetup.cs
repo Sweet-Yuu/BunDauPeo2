@@ -3,6 +3,7 @@ using BunDauPeo.Boot;
 using BunDauPeo.Combat;
 using BunDauPeo.Core;
 using BunDauPeo.Items;
+using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
 using BunDauPeo.Rules;
 using UnityEditor;
@@ -138,6 +139,74 @@ namespace BunDauPeo.EditorTools
             ("cafe.error_gem", "Không đủ Gem", "Not enough Gems"),
             ("cafe.error_full", "Kho nguyên liệu đầy", "Ingredient storage is full"),
             ("cafe.error_other", "Chưa làm được, thử lại nhé", "That did not work, try again"),
+            // Chế độ Xây và tầng 2 (Task 8).
+            ("cafe.error_coin", "Không đủ Coin", "Not enough Coins"),
+            ("cafe.error_items", "Chưa đủ đồ", "Not enough items"),
+            ("cafe.error_level", "Chưa đủ cấp người chơi", "Player level too low"),
+            ("cafe.error_turns", "Hết lượt câu hôm nay", "No fishing turns left today"),
+            ("cafe.build_button", "Xây", "Build"),
+            ("cafe.build_done", "Xong", "Done"),
+            ("cafe.tab_buildings", "Công trình", "Buildings"),
+            ("cafe.tab_yard", "Trang trí sân", "Yard decor"),
+            ("cafe.tab_indoor", "Nội thất", "Furniture"),
+            ("cafe.buy_more", "Mua thêm", "Buy more"),
+            ("cafe.build_empty", "Đã xây hết công trình", "Every building is built"),
+            ("cafe.build_cost", "{0} Coin · {1}", "{0} Coins · {1}"),
+            ("cafe.build_ask", "Xây {0}?\nTốn {1} Coin, mất {2}. Xây rồi không thu lại được, vẫn đổi chỗ được.", "Build {0}?\nCosts {1} Coins, takes {2}. You cannot take it back, but you can move it."),
+            ("cafe.build_yes", "Xây", "Build"),
+            ("cafe.rotate", "Xoay", "Rotate"),
+            ("cafe.store", "Thu về", "Store"),
+            ("cafe.floor_2", "2F", "2F"),
+            ("cafe.floor_1", "1F", "1F"),
+            ("cafe.floor_yard", "Sân", "Yard"),
+            ("cafe.floor_ask", "Mở tầng 2?", "Open floor 2?"),
+            ("cafe.floor_body", "Phòng trống 16×16 để bạn tự trang trí.", "An empty 16×16 room for you to decorate."),
+            ("cafe.floor_later", "Để sau", "Later"),
+            ("cafe.sold_out", "HẾT MÓN", "SOLD OUT"),
+            // Câu cá, bán cá (Task 10).
+            ("cafe.pond_note", "Cá tự ra để nấu món. Câu cá là việc riêng, không trừ số này.", "The pond makes fish for cooking. Fishing is separate and does not use them up."),
+            ("cafe.fish_go", "Câu {0}/{1}", "Fish {0}/{1}"),
+            ("cafe.fish_sell", "Bán cá", "Sell fish"),
+            ("cafe.fish_sell_go", "Bán", "Sell"),
+            ("cafe.fish_turns", "Còn {0}/{1} lượt", "{0}/{1} turns left"),
+            ("cafe.fish_give_up", "Bỏ lượt", "Give up"),
+            ("cafe.fish_hold", "GIỮ để kéo lên · THẢ để rơi xuống", "HOLD to rise · RELEASE to fall"),
+            ("cafe.fish_caught", "Câu được!", "Got one!"),
+            ("cafe.fish_lost", "Sổng mất rồi!", "It got away!"),
+            ("cafe.fish_lost_line", "Lần sau giữ cá trong vùng xanh nhé", "Keep the fish in the green zone next time"),
+            ("cafe.fish_back", "Về ao", "Back"),
+            ("cafe.fish_again", "Câu tiếp ({0})", "Again ({0})"),
+            ("cafe.fish_next", "Cá được giá đổi sau {0}", "Bonus fish changes in {0}"),
+            ("cafe.fish_have", "Có {0}", "Have {0}"),
+            ("cafe.fish_hint", "Hình như có vị khách đang tìm con này…", "It seems a guest is looking for this one…"),
+            ("cafe.fish_hot_price", "{0} → {1} Coin · được giá ×{2}", "{0} → {1} Coins · bonus ×{2}"),
+            ("inventory.rarity_0", "THƯỜNG", "COMMON"),
+            ("inventory.rarity_1", "HIẾM", "RARE"),
+            ("inventory.rarity_2", "HUYỀN THOẠI", "LEGENDARY"),
+            // Mèo khách và màn truyện (Task 11).
+            ("cafe.quest_title", "Nhiệm vụ {0}/{1}: {2}", "Quest {0}/{1}: {2}"),
+            ("cafe.quest_hidden", "Nhiệm vụ ẩn", "Hidden quest"),
+            ("cafe.quest_done", "Đã xong mọi nhiệm vụ", "Every quest is done"),
+            ("cafe.quest_line", "“{0}”", "“{0}”"),
+            ("cafe.quest_reward", "Quà", "Rewards"),
+            ("cafe.quest_gem", "{0} Gem", "{0} Gems"),
+            ("cafe.quest_story", "Truyện {0}", "Story {0}"),
+            ("cafe.quest_hidden_story", "Chương truyện ẩn", "Hidden chapter"),
+            ("cafe.quest_enemies", "Địch: {0}", "Enemies: {0}"),
+            ("cafe.quest_replay", "Xem lại truyện", "Replay story"),
+            ("cafe.quest_give", "Giao", "Deliver"),
+            ("cafe.quest_give_fish", "Giao cá", "Give the fish"),
+            ("cafe.quest_claim", "Nhận quà", "Claim"),
+            ("cafe.quest_formation", "Xếp đội hình", "Set formation"),
+            ("cafe.guest_waiting", "{0} đang đợi ở quán", "{0} is waiting at the restaurant"),
+            ("cafe.story_auto", "Tự chạy", "Auto"),
+            ("cafe.story_back", "Xem lại câu", "Previous"),
+            // Thư món thừa (Task 12).
+            ("cafe.leftover_line", "{0} ×{1} · {2} × {1} × {3}% = {4}", "{0} ×{1} · {2} × {1} × {3}% = {4}"),
+            ("mail.leftover_title", "Món thừa hôm qua", "Yesterday's leftovers"),
+            ("mail.leftover_body", "Mèo đầu bếp đã bán rẻ số món còn lại.", "The chef cat sold the remaining dishes at a discount."),
+            ("mail.source_leftover", "Món thừa của quán", "Restaurant leftovers"),
+            ("mail.source_guest", "Quà của mèo khách", "Gift from a guest cat"),
         };
 
         public static void Run()
@@ -153,7 +222,9 @@ namespace BunDauPeo.EditorTools
             EnsureItems();
             if (first) MigrateOldAssets();
             EnsureYardDecor();
+            EnsureDecorPictures();
             EnsureOrderStage();
+            OpenCafeMissions();
             foreach (var (key, vi, en) in UiRows) ProjectSetup.AddTextRow("UI", key, vi, en);
 
             var buildings = BuildingTable.Select(row =>
@@ -189,6 +260,14 @@ namespace BunDauPeo.EditorTools
             var fishing = ProjectSetup.GetOrCreateAsset<FishingConfig>($"{Data}/FishingConfig.asset", asset => ProjectSetup.Apply(asset, so =>
                 Fill(so.FindProperty("_fish"), ItemTable.Where(i => i.Group == ItemGroup.Fish)
                     .Select(i => new FishData { ItemId = i.Id, SellCoin = i.Rarity switch { ItemRarity.Common => 20, ItemRarity.Rare => 60, _ => 0 } }).ToArray())));
+            // Số cũ đầy thanh trong 8 giây; spec 3.3 muốn khoảng 15 giây. Giữ tỉ lệ đầy và cạn.
+            Set(fishing, so =>
+            {
+                var (fill, drain) = (so.FindProperty("_fillPerSecond"), so.FindProperty("_drainPerSecond"));
+                if (!Mathf.Approximately(fill.floatValue, 0.06f) || !Mathf.Approximately(drain.floatValue, 0.09f)) return;
+                fill.floatValue = 0.034f;
+                drain.floatValue = 0.051f;
+            });
             var skin = ProjectSetup.GetOrCreateAsset<CafeSkin>($"{Data}/CafeSkin_PH.asset", asset => ProjectSetup.Apply(asset, so =>
             {
                 so.FindProperty("_floor").objectReferenceValue = Picture("FloorSkin_PH_1536x768");
@@ -287,6 +366,33 @@ namespace BunDauPeo.EditorTools
                 }));
             }).ToList();
             ProjectSetup.AddMissingObjects(AssetDatabase.LoadAssetAtPath<FurnitureCatalog>(ProjectSetup.FurnitureCatalogPath), "_items", items);
+        }
+
+        // Tranh nhìn chéo cho quán mới; món user đã gán tranh thì giữ.
+        private static void EnsureDecorPictures()
+        {
+            foreach (var item in AssetDatabase.LoadAssetAtPath<FurnitureCatalog>(ProjectSetup.FurnitureCatalogPath).Items.Where(i => i.Picture == null))
+                if (ArtLookup.Load(Art, "Decor_" + item.Id) is { } picture)
+                    Set(item, so => so.FindProperty("_picture").objectReferenceValue = picture);
+        }
+
+        // Hai nhiệm vụ tân thủ khoá từ đợt dọn Kattery, giờ đếm theo quán mới (kế hoạch Quán Task 12). Chỉ đổi khi còn là nhiệm vụ cũ.
+        private static void OpenCafeMissions()
+        {
+            foreach (var (id, counter, oldVi, oldEn, vi, en) in new[]
+                     {
+                         ("new_afk", MissionCounter.CookEver, "Thu tiền AFK lần đầu", "Collect idle coins for the first time", "Nấu mẻ món đầu tiên", "Cook your first batch"),
+                         ("new_upgrade", MissionCounter.BuildingUpgradeEver, "Mua nâng cấp quán đầu tiên", "Buy your first restaurant upgrade", "Nâng cấp một công trình", "Upgrade a building"),
+                     })
+            {
+                Set(AssetDatabase.LoadAssetAtPath<MissionDefinition>($"{ProjectSetup.MissionsFolder}/{id}.asset"), so =>
+                {
+                    if (so.FindProperty("_counter").intValue != (int)MissionCounter.ClientFlag) return;
+                    so.FindProperty("_counter").intValue = (int)counter;
+                    so.FindProperty("_locked").boolValue = false;
+                });
+                ChessDataSetup.Rename("UI", $"missions.{id}", oldVi, oldEn, vi, en);
+            }
         }
 
         // Ải đơn làm sẵn cho nhiệm vụ chiến đấu của mèo khách (spec 3.5): chưa mèo khách nào dùng nên luôn khoá. Địch và thưởng chép từ màn 1-5, SỐ TẠM.

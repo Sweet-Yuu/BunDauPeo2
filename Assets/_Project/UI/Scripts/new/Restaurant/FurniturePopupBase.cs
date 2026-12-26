@@ -112,6 +112,8 @@ namespace BunDauPeo.UI
         protected abstract void HookCard(int index, FurnitureCard card);
 
         // Món hiện trong hộp; Cửa hàng liệt kê mọi món trang trí, Kho chỉ món đã có.
+        protected virtual bool ShowFooter => true;
+
         protected virtual List<FurnitureDefinition> SourceItems() => FurnitureViewText.ShopItems(Service.Furniture.Catalog);
 
         // Cấp người chơi để làm mờ món chưa mở; cửa hàng dùng.
@@ -157,7 +159,7 @@ namespace BunDauPeo.UI
 
         private int PageCount => Mathf.Max(1, (_items.Count + _cards.Length - 1) / _cards.Length);
 
-        public void Close()
+        public virtual void Close()
         {
             if (Service == null) return;
 
@@ -199,7 +201,7 @@ namespace BunDauPeo.UI
             }
 
             var furniture = Service.Furniture;
-            _footerText.text = FurnitureViewText.Footer(FurnitureViewText.PlacedDecor(furniture), furniture.DecorPoints, (int)QualityScore.Max);
+            _footerText.text = ShowFooter ? FurnitureViewText.Footer(FurnitureViewText.PlacedDecor(furniture), furniture.DecorPoints, (int)QualityScore.Max) : "";
             _coinText.text = UiText.Format("furniture.coin", _wallet.Get(CurrencyType.Coin));
         }
     }

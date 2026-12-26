@@ -29,8 +29,8 @@ MonoBehaviour:
   _zoneSize: 0.3
   _pull: 2.4
   _gravity: 1.8
-  _fillPerSecond: 0.06
-  _drainPerSecond: 0.09
+  _fillPerSecond: 0.034
+  _drainPerSecond: 0.051
   _fishSpeed:
   - 0.35
   - 0.5

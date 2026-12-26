@@ -49,6 +49,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private int _maxOwned = 5;
         // Quà cốt truyện khách quen (Phiên 5d): không bán ở Cửa hàng, chỉ nhận khi mở đoạn 4; MaxOwned thường là 1, CoinCost 0.
         [SerializeField] private bool _storyGift;
+        [Tooltip("Hình ở quán mới (96 px = 1 ô, đáy ảnh = góc trước của dấu chân). Xoay 90° là lật ngang hình này.")]
+        [SerializeField] private Sprite _picture;
         [SerializeField] private Color _tint = Color.white;
         // Chiều cao tạm để vẽ khối (đơn vị thế giới); chỉ để nhìn.
         [SerializeField] private float _blockHeight = 0.3f;
@@ -58,6 +60,7 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private Vector2[] _serveSpots = Array.Empty<Vector2>();
 
         public string DisplayName => GameText.Name(this);
+        public Sprite Picture => _picture;
         public FurnitureKind Kind => _kind;
         public FurniturePlace Place => _place;
         public bool IsFunctional => _kind != FurnitureKind.Decor;

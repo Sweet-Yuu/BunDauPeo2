@@ -190,7 +190,7 @@ namespace BunDauPeo.UI
                 case HubGoto.Stages: _hub.Select(HubTab.Stages); break;
                 case HubGoto.Gacha: _hub.Select(HubTab.Gacha); break;
                 case HubGoto.Characters: _hub.Select(HubTab.Characters); break;
-                case HubGoto.Upgrade: _hub.Select(HubTab.Restaurant); _upgradePanel.Open(); break;
+                case HubGoto.Restaurant: _hub.Select(HubTab.Restaurant); break;
                 case HubGoto.Profile: _hub.Select(HubTab.Restaurant); _profilePopup.Open(); break;
             }
         }

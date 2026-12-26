@@ -1175,11 +1175,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1802465304
-    m_Localized: Buy your first restaurant upgrade
+    m_Localized: Upgrade a building
     m_Metadata:
       m_Items: []
   - m_Id: 1802465305
-    m_Localized: Collect idle coins for the first time
+    m_Localized: Cook your first batch
     m_Metadata:
       m_Items: []
   - m_Id: 1802465306
@@ -3643,6 +3643,266 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3730733457960961
     m_Localized: 'From: Hard stages'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537199816704
+    m_Localized: Not enough Coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537396948992
+    m_Localized: Not enough items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537396948993
+    m_Localized: Player level too low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537401143296
+    m_Localized: No fishing turns left today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537405337600
+    m_Localized: Build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537422114816
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537422114817
+    m_Localized: Buildings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537422114818
+    m_Localized: Yard decor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537426309120
+    m_Localized: Furniture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537426309121
+    m_Localized: Buy more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537438892032
+    m_Localized: Every building is built
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537443086336
+    m_Localized: "{0} Coins \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537443086337
+    m_Localized: 'Build {0}?
+
+      Costs {1} Coins, takes {2}. You cannot take it
+      back, but you can move it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537447280640
+    m_Localized: Build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537447280641
+    m_Localized: Rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537447280642
+    m_Localized: Store
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537451474944
+    m_Localized: 2F
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537455669248
+    m_Localized: 1F
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537455669249
+    m_Localized: Yard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537468252160
+    m_Localized: Open floor 2?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537480835072
+    m_Localized: "An empty 16\xD716 room for you to decorate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537489223680
+    m_Localized: Later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537489223681
+    m_Localized: SOLD OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537497612288
+    m_Localized: The pond makes fish for cooking. Fishing is separate and does not
+      use them up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583808
+    m_Localized: Fish {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583809
+    m_Localized: Sell fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583810
+    m_Localized: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583811
+    m_Localized: '{0}/{1} turns left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583812
+    m_Localized: Give up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583813
+    m_Localized: "HOLD to rise \xB7 RELEASE to fall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583814
+    m_Localized: Got one!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583815
+    m_Localized: It got away!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537518583816
+    m_Localized: Keep the fish in the green zone next time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537522778112
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537535361024
+    m_Localized: Again ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537543749632
+    m_Localized: Bonus fish changes in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537552138240
+    m_Localized: Have {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537560526848
+    m_Localized: "It seems a guest is looking for this one\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537560526849
+    m_Localized: "{0} \u2192 {1} Coins \xB7 bonus \xD7{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537564721152
+    m_Localized: COMMON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537564721153
+    m_Localized: RARE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537564721154
+    m_Localized: LEGENDARY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915456
+    m_Localized: 'Quest {0}/{1}: {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915457
+    m_Localized: Hidden quest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915458
+    m_Localized: Every quest is done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537568915459
+    m_Localized: "\u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537577304064
+    m_Localized: Rewards
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537581498368
+    m_Localized: '{0} Gems'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537585692672
+    m_Localized: Story {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537585692673
+    m_Localized: Hidden chapter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537585692674
+    m_Localized: 'Enemies: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537594081280
+    m_Localized: Replay story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664192
+    m_Localized: Deliver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664193
+    m_Localized: Give the fish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664194
+    m_Localized: Claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664195
+    m_Localized: Set formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537606664196
+    m_Localized: '{0} is waiting at the restaurant'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052800
+    m_Localized: Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052801
+    m_Localized: Previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052802
+    m_Localized: "{0} \xD7{1} \xB7 {2} \xD7 {1} \xD7 {3}% = {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052803
+    m_Localized: Yesterday's leftovers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537615052804
+    m_Localized: The chef cat sold the remaining dishes at a discount.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537623441408
+    m_Localized: Restaurant leftovers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3788537623441409
+    m_Localized: Gift from a guest cat
     m_Metadata:
       m_Items: []
   references:
