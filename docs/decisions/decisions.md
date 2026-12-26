@@ -15,6 +15,12 @@
 
 ## Danh sách
 
+### D-026 — Đường đi tới hết demo: 35 màn, mở dần theo cấp, lọ EXP, có hướng dẫn chơi (2026-12-26)
+- Bối cảnh: user chơi thử quán lần 1 rồi muốn vạch đường đi từ lúc bắt đầu tới hết demo và có hướng dẫn chơi; demo đủ chơi ít nhất một tháng.
+- Quyết định: (1) demo hết ở màn **3-10**: 3 chương × 10 màn thường + 5 màn Khó (mở sau 2-10), không có thẻ báo hết demo; (2) trần cấp người chơi **30**, cấp mở dần tính năng nhưng không khoá màn đánh hay cấp mèo; (3) mèo lên cấp bằng **lọ EXP (ba cỡ) + Coin**, thăng cấp 20 → 30 → 40; (4) người mới bắt đầu với Cát (Vua) + nữ chính (Mã), mèo Vua cũ bỏ khỏi gacha demo; (5) hướng dẫn tối nền, sáng một chỗ, mèo dẫn đường; (6) mỗi màn có mẩu truyện chạy trước trận ở lần đầu, cốt truyện mới do user viết.
+- Lý do / đánh đổi: người chơi học từng thứ một và luôn có mục tiêu kế tiếp; sức địch là bức tường thay cho khoá cấp. Đổi lại: phải cân 35 màn bằng bot, viết 12 bài hướng dẫn; Quán Q-c trở đi chờ phiên H-a. Nhịp ngày là số mô phỏng, chưa có người chơi thật kiểm.
+- Trạng thái: Accepted (user duyệt spec "Duyệt" và "Duyệt kế hoạch", kênh 🎨). Thay điểm dừng demo ở D-020 (cấp 20, 2 × 10 màn; phần Chững vẫn giữ), ý (3) của D-024 về thuốc EXP, và 5 mèo khởi đầu ở spec tổng 7.1. Spec: [2026-12-26-kattery-demo-journey](../superpowers/specs/2026-12-26-kattery-demo-journey-design.md).
+
 ### D-025 — Code C# trong `old/` tắt biên dịch bằng `BDP_OLD` (2026-12-23)
 - Bối cảnh: luật 2026-12-22 chuyển code không dùng vào `old/`, không xoá. Unity vẫn biên dịch `.cs` ở đó; code cũ (AFK, Kho đồ cũ…) gọi dữ liệu Kattery v2 đã bỏ nên làm hỏng biên dịch cả dự án.
 - Quyết định: thư mục `old/` có code thì có `.asmdef` riêng `BunDauPeo.<Tính năng>.Old` + `defineConstraints: ["BDP_OLD"]`, ký hiệu này không bật ở đâu cả. Luật đầy đủ: [architecture](../guides/architecture.md) mục 2.1.
@@ -23,7 +29,7 @@
 
 ### D-024 — Kattery v2: tái thiết lõi Quán + Trận, server giữ mọi tài nguyên (2026-12-23)
 - Bối cảnh: user tái thiết lõi game và đổi tên BunDauPeo → Kattery (mèo, drama, trend, quán ăn), brainstorm với 🧭 Nội dung game v2 ngày 2026-12-23. Quán cũ tự chạy + AFK, trận cũ theo tốc độ + AUTO ít quyết định.
-- Quyết định: (1) Trận cờ 6×6 thay chiến đấu cũ và Combat 2 (không deploy `96f1ff1`); (2) Quán thoi 8×8 cố định + farm theo giờ thật + bếp + thực đơn 3 món hot/ngày, bỏ AFK, chất lượng, 6 nâng cấp; (3) bỏ Material và thuốc EXP (cấp nhân vật chỉ tốn Coin); mọi vật phẩm là Item trong một Inventory; (4) server giữ toàn bộ tài nguyên (Coin, Gem, Inventory, thể lực, cấp); (5) đổi tên hiển thị + mã gói Android sang Kattery trước CH Play công khai, giữ namespace/server/repo; (6) dựng lõi mới cạnh lõi cũ, code bị thay vào `old/` khi bản mới chạy, save v2 mới không chuyển save cũ, và xoá hết save cũ (server + máy) trước khi code v2; (7) làm Item + Inventory trước, phạm vi bản đầu ở spec mục 7.1.
+- Quyết định: (1) Trận cờ 6×6 thay chiến đấu cũ và Combat 2 (không deploy `96f1ff1`); (2) Quán thoi 8×8 cố định + farm theo giờ thật + bếp + thực đơn 3 món hot/ngày, bỏ AFK, chất lượng, 6 nâng cấp; (3) bỏ Material và thuốc EXP (cấp nhân vật chỉ tốn Coin; đổi bởi D-026: lọ EXP + Coin); mọi vật phẩm là Item trong một Inventory; (4) server giữ toàn bộ tài nguyên (Coin, Gem, Inventory, thể lực, cấp); (5) đổi tên hiển thị + mã gói Android sang Kattery trước CH Play công khai, giữ namespace/server/repo; (6) dựng lõi mới cạnh lõi cũ, code bị thay vào `old/` khi bản mới chạy, save v2 mới không chuyển save cũ, và xoá hết save cũ (server + máy) trước khi code v2; (7) làm Item + Inventory trước, phạm vi bản đầu ở spec mục 7.1.
 - Lý do / đánh đổi: vòng chơi tròn, Quán và Trận cần nhau; nhiều quyết định hơn cho người chơi; thêm vật phẩm bằng dữ liệu; chống gian lận toàn bộ. Đổi lại: Coin, quán, cấp chuyển từ máy lên server (thêm việc server, mọi thao tác quán cần mạng); bỏ code Combat 2 đã làm; save cũ mất.
 - Sửa 2026-12-24: quán 16×16 cố định giữa sân 48×48 (user duyệt bản bố cục 2026-12-23) thay "8×8" ở ý (2); công trình đặt tự do trên sân. Chi tiết: [spec Quán](../superpowers/specs/2026-12-24-kattery-restaurant-farm-design.md).
 - Sửa 2026-12-24 (sau chơi thử 1, user duyệt ở kênh 🎨: "Duyệt cả ba"): trận cờ **có nút Auto**, thay hướng "không có AUTO". Auto mặc định tắt, có ở mọi màn, nhớ cho trận sau, dùng AI cỡ Khó để đánh hộ người chơi; địch **không** dùng cỡ Khó. Đánh đổi: Auto qua được gần hết chương 1 nên trận bớt quyết định; xem lại ở chơi thử 2, nếu mất vui thì chỉ mở ở màn đã thắng. Chi tiết: [spec Trận cờ](../superpowers/specs/2026-12-24-kattery-chess-battle-design.md) 5.3, 6.3.
@@ -62,7 +68,7 @@
 - Bối cảnh: user chốt 2026-12-10 (kênh 👑) sau D-019. Online hiện chỉ để giữ tiến trình khi đổi máy, chưa có chế độ chú trọng online.
 - Quyết định:
   - **Online:** nếu online không cản trở việc hiện tại thì mọi bản (web demo và điện thoại) đều online theo D-014. Bản web chuyển từ `LocalGameServer` (D-018) sang UGS sau khi kiểm UGS trên WebGL đạt; kiểm không đạt thì báo user, không tự giữ offline.
-  - **Điểm dừng demo:** quán dừng ở **cấp người chơi 20**. Trận: **mỗi chương 10 màn, cả 10 đều đánh quái** (bỏ màn truyện); đánh xong mỗi màn mở 1 chapter cốt truyện, hiện popup báo cốt truyện mở, hỏi Xem hay Huỷ. Demo có **2 chương = 20 màn** (user chốt cùng ngày).
+  - **Điểm dừng demo** (đổi bởi D-026: hết ở màn 3-10, trần cấp 30)**:** quán dừng ở **cấp người chơi 20**. Trận: **mỗi chương 10 màn, cả 10 đều đánh quái** (bỏ màn truyện); đánh xong mỗi màn mở 1 chapter cốt truyện, hiện popup báo cốt truyện mở, hỏi Xem hay Huỷ. Demo có **2 chương = 20 màn** (user chốt cùng ngày).
   - **Chững:** tới điểm dừng người chơi vẫn chơi, vẫn nhận Coin và vật phẩm; chỉ khoá lên cấp, nâng cấp mới và màn mới. Nhân vật gacha, khách quen, cốt truyện: demo có bao nhiêu thì dừng ở đúng số đó.
   - **Đổi quán:** lên cấp 15 sàn mở rộng từ 10×10 thành **10×15, phần thêm nằm bên phải**.
   - **Cốt truyện:** sẽ thay hoàn toàn; giờ dùng cốt truyện ngắn tạm. Khi tính năng game hoàn thiện thì hỏi user để đưa cốt truyện mới vào.
