@@ -16,7 +16,7 @@ User: "vì game của tôi theo dạng tuyến tính và càng về sau càng m�
 3. Demo đủ chơi ít nhất một tháng với người chơi khoảng 200 thể lực mỗi ngày.
 4. Thêm một công trình hay tính năng mới sau này chỉ cần điền cấp mở và các bước hướng dẫn trong Inspector, không sửa code.
 
-**Không làm trong demo:** màn đánh kiếm EXP (user: "sau này"), chương 4, mèo cấp trên 40, màn báo hết demo (user: người chơi tự thấy hết nội dung), cốt truyện các chương (user tự viết; phần mở đầu đã có ở kịch bản mở đầu).
+**Không làm trong demo:** màn đánh kiếm EXP (user: "sau này"), ải đặc biệt để nâng sao cho Cát (user: "bây giờ lượng content khá lớn"), chương 4, mèo cấp trên 40, màn báo hết demo (user: người chơi tự thấy hết nội dung), cốt truyện các chương (user tự viết; phần mở đầu đã có ở kịch bản mở đầu).
 
 ## 2. Các cách đã cân nhắc
 
@@ -164,7 +164,8 @@ User: mặc định là Coin và 30% ra 1–2 vé quét; user tự thêm thưở
 | Id (đề xuất) | `char_cat` | `char_heroine` |
 | Tên hiện ra | Luôn là "Cát" (user) | Tạm: "Nữ chính", user đặt sau |
 
-- Cả hai không có trong gacha: Cát là "nhân vật độc quyền" (user), nữ chính theo cùng cách **(đề xuất)**. Vì không quay trùng được nên chưa có mảnh để nâng sao; nút Nâng sao của hai mèo này tối, ghi "Sắp có" **(đề xuất)**.
+- Cả hai không có trong gacha: Cát là "nhân vật độc quyền" (user), nữ chính theo cùng cách **(đề xuất)**.
+- **Sao của Cát (user 2026-12-26):** trong demo Cát cố định **1 sao, không nâng được**; nút Nâng sao tối, ghi "Sắp có". Sau demo, Cát nâng sao qua **những ải đặc biệt**, không qua gacha. Nữ chính tạm khoá cùng cách **(đề xuất)**.
 - Mọi chỉ số và chiêu của Cát nằm trong một asset riêng để user chỉnh trong Inspector.
 - **Mèo Vua cũ (`char_long_doi`) bỏ khỏi gacha trong demo** (user), giữ asset và dữ liệu cho sau này. Mỗi đội chỉ được một Vua nên Cát luôn ở trong đội. Tài khoản thử đã có mèo này thì vẫn giữ.
 - Gacha demo vì vậy còn 5 mèo: Tốt, Mã, Tượng (R), Xe (SR), Hậu (SSR). SR chỉ còn Xe, nên mọi lượt SR sau lượt đầu là mảnh Xe.
