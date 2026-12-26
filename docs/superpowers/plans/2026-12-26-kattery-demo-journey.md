@@ -22,7 +22,7 @@
 - Không sửa tay `.unity`, `.prefab`, `.asset`, `.meta`; dùng builder/hàm Editor rồi chạy `unity`. Không đọc `Library/`, `Logs/`, `UserSettings/`, `Temp/`, `_Scratch/` (ghi câu này vào prompt mọi subagent).
 - Chữ qua Localization `vi` + `en`; màu `UiPalette`; thời gian `UiTuning`; chuyển động `UiTween`. Hình tạm: `<Tên>_PH_<w>x<h>`, UI dùng `Image`, không sinh bằng code lúc chạy.
 - **Bản web không có luồng nền** (`webGLThreadsSupport: 0`): không dùng `Task.Run` cho việc nặng.
-- **Cốt truyện là của user.** P1, P2 chép đúng kịch bản. P4 là chữ tạm đã duyệt. P3, P5–P8 và truyện từng màn: một câu tạm bắt đầu bằng `[TẠM]`, không tự viết truyện.
+- **Cốt truyện là của user.** P1–P8 chép đúng [kịch bản](../specs/2026-12-26-kattery-intro-script.md), kể cả chữ tạm; bản tiếng Anh dịch sát. Lời ngắn của các bài khác lấy từ spec 6.2, chưa có thì viết một câu chỉ việc. Truyện riêng của từng màn để trống, không tự viết.
 - **Tên người chơi không xuất hiện trong truyện** (user): lời thoại và tên mèo luôn là "Cát" (en "Sandy").
 - Test: không `[TestCase]` (L-012); test MonoBehaviour EditMode tách hàm tĩnh (L-029, L-034); bấm bằng `UiDriver` (L-036). `Update` không cấp phát bộ nhớ (L-044).
 - Sau mỗi task: Console không lỗi, không warning mới; `git status --short` chỉ có file của task; `graphify update .`.
@@ -160,7 +160,7 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
   - `Features_MatchSpec`: cấp 2 `characters, inventory, story`; 3 `gacha, formation, auto_arrange`; 4 `build, hot, missions, shop`; 9 `fishing`; 10 `trend`; 11 `decor`; 12 `floor2`; `ascend` cần `st_1_10`; `hard` cần `st_2_10`.
   - `Starters_CatAndHeroine_Only`; `Cat_KingClass_70_18_10`; `Heroine_KnightClass_118_33_25`; `StoryOnly_NotInBanner`; `OldKing_NotInBanner_AssetStillExists`; `Banner_FiveCharacters`; `NewGame_10Fish10Milk10Tea_1500Gem_500Coin`; `FirstPull_IsMamTom`.
 - [ ] **Viết** `DemoDataSetup.Apply()`: tạo `char_cat`, `char_heroine` (class, chiêu theo bảng spec 5.1; hình tạm dùng lại hình của `char_nem_chua` và `char_cha_com`), `item_exp_s/m/l`, `item_ascension_02/03`; ghi các số trên. `ExtendStarters` và `StarterIds` cũ đổi theo, để `ProjectSetup.Run` không ghi ngược lại. Trước khi ghi đè một số đã có, in giá trị cũ ra Console và chép vào báo cáo.
-- [ ] Tên hiện ra: `char_cat` "Cát"/"Sandy"; `char_heroine` "Nữ chính [TẠM]"/"Heroine [TEMP]" tới khi user đặt tên.
+- [ ] Tên hiện ra: `char_cat` "Cát"/"Sandy"; `char_heroine` "Nữ chính"/"Heroine", tên tạm tới khi user đặt.
 - [ ] `GameDataBuilder` đưa field mới sang `GameData`; `Validate` báo lỗi: nhân vật `StoryOnly` nằm trong banner, tính năng trỏ màn không có, lọ có `ExpValue < 1`, `CharacterLevelCaps.Count != Ascensions.Count + 1`. Xuất lại `GameData.json`.
 - [ ] Nút Nâng cấp hiện có tạm gọi `PickOneLevel` để màn Nhân vật vẫn dùng được tới Task 8. Sửa các test dựa vào 5 mèo khởi đầu.
 - [ ] Chạy test, `dotnet test`: 0 đỏ. PlayMode đủ bộ: 0 đỏ.
@@ -197,7 +197,7 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
 
 - [ ] **Test trước** `Tests/new/EditMode/Combat/DemoStageTests.cs`, đọc asset thật: `ThirtyNormal_FiveHard_InOrder`; `Ids` (`st_1_1`…`st_3_10`, `st_h_1`…`st_h_5`, chương `ch0_1/2/3`, `ch0_h`); `Stamina_10_And_20`; `NoStoryOnlyStage`; `EnemyLevels_MatchSpec` (bảng 4.2, cả boss 15/25/40 và Khó 30–38); `Rewards_MatchSpec` (bảng 4.3, đủ mọi dòng); `NoRepeatGem`; `EveryNormalStage_Ticket30`; `HardFirst_UnlockStage210`; `EveryStage_HasExactlyOneEnemyKing`; `EveryStage_LayoutValid`.
 - [ ] **Viết** bảng 35 màn trong `DemoDataSetup.ApplyStages()`: `(Id, Enemies, Ai, Level, HpPercent, AttackPercent)`, hai cột cuối nhân lên `StartingStats` để cân. Trước khi ghi đè 10 màn cũ, in ra màn nào có số khác số mồi cũ (user đã sửa tay) và chép vào báo cáo.
-- [ ] Địch 1-1: `KPP` (ba kẻ xấu, tên cầm đầu là Vua). 1-2: `KPPP` (đại ca là Vua). 1-3: `KNP`, lấy tạm vì user chưa chọn địch.
+- [ ] Địch 1-1: `KPP` (ba kẻ xấu, tên cầm đầu là Vua). 1-2: `KPPP` (đại ca là Vua). 1-3: `KNP`, tạm là đám côn đồ ở chợ, user thay sau.
 - [ ] **Viết** `Tools/ChessBalance`: đội đo và cấp đúng bảng 4.2, xếp bằng `FormationAdvisor`, đánh bằng AI như nút Auto. Riêng 1-1 thêm phép kiểm: cộng sát thương tối đa của địch trong toàn bộ lượt giới hạn, kể cả chí mạng, phải nhỏ hơn 70 HP của Cát.
 - [ ] Ải mèo khách `st_order_01` đang chép địch 1-5 cũ: chép lại địch của 1-5 mới, đo cùng đội và cùng khoảng cần đạt với 1-5. Test `OrderStage_MatchesStage15Enemies`.
 - [ ] Chỉnh hai cột phần trăm tới khi mọi màn ĐẠT với `--games 200`, rồi chạy một lượt cuối `--games 1000`. Dán bảng cuối vào spec 4.2, thay bảng "địch hiện nay". Không chỉnh được màn nào sau 5 lần thì dừng, báo 🧭.
@@ -260,7 +260,7 @@ Id bài và thứ tự, dùng chung cho Task 11–13:
 
 - [ ] **Test trước** `BattleHintTests`: `Attack_WhenInRange`; `NoAttack_MovesCloser`; `Stunned_ReturnsFalse`; `NeverIllegalMove` (200 thế ngẫu nhiên).
 - [ ] **Test trước** `Tests/new/EditMode/Tutorial/IntroTests.cs`: `Script_P1P2_MatchesDocument` (số dòng và người nói); `Story_NeverContainsPlayerName`; `SkipP1_ShowsNameBox`; `SkipP2_EntersStage11`; `EmptyName_CompletesNewNameMission`; `IntroName_DoesNotUse30DayLimit`; `LoseOrQuitStage11_ReturnsToStage11_NoIntro`; `Offline_OnEnter_ShowsBox_ThenRetries`.
-- [ ] **Viết** `TutorialDataSetup.Apply()` tạo asset bài và `StoryScript` cho P1–P4. Chỗ `[…]` trong P1 giữ nguyên dấu ba chấm.
+- [ ] **Viết** `TutorialDataSetup.Apply()` tạo asset bài và `StoryScript` cho P1–P5 (P6–P8 ở Task 12).
 - [ ] Vào 1-1: đặt Cát ở `ChessBoard.Cell(3, 1)`, nữ chính `Cell(2, 0)` qua `FormationService`, lưu, rồi `EnterStageAsync`, không mở màn Đội hình. Vào trận lại vì thua hoặc tắt game cũng theo đường này.
 - [ ] Trong trận: ô và quân được chỉ lấy từ `BattleHint` **sau mỗi lượt**, vì địch đi ngẫu nhiên. Chưa đánh được thì lời là "Tiến lại gần" và chờ lượt sau. Đang hướng dẫn thì tắt Auto và nút Thoát.
 - [ ] Bài 3: chỉ kéo Cát về `Cell(3, 0)`; Cát đã ở đó thì bỏ bước.
@@ -269,7 +269,7 @@ Id bài và thứ tự, dùng chung cho Task 11–13:
 ### Task 12: Bài 4–6 (spec 6.2 dòng 4–6)
 
 - [ ] **Test trước:** `Gacha_FirstPull_UsesTutorialPull_ButtonSaysFree`; `Gacha_AppClosedAfterPull_StepDropped`; `Stage13_AutoArrange_ThreeCatsPlaced`; `Kitchen_AnyCommonDishOfDay_Cookable` (30 ngày); `Kitchen_FirstDishSold_EventRaised`; `Mission_AtLeastOneClaimable_WhenLessonAsks`; `AfterKitchen_NoMandatoryLeft`.
-- [ ] **Viết** ba bài. `GachaService.PullTutorialAsync()` dùng lại màn lật thẻ hiện có. Bước đặt Bếp dùng chế độ Xây của Quán Task 8. Câu cuối bài 6 nhắc quay 10 lần (900 Gem), không bắt buộc.
+- [ ] **Viết** ba bài, kèm `StoryScript` cho P6–P8. `GachaService.PullTutorialAsync()` dùng lại màn lật thẻ hiện có. Bước đặt Bếp dùng chế độ Xây của Quán Task 8. Câu cuối bài 6 nhắc quay 10 lần (900 Gem), không bắt buộc.
 - [ ] **Test duyệt mọi bài** `AllLessons_TargetsExist`: mỗi `TargetId` có đúng một `TutorialTarget` trong scene hoặc prefab; mỗi `TextKey` có chữ vi và en; mỗi `EventId` có nơi gọi `Raise`.
 - [ ] PlayMode `NewAccount_IntroToLesson6`: tài khoản mới trên `LocalGameServer`, bấm bằng `UiDriver` đúng chỗ sáng, tới hết bài 6; sau đó Reset và thấy lại intro. Thêm `KillMidLesson_Restarts` cho bài gacha và bài Bếp.
 - [ ] Chạy test, PlayMode đủ bộ: 0 đỏ. Review độc lập xhigh. Hết phiên H-c, **DỪNG CHƠI THỬ B** (web và điện thoại; xin user trước khi deploy).
@@ -305,4 +305,4 @@ Id bài và thứ tự, dùng chung cho Task 11–13:
 - [ ] EditMode, PlayMode, `dotnet test`, `Tools/ChessBalance --games 1000`: 0 đỏ, mọi màn ĐẠT.
 - [ ] Đo trên điện thoại thật và web theo `docs/studio/performance.md`: ms mỗi khung và GC khi lớp hướng dẫn đang mở; thời gian và số ván của Tự xếp. Tự xếp dưới 60 ván trong 1,5 giây trên điện thoại thì báo 🧭.
 - [ ] Chơi từ tài khoản Reset tới 1-10 (dùng nút dev cho thể lực), ghi thời gian thật của phần bắt buộc và mọi chỗ khựng.
-- [ ] Liệt kê cho user: mọi chữ còn dấu `[TẠM]`, hình `_PH` mới, số đã in ở Task 4 và Task 7. Gửi báo cáo cuối kênh.
+- [ ] Liệt kê cho user: mọi đoạn còn ghi là chữ tạm trong kịch bản, hình `_PH` mới, số đã in ở Task 4 và Task 7. Gửi báo cáo cuối kênh.
