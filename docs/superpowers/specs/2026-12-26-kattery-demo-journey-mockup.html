@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Mô phỏng hướng dẫn chơi và lọ EXP — Kattery v2 — 2026-12-26</title>
+<style>
+body{zoom:.8;background:#222;color:#ddd;font:14px "Segoe UI",sans-serif;margin:16px}
+h1{font-size:18px}h2{margin:28px 0 4px;font-size:16px}p.n{margin:0 0 8px;color:#9ab;max-width:960px;line-height:1.45}
+.f{position:relative;overflow:hidden;background:#a9cf7f;border:1px solid #000;width:960px;height:540px;font-size:12px;color:#fff}
+.f svg.w{position:absolute;inset:0}
+.a{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.dim{background:#000a;inset:0}
+.pn{background:#f4efe4;border:2px solid #c98a3a;border-radius:10px;color:#333}
+.top{background:#2d3a4d;border-radius:14px;font-weight:bold;font-size:13px}
+.btn{background:#fff;border:2px solid #c98a3a;border-radius:8px;color:#a8691c;font-weight:bold;font-size:13px}
+.go{background:#d9731a;border-color:#a8500a;color:#fff}.off{background:#bbb;border-color:#999;color:#666}
+.rd{border-radius:50%;background:#fff;border:2px solid #c98a3a;color:#7a4a10;font-weight:bold;font-size:10px;flex-direction:column}
+.nav{background:#3b2a1c;border-right:1px solid #0005;font-weight:bold}.nav.on{background:#d9731a}
+.card{background:#fff;border:1px solid #d8c7a4;border-radius:8px;color:#333}
+.l{justify-content:flex-start;text-align:left}.b{font-weight:bold}.ok{color:#2b8a3e}.no{color:#c92a2a}.mut{color:#7d6f5b}
+.track{background:#d8ccb4;border-radius:6px;overflow:hidden}.track i{position:absolute;left:0;top:0;bottom:0;background:#4caf50}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row .f{width:474px;height:267px}
+text{font-family:"Segoe UI",sans-serif}
+table{border-collapse:collapse;max-width:960px}td,th{border:1px solid #555;padding:4px 8px;text-align:left;vertical-align:top}
+</style></head><body>
+<h1>Kattery v2 — Mô phỏng hướng dẫn chơi, lọ EXP, Tự xếp (bản 3, 2026-12-26)</h1>
+<p class="n">Khung 960×540 = nửa cỡ canvas 1920×1080 (16:9). Hình khối, mèo và emoji chỉ để thấy vị trí. Màn quán và màn Đội hình dùng lại bản đã duyệt. Mèo vàng = nữ chính, người hướng dẫn. <b>Lời thoại là chữ tạm</b>, trừ câu hỏi ở khung D.<br><b>Đổi so với bản 2:</b> trận trong intro chính là màn 1-1 (khung C), nên lần đầu vào quán đã là cấp 2 (khung A, B).</p>
+<div id="out"></div>
+<script>
+const CAT=`<symbol id="cat" viewBox="0 0 200 200"><path fill="FILL" stroke="#17171c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="M58 152Q12 150 10 128Q14 106 36 118Q44 130 58 132M62 75Q60 44 72 38Q80 38 92 52Q108 48 124 51Q132 36 142 38Q156 54 162 82Q162 96 150 101Q160 140 158 154Q154 166 142 168Q136 188 126 188Q116 186 112 175L90 175Q84 188 76 187Q66 182 64 170Q54 162 56 146Q58 120 63 101Q50 96 52 84Z"/><circle cx="74" cy="84" r="5.5"/><circle cx="142" cy="79" r="5.5"/><path fill="none" stroke="#17171c" stroke-width="5" stroke-linecap="round" d="M97 84Q106 86 112 80Q118 86 126 84M78 118Q84 138 94 134Q96 126 86 113M136 114Q130 134 138 134Q146 130 145 115"/></symbol>`;
+const cols={w:'#fff',y:'#ffe29a',b:'#bfe0ff',p:'#ffd0dc',g:'#d5ecc2',o:'#ffc48a'};
+const defs='<defs>'+Object.entries(cols).map(([k,c])=>CAT.replace('id="cat"',`id="c${k}"`).replace('FILL',c)).join('')+'</defs>';
+const pts=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const S='stroke="rgba(0,0,0,.4)" stroke-width=".8" stroke-linejoin="round"';
+// P: ô (x,y) cao z → điểm trên khung; x tăng xuống phải, y tăng xuống trái (như bản bố cục).
+const iso=(ox,oy,W)=>(x,y,z=0)=>[ox+(x-y)*W/2,oy+(x+y)*W/4-z*W/2];
+const quad=(P,x0,y0,x1,y1,f,ex='')=>`<polygon points="${pts([P(x0,y0),P(x1,y0),P(x1,y1),P(x0,y1)])}" fill="${f}" ${ex}/>`;
+function box(P,x0,y0,x1,y1,h,f,op=1,z=0){
+ const T=[P(x0,y0,z+h),P(x1,y0,z+h),P(x1,y1,z+h),P(x0,y1,z+h)],R=[P(x1,y0,z),P(x1,y1,z),P(x1,y1,z+h),P(x1,y0,z+h)],L=[P(x0,y1,z),P(x1,y1,z),P(x1,y1,z+h),P(x0,y1,z+h)];
+ return `<g opacity="${op}"><polygon points="${pts(L)}" fill="${f}" ${S}/><polygon points="${pts(L)}" opacity=".26"/><polygon points="${pts(R)}" fill="${f}" ${S}/><polygon points="${pts(R)}" opacity=".12"/><polygon points="${pts(T)}" fill="${f}" ${S}/></g>`}
+const cat=(P,x,y,c,W,fl)=>{const[a,b]=P(x+.5,y+.5),s=W*1.5;return `<ellipse cx="${a}" cy="${b}" rx="${W*.42}" ry="${W*.16}" opacity=".22"/><g transform="translate(${a} ${b-s*.9}) scale(${fl?-1:1} 1)"><use href="#c${c}" x="${-s/2}" y="0" width="${s}" height="${s}"/></g>`};
+const tx=(x,y,t,s=11,f='#fff',st='#222')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="bold" text-anchor="middle" fill="${f}" stroke="${st}" stroke-width="2.4" paint-order="stroke">${t}</text>`;
+const bub=(x,y,t,w=34,f='#fff')=>`<rect x="${x-w/2}" y="${y-22}" width="${w}" height="22" rx="9" fill="${f}" stroke="#0007"/><path d="M${x-4} ${y-1}l4 6 4-6z" fill="${f}"/><text x="${x}" y="${y-6}" font-size="12" font-weight="bold" text-anchor="middle" fill="#333">${t}</text>`;
+const grid=(P,x0,y0,x1,y1,c)=>{let s='';for(let i=x0;i<=x1;i++)s+=`M${P(i,y0)}L${P(i,y1)}`;for(let j=y0;j<=y1;j++)s+=`M${P(x0,j)}L${P(x1,j)}`;return `<path d="${s}" stroke="${c}" stroke-width=".6" fill="none"/>`};
+const TABLES=[];for(const x of[5,9,13])for(const y of[2,5,10,13])TABLES.push([x,y]);
+const zsort=it=>{const e=1e-6,bh=(a,b)=>a.r[2]<=b.r[0]+e||a.r[3]<=b.r[1]+e,out=[],rest=[...it].sort((a,b)=>(a.r[0]+a.r[1]+a.r[2]+a.r[3])-(b.r[0]+b.r[1]+b.r[2]+b.r[3]));
+ while(rest.length){let k=rest.findIndex(a=>!rest.some(b=>b!==a&&bh(b,a)&&!bh(a,b)));if(k<0)k=0;out.push(rest.splice(k,1)[0])}return out};
+const stand=(P,x,y,c,W,fl)=>({r:[x,y,x+1,y+1],h:cat(P,x,y,c,W,fl)});
+// ngoi: ghe sau (k=0) nam sau ban, ghe truoc (k=1) nam truoc ban
+const sit=(P,[x,y],k,c,W)=>{const Z=(a,b)=>P(a,b,.4);return {r:k?[x+1.6,y,x+2,y+1]:[x+.1,y,x+.5,y+1],h:cat(Z,x+(k?1.25:-.25),y,c,W,k?0:1)}};
+const prop=(P,x0,y0,x1,y1,h,f,op)=>({r:[x0,y0,x1,y1],h:box(P,x0,y0,x1,y1,h,f,op)});
+function shop(P,W,o={}){const sk=o.skin||['#e2aa6b','#f3e4c8','#e3cfa9','#c98f5280'],fd=o.fade||[]; // P đã dời để (0,0) là góc sau quán
+ let s=quad(P,0,0,16,16,sk[0],S)+grid(P,0,0,16,16,sk[3]);
+ s+=`<polygon points="${pts([P(0,0),P(16,0),P(16,0,3),P(0,0,3)])}" fill="${sk[1]}" ${S}/><polygon points="${pts([P(0,0),P(0,16),P(0,16,3),P(0,0,3)])}" fill="${sk[2]}" ${S}/>`;
+ for(const x of[7,11])s+=`<polygon points="${pts([P(x,0,1),P(x+2,0,1),P(x+2,0,2.3),P(x,0,2.3)])}" fill="${o.sky||'#bfe6f7'}" ${S}/>`;
+ const it=[];const add=(r,h)=>it.push({r,h});
+ add([0,0,3,3],box(P,0,0,3,1,2.4,'#8a5a3a')+box(P,0,1,3,2,1.6,'#8a5a3a')+box(P,0,2,3,3,.8,'#8a5a3a'));
+ if(!o.up){
+  s+=quad(P,14,7,16,9,'#c0392b',S);
+  if(!W.small)add([0,7,1,8],cat(P,0,7,'o',W.t,1));
+  let top='';
+  if(!W.small&&o.dishes!==0){const d=['🧋','🧋','🍲','🍵'];d.forEach((e,i)=>{const[a,b]=P(1.5,6.5+i,1);top+=(`<text x="${a}" y="${b+3}" font-size="15" text-anchor="middle">${e}</text>`)})}
+  add([1,6,2,10],box(P,1,6,2,10,1,'#e04b36')+top);
+  TABLES.forEach(([x,y],i)=>{const q=fd.includes(i)?.38:1;add([x,y,x+.1,y+1],box(P,x,y+.2,x+.45,y+.8,.4,'#f0a95c',q));add([x+.5,y,x+1.5,y+1],box(P,x+.5,y,x+1.5,y+1,.75,'#7b4526',q));add([x+1.5,y,x+1.6,y+1],box(P,x+1.55,y+.2,x+2,y+.8,.4,'#f0a95c',q))});
+ }
+ it.push(...(o.items||[]));
+ return s+zsort(it).map(i=>i.h).join('')}
+const wt=(t,small)=>({t,small});
+const B={bep:['#d96b4a','🍳'],ao:['#5aa9d6','🐟'],sua:['#f2f0e6','🥛'],tra:['#6fae5c','🍃']};
+function bld(P,x,y,k,W,o={}){const[c,e]=B[k],h=k==='bep'?2:k==='sua'?1.7:.5;let s='';
+ if(o.busy)s+=box(P,x,y,x+4,y+4,h,c,.45)+`<path d="M${P(x,y+4,h)}L${P(x+4,y+4)}M${P(x,y+4)}L${P(x+4,y+4,h)}M${P(x+4,y,h)}L${P(x+4,y+4)}M${P(x+4,y)}L${P(x+4,y+4,h)}" stroke="#a06a2c" stroke-width="2.4"/>`;
+ else s+=box(P,x,y,x+4,y+4,.25,'#c9b48a')+box(P,x+.4,y+.4,x+3.6,y+3.6,h,c);
+ const[a,b]=P(x+2,y+2,h);s+=`<text x="${a}" y="${b+W*.35}" font-size="${W*1.3}" text-anchor="middle">${o.busy?'🔨':e}</text>`;
+ if(o.t)s+=bub(a,b-W*.8,o.t,o.w||52,o.f);return s}
+const tree=(P,x,y,W)=>{const[a,b]=P(x+.5,y+.5);return `<rect x="${a-2}" y="${b-W*.7}" width="4" height="${W*.7}" fill="#7a5230"/><circle cx="${a}" cy="${b-W*1.1}" r="${W*.6}" fill="#4f9a45" ${S}/>`};
+const svg=(b,w=960,h=540)=>`<svg class="w" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${defs}${b}</svg>`;
+const a=(x,y,w,h,c,t,st='')=>`<div class="a ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${t}</div>`;
+const hud=(o={})=>a(8,8,40,40,'rd','🐱')+a(52,10,130,38,'top',`Lv ${o.lv||8} · 640/700`)+a(480,8,350,38,'top',`⚡ 74/100 &nbsp;&nbsp; 🪙 ${o.coin||'3.480'} &nbsp;&nbsp; 💎 920`)
+ +a(895,8,55,50,'btn','🔔')+a(895,66,55,55,'rd','🎒<br>Kho')+a(895,127,55,55,'rd','📱<br>Hot')+a(895,188,55,55,'rd','🔨<br>Xây')
+ +(o.floors===0?'':a(8,60,48,34,'btn'+(o.f2?' go':''),'2F')+a(8,98,48,34,'btn'+(o.f2?'':' go'),'1F'))
+ +['Quán','Nhân vật','Cốt truyện','Màn chơi','Gacha','Menu'].map((t,i)=>a(i*160,480,160,60,'nav'+(i?'':' on'),t)).join('');
+let out='';const F=(id,t,n,b)=>out+=`<h2>${id}. ${t}</h2><p class="n">${n}</p><div class="f">${b}</div>`;
+
+
+// ---- Khung của bản này ----
+const cs=(x,y,s,c='w',st='',fl=1)=>`<svg class="a" style="left:${x}px;top:${y}px;border:0;background:none;${st}" width="${s}" height="${s}" viewBox="0 0 200 200"><g transform="translate(${fl<0?200:0} 0) scale(${fl} 1)"><use href="#c${c}" width="200" height="200"/></g></svg>`;
+const bx=(x,y,w,h,st,t='')=>`<div style="position:absolute;box-sizing:border-box;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${t}</div>`;
+const mid='display:flex;align-items:center;justify-content:center;text-align:center;';
+// Chỗ sáng: tối phần còn lại; dim = tối cả màn, không có chỗ sáng.
+const spot=(x,y,w,h)=>bx(x,y,w,h,'border-radius:12px;box-shadow:0 0 0 2000px rgba(12,10,18,.68),0 0 0 4px #ffd84a,0 0 22px 8px #ffd84a99;z-index:5');
+const dim=bx(0,0,960,540,'background:rgba(12,10,18,.68);z-index:5');
+const arrow=(x,y,r=0)=>`<svg style="position:absolute;z-index:8;left:${x-26}px;top:${y-32}px;transform:rotate(${r}deg)" width="52" height="64" viewBox="0 0 52 64"><path d="M17 3h18v30h14L26 61 3 33h14z" fill="#ffc52e" stroke="#fff3c4" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const talk=(t,o={})=>{const y=o.y??372,x=o.x??190;return (o.cat===0?'':`<div style="position:absolute;z-index:6;left:${(o.cx??380)}px;top:${y-(o.s??200)+36}px">${`<svg width="${o.s??200}" height="${o.s??200}" viewBox="0 0 200 200"><use href="#c${o.c||'y'}" width="200" height="200"/></svg>`}</div>`)
+ +bx(x,y,o.w??580,o.h??104,'z-index:7;background:#fffaf0;border:3px solid #c98a3c;border-radius:16px;color:#33261a;font-size:17px;line-height:1.45;padding:20px 24px 8px',t+(o.tap===0?'':'<span style="position:absolute;right:16px;bottom:6px;color:#d97419">▼</span>'))
+ +bx(x+24,y-14,150,28,'z-index:8;background:#d97419;border-radius:14px;color:#fff;font-weight:bold;font-size:14px;'+mid,o.name||'Nữ chính')};
+const skip=bx(842,14,104,36,'z-index:9;background:#fffaf0;border:2px solid #c98a3c;border-radius:18px;color:#8a4a10;font-weight:bold;font-size:14px;'+mid,'Bỏ qua ⏭');
+const btn=(x,y,w,h,t,go=1,ex='')=>bx(x,y,w,h,`background:${go?'#d97419':'#fff'};border:2px solid ${go?'#a3520b':'#c98a3c'};border-radius:10px;color:${go?'#fff':'#8a4a10'};font-weight:bold;font-size:15px;${mid}${ex}`,`<span>${t}</span>`);
+const pill=(x,y,w,t,ex='')=>bx(x,y,w,36,`background:#2d3a4d;border-radius:14px;color:#fff;font-weight:bold;font-size:14px;${mid}${ex}`,t);
+const off='filter:brightness(.42) saturate(.5);';
+// Quán: on = các ô thanh dưới đã mở, r = các nút tròn đã mở, ao = công trình
+const home=(o={})=>{const T=34,W=wt(T),P=iso(470,96,T);const its=o.guests?[stand(P,3,6,'b',T,1),stand(P,8,8,'g',T,1),sit(P,[5,2],0,'p',T)]:[];
+ const on=o.on||[0],r=o.r||[];
+ return `<div class="w" style="position:absolute;inset:0;background:#a9cf7f"></div>`+svg(shop(P,W,{items:its,dishes:o.guests?1:0}))
+ +a(8,8,40,40,'rd','🐱')+a(52,10,150,38,'top',`Cấp ${o.lv||1} · ${o.xp||'0/10'}`)+a(480,8,350,38,'top',`⚡ ${o.st||'100/100'} &nbsp;&nbsp; 🪙 ${o.coin||'500'} &nbsp;&nbsp; 💎 ${o.gem||'1.500'}`)
+ +[['📋<br>Nhiệm vụ',0],['🎒<br>Kho',1],['📱<br>Hot',2],['🔨<br>Xây',3]].map(([t,i])=>a(888,66+i*64,60,58,'rd',t,(r.includes(i)?'':off)+'font-size:10px')).join('')
+ +['Quán','Nhân vật','Cốt truyện','Màn chơi','Gacha','Menu'].map((t,i)=>a(i*160,480,160,60,'nav'+(i?'':' on'),t,on.includes(i)?'':off)).join('')
+ +(o.goal?bx(486,440,148,34,'background:#fffaf0;border:2px solid #c98a3c;border-radius:10px;color:#8a4a10;font-size:12px;font-weight:bold;'+mid,o.goal):'')+(o.x||'')};
+const dot=(x,y)=>bx(x,y,16,16,'background:#e02f2f;border:2px solid #fff;border-radius:50%;z-index:4');
+// Bàn cờ 6x6, ô 75, quân = [cột,hàng,phe]
+const board=(x,y,ps,hl=[],zone=0)=>{let s='';for(let r=0;r<6;r++)for(let c=0;c<6;c++)s+=bx(x+c*75,y+r*75,75,75,`background:${(r+c)%2?'#b99a68':'#eadcc0'};`+(zone&&r>3?'background:'+((r+c)%2?'#8f949b':'#b0c1da')+';border:1px solid #3f86ea':''),hl.some(h=>h[0]===c&&h[1]===r)?bx(24,24,26,26,'background:#49a860;border-radius:50%'):'');
+ for(const[c,r,e,sel]of ps)s+=bx(x+c*75+10,y+r*75+50,55,18,`background:${sel?'#ffe04a':e?'#cc5a50':'#5a88cc'};border-radius:50%`)+cs(x+c*75+4,y+r*75-2,66,e?'p':'w')+bx(x+c*75+10,y+r*75+66,55,6,`background:${e?'#f08436':'#42c25e'};border-radius:3px`);return s};
+const page=(t='')=>bx(0,0,960,540,'background:#5d6f88')+t;
+const potion=(x,y,c,n,t,have,use,dis=0)=>bx(x,y,150,176,`background:#fff;border:2px solid #c98a3c;border-radius:12px;color:#33261a;${dis?off:''}`,
+ `<div style="text-align:center;padding-top:8px;line-height:1.35"><svg width="46" height="54" viewBox="0 0 46 54"><path d="M17 4h12v14c9 3 13 10 13 18 0 10-8 15-19 15S4 46 4 36c0-8 4-15 13-18z" fill="${c}" stroke="#33261a" stroke-width="3"/><rect x="15" y="1" width="16" height="7" rx="2" fill="#a06a2c" stroke="#33261a" stroke-width="2"/></svg><br><b style="font-size:14px">${t}</b> <span style="font-size:12px;color:#777">${n} EXP</span><br><span style="font-size:12px">Đang có ${have}</span></div>`
+ +bx(10,132,34,32,'background:#eee3d0;border-radius:8px;font-weight:bold;'+mid,'−')+bx(50,132,46,32,'font-weight:bold;font-size:17px;'+mid,use)+bx(102,132,34,32,'background:#d97419;color:#fff;border-radius:8px;font-weight:bold;'+mid,'+'));
+const levelPage=(o)=>page(pill(16,14,110,'‹ Quay lại')+pill(376,14,210,'Nâng cấp')+pill(700,14,244,`🪙 ${o.coin}`)
+ +bx(24,66,360,456,'background:#fffaf0;border:2px solid #c98a3c;border-radius:14px;color:#33261a')
+ +cs(94,84,220,o.c||'w')+bx(24,304,360,30,'color:#33261a;font-weight:bold;font-size:19px;'+mid,o.name)
+ +bx(24,334,360,26,'color:#2f7d43;font-weight:bold;font-size:18px;'+mid,o.lv)
+ +bx(54,372,300,16,'background:#4a4a4a;border-radius:8px;overflow:hidden',bx(0,0,o.w2,16,'background:#a6e6b5')+bx(0,0,o.w1,16,'background:#42c25e'))
+ +bx(54,390,300,20,'color:#555;font-size:13px;'+mid,o.exp)+bx(54,424,300,80,'color:#33261a;font-size:15px;line-height:1.6;text-align:center',o.stat)
+ +bx(404,66,540,456,'background:#f4efe6;border:2px solid #c98a3c;border-radius:14px')+o.right);
+
+F('A','Về quán sau trận 1-1: xem quán chạy như thế nào','Cả màn tối, chỉ một chỗ sáng. Nữ chính đứng giữa, khung thoại tối đa 3 dòng, bấm bất kỳ đâu để sang câu kế. Bốn bước: sân cho nguyên liệu → Bếp nấu → quầy bán → Coin dùng làm gì. Chữ trong khung là chữ tạm, bạn viết lại.',
+ home({lv:2,st:'90/100',coin:'1.000',gem:'1.650'})+spot(306,118,112,84)+talk('Đây là quầy. Khách đến gọi món ở đây,<br>gọi được món là mình có Coin ngay.',{cx:470}));
+F('B','Chỉ vào nút cần bấm','Chỉ nút sáng bấm được, có mũi tên vàng nhún nhẹ. Bước này không có mèo che màn, chỉ một dòng nhắc.',
+ home({lv:2,st:'90/100',coin:'880',gem:'1.650',on:[0,1,2,3,5],r:[1]})+spot(484,484,152,52)+arrow(560,440)+talk('Bấm vào Màn chơi nhé!',{cat:0,x:290,y:290,w:380,h:70,tap:0}));
+F('C','Màn 1-1, đánh ngay trong intro: dạy đi quân','Cát và nữ chính đấu 3 kẻ xấu. Bàn cờ vẫn sáng quanh quân cần chạm. Sau hai bước (đi một nước, ăn một quân) thì trả bàn lại cho người chơi, có nút Auto.',
+ page(pill(16,14,100,'1/50')+pill(356,14,250,'Lượt của bạn','background:#2f6fd6;')+pill(724,14,100,'⟳ Auto')+pill(834,14,50,'x2')+pill(894,14,50,'II')
+ +board(255,66,[[2,1,1],[3,0,1],[4,1,1],[2,3,0,1],[3,4,0]],[[2,2]]))+spot(405,216,75,150)+arrow(366,330,-90)+talk('Chạm vào Cát, rồi chạm chấm xanh để đi.',{cat:0,x:520,y:300,w:400,h:70,tap:0}));
+F('D','Đặt tên: kẻ xấu hỏi tên','Chỉ là tên tài khoản, truyện vẫn gọi là Cát. Để yên rồi bấm OK thì tên là Cát (bản tiếng Anh: Sandy). Tối đa 12 chữ, đổi lại được trong Hồ sơ như hiện nay.',
+ `<div style="position:absolute;inset:0;background:linear-gradient(#2c2740,#5a4a5e)"></div>`+cs(10,150,190,'p','filter:brightness(.75)')+cs(250,150,190,'o','filter:brightness(.7)')+cs(110,110,250,'b','filter:brightness(.7)')+talk('Mày là ai mà lại làm ồn trong địa phận<br>của bọn tao thế hả?',{cat:0,y:386,h:104,name:'Tên cầm đầu'})
+ +bx(480,90,420,250,'z-index:9;background:#fffaf0;border:3px solid #c98a3c;border-radius:18px;color:#33261a;text-align:center;font-weight:bold;font-size:18px;padding-top:20px','Tên của bạn')+bx(530,136,320,50,'z-index:10;background:#fff;border:2px solid #b9a98f;border-radius:10px;color:#33261a;font-size:20px;'+mid,'Cát')+bx(500,196,380,56,'z-index:10;color:#7a6650;text-align:center;font-size:15px;line-height:1.5','Đây là tên của bạn trong game.<br>Trong truyện, nhân vật chính vẫn là Cát.')+btn(620,268,140,50,'OK',1,'z-index:10;'));
+F('E','Nút chưa mở','Tô tối, không có ổ khoá (bạn chốt). Bấm vào hiện dòng báo khoảng 2 giây. Dòng nhỏ trên nút Màn chơi luôn ghi mục tiêu gần nhất. Chấm đỏ là có thứ mới hoặc có thưởng.',
+ home({lv:3,xp:'0/10',on:[0,1,2,3,4,5],r:[1],st:'80/100',coin:'1.580',gem:'1.800',goal:'Còn 1 trận để mở Bếp',x:dot(784,474)})+bx(620,254,250,42,'background:#1b1f29ee;border-radius:21px;color:#fff;font-weight:bold;font-size:15px;'+mid,'Xây: mở ở cấp 4'));
+F('F','Lên cấp mở thứ mới','Hiện sau khi về quán. Từ cấp 5 trở đi có nút Bỏ qua, mỗi bài 2 đến 3 bước.',
+ home({lv:5,xp:'0/60',on:[0,1,2,3,4,5],r:[0,1,2,3],guests:1,coin:'2.140',st:'30/100',gem:'2.550'})+dim+skip+bx(270,60,420,250,'z-index:7;background:#fffaf0;border:3px solid #c98a3c;border-radius:20px;color:#33261a;text-align:center;padding-top:18px',`<div style="font-size:30px;font-weight:bold;color:#d97419">Cấp 5!</div><div style="font-size:14px;margin:4px 0 6px">+1.000 Coin · +1 lọ EXP Vừa</div><div style="font-size:54px">🐟</div><div style="font-size:20px;font-weight:bold">Mở: Ao cá</div><div style="font-size:14px;margin-top:4px">Cá tự ra theo giờ, kể cả khi tắt game.</div>`)+talk('Có ao cá thì khỏi lo hết cá nấu ăn.<br>Mình đặt ở sân nhé!',{cx:40,s:180}));
+F('G','Gacha lần đầu (cấp 3)','Lượt này miễn phí và luôn ra Xe. Nút Quay 10 vẫn thấy nhưng tối cho tới khi xong bài.',
+ page(pill(16,14,110,'‹ Quay lại')+pill(700,14,244,'💎 1.800')+bx(120,70,720,330,'background:linear-gradient(120deg,#7a4fa3,#e08a5b);border-radius:18px;border:3px solid #ffe0a0')+cs(180,130,220,'o')+cs(380,100,260,'w')+cs(600,130,220,'g')+bx(120,86,720,40,'color:#fff;font-weight:bold;font-size:24px;'+mid,'Chiêu mộ mèo')
+ +btn(220,430,220,70,'Quay 1<br><span style="font-size:13px">Miễn phí</span>')+btn(520,430,220,70,'Quay 10<br><span style="font-size:13px">💎 900</span>',0))+spot(216,426,228,78)+arrow(330,392)+talk('Quay thử một lần xem ai tới nào!',{cat:0,x:480,y:300,w:360,h:70,tap:0}));
+F('H','Đội hình: nút Tự xếp','Nút mới nằm cạnh Vào trận, phần còn lại giữ nguyên màn Đội hình đã duyệt. Bấm xong mèo tự nhảy vào chỗ, vẫn kéo sửa được. Lúc đang tính hiện "Đang xếp…", tối đa 1,5 giây.',
+ page(pill(16,14,110,'‹ Quay lại')+pill(376,14,210,'Đội hình')+pill(600,14,344,'Màn 1-3 · cấp đề xuất 2')
+ +board(16,66,[[1,0,1],[3,0,1],[2,1,1],[4,1,1],[3,5,0],[2,4,0],[5,5,0]],[],1)
+ +[['Cát','w'],['Nữ chính','y'],['Xe','w']].map(([t,c],i)=>bx(484+i*92,108,86,100,'background:#cfd6e2;border:2px solid #7a8ca8;border-radius:8px')+cs(496+i*92,112,62,c)+bx(484+i*92,178,86,26,'color:#222;font-weight:bold;font-size:13px;'+mid,t+' · 2')).join('')
+ +[['Hậu'],['Tượng'],['Tốt']].map(([t],i)=>bx(484+(i+3)*92-(i>1?460:0),i>1?214:108,86,100,'background:#aaa;border:2px solid #7a8ca8;border-radius:8px')+cs(496+(i+3)*92-(i>1?460:0),i>1?218:112,62,'w','filter:brightness(.35)')+bx(484+(i+3)*92-(i>1?460:0),i>1?284:178,86,26,'color:#222;font-weight:bold;font-size:13px;'+mid,t)).join('')
+ +bx(484,456,120,54,'background:#f4efe6;border:2px solid #c98a3c;border-radius:10px;color:#33261a;font-size:13px;font-weight:bold;'+mid,'Đã dùng 3/6')+btn(614,456,140,54,'✨ Tự xếp',0)+btn(764,456,180,54,'<span>Vào trận<br><span style="font-size:12px">10 thể lực</span></span>'))
+ +spot(610,452,148,62)+arrow(684,416)+talk('Bấm Tự xếp, mèo sẽ tự đứng<br>chỗ hợp với đội bên kia.',{cat:0,x:500,y:280,w:380,h:92,tap:0}));
+F('I','Nâng cấp bằng ba cỡ lọ EXP','Bố cục theo ảnh character-upgrade-level. Bên trái: thanh EXP, phần xanh nhạt là EXP sẽ thêm, chỉ số tăng bao nhiêu. Bên phải: ba cỡ lọ, hai nút Tự chọn dùng lọ nhỏ trước. Ảnh này là sau khi bấm "lên 1 cấp".',
+ levelPage({coin:'3.480',name:'Xe',lv:'Cấp 8 → 9',w1:90,w2:300,exp:'Còn 126 EXP nữa là lên cấp 9',stat:'HP 194 → <b style="color:#2f7d43">197</b><br>Tấn công 33 → <b style="color:#2f7d43">34</b>',
+ right:potion(424,90,'#7fc8f2','20','Nhỏ',24,7)+potion(599,90,'#7fd694','100','Vừa',6,0)+potion(774,90,'#f2b35a','500','Lớn',0,0,1)
+ +bx(424,290,500,34,'color:#33261a;font-size:15px;'+mid,'Thêm 140 EXP · dư 14 EXP ở lại trên thanh')+btn(424,336,240,48,'Tự chọn: lên 1 cấp',0)+btn(684,336,240,48,'Tự chọn: lên nhiều nhất',0)
+ +btn(424,436,500,64,'<span>Nâng cấp<br><span style="font-size:13px">🪙 420</span></span>')}));
+F('J','Mèo tới trần cấp: Thăng cấp','Khi tới cấp 20 hoặc 30, bên phải đổi thành bảng này. Thiếu nguyên liệu thì nút tối và ghi chỗ kiếm. Ở cấp 40 chỉ ghi "Cấp tối đa".',
+ levelPage({coin:'12.600',name:'Cát',lv:'Cấp 20 · tới trần',w1:300,w2:300,exp:'Thăng cấp để nâng tiếp',stat:'Trần cấp 20 → <b style="color:#2f7d43">30</b>',
+ right:bx(404,86,540,36,'color:#33261a;font-weight:bold;font-size:20px;'+mid,'Thăng cấp I')+bx(500,140,150,150,'background:#fff;border:2px solid #c98a3c;border-radius:12px;color:#33261a;font-size:14px;line-height:1.5;'+mid,'<span><span style="font-size:44px">💠</span><br><b>Thăng cấp I</b><br>5 / 1</span>')+bx(700,140,150,150,'background:#fff;border:2px solid #c98a3c;border-radius:12px;color:#33261a;font-size:14px;line-height:1.5;'+mid,'<span><span style="font-size:44px">🪙</span><br><b>Coin</b><br>12.600 / 2.000</span>')
+ +bx(424,310,500,60,'color:#555;font-size:14px;line-height:1.5;'+mid,'<span>Thăng cấp I rơi ở boss 1-10,<br>mỗi lần thắng 1 viên, lần đầu 5 viên</span>')+btn(424,436,500,64,'Thăng cấp')}));
+F('K','Xem lại hướng dẫn (trong Cài đặt)','Danh sách các bài đã qua. Bấm Xem chỉ chạy lại phần lời, không bắt bấm lại.',
+ home({lv:9,on:[0,1,2,3,4,5],r:[0,1,2,3],guests:1})+dim+bx(230,50,500,430,'z-index:7;background:#fffaf0;border:3px solid #c98a3c;border-radius:18px')+bx(230,64,500,40,'z-index:8;color:#33261a;font-weight:bold;font-size:20px;'+mid,'Xem lại hướng dẫn')
+ +['Đi quân và dùng chiêu','Nâng cấp mèo','Gacha và Tự xếp','Nấu ăn và bán món','Ao cá, Trại sữa, Vườn trà','Mèo khách'].map((t,i)=>bx(256,116+i*56,448,48,'z-index:8;background:#f4efe6;border-radius:10px;color:#33261a;font-size:16px;font-weight:bold;padding:13px 16px',t)+btn(616,122+i*56,78,36,'Xem',1,'z-index:9;')).join(''));
+out+=`<h2>Tên object chưa có hình (cỡ thật trên canvas 1920×1080)</h2><table><tr><th>Khung</th><th>Tên</th></tr>
+<tr><td>A, B</td><td>TutorialArrow_PH_104x128 · TutorialHeroine_PH_400x400 · TutorialDialogue_PH_1160x208 · TutorialNamePlate_PH_300x56 · TutorialDim_PH (4 tấm Image quanh chỗ sáng)</td></tr>
+<tr><td>E, F</td><td>LockedToast_PH_500x84 · NextGoal_PH_296x68 · UnlockCard_PH_840x500</td></tr>
+<tr><td>H</td><td>AutoArrangeButton_PH_280x108</td></tr>
+<tr><td>I, J</td><td>ExpPotionS_PH_92x108 · ExpPotionM_PH_92x108 · ExpPotionL_PH_92x108 · Ascension1_PH_96x96 · Ascension2_PH_96x96 · Ascension3_PH_96x96</td></tr></table>`;
+document.getElementById('out').innerHTML=out;
+</script></body></html>
