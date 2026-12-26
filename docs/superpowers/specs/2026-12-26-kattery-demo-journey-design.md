@@ -147,7 +147,7 @@ User: mặc định là Coin và 30% ra 1–2 vé quét; user tự thêm thưở
 |---|---|---|
 | 1-1 | Ba kẻ xấu, tên cầm đầu là Vua địch | Trận trong intro, nữ chính vừa tới cứu |
 | 1-2 | Ba kẻ xấu và đại ca, đại ca là Vua địch | Báo thù |
-| 1-3 | Chờ user | Đang dẫn Xe đi mua đồ thì có chuyện; Xe hết tự ti, nhút nhát và đứng lên chiến đấu |
+| 1-3 | Tạm: đám côn đồ ở chợ, user thay sau | Đang dẫn Xe đi mua đồ thì có chuyện; Xe hết tự ti, nhút nhát và đứng lên chiến đấu |
 
 ## 5. Mèo: đội khởi đầu, lọ EXP, thăng cấp
 
@@ -162,7 +162,7 @@ User: mặc định là Coin và 30% ra 1–2 vé quét; user tự thêm thưở
 | Chỉ số khởi điểm | Bằng mèo Tốt: 70 HP, 18 Tấn công, 10% chí mạng | Tạm lấy của mèo Mã `char_cha_com` |
 | Chiêu | Tạm lấy bộ chiêu Vua, **user tự thiết kế sau** | Tạm lấy bộ chiêu Mã |
 | Id (đề xuất) | `char_cat` | `char_heroine` |
-| Tên hiện ra | Luôn là "Cát" (user) | **Chờ user đặt tên** |
+| Tên hiện ra | Luôn là "Cát" (user) | Tạm: "Nữ chính", user đặt sau |
 
 - Cả hai không có trong gacha: Cát là "nhân vật độc quyền" (user), nữ chính theo cùng cách **(đề xuất)**. Vì không quay trùng được nên chưa có mảnh để nâng sao; nút Nâng sao của hai mèo này tối, ghi "Sắp có" **(đề xuất)**.
 - Mọi chỉ số và chiêu của Cát nằm trong một asset riêng để user chỉnh trong Inspector.

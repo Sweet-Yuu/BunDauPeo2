@@ -1,8 +1,8 @@
 # Kattery: kịch bản mở đầu (chia dòng để đưa vào game)
 
 > **Nguồn:** Google Doc "Cốt truyện chung", Chapter 1, và các câu trả lời của user ngày 2026-12-26.
-> **P1, P2 là lời của user**, 🎨 chia dòng, sửa lỗi gõ và bỏ vài chữ nối, không thêm ý. **P4 là chữ tạm của 🎨** (user cho phép), user thay sau. P3, P5, P6, P7, P8 mới có ý, chưa có lời.
-> Trong truyện nhân vật chính **luôn tên là Cát** (bản tiếng Anh: Sandy). Tên người chơi đặt chỉ là tên tài khoản (user). `[…]` là chỗ user để trống.
+> **P1, P2 là lời của user**, 🎨 chia dòng, sửa lỗi gõ và bỏ vài chữ nối, không thêm ý. **P3 đến P8, cùng món và giá ở P1 dòng 4, là chữ tạm của 🎨** (user 2026-12-26: "để tạm câu gì đó sau tôi sẽ thay vào"). Chữ tạm chỉ diễn lại ý của user, không phải cốt truyện đã chốt.
+> Trong truyện nhân vật chính **luôn tên là Cát** (bản tiếng Anh: Sandy). Tên người chơi đặt chỉ là tên tài khoản (user).
 
 ## P1. Trước khi đặt tên
 
@@ -11,7 +11,7 @@
 | 1 | Dẫn chuyện | Trời mang hương hoa, dây điện giăng lối, làn sương khói phôi phai đưa bước ai xa rồi. |
 | 2 | Dẫn chuyện | Trong một khu hẻm cũ nhỏ thuộc quận 8 Thread City, Cát đang trên đường đi đến địa điểm giao hàng. |
 | 3 | Dẫn chuyện | Đến nơi, Cát gõ cửa cất tiếng gọi: |
-| 4 | Cát | Cốc cốc, mở cửa cho anh đê, để cho anh đưa … món […] mà bé đã đặt với giá […] kèm phí ship. |
+| 4 | Cát | Cốc cốc, mở cửa cho anh đê, để cho anh đưa 2 phần cơm cá mà bé đã đặt với giá 60 Coin kèm phí ship. |
 | 5 | Dẫn chuyện | Đáp lại Cát là một không khí yên lặng đến lạ. Cát vội vàng cất tiếng lớn, hoảng hốt thúc giục: |
 | 6 | Cát | Bé ơi ra nhận hàng cho anh đi, không là anh sẽ bị ông già đó đập cho một trận mất. |
 | 7 | Dẫn chuyện | Mặc kệ Cát có lớn tiếng đến đâu thì cũng không có một tiếng ai trả lời. |
@@ -41,20 +41,23 @@
 
 **→ Màn 1-1:** Cát và nữ chính đấu với 3 kẻ xấu.
 
-## Các đoạn sau
+## Các đoạn sau: chữ tạm
 
-| Đoạn | Lúc | Ý của user | Lời |
+"Nữ chính" là tên tạm. "Xe" hiện bằng tên đang có của `char_mam_tom`. Chữ tạm vào game như chữ thật, không gắn dấu; còn tạm hay không thì xem ở file này.
+
+### P3. Xong 1-1, về quán
+
+Ý của user: nữ chính là người hướng dẫn, chủ yếu giới thiệu màn quán chạy như thế nào.
+
+| # | Ai nói | Chỗ sáng | Lời |
 |---|---|---|---|
-| P3 | Xong 1-1, về quán | Nữ chính là người hướng dẫn, chủ yếu giới thiệu màn quán chạy như thế nào | Chờ user |
-| P4 | Ngay sau đó, trước khi học nâng cấp | "cứ viết tạm đi sau tôi thay" | Chữ tạm ở dưới |
-| P5 | Trước 1-2 | 3 kẻ xấu ở intro báo thù, gọi đại ca đến để gây gổ | Chờ user |
-| P6 | Thắng 1-2, trước gacha | Xe đang nợ tiền, trốn một góc chứng kiến tất cả ở intro, rồi xin gia nhập làm nhân viên quán ăn để bù đắp | Chờ user |
-| P7 | Trước 1-3 | Tình huống trớ trêu xuất hiện khi đang hướng dẫn Xe đi mua đồ; Xe xóa bỏ tự ti và nhút nhát để đứng lên chiến đấu | Chờ user, "phần này sau tôi sẽ chăm chút" |
-| P8 | Cấp 4, mở Bếp | Đánh nhau xong, dẫn được Xe về thì hướng dẫn về nhà hàng cho Xe | Chờ user |
+| 1 | Nữ chính | – | Về tới quán rồi! Để tớ chỉ cậu xem quán mình chạy thế nào. |
+| 2 | Nữ chính | Sân | Ngoài sân sau này có ao cá, trại sữa, vườn trà. Nguyên liệu lấy từ đó. |
+| 3 | Nữ chính | Chỗ đặt Bếp | Chỗ này sẽ là Bếp. Có nguyên liệu là nấu được món. |
+| 4 | Nữ chính | Quầy | Món nấu xong bày ra quầy. Khách tới gọi món là có Coin. |
+| 5 | Nữ chính | Số Coin | Có Coin thì mình nâng sức cho mèo và xây thêm cho quán. |
 
-Đoạn nào tới lúc làm vẫn chưa có lời thì dùng một câu tạm ghi rõ "(chữ tạm)", không chặn việc dựng hướng dẫn.
-
-## P4. Chữ tạm khi học nâng cấp
+### P4. Trước khi học nâng cấp
 
 | # | Ai nói | Lời |
 |---|---|---|
@@ -63,8 +66,51 @@
 | 3 | Nữ chính | Vậy thì tập cho khỏe lên. Trận vừa rồi mình nhặt được mấy lọ EXP này. |
 | 4 | Nữ chính | Vào Nhân vật, chọn cậu, rồi uống thử xem! |
 
-## User cần bổ sung
+### P5. Trước 1-2
+
+Ý của user: 3 kẻ xấu ở intro báo thù, gọi đại ca đến để gây gổ.
+
+| # | Ai nói | Lời |
+|---|---|---|
+| 1 | Tên cầm đầu | Đại ca, chính là hai đứa này! |
+| 2 | Đại ca | Dám động vào đàn em của tao à? Hôm nay tao tính sổ. |
+| 3 | Cát | Lại là bọn họ... Lần này còn đông hơn. |
+| 4 | Nữ chính | Đừng sợ. Đứng sau lưng tớ, mình cùng đánh. |
+
+### P6. Thắng 1-2, trước gacha
+
+Ý của user: Xe đang nợ tiền, trốn một góc chứng kiến tất cả ở intro, rồi xin gia nhập làm nhân viên quán ăn để bù đắp.
+
+| # | Ai nói | Lời |
+|---|---|---|
+| 1 | Xe | Ơ... hai cậu ơi... cho tớ xin lỗi. |
+| 2 | Xe | Người nợ tiền bọn họ là tớ. Hôm đó tớ trốn trong góc, thấy hết mà không dám ra. |
+| 3 | Xe | Cho tớ làm ở quán để bù đắp được không? Việc gì tớ cũng làm! |
+| 4 | Nữ chính | Quán đang thiếu người. Vào Gacha đón cậu ấy đi, Cát! |
+
+### P7. Trước 1-3
+
+Ý của user: tình huống trớ trêu xuất hiện khi đang hướng dẫn Xe đi mua đồ; Xe xóa bỏ tự ti và nhút nhát để đứng lên chiến đấu. User: "phần này sau tôi sẽ chăm chút". Địch tạm là đám côn đồ ở chợ.
+
+| # | Ai nói | Lời |
+|---|---|---|
+| 1 | Nữ chính | Đây là chợ. Quán mình hay mua đồ ở đây, cậu nhớ đường nhé. |
+| 2 | Côn đồ | Đứng lại! Muốn mua đồ ở chợ này thì nộp tiền trước đã. |
+| 3 | Xe | Tớ... tớ sợ lắm. Nhưng lần trước tớ đã trốn rồi. |
+| 4 | Xe | Lần này tớ không trốn nữa. Cho tớ đánh cùng! |
+
+### P8. Thắng 1-3, cấp 4, mở Bếp
+
+Ý của user: đánh nhau xong, dẫn được Xe về thì hướng dẫn về nhà hàng cho Xe.
+
+| # | Ai nói | Lời |
+|---|---|---|
+| 1 | Nữ chính | Hôm nay cậu giỏi lắm! Giờ về quán, tớ chỉ việc cho. |
+| 2 | Xe | Tớ sẵn sàng rồi! Bắt đầu từ đâu đây? |
+| 3 | Nữ chính | Từ Bếp. Không có Bếp thì lấy gì bán cho khách. Mình dựng nào! |
+
+## User thay sau, lúc nào cũng được
 
 1. **Tên nữ chính**, và tên của Xe nếu không muốn giữ tên cũ.
-2. Món hàng và giá ở P1 dòng 4.
-3. Lời P3, P5, P6, P7, P8, và địch ở 1-3 là ai.
+2. Món và giá ở P1 dòng 4.
+3. Lời P3 đến P8, và địch ở 1-3 là ai.
