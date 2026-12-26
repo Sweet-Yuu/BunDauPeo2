@@ -63,6 +63,7 @@
 | Nhân vật | `character-cat-walk-01.png` … `-04.png` | **Hình thật của user**, 4 khung đi bộ của mèo đeo nơ (2800×2800, thân đang trong suốt, khung 02 và 04 giống nhau). Được đưa vào game, khác các ảnh tham khảo còn lại |
 | Cốt truyện | `story-dialogue-en.webp` | Hội thoại: nhân vật lớn, khung thoại, nút Skip. Cốt truyện sẽ làm sau MVP ([vision](../vision/vision.md)) |
 | Cốt truyện | `story-hub-en.png` | **Bố cục màn Cốt truyện cần theo** (user gửi 2026-12-10, Princess Connect): tiêu đề trên-trái, MỘT thẻ lớn nằm ngang ở trên, BA thẻ nhỏ cùng hàng bên dưới (ảnh nhân vật + tên + mô tả ngắn), nền mờ, thanh tab dưới. Chỉ lấy bố cục, không lấy chữ Nhật/art. Mô phỏng: [story-hub-mockup](../superpowers/specs/2026-12-10-story-hub-mockup.html) |
+| Hướng dẫn | `tutorial-02-…-en.jpg` … `tutorial-10-…-en.jpg` | **Hướng dẫn người mới của Princess Connect** (cắt từ [video YouTube](https://www.youtube.com/watch?v=SJoW-dfwC2Y) bản tiếng Anh, 2026-12-26), số theo thứ tự luồng. 02, 04, 10: nhân vật dẫn đường đứng giữa, khung thoại dưới, nền tối. 03: chỉ sáng đúng ô cần bấm trong trận. 05–09: nền tối, **chỉ sáng một chỗ được bấm** kèm mũi tên vàng; nút chưa mở có ổ khoá |
 
 User đã gửi đủ ảnh cho các màn hiện biết (2026-11-01). Các phần khác của quán (xếp nhân vật, nâng cấp, AFK) không có ảnh: agent đề xuất phương án tối ưu trong spec Restaurant, user duyệt.
 

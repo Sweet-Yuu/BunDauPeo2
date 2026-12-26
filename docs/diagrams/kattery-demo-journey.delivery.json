@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c1f12eaa-35ad-4ea8-878a-bb31e1eddc29",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\657402384667\\scratchpad\\arch\\candidate.json",
+  "output": "D:\\Unity\\BunDauPeo\\.claude\\worktrees\\kattery-demo-journey-a07be1\\docs\\diagrams\\kattery-demo-journey.html",
+  "specification": {
+    "sha256": "81827151541338e84e0181f9d47db5bb2bee3519beb60f8295993d43cbc60d8a",
+    "bytes": 7596
+  },
+  "artifact": {
+    "sha256": "d0f4ff203a4549adfe869682bbf9af0422f06a31bb8c75daca3d0f35652dbf56",
+    "bytes": 1259449
+  }
+}

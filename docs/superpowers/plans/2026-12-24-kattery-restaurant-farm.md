@@ -191,6 +191,8 @@ Song song: không; các task nối tiếp và chung file. Góp ý của user v�
 - [x] EditMode **E0+~153**, PlayMode **P0+1**, 0 đỏ.
 - [ ] **DỪNG CHƠI THỬ 1** (bảng Chia phiên). Ghi nguyên lời user vào báo cáo. Hết phiên Q-b.
 
+> **Trước khi làm Task 8–17:** đọc bảng "Đổi ở kế hoạch Quán" trong [kế hoạch Đường đi tới hết demo](2026-12-26-kattery-demo-journey.md) (cấp mở, mèo khách cấp 8, lượt câu đầu).
+
 ### Task 8: Chế độ Xây, trang trí, tầng 2 (spec 3.6; khung G, G2, J)
 
 **Interfaces — Consumes:** `CafeLayout`, `CafeService.BuildBuilding`, `UnlockFloor`. **Produces:** `BuildMode` (C# thuần): `void Pick(string id)`, `void Select(int placedIndex)`, `bool Drag(Vector2Int cell)`, `bool Confirm()`, `void Cancel()`, `void Rotate()`, `void Store()`; `event Action Changed`.
