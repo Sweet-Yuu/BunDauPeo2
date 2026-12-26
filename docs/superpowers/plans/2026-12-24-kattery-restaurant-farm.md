@@ -189,7 +189,7 @@ Song song: không; các task nối tiếp và chung file. Góp ý của user v�
 - [x] PlayMode `Cafe_BuildCollectCookSell_CoinGoesUp` (tua giờ qua lệnh dev).
 - [x] Chụp `Capture1080()` khung A, C, D, F, so với mockup, đưa user xem.
 - [x] EditMode **E0+~153**, PlayMode **P0+1**, 0 đỏ.
-- [ ] **DỪNG CHƠI THỬ 1** (bảng Chia phiên). Ghi nguyên lời user vào báo cáo. Hết phiên Q-b.
+- [x] **DỪNG CHƠI THỬ 1** (bảng Chia phiên). Ghi nguyên lời user vào báo cáo. Hết phiên Q-b. User 2026-12-26: "Tôi đã test thử xong. về cơ bản thì khá vừa ý" (không nhận xét riêng về nhịp, bong bóng, vuốt sân).
 
 ### Task 8: Chế độ Xây, trang trí, tầng 2 (spec 3.6; khung G, G2, J)
 
