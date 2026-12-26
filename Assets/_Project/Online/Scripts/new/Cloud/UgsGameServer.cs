@@ -158,6 +158,12 @@ namespace BunDauPeo.Online
         public Task<OnlineResult<CommandResponse>> GachaFreePullAsync(string requestId, string bannerId) =>
             Command(ServerProtocol.GachaFreePull, requestId, ("bannerId", bannerId));
 
+        public Task<OnlineResult<CommandResponse>> TutorialPullAsync(string requestId) =>
+            Command(ServerProtocol.TutorialPull, requestId);
+
+        public Task<OnlineResult<CommandResponse>> FinishTutorialAsync(string requestId, string id) =>
+            Command(ServerProtocol.FinishTutorial, requestId, ("id", id));
+
         public Task<OnlineResult<CommandResponse>> DevResetMissionsAsync(string requestId) =>
             Command(ServerProtocol.DevResetMissions, requestId);
 
@@ -173,8 +179,11 @@ namespace BunDauPeo.Online
         public Task<OnlineResult<CommandResponse>> ClaimAllGiftsAsync(string requestId) =>
             Command(ServerProtocol.ClaimAllGifts, requestId);
 
-        public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId) =>
-            Command(ServerProtocol.LevelUpCharacter, requestId, ("characterId", characterId));
+        public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId, IReadOnlyList<ItemCount> potions) =>
+            Command(ServerProtocol.LevelUpCharacter, requestId, ("characterId", characterId), ("potions", potions));
+
+        public Task<OnlineResult<CommandResponse>> AscendCharacterAsync(string requestId, string characterId) =>
+            Command(ServerProtocol.AscendCharacter, requestId, ("characterId", characterId));
 
         public Task<OnlineResult<CommandResponse>> BuyFurnitureAsync(string requestId, string furnitureId) =>
             Command(ServerProtocol.BuyFurniture, requestId, ("furnitureId", furnitureId));

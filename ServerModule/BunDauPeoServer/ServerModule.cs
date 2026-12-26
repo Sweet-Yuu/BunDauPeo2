@@ -156,9 +156,15 @@ public class ServerModule
 
     [CloudCodeFunction(ServerProtocol.LevelUpCharacter)]
     public Task<CommandResponse> LevelUpCharacter(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string characterId, List<ItemCount> potions) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.LevelUpCharacter(s, GameDataSource.Data, characterId, potions));
+
+    [CloudCodeFunction(ServerProtocol.AscendCharacter)]
+    public Task<CommandResponse> AscendCharacter(IExecutionContext ctx, IGameApiClient api,
         int protocolVersion, string sessionId, string requestId, string characterId) =>
         Command(ctx, api, protocolVersion, sessionId, requestId,
-            (s, c) => ServerHandlers.LevelUpCharacter(s, GameDataSource.Data, characterId));
+            (s, c) => ServerHandlers.AscendCharacter(s, GameDataSource.Data, characterId));
 
     [CloudCodeFunction(ServerProtocol.BuyFurniture)]
     public Task<CommandResponse> BuyFurniture(IExecutionContext ctx, IGameApiClient api,
@@ -196,6 +202,20 @@ public class ServerModule
         int protocolVersion, string sessionId, string requestId, string itemId, long count) =>
         Command(ctx, api, protocolVersion, sessionId, requestId,
             (s, c) => ServerHandlers.DevGrantItem(s, GameDataSource.Data, c, itemId, count), ctx.EnvironmentName);
+
+    // ---- Bộ hướng dẫn (spec hành trình 7.1) ----
+
+    [CloudCodeFunction(ServerProtocol.TutorialPull)]
+    public Task<CommandResponse> TutorialPull(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.TutorialPull(s, GameDataSource.Data, c));
+
+    [CloudCodeFunction(ServerProtocol.FinishTutorial)]
+    public Task<CommandResponse> FinishTutorial(IExecutionContext ctx, IGameApiClient api,
+        int protocolVersion, string sessionId, string requestId, string id) =>
+        Command(ctx, api, protocolVersion, sessionId, requestId,
+            (s, c) => ServerHandlers.FinishTutorial(s, GameDataSource.Data, id));
 
     // ---- Quán + farm (spec Quán 5.3) ----
 
@@ -275,7 +295,7 @@ public class ServerModule
     public Task<CommandResponse> DevAddPlayerLevels(IExecutionContext ctx, IGameApiClient api,
         int protocolVersion, string sessionId, string requestId, int levels) =>
         Command(ctx, api, protocolVersion, sessionId, requestId,
-            (s, c) => ServerHandlers.DevAddPlayerLevels(s, GameDataSource.Data, levels), ctx.EnvironmentName);
+            (s, c) => ServerHandlers.DevAddPlayerLevels(s, GameDataSource.Data, c, levels), ctx.EnvironmentName);
 
     // Không phải lệnh game (không SessionId/CommandCode, không đụng ServerState); spec 6.4.
     [CloudCodeFunction(ServerProtocol.ItchLogin)]

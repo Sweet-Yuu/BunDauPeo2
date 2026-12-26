@@ -17,6 +17,8 @@ namespace BunDauPeo.Items
         [SerializeField] private Sprite _icon;
         // Chỉ nhóm Fragment: nhân vật mà mảnh thuộc về.
         [SerializeField] private string _characterId = "";
+        [Tooltip("Chỉ nhóm Exp Potion: EXP một lọ cho mèo.")]
+        [SerializeField] private int _expValue;
 
         public ItemGroup Group => _group;
         public ItemRarity Rarity => _rarity;
@@ -25,5 +27,6 @@ namespace BunDauPeo.Items
         public string SourceKey => _sourceKey;
         public Sprite Icon => _icon;
         public string CharacterId => _characterId;
+        public int ExpValue => _expValue;
     }
 }

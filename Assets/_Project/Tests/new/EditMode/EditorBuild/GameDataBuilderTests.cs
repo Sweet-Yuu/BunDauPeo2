@@ -333,9 +333,10 @@ namespace BunDauPeo.Tests
         {
             var data = ServerDataExport.BuildFromProject(out _);
             var fragments = data.Items.Where(i => i.Group == (int)ItemGroup.Fragment).Select(i => i.CharacterId).ToArray();
-            CollectionAssert.AreEquivalent(data.Banners.SelectMany(b => b.CharacterIds).Distinct(), fragments);
+            // Mảnh của Vua cũ còn lại cho tài khoản cũ, dù con này đã rời banner.
+            CollectionAssert.AreEquivalent(data.Banners.SelectMany(b => b.CharacterIds).Distinct().Append("char_long_doi"), fragments);
             Assert.AreEqual(300, data.IngredientCap);
-            Assert.AreEqual(20, data.Leveling.CharacterLevelCap);
+            CollectionAssert.AreEqual(new[] { 20, 30, 40 }, data.Leveling.CharacterLevelCaps);
             Assert.AreEqual(500, data.NewGame.StartingCoin);
         }
 
@@ -363,17 +364,16 @@ namespace BunDauPeo.Tests
             var level = ScriptableObject.CreateInstance<LevelConfig>();
             TestData.Edit(level, so =>
             {
-                so.FindProperty("_maxPlayerLevel").intValue = 21;
-                so.FindProperty("_expBase").intValue = 101;
-                so.FindProperty("_expPerLevel").intValue = 22;
+                so.FindProperty("_expToNext.Array.size").intValue = 20;
+                so.FindProperty("_expToNext.Array.data[0]").longValue = 101;
                 so.FindProperty("_levelUpRewardCoinPerLevel").intValue = 203;
-                so.FindProperty("_characterLevelCap").intValue = 19;
-                so.FindProperty("_coinPerTargetLevel").intValue = 105;
+                so.FindProperty("_characterLevelCaps.Array.data[0]").intValue = 19;
+                so.FindProperty("_coinPerExp").intValue = 5;
             });
 
             var l = GameDataBuilder.Build(r.Characters, r.Banners, r.Stars, r.Combat, r.NewGame, null, null, level).Leveling;
 
-            Assert.AreEqual((21, 101L, 22L, 203L, 19, 105L), (l.MaxPlayerLevel, l.ExpBase, l.ExpPerLevel, l.LevelUpRewardCoinPerLevel, l.CharacterLevelCap, l.CoinPerTargetLevel));
+            Assert.AreEqual((21, 101L, 203L, 19, 5), (l.MaxPlayerLevel, l.ExpToNext[0], l.LevelUpRewardCoinPerLevel, l.CharacterLevelCaps[0], l.CoinPerExp));
         }
 
         [Test]

@@ -13,6 +13,7 @@ namespace BunDauPeo.Rules
         // EXP người chơi = thể lực đã tốn (spec Item 7.1); Coin thưởng lên cấp server đã cộng vào state.
         public int PlayerLevelsGained;
         public long LevelUpCoin;
+        public List<ItemCount> LevelUpItems = new();
         // Hạt giống và đội (cấp, sao server điền) để máy dựng đúng trận mà server sẽ chơi lại (spec Trận cờ 5.4).
         public uint Seed;
         public List<ChessPlacement> Team = new();
@@ -30,10 +31,13 @@ namespace BunDauPeo.Rules
         // Tách Gem/Coin/Items ở trên theo nguồn (spec Trận cờ 8): Cố định mỗi lần thắng, Một lần chỉ có ở lần đầu (sau đó rỗng).
         public RewardData Fixed = new();
         public RewardData Once = new();
+        // Phần Ngẫu nhiên vừa tung được ở trận này.
+        public RewardData Lucky = new();
         // Chỉ lệnh quét dùng: thể lực đã tốn và lên cấp như lúc vào trận.
         public int StaminaCost;
         public int PlayerLevelsGained;
         public long LevelUpCoin;
+        public List<ItemCount> LevelUpItems = new();
     }
 
     // Màn, thể lực, reset. Handler nhận state đã là bản sao (CommandRunner); từ chối thì không để lại thay đổi nào trên state.
@@ -49,6 +53,7 @@ namespace BunDauPeo.Rules
         public const string MailSourceMission = "mail.source.mission";
         public const string MailSourceGift = "mail.source.gift";
         public const string MailSourceDev = "mail.source.dev";
+        public const string MailSourceBuild = "mail.source.build";
 
         // Máy gửi quân + ô theo thứ tự đội của nó (thứ tự là một phần của trận); cấp và sao server tự điền, số máy gửi bị bỏ.
         // Dấu số liệu lệch thì từ chối trước khi trừ thể lực: chơi lại chắc chắn ra kết quả khác.
@@ -74,11 +79,12 @@ namespace BunDauPeo.Rules
             s.PendingTicket = ctx.NewId();
             s.PendingStageId = stageId;
             s.PendingBattle = new PendingBattle { Seed = (uint)ctx.Random.Next(1, int.MaxValue), Team = team.ConvertAll(t => OnServer(s, t)), DataMark = dataMark };
-            var levelUpCoin = PlayerLevelRules.AddExp(s, data, stage.StaminaCost, out var levels);
+            var levelUpItems = new List<ItemCount>();
+            var levelUpCoin = PlayerLevelRules.AddExp(s, data, ctx, stage.StaminaCost, out var levels, levelUpItems);
             var sent = s.PendingBattle.Clone();
             return HandlerOutcome.Ok(s, new EnterStagePayload
             {
-                Ticket = s.PendingTicket, StaminaCost = stage.StaminaCost, PlayerLevelsGained = levels, LevelUpCoin = levelUpCoin,
+                Ticket = s.PendingTicket, StaminaCost = stage.StaminaCost, PlayerLevelsGained = levels, LevelUpCoin = levelUpCoin, LevelUpItems = levelUpItems,
                 Seed = sent.Seed, Team = sent.Team,
             });
         }
@@ -122,7 +128,9 @@ namespace BunDauPeo.Rules
             }
 
             var first = !s.ClearedStages.Contains(stage.Id);
-            var payload = WinStage(s, data, ctx, stage, first);
+            var lucky = RollRandom(stage.Repeat, ctx.Random);
+            if (first) lucky.AddRange(RollRandom(stage.FirstClear, ctx.Random));
+            var payload = WinStage(s, data, ctx, stage, first, lucky);
             if (payload == null) return HandlerOutcome.Reject(CommandCode.UnknownItem);
             ClearPending(s);
             if (first) s.ClearedStages.Add(stage.Id);
@@ -166,22 +174,31 @@ namespace BunDauPeo.Rules
             var stamina = SpendStamina(s, data, ctx, stage.StaminaCost);
             if (stamina == null) return HandlerOutcome.Reject(CommandCode.NotEnoughStamina);
 
-            var payload = WinStage(s, data, ctx, stage, false);
+            var payload = WinStage(s, data, ctx, stage, false, new List<ItemCount>());
             if (payload == null) return HandlerOutcome.Reject(CommandCode.UnknownItem);
             InventoryRules.TryRemove(s, SweepTicketId, 1);
             s.Stamina = stamina;
             payload.StaminaCost = stage.StaminaCost;
-            payload.LevelUpCoin = PlayerLevelRules.AddExp(s, data, stage.StaminaCost, out payload.PlayerLevelsGained);
+            payload.LevelUpCoin = PlayerLevelRules.AddExp(s, data, ctx, stage.StaminaCost, out payload.PlayerLevelsGained, payload.LevelUpItems);
             return HandlerOutcome.Ok(s, payload);
         }
 
-        // Thưởng một trận thắng: Cố định, cộng thêm Một lần ở lần đầu; cả hai qua một lần Grant nên phần tràn chỉ vào một thư.
+        public static List<ItemCount> RollRandom(RewardData reward, Random random)
+        {
+            var won = new List<ItemCount>();
+            foreach (var line in reward.Random)
+                if (random.Next(100) < line.ChancePercent) InventoryRules.Merge(won, line.Id, random.Next(line.Min, line.Max + 1));
+            return won;
+        }
+
+        // Thưởng một trận thắng: Cố định, phần Ngẫu nhiên vừa tung, cộng thêm Một lần ở lần đầu; qua một lần Grant nên phần tràn chỉ vào một thư.
         // Id lạ chỉ có khi dữ liệu xuất hỏng (Validate chặn): trả null trước bước đổi đầu tiên.
-        static StageRewardPayload WinStage(ServerState s, GameData data, ServerContext ctx, StageData stage, bool first)
+        static StageRewardPayload WinStage(ServerState s, GameData data, ServerContext ctx, StageData stage, bool first, List<ItemCount> lucky)
         {
             var once = first ? stage.FirstClear : new RewardData();
             var items = new List<ItemCount>(stage.Repeat.Items);
             items.AddRange(once.Items);
+            items.AddRange(lucky);
             var grant = InventoryRules.Grant(s, data, items, MailSourceStage, stage.Id, ctx);
             if (grant.UnknownItem) return null;
             var gem = stage.Repeat.Gem + once.Gem;
@@ -193,6 +210,7 @@ namespace BunDauPeo.Rules
             return new StageRewardPayload
             {
                 FirstClear = first, Gem = gem, Coin = coin, Items = grant.Stored, Mailed = grant.Mailed, Fixed = stage.Repeat, Once = once,
+                Lucky = new RewardData { Items = lucky },
             };
         }
 
@@ -230,13 +248,15 @@ namespace BunDauPeo.Rules
         }
 
         // Ải ngoài chương chỉ mở theo nhiệm vụ của mèo khách, và không chắn màn đứng sau nó (spec Quán 5.3).
-        // Màn thứ i mở khi i = 0, màn i-1 đã qua, hoặc chính nó đã qua (chèn màn vào giữa không khoá lại người đã đi qua).
+        // Màn có UnlockStageId mở theo màn đó; còn lại màn thứ i mở khi i = 0, màn i-1 đã qua, hoặc chính nó đã qua (chèn màn vào giữa không khoá lại người đã đi qua).
         static bool IsStageOpen(ServerState s, GameData data, int index)
         {
             if (data.Stages[index].OffChapter) return GuestRules.CanEnterQuestStage(s, data, data.Stages[index].Id);
+            if (s.ClearedStages.Contains(data.Stages[index].Id)) return true;
+            if (!string.IsNullOrEmpty(data.Stages[index].UnlockStageId)) return s.ClearedStages.Contains(data.Stages[index].UnlockStageId);
             var before = index - 1;
             while (before >= 0 && data.Stages[before].OffChapter) before--;
-            return before < 0 || s.ClearedStages.Contains(data.Stages[index].Id) || s.ClearedStages.Contains(data.Stages[before].Id);
+            return before < 0 || s.ClearedStages.Contains(data.Stages[before].Id);
         }
     }
 }

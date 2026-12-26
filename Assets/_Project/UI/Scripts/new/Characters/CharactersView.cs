@@ -274,7 +274,7 @@ namespace BunDauPeo.UI
             _starGroup.SetActive(_starTab);
             var row = all[selected];
             var character = row.Character;
-            var cap = _levels.MaxLevel;
+            var cap = _levels.GetCap(character.Id);
             _nameText.text = string.IsNullOrEmpty(character.DisplayName) ? character.Id : character.DisplayName;
             _rarityText.text = character.Rarity.ToString();
             _starsText.text = CharactersViewText.StarsLine(row.Stars);

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: guest_01
   m_EditorClassIdentifier: BunDauPeo.Restaurant::BunDauPeo.Restaurant.GuestDefinition
   _id: guest_01
-  _playerLevel: 5
+  _playerLevel: 8
   _quests:
   - Kind: 0
     Needs:

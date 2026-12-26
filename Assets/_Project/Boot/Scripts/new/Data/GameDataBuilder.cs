@@ -19,7 +19,8 @@ namespace BunDauPeo.Boot
         // items/leveling/restaurant null (test cũ) thì phần tương ứng của GameData để mặc định.
         public static GameData Build(CharacterCatalog characters, GachaBannerCatalog banners, StarConfig stars,
             CombatConfig combat, NewGameConfig newGame, MissionCatalog missions = null,
-            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, ChessConfig chess = null, CafeConfig cafe = null)
+            ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, ChessConfig chess = null, CafeConfig cafe = null,
+            FeatureUnlockConfig features = null)
         {
             var data = new GameData { MaxStars = StarConfig.MaxStars, MaxTeamSize = Roster.MaxBattleTeamSize };
 
@@ -27,7 +28,7 @@ namespace BunDauPeo.Boot
             {
                 var character = new CharacterData
                 {
-                    Id = c.Id, Rarity = (int)c.Rarity, BaseStars = c.Stars,
+                    Id = c.Id, Rarity = (int)c.Rarity, BaseStars = c.Stars, StoryOnly = c.StoryOnly,
                     ChessClass = (int)c.ChessClass, Hp = c.ChessHp, Attack = c.ChessAttack, CritPercent = c.ChessCrit, Ultimate = Skill(c.ChessUltimate),
                 };
                 foreach (var skill in c.ChessSkills) character.Skills.Add(Skill(skill));
@@ -76,12 +77,14 @@ namespace BunDauPeo.Boot
                     Id = s.Id,
                     Kind = (int)s.Kind,
                     OffChapter = s.OffChapter,
+                    UnlockStageId = s.UnlockStage != null ? s.UnlockStage.Id : "",
                     StaminaCost = s.StaminaCost,
                     FirstClear = Reward(s.FirstClearReward, s.FirstClearItems),
                     Repeat = Reward(s.RepeatReward, s.RepeatItems),
                     RecommendedLevel = s.RecommendedLevel,
                     AiLevel = (int)s.AiLevel,
                 };
+                foreach (var r in s.RandomItems) stage.Repeat.Random.Add(new RandomReward { Id = r.Id, ChancePercent = r.ChancePercent, Min = r.Min, Max = r.Max });
                 foreach (var e in s.Enemies)
                     stage.Enemies.Add(new ChessEnemyData { CharacterId = e.Character != null ? e.Character.Id : "", Level = e.Level, Column = e.Column, Row = e.Row, Hp = e.Hp, Attack = e.Attack, CritPercent = e.CritPercent });
                 data.Stages.Add(stage);
@@ -112,6 +115,8 @@ namespace BunDauPeo.Boot
             data.NewGame.StartingCoin = Sum(newGame.StartingCurrency, CurrencyType.Coin);
             foreach (var c in newGame.StarterCharacters) data.NewGame.StarterCharacterIds.Add(c.Id);
             if (newGame.StartingItems != null) data.NewGame.StartingItems.AddRange(newGame.StartingItems);
+            data.NewGame.FirstPullCharacterId = newGame.FirstPullCharacter != null ? newGame.FirstPullCharacter.Id : "";
+            data.NewGame.FirstPullBannerId = newGame.FirstPullBanner != null ? newGame.FirstPullBanner.Id : "";
 
             if (items != null)
             {
@@ -119,18 +124,7 @@ namespace BunDauPeo.Boot
                 data.Items.AddRange(ItemsOf(items));
             }
 
-            if (leveling != null)
-            {
-                data.Leveling = new LevelingData
-                {
-                    MaxPlayerLevel = leveling.MaxPlayerLevel,
-                    ExpBase = leveling.ExpBase,
-                    ExpPerLevel = leveling.ExpPerLevel,
-                    LevelUpRewardCoinPerLevel = leveling.LevelUpRewardCoinPerLevel,
-                    CharacterLevelCap = leveling.CharacterLevelCap,
-                    CoinPerTargetLevel = leveling.CoinPerTargetLevel,
-                };
-            }
+            if (leveling != null) data.Leveling = leveling.ToData();
 
             if (restaurant != null)
             {
@@ -142,6 +136,7 @@ namespace BunDauPeo.Boot
             }
 
             if (cafe != null) data.Cafe = cafe.ToData();
+            if (features != null) data.Features = features.ToData();
 
             return data;
         }
@@ -153,13 +148,14 @@ namespace BunDauPeo.Boot
         public static List<string> Validate(CharacterCatalog characters, GachaBannerCatalog banners, StarConfig stars,
             CombatConfig combat, NewGameConfig newGame, MissionCatalog missions = null,
             ItemCatalog items = null, LevelConfig leveling = null, RestaurantConfig restaurant = null, Func<string, bool> hasText = null, ChessConfig chess = null,
-            CafeConfig cafe = null)
+            CafeConfig cafe = null, FeatureUnlockConfig features = null)
         {
             var errors = new List<string>();
             if (chess != null) ValidateChess(errors, characters, combat, chess);
             var known = new Dictionary<string, ItemDefinition>();
             if (items != null) ValidateItems(errors, items, characters, banners, hasText, known);
-            if (leveling != null) foreach (var e in leveling.Validate()) errors.Add($"LevelConfig: {e}");
+            if (leveling != null) ValidateLeveling(errors, leveling, items != null ? known : null);
+            if (features != null) ValidateFeatures(errors, features, combat);
             if (restaurant != null && restaurant.CoinPerMinuteCap < 1)
                 errors.Add($"Restaurant: CoinPerMinuteCap {restaurant.CoinPerMinuteCap} must be >= 1");
 
@@ -167,6 +163,8 @@ namespace BunDauPeo.Boot
             {
                 CheckCost(errors, $"Banner {b.Id}: SingleCost", b.SingleCost);
                 CheckCost(errors, $"Banner {b.Id}: TenCost", b.TenCost);
+                foreach (var c in b.Characters)
+                    if (c != null && c.StoryOnly) errors.Add($"Banner {b.Id}: {c.Id} is a story-only character");
             }
 
             foreach (var s in combat.Stages.Items)
@@ -175,6 +173,13 @@ namespace BunDauPeo.Boot
                 CheckReward(errors, $"Stage {s.Id}: RepeatReward", s.RepeatReward);
                 CheckItems(errors, $"Stage {s.Id}: FirstClearItems", s.FirstClearItems, known, true);
                 CheckItems(errors, $"Stage {s.Id}: RepeatItems", s.RepeatItems, known, true);
+                foreach (var r in s.RandomItems)
+                {
+                    CheckItems(errors, $"Stage {s.Id}: RandomItems", new[] { new ItemCount(r.Id, r.Min) }, known, true);
+                    if (r.ChancePercent < 1 || r.ChancePercent > 100 || r.Max < r.Min) errors.Add($"Stage {s.Id}: RandomItems '{r.Id}' needs ChancePercent 1 to 100 and Max >= Min");
+                }
+
+                if (s.UnlockStage != null && !combat.Stages.TryGet(s.UnlockStage.Id, out _)) errors.Add($"Stage {s.Id}: UnlockStage {s.UnlockStage.Id} is not in the StageCatalog");
             }
 
             if (combat.RewardStaminaCap < combat.MaxStamina)
@@ -200,9 +205,42 @@ namespace BunDauPeo.Boot
                     if (!System.Enum.IsDefined(typeof(CurrencyType), line.Type))
                         errors.Add($"NewGame: StartingCurrency has unknown type {(int)line.Type}");
             CheckItems(errors, "NewGame: StartingItems", newGame.StartingItems, known, false);
+            // Để trống cả hai = không có lượt gacha hướng dẫn (server trả Invalid).
+            if (newGame.FirstPullCharacter != null || newGame.FirstPullBanner != null)
+            {
+                if (newGame.FirstPullCharacter == null || !characters.TryGet(newGame.FirstPullCharacter.Id, out _)) errors.Add("NewGame: FirstPullCharacter is not in the CharacterCatalog");
+                if (newGame.FirstPullBanner == null || !banners.TryGet(newGame.FirstPullBanner.Id, out _)) errors.Add("NewGame: FirstPullBanner is not in the BannerCatalog");
+            }
+
             if (cafe != null) ValidateCafe(errors, cafe, combat, known);
 
             return errors;
+        }
+
+        // known null (test dựng SO tạm không có danh mục Item): không kiểm Id của lọ và nguyên liệu thăng cấp.
+        private static void ValidateLeveling(List<string> errors, LevelConfig leveling, Dictionary<string, ItemDefinition> known)
+        {
+            foreach (var e in leveling.Validate()) errors.Add($"LevelConfig: {e}");
+            if (known == null) return;
+            foreach (var r in leveling.LevelRewards) CheckGroup(errors, "LevelConfig: LevelRewards", r.ItemId, ItemGroup.ExpPotion, known);
+            foreach (var a in leveling.Ascensions) CheckGroup(errors, "LevelConfig: Ascensions", a.ItemId, ItemGroup.AscensionMaterial, known);
+        }
+
+        private static void CheckGroup(List<string> errors, string label, string id, ItemGroup group, Dictionary<string, ItemDefinition> known)
+        {
+            if (!known.TryGetValue(id ?? "", out var item) || item.Group != group) errors.Add($"{label}: item '{id}' is not a {group} in the ItemCatalog");
+        }
+
+        private static void ValidateFeatures(List<string> errors, FeatureUnlockConfig features, CombatConfig combat)
+        {
+            var seen = new HashSet<string>();
+            foreach (var f in features.Features)
+            {
+                if (string.IsNullOrWhiteSpace(f.Id)) errors.Add("Features: Id must not be blank");
+                else if (!seen.Add(f.Id)) errors.Add($"Feature {f.Id}: duplicate id");
+                if (f.PlayerLevel < 0) errors.Add($"Feature {f.Id}: PlayerLevel must be >= 0");
+                if (f.Stage != null && !combat.Stages.TryGet(f.Stage.Id, out _)) errors.Add($"Feature {f.Id}: stage {f.Stage.Id} is not in the StageCatalog");
+            }
         }
 
         // Trận cờ (spec Trận cờ 5.2): mọi nhân vật đủ số liệu, quân địch là nhân vật trong danh mục.
@@ -342,6 +380,7 @@ namespace BunDauPeo.Boot
                     if (string.IsNullOrEmpty(key) || (hasText != null && !hasText(key)))
                         errors.Add($"Item {item.Id}: {field} '{key}' needs text in vi and en");
 
+                if (item.Group == ItemGroup.ExpPotion && item.ExpValue < 1) errors.Add($"Item {item.Id}: ExpValue must be >= 1");
                 if (item.Group != ItemGroup.Fragment) continue;
                 if (string.IsNullOrEmpty(item.CharacterId) || !characters.TryGet(item.CharacterId, out _))
                     errors.Add($"Item {item.Id}: Fragment points to unknown character '{item.CharacterId}'");
@@ -377,7 +416,7 @@ namespace BunDauPeo.Boot
         public static IEnumerable<ItemData> ItemsOf(ItemCatalog items)
         {
             foreach (var item in items.Items)
-                if (item != null) yield return new ItemData { Id = item.Id, Group = (int)item.Group, Rarity = (int)item.Rarity, CharacterId = item.CharacterId ?? "" };
+                if (item != null) yield return new ItemData { Id = item.Id, Group = (int)item.Group, Rarity = (int)item.Rarity, CharacterId = item.CharacterId ?? "", ExpValue = item.ExpValue };
         }
 
         public static string ToJson(GameData data) => JsonUtility.ToJson(data);

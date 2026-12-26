@@ -237,9 +237,10 @@ namespace BunDauPeo.UI
             _minus.interactable = _count > 1;
             _plus.interactable = _count < max;
             _countText.text = $"{_count}/{level.Portions}";
-            _sumLine.text = dish == null ? "" : UiText.Format("cafe.cook_sum", CafeViewText.Duration(_cafe.Data.CookSeconds), CafeViewText.Number(dish.Price * _count));
-            _cookLabel.text = !free ? UiText.Get("cafe.slot_busy") : max == 0 ? UiText.Get("cafe.cook_short") : UiText.Format("cafe.cook", _count);
-            _cookButton.interactable = free && _count > 0 && !_sending;
+            _sumLine.text = dish == null ? "" : UiText.Format("cafe.cook_sum", CafeViewText.Duration(_cafe.State.CookedEver ? _cafe.Data.CookSeconds : _cafe.Data.FirstCookSeconds), CafeViewText.Number(dish.Price * _count));
+            var locked = dish is { Trend: true } ? FeatureGate.LockedHint(FeatureRules.Trend) : "";
+            _cookLabel.text = locked != "" ? locked : !free ? UiText.Get("cafe.slot_busy") : max == 0 ? UiText.Get("cafe.cook_short") : UiText.Format("cafe.cook", _count);
+            _cookButton.interactable = locked == "" && free && _count > 0 && !_sending;
         }
 
         // "Sữa 1 (có 34) + Trà 1 (có 22)"; thẻ ở bảng Hot không cần số đang có.

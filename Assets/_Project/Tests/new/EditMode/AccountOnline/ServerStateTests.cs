@@ -39,7 +39,7 @@ namespace BunDauPeo.Tests
             Coin = 77,
             Items = new List<ItemCount> { new ItemCount("item_frag_a", 5) },
             PlayerExp = 12,
-            CharacterLevels = new List<CharacterLevelEntry> { new CharacterLevelEntry { CharacterId = "a", Level = 3 } },
+            CharacterLevels = new List<CharacterLevelEntry> { new CharacterLevelEntry { CharacterId = "a", Level = 3, Exp = 8, Ascension = 1 } },
             RewardMails = new List<RewardMail>
             {
                 new RewardMail { Id = "m1", SourceKey = "mail.source.stage", SourceArg = "1-1", CreatedUtcTicks = 5, Items = new List<ItemCount> { new ItemCount("item_x", 2) }, Coin = 9, Dishes = { new ItemCount("dish_x", 2) } },
@@ -50,6 +50,7 @@ namespace BunDauPeo.Tests
             LastResultCode = 4,
             RecentRequestIds = { "q" },
             Cafe = CafeTestData.SampleCafe(),
+            TutorialsDone = { "intro" },
         };
 
         [Test]
@@ -113,7 +114,7 @@ namespace BunDauPeo.Tests
                 Assert.IsFalse(ReferenceEquals(f.GetValue(orig), f.GetValue(clone)), f.Name + " dùng chung tham chiếu");
                 checkedFields++;
             }
-            Assert.AreEqual(13, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
+            Assert.AreEqual(14, checkedFields, "đổi số field List/StaminaState thì cập nhật Clone và số này");
             Assert.IsFalse(ReferenceEquals(orig.Missions, clone.Missions));
             Assert.IsFalse(ReferenceEquals(orig.Missions.DailyClaimed, clone.Missions.DailyClaimed));
             Assert.IsFalse(ReferenceEquals(orig.Missions.NewbieClaimed, clone.Missions.NewbieClaimed));
@@ -182,7 +183,7 @@ namespace BunDauPeo.Tests
                 Coin = 500,
                 Items = { new ItemCount("item_frag_a", 3) },
                 PlayerExp = 7,
-                CharacterLevels = { new CharacterLevelEntry { CharacterId = "a", Level = 2 } },
+                CharacterLevels = { new CharacterLevelEntry { CharacterId = "a", Level = 2, Exp = 3, Ascension = 1 } },
                 RewardMails = { new RewardMail { Id = "m", SourceKey = "k", SourceArg = "1-1", CreatedUtcTicks = 9, Items = { new ItemCount("item_b", 3) }, Coin = 462, Dishes = { new ItemCount("dish_a", 6) } } },
                 RestaurantCoinAnchorUtcTicks = 11,
                 FurnitureBought = { new ItemCount("plant", 2) },
@@ -190,6 +191,7 @@ namespace BunDauPeo.Tests
                 LastResultCode = 4,
                 RecentRequestIds = { "q" },
                 Cafe = CafeTestData.SampleCafe(),
+                TutorialsDone = { "intro" },
             };
             const string expected =
                 "{\"Version\":2,\"Revision\":2,\"Gem\":9000000000,\"OwnedCharacterIds\":[\"a\"],"
@@ -200,10 +202,10 @@ namespace BunDauPeo.Tests
                 + "\"Missions\":{\"DailyDay\":740000,\"DailyWins\":2,\"DailyPulls\":1,\"DailyClaimed\":[\"d\"],\"FreePullDay\":739999,\"NewbieClaimed\":[\"n\"]},"
                 + "\"PendingTicket\":\"t\",\"PendingStageId\":\"s2\",\"ActiveSessionId\":\"sess\",\"LastRequestId\":\"r\",\"LastResultJson\":\"{}\",\"ClaimedGiftIds\":[\"g\"],"
                 + "\"StageStars\":[{\"Id\":\"s1\",\"Stars\":2}],\"Coin\":500,\"Items\":[{\"Id\":\"item_frag_a\",\"Count\":3}],\"PlayerExp\":7,"
-                + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2}],"
+                + "\"CharacterLevels\":[{\"CharacterId\":\"a\",\"Level\":2,\"Exp\":3,\"Ascension\":1}],"
                 + "\"RewardMails\":[{\"Id\":\"m\",\"SourceKey\":\"k\",\"SourceArg\":\"1-1\",\"CreatedUtcTicks\":9,\"Items\":[{\"Id\":\"item_b\",\"Count\":3}],\"Coin\":462,\"Dishes\":[{\"Id\":\"dish_a\",\"Count\":6}]}],"
                 + "\"RestaurantCoinAnchorUtcTicks\":11,\"FurnitureBought\":[{\"Id\":\"plant\",\"Count\":2}],"
-                + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"],\"Cafe\":" + CafeTestData.SampleCafeJson + "}";
+                + "\"PendingBattle\":{\"Seed\":4000000000,\"Team\":[{\"CharacterId\":\"a\",\"Cell\":3,\"Level\":2,\"StarUps\":1}],\"DataMark\":\"m\"},\"LastResultCode\":4,\"RecentRequestIds\":[\"q\"],\"Cafe\":" + CafeTestData.SampleCafeJson + ",\"TutorialsDone\":[\"intro\"]}";
             Assert.AreEqual(expected, JsonUtility.ToJson(state));
         }
 

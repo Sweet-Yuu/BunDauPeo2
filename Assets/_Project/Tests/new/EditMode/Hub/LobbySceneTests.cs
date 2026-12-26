@@ -533,7 +533,7 @@ namespace BunDauPeo.Tests
                 // 8be3186: số theo HUD Quán mới user chỉnh tay (user chốt 2026-12-23). Shop lên hàng trên cùng.
                 Assert.AreEqual(1480.5f, shop.xMax, 0.01f, "Shop right edge");
                 Assert.AreEqual(950f, shop.yMin, 0.01f, "Shop bottom edge (20 from the top)");
-                Assert.IsTrue(Named(scene, "ShopLock_PH_40x48").IsChildOf(Named(scene, "HubRoundBtnShop_PH_110x110")));
+                Assert.IsEmpty(RestaurantSceneTests.All<Transform>(scene).Where(t => t.name == "ShopLock_PH_40x48"), "dark, no padlock");
 
                 // Cột phải: Menu, Thu AFK (110×110, sát mép phải, từ trên xuống, không đè nhau).
                 var previous = default(Rect);

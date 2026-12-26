@@ -30,14 +30,14 @@ Thay quán tự chạy + AFK bằng vòng: **farm ra nguyên liệu → Bếp n�
 
 ### 3.1 Công trình
 
-Bốn công trình, **mỗi loại đúng 1 cái** (user), chiếm 4×4 ô, tên tạm. Vào game chưa có gì; Bếp, Ao cá, Trại sữa xây được ngay và miễn phí.
+Bốn công trình, **mỗi loại đúng 1 cái** (user), chiếm 4×4 ô, tên tạm. Vào game chưa có gì. Cấp mở dưới đây sửa 2026-12-26 theo [spec hành trình](2026-12-26-kattery-demo-journey-design.md) mục 8.1; Bếp xây 3 giây, ba farm tặng 10 nguyên liệu ở lần xây đầu (mục 6.2).
 
 | Công trình | Ra | Xây: cấp người chơi, Coin, thời gian | Lên cấp 2 | Lên cấp 3 |
 |---|---|---|---|---|
-| Bếp | món | 1 · 0 · 30 giây | 12 · 3.000 | 17 · 6.000 |
-| Ao cá | Cá | 1 · 0 · 1 phút | 9 · 2.000 | 14 · 4.000 |
-| Trại sữa | Sữa | 1 · 0 · 1 phút | 10 · 2.000 | 15 · 4.000 |
-| Vườn trà | Trà | 2 · 200 · 5 phút | 11 · 2.000 | 16 · 4.000 |
+| Bếp | món | 4 · 0 · 3 giây | 14 · 3.000 | 22 · 6.000 |
+| Ao cá | Cá | 5 · 0 · 1 phút | 15 · 2.000 | 24 · 4.000 |
+| Trại sữa | Sữa | 6 · 0 · 1 phút | 16 · 2.000 | 26 · 4.000 |
+| Vườn trà | Trà | 7 · 200 · 5 phút | 17 · 2.000 | 28 · 4.000 |
 
 - **Sản lượng farm** cấp 1/2/3: 20/30/40 nguyên liệu mỗi 4 giờ. Kho của công trình cũng 20/30/40, đầy thì ngừng.
 - **Thu:** chạm bong bóng. Vào Inventory tới trần 300 nguyên liệu (thay số tạm 50); phần không vừa ở lại công trình.
@@ -84,7 +84,7 @@ Bốn công trình, **mỗi loại đúng 1 cái** (user), chiếm 4×4 ô, tên
 
 ### 3.5 Mèo khách quen
 
-- Không xuất hiện ngẫu nhiên. Đủ cấp (con đầu: cấp 5) thì tới quán **3 phút sau khi mở game** (user), ở lại tới khi tắt game. Dấu "!" trên đầu và một dòng trong 🔔.
+- Không xuất hiện ngẫu nhiên. Đủ cấp (con đầu: cấp 8) thì tới quán **3 phút sau khi mở game** (user), ở lại tới khi tắt game. Dấu "!" trên đầu và một dòng trong 🔔.
 - Mỗi con **5 nhiệm vụ và 5 mẩu truyện** (user), làm lần lượt, tiến trình lưu trên server.
 - Hai kiểu nhiệm vụ: **giao vật phẩm** và **đơn chiến đấu** (một ải riêng ngoài chương, spec Trận 5.5). Bản đầu cả 5 nhiệm vụ của con đầu **tạm đòi 10 Sữa**, user thay sau trong Inspector; đơn chiến đấu làm sẵn nhưng chưa gán.
 - Quà tạm mỗi nhiệm vụ: 100 Gem, 3 vé quét, 1 mẩu truyện.

@@ -144,10 +144,10 @@ Menu game là **mặt tiền lối vào quán** trong phố isometric (`Referenc
 
 **User bổ sung 2026-12-24** (duyệt spec Quán): Menu và quán cùng thời tiết và ngày đêm; chuyển cảnh học God of War: camera không cắt, vừa chuyển vừa nạp dữ liệu, không có màn hình nạp. Phần quán đã lo ở [spec Quán mục 3.9](2026-12-24-kattery-restaurant-farm-design.md); spec Menu lo chuyển động camera và hành động che lúc nạp.
 
-### 6.2 Cốt truyện (user chốt: gác lại)
+### 6.2 Cốt truyện (user chốt lại 2026-12-26)
 
-- Không chốt cốt truyện trong v2 khung. `story-core.md` (nhánh `docs/cot-truyen-spec`: Péo, Đại Hội Đấu Bếp, Trù Linh sinh vật biển) và Threat City (bản cũ hơn) coi là **lỗi thời**.
-- Drama đến từ đơn khách quen. User viết cốt truyện mèo mới trong spec riêng khi sẵn sàng. Chương/màn hiện có trong code giữ tới khi spec Trận thay.
+- Cốt truyện mới của user (2026-12-26): Cát, thành phố mèo Thread City chia theo quận; phần mở đầu có trong demo. Bản Péo và Đại Hội Đấu Bếp (`story-core.md`, nhánh `docs/cot-truyen-spec`) vẫn **lỗi thời**.
+- Drama đến từ đơn khách quen. Mỗi màn quest có một mẩu truyện, user viết ([spec hành trình](2026-12-26-kattery-demo-journey-design.md) mục 4.1).
 
 ### 6.3 Đổi tên (user chốt: tên hiển thị + mã gói)
 
@@ -180,6 +180,8 @@ Gộp shop build (nội thất, công trình) và shop nạp chính thành **1 S
 
 Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong danh sách thì chưa làm. **Số lượng nội dung là đề xuất 🎨**, user sửa; số liệu cân bằng (giờ, giá, tỉ lệ) chốt ở spec chi tiết.
 
+**Đổi 2026-12-26 (user duyệt, [spec hành trình](2026-12-26-kattery-demo-journey-design.md)):** 3 chương 30 màn + 5 màn Khó; trần cấp người chơi 30; thăng cấp tới 40; khởi đầu Cát (Vua) + nữ chính (Mã). Bảng dưới đã sửa theo.
+
 **Tính năng có trong bản đầu:**
 
 | Phần | Có | Chưa có |
@@ -190,10 +192,10 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 | Farm + bếp | Công trình farm, Bếp, thực đơn 3 món hot/ngày, quầy | |
 | Công trình | Xây/nâng theo cấp người chơi + bản thiết kế + thời gian; tăng tốc bằng Gem | Tăng tốc bằng quảng cáo thật (chỉ quảng cáo test nếu có) |
 | Khách quen | Hệ cũ + 1 khách quen mẫu có 1 đơn drama + 1 đơn chiến đấu | Thêm khách quen, cốt truyện chương |
-| Trận cờ | Bàn 6×6, 6 class cờ, 3 Kĩ năng + 1 Ulti, ăn quân zoom, quét bằng vé | Hard (Auto thêm lại 2026-12-24, user) |
-| Màn chơi | 1 chương 10 ải, ải 10 là boss | Chương 2 trở đi |
-| Nhân vật | Gacha 1 banner (giữ), nâng sao (giữ), lên cấp bằng Coin, thăng cấp mốc 20 → 30 | Mốc 30 → 40 trở lên |
-| Cấp người chơi | EXP từ Trận, mở khoá công trình; trần 20 | Trần cao hơn |
+| Trận cờ | Bàn 6×6, 6 class cờ, 3 Kĩ năng + 1 Ulti, ăn quân zoom, quét bằng vé | (Auto thêm lại 2026-12-24, user) |
+| Màn chơi | 3 chương 30 màn, màn 10 mỗi chương là boss; 5 màn Khó | Chương 4 trở đi |
+| Nhân vật | Gacha 1 banner (giữ), nâng sao (giữ), lên cấp bằng lọ EXP và Coin, thăng cấp 20 → 30 → 40 | Mốc 40 trở lên |
+| Cấp người chơi | EXP từ Trận, mở khoá công trình; trần 30 | Trần cao hơn |
 | Shop | Shop gộp: nội thất, gói Gem giữ chỗ | Nạp tiền thật (sau, như D-007) |
 | Online khác | Nhiệm vụ, Hộp quà, Hồ sơ (giữ; sửa việc nhắc AFK/nâng cấp quán) | |
 
@@ -205,11 +207,12 @@ Bản đầu Kattery chỉ có những gì dưới đây; thứ không có trong
 | Nguyên liệu hiếm | 2 | Ải thường, ải boss |
 | Món đã nấu | 6 (mỗi ngày chọn 3 làm món hot; mỗi món 2 nguyên liệu, ít nhất 2 món cần nguyên liệu hiếm) | Bếp |
 | Bản thiết kế | 2 = cấp 2, cấp 3, dùng chung cho 4 công trình | Ải boss |
-| Nguyên liệu thăng cấp | 1 (mốc 20 → 30) | Ải boss |
+| Nguyên liệu thăng cấp | 3 (I: 20 → 30, II: 30 → 40, III để dành) | Ải boss, màn Khó |
+| Lọ EXP | 3 (20, 100, 500 EXP) | Trận, lên cấp người chơi |
 | Vé quét | 1 | Chốt ở spec Trận |
 | Mảnh nhân vật | 1 mỗi nhân vật trong banner | Gacha trùng |
 
-**Người chơi mới bắt đầu với (đề xuất 🎨):** nhân vật chính (class Vua) + 4 nhân vật Xe, Tượng, Mã, Tốt (đủ đặt 5/6 quân; Hậu lấy từ gacha), một ít Coin và Gem, Inventory có sẵn ít nguyên liệu để nấu món đầu tiên trong hướng dẫn. Công trình: chưa có gì; hướng dẫn cho xây **Bếp đầu tiên** (user chốt), rồi 1 công trình farm. Nhân vật trong banner hiện có được gán class cờ, mỗi class ít nhất 1 người.
+**Người chơi mới bắt đầu với (đề xuất 🎨):** Cát (class Vua) + nữ chính (class Mã), một ít Coin và Gem, Inventory có sẵn ít nguyên liệu để nấu món đầu tiên trong hướng dẫn. Công trình: chưa có gì; hướng dẫn cho xây **Bếp đầu tiên** (user chốt), rồi 1 công trình farm. Nhân vật trong banner hiện có được gán class cờ, mỗi class ít nhất 1 người.
 
 ### 7.2 Thứ tự làm
 

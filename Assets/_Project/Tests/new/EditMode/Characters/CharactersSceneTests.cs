@@ -64,14 +64,17 @@ namespace BunDauPeo.Tests
         // Server giữ đúng đội và đủ Coin; ví hiện 0 cho tới khi test nạp. Lưu bản đệm hỏng khi _persistOk = false.
         private CharacterLevelService MakeLevels(Roster roster, CharacterCatalog catalog)
         {
-            var data = new GameData { Leveling = new LevelingData { CharacterLevelCap = 20, CoinPerTargetLevel = 100 } };
+            var data = CharacterLevelRulesTests.Data();
+            data.Characters.Clear();
+            _save.Items.Add(new ItemCount("item_exp_s", 10));
             foreach (var id in _save.OwnedCharacterIds) data.Characters.Add(new CharacterData { Id = id, BaseStars = 1 });
             var rig = ServerRig.CreateAsync(data, s =>
             {
                 s.OwnedCharacterIds.AddRange(_save.OwnedCharacterIds);
                 s.Balances.Add(new CurrencyAmount(CurrencyType.Coin, 1000));
+                s.Items.AddRange(_save.Items);
             }).Sync();
-            return new CharacterLevelService(_save, roster, _wallet, catalog, _levelConfig, rig.Server, rig.Gate, state =>
+            return new CharacterLevelService(_save, roster, _wallet, catalog, data, rig.Server, rig.Gate, state =>
             {
                 ServerStateApplier.Apply(_save, state);
                 _wallet.NotifyChanged();

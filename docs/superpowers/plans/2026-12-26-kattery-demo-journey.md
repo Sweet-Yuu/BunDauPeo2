@@ -78,6 +78,8 @@
 | 5 | **H-c** Bộ hướng dẫn và mở đầu | 9–12 | Opus 5.6 high; review độc lập xhigh | **DỪNG CHƠI THỬ B:** user chơi từ intro tới hết bài 6 trên web và điện thoại. Hỏi: chỗ nào khó hiểu, chỗ nào dài, muốn đổi lời nào. Review theo Review Focus 1, 2, 3 |
 | 6 | **H-d** Các bài sau và kiểm cuối | 13–16 | Opus 5.6 medium | Số đo, báo cáo cuối kênh |
 
+Số gốc H-a (đo 2026-12-26 trên `c4f11f7e`, trước khi sửa): EditMode 2468/2475, PlayMode 146/161, dotnet 69/69, 0 đỏ.
+
 Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý về **con số** hoặc **lời thoại** thì sửa asset ngay trong phiên; góp ý đổi **luật** thì báo 🧭 để 🎨 sửa spec.
 
 ### Đổi ở kế hoạch Quán (Q-c, Q-d, Q-e làm theo bảng này)
@@ -110,16 +112,16 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
 
 **Luật:** Coin = `CoinPerExp × ExpUsed`, `ExpUsed` là EXP thật sự vào thanh (phần tràn khi chạm trần không tính tiền). Mã lỗi: id lạ, số âm, vật phẩm không phải lọ, hoặc bớt **một** lọ bất kỳ đã bỏ mà vẫn tới trần → `Invalid`; thiếu lọ → `NotEnoughItems`; thiếu Coin → `NotEnoughCoin`; đang ở trần → `MaxLevel`. Thăng cấp khi chưa ở trần → `Locked`; không còn bậc → `MaxLevel`.
 
-- [ ] **Test trước (đỏ)** `Tests/new/EditMode/Characters/CharacterLevelRulesTests.cs`:
+- [x] **Test trước (đỏ)** `Tests/new/EditMode/Characters/CharacterLevelRulesTests.cs`:
   - `Player_ExpTable_Total7970_Level30`; `Player_Level2_After10_Level3_After20_Level4_After30_Level5_After70`; `Player_AtMax_ExpStops_NoOverflow`.
   - `LevelRewards_2To10_OneMedium_11To20_TwoMedium_21To30_OneLarge`; `AddExp_ThreeLevelsAtOnce_GrantsAll`.
   - `Level1To2_40Exp_2SmallPotions_120Coin`; `OneLarge_ManyLevels_KeepsRemainder` (1 lọ Lớn từ cấp 1: 40+60+80+100+120 = 400 → cấp 6, dư 100, 1.500 Coin).
   - `AtCap20_Rejected`; `OverflowAtCap_NotCharged`; `RedundantPotion_Invalid`; `MissingPotion_NothingSpent`; `MissingCoin_NothingSpent`.
   - `PickOneLevel_UsesSmallFirst`; `PickMax_StopsAtCoin`; `PickMax_StopsAtCap_NoRedundant`; `Pick_NothingAffordable_Empty`.
   - `Ascend_20To30_One01_2000Coin`; `Ascend_30To40_One02_5000Coin`; `Ascend_BelowCap_Locked`; `Ascend_At40_MaxLevel`; `OldEntry_NoExpNoAscension_Loads`.
-- [ ] **Viết** cho xanh. Sửa mọi nơi gọi `AddExp`, `ExpBase`, `CharacterLevelCap`, `CoinPerTargetLevel` (gồm `DevAddPlayerLevels` và các file test dùng `LevelingData`).
-- [ ] `ServerState.Clone()` chép field mới của `CharacterLevels`; mở rộng `Clone_IsDeep_ForEveryListField`.
-- [ ] Chạy test: 0 đỏ.
+- [x] **Viết** cho xanh. Sửa mọi nơi gọi `AddExp`, `ExpBase`, `CharacterLevelCap`, `CoinPerTargetLevel` (gồm `DevAddPlayerLevels` và các file test dùng `LevelingData`).
+- [x] `ServerState.Clone()` chép field mới của `CharacterLevels`; mở rộng `Clone_IsDeep_ForEveryListField`.
+- [x] Chạy test: 0 đỏ.
 
 ### Task 2: Thưởng ngẫu nhiên, thứ tự màn, mở khoá (spec 3.3, 4.1, 4.3, 6.2)
 
@@ -132,11 +134,11 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
 
 **Server từ chối `Locked` khi chưa mở:** `GachaPull`, `GachaFreePull` (`Gacha`); nấu món trend (`Trend`); `BuyFurniture` (`Decor`); `UnlockFloor` (`Floor2`); câu cá (`Fishing`); `AscendCharacter` (`Ascend`). Công trình và mèo khách đã tự kiểm bằng dữ liệu riêng.
 
-- [ ] **Test trước** `Tests/new/EditMode/Combat/StageRewardTests.cs`: `Ticket_30Percent_1To2_FixedSeed` (10.000 lần: 28–32% có vé, chỉ ra 1 hoặc 2); `Sweep_NeverRollsRandom`; `SameRequestId_SameLucky_NotGrantedTwice`; `Lucky_InventoryFull_GoesToMail`; `HardFirst_NeedsStage210_NotStage310`; `Stage31_NeedsStage210`.
-- [ ] **Test trước** `Tests/new/EditMode/Core/FeatureRulesTests.cs`: `Unknown_IsOpen`; `ByLevel`; `ByStage`; `BothConditions_NeedBoth`; và một test từ chối cho mỗi dòng server ở trên.
-- [ ] **Test trước** trong `Tests/new/EditMode/Cafe/`: `FirstCookEver_10s_SecondCook_1800s`; `FirstBuild_Farm_Gives10_UpgradeGivesNone`; `FirstBuild_InventoryFull_RestToMail`; `FirstFishingEver_NoTurnUsed_SecondUsesTurn`.
-- [ ] **Viết** cho xanh. Tung thưởng dùng `ctx.Random`, sau khi đã xác nhận trận thắng. Quà xây công trình trao lúc gọi `Build`.
-- [ ] Chạy test: 0 đỏ.
+- [x] **Test trước** `Tests/new/EditMode/Combat/StageRewardTests.cs`: `Ticket_30Percent_1To2_FixedSeed` (10.000 lần: 28–32% có vé, chỉ ra 1 hoặc 2); `Sweep_NeverRollsRandom`; `SameRequestId_SameLucky_NotGrantedTwice`; `Lucky_InventoryFull_GoesToMail`; `HardFirst_NeedsStage210_NotStage310`; `Stage31_NeedsStage210`.
+- [x] **Test trước** `Tests/new/EditMode/Core/FeatureRulesTests.cs`: `Unknown_IsOpen`; `ByLevel`; `ByStage`; `BothConditions_NeedBoth`; và một test từ chối cho mỗi dòng server ở trên.
+- [x] **Test trước** trong `Tests/new/EditMode/Cafe/`: `FirstCookEver_10s_SecondCook_1800s`; `FirstBuild_Farm_Gives10_UpgradeGivesNone`; `FirstBuild_InventoryFull_RestToMail`; `FirstFishingEver_NoTurnUsed_SecondUsesTurn`.
+- [x] **Viết** cho xanh. Tung thưởng dùng `ctx.Random`, sau khi đã xác nhận trận thắng. Quà xây công trình trao lúc gọi `Build`.
+- [x] Chạy test: 0 đỏ.
 
 ### Task 3: Lệnh hướng dẫn và nối server (spec 5.1, 7.1, 8.4)
 
@@ -146,35 +148,35 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
 - `IGameServer`: `LevelUpCharacterAsync(string requestId, string characterId, List<ItemCount> potions)`, `AscendCharacterAsync(string requestId, string characterId)`, `TutorialPullAsync(string requestId)`, `FinishTutorialAsync(string requestId, string id)`.
 - `ServerProtocol.Version = 8`, `MinProtocolVersion = 8`.
 
-- [ ] **Test trước** `Tests/new/EditMode/Gacha/TutorialPullTests.cs`: `Gives_MamTom_NoGem_PityUnchanged`; `CountsForFirstPullMission`; `SecondCall_Rejected_AlreadyClaimed`; `SameRequestId_SameResult_OneCharacter`; `BeforeGachaOpen_Locked`; `AlreadyOwned_GivesFragments`.
-- [ ] **Test trước** `Tests/new/EditMode/Core/FinishTutorialTests.cs`: `Adds_Once`; `UnknownId_Invalid`; `StoryOnly_StarUp_Rejected_Locked`; `Reset_ClearsTutorials`; `Bootstrap_OldAccount_KeepsFiveCats_GetsTwoNew`.
-- [ ] **Viết** handler, `LocalGameServer`, `UgsGameServer`, `ServerModule`. Module thêm test trong `ServerModule/BunDauPeoServer.Tests/`: `TutorialPull_Twice_OneCharacter`, `LevelUp_LockedAscend_Rejected`, `OldProtocol7_ClientTooOld`.
-- [ ] `dotnet test ServerModule/BunDauPeoServer.sln` và chạy test: 0 đỏ.
+- [x] **Test trước** `Tests/new/EditMode/Gacha/TutorialPullTests.cs`: `Gives_MamTom_NoGem_PityUnchanged`; `CountsForFirstPullMission`; `SecondCall_Rejected_AlreadyClaimed`; `SameRequestId_SameResult_OneCharacter`; `BeforeGachaOpen_Locked`; `AlreadyOwned_GivesFragments`.
+- [x] **Test trước** `Tests/new/EditMode/Core/FinishTutorialTests.cs`: `Adds_Once`; `UnknownId_Invalid`; `StoryOnly_StarUp_Rejected_Locked`; `Reset_ClearsTutorials`; `Bootstrap_OldAccount_KeepsFiveCats_GetsTwoNew`.
+- [x] **Viết** handler, `LocalGameServer`, `UgsGameServer`, `ServerModule`. Module thêm test trong `ServerModule/BunDauPeoServer.Tests/`: `TutorialPull_Twice_OneCharacter`, `LevelUp_LockedAscend_Rejected`, `OldProtocol7_ClientTooOld`.
+- [x] `dotnet test ServerModule/BunDauPeoServer.sln` và chạy test: 0 đỏ.
 
 ### Task 4: Dữ liệu và hai nhân vật truyện (spec 3.1–3.3, 5.1–5.3, 8.1, 8.2)
 
 **Interfaces — Produces:** `FeatureUnlockConfig : ScriptableObject` (danh sách `Id`, `PlayerLevel`, `StageDefinition Stage`) tại `Core/Data/new/`. `DemoDataSetup.Apply()` là hàm Editor chạy một lần (`-executeMethod BunDauPeo.EditorTools.DemoDataSetup.Apply`), chạy lại lần hai không đổi gì. Chưa đụng dữ liệu màn (Task 7).
 
-- [ ] **Test trước** `Tests/new/EditMode/EditorBuild/DemoDataTests.cs`, đọc asset thật:
+- [x] **Test trước** `Tests/new/EditMode/EditorBuild/DemoDataTests.cs`, đọc asset thật:
   - `PlayerExp_MatchesSpec`; `Potions_20_100_500`; `Ascension_Costs`; `Buildings_UnlockLevels` (Bếp 4/14/22, Ao cá 5/15/24, Trại sữa 6/16/26, Vườn trà 7/17/28); `Kitchen_FirstBuild_3s`; `Guest_Level8`.
   - `Features_MatchSpec`: cấp 2 `characters, inventory, story`; 3 `gacha, formation, auto_arrange`; 4 `build, hot, missions, shop`; 9 `fishing`; 10 `trend`; 11 `decor`; 12 `floor2`; `ascend` cần `st_1_10`; `hard` cần `st_2_10`.
   - `Starters_CatAndHeroine_Only`; `Cat_KingClass_70_18_10`; `Cat_RarityR_OneStar`; `Cat_NoFragmentItem_ValidatePasses`; `Heroine_KnightClass_118_33_25`; `StoryOnly_NotInBanner`; `OldKing_NotInBanner_AssetStillExists`; `Banner_FiveCharacters`; `NewGame_10Fish10Milk10Tea_1500Gem_500Coin`; `FirstPull_IsMamTom`.
-- [ ] **Viết** `DemoDataSetup.Apply()`: tạo `char_cat`, `char_heroine` (class, chiêu theo bảng spec 5.1; cả hai bậc R, 1 sao, không tạo vật phẩm mảnh vì chưa nâng sao; hình tạm dùng lại hình của `char_nem_chua` và `char_cha_com`), `item_exp_s/m/l`, `item_ascension_02/03`; ghi các số trên. `ExtendStarters` và `StarterIds` cũ đổi theo, để `ProjectSetup.Run` không ghi ngược lại. Trước khi ghi đè một số đã có, in giá trị cũ ra Console và chép vào báo cáo.
-- [ ] Tên hiện ra: `char_cat` "Cát"/"Sandy"; `char_heroine` "Nữ chính"/"Heroine", tên tạm tới khi user đặt.
-- [ ] `GameDataBuilder` đưa field mới sang `GameData`; `Validate` báo lỗi: nhân vật `StoryOnly` nằm trong banner, tính năng trỏ màn không có, lọ có `ExpValue < 1`, `CharacterLevelCaps.Count != Ascensions.Count + 1`. Xuất lại `GameData.json`.
-- [ ] Nút Nâng cấp hiện có tạm gọi `PickOneLevel` để màn Nhân vật vẫn dùng được tới Task 8. Sửa các test dựa vào 5 mèo khởi đầu.
-- [ ] Chạy test, `dotnet test`: 0 đỏ. PlayMode đủ bộ: 0 đỏ.
+- [x] **Viết** `DemoDataSetup.Apply()`: tạo `char_cat`, `char_heroine` (class, chiêu theo bảng spec 5.1; cả hai bậc R, 1 sao, không tạo vật phẩm mảnh vì chưa nâng sao; hình tạm dùng lại hình của `char_nem_chua` và `char_cha_com`), `item_exp_s/m/l`, `item_ascension_02/03`; ghi các số trên. `ExtendStarters` và `StarterIds` cũ đổi theo, để `ProjectSetup.Run` không ghi ngược lại. Trước khi ghi đè một số đã có, in giá trị cũ ra Console và chép vào báo cáo.
+- [x] Tên hiện ra: `char_cat` "Cát"/"Sandy"; `char_heroine` "Nữ chính"/"Heroine", tên tạm tới khi user đặt.
+- [x] `GameDataBuilder` đưa field mới sang `GameData`; `Validate` báo lỗi: nhân vật `StoryOnly` nằm trong banner, tính năng trỏ màn không có, lọ có `ExpValue < 1`, `CharacterLevelCaps.Count != Ascensions.Count + 1`. Xuất lại `GameData.json`.
+- [x] Nút Nâng cấp hiện có tạm gọi `PickOneLevel` để màn Nhân vật vẫn dùng được tới Task 8. Sửa các test dựa vào 5 mèo khởi đầu.
+- [x] Chạy test, `dotnet test`: 0 đỏ. PlayMode đủ bộ: 0 đỏ.
 
 ### Task 5: Nút chưa mở, tô tối (spec 3.3; khung E, F)
 
 **Interfaces — Produces:** `sealed class FeatureGate` (đăng ký ở `ServiceLocator`): `bool IsOpen(string id)`, `string Hint(string id)` ("Mở ở cấp 9" / "Thắng 2-10 để mở"), `bool IsNew(string id)`, `void MarkSeen(string id)`, `event Action Changed`. `GateButton : MonoBehaviour` có `_featureId`, gắn cạnh `Button`.
 
-- [ ] **Test trước** `Tests/new/EditMode/UI/FeatureGateTests.cs`: `Hint_LevelFirst_ThenStage`; `LevelUp_RaisesChanged_Once`; `IsNew_UntilSeen_SurvivesReload`; `OldAccount_NothingNewOnFirstOpen`; `GateButton_Locked_DarkNoPadlock_TapShowsHint`; `GateButton_Unlock_LightsUp`.
-- [ ] **Viết.** `PlayerSave.SeenFeatures : List<string>`, Reset xoá. Gắn `GateButton` bằng builder cho: thanh dưới (Nhân vật, Cốt truyện, Gacha), nút bên phải của quán (Kho, Xây, Hot, Nhiệm vụ, Shop), nút Đội hình ở sảnh (`FormationButton_PH_110x110`). **Không** khoá trang Đội hình trước trận: 1-2 dùng trang đó khi người chơi mới cấp 2. Test `FormationPage_BeforeBattle_OpensAtLevel2`. Dòng báo hiện khoảng 2 giây.
-- [ ] Màn Chọn chế độ: bỏ hình ổ khoá; thẻ Khó dùng `hard`; ba thẻ còn lại tối, ghi "Sắp có".
-- [ ] Popup lên cấp liệt kê thứ vừa mở và lọ được thưởng (khung F). Test `LevelUpPopup_ShowsUnlockedAndPotions`.
-- [ ] Sửa câu chữ ở các tài liệu trong bảng **spec 8.3** (user đã duyệt cùng spec), đúng cột "Đề nghị". Không sửa dòng nào khác của `vision.md`.
-- [ ] Chụp màn quán ở cấp 1, 3, 4 so với khung E, F. Chạy test: 0 đỏ. Review độc lập xhigh. Hết phiên H-a.
+- [x] **Test trước** `Tests/new/EditMode/UI/FeatureGateTests.cs`: `Hint_LevelFirst_ThenStage`; `LevelUp_RaisesChanged_Once`; `IsNew_UntilSeen_SurvivesReload`; `OldAccount_NothingNewOnFirstOpen`; `GateButton_Locked_DarkNoPadlock_TapShowsHint`; `GateButton_Unlock_LightsUp`.
+- [x] **Viết.** `PlayerSave.SeenFeatures : List<string>`, Reset xoá. Gắn `GateButton` bằng builder cho: thanh dưới (Nhân vật, Cốt truyện, Gacha), nút bên phải của quán (Kho, Xây, Hot, Nhiệm vụ, Shop), nút Đội hình ở sảnh (`FormationButton_PH_110x110`). **Không** khoá trang Đội hình trước trận: 1-2 dùng trang đó khi người chơi mới cấp 2. Test `FormationPage_BeforeBattle_OpensAtLevel2`. Dòng báo hiện khoảng 2 giây.
+- [x] Màn Chọn chế độ: bỏ hình ổ khoá; thẻ Khó dùng `hard`; ba thẻ còn lại tối, ghi "Sắp có".
+- [x] Popup lên cấp liệt kê thứ vừa mở và lọ được thưởng (khung F). Test `LevelUpPopup_ShowsUnlockedAndPotions`.
+- [x] Sửa câu chữ ở các tài liệu trong bảng **spec 8.3** (user đã duyệt cùng spec), đúng cột "Đề nghị". Không sửa dòng nào khác của `vision.md`.
+- [x] Chụp màn quán ở cấp 1, 3, 4 so với khung E, F. Chạy test: 0 đỏ. Review độc lập xhigh. Hết phiên H-a.
 
 ---
 

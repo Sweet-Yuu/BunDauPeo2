@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c49cd4d09a9167345bc069c8bb4d7f34, type: 3}
+  m_Name: FeatureUnlockConfig
+  m_EditorClassIdentifier: BunDauPeo.Core::BunDauPeo.Core.FeatureUnlockConfig
+  _features:
+  - Id: characters
+    PlayerLevel: 2
+    Stage: {fileID: 0}
+  - Id: inventory
+    PlayerLevel: 2
+    Stage: {fileID: 0}
+  - Id: story
+    PlayerLevel: 2
+    Stage: {fileID: 0}
+  - Id: gacha
+    PlayerLevel: 3
+    Stage: {fileID: 0}
+  - Id: formation
+    PlayerLevel: 3
+    Stage: {fileID: 0}
+  - Id: auto_arrange
+    PlayerLevel: 3
+    Stage: {fileID: 0}
+  - Id: build
+    PlayerLevel: 4
+    Stage: {fileID: 0}
+  - Id: hot
+    PlayerLevel: 4
+    Stage: {fileID: 0}
+  - Id: missions
+    PlayerLevel: 4
+    Stage: {fileID: 0}
+  - Id: shop
+    PlayerLevel: 4
+    Stage: {fileID: 0}
+  - Id: fishing
+    PlayerLevel: 9
+    Stage: {fileID: 0}
+  - Id: trend
+    PlayerLevel: 10
+    Stage: {fileID: 0}
+  - Id: decor
+    PlayerLevel: 11
+    Stage: {fileID: 0}
+  - Id: floor2
+    PlayerLevel: 12
+    Stage: {fileID: 0}
+  - Id: ascend
+    PlayerLevel: 0
+    Stage: {fileID: 11400000, guid: 7ba0f2271f1432b4bb62883ddae53b36, type: 2}
+  - Id: hard
+    PlayerLevel: 0
+    Stage: {fileID: 11400000, guid: 2b3d119fe92ad754e965d14b6e1fd9d5, type: 2}

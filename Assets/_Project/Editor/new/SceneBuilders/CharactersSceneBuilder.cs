@@ -191,6 +191,7 @@ namespace BunDauPeo.EditorTools
             GachaSceneBuilder.Place(title.rectTransform, TopLeft, TopLeft, new Vector2(50, -40), new Vector2(800, 90));
             var body = GachaSceneBuilder.NewText("BodyText", box, font, "", 40, TextAnchor.UpperCenter, Color.white);
             GachaSceneBuilder.Place(body.rectTransform, TopLeft, TopLeft, new Vector2(50, -160), new Vector2(800, 220));
+            GateBuilder.FitBody(body);
             var ok = Labeled(GachaSceneBuilder.NewButton("LevelUpOkBtn_PH_320x100", box, sprite, font, "", ButtonColor, BottomCenter, new Vector2(0, 40), new Vector2(320, 100)),
                 "level.up_ok");
             NavBarBuilder.OverBar(root);

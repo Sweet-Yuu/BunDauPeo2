@@ -327,6 +327,7 @@ namespace BunDauPeo.PlayModeTests
         public IEnumerator ChessBattle_HoldSkill_ShowsTip_ReleaseHides()
         {
             yield return BootToLobby();
+            ChessSteps.OldCats();
             ChessBattleView view = null;
             EffectTipView tip = null;
             foreach (var language in new[] { Language.En, Language.Vi })

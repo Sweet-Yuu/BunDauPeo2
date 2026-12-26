@@ -250,6 +250,7 @@ namespace BunDauPeo.EditorTools
             menu.Root.SetAsLastSibling();
             WireBuildHud(canvas, lobbyHud, placeController);
 
+            GateBuilder.Attach(canvas);
             ProjectSetup.WirePopupMotion(scene);
             UiArt.Apply(scene);
             EditorSceneManager.SaveScene(scene, scenePath);
@@ -686,13 +687,12 @@ namespace BunDauPeo.EditorTools
             bannerText.fontStyle = FontStyle.Bold;
             FitText(bannerText, 24, 44);
 
-            // Shop khoá: nút tròn xám, ổ khoá ở nửa trên, chữ ở nửa dưới.
+            // Shop: nút tròn xám, chữ ở nửa dưới; chưa mở thì GateButton tô tối.
             var shop = LabelButton("HubRoundBtnShop_PH_110x110", hud, knob, font, "hub.shop", GreyButton, new Vector2(1, 0), new Vector2(-20, 140), new Vector2(110, 110));
             ((Image)shop.targetGraphic).type = Image.Type.Simple;
             var shopText = shop.GetComponentInChildren<Text>();
             shopText.fontSize = 28;
             shopText.rectTransform.offsetMax = new Vector2(0, -60);
-            NavBarBuilder.BuildLock((RectTransform)shop.transform, "ShopLock_PH_40x48", new Vector2(0, 20));
             return (avatar, banner, shop);
         }
 

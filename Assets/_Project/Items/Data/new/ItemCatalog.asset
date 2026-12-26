@@ -33,4 +33,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 691f3360df451734cbfd38abaf65a809, type: 2}
   - {fileID: 11400000, guid: b3bb1b2ed19ca5748abd73f2ed5a5d7e, type: 2}
   - {fileID: 11400000, guid: 881bbab34ef7cf948bbbe641ef3c2246, type: 2}
+  - {fileID: 11400000, guid: 3951826d6f449d64cb9f3eb8414de04b, type: 2}
+  - {fileID: 11400000, guid: 956cb2dd9a71e69449917e94a3a417fb, type: 2}
+  - {fileID: 11400000, guid: 31052e46ee7ef5c469b13f402ae540a6, type: 2}
+  - {fileID: 11400000, guid: c7dbc7500116fe64b8a52c5d1ca6f927, type: 2}
+  - {fileID: 11400000, guid: f8c4e45736cebed43a2f4e181b5ee5e4, type: 2}
   _ingredientCap: 300

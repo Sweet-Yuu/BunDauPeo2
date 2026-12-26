@@ -22,6 +22,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private int _leftoverPercent = 70;
         [SerializeField] private int _cookSlots = 3;
         [SerializeField] private int _cookSeconds = 1800;
+        [Tooltip("Mẻ đầu tiên trong đời của người chơi, để bài hướng dẫn không phải chờ. 0 = như mọi mẻ.")]
+        [SerializeField] private int _firstCookSeconds = 10;
         [SerializeField] private int _hotCommons = 2;
         [SerializeField] private int _hotTrends = 1;
         [Tooltip("Coin mở từng tầng, bắt đầu từ tầng 2.")]
@@ -71,7 +73,7 @@ namespace BunDauPeo.Restaurant
         {
             var data = new CafeData
             {
-                SecondsPerGem = _secondsPerGem, LeftoverPercent = _leftoverPercent, CookSlots = _cookSlots, CookSeconds = _cookSeconds,
+                SecondsPerGem = _secondsPerGem, LeftoverPercent = _leftoverPercent, CookSlots = _cookSlots, CookSeconds = _cookSeconds, FirstCookSeconds = _firstCookSeconds,
                 HotCommons = _hotCommons, HotTrends = _hotTrends, FloorCoinCosts = new List<long>(_floorCoinCosts),
             };
             foreach (var b in _buildings) if (b != null) data.Buildings.Add(b.ToData());

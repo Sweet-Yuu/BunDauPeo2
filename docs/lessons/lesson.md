@@ -26,6 +26,11 @@
 
 ## Đang hiệu lực
 
+### L-107 — Lấy một mảng Transform rồi xoá con giữa chừng làm builder hỏng (2026-12-26)  #scene-prefab #script
+- Triệu chứng: `GateBuilder.Build` ném `MissingReferenceException` ngay lần chạy đầu; review độc lập thấy lỗi trước khi mình đọc log.
+- Nguyên nhân gốc: `GetComponentsInChildren` chụp một lần, `DestroyImmediate(padlock)` ở vòng đầu, vòng sau đọc `.name` của vật đã xoá.
+- Luật từ nay: builder có `DestroyImmediate` thì mọi lần tra mảng đã chụp phải lọc `t != null`, hoặc xoá sau khi tra xong. Hàm builder mới phải có test chạy trên bản sao prefab cũ, không chỉ trên bản đã vá.
+
 ### L-106 — Test chờ 0,5 giây sau `LoadScene` rồi bấm thì raycast không trúng gì (2026-12-26)  #ui #process
 - Triệu chứng: `UiDriver.Click` báo "raycast tại tâm nút không trúng gì" dù nút đã hiện; đổi `yield return null` thành chờ 0,5 giây vẫn đỏ y như cũ.
 - Nguyên nhân gốc: nạp scene lâu hơn 0,5 giây thật nên lệnh chờ hết ngay khung hình đầu, lúc Canvas chưa vẽ lần nào.

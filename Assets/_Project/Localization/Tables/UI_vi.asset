@@ -3569,6 +3569,151 @@ MonoBehaviour:
     m_Localized: "Ch\u01B0a l\xE0m \u0111\u01B0\u1EE3c, th\u1EED l\u1EA1i nh\xE9"
     m_Metadata:
       m_Items: []
+  - m_Id: 3730726369587200
+    m_Localized: "M\u1EDF \u1EDF c\u1EA5p {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245440
+    m_Localized: "Th\u1EAFng {0} \u0111\u1EC3 m\u1EDF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245441
+    m_Localized: " \xB7 +{0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245442
+    m_Localized: "M\u1EDF: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245443
+    m_Localized: "{0} c\u1EA5p {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245444
+    m_Localized: "Nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245445
+    m_Localized: "Kho \u0111\u1ED3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245446
+    m_Localized: "C\u1ED1t truy\u1EC7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245447
+    m_Localized: Gacha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245448
+    m_Localized: "\u0110\u1ED9i h\xECnh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245449
+    m_Localized: "T\u1EF1 x\u1EBFp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245450
+    m_Localized: "X\xE2y d\u1EF1ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245451
+    m_Localized: "M\xF3n hot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245452
+    m_Localized: "Nhi\u1EC7m v\u1EE5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245453
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245454
+    m_Localized: "C\xE2u c\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245455
+    m_Localized: "M\xF3n trend"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245456
+    m_Localized: "Trang tr\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245457
+    m_Localized: "T\u1EA7ng 2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245458
+    m_Localized: "Qu\xE0 x\xE2y c\xF4ng tr\xECnh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828352
+    m_Localized: "L\u1ECD EXP nh\u1ECF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828353
+    m_Localized: "Cho m\u1ED9t m\xE8o 20 EXP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828354
+    m_Localized: "Nh\u1EADn t\u1EEB: th\u1EAFng tr\u1EADn, l\xEAn c\u1EA5p ng\u01B0\u1EDDi
+      ch\u01A1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670272
+    m_Localized: "L\u1ECD EXP v\u1EEBa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670273
+    m_Localized: "Cho m\u1ED9t m\xE8o 100 EXP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670274
+    m_Localized: "Nh\u1EADn t\u1EEB: th\u1EAFng tr\u1EADn, l\xEAn c\u1EA5p ng\u01B0\u1EDDi
+      ch\u01A1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487424
+    m_Localized: "L\u1ECD EXP l\u1EDBn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487425
+    m_Localized: "Cho m\u1ED9t m\xE8o 500 EXP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487426
+    m_Localized: "Nh\u1EADn t\u1EEB: th\u1EAFng tr\u1EADn, l\xEAn c\u1EA5p ng\u01B0\u1EDDi
+      ch\u01A1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029888
+    m_Localized: "\u0110\xE1 th\u0103ng c\u1EA5p II"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029889
+    m_Localized: "D\xF9ng \u0111\u1EC3 th\u0103ng c\u1EA5p m\xE8o l\u1EA7n th\u1EE9
+      hai."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029890
+    m_Localized: "Nh\u1EADn t\u1EEB: th\u1EAFng m\xE0n 2-10"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733453766656
+    m_Localized: "\u0110\xE1 th\u0103ng c\u1EA5p III"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733457960960
+    m_Localized: "D\xF9ng \u0111\u1EC3 th\u0103ng c\u1EA5p m\xE8o l\u1EA7n th\u1EE9
+      ba."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733457960961
+    m_Localized: "Nh\u1EADn t\u1EEB: m\xE0n Kh\xF3"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

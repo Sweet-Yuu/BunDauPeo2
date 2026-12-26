@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using BunDauPeo.Boot;
 using BunDauPeo.Characters;
@@ -25,6 +26,35 @@ namespace BunDauPeo.PlayModeTests
         public const string WinMapButton = "WinMapButton_PH_420x110", WinNextButton = "WinNextButton_PH_420x110",
             LoseMapButton = "LoseMapButton_PH_380x110", LoseFormationButton = "LoseFormationButton_PH_380x110",
             LoseRetryButton = "LoseRetryButton_PH_380x110", TipGoButton = "TipGoButton_PH_170x90";
+
+        // Tài khoản mới còn khoá gần hết nút (spec hành trình 3.3). Test không nói về mở khoá thì mở sẵn; server Local dùng chung GameData này.
+        public static void OpenFeatures()
+        {
+            foreach (var feature in ServiceLocator.Get<GameData>().Features)
+            {
+                feature.PlayerLevel = 0;
+                feature.StageId = "";
+            }
+
+            ServiceLocator.Get<FeatureGate>().NotifyStateApplied();
+        }
+
+        // Năm mèo của tài khoản cũ, nâng sao được. Cát và nữ chính của tài khoản mới thì không.
+        public static void OldCats()
+        {
+            var server = (LocalGameServer)ServiceLocator.Get<IGameServer>();
+            server.State.OwnedCharacterIds = new List<string> { "char_nem_chua", "char_cha_com", "char_dau_phu", "char_long_doi", "char_mam_tom" };
+            Object.FindFirstObjectByType<GameBootstrap>().Session.ApplyServerState(server.State);
+        }
+
+        // Coin thưởng của các cấp người chơi đạt được từ sau fromLevel tới giờ.
+        public static long LevelUpCoin(int fromLevel)
+        {
+            var sum = 0L;
+            for (var level = fromLevel + 1; level <= ServiceLocator.Get<PlayerLevelService>().Level; level++)
+                sum += ServiceLocator.Get<GameData>().Leveling.LevelUpRewardCoinPerLevel * level;
+            return sum;
+        }
 
         // Vua trước, rồi mèo nào còn vừa ô và số suất thì vào.
         public static FormationService SaveTeam()

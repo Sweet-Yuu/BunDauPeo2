@@ -749,6 +749,14 @@ MonoBehaviour:
     m_Localized: Oh, a Golden Fish! May I have it?
     m_Metadata:
       m_Items: []
+  - m_Id: 3725831994306560
+    m_Localized: Sandy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3725832124329984
+    m_Localized: Heroine
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

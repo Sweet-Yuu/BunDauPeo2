@@ -159,6 +159,7 @@ MonoBehaviour:
   _itemCatalog: {fileID: 11400000, guid: 444c5fc0cdb62db41be717f8c348ab52, type: 2}
   _chessConfig: {fileID: 11400000, guid: f924d5c7bc309b04dbd9a5d04482e03a, type: 2}
   _cafeConfig: {fileID: 11400000, guid: 0b9a112b1fdcb8f4ca26661d7c9b5ea5, type: 2}
+  _featureConfig: {fileID: 11400000, guid: 4a30cd02798f6b34dac4c36ef35e988c, type: 2}
   _startScene: Title
   _textLoadTimeoutSeconds: 15
 --- !u!4 &1435306805

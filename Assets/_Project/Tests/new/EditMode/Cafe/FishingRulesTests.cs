@@ -20,6 +20,7 @@ namespace BunDauPeo.Tests
         {
             _data = Data();
             _s = State();
+            _s.Cafe.FishedEver = true;
             _random = new System.Random(12345);
             _ids = 0;
             AddBuilding(_s, Pond, 1, At(0, 8, 0));

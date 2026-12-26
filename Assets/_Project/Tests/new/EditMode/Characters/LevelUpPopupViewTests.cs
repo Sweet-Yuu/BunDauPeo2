@@ -1,10 +1,16 @@
+using System.Linq;
 using System.Reflection;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
 using BunDauPeo.EditorTools;
+using BunDauPeo.Items;
+using BunDauPeo.Restaurant;
+using BunDauPeo.Rules;
 using BunDauPeo.UI;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace BunDauPeo.Tests
 {
@@ -57,6 +63,26 @@ namespace BunDauPeo.Tests
             typeof(LevelUpPopupView).GetMethod("OnDisable", Any).Invoke(_popup, null);
             Object.DestroyImmediate(_canvas);
             _popup = null;
+        }
+
+        // Khung F: Coin, lọ được thưởng và thứ vừa mở.
+        [Test]
+        public void LevelUpPopup_ShowsUnlockedAndPotions()
+        {
+            var cafe = AssetDatabase.LoadAssetAtPath<CafeConfig>(CafeDataSetup.ConfigPath);
+            ServiceLocator.Register(cafe);
+            ServiceLocator.Register(ServerDataExport.BuildFromProject(out _));
+            ServiceLocator.Register(new ItemLookup(AssetDatabase.LoadAssetAtPath<ItemCatalog>(ProjectSetup.ItemCatalogPath)));
+            for (var level = 1; level < 4; level++) _save.PlayerExp += _config.ExpToNext(level);
+            EnterLobby();
+
+            _save.PlayerExp += _config.ExpToNext(4);
+            typeof(LevelUpPopupView).GetMethod("Check", Any).Invoke(_popup, null);
+
+            var body = _popup.GetComponentInParent<Canvas>().GetComponentsInChildren<Text>(true).Single(t => t.name == "BodyText").text;
+            StringAssert.Contains(UiText.Format("level.up_body", 5, 1000), body);
+            StringAssert.Contains(UiText.Format("level.up_item", 1, UiText.Get("item.item_exp_m.name")), body);
+            StringAssert.Contains(UiText.Format("level.up_open", cafe.Building(CafeRules.FishPondId).DisplayName), body);
         }
 
         [Test]

@@ -4,6 +4,7 @@ using System.Text;
 using BunDauPeo.Boot;
 using BunDauPeo.Characters;
 using BunDauPeo.Combat;
+using BunDauPeo.Core;
 using BunDauPeo.Gacha;
 using BunDauPeo.Items;
 using BunDauPeo.Missions;
@@ -37,8 +38,9 @@ namespace BunDauPeo.EditorTools
             var leveling = Load<LevelConfig>(ProjectSetup.LevelConfigPath);
             var restaurant = Load<RestaurantConfig>(ProjectSetup.RestaurantConfigPath);
             var chess = Load<ChessConfig>(ProjectSetup.ChessConfigPath);
-            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, HasUiText, chess, cafe);
-            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, chess, cafe);
+            var features = Load<FeatureUnlockConfig>(ProjectSetup.FeatureConfigPath);
+            errors = GameDataBuilder.Validate(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, HasUiText, chess, cafe, features);
+            return GameDataBuilder.Build(characters, banners, stars, combat, newGame, missions, items, leveling, restaurant, chess, cafe, features);
         }
 
         // Chữ Item nằm ở bảng UI; thiếu dòng hoặc để trống ở vi hay en đều là lỗi (spec Item 5.2).

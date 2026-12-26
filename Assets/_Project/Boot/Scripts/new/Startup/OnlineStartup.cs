@@ -390,6 +390,10 @@ namespace BunDauPeo.Boot
             ServiceLocator.Register(_mail);
             var playerLevel = new PlayerLevelService(session.Save, _levelConfig, session.Persist);
             session.StateApplied += playerLevel.NotifyStateApplied;
+            var features = new FeatureGate(session.Save, _data,
+                id => _combatConfig.Stages.TryGet(id, out var stage) ? stage.DisplayName : id, session.Persist);
+            session.StateApplied += features.NotifyStateApplied;
+            ServiceLocator.Register(features);
             var coins = new RestaurantCoinQueue(_server, _gate, session.Wallet, session.ApplyServerState);
             var cafe = new CafeService(session.Save, _data, session.Wallet, _server, _gate, session.ApplyServerState,
                 () => _time.UtcNow, _cafeConfig.SellFlushSeconds);
@@ -417,7 +421,7 @@ namespace BunDauPeo.Boot
                 _server, _gate, session.ApplyServerState);
             ServiceLocator.Register(stars);
 
-            var characterLevels = new CharacterLevelService(session.Save, session.Roster, session.Wallet, _catalog, _levelConfig,
+            var characterLevels = new CharacterLevelService(session.Save, session.Roster, session.Wallet, _catalog, _data,
                 _server, _gate, session.ApplyServerState, StageEarnings);
             ServiceLocator.Register(_starConfig);
             ServiceLocator.Register(_levelConfig);

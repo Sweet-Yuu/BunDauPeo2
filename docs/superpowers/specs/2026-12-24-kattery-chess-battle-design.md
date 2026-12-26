@@ -279,6 +279,8 @@ Ghi tên class bằng chữ màu, nền sáng, dưới chân quân, ở trận v
 
 ## 7. Mười màn chương 1 (đề xuất 🎨)
 
+> **Đổi 2026-12-26:** demo có 35 màn, cấp địch và cách cân ở [spec hành trình](2026-12-26-kattery-demo-journey-design.md) mục 4. Bảng dưới là số đang chạy tới khi phiên H-b thay.
+
 **Số của quân địch gõ riêng từng quân ở màn** (user chốt 2026-12-25, xem 3.1); cột "Cấp đề xuất" chỉ là cấp của đội người chơi và chữ "cấp N" hiện trên quân địch. Số khởi đầu dưới đây là **số tạm** do `ChessDataSetup` điền một lần, user sửa ở Inspector (`st_1_N` → Chess Enemies → Hp, Attack, Crit Percent). Cột cuối: đội khởi đầu (Vua, Xe, Tượng, Mã, Tốt) cùng cấp do bot cầm, 60–100 ván mỗi màn. Số này **chỉ để so các màn với nhau**, không phải tỉ lệ thắng của người thật.
 
 | Màn | Địch | AI | Cấp đề xuất | Bot thắng |
@@ -314,6 +316,8 @@ Cột "Bot thắng" ở trên đo khi địch còn tính theo cấp (trận kéo
 Cách ra số: Vua mất 3,5 đòn (1-1) tới 8 đòn (1-10) của đội khởi đầu đúng cấp, một đòn ≈ 26 × (1 + 2% mỗi cấp); Tốt 1,2 → 1,9 đòn; quân khác theo tỉ lệ máu gốc so với Vua; Tấn công = số gốc × (1 → 2 dần theo màn); Chí mạng = số gốc (Vua 0, Xe 8, Mã 25, Tốt 10, Hậu 20, Tượng 12). 1-10 dài hơn trước vì trước đây đội thua sớm. 1-8 khó hơn 1-9 vì Hậu địch đánh mạnh (71) mà Tượng ở 1-9 yếu. Bot chưa phải người thật.
 
 ## 8. Thưởng và quét
+
+> **Đổi 2026-12-26:** thêm thưởng Ngẫu nhiên và lọ EXP, xem [spec hành trình](2026-12-26-kattery-demo-journey-design.md) mục 4.
 
 - Mỗi màn hai danh sách trong Inspector, gồm Coin, Gem, Item; user tự xếp. **Cố định:** mọi lần thắng, số lượng không ngẫu nhiên. **Một lần:** nhận **thêm** ở lần thắng đầu. Hiện code trả một trong hai, phải sửa thành cộng.
 - Dùng lại trường đang có (`_repeat…` là cố định, `_firstClear…` là một lần), chỉ đổi nhãn Inspector để không mất số đã nhập.

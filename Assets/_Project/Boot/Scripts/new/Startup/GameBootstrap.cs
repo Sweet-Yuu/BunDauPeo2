@@ -25,6 +25,7 @@ namespace BunDauPeo.Boot
         [SerializeField] private ItemCatalog _itemCatalog;
         [SerializeField] private ChessConfig _chessConfig;
         [SerializeField] private CafeConfig _cafeConfig;
+        [SerializeField] private FeatureUnlockConfig _featureConfig;
         [SerializeField] private string _startScene;
         // Quá hạn này mà bảng chữ chưa nạp xong (mạng web lỗi) thì vẫn vào Tiêu đề.
         [SerializeField] private float _textLoadTimeoutSeconds;
@@ -127,6 +128,12 @@ namespace BunDauPeo.Boot
                 return;
             }
 
+            if (_featureConfig == null)
+            {
+                Debug.LogError($"{nameof(GameBootstrap)}: field {nameof(_featureConfig)} is not assigned.", this);
+                return;
+            }
+
             if (_active != null && _active != this)
             {
                 Destroy(gameObject);
@@ -140,7 +147,7 @@ namespace BunDauPeo.Boot
 
             // Dữ liệu cân bằng dựng một lần từ các SO: server Local dùng để chạy luật, máy so mã băm với server thật.
             var gameData = GameDataBuilder.Build(_catalog, _bannerCatalog, _starConfig, _combatConfig, _newGameConfig, _missionCatalog,
-                _itemCatalog, _levelConfig, _restaurantConfig, _chessConfig, _cafeConfig);
+                _itemCatalog, _levelConfig, _restaurantConfig, _chessConfig, _cafeConfig, _featureConfig);
 
             var server = ServerFactory != null
                 ? ServerFactory()

@@ -60,6 +60,8 @@ namespace BunDauPeo.Rules
         public int UnlockedFloors;
         // Cho nhiệm vụ "Nấu mẻ đầu tiên": món bán hết rồi thì không còn dấu vết nào khác.
         public bool CookedEver;
+        // Lượt câu đầu tiên trong đời không trừ lượt.
+        public bool FishedEver;
 
         public CafeState Clone()
         {

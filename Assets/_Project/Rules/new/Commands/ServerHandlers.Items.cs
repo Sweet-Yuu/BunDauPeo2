@@ -10,6 +10,15 @@ namespace BunDauPeo.Rules
     {
         public string CharacterId = "";
         public int Level;
+        public long Exp;
+        public long CoinSpent;
+    }
+
+    [Serializable]
+    public class AscendCharacterPayload
+    {
+        public string CharacterId = "";
+        public int Ascension;
         public long CoinSpent;
     }
 
@@ -41,26 +50,57 @@ namespace BunDauPeo.Rules
     {
         public const long MaxDevCoin = 1_000_000;
 
-        // Một lần một cấp: trừ CoinPerTargetLevel × cấp đích. Cấp chưa có mục = 1.
-        public static HandlerOutcome LevelUpCharacter(ServerState s, GameData data, string characterId)
+        // Dùng lọ EXP (spec hành trình 5.2): mọi tính toán ở CharacterLevelRules.Plan, máy gọi cùng hàm để xem trước.
+        public static HandlerOutcome LevelUpCharacter(ServerState s, GameData data, string characterId, List<ItemCount> potions)
         {
-            if (string.IsNullOrEmpty(characterId) || data.Characters.Find(c => c.Id == characterId) == null)
-                return HandlerOutcome.Reject(CommandCode.Invalid);
-            if (!s.OwnedCharacterIds.Contains(characterId)) return HandlerOutcome.Reject(CommandCode.NotOwned);
+            var refusal = CheckOwned(s, data, characterId);
+            if (refusal != CommandCode.Ok) return HandlerOutcome.Reject(refusal);
+            var entry = CharacterLevelRules.EntryOf(s.CharacterLevels, characterId);
+            var plan = CharacterLevelRules.Plan(data, entry, potions);
+            if (plan.Code != CommandCode.Ok) return HandlerOutcome.Reject(plan.Code);
+            foreach (var line in potions)
+                if (InventoryRules.Count(s, line.Id) < line.Count) return HandlerOutcome.Reject(CommandCode.NotEnoughItems);
+            if (s.Coin < plan.Coin) return HandlerOutcome.Reject(CommandCode.NotEnoughCoin);
 
-            var at = s.CharacterLevels.FindIndex(e => e.CharacterId == characterId);
-            var level = at < 0 ? 1 : Math.Max(1, s.CharacterLevels[at].Level);
-            if (level >= data.Leveling.CharacterLevelCap) return HandlerOutcome.Reject(CommandCode.MaxLevel);
-            var target = level + 1;
-            var cost = data.Leveling.CoinPerTargetLevel * target;
-            if (cost < 0) return HandlerOutcome.Reject(CommandCode.Invalid);
-            if (s.Coin < cost) return HandlerOutcome.Reject(CommandCode.NotEnoughCoin);
+            foreach (var line in potions) InventoryRules.TryRemove(s, line.Id, line.Count);
+            s.Coin -= plan.Coin;
+            entry.Level = plan.Level;
+            entry.Exp = plan.Exp;
+            SetEntry(s, entry);
+            return HandlerOutcome.Ok(s, new LevelUpCharacterPayload { CharacterId = characterId, Level = plan.Level, Exp = plan.Exp, CoinSpent = plan.Coin });
+        }
 
-            s.Coin -= cost;
-            var entry = new CharacterLevelEntry { CharacterId = characterId, Level = target };
+        // Mở trần cấp kế (spec hành trình 5.3): chỉ khi mèo đang ở trần hiện tại.
+        public static HandlerOutcome AscendCharacter(ServerState s, GameData data, string characterId)
+        {
+            var refusal = CheckOwned(s, data, characterId);
+            if (refusal != CommandCode.Ok) return HandlerOutcome.Reject(refusal);
+            if (!FeatureRules.IsOpen(data, s, FeatureRules.Ascend)) return HandlerOutcome.Reject(CommandCode.Locked);
+            var entry = CharacterLevelRules.EntryOf(s.CharacterLevels, characterId);
+            if (entry.Ascension >= data.Leveling.Ascensions.Count) return HandlerOutcome.Reject(CommandCode.MaxLevel);
+            if (entry.Level < CharacterLevelRules.Cap(data.Leveling, entry.Ascension)) return HandlerOutcome.Reject(CommandCode.Locked);
+            var cost = data.Leveling.Ascensions[entry.Ascension];
+            if (InventoryRules.Count(s, cost.ItemId) < cost.Count) return HandlerOutcome.Reject(CommandCode.NotEnoughItems);
+            if (s.Coin < cost.Coin) return HandlerOutcome.Reject(CommandCode.NotEnoughCoin);
+
+            InventoryRules.TryRemove(s, cost.ItemId, cost.Count);
+            s.Coin -= cost.Coin;
+            entry.Ascension++;
+            SetEntry(s, entry);
+            return HandlerOutcome.Ok(s, new AscendCharacterPayload { CharacterId = characterId, Ascension = entry.Ascension, CoinSpent = cost.Coin });
+        }
+
+        static CommandCode CheckOwned(ServerState s, GameData data, string characterId)
+        {
+            if (string.IsNullOrEmpty(characterId) || data.Characters.Find(c => c.Id == characterId) == null) return CommandCode.Invalid;
+            return s.OwnedCharacterIds.Contains(characterId) ? CommandCode.Ok : CommandCode.NotOwned;
+        }
+
+        static void SetEntry(ServerState s, CharacterLevelEntry entry)
+        {
+            var at = s.CharacterLevels.FindIndex(e => e.CharacterId == entry.CharacterId);
             if (at < 0) s.CharacterLevels.Add(entry);
             else s.CharacterLevels[at] = entry;
-            return HandlerOutcome.Ok(s, new LevelUpCharacterPayload { CharacterId = characterId, Level = target, CoinSpent = cost });
         }
 
         // Trừ Coin và ghi món đã mua trong một lần ghi state; máy nhận phần còn thiếu khi áp state (spec Item 7.3).
@@ -69,6 +109,7 @@ namespace BunDauPeo.Rules
         {
             var price = string.IsNullOrEmpty(furnitureId) ? null : data.FurniturePrices.Find(f => f.Id == furnitureId);
             if (price == null || price.CoinCost < 0) return HandlerOutcome.Reject(CommandCode.Invalid);
+            if (!FeatureRules.IsOpen(data, s, FeatureRules.Decor)) return HandlerOutcome.Reject(CommandCode.Locked);
             if (s.Coin < price.CoinCost) return HandlerOutcome.Reject(CommandCode.NotEnoughCoin);
 
             s.Coin -= price.CoinCost;

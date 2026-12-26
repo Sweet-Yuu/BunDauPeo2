@@ -17,7 +17,7 @@ namespace BunDauPeo.Tests
         [SetUp]
         public void SetUp() => _ids = 0;
 
-        // Trần kho 10; cấp nhân vật tối đa 20, giá 100 Coin × cấp đích; ghế 300 Coin; quán tối đa 60 Coin/phút.
+        // Trần kho 10; lọ EXP P 40 EXP, 5 Coin mỗi EXP; ghế 300 Coin; quán tối đa 60 Coin/phút.
         internal static GameData Data() => new GameData
         {
             Characters = new List<CharacterData> { new CharacterData { Id = "a" }, new CharacterData { Id = "b" } },
@@ -25,9 +25,10 @@ namespace BunDauPeo.Tests
             {
                 new ItemData { Id = "A", Group = (int)ItemGroup.FarmIngredient },
                 new ItemData { Id = "F", Group = (int)ItemGroup.Fragment, CharacterId = "a" },
+                new ItemData { Id = "P", Group = (int)ItemGroup.ExpPotion, ExpValue = 40 },
             },
             IngredientCap = 10,
-            Leveling = new LevelingData { CharacterLevelCap = 20, CoinPerTargetLevel = 100 },
+            Leveling = new LevelingData { CharacterLevelCaps = { 20 }, ExpPerTargetLevel = 20, CoinPerExp = 5 },
             FurniturePrices = new List<FurniturePriceData> { new FurniturePriceData { Id = "chair", CoinCost = 300 } },
             RestaurantCoinPerMinuteCap = 60,
         };
@@ -46,60 +47,6 @@ namespace BunDauPeo.Tests
             Assert.AreEqual(code, r.Code, label);
             Assert.IsNull(r.State, label);
             Assert.AreEqual(before, JsonUtility.ToJson(s), label + ": the state is untouched");
-        }
-
-        static int LevelOf(ServerState s, string id) => s.CharacterLevels.Find(e => e.CharacterId == id).Level;
-
-        // ---- Lên cấp nhân vật (7.2) ----
-
-        [Test]
-        public void LevelUpCharacter_SpendsCoinPerTargetLevelTimesTarget()
-        {
-            var s = State();
-            var r = ServerHandlers.LevelUpCharacter(s, Data(), "a");
-            Assert.AreEqual(CommandCode.Ok, r.Code);
-            var p = (LevelUpCharacterPayload)r.Payload;
-            Assert.AreEqual(("a", 2, 200L), (p.CharacterId, p.Level, p.CoinSpent), "level 1 -> 2 costs 100 x 2");
-            Assert.AreEqual(800, s.Coin);
-            Assert.AreEqual(2, LevelOf(s, "a"));
-
-            ServerHandlers.LevelUpCharacter(s, Data(), "a");
-            Assert.AreEqual((500L, 3), (s.Coin, LevelOf(s, "a")), "2 -> 3 costs 300; the row is updated, not added");
-            Assert.AreEqual(1, s.CharacterLevels.Count);
-        }
-
-        [Test]
-        public void LevelUpCharacter_NotOwned()
-        {
-            var s = State();
-            var before = JsonUtility.ToJson(s);
-            AssertRejected(ServerHandlers.LevelUpCharacter(s, Data(), "b"), CommandCode.NotOwned, s, before, "owned by nobody");
-            AssertRejected(ServerHandlers.LevelUpCharacter(s, Data(), "ghost"), CommandCode.Invalid, s, before, "unknown id");
-            AssertRejected(ServerHandlers.LevelUpCharacter(s, Data(), null), CommandCode.Invalid, s, before, "null id");
-        }
-
-        [Test]
-        public void LevelUpCharacter_AtCap20_MaxLevel()
-        {
-            var s = State(1_000_000);
-            s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 20 });
-            var before = JsonUtility.ToJson(s);
-            AssertRejected(ServerHandlers.LevelUpCharacter(s, Data(), "a"), CommandCode.MaxLevel, s, before);
-
-            s.CharacterLevels[0] = new CharacterLevelEntry { CharacterId = "a", Level = 19 };
-            Assert.AreEqual(CommandCode.Ok, ServerHandlers.LevelUpCharacter(s, Data(), "a").Code);
-            Assert.AreEqual((20, 1_000_000L - 2000), (LevelOf(s, "a"), s.Coin));
-        }
-
-        [Test]
-        public void LevelUpCharacter_NotEnoughCoin_NoChange()
-        {
-            var s = State(199);
-            var before = JsonUtility.ToJson(s);
-            AssertRejected(ServerHandlers.LevelUpCharacter(s, Data(), "a"), CommandCode.NotEnoughCoin, s, before);
-            s.Coin = 200;
-            Assert.AreEqual(CommandCode.Ok, ServerHandlers.LevelUpCharacter(s, Data(), "a").Code, "exactly enough");
-            Assert.AreEqual(0, s.Coin);
         }
 
         // ---- Mua nội thất (7.3) ----
@@ -341,8 +288,10 @@ namespace BunDauPeo.Tests
         [Test]
         public void LevelUpCharacter_SameRequestId_AppliesOnce()
         {
-            var after = RunTwice(State(), s => ServerHandlers.LevelUpCharacter(s, Data(), "a"));
-            Assert.AreEqual((800L, 2), (after.Coin, LevelOf(after, "a")));
+            var stored = State();
+            stored.Items.Add(new ItemCount("P", 3));
+            var after = RunTwice(stored, s => ServerHandlers.LevelUpCharacter(s, Data(), "a", new List<ItemCount> { new ItemCount("P", 1) }));
+            Assert.AreEqual((800L, 2, 2L), (after.Coin, after.CharacterLevels[0].Level, InventoryRules.Count(after, "P")));
         }
 
         [Test]
@@ -376,7 +325,7 @@ namespace BunDauPeo.Tests
             var stored = State();
             var before = JsonUtility.ToJson(stored);
             Assert.Throws<ClientTooOldException>(() =>
-                CommandRunner.Run(stored, Req("r1", 4), s => ServerHandlers.LevelUpCharacter(s, Data(), "a"), ToJson));
+                CommandRunner.Run(stored, Req("r1", 4), s => ServerHandlers.LevelUpCharacter(s, Data(), "a", new List<ItemCount> { new ItemCount("P", 1) }), ToJson));
             Assert.AreEqual(before, JsonUtility.ToJson(stored));
         }
     }

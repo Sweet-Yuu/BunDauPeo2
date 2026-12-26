@@ -743,6 +743,14 @@ MonoBehaviour:
     m_Key: guest_01.line_hidden
     m_Metadata:
       m_Items: []
+  - m_Id: 3725831994306560
+    m_Key: char_cat.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3725832124329984
+    m_Key: char_heroine.name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

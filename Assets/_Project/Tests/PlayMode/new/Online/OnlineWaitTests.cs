@@ -72,6 +72,7 @@ namespace BunDauPeo.PlayModeTests
                 yield return null;
             }
             yield return null;
+            if (name == "Restaurant") ChessSteps.OpenFeatures();
         }
 
         private static IEnumerator ClickWhenReady(string name)
@@ -202,6 +203,7 @@ namespace BunDauPeo.PlayModeTests
             yield return TitleDriver.TapToEnter(ButtonTimeout);
             yield return WaitForScene("Restaurant");
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
+            ChessSteps.OldCats();
             var stars = ServiceLocator.Get<BunDauPeo.Characters.StarService>();
             var id = session.Roster.GetOwned()[0].Id;
             var cost = stars.GetNextCost(id);

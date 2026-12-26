@@ -288,6 +288,7 @@ namespace BunDauPeo.Tests
             { "Gacha.RarityR", new[] { 0.62f, 0.62f, 0.66f, 1f } },
             { "Gacha.RaritySR", new[] { 0.35f, 0.62f, 1f, 1f } },
             { "Gacha.RaritySSR", new[] { 1f, 0.82f, 0.25f, 1f } },
+            { "Hub.LockedTint", new[] { 0.42f, 0.42f, 0.42f, 1f } },
             { "Hub.MissionButtonText", new[] { 1f, 1f, 1f, 1f } },
             { "Inventory.TabOn", new[] { 0.79f, 0.54f, 0.23f, 1f } },
             { "Inventory.TabOff", new[] { 1f, 1f, 1f, 1f } },
@@ -336,6 +337,7 @@ namespace BunDauPeo.Tests
         {
             { "cAxis * (size.x + pad * 2f), rAxis * (size.y + pad * 2f), Color.white, OutlineOrder);", "PlaceController: viền ô đặt trung tính, hình tự có màu" },
             { "_icons[i].color = Color.white;", "RewardPanel: hình Item giữ màu gốc" },
+            { "var tint = open ? Color.white : ", "GateButton: nút đã mở nhân trắng, hình giữ màu gốc" },
             { "cAxis * size.x, rAxis * size.y, Color.white, FillOrder);", "PlaceController: ô đặt trung tính, hình tự có màu" },
         };
 

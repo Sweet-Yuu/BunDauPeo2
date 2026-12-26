@@ -343,6 +343,7 @@ namespace BunDauPeo.Tests
             AddBuilding(_s, Kitchen, 1, _now);
             AddBuilding(_s, Pond, 1, _now);
             SendOk((s, c) => ServerHandlers.CookDish(s, _data, c, 0, MilkTea, 10));
+            _s.Cafe.FishedEver = true; // lượt đầu trong đời không tính vào lượt ngày
             SendOk((s, c) => ServerHandlers.FishStart(s, _data, c));
             SendOk((s, c) => ServerHandlers.DevSkipCafeTime(s, _data, c, 14 * 3600));
             Assert.AreEqual((10L, 0, 1), (_s.Cafe.Counter[0].Count, _s.RewardMails.Count, _s.Cafe.FishUsed), "23:00 the same day");
@@ -357,13 +358,13 @@ namespace BunDauPeo.Tests
             _s.PlayerExp = 0;
             const int before = 1;
             var coin = _s.Coin;
-            SendOk((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, 2));
+            SendOk((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, c, 2));
             Assert.AreEqual(before + 2, PlayerLevelRules.LevelOf(_s.PlayerExp, _data.Leveling));
             Assert.AreEqual(coin + _data.Leveling.LevelUpRewardCoinPerLevel * (2 * before + 3), _s.Coin);
-            SendOk((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, _data.Leveling.MaxPlayerLevel));
+            SendOk((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, c, _data.Leveling.MaxPlayerLevel));
             Assert.AreEqual(_data.Leveling.MaxPlayerLevel, PlayerLevelRules.LevelOf(_s.PlayerExp, _data.Leveling));
             foreach (var levels in new[] { 0, -1, _data.Leveling.MaxPlayerLevel + 1 })
-                Assert.AreEqual((int)CommandCode.Invalid, Send((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, levels)).Code, "levels " + levels);
+                Assert.AreEqual((int)CommandCode.Invalid, Send((s, c) => ServerHandlers.DevAddPlayerLevels(s, _data, c, levels)).Code, "levels " + levels);
         }
 
         [Test]

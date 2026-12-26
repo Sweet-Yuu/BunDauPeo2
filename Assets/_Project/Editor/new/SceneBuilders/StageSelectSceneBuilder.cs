@@ -28,7 +28,7 @@ namespace BunDauPeo.EditorTools
 
         private static readonly Color MainTileColor = new(0.15f, 0.52f, 0.55f);
 
-        // Chọn chế độ (spec UI hub C 5.2): kín màn, nền đặc chặn bấm, lúc đầu tắt. Thẻ Chương chính ở trái, bốn ô khoá 2×2 ở phải;
+        // Chọn chế độ (spec UI hub C 5.2): kín màn, nền đặc chặn bấm, lúc đầu tắt. Thẻ Chương chính ở trái, bốn ô chưa mở 2×2 ở phải;
         // đáy các ô y 760 nên nằm trên vạch 120 px. View nối HubNav và Bản đồ ở WireModePanel (hai thứ đó dựng sau).
         public static RectTransform BuildModePanel(RectTransform parent, Sprite sprite, Font font)
         {
@@ -64,8 +64,9 @@ namespace BunDauPeo.EditorTools
                 Place(name.rectTransform, Center, Center, new Vector2(0, 30), new Vector2(400, 90));
                 var soon = NewLabel("TileSoon", tile, font, "hub.coming_soon", 34, TextAnchor.MiddleCenter, new Color(0.80f, 0.82f, 0.88f));
                 Place(soon.rectTransform, Center, Center, new Vector2(0, -50), new Vector2(400, 60));
-                NavBarBuilder.BuildLock(tile, "Lock_PH_40x48", new Vector2(-180, 90));
             }
+
+            GateBuilder.ApplyModeTiles(panel);
 
             var view = panel.gameObject.AddComponent<ModeSelectView>();
             var so = new SerializedObject(view);

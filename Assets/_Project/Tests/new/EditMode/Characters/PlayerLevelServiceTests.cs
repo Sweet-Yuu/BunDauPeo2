@@ -56,18 +56,18 @@ namespace BunDauPeo.Tests
         public void NewSave_IsLevel1WithZeroExp()
         {
             var s = Make();
-            Assert.AreEqual((1, 0L, 120L, false), (s.Level, s.Exp, s.ExpToNext, s.IsMaxLevel));
+            Assert.AreEqual((1, 0L, 10L, false), (s.Level, s.Exp, s.ExpToNext, s.IsMaxLevel));
         }
 
         [Test]
         public void PlayerLevelService_LevelFromStateExp()
         {
             var s = Make();
-            _save.PlayerExp = 119;
-            Assert.AreEqual((1, 119L, 120L), (s.Level, s.Exp, s.ExpToNext));
-            _save.PlayerExp = 120;
+            _save.PlayerExp = 9;
+            Assert.AreEqual((1, 9L, 10L), (s.Level, s.Exp, s.ExpToNext));
+            _save.PlayerExp = 10;
             Assert.AreEqual((2, 0L), (s.Level, s.Exp));
-            _save.PlayerExp = 120 + 140 + 5;   // Lv1→2→3, 5 dư
+            _save.PlayerExp = 10 + 10 + 5;   // Lv1→2→3, 5 dư
             Assert.AreEqual((3, 5L), (s.Level, s.Exp));
             _save.PlayerExp = -5;
             Assert.AreEqual((1, 0L), (s.Level, s.Exp), "broken save");
@@ -79,7 +79,7 @@ namespace BunDauPeo.Tests
             var s = Make();
             _save.PlayerExp = long.MaxValue;
             Assert.IsTrue(s.IsMaxLevel);
-            Assert.AreEqual((20, 0L, 0L), (s.Level, s.Exp, s.ExpToNext));
+            Assert.AreEqual((30, 0L, 0L), (s.Level, s.Exp, s.ExpToNext));
         }
 
         // Mọi lệnh đều áp state: chỉ phát Changed khi EXP đổi, vì người nghe vẽ lại cả quán.
@@ -105,9 +105,18 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
+        public void PotionsBetween_MatchesServerRewards()
+        {
+            var potions = Make().PotionsBetween(9, 12);
+            Assert.AreEqual(1, potions.Count);
+            Assert.AreEqual(("item_exp_m", 1 + 2 + 2L), (potions[0].Id, potions[0].Count), "level 10: one, levels 11 and 12: two each");
+            Assert.AreEqual(0, Make().PotionsBetween(3, 3).Count);
+        }
+
+        [Test]
         public void InvalidConfig_IsLevel1()
         {
-            TestData.Edit(_config, so => so.FindProperty("_maxPlayerLevel").intValue = 0);
+            TestData.Edit(_config, so => so.FindProperty("_expPerTargetLevel").intValue = 0);
             var s = Make();
             _save.PlayerExp = 500;
             Assert.IsFalse(s.IsConfigValid);

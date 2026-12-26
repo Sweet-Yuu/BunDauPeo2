@@ -22,7 +22,7 @@ namespace BunDauPeo.Tests
             {
                 IngredientCap = 300,
                 Stamina = new StaminaData { Max = 100, RegenSeconds = 300 },
-                Leveling = new LevelingData { MaxPlayerLevel = 20, ExpBase = 100, ExpPerLevel = 20, LevelUpRewardCoinPerLevel = 200, CharacterLevelCap = 20, CoinPerTargetLevel = 100 },
+                Leveling = new LevelingData { MaxPlayerLevel = 20, LevelUpRewardCoinPerLevel = 200 },
                 Items =
                 {
                     Item(Fish, ItemGroup.FarmIngredient), Item(Milk, ItemGroup.FarmIngredient), Item(Tea, ItemGroup.FarmIngredient),
@@ -32,9 +32,11 @@ namespace BunDauPeo.Tests
                     Item(Puffer, ItemGroup.Fish, ItemRarity.Rare), Item(Gold, ItemGroup.Fish, ItemRarity.Legendary),
                 },
             };
+            for (var level = 1; level < data.Leveling.MaxPlayerLevel; level++) data.Leveling.ExpToNext.Add(100 + 20 * level);
+            // FirstCookSeconds bằng mẻ thường: test nấu nướng không phụ thuộc mẻ đầu; CafeFirstTimeTests tự đặt 10.
             data.Cafe = new CafeData
             {
-                SecondsPerGem = 180, LeftoverPercent = 70, CookSlots = 3, CookSeconds = 1800, HotCommons = 2, HotTrends = 1,
+                SecondsPerGem = 180, LeftoverPercent = 70, CookSlots = 3, CookSeconds = 1800, FirstCookSeconds = 1800, HotCommons = 2, HotTrends = 1,
                 FishTurnsPerDay = 5, HotFishMultiplier = 3, FishWeights = new[] { 65, 28, 7 }, FloorCoinCosts = { 10_000 },
                 Buildings =
                 {
@@ -94,7 +96,7 @@ namespace BunDauPeo.Tests
         {
             var leveling = Data().Leveling;
             var s = new ServerState { ActiveSessionId = "sess", Coin = coin };
-            for (var level = 1; level < playerLevel; level++) s.PlayerExp += leveling.ExpBase + leveling.ExpPerLevel * level;
+            for (var level = 1; level < playerLevel; level++) s.PlayerExp += leveling.ExpToNext[level - 1];
             return s;
         }
 
@@ -106,14 +108,14 @@ namespace BunDauPeo.Tests
             Counter = { new ItemCount(MatchaLatte, 5) },
             DishDay = 740_001, FishDay = 740_002, FishUsed = 2, FishTicket = "f", FishItemId = Koi,
             Guests = { new GuestProgress { GuestId = Guest, QuestsDone = 5, HiddenDone = true } },
-            UnlockedFloors = 1, CookedEver = true,
+            UnlockedFloors = 1, CookedEver = true, FishedEver = true,
         };
 
         public const string SampleCafeJson =
             "{\"Buildings\":[{\"Id\":\"building_fish_pond\",\"Level\":1,\"AnchorUtcTicks\":638700000000000123,\"Stored\":3,\"JobTargetLevel\":2,\"JobEndUtcTicks\":13}],"
             + "\"CookSlots\":[{\"DishId\":\"dish_milk_tea\",\"Count\":10,\"EndUtcTicks\":14}],\"Counter\":[{\"Id\":\"dish_matcha_latte\",\"Count\":5}],"
             + "\"DishDay\":740001,\"FishDay\":740002,\"FishUsed\":2,\"FishTicket\":\"f\",\"FishItemId\":\"item_catch_koi\","
-            + "\"Guests\":[{\"GuestId\":\"guest_01\",\"QuestsDone\":5,\"HiddenDone\":true}],\"UnlockedFloors\":1,\"CookedEver\":true}";
+            + "\"Guests\":[{\"GuestId\":\"guest_01\",\"QuestsDone\":5,\"HiddenDone\":true}],\"UnlockedFloors\":1,\"CookedEver\":true,\"FishedEver\":true}";
 
         // Giờ Việt Nam; ngày 0 = 2026-12-24.
         public static DateTime At(int day, int hour, int minute) =>

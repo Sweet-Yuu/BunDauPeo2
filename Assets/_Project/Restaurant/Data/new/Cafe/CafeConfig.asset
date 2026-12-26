@@ -32,6 +32,7 @@ MonoBehaviour:
   _leftoverPercent: 70
   _cookSlots: 3
   _cookSeconds: 1800
+  _firstCookSeconds: 10
   _hotCommons: 2
   _hotTrends: 1
   _floorCoinCosts: 1027000000000000

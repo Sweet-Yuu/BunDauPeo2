@@ -39,6 +39,8 @@ namespace BunDauPeo.Combat
         [Header("Thưởng cố định (mọi lần thắng)")]
         [SerializeField] private CurrencyAmount[] _repeatReward = Array.Empty<CurrencyAmount>();
         [SerializeField] private ItemCount[] _repeatItems = Array.Empty<ItemCount>();
+        [Tooltip("Tung riêng từng dòng sau mỗi trận thắng; quét không tung.")]
+        [SerializeField] private RandomReward[] _randomItems = Array.Empty<RandomReward>();
         [Header("Thưởng một lần (cộng thêm lần đầu)")]
         [SerializeField] private CurrencyAmount[] _firstClearReward = Array.Empty<CurrencyAmount>();
         [SerializeField] private ItemCount[] _firstClearItems = Array.Empty<ItemCount>();
@@ -51,6 +53,8 @@ namespace BunDauPeo.Combat
         [SerializeField] private bool _isBoss;
         [Tooltip("Ải riêng của mèo khách: không thuộc chương, không chắn màn sau. Luôn khoá cho tới khi một nhiệm vụ của mèo khách dùng nó.")]
         [SerializeField] private bool _offChapter;
+        [Tooltip("Mở khi đã thắng màn này; trống = màn liền trước trong danh sách.")]
+        [SerializeField] private StageDefinition _unlockStage;
         // Đoạn cốt truyện mở khi thắng màn lần đầu (demo, dữ liệu tạm); trống = màn không có truyện.
         [SerializeField] private StoryScript _story;
 
@@ -61,8 +65,10 @@ namespace BunDauPeo.Combat
         public IReadOnlyList<CurrencyAmount> RepeatReward => _repeatReward;
         public IReadOnlyList<ItemCount> FirstClearItems => _firstClearItems;
         public IReadOnlyList<ItemCount> RepeatItems => _repeatItems;
+        public IReadOnlyList<RandomReward> RandomItems => _randomItems;
         public bool IsBoss => _isBoss;
         public bool OffChapter => _offChapter;
+        public StageDefinition UnlockStage => _unlockStage;
         public StoryScript Story => _story;
         public int RecommendedLevel => _recommendedLevel;
         public ChessAiLevel AiLevel => _aiLevel;

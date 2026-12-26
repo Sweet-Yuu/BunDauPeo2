@@ -35,12 +35,14 @@ Mục ghi *khởi điểm* là giá trị tạm để bắt đầu cân bằng, 
 
 ## Cấp người chơi và cấp nhân vật
 
-User chốt 2026-11-21 ([spec](../superpowers/specs/2026-11-21-character-level-design.md), [D-016](../decisions/decisions.md)). Mọi số dưới đây là *khởi điểm* trong `LevelConfig`, **chỉ tính lại khi có bản cuối tháng 12**.
+User chốt 2026-11-21 ([spec](../superpowers/specs/2026-11-21-character-level-design.md), [D-016](../decisions/decisions.md)). Số tính lại 2026-12-26 cho bản demo theo [spec hành trình](../superpowers/specs/2026-12-26-kattery-demo-journey-design.md) mục 5; nằm trong `LevelConfig`, sửa bằng Inspector.
 
-- **Cấp người chơi:** tối đa **20**. EXP người chơi = **thể lực đã trừ khi vào trận thành công** (màn đánh 10; màn cốt truyện không tốn thể lực nên không cho EXP; thua hay bỏ cuộc vẫn tính vì thể lực đã trừ). EXP từ cấp L lên L+1 = `100 + 20 × L`; đủ EXP ở cấp tối đa thì bỏ phần dư. Lên cấp nhận **`200 × cấp mới` Coin** cho từng cấp đạt được (không có Gem, Gem do server giữ). Thanh Lv + EXP hiện ở màn Nhân vật, và popup hiện khi lên cấp.
-- **Cấp nhân vật:** mọi nhân vật bắt đầu Lv1, tối đa **Lv20**, không phụ thuộc cấp người chơi. Mỗi lần bấm nâng 1 cấp, tốn `100 × cấp đích` Coin; server kiểm và trừ. Nút mờ kèm lý do khi thiếu Coin hoặc đã tối đa.
+- **Cấp người chơi:** tối đa **30**. EXP người chơi = **thể lực đã trừ khi vào trận thành công** (màn đánh 10; màn cốt truyện không tốn thể lực nên không cho EXP; thua hay bỏ cuộc vẫn tính vì thể lực đã trừ). EXP mỗi bậc đọc từ bảng `_expToNext` (10, 10, 10, 40, 60, 80, 100, 120, 140, rồi `180 + 20 × (cấp − 10)`; tổng 7.970); đủ EXP ở cấp tối đa thì bỏ phần dư. Lên cấp nhận **`200 × cấp mới` Coin** cho từng cấp đạt được và **lọ EXP** (cấp 2–10: 1 lọ vừa, 11–20: 2 lọ vừa, 21–30: 1 lọ lớn; không có Gem). Thanh Lv + EXP hiện ở màn Nhân vật, và popup khi lên cấp ghi Coin, lọ được thưởng và thứ vừa mở.
+- **Cấp nhân vật:** mọi nhân vật bắt đầu Lv1, trần **20 → 30 → 40**, không phụ thuộc cấp người chơi. Lên cấp T cần `20 × T` EXP từ **lọ EXP** (nhỏ 20, vừa 100, lớn 500) và 3 Coin mỗi EXP; server kiểm, trừ và giữ EXP dư. Vượt trần bằng **thăng cấp**: 20 → 30 tốn 1 Đá thăng cấp I + 2.000 Coin (mở khi thắng 1-10), 30 → 40 tốn 1 Đá II + 5.000 Coin. Màn hiện tại mỗi lần bấm nâng 1 cấp; màn bỏ nhiều lọ và nút Thăng cấp làm ở phiên H-b. Nút mờ kèm lý do khi thiếu lọ, thiếu Coin hoặc đã tới trần.
 - **Chỉ số** (user chốt 2026-12-24, bỏ Thủ và Tốc độ): Máu và Tấn công cộng dồn phần trăm với sao: `gốc × (100 + 10 × lầnNângSao + 2 × (cấp − 1)) / 100` (làm tròn nửa lên), màn Nhân vật hiện đúng số quân cờ có khi vào trận; Chí mạng và chỉ số quán không đổi. Cấp hiệu lực = `min(cấp đã lưu, cấp người chơi, 20)`, nên chỉ số không bao giờ vượt trần.
-- **Quy tắc chi phí chung:** cấp tốn Coin; sao tốn mảnh (Item nhóm Fragment).
+- **Mở khoá tính năng** ([spec hành trình](../superpowers/specs/2026-12-26-kattery-demo-journey-design.md) mục 3): bảng ở `Core/Data/new/FeatureUnlockConfig.asset`, theo cấp người chơi hoặc theo màn đã thắng; server tự từ chối lệnh của tính năng chưa mở. Nút chưa mở thì tối, bấm vào báo cách mở (`FeatureGate`, `GateButton`); vừa mở thì có chấm đỏ tới lần bấm đầu.
+- **Người chơi mới** có Cát (Vua) và nữ chính (Mã, tên tạm); hai con này không có trong gacha.
+- **Quy tắc chi phí chung:** cấp tốn lọ EXP và Coin; sao tốn mảnh (Item nhóm Fragment).
 - **Nơi lưu:** EXP người chơi và cấp nhân vật nằm ở **server** (`ServerState`); `PlayerSave` chỉ giữ bản chép. Reset Save Data xoá hết.
 - **Giao diện:** màn Nhân vật là danh sách thẻ (có nhãn Lv); bấm thẻ mở panel chi tiết có hai tab **Cấp** (xem trước → sau, nút Nâng cấp) và **Sao** (nâng sao như cũ), mũi tên ‹ › chuyển nhân vật, nút Quay lại.
 

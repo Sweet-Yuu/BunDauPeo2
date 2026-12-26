@@ -125,6 +125,7 @@ namespace BunDauPeo.PlayModeTests
             yield return BootToLobby();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             _server.State.Coin = 1_000_000;
+            _server.State.Items.Add(new ItemCount("item_exp_s", 50));
             session.ApplyServerState(_server.State);
             yield return PlayLoss(trialTeam: true);
 

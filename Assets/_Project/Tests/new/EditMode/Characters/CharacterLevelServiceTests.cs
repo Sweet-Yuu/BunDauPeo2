@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
@@ -13,7 +14,6 @@ namespace BunDauPeo.Tests
         private PlayerSave _save;
         private Wallet _wallet;
         private Roster _roster;
-        private LevelConfig _config;
         private CharacterCatalog _catalog;
         private int _applyCalls;
         private bool _applyResult;
@@ -25,13 +25,9 @@ namespace BunDauPeo.Tests
             _save = new PlayerSave();
             _wallet = new Wallet(_save);
             _roster = new Roster(_save, _catalog);
-            _config = ScriptableObject.CreateInstance<LevelConfig>();
             _applyCalls = 0;
             _applyResult = true;
         }
-
-        [TearDown]
-        public void TearDown() => UnityEngine.Object.DestroyImmediate(_config);
 
         private bool Apply(ServerState state)
         {
@@ -42,23 +38,24 @@ namespace BunDauPeo.Tests
 
         private static GameData Data()
         {
-            var data = new GameData { Leveling = new LevelingData { CharacterLevelCap = 20, CoinPerTargetLevel = 100 } };
-            data.Characters.Add(new CharacterData { Id = "a", BaseStars = 1 });
+            var data = CharacterLevelRulesTests.Data();
             data.Characters.Add(new CharacterData { Id = "c", BaseStars = 1 });
             return data;
         }
 
-        // Server giữ nhân vật "a" cấp levelOfA và Coin; máy khớp server như lúc mở app.
-        private (ServerRig Rig, CharacterLevelService Service) Make(long coin, int levelOfA = 1, Action stage = null)
+        // Server giữ nhân vật "a" cấp levelOfA, Coin và lọ nhỏ (20 EXP); máy khớp server như lúc mở app.
+        private (ServerRig Rig, CharacterLevelService Service) Make(long coin, int levelOfA = 1, Action stage = null, int small = 100, GameData data = null)
         {
-            var rig = ServerRig.CreateAsync(Data(), s =>
+            data ??= Data();
+            var rig = ServerRig.CreateAsync(data, s =>
             {
                 s.OwnedCharacterIds.Add("a");
                 s.Balances.Add(new CurrencyAmount(CurrencyType.Coin, coin));
+                if (small > 0) s.Items.Add(new ItemCount("item_exp_s", small));
                 if (levelOfA > 1) s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = levelOfA });
             }).Sync();
             rig.ApplyTo(_save);
-            return (rig, new CharacterLevelService(_save, _roster, _wallet, _catalog, _config, rig.Server, rig.Gate, Apply, stage));
+            return (rig, new CharacterLevelService(_save, _roster, _wallet, _catalog, data, rig.Server, rig.Gate, Apply, stage));
         }
 
         // Từ chối ở máy: không gửi lệnh, save không đổi.
@@ -86,8 +83,9 @@ namespace BunDauPeo.Tests
             var result = task.Sync();
 
             Assert.AreEqual((LevelUpStatus.Success, 2, true), (result.Status, result.LevelAfter, result.Saved));
-            Assert.AreEqual((800L, 2), (_wallet.Get(CurrencyType.Coin), service.GetLevel("a")));
-            Assert.AreEqual((800L, 1, 1), (rig.Server.State.Coin, rig.Server.CommandCalls, _applyCalls));
+            Assert.AreEqual((880L, 2), (_wallet.Get(CurrencyType.Coin), service.GetLevel("a")), "40 EXP × 3 Coin");
+            Assert.AreEqual(98, _save.Items.Single(i => i.Id == "item_exp_s").Count, "two small potions used");
+            Assert.AreEqual((880L, 1, 1), (rig.Server.State.Coin, rig.Server.CommandCalls, _applyCalls));
         }
 
         [Test]
@@ -122,15 +120,23 @@ namespace BunDauPeo.Tests
         [Test]
         public void TryLevelUp_NotEnoughCoin()
         {
-            var (rig, service) = Make(coin: 199);
+            var (rig, service) = Make(coin: 119);
             AssertRejectedLocally(rig, service, "a", LevelUpStatus.NotEnoughCoin);
+        }
+
+        [Test]
+        public void TryLevelUp_NotEnoughPotions()
+        {
+            var (rig, service) = Make(coin: 1000, small: 1);
+            AssertRejectedLocally(rig, service, "a", LevelUpStatus.NotEnoughItems);
         }
 
         [Test]
         public void TryLevelUp_InvalidConfig_InvalidConfig()
         {
-            TestData.Edit(_config, so => so.FindProperty("_characterLevelCap").intValue = 0);
-            var (rig, service) = Make(coin: 1000);
+            var data = Data();
+            data.Leveling.CharacterLevelCaps.Clear();
+            var (rig, service) = Make(coin: 1000, data: data);
             Assert.IsFalse(service.IsConfigValid);
             AssertRejectedLocally(rig, service, "a", LevelUpStatus.InvalidConfig);
         }
@@ -192,10 +198,23 @@ namespace BunDauPeo.Tests
         }
 
         [Test]
-        public void GetNextCost_UsesTargetLevel()
+        public void GetNextCost_PotionsInHand_ElseMissingExp()
         {
             var (_, service) = Make(coin: 0, levelOfA: 4);
-            Assert.AreEqual(500, service.GetNextCost("a"));
+            Assert.AreEqual(300, service.GetNextCost("a"), "100 EXP to level 5");
+            _save.Items.Clear();
+            Assert.AreEqual(300, service.GetNextCost("a"), "no potion: price of the missing EXP");
+            _save.Items.Add(new ItemCount("item_exp_l", 1));
+            Assert.AreEqual(1500, service.GetNextCost("a"), "one large potion goes in whole");
+        }
+
+        [Test]
+        public void GetCap_RisesWithAscension()
+        {
+            var (_, service) = Make(coin: 0);
+            Assert.AreEqual(20, service.GetCap("a"));
+            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 25, Ascension = 1 });
+            Assert.AreEqual((30, 25), (service.GetCap("a"), service.GetLevel("a")));
         }
     }
 }

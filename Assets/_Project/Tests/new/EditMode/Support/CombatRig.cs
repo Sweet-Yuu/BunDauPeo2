@@ -70,7 +70,7 @@ namespace BunDauPeo.Tests
             LevelConfig = ScriptableObject.CreateInstance<LevelConfig>();
             StarConfig = ScriptableObject.CreateInstance<StarConfig>();
             PlayerLevel = new PlayerLevelService(Save, LevelConfig, Persist);
-            Levels = new CharacterLevelService(Save, Roster, Wallet, catalog, LevelConfig, Server, Gate, Apply);
+            Levels = new CharacterLevelService(Save, Roster, Wallet, catalog, Data, Server, Gate, Apply);
             Service = CombatTestData.Service(Config, Persist, Stamina, Progress, Stars, Server, Gate, Apply, PlayerLevel, Data);
         }
 

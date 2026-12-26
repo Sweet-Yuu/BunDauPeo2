@@ -27,6 +27,9 @@ namespace BunDauPeo.UI
         [SerializeField] private GameObject _gachaPanel;
         [SerializeField] private GameObject _menuPanel;
         [SerializeField] private GameObject _comingSoonToast;
+        // Dòng báo cách mở của nút chưa mở (GateButton); tuỳ chọn để HubNav dựng tay trong test vẫn chạy.
+        [SerializeField] private GameObject _lockedToast;
+        [SerializeField] private Text _lockedToastText;
         // Mỗi phần tử cài IHubPage; bấm ô khác thì trang đang mở đóng qua Close().
         [SerializeField] private MonoBehaviour[] _pages;
         // HUD của Lobby (spec UI hub B 5.1): chỉ bật khi ResourceBarRule.IsLobbyLayout. Ba trường dưới tuỳ chọn để HubNav dựng tay trong test vẫn chạy.
@@ -44,6 +47,7 @@ namespace BunDauPeo.UI
         private readonly List<IHubPage> _openPages = new();
         private RestaurantService _service;
         private TweenCallback _hideToast;
+        private TweenCallback _hideLockedToast;
 
         public HubNavState State { get; private set; } = new HubNavState();
 
@@ -212,11 +216,23 @@ namespace BunDauPeo.UI
         // Dòng "Sắp có" tự tắt sau vài giây; dùng chung cho thẻ Sự kiện, avatar, Shop và các nút + của thanh tài nguyên.
         public void ShowComingSoon()
         {
-            _comingSoonToast.SetActive(true);
-            _hideToast ??= () => _comingSoonToast.SetActive(false);
-            DOTween.Kill(_comingSoonToast);
-            DOVirtual.DelayedCall(UiTuning.Current.Toast.ComingSoonSeconds, _hideToast)
-                .SetUpdate(true).SetTarget(_comingSoonToast).SetLink(_comingSoonToast);
+            if (_lockedToast != null) _lockedToast.SetActive(false);
+            ShowToast(_comingSoonToast, _hideToast ??= () => _comingSoonToast.SetActive(false));
+        }
+
+        public void ShowHint(string text)
+        {
+            if (_lockedToast == null || _lockedToastText == null) return;
+            _comingSoonToast.SetActive(false);
+            _lockedToastText.text = text;
+            ShowToast(_lockedToast, _hideLockedToast ??= () => _lockedToast.SetActive(false));
+        }
+
+        private static void ShowToast(GameObject toast, TweenCallback hide)
+        {
+            toast.SetActive(true);
+            DOTween.Kill(toast);
+            DOVirtual.DelayedCall(UiTuning.Current.Toast.ComingSoonSeconds, hide).SetUpdate(true).SetTarget(toast).SetLink(toast);
         }
 
         private void OpenGacha() => Select(HubTab.Gacha);

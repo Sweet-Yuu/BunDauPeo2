@@ -310,6 +310,22 @@ def items():
     p.oval(126, 108, 9, 9, (30, 26, 30, 255), None)
     p.oval(98, 136, 8, 6, (230, 120, 110, 255), width=3)
     p.save("FishPuffer", ITEMS)
+    # Lọ EXP ba cỡ và đá thăng cấp II, III (spec hành trình 5.2, 5.3).
+    for name, c, r in (("ExpSmall", (120, 204, 128), 26), ("ExpMedium", (96, 164, 236), 34), ("ExpLarge", (244, 156, 72), 38)):
+        e = Pic(128, 128)
+        cy = 116 - r
+        e.rrect(64 - r * .36, cy - r * 1.55, 64 + r * .36, cy - r * .7, 4, (232, 244, 250, 255), width=4)
+        e.oval(64, cy, r, r, (232, 244, 250, 255), width=4)
+        e.d.chord([(64 - r + 5) * SS, (cy - r + 5) * SS, (64 + r - 5) * SS, (cy + r - 5) * SS], -12, 192, fill=c + (255,))
+        e.oval(64 - r * .4, cy + r * .1, r * .16, r * .24, shade(c, 1.3), None)
+        e.rrect(64 - r * .5, cy - r * 1.85, 64 + r * .5, cy - r * 1.45, 4, (176, 122, 78, 255), width=4)
+        e.save(name, ITEMS)
+    for name, c in (("AscensionStone2", (72, 190, 176)), ("AscensionStone3", (244, 120, 110))):
+        s = Pic(128, 128)
+        s.poly([(64, 10), (106, 48), (64, 122), (22, 48)], c + (255,), width=4)
+        s.poly([(64, 10), (84, 48), (64, 122), (44, 48)], shade(c, 1.3), None)
+        s.line([(22, 48), (106, 48)], INK, 4)
+        s.save(name, ITEMS)
 
 
 # ---------- món (400×260, bảng L) và mèo khách ----------

@@ -1,5 +1,6 @@
 using System;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using BunDauPeo.Missions;
 using BunDauPeo.Restaurant;
 using UnityEngine;
@@ -95,8 +96,10 @@ namespace BunDauPeo.UI
         {
             if (_missions == null) return default;
 
-            return new NotifySnapshot(_missions.ClaimableCount(MissionService.TabDaily) > 0,
-                _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, _restaurant?.Iconic?.HasWaiting ?? false, IconicText.StoryNewAlert(_restaurant));
+            // Chưa mở Nhiệm vụ thì không nhắc: dòng nhắc dẫn thẳng vào trang đang khoá.
+            var missionsOpen = FeatureGate.LockedHint(FeatureRules.Missions) == "";
+            return new NotifySnapshot(missionsOpen && _missions.ClaimableCount(MissionService.TabDaily) > 0,
+                missionsOpen && _missions.ClaimableCount(MissionService.TabNewbie) > 0, _gifts.ClaimableCount > 0, _restaurant?.Iconic?.HasWaiting ?? false, IconicText.StoryNewAlert(_restaurant));
         }
 
         private void OpenBox()

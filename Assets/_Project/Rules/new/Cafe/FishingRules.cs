@@ -7,18 +7,19 @@ namespace BunDauPeo.Rules
     // Câu cá và bán cá (spec Quán 3.4). Gọi CafeRules.Settle trước, để FishUsed là của hôm nay.
     public static class FishingRules
     {
-        // Mất lượt ngay khi quăng. Phiếu mới đè phiếu chơi dở.
+        // Mất lượt ngay khi quăng, trừ lượt đầu tiên trong đời (bài hướng dẫn). Phiếu mới đè phiếu chơi dở.
         public static CommandCode Start(ServerState s, GameData d, ServerContext c, out string ticket, out string itemId)
         {
             ticket = "";
             itemId = "";
             var pond = CafeRules.State(s, CafeRules.FishPondId);
-            if (pond == null || pond.Level < 1) return CommandCode.Locked;
-            if (s.Cafe.FishUsed >= d.Cafe.FishTurnsPerDay) return CommandCode.NoTurns;
+            if (pond == null || pond.Level < 1 || !FeatureRules.IsOpen(d, s, FeatureRules.Fishing)) return CommandCode.Locked;
+            if (s.Cafe.FishedEver && s.Cafe.FishUsed >= d.Cafe.FishTurnsPerDay) return CommandCode.NoTurns;
             var fish = Roll(d, c.Random);
             if (fish == "") return CommandCode.Invalid;
 
-            s.Cafe.FishUsed++;
+            if (s.Cafe.FishedEver) s.Cafe.FishUsed++;
+            s.Cafe.FishedEver = true;
             s.Cafe.FishTicket = ticket = c.NewId();
             s.Cafe.FishItemId = itemId = fish;
             return CommandCode.Ok;

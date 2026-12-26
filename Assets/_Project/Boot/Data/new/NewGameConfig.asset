@@ -18,11 +18,8 @@ MonoBehaviour:
   - Type: 1
     Amount: 1500
   _starterCharacters:
-  - {fileID: 11400000, guid: 2dd86ebcfe5bb154c9eb0a455b597ff8, type: 2}
-  - {fileID: 11400000, guid: c665a94f80d02c04a816d3d2bf9f1e0e, type: 2}
-  - {fileID: 11400000, guid: e43fd4f2422248445a4e850fa2c56dae, type: 2}
-  - {fileID: 11400000, guid: 3c4fc4b71d7c4b34685f3a163f6a8327, type: 2}
-  - {fileID: 11400000, guid: 45f72ea9db89ca147bcffff5a7eecaab, type: 2}
+  - {fileID: 11400000, guid: 987b5be8cae90364fae88f89b24fd0ac, type: 2}
+  - {fileID: 11400000, guid: 3d5f67abacd116440a12d7e8930a1e3d, type: 2}
   _startingItems:
   - Id: item_fish
     Count: 10
@@ -30,3 +27,5 @@ MonoBehaviour:
     Count: 10
   - Id: item_tea
     Count: 10
+  _firstPullCharacter: {fileID: 11400000, guid: 45f72ea9db89ca147bcffff5a7eecaab, type: 2}
+  _firstPullBanner: {fileID: 11400000, guid: d62a6e3cc7932b2499f13422df37ecb3, type: 2}

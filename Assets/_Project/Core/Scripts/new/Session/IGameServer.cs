@@ -47,6 +47,9 @@ namespace BunDauPeo.Core
         Task<OnlineResult<CommandResponse>> ClaimMissionAsync(string requestId, string missionId, IReadOnlyList<string> clientDone);
         Task<OnlineResult<CommandResponse>> ClaimAllMissionsAsync(string requestId, int tab, IReadOnlyList<string> clientDone);
         Task<OnlineResult<CommandResponse>> GachaFreePullAsync(string requestId, string bannerId);
+        // Bộ hướng dẫn (spec hành trình 7.1): lượt gacha đầu tiên, và báo một bài đã xong.
+        Task<OnlineResult<CommandResponse>> TutorialPullAsync(string requestId);
+        Task<OnlineResult<CommandResponse>> FinishTutorialAsync(string requestId, string id);
         Task<OnlineResult<CommandResponse>> DevResetMissionsAsync(string requestId);
         Task<OnlineResult<CommandResponse>> DevAddStaminaAsync(string requestId, int amount);
 
@@ -56,7 +59,8 @@ namespace BunDauPeo.Core
         Task<OnlineResult<CommandResponse>> ClaimAllGiftsAsync(string requestId);
 
         // Item + Inventory (spec Item 7). Coin, Item, cấp nhân vật chỉ đổi qua các lệnh này; Dev* chỉ ở môi trường dev.
-        Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId);
+        Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId, IReadOnlyList<ItemCount> potions);
+        Task<OnlineResult<CommandResponse>> AscendCharacterAsync(string requestId, string characterId);
         Task<OnlineResult<CommandResponse>> BuyFurnitureAsync(string requestId, string furnitureId);
         Task<OnlineResult<CommandResponse>> ClaimRewardMailAsync(string requestId, string mailId);
         Task<OnlineResult<CommandResponse>> ClaimAllRewardMailsAsync(string requestId);

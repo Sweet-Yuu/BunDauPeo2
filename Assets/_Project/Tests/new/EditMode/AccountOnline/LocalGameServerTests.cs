@@ -364,7 +364,11 @@ namespace BunDauPeo.Tests
         private static async Task<LocalGameServer> ItemServerAsync()
         {
             var data = ItemCommandTests.Data();
-            data.NewGame = new NewGameData { StarterCharacterIds = new List<string> { "a" }, StartingCoin = 1000 };
+            data.NewGame = new NewGameData { StarterCharacterIds = new List<string> { "a" }, StartingCoin = 1000, FirstPullCharacterId = "b", FirstPullBannerId = "banner" };
+            data.Banners.Add(new BannerData { Id = "banner", CharacterIds = { "b" } });
+            data.TutorialIds.Add("tut_a");
+            data.Leveling.CharacterLevelCaps.Add(30);
+            data.Leveling.Ascensions.Add(new AscensionData { ItemId = "A", Count = 0, Coin = 100 });
             var server = new LocalGameServer(() => new System.DateTime(2026, 12, 23, 9, 0, 0, System.DateTimeKind.Utc), data);
             await server.SignInAsync();
             await server.BootstrapAsync();
@@ -400,7 +404,23 @@ namespace BunDauPeo.Tests
 
         [Test]
         public Task Local_LostReply_LevelUpCharacter_AppliesOnce() =>
-            AssertLostReplyAppliesOnce((server, id) => server.LevelUpCharacterAsync(id, "a"));
+            AssertLostReplyAppliesOnce((server, id) => server.LevelUpCharacterAsync(id, "a", new[] { new ItemCount("P", 1) }), AddPotion);
+
+        private static void AddPotion(ServerState s) => s.Items.Add(new ItemCount("P", 1));
+
+        [Test]
+        public Task Local_LostReply_AscendCharacter_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.AscendCharacterAsync(id, "a"),
+                s => s.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 20 }));
+
+        // Quà của bài hướng dẫn: mất mạng giữa chừng rồi gửi lại thì không nhận hai lần.
+        [Test]
+        public Task Local_LostReply_TutorialPull_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.TutorialPullAsync(id));
+
+        [Test]
+        public Task Local_LostReply_FinishTutorial_AppliesOnce() =>
+            AssertLostReplyAppliesOnce((server, id) => server.FinishTutorialAsync(id, "tut_a"));
 
         [Test]
         public Task Local_LostReply_BuyFurniture_AppliesOnce() =>

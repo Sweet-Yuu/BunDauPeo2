@@ -83,6 +83,7 @@ namespace BunDauPeo.EditorTools
             var cafeHud = BuildHud(lobby, config, bodies, out var board, out var hot, out var gains);
             BuildView(hud, scene, world, cafeHud, camera, bodies, customers, cashier, board, hot, gains, building, kitchen, trend);
             WireHub(canvas.GetComponentInChildren<HubNav>(true), building, kitchen, trend);
+            GateBuilder.Attach(canvas);
             UiArt.Apply(cafeHud.GetComponentsInChildren<Image>(true));
 
             EditorSceneManager.MarkSceneDirty(scene);

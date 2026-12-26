@@ -72,6 +72,7 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return null;
+            if (name == "Restaurant") ChessSteps.OpenFeatures();
         }
 
         private IEnumerator ClickWhenReady(string name)
@@ -127,9 +128,11 @@ namespace BunDauPeo.PlayModeTests
             session.ApplyServerState(_server.State);
         }
 
+        // Kèm hai lọ EXP nhỏ: đúng 40 EXP cho cấp 1 → 2, giá 120 Coin.
         private void SetServerCoin(GameSession session, long amount)
         {
             _server.State.Coin = amount;
+            _server.State.Items.Add(new ItemCount("item_exp_s", 2));
             session.ApplyServerState(_server.State);
         }
 
@@ -180,8 +183,8 @@ namespace BunDauPeo.PlayModeTests
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var levels = ServiceLocator.Get<CharacterLevelService>();
             var starter = ServiceLocator.Get<Roster>().GetOwned()[0].Id;
-            // Đủ đúng một bậc (100 × 2 Coin): nâng xong thì nút phải tắt vì hết Coin.
-            SetServerCoin(session, 200);
+            // Đủ đúng một bậc: nâng xong thì nút phải tắt vì hết lọ và Coin.
+            SetServerCoin(session, 120);
             Assert.AreEqual(1, levels.GetLevel(starter), Where("Lv1 lúc đầu"));
 
             _step = "U2 mở thẻ, bấm Nâng cấp";
@@ -194,11 +197,11 @@ namespace BunDauPeo.PlayModeTests
             _step = "U3 kiểm";
             Assert.AreEqual(2, levels.GetLevel(starter), Where("cấp +1"));
             Assert.AreEqual(2, _server.State.CharacterLevels.Single(l => l.CharacterId == starter).Level, Where("server giữ cấp mới"));
-            Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("trừ 200 Coin"));
+            Assert.AreEqual(0, session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("trừ 120 Coin"));
             Assert.AreEqual(session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, _server.State.Coin, Where("Coin khớp server"));
-            StringAssert.Contains($"2/{levels.MaxLevel}", GameObject.Find("LevelLineText").GetComponent<Text>().text, Where("dòng cấp"));
+            StringAssert.Contains($"2/{levels.GetCap(starter)}", GameObject.Find("LevelLineText").GetComponent<Text>().text, Where("dòng cấp"));
             Assert.AreNotEqual(hpBefore, GameObject.Find("HpText").GetComponent<Text>().text, Where("panel hiện HP mới"));
-            Assert.IsFalse(GameObject.Find("LevelUpBtn_PH_760x110").GetComponent<Button>().interactable, Where("hết Coin"));
+            Assert.IsFalse(GameObject.Find("LevelUpBtn_PH_760x110").GetComponent<Button>().interactable, Where("hết lọ và Coin"));
 
             // Ảnh đính kèm báo cáo, đặt cuối vì Capture đổi Canvas. Đổi tiếng thì nạp lại scene như MenuView.
             foreach (var language in new[] { Language.Vi, Language.En })

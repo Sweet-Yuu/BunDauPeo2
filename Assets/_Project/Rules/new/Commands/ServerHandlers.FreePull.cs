@@ -12,6 +12,7 @@ namespace BunDauPeo.Rules
         {
             var banner = bannerId == null ? null : data.Banners.Find(b => b.Id == bannerId);
             if (banner == null || !banner.FreePullDaily) return HandlerOutcome.Reject(CommandCode.Invalid);
+            if (!FeatureRules.IsOpen(data, s, FeatureRules.Gacha)) return HandlerOutcome.Reject(CommandCode.Locked);
             var today = MissionRules.DayIndex(ctx.NowUtc);
             if (s.Missions.FreePullDay == today) return HandlerOutcome.Reject(CommandCode.FreePullUsed);
 

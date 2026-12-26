@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86e2e4662818ab74ab0b2ea11a225be2, type: 3}
+  m_Name: item_exp_s
+  m_EditorClassIdentifier: BunDauPeo.Items::BunDauPeo.Items.ItemDefinition
+  _id: item_exp_s
+  _group: 8
+  _rarity: 0
+  _nameKey: item.item_exp_s.name
+  _descKey: item.item_exp_s.desc
+  _sourceKey: item.item_exp_s.source
+  _icon: {fileID: 21300000, guid: d523329ecb226424fad063d1c0fa8061, type: 3}
+  _characterId: 
+  _expValue: 20

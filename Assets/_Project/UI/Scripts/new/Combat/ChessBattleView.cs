@@ -486,7 +486,7 @@ namespace BunDauPeo.UI
             var members = _battle.Team.Select(t => new TipMember(t.CharacterId, levels.GetLevel(t.CharacterId), levels.CanLevelUp(t.CharacterId), stars.CanStarUp(t.CharacterId))).ToList();
             var fill = PowerTips.FindFill(_battle.Data, _battle.Team, roster.GetOwned().Select(c => c.Id));
             var gem = wallet.Get(CurrencyType.Gem);
-            var canPull = _battle.Data.Banners.Any(b => b.SingleCostGem > 0 && gem >= b.SingleCostGem);
+            var canPull = FeatureGate.LockedHint(FeatureRules.Gacha) == "" && _battle.Data.Banners.Any(b => b.SingleCostGem > 0 && gem >= b.SingleCostGem);
             return PowerTips.Build(members, fill, canPull);
         }
 

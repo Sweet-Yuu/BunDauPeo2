@@ -11,6 +11,8 @@ namespace BunDauPeo.Rules
         public string Id = "";
         public int Rarity;
         public int BaseStars;
+        // Mèo của truyện (Cát, nữ chính): không vào banner, chưa nâng sao.
+        public bool StoryOnly;
         // Trận cờ (spec Trận cờ 5.2). ChessClass: giá trị enum cùng tên, 0 là chưa có số liệu.
         public int ChessClass;
         public int Hp;
@@ -46,6 +48,18 @@ namespace BunDauPeo.Rules
         public long Gem;
         public long Coin;
         public List<ItemCount> Items = new();
+        // Tung riêng từng dòng sau mỗi trận thắng; quét không tung.
+        public List<RandomReward> Random = new();
+    }
+
+    // Trúng ChancePercent thì được từ Min tới Max cái, chia đều.
+    [Serializable]
+    public class RandomReward
+    {
+        public string Id = "";
+        public int ChancePercent;
+        public int Min;
+        public int Max;
     }
 
     [Serializable]
@@ -55,6 +69,8 @@ namespace BunDauPeo.Rules
         public int Kind;
         // Ải của mèo khách (spec Quán 3.5): không thuộc chương, không chắn màn sau, chỉ mở khi là nhiệm vụ đang làm.
         public bool OffChapter;
+        // Mở khi đã thắng màn này; rỗng = màn liền trước trong danh sách.
+        public string UnlockStageId = "";
         public int StaminaCost;
         public RewardData FirstClear = new();
         public RewardData Repeat = new();
@@ -95,18 +111,53 @@ namespace BunDauPeo.Rules
         public List<string> StarterCharacterIds = new();
         public long StartingCoin;
         public List<ItemCount> StartingItems = new();
+        // Lượt gacha của bài hướng dẫn: luôn ra nhân vật này, ghi lịch sử theo banner này.
+        public string FirstPullCharacterId = "";
+        public string FirstPullBannerId = "";
     }
 
-    // Cấp người chơi và cấp nhân vật (spec Item 5.2); số chuyển từ LevelConfig.
+    // Lọ EXP tặng khi lên cấp người chơi: cấp mới dùng dòng đầu tiên có UpToLevel >= cấp đó.
+    [Serializable]
+    public class LevelRewardData
+    {
+        public int UpToLevel;
+        public string ItemId = "";
+        public int Count;
+    }
+
+    // Một bậc thăng cấp của mèo.
+    [Serializable]
+    public class AscensionData
+    {
+        public string ItemId = "";
+        public int Count;
+        public long Coin;
+    }
+
+    // Cấp người chơi và cấp nhân vật (spec hành trình 3.2, 5.2, 5.3); số chuyển từ LevelConfig.
     [Serializable]
     public class LevelingData
     {
+        // Phải bằng ExpToNext.Count + 1.
         public int MaxPlayerLevel;
-        public long ExpBase;
-        public long ExpPerLevel;
+        // Phần tử 0 là EXP từ cấp 1 lên cấp 2.
+        public List<long> ExpToNext = new();
         public long LevelUpRewardCoinPerLevel;
-        public int CharacterLevelCap;
-        public long CoinPerTargetLevel;
+        public List<LevelRewardData> LevelRewards = new();
+        // Trần cấp nhân vật theo số lần đã thăng cấp: nhiều hơn Ascensions đúng 1 phần tử.
+        public List<int> CharacterLevelCaps = new();
+        public int ExpPerTargetLevel;
+        public int CoinPerExp;
+        public List<AscensionData> Ascensions = new();
+    }
+
+    // Id ở FeatureRules. PlayerLevel 0 hoặc StageId rỗng = không đòi điều kiện đó; có cả hai thì phải đủ cả hai.
+    [Serializable]
+    public class FeatureUnlockData
+    {
+        public string Id = "";
+        public int PlayerLevel;
+        public string StageId = "";
     }
 
     [Serializable]
@@ -138,5 +189,9 @@ namespace BunDauPeo.Rules
         public long RestaurantCoinPerMinuteCap;
         public ChessRulesData Chess = new();
         public CafeData Cafe = new();
+        // Tính năng không có ở đây thì luôn mở.
+        public List<FeatureUnlockData> Features = new();
+        // Mã các bài hướng dẫn mà FinishTutorial nhận.
+        public List<string> TutorialIds = new();
     }
 }

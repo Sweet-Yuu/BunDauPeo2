@@ -43,13 +43,14 @@ namespace BunDauPeo.UI
         {
             LevelUpStatus.MaxLevel => UiText.Get("characters.level_reason_max"),
             LevelUpStatus.NotEnoughCoin => UiText.Get("characters.level_reason_coin"),
+            LevelUpStatus.NotEnoughItems => UiText.Get("characters.level_reason_potion"),
             _ => "",
         };
 
         public static string LevelStatusText(LevelUpResult result) => result.Status switch
         {
             LevelUpStatus.Success => result.Saved ? UiText.Format("characters.level_done", result.LevelAfter) : UiText.Get("characters.not_saved"),
-            LevelUpStatus.MaxLevel or LevelUpStatus.NotEnoughCoin => UpgradeDisabledReason(result.Status),
+            LevelUpStatus.MaxLevel or LevelUpStatus.NotEnoughCoin or LevelUpStatus.NotEnoughItems => UpgradeDisabledReason(result.Status),
             LevelUpStatus.Offline => "", // hộp Mất kết nối đã hiện
             _ => UiText.Get("characters.level_error"),
         };

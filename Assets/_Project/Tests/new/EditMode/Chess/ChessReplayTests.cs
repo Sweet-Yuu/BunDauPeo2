@@ -102,7 +102,7 @@ namespace BunDauPeo.Tests
         {
             _data.Stages.Add(new StageData { Id = "s", Enemies = { ChessTestData.Enemy(ChessClass.King, 0, 5) } });
             var before = ChessReplay.DataMark(_data);
-            var notBattle = new[] { "Rarity", "BaseStars", "StaminaCost", "RecommendedLevel", "FirstClear", "Repeat" };
+            var notBattle = new[] { "Rarity", "BaseStars", "StoryOnly", "StaminaCost", "RecommendedLevel", "FirstClear", "Repeat", "UnlockStageId" };
             var tried = 0;
             void Check(string path)
             {
@@ -129,7 +129,7 @@ namespace BunDauPeo.Tests
 
             var own = ChessReplay.DataMark(_data, order);
             Assert.AreNotEqual(before, own);
-            EachLeaf(order, "Order", new[] { "Kind", "OffChapter", "StaminaCost", "RecommendedLevel", "FirstClear", "Repeat" }, () => { }, path =>
+            EachLeaf(order, "Order", new[] { "Kind", "OffChapter", "StaminaCost", "RecommendedLevel", "FirstClear", "Repeat", "UnlockStageId" }, () => { }, path =>
             {
                 Assert.AreEqual(before, ChessReplay.DataMark(_data), path);
                 Assert.AreNotEqual(own, ChessReplay.DataMark(_data, order), path);

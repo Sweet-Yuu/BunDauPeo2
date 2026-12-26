@@ -53,6 +53,7 @@ namespace BunDauPeo.EditorTools
         public const string ChessBattleScenePath = "Assets/_Project/_Scenes/ChessBattle.unity";
         public const string ChessConfigPath = "Assets/_Project/Characters/Data/new/ChessConfig.asset";
         public const string LevelConfigPath = "Assets/_Project/Characters/Data/new/LevelConfig.asset";
+        public const string FeatureConfigPath = "Assets/_Project/Core/Data/new/FeatureUnlockConfig.asset";
         public const string ItemCatalogPath = "Assets/_Project/Items/Data/new/ItemCatalog.asset";
         internal const string ItemsFolder = "Assets/_Project/Items/Data/new/Items";
 
@@ -69,6 +70,8 @@ namespace BunDauPeo.EditorTools
             ("char_mam_tom", Rarity.SR, 50, 30, 20),
             ("char_long_doi", Rarity.SR, 30, 50, 20),
             ("char_bun_la", Rarity.SSR, 60, 50, 50),
+            (DemoDataSetup.Cat, Rarity.R, 30, 20, 10),
+            (DemoDataSetup.Heroine, Rarity.R, 20, 30, 10),
         };
 
         private const string RestaurantData = "Assets/_Project/Restaurant/Data/new";
@@ -192,7 +195,9 @@ namespace BunDauPeo.EditorTools
 
         private static readonly string[] BossStageIds = { "st_1_10", "st_2_10" };
 
-        private static readonly string[] StarterIds = { "char_nem_chua", "char_cha_com", "char_dau_phu", "char_long_doi", "char_mam_tom" };
+        private static readonly string[] StarterIds = { DemoDataSetup.Cat, DemoDataSetup.Heroine };
+        // Hai mèo của truyện và Vua cũ không vào gacha (spec hành trình 5.1).
+        private static readonly string[] NotInBannerIds = { DemoDataSetup.Cat, DemoDataSetup.Heroine, DemoDataSetup.OldKing };
 
         [MenuItem("Tools/BunDauPeo/Setup Project")]
         public static void Run()
@@ -225,7 +230,7 @@ namespace BunDauPeo.EditorTools
             }));
 
             EnsureFolderPath("Assets/_Project/Gacha/Data/new");
-            var banner = GetOrCreateBanner(BannerPath, characters);
+            var banner = GetOrCreateBanner(BannerPath, characters.Where(c => !NotInBannerIds.Contains(c.Id)).ToArray());
             GetOrCreateAsset<GachaBannerCatalog>(BannerCatalogPath, asset =>
                 Apply(asset, so => SetObjects(so.FindProperty("_items"), new Object[] { banner })));
 
@@ -243,6 +248,7 @@ namespace BunDauPeo.EditorTools
             CreateCombatData();
             ChessDataSetup.Ensure();
             CafeDataSetup.Ensure();
+            DemoDataSetup.CreateStoryCharacters();
             CreateMissionData();
 
             CreateBootScene();
@@ -692,6 +698,13 @@ namespace BunDauPeo.EditorTools
                     if (cafe.objectReferenceValue == null)
                     {
                         cafe.objectReferenceValue = AssetDatabase.LoadAssetAtPath<CafeConfig>(CafeDataSetup.ConfigPath);
+                        changed = true;
+                    }
+
+                    var features = so.FindProperty("_featureConfig");
+                    if (features.objectReferenceValue == null)
+                    {
+                        features.objectReferenceValue = AssetDatabase.LoadAssetAtPath<FeatureUnlockConfig>(FeatureConfigPath);
                         changed = true;
                     }
 
@@ -1217,9 +1230,13 @@ namespace BunDauPeo.EditorTools
             line.FindPropertyRelative("Amount").longValue = amount;
         }
 
+        internal static string CharacterPath(string id) => $"{CharactersFolder}/{id}.asset";
+
+        internal static CharacterDefinition CreateCharacter(string id) => CreateCharacter(CharacterTable.Single(row => row.Id == id));
+
         private static CharacterDefinition CreateCharacter(
             (string Id, Rarity Rarity, int Cook, int Serve, int Cashier) row) =>
-            GetOrCreateAsset<CharacterDefinition>($"{CharactersFolder}/{row.Id}.asset", asset => Apply(asset, so =>
+            GetOrCreateAsset<CharacterDefinition>(CharacterPath(row.Id), asset => Apply(asset, so =>
             {
                 so.FindProperty("_id").stringValue = row.Id;
                 so.FindProperty("_rarity").enumValueIndex = (int)row.Rarity;

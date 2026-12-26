@@ -41,7 +41,7 @@ namespace BunDauPeo.Tests
             };
             data.NewGame = new NewGameData { StartingGem = 1500, StarterCharacterIds = new List<string> { "king", "knight" } };
             // Cấp 1→2 cần 10 EXP, 2→3 cần 15; thưởng 5 Coin × cấp mới; tối đa cấp 3.
-            data.Leveling = new LevelingData { MaxPlayerLevel = 3, ExpBase = 5, ExpPerLevel = 5, LevelUpRewardCoinPerLevel = 5 };
+            data.Leveling = new LevelingData { MaxPlayerLevel = 3, ExpToNext = { 10, 15 }, LevelUpRewardCoinPerLevel = 5 };
             data.Items = new List<ItemData>
             {
                 new ItemData { Id = "item_farm", Group = (int)ItemGroup.FarmIngredient },

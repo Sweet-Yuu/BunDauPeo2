@@ -211,6 +211,7 @@ namespace BunDauPeo.Rules
         {
             var dish = string.IsNullOrEmpty(dishId) ? null : d.Cafe.Dishes.Find(x => x.Id == dishId);
             if (dish == null || slot < 0 || slot >= d.Cafe.CookSlots || count < 1) return CommandCode.Invalid;
+            if (dish.Trend && !FeatureRules.IsOpen(d, s, FeatureRules.Trend)) return CommandCode.Locked;
             var kitchen = d.Cafe.Buildings.Find(b => b.Kind == (int)BuildingKind.Kitchen);
             var state = kitchen == null ? null : State(s, kitchen.Id);
             if (state == null) return CommandCode.Locked;
@@ -224,7 +225,7 @@ namespace BunDauPeo.Rules
             var target = s.Cafe.CookSlots[slot];
             target.DishId = dishId;
             target.Count = count;
-            target.EndUtcTicks = nowUtc.Ticks + d.Cafe.CookSeconds * TimeSpan.TicksPerSecond;
+            target.EndUtcTicks = nowUtc.Ticks + (s.Cafe.CookedEver ? d.Cafe.CookSeconds : d.Cafe.FirstCookSeconds) * TimeSpan.TicksPerSecond;
             s.Cafe.CookedEver = true;
             return CommandCode.Ok;
         }
@@ -271,6 +272,7 @@ namespace BunDauPeo.Rules
         {
             var index = floor - 2;
             if (index < 0 || index >= d.Cafe.FloorCoinCosts.Count || index > s.Cafe.UnlockedFloors) return CommandCode.Invalid;
+            if (!FeatureRules.IsOpen(d, s, FeatureRules.Floor2)) return CommandCode.Locked;
             if (index < s.Cafe.UnlockedFloors) return CommandCode.AlreadyClaimed;
             if (s.Coin < d.Cafe.FloorCoinCosts[index]) return CommandCode.NotEnoughCoin;
 

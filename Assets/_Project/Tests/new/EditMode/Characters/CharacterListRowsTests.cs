@@ -1,5 +1,6 @@
 using BunDauPeo.Characters;
 using BunDauPeo.Core;
+using BunDauPeo.Rules;
 using BunDauPeo.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -51,7 +52,7 @@ namespace BunDauPeo.Tests
             var catalog = TestData.Catalog(TestData.Character("a"), TestData.Character("b"));
             // Người chơi Lv1: cấp nhân vật không còn kẹp theo cấp người chơi (spec Item 7.2).
             _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "a", Level = 9 });
-            var levels = ServerRig.IdleLevels(_save, _roster, new Wallet(_save), catalog, config);
+            var levels = ServerRig.IdleLevels(_save, _roster, new Wallet(_save), catalog);
 
             var rows = CharacterListRows.Build(_roster, _stars, levels, config, starConfig);
 
@@ -68,19 +69,27 @@ namespace BunDauPeo.Tests
             var config = ScriptableObject.CreateInstance<LevelConfig>();
             var catalog = TestData.Catalog(TestData.Character("a"), TestData.Character("b"));
             var wallet = new Wallet(_save);
-            var levels = ServerRig.IdleLevels(_save, _roster, wallet, catalog, config);
+            var levels = ServerRig.IdleLevels(_save, _roster, wallet, catalog);
             return (levels, wallet, config, ScriptableObject.CreateInstance<StarConfig>());
         }
 
-        private static void Fund(CharacterLevelService levels, Wallet wallet, string id) =>
+        // Đủ lọ và đủ Coin cho đúng một cấp.
+        private void Fund(CharacterLevelService levels, Wallet wallet, string id)
+        {
+            _save.Items.Add(new ItemCount("item_exp_s", 2));
             wallet.Grant(CurrencyType.Coin, levels.GetNextCost(id));
+        }
 
         [Test]
-        public void CanLevelUp_NeedsCoinAndRoomUnderCap()
+        public void CanLevelUp_NeedsPotionsCoinAndRoomUnderCap()
         {
             var (levels, wallet, config, starConfig) = LevelRig();
 
-            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "empty wallet");
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "nothing");
+            wallet.Grant(CurrencyType.Coin, 1000);
+            Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "coin but no potion");
+            _save.Balances.Clear();
+            _save.Items.Add(new ItemCount("item_exp_s", 2));
             wallet.Grant(CurrencyType.Coin, levels.GetNextCost("a") - 1);
             Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[0].CanLevelUp, "one coin short");
             wallet.Grant(CurrencyType.Coin, 1);
@@ -89,9 +98,9 @@ namespace BunDauPeo.Tests
             Assert.IsFalse(rows[0].CanStarUp, "coin only: no star-up dot");
             Assert.IsFalse(CharacterListRows.Build(_roster, _stars)[0].CanLevelUp, "no level service: no dot");
 
-            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "b", Level = config.CharacterLevelCap });
+            _save.CharacterLevels.Add(new CharacterLevelEntry { CharacterId = "b", Level = 20 });
             Fund(levels, wallet, "b");
-            Assert.AreEqual(config.CharacterLevelCap, levels.GetLevel("b"));
+            Assert.AreEqual(20, levels.GetLevel("b"));
             Assert.IsFalse(CharacterListRows.Build(_roster, _stars, levels, config, starConfig)[1].CanLevelUp, "already at the cap");
             Object.DestroyImmediate(config);
             Object.DestroyImmediate(starConfig);

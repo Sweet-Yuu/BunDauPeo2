@@ -40,8 +40,8 @@ Assets/
       Scripts/new/{Data,Services}/; Scripts/old/{Battle,Data}/
       Data/new/{CombatConfig,StageCatalog,ChapterCatalog,Stages,Chapters,Stories}/; Data/old/{Enemies,Skills}/
     Core/                    BunDauPeo.Core
-      Scripts/new/{Account,Save,Session,Localization,Profile,Audio}/; Scripts/old/
-      Data/{new/.gitkeep, old/.gitkeep}; Animations|Art|Prefabs tương tự
+      Scripts/new/{Account,Save,Session,Localization,Profile,Audio,Data}/; Scripts/old/
+      Data/new/FeatureUnlockConfig.asset (tính năng mở ở cấp hoặc màn nào); Data/old/.gitkeep; Animations|Art|Prefabs tương tự
     Gacha/                   BunDauPeo.Gacha
       Scripts/new/{Data,Services}/; Scripts/old/
       Data/new/{GachaBannerCatalog,banner_standard}; Data/old/

@@ -11,12 +11,12 @@ namespace BunDauPeo.Tests
 
         // Online O3 đặt Version 3, Min 3 (user chốt 2026-11-25); Combat 2 nâng Version lên 4. Item + Inventory nâng cả hai lên 5
         // (spec Item 7): bản 4 còn tự tiêu Coin ở máy nên phải bị từ chối. Trận cờ nâng cả hai lên 6: bản 5 còn tự báo thắng.
-        // Quán nâng cả hai lên 7: bản 6 không biết các lệnh quán.
+        // Quán nâng cả hai lên 7: bản 6 không biết các lệnh quán. Hành trình demo nâng cả hai lên 8: bản 7 gửi lệnh nâng cấp mèo không kèm lọ EXP.
         [Test]
-        public void Version7_MinProtocol7()
+        public void Version8_MinProtocol8()
         {
-            Assert.AreEqual(7, ServerProtocol.Version);
-            Assert.AreEqual(7, ServerProtocol.MinProtocolVersion);
+            Assert.AreEqual(8, ServerProtocol.Version);
+            Assert.AreEqual(8, ServerProtocol.MinProtocolVersion);
         }
 
         [Test]

@@ -309,7 +309,6 @@ namespace BunDauPeo.EditorTools
             EnsureEffectIcons();
             EnsureSounds();
             foreach (var row in CharacterTable) EnsureCharacter(row, animations);
-            ExtendStarters();
             foreach (var row in StageTable) EnsureStage(row);
             AssetDatabase.SaveAssets();
         }
@@ -382,9 +381,7 @@ namespace BunDauPeo.EditorTools
                 ProjectSetup.Apply(character, so =>
                 {
                     WriteStats(so, row.Class, row.Hp, row.Attack, row.Crit);
-                    var skills = row.Skills.Split(' ').Select(LoadSkill).ToArray();
-                    ProjectSetup.SetObjects(so.FindProperty("_chessSkills"), skills.Take(3).ToArray());
-                    so.FindProperty("_chessUltimate").objectReferenceValue = skills[3];
+                    WriteSkills(so, row.Skills);
                     so.FindProperty("_animations").objectReferenceValue = animations;
                     if (row.Class != ChessClass.Pawn) return;
                     var promotion = so.FindProperty("_chessPromotion");
@@ -432,23 +429,6 @@ namespace BunDauPeo.EditorTools
                 entry.Value = to;
                 EditorUtility.SetDirty(table);
             }
-        }
-
-        // Người mới cần Vua mới lập được đội (spec 7). Danh sách khác mặc định cũ là user đã chọn lại: giữ nguyên.
-        private static void ExtendStarters()
-        {
-            var config = AssetDatabase.LoadAssetAtPath<NewGameConfig>(ProjectSetup.NewGameConfigPath);
-            if (config == null) return;
-            ProjectSetup.Apply(config, so =>
-            {
-                var list = so.FindProperty("_starterCharacters");
-                var ids = Enumerable.Range(0, list.arraySize).Select(i => list.GetArrayElementAtIndex(i).objectReferenceValue)
-                    .Select(c => c != null ? c.name : "").ToArray();
-                if (!ids.SequenceEqual(new[] { "char_nem_chua", "char_cha_com", "char_dau_phu" })) return;
-                ProjectSetup.SetObjects(list, ids.Concat(new[] { "char_long_doi", "char_mam_tom" })
-                    .Select(id => (Object)AssetDatabase.LoadAssetAtPath<CharacterDefinition>(CharacterPath(id))).ToArray());
-            });
-            EditorUtility.SetDirty(config);
         }
 
         // Số khởi đầu của quân địch (spec 7, SỐ TẠM, user sửa ở Inspector: Stage → Chess Enemies → Hp, Attack, Crit Percent). Chỉ để điền một lần.
@@ -569,6 +549,14 @@ namespace BunDauPeo.EditorTools
                 e.FindPropertyRelative("MoveLimit").intValue = effects[i].MoveLimit;
                 e.FindPropertyRelative("IgnoreBlockers").boolValue = effects[i].IgnoreBlockers;
             }
+        }
+
+        // ids: 3 Kĩ năng rồi Ulti, cách nhau bằng dấu cách.
+        internal static void WriteSkills(SerializedObject so, string ids)
+        {
+            var skills = ids.Split(' ').Select(LoadSkill).ToArray();
+            ProjectSetup.SetObjects(so.FindProperty("_chessSkills"), skills.Take(3).ToArray());
+            so.FindProperty("_chessUltimate").objectReferenceValue = skills[3];
         }
 
         internal static void WriteStats(SerializedObject so, ChessClass chessClass, int hp, int attack, int crit)

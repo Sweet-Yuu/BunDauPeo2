@@ -51,6 +51,7 @@ namespace BunDauPeo.Rules
         {
             var banner = bannerId == null ? null : data.Banners.Find(b => b.Id == bannerId);
             if (banner == null || (count != 1 && count != 10)) return HandlerOutcome.Reject(CommandCode.Invalid);
+            if (!FeatureRules.IsOpen(data, s, FeatureRules.Gacha)) return HandlerOutcome.Reject(CommandCode.Locked);
 
             var cost = count == 10 ? banner.TenCostGem : banner.SingleCostGem;
             if (s.Gem < cost) return HandlerOutcome.Reject(CommandCode.NotEnoughGem);
@@ -87,6 +88,7 @@ namespace BunDauPeo.Rules
             var character = characterId == null ? null : data.Characters.Find(c => c.Id == characterId);
             if (character == null) return HandlerOutcome.Reject(CommandCode.Invalid);
             if (!s.OwnedCharacterIds.Contains(characterId)) return HandlerOutcome.Reject(CommandCode.NotOwned);
+            if (character.StoryOnly) return HandlerOutcome.Reject(CommandCode.Locked);
 
             var starUpIndex = s.StarUps.FindIndex(e => e.CharacterId == characterId);
             var ups = starUpIndex < 0 ? 0 : Math.Max(s.StarUps[starUpIndex].Count, 0);

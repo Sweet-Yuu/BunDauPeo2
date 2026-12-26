@@ -272,6 +272,12 @@ namespace BunDauPeo.Core
         public Task<OnlineResult<CommandResponse>> GachaFreePullAsync(string requestId, string bannerId) =>
             Command(nameof(GachaFreePullAsync), requestId, (s, c) => ServerHandlers.GachaFreePull(s, _data, c, bannerId));
 
+        public Task<OnlineResult<CommandResponse>> TutorialPullAsync(string requestId) =>
+            Command(nameof(TutorialPullAsync), requestId, (s, c) => ServerHandlers.TutorialPull(s, _data, c));
+
+        public Task<OnlineResult<CommandResponse>> FinishTutorialAsync(string requestId, string id) =>
+            Command(nameof(FinishTutorialAsync), requestId, (s, c) => ServerHandlers.FinishTutorial(s, _data, id));
+
         public Task<OnlineResult<CommandResponse>> DevResetMissionsAsync(string requestId) =>
             Command(nameof(DevResetMissionsAsync), requestId,
                 (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevResetMissions(s));
@@ -338,8 +344,12 @@ namespace BunDauPeo.Core
                 ? Task.FromResult(OnlineResult<CommandResponse>.Fail(OnlineStatus.ServerError))
                 : Command(nameof(ClaimAllGiftsAsync), requestId, (s, c) => ServerHandlers.ClaimAllGifts(s, _data, gifts, c));
 
-        public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId) =>
-            Command(nameof(LevelUpCharacterAsync), requestId, (s, c) => ServerHandlers.LevelUpCharacter(s, _data, characterId));
+        public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId, IReadOnlyList<ItemCount> potions) =>
+            Command(nameof(LevelUpCharacterAsync), requestId,
+                (s, c) => ServerHandlers.LevelUpCharacter(s, _data, characterId, potions == null ? null : new List<ItemCount>(potions)));
+
+        public Task<OnlineResult<CommandResponse>> AscendCharacterAsync(string requestId, string characterId) =>
+            Command(nameof(AscendCharacterAsync), requestId, (s, c) => ServerHandlers.AscendCharacter(s, _data, characterId));
 
         public Task<OnlineResult<CommandResponse>> BuyFurnitureAsync(string requestId, string furnitureId) =>
             Command(nameof(BuyFurnitureAsync), requestId, (s, c) => ServerHandlers.BuyFurniture(s, _data, furnitureId));
@@ -400,7 +410,7 @@ namespace BunDauPeo.Core
 
         public Task<OnlineResult<CommandResponse>> DevAddPlayerLevelsAsync(string requestId, int levels) =>
             Command(nameof(DevAddPlayerLevelsAsync), requestId,
-                (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevAddPlayerLevels(s, _data, levels));
+                (s, c) => RejectDev ? HandlerOutcome.Reject(CommandCode.DevOnly) : ServerHandlers.DevAddPlayerLevels(s, _data, c, levels));
 
         private async Task<OnlineResult<CommandResponse>> Command(string name, string requestId,
             Func<ServerState, ServerContext, HandlerOutcome> handler)

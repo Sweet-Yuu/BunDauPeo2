@@ -1,6 +1,7 @@
 using System;
 using BunDauPeo.Core;
 using BunDauPeo.Restaurant;
+using BunDauPeo.Rules;
 using UnityEngine;
 
 namespace BunDauPeo.UI
@@ -30,7 +31,10 @@ namespace BunDauPeo.UI
                 card.Cost.text = UiText.Format("furniture.need_coin", def.CoinCost);
             }
 
-            var canBuy = status == FurnitureStatus.Success;
+            // Trang trí mở theo cấp người chơi: server từ chối mọi món khi chưa mở.
+            var locked = FeatureGate.LockedHint(FeatureRules.Decor);
+            if (locked != "") card.Cost.text = locked;
+            var canBuy = status == FurnitureStatus.Success && locked == "";
             card.Primary.interactable = canBuy;
             card.Secondary.interactable = canBuy;
         }

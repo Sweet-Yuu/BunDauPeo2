@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace BunDauPeo.UI
 {
-    // Màn Chọn chế độ (spec UI hub C 5.2): thẻ Chương chính mở Bản đồ, bốn ô khoá chỉ hiện "Sắp có".
+    // Màn Chọn chế độ (spec UI hub C 5.2): thẻ Chương chính mở Bản đồ, bốn ô còn lại chỉ hiện "Sắp có" (ô Khó còn có GateButton).
     public class ModeSelectView : MonoBehaviour
     {
         [SerializeField] private HubNav _hub;

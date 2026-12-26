@@ -85,6 +85,12 @@ namespace BunDauPeo.Core
         // Quán mới (spec Quán 5.2): Cafe là bản chép ServerState.Cafe; Home (vị trí đồ, công trình) do máy giữ. Save cũ thiếu field = quán trống.
         public CafeState Cafe = new();
         public HomeState Home = new();
+        // Bản chép ServerState.TutorialsDone: bài hướng dẫn đã xong, quà của bài đã nhận.
+        public List<string> TutorialsDone = new();
+        // Tính năng đã mở mà người chơi đã xem (hết chấm đỏ); do máy giữ, đọc qua FeatureGate.
+        public List<string> SeenFeatures = new();
+        // false = save cũ hoặc vừa Reset: FeatureGate coi mọi thứ đang mở là đã xem.
+        public bool SeenFeaturesReady = false;
         // Sắp xếp/lọc/thông tin hiện trên icon ở danh sách nhân vật (spec 2026-12-04 Việc 3); do máy giữ. Save cũ thiếu field = mặc định.
         public CharacterListPrefs CharacterListPrefs = new();
         // Âm thanh (spec 2026-12-10-audio-fx 2): bật tiếng, Nhạc 0,6, Hiệu ứng 0,8. Save cũ thiếu field = mặc định; Reset ghi đè new PlayerSave().

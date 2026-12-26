@@ -17,6 +17,8 @@ namespace BunDauPeo.Rules
         public int Kind;
         // Nguyên liệu farm làm ra; Bếp để trống.
         public string ItemId = "";
+        // Số ItemId tặng ngay lúc xây lần đầu.
+        public int FirstBuildGift;
         public List<BuildingLevelData> Levels = new();
     }
 
@@ -89,6 +91,8 @@ namespace BunDauPeo.Rules
         public int LeftoverPercent;
         public int CookSlots;
         public int CookSeconds;
+        // Mẻ đầu tiên trong đời, để bài hướng dẫn không phải chờ.
+        public int FirstCookSeconds;
         public int HotCommons;
         public int HotTrends;
         public int FishTurnsPerDay;

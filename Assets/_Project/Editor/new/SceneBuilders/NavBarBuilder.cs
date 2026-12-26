@@ -202,7 +202,7 @@ namespace BunDauPeo.EditorTools
         }
 
         private static readonly Color NotifyColor = new(1f, 0.78f, 0.50f);
-        private static readonly Color NotifyDotColor = new(0.92f, 0.20f, 0.20f);
+        internal static readonly Color NotifyDotColor = new(0.92f, 0.20f, 0.20f);
         private static readonly Color NotifyBoxColor = new(0.14f, 0.16f, 0.22f);
         private static readonly Color NotifyRowColor = new(0.24f, 0.28f, 0.38f);
         private static readonly Vector2 TopRight = Vector2.one;
@@ -739,7 +739,7 @@ namespace BunDauPeo.EditorTools
             return button;
         }
 
-        // Ổ khoá ghép từ hình vuông, như ổ khoá ở nút bản đồ: quai, lỗ quai, thân vàng. Dùng cho ô Cốt truyện và nút Shop.
+        // Ổ khoá ghép từ hình vuông, như ổ khoá ở nút bản đồ: quai, lỗ quai, thân vàng. Dùng cho ô Cốt truyện và dòng nhiệm vụ.
         internal static void BuildLock(RectTransform parent, string name, Vector2 position)
         {
             var root = NewRect(name, parent);

@@ -12,10 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0c09dcbee8190343afd824773fb6cbd, type: 3}
   m_Name: LevelConfig
   m_EditorClassIdentifier: BunDauPeo.Characters::BunDauPeo.Characters.LevelConfig
-  _maxPlayerLevel: 20
-  _expBase: 100
-  _expPerLevel: 20
-  _statPercentPerLevel: 2
-  _coinPerTargetLevel: 100
-  _characterLevelCap: 20
+  _expToNext: 0a000000000000000a000000000000000a0000000000000028000000000000003c000000000000005000000000000000640000000000000078000000000000008c00000000000000b400000000000000c800000000000000dc00000000000000f000000000000000040100000000000018010000000000002c010000000000004001000000000000540100000000000068010000000000007c010000000000009001000000000000a401000000000000b801000000000000cc01000000000000e001000000000000f40100000000000008020000000000001c020000000000003002000000000000
   _levelUpRewardCoinPerLevel: 200
+  _levelRewards:
+  - UpToLevel: 10
+    ItemId: item_exp_m
+    Count: 1
+  - UpToLevel: 20
+    ItemId: item_exp_m
+    Count: 2
+  - UpToLevel: 30
+    ItemId: item_exp_l
+    Count: 1
+  _statPercentPerLevel: 2
+  _expPerTargetLevel: 20
+  _coinPerExp: 3
+  _characterLevelCaps: 140000001e00000028000000
+  _ascensions:
+  - ItemId: item_ascension_01
+    Count: 1
+    Coin: 2000
+  - ItemId: item_ascension_02
+    Count: 1
+    Coin: 5000

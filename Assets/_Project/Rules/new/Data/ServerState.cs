@@ -61,6 +61,8 @@ namespace BunDauPeo.Rules
         public List<string> RecentRequestIds = new();
         // Quán + farm (spec Quán 5.2); state cũ chưa có thì rỗng.
         public CafeState Cafe = new();
+        // Bài hướng dẫn đã xong, và dấu đã nhận quà của bài (ServerHandlers.FirstPullMark).
+        public List<string> TutorialsDone = new();
 
         // Sao chép sâu: thêm field List mới mà quên chép thì ServerStateTests.Clone_IsDeep_ForEveryListField đỏ.
         public ServerState Clone()
@@ -88,6 +90,7 @@ namespace BunDauPeo.Rules
             c.PendingBattle = PendingBattle.Clone();
             c.RecentRequestIds = new List<string>(RecentRequestIds);
             c.Cafe = Cafe.Clone();
+            c.TutorialsDone = new List<string>(TutorialsDone);
             return c;
         }
 

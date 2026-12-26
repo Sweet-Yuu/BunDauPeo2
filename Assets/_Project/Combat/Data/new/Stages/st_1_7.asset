@@ -19,6 +19,7 @@ MonoBehaviour:
   - Type: 1
     Amount: 40
   _repeatItems: []
+  _randomItems: []
   _firstClearReward:
   - Type: 1
     Amount: 200
@@ -65,4 +66,5 @@ MonoBehaviour:
     CritPercent: 10
   _isBoss: 0
   _offChapter: 0
+  _unlockStage: {fileID: 0}
   _story: {fileID: 11400000, guid: 537fde35d7b539d4c87d3814c20fe814, type: 2}

@@ -144,7 +144,8 @@ namespace BunDauPeo.Tests
                     var tile = Tile(name);
                     Assert.AreEqual(new Rect(position, new Vector2(440, 260)), FromTop(tile), name);
                     Assert.AreSame(tile.GetComponent<Button>(), buttons[i], $"_lockedButtons[{i}] is {name}");
-                    Assert.IsNotNull(tile.Find("Lock_PH_40x48"), name + " lock");
+                    Assert.IsNull(tile.Find("Lock_PH_40x48"), name + ": dark, no padlock");
+                    Assert.AreEqual(i == 0, tile.GetComponent<GateButton>() != null, name + ": only Hard unlocks by feature");
                     var keys = tile.GetComponentsInChildren<LocalizedText>(true).Select(l => l.Key).ToArray();
                     CollectionAssert.Contains(keys, key, name);
                     CollectionAssert.Contains(keys, "hub.coming_soon", name);

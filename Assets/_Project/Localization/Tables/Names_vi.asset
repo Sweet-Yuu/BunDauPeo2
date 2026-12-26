@@ -761,6 +761,14 @@ MonoBehaviour:
     m_Localized: "\xD4i, C\xE1 v\xE0ng k\xECa! Cho m\xECnh \u0111\u01B0\u1EE3c kh\xF4ng?"
     m_Metadata:
       m_Items: []
+  - m_Id: 3725831994306560
+    m_Localized: "C\xE1t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3725832124329984
+    m_Localized: "N\u1EEF ch\xEDnh"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

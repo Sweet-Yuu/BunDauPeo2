@@ -3505,6 +3505,146 @@ MonoBehaviour:
     m_Localized: That did not work, try again
     m_Metadata:
       m_Items: []
+  - m_Id: 3730726369587200
+    m_Localized: Unlocks at level {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245440
+    m_Localized: Win {0} to unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245441
+    m_Localized: " \xB7 +{0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245442
+    m_Localized: 'Unlocked: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245443
+    m_Localized: '{0} Lv {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245444
+    m_Localized: Characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245445
+    m_Localized: Inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245446
+    m_Localized: Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245447
+    m_Localized: Gacha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245448
+    m_Localized: Formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245449
+    m_Localized: Auto arrange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245450
+    m_Localized: Build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245451
+    m_Localized: Hot dishes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245452
+    m_Localized: Missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245453
+    m_Localized: Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245454
+    m_Localized: Fishing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245455
+    m_Localized: Trend dishes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245456
+    m_Localized: Decor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245457
+    m_Localized: Second floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245458
+    m_Localized: Building gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828352
+    m_Localized: Small EXP Potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828353
+    m_Localized: Gives a cat 20 EXP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828354
+    m_Localized: 'From: winning battles and leveling up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670272
+    m_Localized: Medium EXP Potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670273
+    m_Localized: Gives a cat 100 EXP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670274
+    m_Localized: 'From: winning battles and leveling up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487424
+    m_Localized: Large EXP Potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487425
+    m_Localized: Gives a cat 500 EXP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487426
+    m_Localized: 'From: winning battles and leveling up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029888
+    m_Localized: Ascension Stone II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029889
+    m_Localized: Used for a cat's second ascension.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029890
+    m_Localized: 'From: winning stage 2-10'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733453766656
+    m_Localized: Ascension Stone III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733457960960
+    m_Localized: Used for a cat's third ascension.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733457960961
+    m_Localized: 'From: Hard stages'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -41,8 +41,8 @@ namespace BunDauPeo.Tests
             new StarService(save, roster, catalog, config, new LocalGameServer(),
                 new CommandGate(_ => new TaskCompletionSource<bool>().Task), _ => true);
 
-        public static CharacterLevelService IdleLevels(PlayerSave save, Roster roster, Wallet wallet, CharacterCatalog catalog, LevelConfig config) =>
-            new CharacterLevelService(save, roster, wallet, catalog, config, new LocalGameServer(),
+        public static CharacterLevelService IdleLevels(PlayerSave save, Roster roster, Wallet wallet, CharacterCatalog catalog) =>
+            new CharacterLevelService(save, roster, wallet, catalog, CharacterLevelRulesTests.Data(), new LocalGameServer(),
                 new CommandGate(_ => new TaskCompletionSource<bool>().Task), _ => true);
 
         // Máy khớp server lúc mở app: cùng việc OnlineStartup làm sau Bootstrap.

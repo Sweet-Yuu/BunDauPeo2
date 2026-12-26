@@ -1,6 +1,6 @@
 namespace BunDauPeo.Characters
 {
-    public enum LevelUpStatus { Success, InvalidConfig, Unknown, NotOwned, MaxLevel, NotEnoughCoin, Offline }
+    public enum LevelUpStatus { Success, InvalidConfig, Unknown, NotOwned, MaxLevel, NotEnoughCoin, Offline, NotEnoughItems }
 
     public struct LevelUpResult
     {

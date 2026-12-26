@@ -160,7 +160,7 @@ namespace BunDauPeo.PlayModeTests
             _step = "6 kiểm kết quả";
             Assert.AreEqual(staminaBefore - stage1.StaminaCost, combat.Stamina.Current, Where("thể lực sau trận"));
             foreach (var type in walletBefore.Keys)
-                Assert.AreEqual(walletBefore[type] + stage1.FirstClearReward.Concat(stage1.RepeatReward).Where(l => l.Type == type).Sum(l => l.Amount),
+                Assert.AreEqual(walletBefore[type] + stage1.FirstClearReward.Concat(stage1.RepeatReward).Where(l => l.Type == type).Sum(l => l.Amount) + (type == CurrencyType.Coin ? ChessSteps.LevelUpCoin(1) : 0),
                     session.Wallet.Get(type) - (type == CurrencyType.Coin ? session.Wallet.PendingCoin : 0), Where($"thưởng một lần + cố định {type}"));
             Assert.AreEqual(StageStatus.Cleared, combat.Progress.GetStatus(stage1.Id), Where("màn 1"));
             Assert.AreEqual(StageStatus.Available, combat.Progress.GetStatus(stage2.Id), Where("màn 2 phải mở"));
@@ -193,6 +193,7 @@ namespace BunDauPeo.PlayModeTests
         {
             _step = "C1 Boot";
             yield return BootToLobby();
+            ChessSteps.OldCats();
             var roster = ServiceLocator.Get<Roster>();
             var stars = ServiceLocator.Get<StarService>();
             var starter = roster.GetOwned()[0].Id;
@@ -240,6 +241,7 @@ namespace BunDauPeo.PlayModeTests
         {
             _step = "M1 Boot, mở màn Nhân vật";
             yield return BootToLobby();
+            ChessSteps.OldCats();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var roster = ServiceLocator.Get<Roster>();
             var stars = ServiceLocator.Get<StarService>();
@@ -274,6 +276,7 @@ namespace BunDauPeo.PlayModeTests
         {
             _step = "P1 Boot, cấp mảnh";
             yield return BootToLobby();
+            ChessSteps.OldCats();
             var session = Object.FindFirstObjectByType<GameBootstrap>().Session;
             var roster = ServiceLocator.Get<Roster>();
             var stars = ServiceLocator.Get<StarService>();
@@ -324,6 +327,7 @@ namespace BunDauPeo.PlayModeTests
             var team = ChessSteps.SaveTeam().Current;
             var gemBefore = session.Wallet.Get(CurrencyType.Gem);
             var coinBefore = server.State.Coin;
+            var levelBefore = ServiceLocator.Get<PlayerLevelService>().Level;
 
             _step = "W2 vào trận qua server";
             var enter = combat.EnterStageAsync(battle.Id, team);
@@ -347,7 +351,7 @@ namespace BunDauPeo.PlayModeTests
             Assert.AreEqual(gemBefore + battle.FirstClearReward.Concat(battle.RepeatReward).Where(l => l.Type == CurrencyType.Gem).Sum(l => l.Amount),
                 session.Wallet.Get(CurrencyType.Gem), Where("Gem thưởng"));
             Assert.Greater(battle.FirstClearReward.Sum(l => l.Amount), 0, Where("màn đầu phải có thưởng lần đầu"));
-            Assert.AreEqual(coinBefore + battle.FirstClearReward.Concat(battle.RepeatReward).Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount),
+            Assert.AreEqual(coinBefore + battle.FirstClearReward.Concat(battle.RepeatReward).Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount) + ChessSteps.LevelUpCoin(levelBefore),
                 session.Wallet.Get(CurrencyType.Coin) - session.Wallet.PendingCoin, Where("Coin thưởng cộng một lần"));
             CollectionAssert.Contains(server.State.ClearedStages, battle.Id);
         }
@@ -2109,6 +2113,7 @@ namespace BunDauPeo.PlayModeTests
             yield return ClickWhenReady("Node" + combat.Config.Stages.Items.ToList().IndexOf(stage));
             var coin = _server.State.Coin;
             var stamina = combat.Stamina.Current;
+            var level = ServiceLocator.Get<PlayerLevelService>().Level;
             ScreenCapture1080.Capture("t-d1-sweep-ready.png");
             yield return null;
             yield return ClickWhenReady("SweepButton_PH_580x130");
@@ -2116,7 +2121,7 @@ namespace BunDauPeo.PlayModeTests
 
             Assert.AreEqual(1, combat.Progress.SweepTickets, Where("mất một vé"));
             Assert.AreEqual(stamina - stage.StaminaCost, combat.Stamina.Current, Where("thể lực"));
-            Assert.AreEqual(coin + stage.RepeatReward.Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount), _server.State.Coin, Where("Coin cố định"));
+            Assert.AreEqual(coin + stage.RepeatReward.Where(l => l.Type == CurrencyType.Coin).Sum(l => l.Amount) + ChessSteps.LevelUpCoin(level), _server.State.Coin, Where("Coin cố định"));
             Assert.AreEqual("Restaurant", SceneManager.GetActiveScene().name, Where("quét không vào trận"));
             ScreenCapture1080.Capture("t-c-sweep.png");
             yield return null;
@@ -2181,6 +2186,7 @@ namespace BunDauPeo.PlayModeTests
                 yield return null;
             }
             yield return null; // để Awake/Start/Update đầu của scene chạy
+            if (name == "Restaurant") ChessSteps.OpenFeatures();
         }
 
         // Mở app: Boot nạp Tiêu đề; chạm TapArea qua raycast thật (L-036) rồi mới vào Lobby.
@@ -2574,14 +2580,14 @@ namespace BunDauPeo.PlayModeTests
             UiDriver.Click(UiDriver.FindButtons("StoryUnlockCancelButton").First());
             yield return null;
 
-            _step = "T3 Lv20";
+            _step = "T3 cấp tối đa";
             var level = ServiceLocator.Get<PlayerLevelService>();
             var guard = 0;
             while (!level.IsMaxLevel && guard++ < 100) ServerExp(Math.Max(1, level.ExpToNext));
             for (var i = 0; i < 4; i++) yield return null;
             yield return DismissLevelUp();
             for (var i = 0; i < 4; i++) yield return null;
-            Assert.IsTrue(presenter.IsOpen, Where("đạt Lv20: popup cấp tối đa"));
+            Assert.IsTrue(presenter.IsOpen, Where("đạt cấp tối đa: popup cấp tối đa"));
             Shot("d4-c-level-cap-popup"); yield return null; yield return null;
             UiDriver.Click(UiDriver.FindButtons("StoryUnlockWatchButton").First());
             yield return null;
@@ -2590,8 +2596,8 @@ namespace BunDauPeo.PlayModeTests
             for (var i = 0; i < 10; i++) yield return null;
             Assert.IsFalse(presenter.IsOpen, Where("popup cấp tối đa chỉ một lần"));
             var maxText = Object.FindObjectsByType<UnityEngine.UI.Text>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .Any(x => x.gameObject.activeInHierarchy && x.text == "Lv 20 MAX");
-            Assert.IsTrue(maxText, Where("thanh cấp ghi Lv 20 MAX"));
+                .Any(x => x.gameObject.activeInHierarchy && x.text == "Lv 30 MAX");
+            Assert.IsTrue(maxText, Where("thanh cấp ghi Lv 30 MAX"));
             Shot("d4-c-lv-max"); yield return null; yield return null;
 
             _step = "T4 bản đồ chương cuối";

@@ -38,7 +38,12 @@ namespace BunDauPeo.Rules
         public static HandlerOutcome BuildBuilding(ServerState s, GameData data, ServerContext ctx, string id)
         {
             CafeRules.Settle(s, data, ctx.NowUtc, ctx.NewId);
-            return Done(s, CafeRules.Build(s, data, ctx.NowUtc, id));
+            var code = CafeRules.Build(s, data, ctx.NowUtc, id);
+            if (code != CommandCode.Ok) return HandlerOutcome.Reject(code);
+            // Mỗi công trình chỉ xây được một lần nên quà cũng chỉ trao một lần.
+            var building = data.Cafe.Buildings.Find(b => b.Id == id);
+            InventoryRules.Grant(s, data, new[] { new ItemCount(building.ItemId, building.FirstBuildGift) }, MailSourceBuild, id, ctx);
+            return HandlerOutcome.Ok(s);
         }
 
         public static HandlerOutcome UpgradeBuilding(ServerState s, GameData data, ServerContext ctx, string id, int targetLevel)
@@ -87,15 +92,15 @@ namespace BunDauPeo.Rules
             return HandlerOutcome.Ok(s);
         }
 
-        // Lên cấp như thật, có Coin thưởng: để thử điều kiện cấp của công trình và mèo khách.
-        public static HandlerOutcome DevAddPlayerLevels(ServerState s, GameData data, int levels)
+        // Lên cấp như thật, có Coin và lọ EXP thưởng: để thử điều kiện cấp của công trình và mèo khách.
+        public static HandlerOutcome DevAddPlayerLevels(ServerState s, GameData data, ServerContext ctx, int levels)
         {
             if (levels < 1 || levels > data.Leveling.MaxPlayerLevel) return HandlerOutcome.Reject(CommandCode.Invalid);
             for (var i = 0; i < levels; i++)
             {
                 var level = PlayerLevelRules.LevelOf(s.PlayerExp, data.Leveling);
                 if (level >= data.Leveling.MaxPlayerLevel) break;
-                PlayerLevelRules.AddExp(s, data, data.Leveling.ExpBase + data.Leveling.ExpPerLevel * level, out _);
+                PlayerLevelRules.AddExp(s, data, ctx, data.Leveling.ExpToNext[level - 1], out _, new List<ItemCount>());
             }
 
             return HandlerOutcome.Ok(s);

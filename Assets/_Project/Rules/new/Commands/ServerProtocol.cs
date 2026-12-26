@@ -32,6 +32,7 @@ namespace BunDauPeo.Rules
         public const string ClaimAllGifts = "ClaimAllGifts";
         // Kattery v2 Item + Inventory (spec Item 7).
         public const string LevelUpCharacter = "LevelUpCharacter";
+        public const string AscendCharacter = "AscendCharacter";
         public const string BuyFurniture = "BuyFurniture";
         public const string ClaimRewardMail = "ClaimRewardMail";
         public const string ClaimAllRewardMails = "ClaimAllRewardMails";
@@ -50,6 +51,9 @@ namespace BunDauPeo.Rules
         public const string SellFish = "SellFish";
         public const string DeliverQuest = "DeliverQuest";
         public const string UnlockFloor = "UnlockFloor";
+        // Bộ hướng dẫn (spec hành trình 7.1).
+        public const string TutorialPull = "TutorialPull";
+        public const string FinishTutorial = "FinishTutorial";
         public const string DevSkipCafeTime = "DevSkipCafeTime";
         public const string DevAddPlayerLevels = "DevAddPlayerLevels";
 
@@ -57,8 +61,9 @@ namespace BunDauPeo.Rules
         // 5: state v2 (Item + Inventory, spec Item 6.1); không đọc save cũ nên bản 4 trở xuống bị chặn (hộp "Cần cập nhật").
         // 6: trận cờ, server chơi lại (spec Trận cờ 5.4); bản 5 gửi "thắng" nên bị chặn.
         // 7: quán + farm trên server (spec Quán 5.3); bản 6 không biết các lệnh này nên bị chặn.
-        public const int Version = 7;
-        public const int MinProtocolVersion = 7;
+        // 8: lên cấp mèo gửi kèm lọ EXP, thăng cấp, lệnh hướng dẫn (spec hành trình 7.1); bản 7 không gửi lọ nên bị chặn.
+        public const int Version = 8;
+        public const int MinProtocolVersion = 8;
 
         // Message của ClientTooOldException bắt đầu bằng chuỗi này để máy nhận ra qua lỗi Cloud Code.
         public const string ClientTooOldTag = "ClientTooOld";

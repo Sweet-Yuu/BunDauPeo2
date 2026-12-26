@@ -356,6 +356,8 @@ namespace BunDauPeo.Tests
                     Assert.IsNotNull(prefab, $"{character.name} thiếu cutscene cho {skill.name}");
                     Assert.IsNotNull(prefab.GetComponent<UltimateCutscene>(), prefab.name);
                     foreach (var text in prefab.GetComponentsInChildren<Text>(true)) Assert.IsNotNull(text.font, $"{prefab.name}/{text.name} thiếu font");
+                    // Hai mèo truyện mượn hình tạm của mèo cũ tới khi user có tranh (kế hoạch hành trình, Task 4).
+                    if (character.StoryOnly) continue;
                     count++;
                     var prefabPath = AssetDatabase.GetAssetPath(prefab);
                     foreach (var file in AssetDatabase.GetDependencies(prefabPath).Where(f => f == prefabPath || f.EndsWith(".png")))

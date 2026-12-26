@@ -80,6 +80,7 @@ namespace BunDauPeo.PlayModeTests
             }
 
             yield return null;
+            if (name == "Restaurant") ChessSteps.OpenFeatures();
         }
 
         private static IEnumerator ClickWhenReady(string name)

@@ -172,7 +172,7 @@ namespace BunDauPeo.Tests
 
             rig.Service.EnterStageAsync("b1", rig.Team).Sync();
 
-            Assert.AreEqual((1, 10L), (rig.PlayerLevel.Level, rig.PlayerLevel.Exp));
+            Assert.AreEqual((2, 0L), (rig.PlayerLevel.Level, rig.PlayerLevel.Exp), "10 EXP is exactly level 2");
             Assert.AreEqual(10, rig.Save.PlayerExp);
             Assert.AreEqual(1, rig.PersistCalls, "the EXP is saved by the same persist as the entry");
         }

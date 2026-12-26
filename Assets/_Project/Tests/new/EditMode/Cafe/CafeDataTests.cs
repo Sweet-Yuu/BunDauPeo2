@@ -25,6 +25,17 @@ namespace BunDauPeo.Tests
             var data = ServerDataExport.BuildFromProject(out var errors);
             CollectionAssert.IsEmpty(errors);
             var spec = CafeTestData.Data();
+            // Số bản demo đè lên spec Quán (spec hành trình 8.1); CafeTestData giữ số cũ để test luật không phụ thuộc cấp mở.
+            spec.Cafe.FirstCookSeconds = 10;
+            spec.Cafe.Guests[0].PlayerLevel = 8;
+            var levels = new[] { new[] { 4, 14, 22 }, new[] { 5, 15, 24 }, new[] { 6, 16, 26 }, new[] { 7, 17, 28 } };
+            for (var b = 0; b < levels.Length; b++)
+            {
+                for (var l = 0; l < 3; l++) spec.Cafe.Buildings[b].Levels[l].PlayerLevel = levels[b][l];
+                if (b > 0) spec.Cafe.Buildings[b].FirstBuildGift = 10;
+            }
+
+            spec.Cafe.Buildings[0].Levels[0].Seconds = 3;
 
             Assert.AreEqual(JsonUtility.ToJson(spec.Cafe, true), JsonUtility.ToJson(data.Cafe, true));
             Assert.AreEqual(spec.IngredientCap, data.IngredientCap);

@@ -11,7 +11,7 @@ Kattery (*Kat* = cat/kitten + *-tery* của eatery) là game 2D quản lý quán
 
 ## Trải nghiệm cốt lõi
 
-Vòng tròn (user chốt 2026-12-23): **quán sinh Coin → Coin nâng nhân vật → nhân vật đánh Trận cờ → lên cấp người chơi → mở khoá và nâng công trình → quán phục vụ nhiều khách hơn → nhiều Coin hơn.** Quán và Trận cần nhau: nhân vật chỉ lên cấp bằng Coin của quán; công trình chỉ mở và nâng được nhờ cấp người chơi (EXP từ Trận) và bản thiết kế từ ải boss.
+Vòng tròn (user chốt 2026-12-23): **quán sinh Coin → Coin nâng nhân vật → nhân vật đánh Trận cờ → lên cấp người chơi → mở khoá và nâng công trình → quán phục vụ nhiều khách hơn → nhiều Coin hơn.** Quán và Trận cần nhau: nhân vật lên cấp bằng lọ EXP từ Trận và Coin của quán; công trình chỉ mở và nâng được nhờ cấp người chơi (EXP từ Trận) và bản thiết kế từ ải boss.
 
 Trong quán: công trình farm đặt tự do trên sân sản xuất nguyên liệu theo giờ thật → Inventory → Bếp nấu món hot trong ngày (tối đa 3 món) → Quầy order → khách (chỉ đến khi người chơi đang ở quán) trả Coin. Khách quen đưa đơn drama và đơn chiến đấu. Không còn AFK.
 
@@ -37,7 +37,7 @@ Phạm vi bản đầu khoanh ở [spec tổng mục 7.1](../superpowers/specs/2
 - Item + Inventory trên server (làm đầu tiên).
 - Quán + farm: công trình farm, Bếp, thực đơn 3 món hot/ngày, quầy, khách, khách quen (đơn drama, đơn chiến đấu), nội thất trang trí, thời tiết chỉ hình ảnh, ngày đêm theo giờ Việt Nam. Xây/nâng công trình theo cấp người chơi + bản thiết kế + thời gian; tăng tốc bằng Gem hoặc quảng cáo.
 - Trận cờ 6×6: xếp quân trong 2 hàng đầu, 3 Kĩ năng + 1 Ulti, ăn quân zoom, quét bằng vé; 1 chương 10 ải, ải 10 là boss.
-- Kho nhân vật và gacha; nâng sao (tối đa 5★); cấp nhân vật chỉ tốn Coin, trần 20/30/40/50…, vượt trần bằng nguyên liệu thăng cấp (bản đầu mốc 20 → 30).
+- Kho nhân vật và gacha; nâng sao (tối đa 5★); cấp nhân vật tốn lọ EXP (ba cỡ) và Coin, trần 20/30/40/50…, vượt trần bằng nguyên liệu thăng cấp (bản demo tới 40).
 - Cấp người chơi: EXP từ Trận, mở khoá công trình.
 - Shop gộp (shop build + shop nạp chính).
 - Online đã có giữ lại: đăng nhập (ẩn danh, Google Play Games trên Android), Nhiệm vụ, Hộp quà, Hồ sơ ([spec Online](../superpowers/specs/2026-11-13-online-design.md)).
@@ -52,7 +52,7 @@ Kế hoạch demo cũ ([D-019](../decisions/decisions.md), [D-020](../decisions/
 
 - AFK; mở rộng quán quá 8×8.
 - Mini game khách quen (tạm bỏ); khách iconic/sự kiện (chốt ở spec Quán).
-- Cốt truyện chương: gác lại, user viết cốt truyện mèo mới trong spec riêng; cốt truyện cũ (Péo, Đại Hội Đấu Bếp, Threat City) coi là lỗi thời.
+- Cốt truyện mới của user (2026-12-26): Cát, thành phố mèo Thread City chia theo quận; phần mở đầu có trong demo. Bản Péo và Đại Hội Đấu Bếp vẫn lỗi thời.
 - Hệ nguyên tố, trang bị.
 
 ## Tiêu chí "xong" của bản đầu

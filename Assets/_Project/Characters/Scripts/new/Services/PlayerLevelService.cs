@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BunDauPeo.Core;
 using BunDauPeo.Rules;
 
@@ -65,6 +66,16 @@ namespace BunDauPeo.Characters
             long coin = 0;
             for (var level = from + 1; level <= to; level++) coin += (long)_config.LevelUpRewardCoinPerLevel * level;
             return coin;
+        }
+
+        // Lọ EXP server đã cộng cho cùng khoảng cấp đó.
+        public List<ItemCount> PotionsBetween(int from, int to)
+        {
+            var potions = new List<ItemCount>();
+            var leveling = _config.ToData();
+            for (var level = from + 1; level <= to; level++)
+                if (PlayerLevelRules.RewardAt(leveling, level) is { } reward) InventoryRules.Merge(potions, reward.ItemId, reward.Count);
+            return potions;
         }
 
         // Lặp trừ ExpToNext từ tổng EXP, dừng ở cấp tối đa.

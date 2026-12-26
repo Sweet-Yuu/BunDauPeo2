@@ -206,6 +206,8 @@ namespace BunDauPeo.UI
         public Color MissionGotoText = new(0.2f, 0.22f, 0.3f);
         [Tooltip("Chữ các nút nhiệm vụ còn lại.")]
         public Color MissionButtonText = Color.white;
+        [Tooltip("Nhân vào mọi hình và chữ của nút chưa mở.")]
+        public Color LockedTint = new(0.42f, 0.42f, 0.42f, 1f);
     }
 
     [Serializable]

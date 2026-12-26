@@ -29,6 +29,7 @@ namespace BunDauPeo.Core
             save.Missions = (state.Missions ?? new MissionState()).Clone();
             save.Furniture.Receive(state.FurnitureBought);
             save.Cafe = (state.Cafe ?? new CafeState()).Clone();
+            save.TutorialsDone = new List<string>(state.TutorialsDone);
         }
 
         // Ngược lại của Apply, cho LocalGameServer.Seed: bản đệm đầy đủ thành state (Revision 0, chưa có phiên).
@@ -59,6 +60,7 @@ namespace BunDauPeo.Core
                 Missions = (save.Missions ?? new MissionState()).Clone(),
                 FurnitureBought = new List<ItemCount>(save.Furniture.BoughtReceived),
                 Cafe = (save.Cafe ?? new CafeState()).Clone(),
+                TutorialsDone = new List<string>(save.TutorialsDone),
             };
             ServerHandlers.TrimHistory(state.GachaHistory);
             return state.Clone();
@@ -91,6 +93,7 @@ namespace BunDauPeo.Core
             copy.StageStars = new List<StageStar>();
             copy.Missions = new MissionState();
             copy.Cafe = new CafeState();
+            copy.TutorialsDone = new List<string>();
             copy.UnsentWin = new UnsentWin();
             return JsonUtility.ToJson(copy);
         }

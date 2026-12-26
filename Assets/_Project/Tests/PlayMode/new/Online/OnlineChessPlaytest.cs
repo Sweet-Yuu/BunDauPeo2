@@ -472,7 +472,10 @@ namespace BunDauPeo.PlayModeTests
             public Task<OnlineResult<CommandResponse>> ListGiftsAsync(string lang) => _inner.ListGiftsAsync(lang);
             public Task<OnlineResult<CommandResponse>> ClaimGiftAsync(string requestId, string giftId) => _inner.ClaimGiftAsync(requestId, giftId);
             public Task<OnlineResult<CommandResponse>> ClaimAllGiftsAsync(string requestId) => _inner.ClaimAllGiftsAsync(requestId);
-            public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId) => _inner.LevelUpCharacterAsync(requestId, characterId);
+            public Task<OnlineResult<CommandResponse>> LevelUpCharacterAsync(string requestId, string characterId, IReadOnlyList<ItemCount> potions) => _inner.LevelUpCharacterAsync(requestId, characterId, potions);
+            public Task<OnlineResult<CommandResponse>> AscendCharacterAsync(string requestId, string characterId) => _inner.AscendCharacterAsync(requestId, characterId);
+            public Task<OnlineResult<CommandResponse>> TutorialPullAsync(string requestId) => _inner.TutorialPullAsync(requestId);
+            public Task<OnlineResult<CommandResponse>> FinishTutorialAsync(string requestId, string id) => _inner.FinishTutorialAsync(requestId, id);
             public Task<OnlineResult<CommandResponse>> BuyFurnitureAsync(string requestId, string furnitureId) => _inner.BuyFurnitureAsync(requestId, furnitureId);
             public Task<OnlineResult<CommandResponse>> ClaimRewardMailAsync(string requestId, string mailId) => _inner.ClaimRewardMailAsync(requestId, mailId);
             public Task<OnlineResult<CommandResponse>> ClaimAllRewardMailsAsync(string requestId) => _inner.ClaimAllRewardMailsAsync(requestId);

@@ -323,7 +323,7 @@ namespace BunDauPeo.Tests
         {
             var data = ServerDataExport.BuildFromProject(out _);
             var team = data.NewGame.StarterCharacterIds.Select((id, i) => new ChessPlacement { CharacterId = id, Cell = i, Level = 1 }).ToList();
-            Assert.AreEqual(5, team.Count);
+            Assert.AreEqual(2, team.Count, "Cát và nữ chính");
             Assert.AreEqual(ChessFormationError.None, ChessRules.CheckFormation(data, team));
         }
 

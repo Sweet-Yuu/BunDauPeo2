@@ -19,6 +19,8 @@ namespace BunDauPeo.Restaurant
         [SerializeField] private string _itemId = "";
         [Tooltip("Dòng đầu là xây lần đầu. Farm dùng Seconds Per Unit và Capacity; Bếp dùng Portions và Counter Cap.")]
         [SerializeField] private BuildingLevelData[] _levels = Array.Empty<BuildingLevelData>();
+        [Tooltip("Chỉ farm: số nguyên liệu tặng ngay lúc xây lần đầu.")]
+        [SerializeField] private int _firstBuildGift;
         [Header("Hình")]
         [Tooltip("Hình theo cấp; ít hình hơn số cấp thì cấp cao dùng hình cuối.")]
         [SerializeField] private Sprite[] _images = Array.Empty<Sprite>();
@@ -37,6 +39,6 @@ namespace BunDauPeo.Restaurant
 
         public Sprite ImageOf(int level) => _images.Length == 0 ? null : _images[Mathf.Clamp(level, 1, _images.Length) - 1];
 
-        public BuildingData ToData() => new() { Id = Id, Kind = (int)_kind, ItemId = _itemId, Levels = new List<BuildingLevelData>(_levels) };
+        public BuildingData ToData() => new() { Id = Id, Kind = (int)_kind, ItemId = _itemId, FirstBuildGift = _firstBuildGift, Levels = new List<BuildingLevelData>(_levels) };
     }
 }

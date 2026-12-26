@@ -36,6 +36,7 @@ namespace BunDauPeo.Restaurant
                     _apply(result.Value.State);
                     return FurnitureStatus.Success;
                 case CommandCode.NotEnoughCoin: return FurnitureStatus.NotEnoughCurrency;
+                case CommandCode.Locked: return FurnitureStatus.LevelTooLow;
                 default: return FurnitureStatus.UnknownFurniture;
             }
         }

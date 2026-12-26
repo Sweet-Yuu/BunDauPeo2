@@ -3459,6 +3459,146 @@ MonoBehaviour:
     m_Key: cafe.error_other
     m_Metadata:
       m_Items: []
+  - m_Id: 3730726369587200
+    m_Key: gate.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245440
+    m_Key: gate.stage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245441
+    m_Key: level.up_item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245442
+    m_Key: level.up_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245443
+    m_Key: level.up_building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245444
+    m_Key: feature.characters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245445
+    m_Key: feature.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245446
+    m_Key: feature.story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245447
+    m_Key: feature.gacha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245448
+    m_Key: feature.formation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245449
+    m_Key: feature.auto_arrange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245450
+    m_Key: feature.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245451
+    m_Key: feature.hot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245452
+    m_Key: feature.missions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245453
+    m_Key: feature.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245454
+    m_Key: feature.fishing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245455
+    m_Key: feature.trend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245456
+    m_Key: feature.decor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245457
+    m_Key: feature.floor2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726621245458
+    m_Key: mail.source_build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828352
+    m_Key: item.item_exp_s.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828353
+    m_Key: item.item_exp_s.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730726633828354
+    m_Key: item.item_exp_s.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670272
+    m_Key: item.item_exp_m.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670273
+    m_Key: item.item_exp_m.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730729695670274
+    m_Key: item.item_exp_m.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487424
+    m_Key: item.item_exp_l.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487425
+    m_Key: item.item_exp_l.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730731008487426
+    m_Key: item.item_exp_l.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029888
+    m_Key: item.item_ascension_02.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029889
+    m_Key: item.item_ascension_02.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730732229029890
+    m_Key: item.item_ascension_02.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733453766656
+    m_Key: item.item_ascension_03.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733457960960
+    m_Key: item.item_ascension_03.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3730733457960961
+    m_Key: item.item_ascension_03.source
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
