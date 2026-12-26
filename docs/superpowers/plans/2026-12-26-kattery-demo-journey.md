@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (mặc định, native) hoặc superpowers:subagent-driven-development để làm kế hoạch này từng task (🧭 chọn cách, xem [agent-routing.md](../../studio/agent-routing.md)). Checkbox (`- [ ]`) để đánh dấu tiến độ. Kế hoạch không có bước commit: 📋 commit theo báo cáo cuối kênh.
 
-> **Trạng thái:** spec và ảnh mô phỏng user duyệt 2026-12-26. Kế hoạch **chờ user duyệt**. Chưa code.
+> **Trạng thái:** spec và ảnh mô phỏng user duyệt 2026-12-26. Kế hoạch **user duyệt 2026-12-26** ("Duyệt kế hoạch"). Chưa code.
 
 **Goal:** Người mới đi từ intro, qua hướng dẫn, tới màn 3-10 và 5 màn Khó, mỗi cấp đầu game mở một thứ, đủ chơi khoảng một tháng.
 
@@ -170,7 +170,7 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
 **Interfaces — Produces:** `sealed class FeatureGate` (đăng ký ở `ServiceLocator`): `bool IsOpen(string id)`, `string Hint(string id)` ("Mở ở cấp 9" / "Thắng 2-10 để mở"), `bool IsNew(string id)`, `void MarkSeen(string id)`, `event Action Changed`. `GateButton : MonoBehaviour` có `_featureId`, gắn cạnh `Button`.
 
 - [ ] **Test trước** `Tests/new/EditMode/UI/FeatureGateTests.cs`: `Hint_LevelFirst_ThenStage`; `LevelUp_RaisesChanged_Once`; `IsNew_UntilSeen_SurvivesReload`; `OldAccount_NothingNewOnFirstOpen`; `GateButton_Locked_DarkNoPadlock_TapShowsHint`; `GateButton_Unlock_LightsUp`.
-- [ ] **Viết.** `PlayerSave.SeenFeatures : List<string>`, Reset xoá. Gắn `GateButton` bằng builder cho: thanh dưới (Nhân vật, Cốt truyện, Gacha), nút bên phải của quán (Kho, Xây, Hot, Nhiệm vụ, Shop), nút Đội hình. Dòng báo hiện khoảng 2 giây.
+- [ ] **Viết.** `PlayerSave.SeenFeatures : List<string>`, Reset xoá. Gắn `GateButton` bằng builder cho: thanh dưới (Nhân vật, Cốt truyện, Gacha), nút bên phải của quán (Kho, Xây, Hot, Nhiệm vụ, Shop), nút Đội hình ở sảnh (`FormationButton_PH_110x110`). **Không** khoá trang Đội hình trước trận: 1-2 dùng trang đó khi người chơi mới cấp 2. Test `FormationPage_BeforeBattle_OpensAtLevel2`. Dòng báo hiện khoảng 2 giây.
 - [ ] Màn Chọn chế độ: bỏ hình ổ khoá; thẻ Khó dùng `hard`; ba thẻ còn lại tối, ghi "Sắp có".
 - [ ] Popup lên cấp liệt kê thứ vừa mở và lọ được thưởng (khung F). Test `LevelUpPopup_ShowsUnlockedAndPotions`.
 - [ ] Sửa câu chữ ở các tài liệu trong bảng **spec 8.3** (user đã duyệt cùng spec), đúng cột "Đề nghị". Không sửa dòng nào khác của `vision.md`.
@@ -199,6 +199,7 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
 - [ ] **Viết** bảng 35 màn trong `DemoDataSetup.ApplyStages()`: `(Id, Enemies, Ai, Level, HpPercent, AttackPercent)`, hai cột cuối nhân lên `StartingStats` để cân. Trước khi ghi đè 10 màn cũ, in ra màn nào có số khác số mồi cũ (user đã sửa tay) và chép vào báo cáo.
 - [ ] Địch 1-1: `KPP` (ba kẻ xấu, tên cầm đầu là Vua). 1-2: `KPPP` (đại ca là Vua). 1-3: `KNP`, lấy tạm vì user chưa chọn địch.
 - [ ] **Viết** `Tools/ChessBalance`: đội đo và cấp đúng bảng 4.2, xếp bằng `FormationAdvisor`, đánh bằng AI như nút Auto. Riêng 1-1 thêm phép kiểm: cộng sát thương tối đa của địch trong toàn bộ lượt giới hạn, kể cả chí mạng, phải nhỏ hơn 70 HP của Cát.
+- [ ] Ải mèo khách `st_order_01` đang chép địch 1-5 cũ: chép lại địch của 1-5 mới, đo cùng đội và cùng khoảng cần đạt với 1-5. Test `OrderStage_MatchesStage15Enemies`.
 - [ ] Chỉnh hai cột phần trăm tới khi mọi màn ĐẠT với `--games 200`, rồi chạy một lượt cuối `--games 1000`. Dán bảng cuối vào spec 4.2, thay bảng "địch hiện nay". Không chỉnh được màn nào sau 5 lần thì dừng, báo 🧭.
 - [ ] Bản đồ chương 3 và chương Khó: dùng lại hình nền tạm của chương 2 với `Map Tint` khác. Test `StageMap_ShowsFourChapters`.
 - [ ] Gỡ thông báo "hết demo" (`DemoCapNoticePending` và nơi hiện nó) theo lời user "không cần hiện màn hết demo". Giữ field trong save để file cũ vẫn đọc được.
@@ -211,6 +212,7 @@ Song song: không; các phiên chung file. Tất cả cần khoá Unity. Góp ý
 - [ ] **Test trước** `Tests/new/EditMode/Characters/PotionPickerTests.cs`: `Add_NotBeyondOwned`; `Add_BlockedWhenCapReached`; `FillOneLevel_ExactlyOneLevel`; `FillMax_StopsAtCoin`; `ButtonCoin_EqualsCoinSpentByServer` (so với `LocalGameServer`); `AfterLevelUp_ChoiceCleared`.
 - [ ] **Test trước** màn: `Upgrade_ShowsExpBarAndThreePotions`; `AtCap20_ButtonBecomesAscend`; `Ascend_ShowsHaveAndNeed_MissingIsRed`; `BeforeStage110_AscendDark_ShowsHint`; `At40_Dark_MaxLevel`; `StoryCat_StarUpDark_ComingSoon`.
 - [ ] **Dựng** bằng `CharactersSceneBuilder` theo khung I, J. Giữ nút + và − thì lặp. Bỏ cách gọi tạm ở Task 4.
+- [ ] Sửa lỗi có sẵn: mở tab "Sao" mà nút "Cấp" vẫn sáng. `CharactersView.SetTab` và `SelectById` phải đổi cả màu hai nút tab. Test `StarTab_Open_StarButtonLit_LevelButtonNot`.
 - [ ] Kho đồ: nhóm Lọ EXP hiện cùng tab vật phẩm; chạm lọ hiện "Dùng ở màn Nhân vật".
 - [ ] PlayMode `LevelUp_ThenAscend_Flow`. Chụp so với khung I, J. Chạy test: 0 đỏ. Hết phiên H-b, **DỪNG CHƠI THỬ A**.
 
